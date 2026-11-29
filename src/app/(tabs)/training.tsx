@@ -26,6 +26,9 @@ import {
   SectionLabel,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { AiPromptCard } from '@/features/plan/AiPromptCard';
+import { buildImportPrompt } from '@/features/plan/import-prompt';
+import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
 import { isRmTestWeek } from '@/features/training/progression';
 import { ProgramCard } from '@/features/training/components/ProgramCard';
 import { presetProgramCopy } from '@/features/training/programs';
@@ -352,6 +355,13 @@ const Training = () => {
           <ChevronRightIcon color={muted} />
         </Card>
       </PressableScale>
+
+      {/* The lifter's training in and out, last: a tool, kept out of the plan's way. */}
+      <SectionLabel label={t('trainingData.title')} className="mt-6" />
+      <View className="gap-3">
+        <TrainingDataCard userId={user.id} />
+        <AiPromptCard body={t('trainingData.aiPromptBody')} prompt={buildImportPrompt} />
+      </View>
       <SplitPreviewSheet
         split={
           preview && enrollment

@@ -34,6 +34,7 @@ const { db } = await import('@/db/client');
 const { importJsonText, importUserData } = await import('./import');
 const { FOOD_TABLES, TRAINING_TABLES, validateImport } = await import('./validate-import');
 const { buildExport } = await import('./export-data');
+const { TRAINING_EXAMPLE } = await import('./import-prompt');
 const { ownProgramsQuery, recommendedProgramsQuery } =
   await import('@/features/training/programs.repo');
 
@@ -703,6 +704,20 @@ describe("what a file creates is the importer's own", () => {
       data: { userPrograms: [{ id: 'up', programId: 'p', status: 'completed' }] },
     });
     expect(db.select().from(userPrograms).where(eq(userPrograms.userId, U2)).all()).toHaveLength(1);
+  });
+
+  it("imports the training AI prompt's own example", () => {
+    const outcome = importJsonText(U2, JSON.stringify(TRAINING_EXAMPLE), TRAINING_TABLES);
+
+    expect(outcome).toMatchObject({ ok: true });
+    expect(
+      ownProgramsQuery(U2)
+        .all()
+        .map((p) => p.name),
+    ).toEqual(['Strength block']);
+    const [log] = db.select().from(workoutLogs).where(eq(workoutLogs.userId, U2)).all();
+    expect(log).toMatchObject({ weekNumber: 1, status: 'completed' });
+    expect(db.select().from(setLogs).where(eq(setLogs.workoutLogId, log.id)).all()).toHaveLength(1);
   });
 });
 

@@ -684,12 +684,20 @@ export const en = {
   'plan.bulletFuture': 'Future apps included (watch version in progress)',
   'plan.dataTitle': 'Your data',
   'plan.dataBody':
-    'Everything in one .json file: programs, sessions, sets, adherence, body and food. Export it to keep a copy or move it, import one to restore. Rows are added with fresh ids, so importing the same file twice duplicates it.',
+    'Everything in one .json file: programs, sessions, sets, adherence, warm-ups, body and food. Export it to keep a copy or move it, import one to restore. Rows are added with fresh ids, so importing the same file twice duplicates it.',
   'plan.importPick': 'Import a .json file',
-  'plan.jsonOnly': 'JSON is the only format for now.',
+  'plan.dataModules':
+    'Training and food also travel on their own, from the end of the Train and Nutrition tabs (the diary as CSV too), each with its own Fill it with AI prompt.',
   'plan.exporting': 'Preparing your file…',
   'plan.importing': 'Importing…',
   // The Train and Nutrition tabs' own data sections (features/plan, features/nutrition)
+  'trainingData.title': 'Your training data',
+  'trainingData.body':
+    'Programs, sessions, sets, adherence, exercise notes and your warm-ups as one .json file. Importing reads only the training in a file (a full backup included) and adds it with fresh ids, so the same file twice duplicates it.',
+  'trainingData.export': 'Export training (.json)',
+  'trainingData.importEmpty': 'That file has no training data.',
+  'trainingData.aiPromptBody':
+    'Copy a ready-made prompt, paste it into any AI assistant, describe your training history, and it will write a .json file to import here.',
   'foodData.title': 'Your food data',
   'foodData.body':
     'Bring your food history in from a spreadsheet, another app or an AI, or take your diary out. Entries already in your diary are skipped, so importing the same file twice adds nothing.',
@@ -805,8 +813,6 @@ export const en = {
   'plan.importErrInvalid': "That file doesn't match the Metri export format.",
   'plan.importErrVersion': 'That export version is not supported.',
   'plan.aiPromptTitle': 'Fill it with AI',
-  'plan.aiPromptBody':
-    'Copy a ready-made prompt, paste it into any AI assistant, describe your training history, and it will produce a valid import file for you.',
   'plan.aiPromptCopy': 'Copy the AI prompt',
   'plan.aiPromptCopied': 'Prompt copied — paste it into your AI of choice.',
   'menu.premium': 'Plan',
