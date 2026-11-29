@@ -132,11 +132,13 @@ describe('units', () => {
       'cable',
       'bodyweight',
       'kettlebell',
+      'band',
       'other',
     ];
     for (const e of all) expect(e in LOAD_KIND_FOR).toBe(true);
     expect(LOAD_KIND_FOR.cable).toBe('machine');
     expect(LOAD_KIND_FOR.bodyweight).toBeNull();
+    expect(LOAD_KIND_FOR.band).toBeNull();
   });
 
   it('locks the sheet mode to the equipment and frees it only when unknown', () => {
@@ -144,6 +146,8 @@ describe('units', () => {
     expect(loadModesFor('barbell')).toEqual(['barbell']);
     expect(loadModesFor('kettlebell')).toEqual(['dumbbell']);
     expect(loadModesFor('bodyweight')).toEqual(['none']);
+    // A band is a plain number: never the bar, pin and dumbbell choice `other` offers.
+    expect(loadModesFor('band')).toEqual(['none']);
     expect(loadModesFor('other')).toHaveLength(4);
     expect(loadModesFor(null)).toHaveLength(4);
   });
@@ -312,6 +316,7 @@ describe('rowInputMode', () => {
     expect(rowInputMode({ equipment: 'dumbbell' }, null, 'kg')).toEqual({ mode: 'perHand' });
     expect(rowInputMode({ equipment: 'kettlebell' }, null, 'kg')).toEqual({ mode: 'perHand' });
     expect(rowInputMode({ equipment: 'cable' }, null, 'kg')).toEqual({ mode: 'total' });
+    expect(rowInputMode({ equipment: 'band' }, null, 'kg')).toEqual({ mode: 'total' });
     expect(rowInputMode(null, null, 'kg')).toEqual({ mode: 'total' });
   });
 });

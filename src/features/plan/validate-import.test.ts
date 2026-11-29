@@ -161,6 +161,13 @@ describe('validateImport — rows', () => {
     expect(result.issues).toContainEqual({ table, index: 0, field });
   });
 
+  // Equipment is the exercise's own fact, never a whitelist: a band (or kit a
+  // later build adds) imports as written.
+  it('accepts a band exercise', () => {
+    const band = { id: 'e', name: 'Band row', category: 'back', equipment: 'band' };
+    expect(validateImport(doc({ exercises: [band] }))).toEqual({ ok: true });
+  });
+
   it.each(['trained', 'rest', 'skipped', 'active'])('accepts the %s day status', (status) => {
     expect(
       validateImport(doc({ trainingDays: [{ id: 'd', date: '2026-01-05', status }] })),

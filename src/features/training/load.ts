@@ -29,6 +29,8 @@ export const LOAD_KIND_FOR: Record<Equipment, LoadKind | null> = {
   dumbbell: 'dumbbell',
   kettlebell: 'dumbbell',
   bodyweight: null,
+  // A band's number is its rating, never a load built from plates or pins.
+  band: null,
   other: null,
 };
 

@@ -13,6 +13,7 @@ export const EQUIPMENT_KEY: Record<Equipment, TranslationKey> = {
   cable: 'equipment.cable',
   bodyweight: 'equipment.bodyweight',
   kettlebell: 'equipment.kettlebell',
+  band: 'equipment.band',
   other: 'equipment.other',
 };
 

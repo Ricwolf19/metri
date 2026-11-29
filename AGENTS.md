@@ -637,7 +637,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`rowInputMode`): on a bar, or a machine the lifter marked as plate-loaded, the field takes the
   weight PER SIDE beside a fixed base prefix and the total is derived (`RowDraft.weight` stays
   the total, `RowDraft.side` is presentation); dumbbells take one dumbbell; the rest take the
-  total. Every change to the number — typing AND the ± buttons — re-derives the detail through
+  total — a band (`equipment` `band`) too: its number is the band's rating, a plain number like
+  bodyweight's (`LOAD_KIND_FOR.band` is null; typed `other`, the sheet offered it bar, pins and
+  dumbbells). Every change to the number — typing AND the ± buttons — re-derives the detail through
   `deriveLoad` (plates split greedily onto the rack, a stack total onto its pin), so a bump never
   drops the plates; the sheet is the one caller that hands its own `load`. A side the row
   itself stepped snaps to 0.25 kg / 0.5 lb and a typed dumbbell (a kettlebell) to .5 on blur
@@ -977,8 +979,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   a ~v19 symbol a phone reads off another screen) shaped `metri:p<version>:<crc32>:<i>/<n>:<chunk>`;
   the CRC of the whole text is the share id, so two programs' codes never stitch together. The
   payload keys are WIRE FORMAT: add, never rename; anything an older build would misread bumps
-  `SHARE_VERSION`, and that build answers "update metri" (`newer`), as it does for a catalog id it
-  lacks (`missingCatalogExercises`). Scanned text is untrusted: `parseSharedProgram` rebuilds
+  `SHARE_VERSION` (2 since the `band` equipment), and that build answers "update metri" (`newer`),
+  as it does for a catalog id it lacks (`missingCatalogExercises`). A payload is stamped with the
+  LOWEST version that reads it (`payloadVersion`: p2 only when a custom exercise uses a band), so a
+  program with nothing new still reaches older builds; equipment a reader does not know reads as
+  none rather than failing the parse. Scanned text is untrusted: `parseSharedProgram` rebuilds
   every field (enums, ranges, slug-shaped catalog ids, badge limits from `badge-limits.ts`, unknown
   keys dropped) and inflate stops at 1 MB. Import writes a NEW custom template of the scanner's
   through `importRows` (the export importer: fresh ids, ownership forced, `updatedAt` stamped so

@@ -176,6 +176,36 @@ describe('encodeProgramShare / addScannedCode', () => {
   });
 });
 
+describe('the version a payload is stamped with', () => {
+  /** The fixture with its custom exercise moved onto a band. */
+  const banded = (): SharedProgram => {
+    const base = program();
+    return { ...base, exercises: [{ ...base.exercises[0], equipment: 'band' }] };
+  };
+  const versions = (codes: string[]) => new Set(codes.map((c) => c.split(':')[1]));
+
+  // A build that reads only version 1 rejects a band as unreadable; stamped p2,
+  // it answers "update metri" instead. Everything else still reaches it as p1.
+  it('is p2 exactly when a custom exercise uses a band', () => {
+    expect(versions(encodeProgramShare(program()))).toEqual(new Set(['p1']));
+    expect(versions(encodeProgramShare(banded()))).toEqual(new Set(['p2']));
+  });
+
+  it('round-trips a band exercise through its codes', () => {
+    expect(scanAll(shuffle(encodeProgramShare(banded())))).toEqual({
+      kind: 'complete',
+      program: banded(),
+    });
+  });
+
+  it('reads every version up to its own and calls anything later newer', () => {
+    expect(addScannedCode(null, 'metri:p2:00000000:1/2:abc')).toMatchObject({
+      kind: 'progress',
+    });
+    expect(addScannedCode(null, 'metri:p3:00000000:1/1:abc')).toEqual({ kind: 'newer' });
+  });
+});
+
 describe('parseSharedProgram', () => {
   const bad = (mutate: (p: Record<string, unknown>) => void) => {
     const p = JSON.parse(JSON.stringify(program())) as Record<string, unknown>;
@@ -193,6 +223,16 @@ describe('parseSharedProgram', () => {
     expect(parseSharedProgram(p)).toEqual(program());
   });
 
+  // A newer build's kit (as a band was to the last one) degrades to none: the
+  // exercise still logs, as a plain number, instead of the program failing.
+  it('reads equipment it does not know as none', () => {
+    const parsed = parseSharedProgram(
+      JSON.parse(JSON.stringify(program()).replace('"equipment":"cable"', '"equipment":"sled"')),
+    );
+    expect(parsed?.exercises[0].equipment).toBeNull();
+    expect(parsed?.exercises[0].name).toBe('Cable Y raise');
+  });
+
   it.each([
     [
       'an unknown category',
@@ -204,6 +244,12 @@ describe('parseSharedProgram', () => {
       'an unknown muscle',
       (p: Record<string, unknown>) => {
         (p.exercises as Record<string, unknown>[])[0].primaryMuscles = ['spleen'];
+      },
+    ],
+    [
+      'equipment that is not a name',
+      (p: Record<string, unknown>) => {
+        (p.exercises as Record<string, unknown>[])[0].equipment = 7;
       },
     ],
     [

@@ -1489,6 +1489,7 @@ export const es: Record<TranslationKey, string> = {
   'equipment.cable': 'Cable',
   'equipment.bodyweight': 'Peso corporal',
   'equipment.kettlebell': 'Kettlebell',
+  'equipment.band': 'Banda elástica',
   'equipment.other': 'Otro',
 
   // --- Sync (premium) ---

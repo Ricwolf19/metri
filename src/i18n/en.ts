@@ -1464,6 +1464,7 @@ export const en = {
   'equipment.cable': 'Cable',
   'equipment.bodyweight': 'Bodyweight',
   'equipment.kettlebell': 'Kettlebell',
+  'equipment.band': 'Band',
   'equipment.other': 'Other',
 
   // --- Sync (premium) ---

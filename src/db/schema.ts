@@ -184,8 +184,9 @@ export type ProgressPhoto = typeof progressPhotos.$inferSelect;
 
 export type ExerciseCategory =
   'chest' | 'back' | 'legs' | 'shoulders' | 'arms' | 'core' | 'full_body' | 'cardio';
+/** `band`: loop or tube bands — the number is the band's rating, never a load picture. */
 export type Equipment =
-  'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | 'kettlebell' | 'other';
+  'barbell' | 'dumbbell' | 'machine' | 'cable' | 'bodyweight' | 'kettlebell' | 'band' | 'other';
 
 /** Global exercise library. Seeded staples have `userId` NULL; user-made ones set it. */
 export const exercises = sqliteTable(

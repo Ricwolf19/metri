@@ -80,7 +80,7 @@ const RULES_EN = `Rules:
 - A program is phases ("routines", "durationWeeks" each) holding splits ("workoutDays") holding exercises ("workoutDayExercises", rest in seconds), with one "weekConfigs" row per exercise and week of its phase: "sets", "reps", optionally "repsMax", "rirMin", "rirMax".
 - Sessions ("workoutLogs") belong to a finished run of the program ("userPrograms", "status": "completed"); I start programs in the app myself. Each session has its "weekNumber" (the week within its phase) and ISO-8601 "startedAt"/"completedAt"; each set ("setLogs") its "setNumber", "weightKg" and "reps", optionally "rir" (reps left in reserve, 0-5).
 - "trainingDays" marks calendar days: "date" as local YYYY-MM-DD, "status" one of trained, rest, skipped, active.
-- "category" is one of chest, back, legs, shoulders, arms, core, full_body, cardio; "equipment" one of barbell, dumbbell, machine, cable, bodyweight, kettlebell, other.
+- "category" is one of chest, back, legs, shoulders, arms, core, full_body, cardio; "equipment" one of barbell, dumbbell, machine, cable, bodyweight, kettlebell, band, other.
 - Weights in kg. Arrays may be empty; leave out what I don't have. Never invent history I did not describe.`;
 
 const RULES_ES = `Reglas:
@@ -90,7 +90,7 @@ const RULES_ES = `Reglas:
 - Un programa son fases ("routines", con "durationWeeks" cada una) que contienen splits ("workoutDays") que contienen ejercicios ("workoutDayExercises", descanso en segundos), con una fila de "weekConfigs" por ejercicio y semana de su fase: "sets", "reps" y, si aplica, "repsMax", "rirMin", "rirMax".
 - Las sesiones ("workoutLogs") pertenecen a una pasada terminada del programa ("userPrograms" con "status": "completed"); los programas los empiezo yo en la app. Cada sesión lleva su "weekNumber" (la semana dentro de su fase) y "startedAt"/"completedAt" en ISO-8601; cada serie ("setLogs") su "setNumber", "weightKg" y "reps" y, si aplica, "rir" (repeticiones en reserva, 0-5).
 - "trainingDays" marca días del calendario: "date" como YYYY-MM-DD local y "status" uno de trained, rest, skipped, active.
-- "category" es uno de chest, back, legs, shoulders, arms, core, full_body, cardio; "equipment" uno de barbell, dumbbell, machine, cable, bodyweight, kettlebell, other.
+- "category" es uno de chest, back, legs, shoulders, arms, core, full_body, cardio; "equipment" uno de barbell, dumbbell, machine, cable, bodyweight, kettlebell, band, other.
 - Pesos en kg. Los arrays pueden ir vacíos; omite lo que no tenga. Nunca inventes historial que no te haya descrito.`;
 
 export const buildImportPrompt = (locale: Locale): string => {

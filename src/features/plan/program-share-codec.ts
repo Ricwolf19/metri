@@ -20,11 +20,22 @@ import { MUSCLE_HEADS } from '@/features/training/muscles';
  * never be stitched together, and a reassembled text that does not hash to it
  * is rejected. Keys are a WIRE FORMAT: add, never rename; a change an older
  * build cannot read bumps `SHARE_VERSION`, which that build reports as
- * "update metri" instead of misreading.
+ * "update metri" instead of misreading. Each payload is stamped with the
+ * LOWEST version that reads it (`payloadVersion`), so a program that uses
+ * nothing new still reaches every older build.
  */
 
-const SHARE_VERSION = 1;
+/**
+ * The highest version this build reads. 2 added the `band` equipment: a
+ * version-1 reader checks equipment against its own list and would turn a
+ * band exercise into "not a program code" instead of "update metri".
+ */
+const SHARE_VERSION = 2;
 const SCHEME = 'metri:p';
+
+/** The version a payload needs: 2 only when a custom exercise uses a band, else 1. */
+const payloadVersion = (program: SharedProgram): number =>
+  program.exercises.some((e) => e.equipment === 'band') ? 2 : 1;
 
 /**
  * Characters of payload per code. With the ~25-character header and error
@@ -117,6 +128,7 @@ const EQUIPMENT: Record<Equipment, true> = {
   cable: true,
   bodyweight: true,
   kettlebell: true,
+  band: true,
   other: true,
 };
 const INTENSITY: Record<IntensityType, true> = { rir: true, rpe: true, percentage: true };
@@ -159,6 +171,11 @@ const optInt = (v: unknown, min: number, max: number): number | null =>
 const bool = (v: unknown): boolean => (typeof v === 'boolean' ? v : fail());
 const oneOf = <T extends string>(v: unknown, set: Record<T, true>): T =>
   typeof v === 'string' && Object.hasOwn(set, v) ? (v as T) : fail();
+/** A value this build may simply not know yet: a string outside `set` reads as null. */
+const knownOrNull = <T extends string>(v: unknown, set: Record<T, true>): T | null => {
+  const s = str(v, 40);
+  return Object.hasOwn(set, s) ? (s as T) : null;
+};
 
 const parseGroup = (raw: unknown): SetGroup => {
   const g = obj(raw);
@@ -243,7 +260,9 @@ const parseExercise = (raw: unknown): SharedExercise => {
   return {
     name,
     category: oneOf(e.category, CATEGORIES),
-    equipment: e.equipment == null ? null : oneOf(e.equipment, EQUIPMENT),
+    // Kit a newer build added reads as none: the exercise still logs, as a plain
+    // number, instead of the whole program failing to read.
+    equipment: e.equipment == null ? null : knownOrNull(e.equipment, EQUIPMENT),
     unilateral: bool(e.unilateral),
     // New customs always name muscles; a legacy cardio/full-body one may carry none.
     primaryMuscles: heads(e.primaryMuscles),
@@ -374,10 +393,11 @@ export const encodeProgramShare = (program: SharedProgram): string[] => {
   const id = crc32(text);
   const total = Math.max(1, Math.ceil(text.length / FRAME_CHARS));
   if (total > MAX_FRAMES) throw new ShareTooLargeError('Program too large to share by code.');
+  const version = payloadVersion(program);
   return Array.from(
     { length: total },
     (_, i) =>
-      `${SCHEME}${SHARE_VERSION}:${id}:${i + 1}/${total}:${text.slice(i * FRAME_CHARS, (i + 1) * FRAME_CHARS)}`,
+      `${SCHEME}${version}:${id}:${i + 1}/${total}:${text.slice(i * FRAME_CHARS, (i + 1) * FRAME_CHARS)}`,
   );
 };
 
