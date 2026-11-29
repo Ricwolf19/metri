@@ -153,6 +153,15 @@ describe('units', () => {
     expect(loadModesFor(null)).toHaveLength(4);
   });
 
+  // Kit a later build adds reaches this one only on a synced custom exercise, as
+  // `band` reaches an older build: it logs as a plain number, never a picture.
+  it('reads equipment it does not know as a plain number', () => {
+    const later = 'sled' as Equipment;
+    expect(loadModesFor(later)).toEqual(['none']);
+    expect(rowInputMode({ equipment: later }, null, 'kg')).toEqual({ mode: 'total' });
+    expect(weightOptional(later)).toBe(false);
+  });
+
   // The check refused a pull-up with no added weight: the body is the load.
   it('lets bodyweight and band sets go without a weight, nothing else', () => {
     expect(weightOptional('bodyweight')).toBe(true);
