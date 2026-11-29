@@ -390,7 +390,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   caller's; a change is signed `+` / `−` and a zero carries no sign. A pure helper that writes a
   number takes the style as a REQUIRED argument (`weightText(kg, unit, style)`, `describeLoad`,
   `setText` — as `effortWords` takes the mode), and a number handed to `t` is written by the same
-  rules (`interpolate`) — a year or an id goes in as a string. The compact "23.4k" (`compact`) is
+  rules (`interpolate`) — a year or an id goes in as a string. Numbers listed together are never
+  comma-joined, since a decimal comma reads as one: a side's plates are summed ("2×(20 + 2.5)",
+  `describeLoad`) and a session's reps split by "/" ("6/6/5"). The compact "23.4k" (`compact`) is
   only for a tight spot — a Metrics tile (the week's volume, today's steps) and a chart's axis; a
   readout, a sentence or a list line writes the whole number. A text field never groups: a draft
   stays machine text, and a `decimal-pad` field (`Input`, `SetInput`, the picker field) writes the
@@ -689,7 +691,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   itself stepped snaps to 0.25 kg / 0.5 lb and a typed dumbbell (a kettlebell) to .5 on blur
   and on confirm; a side DERIVED from a total — the sheet's, a seed's, a correction's — never
   snaps, so an exact 101.3 is logged as 101.3, not 101.5; a correction seeds the logged number to
-  the cent, never `weightText`'s quarter (it re-saved 13.37 as 13.25); reps are integers
+  the cent, never a display rounding (the quarter once re-saved 13.37 as 13.25); reps are integers
   (`lib/numbers.ts` holds the parsing, which accepts a comma). The sheet
   (`WeightCalculatorSheet`) opens in the mode of `exercises.equipment`; a machine offers plates
   or stack until the lifter chooses once (the card asks; `/training/exercise/[id]` can change it)
@@ -785,8 +787,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   45 lb (`defaultBarKg(unit)`, `LB_BARS`), a value converted from the other unit displays at the
   quarter in kg and the half in lb (`weightText`) and every field writes two decimals. A value
   that is a clean two-decimal number in the display unit is the one typed there and reads exactly
-  as typed (an exact 13.37 kg off the sheet showed 13.25 and seeded the next set with it). The whole seed is ONE pure function, `seedRow`
-  (`row-seed.ts`, tested): the picture always travels with the number, and a source without
+  as typed (an exact 13.37 kg off the sheet showed 13.25 and seeded the next set with it). The
+  whole seed is ONE pure function, `seedRow` (`row-seed.ts`, tested; the draft it writes is
+  machine text, `weightDraft`): the picture always travels with the number, and a source without
   one (a set logged before plates) gets one derived for the row's mode. **Prefill is a device
   setting** (`training.setPrefill`, Profile → Workout, read through `useSetPrefill`): absent =
   automatic (`prefillEnabled`: OFF on `metri-foundations`, so a beginner fills every set by hand;
