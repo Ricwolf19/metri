@@ -20,12 +20,24 @@ describe('equipmentVariants', () => {
       'dumbbell-bench-press',
       'smith-machine-bench-press',
       'machine-chest-press',
+      'dumbbell-floor-press',
     ]);
     expect(equipmentVariants('smith-machine-bench-press')).toEqual([
       'barbell-bench-press',
       'dumbbell-bench-press',
       'machine-chest-press',
+      'dumbbell-floor-press',
     ]);
+  });
+
+  // Home: the push-ups progress among themselves (standard, deficit, feet
+  // raised), and a chin-up is a pull-up's first swap either way.
+  it('keeps the push-ups a family of their own and the chin-up beside the pull-up', () => {
+    expect(equipmentVariants('push-up')).toEqual(['deficit-push-up', 'decline-push-up']);
+    expect(equipmentVariants('barbell-bench-press')).not.toContain('push-up');
+    expect(equipmentVariants('close-grip-push-up')).toEqual(['close-grip-bench-press']);
+    expect(equipmentVariants('pull-up')).toContain('chin-up');
+    expect(equipmentVariants('chin-up')).toContain('pull-up');
   });
 
   it('keeps a variant on the equipment its row declares', () => {
@@ -46,7 +58,7 @@ describe('swapOptions', () => {
   it('lists slot alternatives first, then variants, without duplicates', () => {
     expect(
       swapOptions({ exerciseId: 'lying-leg-curl', alternativeExerciseIds: ['leg-extension'] }),
-    ).toEqual(['leg-extension', 'standing-leg-curl']);
+    ).toEqual(['leg-extension', 'standing-leg-curl', 'nordic-hamstring-curl', 'sliding-leg-curl']);
     // Lying and overhead French presses are different movements: separate families.
     expect(equipmentVariants('skullcrusher')).toEqual(['barbell-skullcrusher']);
     expect(equipmentVariants('french-press')).not.toContain('skullcrusher');
@@ -65,6 +77,7 @@ describe('swapOptions', () => {
       't-bar-row',
       'barbell-row',
       'chest-supported-row',
+      'band-row',
     ]);
   });
 
@@ -80,6 +93,7 @@ describe('swapOptions', () => {
       'leg-press',
       'smith-machine-squat',
       'hack-squat',
+      'kettlebell-goblet-squat',
     ]);
   });
 });

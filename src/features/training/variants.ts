@@ -17,10 +17,16 @@ const FAMILIES: readonly (readonly string[])[] = [
     'dumbbell-bench-press',
     'smith-machine-bench-press',
     'machine-chest-press',
+    // The no-bench fallback: the same press, the floor stopping the elbows.
+    'dumbbell-floor-press',
   ],
+  // Their own family, not the bench's: an id lives in one family, and standard →
+  // deficit → feet raised is the progression a home lifter swaps along first.
+  ['push-up', 'deficit-push-up', 'decline-push-up'],
+  ['close-grip-bench-press', 'close-grip-push-up'],
   ['incline-bench-press', 'incline-dumbbell-press'],
   ['dumbbell-fly', 'cable-fly', 'machine-fly'],
-  ['rear-delt-fly', 'machine-rear-delt-fly'],
+  ['rear-delt-fly', 'machine-rear-delt-fly', 'band-pull-apart'],
   ['lateral-raise', 'cable-lateral-raise', 'machine-lateral-raise'],
   [
     'machine-row',
@@ -29,6 +35,7 @@ const FAMILIES: readonly (readonly string[])[] = [
     't-bar-row',
     'barbell-row',
     'chest-supported-row',
+    'band-row',
   ],
   // The grips are separate exercises (their loads never cross), but on one
   // machine and one pattern they are each other's first swap.
@@ -39,16 +46,36 @@ const FAMILIES: readonly (readonly string[])[] = [
     'wide-grip-lat-pulldown',
     'pull-up',
     'assisted-pull-up',
+    'chin-up',
+    'negative-pull-up',
+    'band-assisted-pull-up',
+    'band-lat-pulldown',
   ],
   ['pullover', 'cable-pullover'],
-  ['barbell-back-squat', 'goblet-squat', 'smith-machine-squat', 'hack-squat', 'leg-press'],
+  [
+    'barbell-back-squat',
+    'goblet-squat',
+    'smith-machine-squat',
+    'hack-squat',
+    'leg-press',
+    'kettlebell-goblet-squat',
+  ],
   // One leg at a time: a lunge family rather than a squat variant, so the
   // per-side log and the dumbbell-per-hand entry stay among their own kind.
-  ['bulgarian-split-squat', 'walking-lunge', 'reverse-lunge'],
-  ['romanian-deadlift', 'dumbbell-romanian-deadlift'],
-  ['lying-leg-curl', 'standing-leg-curl'],
+  [
+    'bulgarian-split-squat',
+    'walking-lunge',
+    'reverse-lunge',
+    'split-squat',
+    'front-foot-elevated-split-squat',
+    'step-up',
+  ],
+  ['romanian-deadlift', 'dumbbell-romanian-deadlift', 'single-leg-romanian-deadlift'],
+  ['lying-leg-curl', 'standing-leg-curl', 'nordic-hamstring-curl', 'sliding-leg-curl'],
+  // The one quad isolation that needs no machine.
+  ['leg-extension', 'sissy-squat'],
   ['standing-calf-raise', 'seated-calf-raise', 'single-leg-calf-raise'],
-  ['crunch', 'cable-crunch', 'decline-sit-up', 'machine-crunch'],
+  ['crunch', 'cable-crunch', 'decline-sit-up', 'machine-crunch', 'hanging-knee-raise'],
   // Supinated curls only: the hammer curl is a different grip, not different kit.
   [
     'barbell-curl',

@@ -150,9 +150,13 @@ describe('seedTraining v4', () => {
       'cable-lateral-raise',
       'dumbbell-kickback',
       'dumbbell-row',
+      'front-foot-elevated-split-squat',
       'reverse-lunge',
       'single-leg-calf-raise',
+      'single-leg-romanian-deadlift',
+      'split-squat',
       'standing-leg-curl',
+      'step-up',
       'walking-lunge',
     ]);
   });

@@ -74,6 +74,17 @@ export const CATALOG_REST_SECONDS: Readonly<Record<string, number>> = {
   'bulgarian-split-squat': FREE_WEIGHT_COMPOUND,
   'walking-lunge': FREE_WEIGHT_COMPOUND,
   'reverse-lunge': FREE_WEIGHT_COMPOUND,
+  // Home: the floor press is the dumbbell bench with a shorter range; chin-ups
+  // and negatives are pull-ups; the split squats, step-up and single-leg RDL are
+  // lunges and the RDL one side at a time; a swing is a standing hinge.
+  'dumbbell-floor-press': FREE_WEIGHT_COMPOUND,
+  'chin-up': FREE_WEIGHT_COMPOUND,
+  'negative-pull-up': FREE_WEIGHT_COMPOUND,
+  'split-squat': FREE_WEIGHT_COMPOUND,
+  'front-foot-elevated-split-squat': FREE_WEIGHT_COMPOUND,
+  'step-up': FREE_WEIGHT_COMPOUND,
+  'single-leg-romanian-deadlift': FREE_WEIGHT_COMPOUND,
+  'kettlebell-swing': FREE_WEIGHT_COMPOUND,
 
   // Machine presses, pulldowns, supported rows, a squat limited by what the hands hold, hip thrust.
   'machine-chest-press': SUPPORTED_COMPOUND,
@@ -89,6 +100,20 @@ export const CATALOG_REST_SECONDS: Readonly<Record<string, number>> = {
   'dumbbell-row': SUPPORTED_COMPOUND,
   'goblet-squat': SUPPORTED_COMPOUND,
   'hip-thrust': SUPPORTED_COMPOUND,
+  // Push-ups sit a tier below a dumbbell press: the hands carry 64–74 % of body
+  // weight (Ebben et al. 2011; Gouvali and Boudolos 2005) and the floor steadies
+  // both ends. Band pulls take their machine's tier, a kettlebell goblet squat
+  // the dumbbell one's; the Nordic curl is the heaviest single-joint lift, an
+  // eccentric past what the hamstrings could lift.
+  'push-up': SUPPORTED_COMPOUND,
+  'deficit-push-up': SUPPORTED_COMPOUND,
+  'decline-push-up': SUPPORTED_COMPOUND,
+  'close-grip-push-up': SUPPORTED_COMPOUND,
+  'band-assisted-pull-up': SUPPORTED_COMPOUND,
+  'band-lat-pulldown': SUPPORTED_COMPOUND,
+  'band-row': SUPPORTED_COMPOUND,
+  'kettlebell-goblet-squat': SUPPORTED_COMPOUND,
+  'nordic-hamstring-curl': SUPPORTED_COMPOUND,
 
   // Leg extension and curls, flyes, pullovers, back extension.
   'leg-extension': LARGE_ISOLATION,
@@ -100,6 +125,9 @@ export const CATALOG_REST_SECONDS: Readonly<Record<string, number>> = {
   pullover: LARGE_ISOLATION,
   'cable-pullover': LARGE_ISOLATION,
   'back-extension': LARGE_ISOLATION,
+  // The machine-free leg curl and leg extension.
+  'sliding-leg-curl': LARGE_ISOLATION,
+  'sissy-squat': LARGE_ISOLATION,
 
   // Curls, triceps extensions, raises and rear-delt flies, calves, abs.
   'barbell-curl': SMALL_ISOLATION,
@@ -132,4 +160,8 @@ export const CATALOG_REST_SECONDS: Readonly<Record<string, number>> = {
   'cable-crunch': SMALL_ISOLATION,
   'decline-sit-up': SMALL_ISOLATION,
   'machine-crunch': SMALL_ISOLATION,
+  // Rear delts on a band, abs on the pull-up bar.
+  'band-face-pull': SMALL_ISOLATION,
+  'band-pull-apart': SMALL_ISOLATION,
+  'hanging-knee-raise': SMALL_ISOLATION,
 };

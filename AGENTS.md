@@ -700,8 +700,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   number is ONE dumbbell and the count is never asked** (owner's call, 2026-11-24): it is the
   exercise's, computed once on the card (`exerciseHands`: one for a lift that holds ONE dumbbell in
   both hands — seated French press, goblet squat, pullover —, for a kettlebell (one bell), and for a
-  unilateral lift except those done with a pair (`PAIR_PER_SIDE`: the split squat and the lunges
-  load the working leg with both); else a pair) and passed down as `hands`, stamped by
+  unilateral lift except those done with a pair (`PAIR_PER_SIDE`: the split squats, the lunges,
+  the step-up and the single-leg RDL load the working leg with both); else a pair) and passed down as `hands`, stamped by
   `reconcileLoad` on every write and by `seedRow` on every prefill, whatever a draft or an older
   set carried; `LoadDetail.hands` stays wire format and volume still counts a pair twice. The row
   says "per side" only where the number IS one side's (not a split squat's pair).

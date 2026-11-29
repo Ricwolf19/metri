@@ -262,6 +262,16 @@ describe('reconcileLoad', () => {
     expect(hands('walking-lunge', true)).toBe(2);
     // A kettlebell is one bell: a custom swing never counts twice.
     expect(hands('u1-swing', false, 'kettlebell')).toBe(1);
+    // The home lifts that work one leg hold a dumbbell in each hand; a bell is one.
+    for (const id of [
+      'split-squat',
+      'front-foot-elevated-split-squat',
+      'step-up',
+      'single-leg-romanian-deadlift',
+    ])
+      expect(hands(id, true)).toBe(2);
+    expect(hands('kettlebell-swing', false, 'kettlebell')).toBe(1);
+    expect(hands('kettlebell-goblet-squat', false, 'kettlebell')).toBe(1);
     expect(hasLoadDetail({ load: dumbbells })).toBe(true);
     expect(hasLoadDetail(null)).toBe(false);
   });

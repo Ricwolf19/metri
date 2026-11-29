@@ -145,6 +145,41 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     es: 'Gemelos a una pierna con mancuerna',
     en: 'Single-Leg Dumbbell Calf Raise',
   },
+  // Home training (seed v19)
+  'push-up': { es: 'Lagartijas', en: 'Push-Up' },
+  'deficit-push-up': { es: 'Lagartijas con déficit', en: 'Deficit Push-Up' },
+  'decline-push-up': {
+    es: 'Lagartijas declinadas (pies elevados)',
+    en: 'Decline Push-Up (Feet Elevated)',
+  },
+  'close-grip-push-up': { es: 'Lagartijas con agarre cerrado', en: 'Close-Grip Push-Up' },
+  'dumbbell-floor-press': { es: 'Press en el suelo con mancuernas', en: 'Dumbbell Floor Press' },
+  'chin-up': { es: 'Dominadas supinas', en: 'Chin-Up' },
+  'negative-pull-up': { es: 'Dominadas negativas', en: 'Negative Pull-Up' },
+  'band-assisted-pull-up': { es: 'Dominadas asistidas con banda', en: 'Band-Assisted Pull-Up' },
+  'band-lat-pulldown': { es: 'Jalón al pecho con banda', en: 'Band Lat Pulldown' },
+  'band-row': { es: 'Remo con banda', en: 'Band Row' },
+  'band-face-pull': { es: 'Face pull con banda', en: 'Band Face Pull' },
+  'band-pull-apart': { es: 'Pull-apart con banda', en: 'Band Pull-Apart' },
+  'split-squat': { es: 'Desplante estático con mancuernas', en: 'Dumbbell Split Squat' },
+  'front-foot-elevated-split-squat': {
+    es: 'Desplante con pie delantero elevado',
+    en: 'Front-Foot-Elevated Split Squat',
+  },
+  'step-up': { es: 'Subida al banco con mancuernas', en: 'Dumbbell Step-Up' },
+  'single-leg-romanian-deadlift': {
+    es: 'Peso muerto rumano a una pierna',
+    en: 'Single-Leg Romanian Deadlift',
+  },
+  'nordic-hamstring-curl': { es: 'Curl nórdico', en: 'Nordic Hamstring Curl' },
+  'sliding-leg-curl': { es: 'Curl femoral deslizante', en: 'Sliding Leg Curl' },
+  'sissy-squat': { es: 'Sentadilla sissy', en: 'Sissy Squat' },
+  'kettlebell-swing': { es: 'Swing con kettlebell', en: 'Kettlebell Swing' },
+  'kettlebell-goblet-squat': {
+    es: 'Sentadilla goblet con kettlebell',
+    en: 'Kettlebell Goblet Squat',
+  },
+  'hanging-knee-raise': { es: 'Elevación de rodillas colgado', en: 'Hanging Knee Raise' },
 };
 
 /** Technique cues per exercise id. */
@@ -1999,6 +2034,624 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       notes: [
         'The cable keeps tension where the dumbbell loses it; useful as a **finisher** at the end of the triceps work.',
       ],
+    },
+  },
+  // ── Home training (seed v19): lowering takes about 3 s throughout ──────────
+  'push-up': {
+    es: {
+      summary:
+        'Un press con tu cuerpo como peso: manos un poco más abiertas que los hombros, cuerpo rígido de la cabeza a los talones y el pecho al suelo en cada repetición.',
+      execution: [
+        'Manos bajo los hombros o un poco por fuera, dedos al frente; aprieta glúteos y abdomen para que la cadera no se hunda.',
+        'Baja en unos 3 s hasta tocar el suelo con el pecho, con los codos a unos 45° del cuerpo.',
+        'Empuja el suelo hasta estirar los codos, con la misma profundidad en cada repetición.',
+      ],
+      mistakes: [
+        'Medias repeticiones: quedarte corto del suelo lo convierte en otro ejercicio, más fácil.',
+        'Cadera hundida o levantada: el cuerpo se mueve como una plancha.',
+      ],
+      notes: [
+        '¿Pasas de 20? Cambia a lagartijas con déficit o declinadas, o ponte una mochila con peso y registra cuánto pesa.',
+      ],
+    },
+    en: {
+      summary:
+        'A press with your body as the weight: hands a little wider than the shoulders, body rigid from head to heels, chest to the floor on every rep.',
+      execution: [
+        'Hands under or just outside the shoulders, fingers forward; squeeze the glutes and brace the abs so the hips never sag.',
+        'Lower for about 3 s until the chest touches the floor, elbows about 45° from the body.',
+        'Push the floor away to straight elbows, the same depth every rep.',
+      ],
+      mistakes: [
+        'Half reps: stopping short of the floor makes it a different, easier exercise.',
+        'Hips sagging or piking: the body moves as one plank.',
+      ],
+      notes: [
+        'Past 20 reps? Move to the deficit or the decline push-up, or wear a loaded backpack and log its weight.',
+      ],
+    },
+  },
+  'deficit-push-up': {
+    es: {
+      summary:
+        'Lagartijas con las manos elevadas sobre agarres, discos o mancuernas fijas para que el pecho baje por debajo de ellas: más recorrido abajo, donde el pecho está más estirado.',
+      execution: [
+        'Dos apoyos estables (agarres para lagartijas, discos, mancuernas hexagonales) a la anchura de los hombros; muñecas rectas.',
+        'Baja en unos 3 s hasta que el pecho pase el nivel de las manos, tan hondo como el hombro permita sin dolor.',
+        'Detente un instante y empuja hasta estirar los codos.',
+      ],
+      mistakes: [
+        'Apoyos que ruedan o se vuelcan: una mancuerna ajustable redonda no es un agarre.',
+        'Forzar una profundidad que el hombro no tolera: el recorrido extra son unos centímetros.',
+      ],
+    },
+    en: {
+      summary:
+        'A push-up with the hands raised on handles, plates or fixed dumbbells so the chest sinks below them: more range at the bottom, where the chest is most stretched.',
+      execution: [
+        'Two stable supports (push-up handles, plates, hex dumbbells) shoulder-width apart; wrists straight.',
+        'Lower for about 3 s until the chest passes the level of the hands, as deep as the shoulders allow without pain.',
+        'Pause a moment, then press to straight elbows.',
+      ],
+      mistakes: [
+        'Supports that roll or tip: a round adjustable dumbbell is not a handle.',
+        "Forcing depth the shoulders don't tolerate: the extra range is a few centimetres.",
+      ],
+    },
+  },
+  'decline-push-up': {
+    es: {
+      summary:
+        'Lagartijas con los pies sobre el banco o una silla: las manos cargan cerca del 70–74 % de tu peso en vez del 64 %, y el empuje se va hacia la parte alta del pecho.',
+      execution: [
+        'Pies en el banco (de 30 a 60 cm de alto), manos en el suelo un poco más abiertas que los hombros, cuerpo en línea.',
+        'Baja en unos 3 s hasta que el pecho casi toque el suelo.',
+        'Sube sin levantar la cadera.',
+      ],
+      mistakes: [
+        'Levantar la cadera para que cueste menos.',
+        'Buscar el suelo con la cara: baja el pecho, no la barbilla.',
+      ],
+    },
+    en: {
+      summary:
+        'Push-ups with the feet on the bench or a chair: the hands carry about 70–74 % of your body weight instead of about 64 %, and the press moves toward the upper chest.',
+      execution: [
+        'Feet on the bench (30–60 cm high), hands on the floor slightly wider than the shoulders, body in one line.',
+        'Lower for about 3 s until the chest nearly touches the floor.',
+        'Press up without piking the hips.',
+      ],
+      mistakes: [
+        'Piking the hips to make it easier.',
+        'Reaching for the floor with the face: the chest goes down, not the chin.',
+      ],
+    },
+  },
+  'close-grip-push-up': {
+    es: {
+      summary:
+        'Lagartijas con las manos bajo los hombros y los codos rozando las costillas: el tríceps toma el relevo del pecho.',
+      execution: [
+        'Manos justo debajo de los hombros, dedos al frente.',
+        'Baja en unos 3 s con los codos pegados al cuerpo, hacia atrás, hasta que el pecho casi toque el suelo.',
+        'Sube hasta bloquear del todo los codos.',
+      ],
+      mistakes: [
+        'Juntar las manos en diamante: castiga las muñecas; con la anchura de los hombros basta.',
+        'Abrir los codos: entonces es una lagartija normal.',
+      ],
+    },
+    en: {
+      summary:
+        'Push-ups with the hands under the shoulders and the elbows brushing the ribs: the triceps take over from the chest.',
+      execution: [
+        'Hands directly under the shoulders, fingers forward.',
+        'Lower for about 3 s with the elbows tracking back along the body until the chest nearly touches the floor.',
+        'Press to full elbow lockout.',
+      ],
+      mistakes: [
+        'Hands together in a diamond: hard on the wrists; shoulder width is enough.',
+        'Elbows flaring out: then it is a regular push-up.',
+      ],
+    },
+  },
+  'dumbbell-floor-press': {
+    es: {
+      summary:
+        'El press banca con mancuernas tumbado en el suelo, para cuando no hay banco: el suelo frena los codos un poco antes, así que el recorrido es menor pero el press es el mismo.',
+      execution: [
+        'Tumbado con las rodillas dobladas, una mancuerna en cada mano sobre el pecho y las escápulas juntas.',
+        'Baja en unos 3 s hasta apoyar los brazos en el suelo, a unos 45° del cuerpo.',
+        'Deja que se asienten un instante y empuja hasta estirar los codos.',
+      ],
+      mistakes: ['Rebotar los codos en el suelo.', 'Codos abiertos a 90°: castiga el hombro.'],
+    },
+    en: {
+      summary:
+        'The dumbbell bench press lying on the floor, for when there is no bench: the floor stops the elbows a little early, so the range is shorter but the press is the same.',
+      execution: [
+        'Lie with the knees bent, a dumbbell in each hand over the chest, shoulder blades pulled together.',
+        'Lower for about 3 s until the upper arms rest on the floor, about 45° from the body.',
+        'Let them settle a moment, then press to straight elbows.',
+      ],
+      mistakes: ['Bouncing the elbows off the floor.', 'Elbows out at 90°: hard on the shoulders.'],
+    },
+  },
+  'chin-up': {
+    es: {
+      summary:
+        'Dominada con las palmas hacia ti y las manos a la anchura de los hombros: el bíceps ayuda más, así que casi todos hacen más repeticiones que con agarre prono.',
+      execution: [
+        'Cuélgate con los brazos estirados; baja los hombros antes de doblar los codos.',
+        'Sube hasta que la barbilla pase la barra, llevando los codos hacia las costillas.',
+        'Baja en unos 3 s hasta colgar del todo: cada repetición empieza con los brazos estirados.',
+      ],
+      mistakes: [
+        'Balancearte o patear: las repeticiones dejan de ser comparables.',
+        'Medias repeticiones desde los brazos doblados.',
+      ],
+      notes: [
+        '¿Pasas del rango? Ponte una mochila con peso y registra cuánto pesa. ¿No llegas al mínimo? Cambia a dominadas asistidas con banda o a negativas lentas.',
+      ],
+    },
+    en: {
+      summary:
+        'A pull-up with the palms facing you, hands about shoulder-width: the biceps help more, so most people get more reps than overhand.',
+      execution: [
+        'Hang with straight arms; pull the shoulders down before the elbows bend.',
+        'Pull until the chin clears the bar, elbows driving toward the ribs.',
+        'Lower for about 3 s to a full hang: every rep starts from straight arms.',
+      ],
+      mistakes: [
+        'Kipping or swinging: the reps stop being comparable.',
+        'Half reps from bent arms.',
+      ],
+      notes: [
+        'Past the top of the range? Wear a loaded backpack and log its weight. Short of the bottom? Swap to the band-assisted pull-up or slow negatives.',
+      ],
+    },
+  },
+  'negative-pull-up': {
+    es: {
+      summary:
+        'Solo la mitad de bajada de una dominada: sube con ayuda hasta arriba y baja lo más lento que puedas. Construye la fuerza para tus primeras dominadas completas.',
+      execution: [
+        'Usa una silla para dejar la barbilla sobre la barra, con agarre prono un poco más abierto que los hombros.',
+        'Baja en 3–5 s, con control todo el recorrido, hasta colgar del todo.',
+        'Vuelve a subir con la silla: una repetición es una bajada lenta.',
+      ],
+      mistakes: [
+        'Dejarte caer en el último tercio: abajo es donde más cuenta.',
+        'Saltar hasta arriba y perder el control.',
+      ],
+    },
+    en: {
+      summary:
+        'Only the lowering half of a pull-up: step up to the top, then lower yourself as slowly as you can. It builds the strength for your first full reps.',
+      execution: [
+        'Use a chair to get the chin over the bar, overhand grip a little wider than the shoulders.',
+        'Lower for 3–5 s, controlled all the way, to a full hang.',
+        'Step back up: one rep is one slow lowering.',
+      ],
+      mistakes: [
+        'Dropping through the last third: the bottom counts most.',
+        'Jumping into the top and losing control.',
+      ],
+    },
+  },
+  'band-assisted-pull-up': {
+    es: {
+      summary:
+        'Dominada con una banda de circuito bajo una rodilla o un pie que te quita parte del peso: repeticiones completas mientras llegas a hacerlas sin ayuda.',
+      execution: [
+        'Pasa la banda por la barra, bájala y mete una rodilla o un pie en ella; luego agárrate.',
+        'Sube hasta que la barbilla pase la barra.',
+        'Baja en unos 3 s hasta estirar los brazos.',
+      ],
+      mistakes: [
+        'Dejar que la banda te lance desde abajo: controla el colgado.',
+        'Registrar la banda como peso: ayuda en vez de cargar, así que deja el peso vacío y anota la banda en las notas del ejercicio.',
+      ],
+      notes: [
+        'Si pasas del rango, usa una banda más ligera; después de la más ligera, haz dominadas completas.',
+      ],
+    },
+    en: {
+      summary:
+        'A pull-up with a loop band under one knee or foot taking part of your weight: full reps while you build up to unassisted ones.',
+      execution: [
+        'Loop the band over the bar, pull it down and step one knee or foot into it, then take your grip.',
+        'Pull until the chin clears the bar.',
+        'Lower for about 3 s to straight arms.',
+      ],
+      mistakes: [
+        'Letting the band throw you out of the bottom: control the hang.',
+        'Logging the band as weight: it helps rather than loads, so leave the weight empty and note the band in the exercise notes.',
+      ],
+      notes: [
+        'Past the top of the range, move to a lighter band; after the lightest, do full pull-ups.',
+      ],
+    },
+  },
+  'band-lat-pulldown': {
+    es: {
+      summary:
+        'Un jalón con la banda anclada por encima de ti, en la barra de dominadas o con un anclaje en lo alto de la puerta, para los días sin barra.',
+      execution: [
+        'Ancla la banda arriba, siéntate o arrodíllate frente a ella con los brazos estirados y la banda ya tensa.',
+        'Lleva las manos a la parte alta del pecho, codos hacia abajo y un poco atrás.',
+        'Vuelve despacio hasta estirar los brazos.',
+      ],
+      mistakes: [
+        'Echarte muy atrás: se convierte en un remo.',
+        'Empezar con la banda floja: aléjate hasta que tire arriba.',
+      ],
+    },
+    en: {
+      summary:
+        'A pulldown with a band anchored above you, over the pull-up bar or a door anchor at the top of the door, for days without a bar.',
+      execution: [
+        'Anchor the band high, sit or kneel facing it, arms straight overhead with the band already taut.',
+        'Pull the hands to the upper chest, elbows down and slightly back.',
+        'Return slowly to straight arms.',
+      ],
+      mistakes: [
+        'Leaning far back: it turns into a row.',
+        'Starting with a slack band: move back until it pulls at the top.',
+      ],
+    },
+  },
+  'band-row': {
+    es: {
+      summary:
+        'Un remo con la banda anclada a la altura del pecho (anclaje de puerta): de pie, un pie adelantado, lleva los agarres hacia las costillas.',
+      execution: [
+        'Ancla a la altura del pecho y aléjate hasta que la banda quede tensa con los brazos estirados.',
+        'Lleva los codos atrás, más allá de las costillas, juntando las escápulas.',
+        'Vuelve despacio hasta estirar los brazos.',
+      ],
+      mistakes: [
+        'Balancear el torso hacia atrás para acabar la repetición.',
+        'Subir los hombros hacia las orejas.',
+      ],
+    },
+    en: {
+      summary:
+        'A row with a band anchored at chest height (a door anchor): stand in a split stance and pull the handles to the ribs.',
+      execution: [
+        'Anchor at chest height and step back until the band is taut with straight arms.',
+        'Pull the elbows back past the ribs, shoulder blades together.',
+        'Return slowly to straight arms.',
+      ],
+      mistakes: ['Rocking the torso back to finish the rep.', 'Shrugging toward the ears.'],
+    },
+  },
+  'band-face-pull': {
+    es: {
+      summary:
+        'Una banda anclada a la altura de la cara que llevas hacia la frente con los codos altos: hombro posterior y espalda alta, el contrapeso de tanto press.',
+      execution: [
+        'Ancla a la altura de la cara, agarra con las palmas hacia abajo y aléjate hasta tensarla.',
+        'Tira hacia la frente con los codos altos y abiertos hasta tener las manos junto a las orejas.',
+        'Aguanta un instante y vuelve con control.',
+      ],
+      mistakes: [
+        'Tirar hacia el pecho con los codos bajos: eso es un remo.',
+        'Echarte atrás para mover una banda demasiado fuerte.',
+      ],
+    },
+    en: {
+      summary:
+        'A band anchored at face height, pulled to the forehead with high elbows: rear delts and upper back, the counterweight to all the pressing.',
+      execution: [
+        'Anchor at face height, grip palms down, step back until taut.',
+        'Pull toward the forehead with the elbows high and wide until the hands are beside the ears.',
+        'Hold a moment and return under control.',
+      ],
+      mistakes: [
+        'Pulling to the chest with low elbows: that is a row.',
+        'Leaning back to move a band that is too strong.',
+      ],
+    },
+  },
+  'band-pull-apart': {
+    es: {
+      summary:
+        'Sujeta una banda a la altura de los hombros con los brazos estirados y sepárala hasta que toque el pecho: hombro posterior sin ningún anclaje.',
+      execution: [
+        'Manos en la banda a la anchura de los hombros, brazos estirados al frente a la altura de los hombros.',
+        'Separa las manos hasta que la banda toque el pecho, juntando las escápulas.',
+        'Vuelve despacio; con un agarre más cerrado cuesta más.',
+      ],
+      mistakes: ['Doblar los codos para engañar a la banda.', 'Arquear la zona lumbar.'],
+    },
+    en: {
+      summary:
+        'Hold a band at shoulder height with straight arms and pull it apart until it touches the chest: rear delts with no anchor at all.',
+      execution: [
+        'Hands shoulder-width on the band, arms straight in front at shoulder height.',
+        'Pull the hands apart until the band touches the chest, shoulder blades squeezed.',
+        'Return slowly; a narrower grip makes it harder.',
+      ],
+      mistakes: ['Bending the elbows to cheat the band.', 'Arching the lower back.'],
+    },
+  },
+  'split-squat': {
+    es: {
+      summary:
+        'Un desplante estático con una mancuerna en cada mano: los dos pies se quedan fijos y trabaja la pierna de delante. Es el paso previo a la sentadilla búlgara.',
+      execution: [
+        'Zancada larga, pie delantero apoyado entero, talón de atrás levantado, torso erguido.',
+        'Baja en unos 3 s hasta que la rodilla de atrás casi toque el suelo.',
+        'Sube empujando con todo el pie de delante; termina una pierna y luego la otra.',
+      ],
+      mistakes: [
+        'Una zancada corta que levanta el talón de delante.',
+        'Empujar con el pie de atrás: solo equilibra.',
+      ],
+    },
+    en: {
+      summary:
+        'A static lunge with a dumbbell in each hand: both feet stay planted and the front leg does the work. It is the step before the Bulgarian split squat.',
+      execution: [
+        'Long stance, front foot flat, back heel up, torso tall.',
+        'Lower for about 3 s until the back knee nearly touches the floor.',
+        'Drive up through the whole front foot; finish one leg, then the other.',
+      ],
+      mistakes: [
+        'A short stance that lifts the front heel.',
+        'Pushing off the back foot: it only balances.',
+      ],
+    },
+  },
+  'front-foot-elevated-split-squat': {
+    es: {
+      summary:
+        'Un desplante estático con el pie delantero sobre un escalón o un disco (de 5 a 15 cm): la rodilla de atrás baja más, así que la pierna de delante trabaja con más recorrido.',
+      execution: [
+        'Pie delantero sobre un escalón estable, una mancuerna en cada mano, talón de atrás levantado.',
+        'Baja en unos 3 s hasta que la rodilla de atrás pase la altura del escalón.',
+        'Sube empujando con el pie de delante; una pierna y luego la otra.',
+      ],
+      mistakes: [
+        'Un escalón que se desliza.',
+        'Recortar la profundidad al cansarte: el recorrido extra es lo que cuenta.',
+      ],
+    },
+    en: {
+      summary:
+        'A split squat with the front foot on a step or a plate (5–15 cm): the back knee drops lower, so the front leg works through more range.',
+      execution: [
+        'Front foot on a stable step, a dumbbell in each hand, back heel up.',
+        'Lower for about 3 s until the back knee passes the height of the step.',
+        'Drive up through the front foot; one leg, then the other.',
+      ],
+      mistakes: [
+        'A step that slides.',
+        'Cutting the depth as you tire: the extra range is the point.',
+      ],
+    },
+  },
+  'step-up': {
+    es: {
+      summary:
+        'Sube al banco o a un escalón firme con una mancuerna en cada mano y ponte de pie sobre una pierna.',
+      execution: [
+        'Todo el pie sobre el banco, la rodilla sobre el pie.',
+        'Ponte de pie empujando con el pie de arriba; el de atrás solo toca el suelo, nunca empuja.',
+        'Baja en unos 3 s hasta el suelo; una pierna y luego la otra.',
+      ],
+      mistakes: [
+        'Rebotar con el pie del suelo.',
+        'Un banco que se vuelca: compruébalo antes de cargarlo.',
+      ],
+    },
+    en: {
+      summary:
+        'Step onto the bench or a sturdy step with a dumbbell in each hand and stand up on one leg.',
+      execution: [
+        'Whole foot on the bench, knee over the foot.',
+        'Stand up by driving through the top foot; the back foot only touches the floor, never pushes.',
+        'Lower for about 3 s back to the floor; one leg, then the other.',
+      ],
+      mistakes: ['Bouncing off the floor foot.', 'A bench that tips: check it before loading it.'],
+    },
+  },
+  'single-leg-romanian-deadlift': {
+    es: {
+      summary:
+        'El peso muerto rumano sobre una pierna, con una mancuerna en cada mano: cada pierna carga todo el peso, el doble de lo que tus mancuernas pueden pedirle al femoral y al glúteo.',
+      execution: [
+        'De pie sobre una pierna con la rodilla un poco flexionada; la pierna libre va hacia atrás mientras el torso se inclina, con la cadera paralela al suelo.',
+        'Baja las mancuernas pegadas a la espinilla en unos 3 s hasta sentir el estiramiento del femoral, con la espalda recta.',
+        'Lleva la cadera adelante para subir; una pierna y luego la otra.',
+      ],
+      mistakes: ['Abrir la cadera hacia la pierna libre.', 'Redondear la espalda para bajar más.'],
+      notes: [
+        '¿El equilibrio te corta la serie? Apoya suavemente la punta del pie de atrás en el suelo: la pierna de delante sigue haciendo el trabajo.',
+      ],
+    },
+    en: {
+      summary:
+        'The Romanian deadlift on one leg, a dumbbell in each hand: each leg carries the whole load, doubling what your dumbbells can ask of the hamstrings and glutes.',
+      execution: [
+        'Stand on one leg, knee soft; the free leg travels back as the torso tips forward, hips square to the floor.',
+        'Lower the dumbbells along the shin for about 3 s until the hamstring stretches, back flat.',
+        'Drive the hips forward to stand; one leg, then the other.',
+      ],
+      mistakes: ['Opening the hips toward the free leg.', 'Rounding the back to reach lower.'],
+      notes: [
+        'Balance ending the set early? Rest the toes of the back foot lightly on the floor behind you; the front leg still does the work.',
+      ],
+    },
+  },
+  'nordic-hamstring-curl': {
+    es: {
+      summary:
+        'De rodillas con los tobillos sujetos, deja caer el cuerpo hacia delante lo más lento que puedas: el femoral frena más carga de la que podría levantar.',
+      execution: [
+        'De rodillas sobre un cojín, tobillos sujetos bajo un sofá pesado o una correa en la puerta, cuerpo recto de las rodillas a la cabeza.',
+        'Inclínate hacia delante en 3–5 s con la cadera bloqueada, resistiendo todo lo que puedas.',
+        'Frénate con las manos, empuja suave para volver y recolócate: una repetición es una bajada lenta.',
+      ],
+      mistakes: [
+        'Doblar la cadera para acortar la palanca.',
+        'Desplomarte en el último tercio: empieza a frenar antes.',
+      ],
+      notes: [
+        '¿Demasiado difícil? Sujeta una banda anclada delante de ti para que te ayude. ¿Ya cuesta menos? Baja más antes de frenarte.',
+      ],
+    },
+    en: {
+      summary:
+        'Kneel with the ankles anchored and lower your body forward as slowly as you can: the hamstrings brake more load than they could lift.',
+      execution: [
+        'Kneel on a cushion, ankles anchored under a heavy couch or a strap in a door, body straight from knees to head.',
+        'Lean forward for 3–5 s with the hips locked, resisting as long as you can.',
+        'Catch yourself with the hands, push back up lightly and reset: one rep is one slow lowering.',
+      ],
+      mistakes: [
+        'Bending at the hips to shorten the lever.',
+        'Collapsing in the last third: start braking earlier.',
+      ],
+      notes: [
+        'Too hard? Hold a band anchored in front of you to help. Getting easier? Lower further before you catch yourself.',
+      ],
+    },
+  },
+  'sliding-leg-curl': {
+    es: {
+      summary:
+        'Boca arriba con los talones sobre una toalla o deslizadores y la cadera elevada, lleva los talones hacia ti: un curl femoral sin máquina.',
+      execution: [
+        'Talones sobre una toalla en un suelo liso (deslizadores en alfombra), cadera elevada en puente.',
+        'Lleva los talones hacia los glúteos sin bajar la cadera.',
+        'Desliza despacio hasta casi estirar las piernas: la vuelta es la mitad difícil.',
+      ],
+      mistakes: ['Dejar caer la cadera al estirar las piernas.', 'Apresurar la vuelta.'],
+      notes: ['¿Pasas de 15? Hazlo a una pierna.'],
+    },
+    en: {
+      summary:
+        'On your back with the heels on a towel or sliders, hips lifted, curl the heels toward you: a leg curl without a machine.',
+      execution: [
+        'Heels on a towel on a smooth floor (sliders on carpet), hips raised in a bridge.',
+        'Pull the heels toward the glutes, keeping the hips up.',
+        'Slide out slowly to nearly straight legs: the way out is the hard half.',
+      ],
+      mistakes: ['Letting the hips drop as the legs straighten.', 'Rushing the way out.'],
+      notes: ['Past 15 reps? Do it one leg at a time.'],
+    },
+  },
+  'sissy-squat': {
+    es: {
+      summary:
+        'Talones arriba, rodillas adelante y cadera estirada, inclinándote atrás mientras doblas las rodillas: el cuádriceps trabaja duro sin ninguna carga.',
+      execution: [
+        'Sujétate al marco de una puerta con una mano, pies a la anchura de la cadera, sobre las puntas.',
+        'Lleva las rodillas adelante e inclínate atrás para que rodillas, cadera y hombros sigan en línea; baja en unos 3 s hasta donde estés cómodo.',
+        'Estira las rodillas para subir, con la cadera siempre estirada.',
+      ],
+      mistakes: [
+        'Echar la cadera atrás: eso es una sentadilla.',
+        'Bajar más de lo que tolera la rodilla: gana recorrido semana a semana.',
+      ],
+      notes: ['El dolor de rodilla es una señal de alto; cambia a subidas al banco.'],
+    },
+    en: {
+      summary:
+        'Heels up, knees forward and hips straight, leaning back as the knees bend: the quads work hard with no load at all.',
+      execution: [
+        'Hold a door frame with one hand, feet hip-width, up on the balls of the feet.',
+        'Bend the knees forward and lean back so knees, hips and shoulders stay in one line; lower for about 3 s as far as is comfortable.',
+        'Straighten the knees to come up, hips still straight.',
+      ],
+      mistakes: [
+        'Sitting back at the hips: that is a squat.',
+        'Going deeper than the knees tolerate: build the range over weeks.',
+      ],
+      notes: ['Knee pain is a stop sign; swap to step-ups.'],
+    },
+  },
+  'kettlebell-swing': {
+    es: {
+      summary:
+        'Una bisagra de cadera rápida con una kettlebell: la cadera se extiende de golpe y la kettlebell flota hasta la altura del pecho. Potencia para glúteo y femoral.',
+      execution: [
+        'Pies algo más abiertos que la cadera, la kettlebell un paso por delante; inclínate y agárrala con las dos manos.',
+        'Llévala atrás entre las piernas y extiende la cadera de golpe hasta quedar erguido; los brazos solo la guían.',
+        'Déjala caer de vuelta a la bisagra y encadena la siguiente repetición.',
+      ],
+      mistakes: [
+        'Convertir el swing en una sentadilla: la cadera va atrás, no abajo.',
+        'Subirla con los brazos o echarte atrás arriba.',
+      ],
+    },
+    en: {
+      summary:
+        'A fast hip hinge with one kettlebell: the hips snap forward and float the bell to chest height. Power for the glutes and hamstrings.',
+      execution: [
+        'Feet a little wider than the hips, the bell a step in front; hinge and grip it with both hands.',
+        'Hike it back between the legs, then snap the hips forward to stand tall; the arms only guide.',
+        'Let it fall back into the hinge and flow into the next rep.',
+      ],
+      mistakes: [
+        'Squatting the swing: the hips go back, not down.',
+        'Lifting with the arms or leaning back at the top.',
+      ],
+    },
+  },
+  'kettlebell-goblet-squat': {
+    es: {
+      summary: 'La sentadilla goblet con una kettlebell sujeta por las asas contra el pecho.',
+      execution: [
+        'Sujeta la kettlebell por las asas contra el pecho, codos debajo.',
+        'Siéntate entre los talones en unos 3 s, torso erguido, tan hondo como la espalda siga recta.',
+        'Sube empujando con todo el pie.',
+      ],
+      mistakes: [
+        'Dejar que la kettlebell te tire el pecho hacia delante.',
+        'Rodillas hacia dentro.',
+      ],
+    },
+    en: {
+      summary: 'The goblet squat with a kettlebell held by the horns against the chest.',
+      execution: [
+        'Hold the bell by the horns against the chest, elbows under it.',
+        'Sit down between the heels for about 3 s, torso tall, as deep as the back stays flat.',
+        'Stand up through the whole foot.',
+      ],
+      mistakes: ['Letting the bell pull the chest forward.', 'Knees caving in.'],
+    },
+  },
+  'hanging-knee-raise': {
+    es: {
+      summary:
+        'Cuélgate de la barra de dominadas y sube las rodillas enrollando la pelvis: abdomen con la barra que ya tienes.',
+      execution: [
+        'Cuélgate con los brazos estirados, piernas juntas, sin balanceo.',
+        'Sube las rodillas por encima de la cadera e inclina la pelvis hacia arriba, apuntando las rodillas al pecho.',
+        'Baja en unos 3 s y frena el balanceo antes de la siguiente.',
+      ],
+      mistakes: [
+        'Balancearte: los flexores de cadera se llevan la repetición.',
+        'Quedarte a la altura de la cadera: la inclinación de la pelvis es lo que trabaja el abdomen.',
+      ],
+      notes: ['¿Se te cansa antes el agarre? Haz el crunch en el suelo.'],
+    },
+    en: {
+      summary:
+        'Hang from the pull-up bar and raise the knees, curling the pelvis up: ab work with the bar you already have.',
+      execution: [
+        'Hang with straight arms, legs together, no swing.',
+        'Raise the knees past the hips and tilt the pelvis up, pointing the knees at the chest.',
+        'Lower for about 3 s and stop the swing before the next rep.',
+      ],
+      mistakes: [
+        'Swinging: the hip flexors take the rep.',
+        "Stopping at hip height: the pelvic tilt is the abs' part.",
+      ],
+      notes: ['Grip giving out first? Use the floor crunch.'],
     },
   },
 };

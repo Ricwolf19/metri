@@ -223,12 +223,16 @@ const ONE_DUMBBELL: ReadonlySet<string> = new Set([
 /**
  * Unilateral catalog lifts done with a dumbbell in EACH hand: one leg works,
  * both dumbbells load it, so the pair counts — a split squat or a lunge is not
- * a single-arm row.
+ * a single-arm row. The single-leg RDL too: its drawing and its cues hold two.
  */
 const PAIR_PER_SIDE: ReadonlySet<string> = new Set([
   'bulgarian-split-squat',
   'walking-lunge',
   'reverse-lunge',
+  'split-squat',
+  'front-foot-elevated-split-squat',
+  'step-up',
+  'single-leg-romanian-deadlift',
 ]);
 
 /**
