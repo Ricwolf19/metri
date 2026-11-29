@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { MinusIcon, PlusIcon } from '@/components/icons';
 import { useT } from '@/i18n';
 import { haptic } from '@/lib/haptics';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { CONTROL_FONT_SCALE } from './typography';
@@ -16,7 +17,7 @@ type Props = {
   max?: number;
   step?: number;
   unsetSeed?: number;
-  /** Display formatter, e.g. seconds → `120s`. */
+  /** Display formatter, e.g. seconds → `120s`; the lifter's number style by default. */
   format?: (n: number) => string;
   /** Defaults to "Decrease {label}" / "Increase {label}". */
   decLabel?: string;
@@ -34,16 +35,17 @@ export const Stepper = ({
   max = Infinity,
   step = 1,
   unsetSeed,
-  format = String,
+  format,
   decLabel,
   incLabel,
 }: Props) => {
   const t = useT();
+  const { num } = useNumberFormat();
   const { brand } = useTheme();
   const canDec = value != null && value - step >= min;
   const canInc = value == null || value + step <= max;
   const seed = unsetSeed ?? (Number.isFinite(min) ? min : step);
-  const shown = value == null ? '—' : format(value);
+  const shown = value == null ? '—' : (format ?? num)(value);
   // Each button names the field it moves and reads the value it is moving.
   const a11yValue = { text: value == null ? t('common.notSet') : shown };
 
