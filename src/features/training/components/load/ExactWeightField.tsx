@@ -4,11 +4,10 @@ import { Input, UnitSuffix } from '@/components/ui';
 import { useT, type TranslationKey } from '@/i18n';
 import type { Units } from '@/lib/storage';
 
+import type { PickedMode } from '../../load-sheet';
+
 /** What the number stands for, per mode, and what Apply makes of it. */
-const COPY: Record<
-  'barbell' | 'machine' | 'dumbbell',
-  { label: TranslationKey; hint: TranslationKey }
-> = {
+const COPY: Record<PickedMode, { label: TranslationKey; hint: TranslationKey }> = {
   dumbbell: { label: 'load.exactPerDumbbell', hint: 'load.exactDumbbellHint' },
   machine: { label: 'load.exactWeight', hint: 'load.exactStackHint' },
   barbell: { label: 'load.exactWeight', hint: 'load.exactPlatesHint' },
@@ -28,7 +27,7 @@ export const ExactWeightField = ({
   value,
   onChange,
 }: {
-  mode: 'barbell' | 'machine' | 'dumbbell';
+  mode: PickedMode;
   unit: Units;
   value: string;
   onChange: (text: string) => void;

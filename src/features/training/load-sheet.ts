@@ -207,7 +207,7 @@ export const seedLoadSheet = ({
 /* ── Exact weight ─────────────────────────────────────────────────────── */
 
 /** The modes whose picks a typed number can stand in for. */
-type PickedMode = 'barbell' | 'machine' | 'dumbbell';
+export type PickedMode = 'barbell' | 'machine' | 'dumbbell';
 
 /**
  * Where the sheet offers "Exact weight": plates, a stack and dumbbells off a

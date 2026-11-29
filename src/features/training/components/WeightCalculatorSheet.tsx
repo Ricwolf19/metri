@@ -162,7 +162,13 @@ const LoadSheetForm = ({
   // clears the number, so the sheet never holds two weights at once.
   const exactIn = exactMode(v.mode, equipment);
   const exact = exactIn ? exactValue(v.exactText) : null;
-  const clearExact = () => set('exactText')('');
+  /** A pick (a plate, a pin, a dumbbell): the typed weight gives way to it. */
+  const pick =
+    <K extends keyof LoadSheetValues>(key: K) =>
+    (value: LoadSheetValues[K]) => {
+      set(key)(value);
+      set('exactText')('');
+    };
   const onExactText = (text: string) => {
     if (!exactIn) return;
     const next = capExactText(text, exactIn, unit);
@@ -188,14 +194,8 @@ const LoadSheetForm = ({
     [t, unit, nf.style],
   );
   // From the live value, not the render's: two quick taps must both land.
-  const onAddPlate = (p: number) => {
-    set('plates')(addPlate(form.getValues('plates'), p));
-    clearExact();
-  };
-  const onRemovePlate = (p: number) => {
-    set('plates')(removePlate(form.getValues('plates'), p));
-    clearExact();
-  };
+  const onAddPlate = (p: number) => pick('plates')(addPlate(form.getValues('plates'), p));
+  const onRemovePlate = (p: number) => pick('plates')(removePlate(form.getValues('plates'), p));
 
   /* ── Stack ───────────────────────────────────────────────────────────── */
   const base = num(v.baseText) ?? 0;
@@ -220,8 +220,7 @@ const LoadSheetForm = ({
   // just named the dumbbell in hand. One the rack already holds is only picked.
   const addExtra = (weight: number) => {
     if (rungOf(weights, weight) == null) setExtras(addRackExtra(unit, weight));
-    set('perHandText')(formatNumber(weight));
-    clearExact();
+    pick('perHandText')(formatNumber(weight));
   };
   const removeExtra = (weight: number) => {
     setExtras(removeRackExtra(unit, weight));
@@ -390,10 +389,7 @@ const LoadSheetForm = ({
           }}
           pins={pins}
           step={v.step}
-          onPick={(pin) => {
-            set('step')(pin);
-            clearExact();
-          }}
+          onPick={pick('step')}
           near={num(initialWeight)}
           expanded={pinsOpen}
           onExpandedChange={setPinsOpen}
@@ -404,10 +400,7 @@ const LoadSheetForm = ({
         <DumbbellLoadForm
           unit={unit}
           perHandText={v.perHandText}
-          onPerHandText={(text) => {
-            set('perHandText')(text);
-            clearExact();
-          }}
+          onPerHandText={pick('perHandText')}
           weights={weights}
           typed={equipment !== 'dumbbell'}
           missing={perHand == null && exact == null}
