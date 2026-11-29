@@ -18,8 +18,10 @@ import {
 import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 
+import { calcFormat } from '../_shared';
 import { CALC_CONTENT } from '../content';
 import { energySnapshot } from '../energy-snapshot';
 import { storeEnergySnapshot } from '../energy-snapshot.repo';
@@ -246,7 +248,8 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
   const setValue = (name: string, v: number | string) =>
     setValues((prev) => ({ ...prev, [name]: v }));
 
-  const result = useMemo(() => config.compute(values), [config, values]);
+  const { style } = useNumberFormat();
+  const result = useMemo(() => config.compute(values, calcFormat(style)), [config, values, style]);
   const { date } = useDateFormat();
   const { data: history } = useLiveQuery(calculationHistoryQuery(user?.id ?? '', id), [
     user?.id,

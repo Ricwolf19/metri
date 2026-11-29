@@ -1,4 +1,5 @@
 import type { TranslationKey } from '@/i18n/en';
+import type { NumberOptions } from '@/lib/number-format';
 
 export type CalcId =
   | 'onerm'
@@ -108,8 +109,11 @@ type CalcResult = {
 
 export type CalcValues = Record<string, number | string>;
 
+/** How a result writes its numbers: the lifter's style (`calcFormat`). */
+export type CalcFormat = (n: number, options?: NumberOptions) => string;
+
 export type CalcConfig = {
   id: CalcId;
   fields: CalcField[];
-  compute: (v: CalcValues) => CalcResult;
+  compute: (v: CalcValues, fmt: CalcFormat) => CalcResult;
 };

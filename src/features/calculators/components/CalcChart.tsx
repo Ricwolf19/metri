@@ -3,6 +3,7 @@ import Svg, { Circle, G } from 'react-native-svg';
 
 import { BarGraphic } from '@/components/BarGraphic';
 import { useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import type { CalcChart as Chart } from '../types';
 
@@ -13,6 +14,7 @@ const DIM: Record<Size, number> = { sm: 96, md: 132, lg: 168 };
 
 export const CalcChart = ({ chart, size = 'md' }: { chart: Chart; size?: Size }) => {
   const t = useT();
+  const { num } = useNumberFormat();
   const track = '#27272a';
   const dim = DIM[size];
 
@@ -148,7 +150,7 @@ export const CalcChart = ({ chart, size = 'md' }: { chart: Chart; size?: Size })
           </G>
         </Svg>
         <View className="absolute inset-0 items-center justify-center">
-          <Text className="font-mono-medium text-2xl text-ink-50">{value}</Text>
+          <Text className="font-mono-medium text-2xl text-ink-50">{num(value)}</Text>
         </View>
       </View>
       <Text className="mt-1 text-xs font-sans-medium" style={{ color: active.color }}>
@@ -185,8 +187,8 @@ export const CalcChart = ({ chart, size = 'md' }: { chart: Chart; size?: Size })
           />
         </View>
         <View className="mt-1 flex-row justify-between">
-          <Text className="font-mono text-[10px] text-ink-400">{min}</Text>
-          <Text className="font-mono text-[10px] text-ink-400">{max}</Text>
+          <Text className="font-mono text-[10px] text-ink-400">{num(min)}</Text>
+          <Text className="font-mono text-[10px] text-ink-400">{num(max)}</Text>
         </View>
       </View>
     </View>

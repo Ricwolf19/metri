@@ -1,5 +1,5 @@
 import { HR_ZONES, type ActivityLevel, heartRateZones, hydration } from '../math';
-import { ACTIVITY_OPTIONS, C, HR_ZONE_LABELS, fmt, num, str } from '../_shared';
+import { ACTIVITY_OPTIONS, C, HR_ZONE_LABELS, num, str } from '../_shared';
 import type { CalcConfig } from '../types';
 
 export const water: CalcConfig = {
@@ -23,7 +23,7 @@ export const water: CalcConfig = {
       options: ACTIVITY_OPTIONS,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const h = hydration(num(v, 'weight'), str(v, 'activity') as ActivityLevel);
     if (h.ml <= 0) return null;
     return {
@@ -61,7 +61,7 @@ export const heartrate: CalcConfig = {
       default: 60,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const r = heartRateZones(num(v, 'age'), num(v, 'resting'));
     if (r.maxHr <= 0) return null;
     return {

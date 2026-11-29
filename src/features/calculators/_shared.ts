@@ -1,8 +1,17 @@
 import type { TranslationKey } from '@/i18n/en';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 
-import type { CalcValues, SelectOption } from './types';
+import type { CalcFormat, CalcValues, SelectOption } from './types';
 
-export const fmt = (n: number) => n.toLocaleString('en-US');
+/**
+ * A result's numbers in the lifter's style, three decimals at most — the
+ * rounding `toLocaleString('en-US')` gave them, which wrote US style even in
+ * Spanish.
+ */
+export const calcFormat =
+  (style: NumberStyle): CalcFormat =>
+  (n, options) =>
+    numberText(n, style, { maxDecimals: 3, ...options });
 export const num = (v: CalcValues, k: string) => Number(v[k]) || 0;
 export const str = (v: CalcValues, k: string) => String(v[k] ?? '');
 

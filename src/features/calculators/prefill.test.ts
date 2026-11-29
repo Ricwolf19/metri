@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { calcFormat } from './_shared';
 import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './configs/body';
 import { heartrate, water } from './configs/cardio';
 import { calsburned, deficit, macrosConfig, protein, tdeeConfig } from './configs/energy';
@@ -72,7 +73,10 @@ describe('initialCalcValues', () => {
   // person — including a tape off the field's 0.5 step (inches typed in).
   it('makes the calculator and the check-in estimate compute the same body fat', () => {
     const tape = { neckCm: 32.39, waistCm: 71.12, hipsCm: 97.03 };
-    const calc = bodyfat.compute(initialCalcValues(bodyfat, { ...FACTS, ...tape }));
+    const calc = bodyfat.compute(
+      initialCalcValues(bodyfat, { ...FACTS, ...tape }),
+      calcFormat('comma-point'),
+    );
     const checkin = bodyFatNavy({
       sex: 'female',
       heightCm: 165,

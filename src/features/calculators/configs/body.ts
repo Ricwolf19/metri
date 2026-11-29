@@ -12,7 +12,7 @@ import {
   waistToHeight,
   whtrBand,
 } from '../math';
-import { BF_NOTE, BMI_NOTE, C, FFMI_NOTE, SEX_OPTIONS, WHTR_NOTE, fmt, num, str } from '../_shared';
+import { BF_NOTE, BMI_NOTE, C, FFMI_NOTE, SEX_OPTIONS, WHTR_NOTE, num, str } from '../_shared';
 import type { CalcConfig } from '../types';
 import type { TranslationKey } from '@/i18n/en';
 
@@ -63,7 +63,7 @@ export const bodyfat: CalcConfig = {
       usedWhen: { field: 'sex', values: ['female'], reasonKey: 'calc.hint.hipFemaleOnly' },
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const sex = str(v, 'sex') as Sex;
     const bf = bodyFatNavy({
       sex,
@@ -129,7 +129,7 @@ export const bmiConfig: CalcConfig = {
       default: 80,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const value = bmi(num(v, 'weight'), num(v, 'height'));
     if (value <= 0) return null;
     const range = healthyWeightRange(num(v, 'height'));
@@ -190,7 +190,7 @@ export const ffmiConfig: CalcConfig = {
       default: 15,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const r = ffmi({
       weightKg: num(v, 'weight'),
       heightCm: num(v, 'height'),
@@ -235,7 +235,7 @@ export const idealweight: CalcConfig = {
       default: 180,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const sex = str(v, 'sex') as Sex;
     const heightCm = num(v, 'height');
     const iw = idealWeight(sex, heightCm);
@@ -313,7 +313,7 @@ export const leanmass: CalcConfig = {
       default: 18,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const r = leanMass({
       sex: str(v, 'sex') as Sex,
       weightKg: num(v, 'weight'),
@@ -364,12 +364,12 @@ export const whtr: CalcConfig = {
       default: 180,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const ratio = waistToHeight(num(v, 'waist'), num(v, 'height'));
     if (ratio <= 0) return null;
     return {
       primaryLabelKey: 'calc.result.whtr',
-      primaryValue: ratio.toFixed(2),
+      primaryValue: fmt(ratio, { decimals: 2 }),
       noteKey: WHTR_NOTE[whtrBand(ratio)],
       chart: {
         kind: 'scale',

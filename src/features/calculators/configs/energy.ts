@@ -17,7 +17,6 @@ import {
   C,
   GOAL_OPTIONS,
   SEX_OPTIONS,
-  fmt,
   num,
   str,
 } from '../_shared';
@@ -101,7 +100,7 @@ export const tdeeConfig: CalcConfig = {
       ],
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const b = bmr(str(v, 'formula') as BmrFormula, {
       sex: str(v, 'sex') as Sex,
       weightKg: num(v, 'weight'),
@@ -184,7 +183,7 @@ export const macrosConfig: CalcConfig = {
       default: 0,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const cals = num(v, 'calories');
     if (cals <= 0) return null;
     const t = macroTargets({
@@ -249,7 +248,7 @@ export const deficit: CalcConfig = {
       default: 0.5,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const r = calorieDeficit(num(v, 'current'), num(v, 'goal'), num(v, 'rate'));
     if (r.toChange <= 0) return null;
     return {
@@ -291,7 +290,7 @@ export const protein: CalcConfig = {
       options: GOAL_OPTIONS,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const r = proteinTarget(num(v, 'weight'), str(v, 'goal') as Goal);
     if (r.grams <= 0) return null;
     return {
@@ -337,7 +336,7 @@ export const calsburned: CalcConfig = {
       default: 30,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const met = ACTIVITY_METS[str(v, 'activity')] ?? 0;
     const r = caloriesBurned(met, num(v, 'weight'), num(v, 'minutes'));
     if (r.total <= 0) return null;

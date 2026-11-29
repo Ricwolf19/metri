@@ -28,7 +28,7 @@ import {
 } from '@/features/calculators/energy-snapshot';
 import { storeEnergySnapshot } from '@/features/calculators/energy-snapshot.repo';
 import { saveMeasurements } from '@/features/body/body-measurements.repo';
-import { fmt } from '@/features/calculators/_shared';
+import { calcFormat } from '@/features/calculators/_shared';
 import { keptValue, recordCalculation } from '@/features/calculators/history.repo';
 import { deleteBodyMetric, saveBodyMetric } from '@/features/body/body-metrics.repo';
 import {
@@ -45,6 +45,7 @@ import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 
 /** What is already saved for a day, as the strings the form edits. */
@@ -80,6 +81,9 @@ const BodyCheckin = () => {
   const router = useRouter();
   const { user, updateMyProfile, reload } = useAuth();
   const { dateKey } = useDateFormat();
+  const { style } = useNumberFormat();
+  // A kept result is written as the calculator writes its own.
+  const fmt = calcFormat(style);
   const today = useTodayKey();
   const units = settings.getUnits();
   const userId = user?.id ?? '';

@@ -11,7 +11,7 @@ import {
   oneRm,
   plateLoad,
 } from '../math';
-import { C, SEX_OPTIONS, fmt, num, str } from '../_shared';
+import { C, SEX_OPTIONS, num, str } from '../_shared';
 import type { CalcConfig } from '../types';
 
 export const onerm: CalcConfig = {
@@ -39,7 +39,7 @@ export const onerm: CalcConfig = {
       ],
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const w = num(v, 'weight');
     const reps = num(v, 'reps');
     const max = oneRm(w, reps, str(v, 'formula') as OneRmFormula);
@@ -102,7 +102,7 @@ export const plates: CalcConfig = {
       ],
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     // Values are stored in kg; an lb rack is loaded in lb, so convert once
     // and plate in that unit (a 45 lb plate is not 20.41 kg on the rack).
     const rack: PlateRack = str(v, 'rack') === 'lb' ? 'lb' : 'kg';
@@ -110,7 +110,7 @@ export const plates: CalcConfig = {
     const r = plateLoad(toRack(num(v, 'target')), toRack(num(v, 'bar')), PLATE_SETS[rack]);
     if (r.perSide <= 0) return null;
     const rows: { label?: string; labelKey?: TranslationKey; value: string }[] = r.plates.map(
-      (p) => ({ label: `${p.plate} ${rack}`, value: `× ${p.count}` }),
+      (p) => ({ label: `${fmt(p.plate)} ${rack}`, value: `× ${p.count}` }),
     );
     if (r.remainder > 0)
       rows.push({ labelKey: 'calc.result.remainder', value: `${fmt(r.remainder)} ${rack}` });
@@ -149,7 +149,7 @@ export const wilks: CalcConfig = {
       default: 500,
     },
   ],
-  compute: (v) => {
+  compute: (v, fmt) => {
     const score = dotsScore(str(v, 'sex') as Sex, num(v, 'bodyweight'), num(v, 'total'));
     if (score <= 0) return null;
     return {
