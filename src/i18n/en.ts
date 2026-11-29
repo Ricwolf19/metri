@@ -73,7 +73,7 @@ export const en = {
   'auth.name': 'Name',
   'auth.email': 'Email',
   'auth.cloudNote':
-    'A free account also unlocks the web app, adds account security and lets you export/import your data. Cloud sync & backup is a Premium perk — and Metri works fully without any account.',
+    'A free account also unlocks the web app and adds account security. Cloud sync & backup is a Premium perk — and Metri works fully without any account, export and import included.',
   'auth.errTerms': 'Please accept the Terms to continue.',
   'auth.verifySent': 'Check your email to verify your account, then sign in.',
   'plan.premium': 'Premium',
@@ -662,10 +662,10 @@ export const en = {
   'auth.localStart': 'Start training',
   'auth.continueWithout': 'Continue without an account',
   'auth.localTradeoff':
-    'Heads up: with no account there is no way to recover this data if the phone is lost or the app is uninstalled, and export/import stays locked. A free account adds that safety net.',
+    'Heads up: with no account there is no way to recover this data if the phone is lost or the app is uninstalled, short of an export you keep yourself. A free account adds that safety net.',
   'banner.localTitle': 'You are in local mode',
   'banner.localBody':
-    'All features are free and your data stays on this phone. A free account adds security, export/import to move devices, and the path to Premium sync — and keeps everything you already logged.',
+    'All features are free, export and import included, and your data stays on this phone. A free account adds security and the path to Premium sync — and keeps everything you already logged.',
   'banner.localCta': 'Create a free account',
   'plan.title': 'Your plan',
   'plan.currentTier': 'Current plan: {tier}',

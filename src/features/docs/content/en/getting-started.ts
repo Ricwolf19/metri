@@ -20,8 +20,8 @@ The app works fully offline. Photos and reminders never leave your phone.
 
 | Mode | What you get | What stays where |
 | --- | --- | --- |
-| **Local** | Every feature: programs, logging, rest timer, calendar, calculators, guides | Only on this phone |
-| **Free account** | Everything above, plus export/import and profile restore on reinstall | On this phone, plus a file you control |
+| **Local** | Every feature: programs, logging, rest timer, calendar, calculators, guides, export and import | Only on this phone, plus any file you export |
+| **Free account** | Everything above, plus account security and profile restore on reinstall | On this phone, plus your profile on your account |
 | **Premium** | Everything above, plus automatic cloud sync and backup across devices | Synced to your account |
 
 You can start local and create an account later: the app adopts the profile you already
