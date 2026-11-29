@@ -9,9 +9,8 @@ import type { SkipReason, TrainingDayStatus } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import type { SessionShareData } from '@/features/share/models';
 import { ShareSheet } from '@/features/share/ShareSheet';
-import { useI18n, useT, type TFunction, type TranslationKey } from '@/i18n';
-import { numberText, type NumberStyle } from '@/lib/number-format';
-import { settings, type Units } from '@/lib/storage';
+import { useI18n, useT, type TranslationKey } from '@/i18n';
+import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
@@ -23,6 +22,7 @@ import { isAutoMissed } from '../auto-adherence';
 import { dayDisplayName, exerciseDisplayName } from '../labels';
 import { dayQuery, markTrainingDay } from '../adherence.repo';
 import { getDayDetail, type LoggedSet } from '../day-events';
+import { daySetText } from '../day-set-text';
 import { getWorkoutDay } from '../programs.repo';
 import { durationText } from '../session-report';
 import { getWorkout, sessionSummary } from '../session.repo';
@@ -39,14 +39,6 @@ const STATUS_CHOICES: { status: TrainingDayStatus; key: TranslationKey }[] = [
   { status: 'active', key: 'adherence.active' },
   { status: 'skipped', key: 'adherence.skipped' },
 ];
-
-const fmtSet = (s: LoggedSet, unit: Units, t: TFunction, style: NumberStyle): string => {
-  const base = `${numberText(fromKgHalf(s.weightKg, unit), style)}×${s.reps}`;
-  if (s.isFailure) return `${base} ${t('set.failureShort')}`;
-  if (s.rir != null) return `${base} ${t('intensity.rir')}${s.rir}`;
-  if (s.rpe != null) return `${base} ${t('intensity.rpe')}${numberText(s.rpe, style)}`;
-  return base;
-};
 
 /** Bottom sheet of everything recorded on a day (workouts with sets, adherence mark, calculations)
  * plus a share card. Future feeds (weigh-ins, measurements) plug in as rows. */
@@ -68,7 +60,7 @@ export const DayDetailSheet = ({
   const { style } = useNumberFormat();
   const today = useTodayKey();
   const unit = settings.getEquipmentUnits();
-  const setLabel = (x: LoggedSet) => fmtSet(x, unit, t, style);
+  const setLabel = (x: LoggedSet) => daySetText(x, unit, t, style);
   // Deps are load-bearing: the sheet mounts closed (date null) and is reopened
   // for many dates; without them the query stayed on '' and a mark never showed.
   const { data: adherenceRows } = useLiveQuery(dayQuery(user?.id ?? '', date ?? ''), [
