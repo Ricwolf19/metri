@@ -12,13 +12,24 @@ import { captureError } from '@/lib/telemetry';
  * the OS share sheet out; never pasted text, which no real export fits in.
  */
 
-/** One picked file as text, or null when the lifter backed out. Throws when the device
- * cannot read it — a surprise the caller reports. */
+/** The native picker holds ONE pending pick per process: a second call while it is up
+ * rejects ("Different document picking in progress"), which read as a broken file — an
+ * error toast and a telemetry report for a double tap. */
+let picking = false;
+
+/** One picked file as text, or null when the lifter backed out (or tapped again while the
+ * picker was up). Throws when the device cannot read it — a surprise the caller reports. */
 export const pickFileText = async (type: string | string[]): Promise<string | null> => {
-  const res = await DocumentPicker.getDocumentAsync({ type, copyToCacheDirectory: true });
-  const uri = res.assets?.[0]?.uri;
-  if (res.canceled || !uri) return null;
-  return FileSystem.readAsStringAsync(uri);
+  if (picking) return null;
+  picking = true;
+  try {
+    const res = await DocumentPicker.getDocumentAsync({ type, copyToCacheDirectory: true });
+    const uri = res.assets?.[0]?.uri;
+    if (res.canceled || !uri) return null;
+    return await FileSystem.readAsStringAsync(uri);
+  } finally {
+    picking = false;
+  }
 };
 
 /**
