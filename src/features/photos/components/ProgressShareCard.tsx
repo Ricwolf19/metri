@@ -1,7 +1,8 @@
 import { forwardRef, useState } from 'react';
-import { Text, View, type LayoutChangeEvent } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 
 import { BrandMark, CARD_WIDTH, FORMAT_RATIO, type ShareFormat } from '@/components/ui';
+import { CardText } from '@/components/ui/share/CardText';
 import { SHARE } from '@/components/ui/share/palette';
 
 import { panelGrid, type ProgressShareModel } from '../share-model';
@@ -92,24 +93,18 @@ export const ProgressShareCard = forwardRef<View, Props>(function ProgressShareC
           />
           <View className="flex-row items-center gap-2">
             <BrandMark size={22} />
-            <Text
-              allowFontScaling={false}
-              style={{ color: SHARE.ink }}
-              className="text-sm font-sans-bold tracking-wide"
-            >
+            <CardText style={{ color: SHARE.ink }} className="text-sm font-sans-bold tracking-wide">
               Metri
-            </Text>
+            </CardText>
           </View>
-          <Text
-            allowFontScaling={false}
+          <CardText
             numberOfLines={1}
             style={{ color: SHARE.brand }}
             className="mt-4 font-mono-medium text-[10px] uppercase tracking-[3px]"
           >
             {model.eyebrow}
-          </Text>
-          <Text
-            allowFontScaling={false}
+          </CardText>
+          <CardText
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.7}
@@ -117,7 +112,7 @@ export const ProgressShareCard = forwardRef<View, Props>(function ProgressShareC
             className="mt-1 text-[22px] leading-7 font-sans-bold"
           >
             {model.title}
-          </Text>
+          </CardText>
           <View style={{ backgroundColor: SHARE.brandSoft, height: 1 }} className="mb-3 mt-3" />
         </>
       ) : null}
@@ -132,8 +127,7 @@ export const ProgressShareCard = forwardRef<View, Props>(function ProgressShareC
               style={{ backgroundColor: SHARE.tile, borderColor: SHARE.tileBorder }}
               className="min-w-0 flex-1 rounded-field border px-2.5 py-2"
             >
-              <Text
-                allowFontScaling={false}
+              <CardText
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.6}
@@ -141,10 +135,9 @@ export const ProgressShareCard = forwardRef<View, Props>(function ProgressShareC
                 className="text-base font-sans-bold"
               >
                 {chip.value}
-              </Text>
+              </CardText>
               {chip.detail ? (
-                <Text
-                  allowFontScaling={false}
+                <CardText
                   numberOfLines={1}
                   adjustsFontSizeToFit
                   minimumFontScale={0.6}
@@ -152,24 +145,22 @@ export const ProgressShareCard = forwardRef<View, Props>(function ProgressShareC
                   className="font-mono text-[9px]"
                 >
                   {chip.detail}
-                </Text>
+                </CardText>
               ) : null}
-              <Text
-                allowFontScaling={false}
+              <CardText
                 numberOfLines={1}
                 style={{ color: SHARE.dim }}
                 className="mt-0.5 font-mono-medium text-[9px] uppercase tracking-wider"
               >
                 {chip.label}
-              </Text>
+              </CardText>
             </View>
           ))}
         </View>
       ) : null}
 
       {!frame && numbers ? (
-        <Text
-          allowFontScaling={false}
+        <CardText
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.6}
@@ -177,20 +168,19 @@ export const ProgressShareCard = forwardRef<View, Props>(function ProgressShareC
           className="mt-2 text-center font-mono-medium text-[11px]"
         >
           {numbers}
-        </Text>
+        </CardText>
       ) : null}
 
       {frame ? (
         <View className="mt-3 flex-row items-center gap-2">
           <View style={{ backgroundColor: SHARE.brand, height: 1, width: 16 }} />
-          <Text
-            allowFontScaling={false}
+          <CardText
             numberOfLines={1}
             style={{ color: SHARE.dim }}
             className="min-w-0 flex-1 text-[11px]"
           >
             {footer}
-          </Text>
+          </CardText>
         </View>
       ) : null}
     </View>

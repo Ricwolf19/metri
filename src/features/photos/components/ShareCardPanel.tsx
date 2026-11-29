@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
+import { CardText } from '@/components/ui/share/CardText';
 import { SHARE } from '@/components/ui/share/palette';
 
 import { mediaUri } from '../media';
@@ -41,23 +42,21 @@ export const ShareCardPanel = ({
         style={{ backgroundColor: SHARE.scrim, maxWidth: width - 12 }}
         className="absolute bottom-1.5 left-1.5 rounded-md px-1.5 py-1"
       >
-        <Text
-          allowFontScaling={false}
+        <CardText
           numberOfLines={1}
           style={{ color: SHARE.brand }}
           className="font-mono-medium text-[9px] uppercase tracking-wider"
         >
           {panel.label}
-        </Text>
+        </CardText>
         {panel.sublabel && width >= TWO_LINES_FROM ? (
-          <Text
-            allowFontScaling={false}
+          <CardText
             numberOfLines={1}
             style={{ color: SHARE.line }}
             className="font-mono text-[9px] uppercase tracking-wider"
           >
             {panel.sublabel}
-          </Text>
+          </CardText>
         ) : null}
       </View>
     ) : null}
