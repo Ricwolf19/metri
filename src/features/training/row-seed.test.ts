@@ -42,6 +42,18 @@ describe("seedRow — a new session opens on last time's picture", () => {
     expect(draft).toMatchObject({ weight: '21.25', load: { sides: 1, platesKg: [20, 1.25] } });
   });
 
+  it('an exact weight typed in the sheet seeds the next set as typed, never at the quarter', () => {
+    // 13.37 kg off the sheet's "Exact weight" prefilled the next set as 13.25.
+    const draft = seedRow({
+      fill: { weightKg: 13.37, reps: 10, load: null },
+      mode: { mode: 'total' },
+      unit: 'kg',
+      setting: null,
+      hands: 2,
+    });
+    expect(draft.weight).toBe('13.37');
+  });
+
   it('a stack total lands on its pin when the set carried none', () => {
     const stack: LoadDetail = { kind: 'machine', baseKg: 10, incrementKg: 5, steps: 0 };
     const draft = seedRow({

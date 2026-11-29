@@ -776,8 +776,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   from the stored total went wrong twice, because the seed rounds to the unit's step and a 44.09
   lb base (the 20 kg bar read in lb) or a one-post 21.25 kg no longer matched the detail, so the
   side showed 44.955 and the plates were re-split. For the same reason a lb gym's default bar is
-  45 lb (`defaultBarKg(unit)`, `LB_BARS`), kg values display at the quarter (`weightText`) and
-  every field writes two decimals. The whole seed is ONE pure function, `seedRow`
+  45 lb (`defaultBarKg(unit)`, `LB_BARS`), a value converted from the other unit displays at the
+  quarter in kg and the half in lb (`weightText`) and every field writes two decimals. A value
+  that is a clean two-decimal number in the display unit is the one typed there and reads exactly
+  as typed (an exact 13.37 kg off the sheet showed 13.25 and seeded the next set with it). The whole seed is ONE pure function, `seedRow`
   (`row-seed.ts`, tested): the picture always travels with the number, and a source without
   one (a set logged before plates) gets one derived for the row's mode. **Prefill is a device
   setting** (`training.setPrefill`, Profile → Workout, read through `useSetPrefill`): absent =

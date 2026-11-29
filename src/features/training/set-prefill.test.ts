@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { lbToKg } from '@/features/bmr/calc';
+
 import {
   bumpValue,
   nextSetPrefill,
@@ -41,7 +43,24 @@ describe('weightText', () => {
   it('keeps a kg quarter: a side snaps to 0.25 and one post carries a 1.25 plate', () => {
     expect(weightText(22.75, 'kg')).toBe('22.75');
     expect(weightText(21.25, 'kg')).toBe('21.25');
-    expect(weightText(22.8, 'kg')).toBe('22.75');
+  });
+
+  it('keeps a typed two-decimal weight exactly as typed, in either unit', () => {
+    // The sheet's exact 13.37 kg read 13.25 (the quarter), and the next set
+    // prefilled 13.25. A 22.8 typed in kg is the lifter's number too: it used to
+    // read 22.75.
+    expect(weightText(13.37, 'kg')).toBe('13.37');
+    expect(weightText(22.8, 'kg')).toBe('22.8');
+    // Typed in lb, stored in kg: it reads back as typed, never at the half.
+    expect(weightText(lbToKg(30), 'lb')).toBe('30');
+    expect(weightText(lbToKg(13.37), 'lb')).toBe('13.37');
+  });
+
+  it('rounds only a value converted from the other unit, or past two decimals', () => {
+    // 50 lb read in kg is 22.68 → the quarter.
+    expect(weightText(lbToKg(50), 'kg')).toBe('22.75');
+    // A three-decimal kg total (a lb bar and plates, summed in kg) → the quarter.
+    expect(weightText(61.235, 'kg')).toBe('61.25');
   });
 });
 
