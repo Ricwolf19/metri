@@ -789,7 +789,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   its template — its ids are random — on orders 3 and up in all three layouts phase 3 has
   shipped (`r3`, `r3a`/`r3b`, `r3w1`…`r3w4`). Warm-ups are filtered BEFORE indexing because
   `set_number` counts them. The card shows that session as "Last training", naming its phase when
-  it is another one ("Last training · Phase 1", `routineDisplayName`), and the notification's
+  it is another one of this enrollment ("Last training · Phase 1", `routineDisplayName`) and saying
+  only "previous plan" when it comes from another enrollment (`otherProgram` — another program,
+  or an earlier run of this one, whose "Phase 3" read as this plan's), and the notification's
   next set reads the same source. Set 2 onwards
   opens on the set just logged HERE — weight, reps and plates — because the current session is
   the source of truth once it has a number; the plan's reps win only on a pyramid step

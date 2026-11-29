@@ -217,7 +217,7 @@ export const en = {
   'training.repsShort': 'reps',
   'training.alternatives': 'Alternatives',
   'training.lastTraining': 'Last training',
-  'training.lastTrainingOtherProgram': 'another program',
+  'training.lastTrainingOtherProgram': 'previous plan',
   'suggest.load': '≈ {weight} {unit} × {reps}',
   'suggest.loadEffort': '≈ {weight} {unit} × {reps} @ {effort}',
   'suggest.reps': '≈ {reps} reps',
@@ -727,7 +727,7 @@ export const en = {
   // The Train and Nutrition tabs' own data sections (features/plan, features/nutrition)
   'trainingData.title': 'Your training data',
   'trainingData.body':
-    'Programs, sessions, sets, adherence, exercise notes and your warm-ups as one .json file. Importing reads only the training in a file (a full backup included) and adds it with fresh ids, so the same file twice duplicates it.',
+    'Programs, sessions, sets, adherence, exercise notes and settings, and your warm-ups as one .json file. Importing reads only the training in a file (a full backup included) and adds it with fresh ids, so the same file twice duplicates it.',
   'trainingData.export': 'Export training (.json)',
   'trainingData.importEmpty': 'That file has no training data.',
   'trainingData.aiPromptBody':

@@ -58,22 +58,23 @@ describe('LastTraining', () => {
     expect(screen.getByText(/^Último entreno · fase-1 · \S/)).toBeTruthy();
   });
 
-  // Another plan's "Phase 3" read as this plan's phase 3: from another program
-  // the caption says only that, in either language.
-  it('says another program, never that program’s phase', async () => {
+  // Another plan's "Phase 3" read as this plan's phase 3: from another enrollment
+  // (another program, or an earlier run of this one) the caption says only that
+  // the plan was a previous one, in either language.
+  it('says previous plan, never that plan’s phase', async () => {
     settings.setLocale('en');
     await renderWithProviders(
       <LastTraining previous={previous(null, true)} unit="kg" effortMode="rir" />,
     );
-    expect(screen.getByText(/^Last training · another program · [^·]+$/)).toBeTruthy();
+    expect(screen.getByText(/^Last training · previous plan · [^·]+$/)).toBeTruthy();
   });
 
-  it('says otro programa in Spanish', async () => {
+  it('says plan anterior in Spanish', async () => {
     settings.setLocale('es');
     await renderWithProviders(
       <LastTraining previous={previous(null, true)} unit="kg" effortMode="rir" />,
     );
-    expect(screen.getByText(/^Último entreno · otro programa · [^·]+$/)).toBeTruthy();
+    expect(screen.getByText(/^Último entreno · plan anterior · [^·]+$/)).toBeTruthy();
   });
 
   it('from the session’s own phase it says only when', async () => {

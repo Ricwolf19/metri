@@ -217,7 +217,7 @@ export const es: Record<TranslationKey, string> = {
   'training.repsShort': 'reps',
   'training.alternatives': 'Alternativas',
   'training.lastTraining': 'Último entreno',
-  'training.lastTrainingOtherProgram': 'otro programa',
+  'training.lastTrainingOtherProgram': 'plan anterior',
   'suggest.load': '≈ {weight} {unit} × {reps}',
   'suggest.loadEffort': '≈ {weight} {unit} × {reps} @ {effort}',
   'suggest.reps': '≈ {reps} reps',
@@ -741,7 +741,7 @@ export const es: Record<TranslationKey, string> = {
   // Las secciones de datos propias de Entrenar y Nutrición (features/plan, features/nutrition)
   'trainingData.title': 'Tus datos de entrenamiento',
   'trainingData.body':
-    'Programas, sesiones, series, adherencia, notas de ejercicios y tus calentamientos en un solo archivo .json. Al importar se lee solo el entrenamiento de un archivo (también de un respaldo completo) y se agrega con ids nuevos, así que el mismo archivo dos veces lo duplica.',
+    'Programas, sesiones, series, adherencia, notas y ajustes de ejercicios y tus calentamientos en un solo archivo .json. Al importar se lee solo el entrenamiento de un archivo (también de un respaldo completo) y se agrega con ids nuevos, así que el mismo archivo dos veces lo duplica.',
   'trainingData.export': 'Exportar entrenamiento (.json)',
   'trainingData.importEmpty': 'Ese archivo no tiene datos de entrenamiento.',
   'trainingData.aiPromptBody':
