@@ -55,7 +55,7 @@ describe.each(HOME.map((p) => [p.id, p] as const))('%s', (id, program) => {
     }
   });
 
-  // §2.1: the main lift ramps by RIR into a rep test, the secondary compound
+  // The main lift ramps by RIR into a rep test, the secondary compound
   // holds RIR 2, accessories fail every week and drop a set of four in week 4.
   it('writes every slot as a ramp, a steady compound or an accessory, exactly', () => {
     for (const slot of slotsOf(program)) {

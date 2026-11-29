@@ -30,7 +30,7 @@ import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { buildTrainingPrompt } from '@/features/plan/import-prompt';
 import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
 import { isRmTestWeek } from '@/features/training/progression';
-import { ProgramCard } from '@/features/training/components/ProgramCard';
+import { ProgramSection } from '@/features/training/components/ProgramSection';
 import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { SplitRow } from '@/features/training/components/SplitRow';
@@ -277,52 +277,17 @@ const Training = () => {
         </FadeInUp>
       ) : null}
 
-      {ownVisible.length ? (
-        <>
-          <SectionLabel label={t('training.yourPrograms')} className="mt-6" />
-          <View className="gap-3">
-            {ownVisible.map((p, i) => (
-              <FadeInUp key={p.id} delay={i * 60}>
-                <ProgramCard program={p} />
-              </FadeInUp>
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      {recommendedVisible.length ? (
-        <>
-          <SectionLabel
-            label={t('training.recommended')}
-            icon={<SparksIcon color={brand} size={14} />}
-            className="mt-6"
-          />
-          <View className="gap-3">
-            {recommendedVisible.map((p, i) => (
-              <FadeInUp key={p.id} delay={i * 60}>
-                <ProgramCard program={p} />
-              </FadeInUp>
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      {homeVisible.length ? (
-        <>
-          <SectionLabel
-            label={t('training.atHome')}
-            hint={t('training.atHomeHint')}
-            className="mt-6"
-          />
-          <View className="gap-3">
-            {homeVisible.map((p, i) => (
-              <FadeInUp key={p.id} delay={i * 60}>
-                <ProgramCard program={p} />
-              </FadeInUp>
-            ))}
-          </View>
-        </>
-      ) : null}
+      <ProgramSection label={t('training.yourPrograms')} programs={ownVisible} />
+      <ProgramSection
+        label={t('training.recommended')}
+        icon={<SparksIcon color={brand} size={14} />}
+        programs={recommendedVisible}
+      />
+      <ProgramSection
+        label={t('training.atHome')}
+        hint={t('training.atHomeHint')}
+        programs={homeVisible}
+      />
 
       <View className="mt-6 gap-3">
         <PressableScale onPress={() => router.push('/training/edit/new')}>
