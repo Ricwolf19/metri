@@ -626,8 +626,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`sessionReport`, owner-scoped) shows the stats, the top exercise (`pickTopExercise`: the biggest
   e1RM gain against last time, else the heaviest record, else the most volume), the records, each
   exercise's sets, "vs last time" (`previousSplitSession`: the previous completed run of the
-  split, else of the split NAMED the same in the enrollment — Foundations' phase 3 makes every
-  week's "Side A" a split of its own; deltas neutral, no colour, no arrows) and the time breakdown
+  split or of a TWIN of it in the phase, newest first — "Last training"'s rule, `planPlace`:
+  comparing Foundations' Wednesday Session 2 with last week's Session 2 skipped the Monday the
+  card showed — else of the split NAMED the same in the enrollment, which carries the first week
+  of a phase back to the one before; deltas neutral, no colour, no arrows) and the time breakdown
   (`session-timing.ts`), an ESTIMATE that says so: lifting at 40 s a set, rest as recorded (else
   planned, capped by the gap), setup allowances, idle — and with 30 % or more of the sets logged in
   a batch (under 20 s apart, no rest between) only the total and the timed rests. Reached from the

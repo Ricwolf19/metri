@@ -29,9 +29,10 @@ const signedDuration = (seconds: number): string => {
 };
 
 /**
- * The session summary's comparison with the previous run of its split (or of
- * the split named the same in the program): totals, then each exercise's top
- * set then → now with its e1RM change.
+ * The session summary's comparison with the previous run of its split — or of
+ * a twin of it, or of the split named the same in the program
+ * (`previousSplitSession`): totals, then each exercise's top set then → now
+ * with its e1RM change.
  */
 export const SummaryVsLast = ({ report, unit }: { report: FullSessionReport; unit: Units }) => {
   const t = useT();

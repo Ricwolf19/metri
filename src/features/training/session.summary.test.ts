@@ -2,7 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { eq } from 'drizzle-orm';
 
-import { exercises, setLogs, users, workoutDays, workoutLogs, type PlannedSlot } from '@/db/schema';
+import {
+  exercises,
+  routines,
+  setLogs,
+  users,
+  workoutDayExercises,
+  workoutDays,
+  workoutLogs,
+  type PlannedSlot,
+} from '@/db/schema';
 import { createTestDb } from '@/test/sqlite';
 
 vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
@@ -190,6 +199,47 @@ describe('sessionSummary top exercise and plan', () => {
     // The very same split still wins when it has run before.
     run('w4-again', 'w4-a', at(26));
     expect(previousSplitSession(getWorkout('w4-again')!)?.log.id).toBe('w4-run');
+  });
+
+  it('compares with the newest twin of the split, the session "Last training" shows', () => {
+    // Foundations' phase 1: one session on three days, each holding the same exercises.
+    for (const t of [workoutDayExercises, workoutDays, routines]) db.delete(t).run();
+    db.insert(routines)
+      .values({
+        id: 'r1',
+        programId: 'prog',
+        name: '',
+        orderIndex: 0,
+        durationWeeks: 4,
+        userProgramId: 'up1',
+      })
+      .run();
+    db.insert(workoutDays)
+      .values(
+        ['s1', 's2', 's3', 'other'].map((id, orderIndex) => ({
+          id,
+          routineId: 'r1',
+          name: id,
+          orderIndex,
+        })),
+      )
+      .run();
+    const plan = (dayId: string, ids: string[]) =>
+      ids.forEach((exerciseId, orderIndex) =>
+        db
+          .insert(workoutDayExercises)
+          .values({ id: `${dayId}-${orderIndex}`, workoutDayId: dayId, exerciseId, orderIndex })
+          .run(),
+      );
+    for (const day of ['s1', 's2', 's3']) plan(day, ['barbell-bench-press', 'u1-row']);
+    plan('other', ['barbell-bench-press']);
+    run('last-week-s2', 's2', at(18));
+    run('monday-s1', 's1', at(23));
+    // Newer, but not the same exercises: never "last time" for Session 2.
+    run('tuesday-other', 'other', at(24));
+    run('today-s2', 's2', at(25));
+
+    expect(previousSplitSession(getWorkout('today-s2')!)?.log.id).toBe('monday-s1');
   });
 
   it('a later run of the split is never "last time" for an earlier one', () => {

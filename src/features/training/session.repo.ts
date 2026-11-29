@@ -263,12 +263,14 @@ export const workingSetsOf = (workoutLogId: string): SetLog[] =>
 
 /**
  * The previous COMPLETED session of the same split, before this one, with its
- * working sets — "vs last time". A split belongs to one phase of one
- * enrollment, so this is last week's run of it (or an earlier repeat). With no
- * run of that very split, it is the latest one of a split that READS the same
- * in this enrollment (its name, or its slot when both are unnamed): a phase
- * built as one-week routines (Foundations' phase 3) gives every week's "Side A"
- * its own split, so the same-split rule never found anything to compare with.
+ * working sets — "vs last time". The same split is "Last training"'s
+ * (`planPlace`): the split itself or a TWIN of it in the phase, holding
+ * exactly the same exercises, the newest first — Foundations' phase 1 is one
+ * session on three days, and comparing Wednesday's Session 2 with last week's
+ * Session 2 skipped the Monday the card itself showed as last time. With no
+ * such run, it is the latest one of a split that READS the same in this
+ * enrollment (its name, or its slot when both are unnamed): the first week of
+ * a phase compares with the phase before it.
  */
 export const previousSplitSession = (
   log: Pick<WorkoutLog, 'id' | 'userId' | 'userProgramId' | 'workoutDayId' | 'startedAt'>,
@@ -279,10 +281,11 @@ export const previousSplitSession = (
     ne(workoutLogs.id, log.id),
     lt(workoutLogs.startedAt, log.startedAt),
   );
+  const splitDayIds = planPlace(log)?.splitDayIds ?? [log.workoutDayId];
   const [same] = db
     .select()
     .from(workoutLogs)
-    .where(and(before, eq(workoutLogs.workoutDayId, log.workoutDayId)))
+    .where(and(before, inArray(workoutLogs.workoutDayId, splitDayIds)))
     .orderBy(desc(workoutLogs.startedAt))
     .limit(1)
     .all();
