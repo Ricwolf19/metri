@@ -18,6 +18,8 @@ export const ReopenSessionButton = ({ onPress }: { onPress: () => void }) => {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      // The pill says only the verb; the name says what reopens (it keeps the word shown).
+      accessibilityLabel={t('training.summaryReopenLabel')}
       accessibilityHint={t('training.summaryReopenHint')}
       className="min-h-11 flex-row items-center gap-1.5 rounded-full border border-ink-700 bg-ink-800 px-3.5 active:bg-ink-700"
     >

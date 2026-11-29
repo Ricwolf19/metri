@@ -270,6 +270,7 @@ export const en = {
   'training.summaryExercises': 'Exercises',
   'training.summaryMissed': 'Missed: {n}',
   'training.summaryReopen': 'Reopen',
+  'training.summaryReopenLabel': 'Reopen session',
   'training.summaryReopenHint': 'Opens it again to add or fix sets. Finishing again keeps its day.',
   'training.reopenedHint':
     'Finished once and open again: add or fix sets, then finish it. It stays on the day you trained.',
