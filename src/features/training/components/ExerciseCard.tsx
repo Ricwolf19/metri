@@ -219,7 +219,15 @@ export const ExerciseCard = ({
   // values must survive that.
   const drafts = useSessionDrafts(workoutLogId);
   const { extra: extraRows } = useSlotCounts(workoutLogId, planned.slotId);
-  const [calcOpen, setCalcOpen] = useState(false);
+  // The load sheet and the row that opened it: it seeds from that row's draft
+  // and applies there, never to whichever row the control bar drives. The
+  // target stays while the sheet plays its fall (`open` false); null = no row
+  // to fill (the machine chooser above a finished exercise saves the setup only).
+  const [calc, setCalc] = useState<{ key: DraftKey | null; open: boolean }>({
+    key: null,
+    open: false,
+  });
+  const openCalc = (key: DraftKey | null) => setCalc({ key, open: true });
   // The kind the sheet must open in when a stack was just chosen: the saved
   // setting and the row's draft still describe the plates for a tick.
   const [calcSeed, setCalcSeed] = useState<LoadDetail | null>(null);
@@ -318,8 +326,16 @@ export const ExerciseCard = ({
   const editing = editingId ? (working.find((s) => s.id === editingId) ?? null) : null;
   const editKey: DraftKey | null = editing ? editDraftKey(planned.slotId, editing.id) : null;
   const editIndex = editing ? model.findIndex((r) => r.logged?.id === editing.id) : -1;
-  /** The row the control bar and the sheet drive: the correction in progress, else the live row. */
+  /** The row the control bar drives: the correction in progress, else the live row. */
   const focusKey = editKey ?? liveKey;
+  /**
+   * A logged set is open for a correction: until it is saved or cancelled it is
+   * the only thing on this exercise that takes input. The live row, the other
+   * sets' pencils, a skipped set's restore, the extra set, skip and swap all
+   * wait, dimmed — the live row's load picker used to open the ONE sheet on the
+   * correction, and a second pencil dropped the first correction's draft.
+   */
+  const correcting = editing != null;
 
   const seedLive = (): RowDraft => {
     // Prefill off (automatic on a beginner's Foundations, or the lifter's
@@ -515,7 +531,7 @@ export const ExerciseCard = ({
   };
 
   const confirm = async () => {
-    if (!liveKey || liveIndex == null) return;
+    if (correcting || !liveKey || liveIndex == null) return;
     const key = liveKey;
     const index = liveIndex;
     const extra = index >= rows.length;
@@ -572,8 +588,9 @@ export const ExerciseCard = ({
     if (editKey) clearDraft(workoutLogId, editKey);
     setEditingId(null);
   };
+  /** One correction at a time: another pencil waits until this one is saved or cancelled. */
   const startEdit = (id: string) => {
-    if (editKey) clearDraft(workoutLogId, editKey);
+    if (correcting) return;
     setEditingId(id);
   };
   /**
@@ -620,7 +637,7 @@ export const ExerciseCard = ({
       .join(' · '),
   });
   const openSwap = () => {
-    const onCard = getExercise(planned.exerciseId);
+    const onCard = correcting ? null : getExercise(planned.exerciseId);
     if (!onCard) return;
     // Swapping back to the planned exercise is always offered; another one
     // already in the session is not, or the swap would repeat it.
@@ -659,7 +676,7 @@ export const ExerciseCard = ({
   };
   // Skips are confirmed with a hold: they write "missed" into the session.
   const skipSet = () => {
-    if (!liveKey || liveIndex == null) return;
+    if (correcting || !liveKey || liveIndex == null) return;
     const key = liveKey;
     const index = liveIndex;
     dialog.confirm({
@@ -677,8 +694,11 @@ export const ExerciseCard = ({
       },
     });
   };
-  const restoreSet = (index: number) => skipSnapshotSet(workoutLogId, planned.slotId, index, false);
-  const skipExercise = () =>
+  const restoreSet = (index: number) => {
+    if (!correcting) skipSnapshotSet(workoutLogId, planned.slotId, index, false);
+  };
+  const skipExercise = () => {
+    if (correcting) return;
     dialog.confirm({
       title: t('training.skipExerciseTitle'),
       message: t('training.skipExerciseBody'),
@@ -689,9 +709,11 @@ export const ExerciseCard = ({
         onSkipped({ ...planned, skipped: { at: Date.now() } });
       },
     });
+  };
   const restoreExercise = () => skipSnapshotExercise(workoutLogId, planned.slotId, false);
 
   const focusDraft = focusKey ? draftFor(focusKey) : null;
+  const calcDraft = calc.key ? draftFor(calc.key) : null;
   const focusWantsEffort = editing
     ? wantsEffortAt(editIndex)
     : liveIndex != null
@@ -740,7 +762,7 @@ export const ExerciseCard = ({
       draft,
       unit,
       onChange: (patch: Partial<RowDraft>) => patchDraft(key, patch),
-      onOpenCalculator: () => setCalcOpen(true),
+      onOpenCalculator: () => openCalc(key),
       detailActive,
       caption: cap.text,
       breakdown: cap.breakdown,
@@ -762,7 +784,7 @@ export const ExerciseCard = ({
       // closed before the plate weight is typed, and the row's field reopens it.
       upsertExerciseSetting(userId, planned.exerciseId, { load: STACK_MACHINE_SEED });
       setCalcSeed(STACK_MACHINE_SEED);
-      setCalcOpen(true);
+      openCalc(focusKey);
       setLoadHint(true);
       return;
     }
@@ -820,9 +842,10 @@ export const ExerciseCard = ({
           {facts ? (
             <Pressable
               onPress={openSwap}
+              disabled={correcting}
               accessibilityRole="button"
               accessibilityLabel={t('training.alternatives')}
-              className={HEADER_BTN}
+              className={[HEADER_BTN, correcting ? 'opacity-40' : ''].join(' ')}
             >
               <SwapIcon color={muted} size={17} />
             </Pressable>
@@ -830,9 +853,10 @@ export const ExerciseCard = ({
           {!planned.skipped ? (
             <Pressable
               onPress={skipExercise}
+              disabled={correcting}
               accessibilityRole="button"
               accessibilityLabel={t('training.skipExercise')}
-              className={HEADER_BTN}
+              className={[HEADER_BTN, correcting ? 'opacity-40' : ''].join(' ')}
             >
               <SkipIcon color={muted} size={17} />
             </Pressable>
@@ -964,6 +988,7 @@ export const ExerciseCard = ({
                 label={String(i + 1)}
                 text={t('training.skippedSet')}
                 onRestore={() => restoreSet(i)}
+                locked={correcting}
               />
             );
           }
@@ -992,6 +1017,7 @@ export const ExerciseCard = ({
                 effortMode={effortMode}
                 onEdit={() => startEdit(logged.id)}
                 onWeightPress={() => setPreview(logged)}
+                locked={correcting}
               />
             );
           }
@@ -1004,6 +1030,7 @@ export const ExerciseCard = ({
               label={t('training.setN', { n: i + 1 })}
               legend={legend}
               {...draftRowProps(liveKey)}
+              locked={correcting}
               onConfirm={() => void confirm()}
               onSkip={row ? skipSet : undefined}
               onRemove={
@@ -1057,9 +1084,15 @@ export const ExerciseCard = ({
         {/* Extra sets only unlock once the plan is done — sets have an order. */}
         {planDone ? (
           <Pressable
-            onPress={() => setExtraRows(extraRows + 1)}
+            onPress={() => {
+              if (!correcting) setExtraRows(extraRows + 1);
+            }}
+            disabled={correcting}
             accessibilityRole="button"
-            className="min-h-11 flex-row items-center gap-1 px-3"
+            className={[
+              'min-h-11 flex-row items-center gap-1 px-3',
+              correcting ? 'opacity-40' : '',
+            ].join(' ')}
           >
             <PlusIcon color={brand} size={14} />
             <Text
@@ -1080,27 +1113,26 @@ export const ExerciseCard = ({
         effortMode={effortMode}
       />
 
-      {/* The load sheet applies straight into the live row's draft, and a
-          changed setup is remembered on the exercise for the next session. */}
+      {/* The load sheet applies straight into the draft of the row that opened
+          it, and a changed setup is remembered on the exercise for the next session. */}
       <WeightCalculatorSheet
-        visible={calcOpen}
+        visible={calc.open}
         onClose={() => {
-          setCalcOpen(false);
+          setCalc((c) => ({ ...c, open: false }));
           setCalcSeed(null);
         }}
         unit={unit}
-        initialWeight={focusDraft?.weight ?? ''}
-        initialLoad={calcSeed ?? focusDraft?.load ?? loadSetting?.load ?? null}
+        initialWeight={calcDraft?.weight ?? ''}
+        initialLoad={calcSeed ?? calcDraft?.load ?? loadSetting?.load ?? null}
         equipment={facts?.equipment ?? null}
         hands={hands}
         workoutLogId={workoutLogId}
         preferMode={needsMachineKind ? 'machine' : undefined}
         onApply={({ row, save }) => {
-          if (!focusKey) return;
           // `side` is dropped on purpose: the sheet may have changed the base,
           // and the row re-splits the total over the base it renders with.
-          if (row)
-            patchDraft(focusKey, { weight: row.weightText, load: row.load, side: undefined });
+          if (row && calc.key)
+            patchDraft(calc.key, { weight: row.weightText, load: row.load, side: undefined });
           if (save) {
             upsertExerciseSetting(userId, planned.exerciseId, { load: save });
             if (needsMachineKind) setLoadHint(true);

@@ -1,0 +1,225 @@
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import type { ComponentProps } from 'react';
+
+import type { PlannedSlot, SetLog } from '@/db/schema';
+import { settings } from '@/lib/storage';
+import { renderWithProviders } from '@/test/render';
+
+import { clearSessionDrafts } from '../workout-drafts';
+import { ExerciseCard } from './ExerciseCard';
+
+jest.mock('expo-router', () => ({
+  ...jest.requireActual<object>('expo-router'),
+  useRouter: () => ({ push: jest.fn() }),
+}));
+jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
+// The sheet's form reports failures through telemetry, whose Sentry import
+// starts a timer at load that keeps the Jest worker alive after the run.
+jest.mock('@/lib/telemetry', () => ({ captureError: jest.fn() }));
+// The sheets' surface (a Modal driven by gestures and the keyboard) is not
+// under test, only what they hold: each renders its children while visible.
+jest.mock('@/components/ui/Sheet', () => ({
+  PICKER_STOPS: [],
+  Sheet: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
+    visible ? children : null,
+}));
+jest.mock('@/components/ui/SheetForm', () => ({
+  SheetForm: ({ children }: { children: React.ReactNode }) => children,
+}));
+jest.mock('@/components/ui/Dialog', () => ({
+  DialogProvider: ({ children }: { children: React.ReactNode }) => children,
+  useDialog: () => mockDialog,
+}));
+jest.mock('@/components/ui/Toast', () => ({
+  ToastProvider: ({ children }: { children: React.ReactNode }) => children,
+  useToast: () => mockToast,
+}));
+// The card writes through the repos; here they only record what was written.
+jest.mock('../session.repo', () => ({
+  logSet: (input: unknown) => mockLogSet(input),
+  updateSet: (id: string, patch: unknown) => mockUpdateSet(id, patch),
+  deleteSet: jest.fn(),
+  skipSnapshotSet: jest.fn(),
+  skipSnapshotExercise: jest.fn(),
+  applySwap: jest.fn(),
+}));
+jest.mock('../exercises.repo', () => ({
+  getExercise: () => null,
+  exercisesQuery: () => ({ all: () => [] }),
+}));
+jest.mock('../exercise-settings.repo', () => ({ upsertExerciseSetting: jest.fn() }));
+jest.mock('./SessionNotes', () => ({ SessionNotes: () => null }));
+jest.mock('./LastTraining', () => ({ LastTraining: () => null }));
+
+const mockDialog = { confirm: jest.fn() };
+const mockToast = { error: jest.fn(), success: jest.fn(), show: jest.fn() };
+const mockLogSet = jest.fn((input: unknown) => ({ ...(input as object), id: 'new-set' }));
+const mockUpdateSet = jest.fn();
+
+const LOG = 'log-card';
+
+const set = (id: string, n: number, weightKg: number, reps = 8): SetLog => ({
+  id,
+  workoutLogId: LOG,
+  exerciseId: 'test-press',
+  setNumber: n,
+  weightKg,
+  reps,
+  rpe: null,
+  rir: null,
+  isWarmup: false,
+  isFailure: false,
+  notes: null,
+  restBeforeSeconds: null,
+  load: { kind: 'dumbbell', perHandKg: weightKg, hands: 2 },
+  createdAt: new Date(0),
+  updatedAt: null,
+});
+
+const PLANNED: PlannedSlot = {
+  slotId: 'slot-1',
+  exerciseId: 'test-press',
+  name: 'Test press',
+  setGroups: [{ sets: 3, reps: 8 }],
+  restSeconds: 90,
+  badges: [],
+  alternativeExerciseIds: [],
+};
+
+type Props = ComponentProps<typeof ExerciseCard>;
+
+const card = async (props: Partial<Props> = {}) =>
+  renderWithProviders(
+    <ExerciseCard
+      workoutLogId={LOG}
+      planned={PLANNED}
+      sets={[set('s1', 1, 20), set('s2', 2, 22.5)]}
+      unit="kg"
+      previous={null}
+      suggestedKg={null}
+      prefill
+      effortMode="rir"
+      facts={{ equipment: 'dumbbell', unilateral: false }}
+      loadSetting={null}
+      userId="u1"
+      hasNote={false}
+      sessionExerciseIds={new Set(['test-press'])}
+      guardOrder={(proceed) => proceed()}
+      requestEffort={async () => null}
+      onSkipped={jest.fn()}
+      onLogged={jest.fn()}
+      {...props}
+    />,
+  );
+
+describe('ExerciseCard', () => {
+  beforeEach(() => {
+    settings.setLocale('en');
+    settings.setDumbbellRack('kg', null);
+    mockLogSet.mockClear();
+    mockUpdateSet.mockClear();
+  });
+  afterEach(async () => {
+    await cleanup();
+    clearSessionDrafts(LOG);
+  });
+
+  describe('a correction', () => {
+    /** Set 1 reopened: its row reads "Set 1 · editing" above the live set 3. */
+    const correctSet1 = async () => {
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
+      expect(screen.getByText(/Set 1 · editing/)).toBeTruthy();
+    };
+    const disabled = (el: { props: { accessibilityState?: { disabled?: boolean } } }) =>
+      !!el.props.accessibilityState?.disabled;
+
+    it('is the only row that takes input until it is saved or cancelled', async () => {
+      settings.setWeightStep(2.5);
+      await card();
+      await correctSet1();
+      // Rows draw in order: the correction (set 1) first, the live row (set 3) after.
+      const [editReps, liveReps] = screen.getAllByLabelText('Reps');
+      const [editCheck, liveCheck] = screen.getAllByRole('button', { name: 'Add set' });
+
+      // The correction keeps every control it had.
+      expect(disabled(screen.getByRole('button', { name: 'Weight: 20 kg' }))).toBe(false);
+      expect(editReps.props.editable).not.toBe(false);
+      expect(disabled(editCheck)).toBe(false);
+      expect(disabled(screen.getByRole('button', { name: 'Stop editing this set' }))).toBe(false);
+
+      // The live row, the other set's pencil and the exercise's skip and swap do not.
+      expect(disabled(screen.getByRole('button', { name: 'Weight: 22.5 kg' }))).toBe(true);
+      expect(liveReps.props.editable).toBe(false);
+      expect(disabled(liveReps)).toBe(true);
+      expect(disabled(liveCheck)).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Skip set' }))).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Edit set 2' }))).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Skip exercise' }))).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Alternatives' }))).toBe(true);
+
+      // Cancelled, everything takes input again.
+      await fireEvent.press(screen.getByRole('button', { name: 'Stop editing this set' }));
+      expect(screen.queryByText(/Set 1 · editing/)).toBeNull();
+      expect(disabled(screen.getByRole('button', { name: 'Weight: 22.5 kg' }))).toBe(false);
+      expect(disabled(screen.getByRole('button', { name: 'Edit set 2' }))).toBe(false);
+      expect(screen.getByLabelText('Reps').props.editable).not.toBe(false);
+    });
+
+    // The live row's load picker opened the ONE sheet, seeded with and applied
+    // to the correction: picking a dumbbell on set 3 rewrote set 1.
+    it("never lets the live row's load picker edit it", async () => {
+      await card();
+      await correctSet1();
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight: 22.5 kg' }));
+      expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Weight: 20 kg' })).toBeTruthy();
+    });
+
+    // Another row's pencil silently dropped the open correction and its draft.
+    it('keeps its draft when another logged set is tapped', async () => {
+      await card();
+      await correctSet1();
+      const [editReps] = screen.getAllByLabelText('Reps');
+      await fireEvent.changeText(editReps, '12');
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 2' }));
+      expect(screen.getByText(/Set 1 · editing/)).toBeTruthy();
+      expect(screen.getAllByLabelText('Reps')[0].props.value).toBe('12');
+    });
+
+    it('is what the card controls and the load sheet drive', async () => {
+      settings.setWeightStep(2.5);
+      await card();
+      await correctSet1();
+      // ± walks the rack from the correction's 20, not the live row's 22.5.
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg) +2.5' }));
+      expect(screen.getByRole('button', { name: 'Weight: 22.5 kg', disabled: false })).toBeTruthy();
+      // Its own picker opens the sheet on its number, and Apply writes there.
+      await fireEvent.press(
+        screen.getByRole('button', { name: 'Weight: 22.5 kg', disabled: false }),
+      );
+      await fireEvent.press(screen.getByRole('button', { name: '25 kg' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      expect(screen.getByRole('button', { name: 'Weight: 25 kg', disabled: false })).toBeTruthy();
+      // The live row kept its own number.
+      expect(screen.getByRole('button', { name: 'Weight: 22.5 kg', disabled: true })).toBeTruthy();
+      await fireEvent.press(screen.getAllByRole('button', { name: 'Add set' })[0]);
+      expect(mockUpdateSet).toHaveBeenCalledWith(
+        's1',
+        expect.objectContaining({ weightKg: 25, reps: 8 }),
+      );
+      expect(mockLogSet).not.toHaveBeenCalled();
+    });
+
+    it('locks the extra set and a skipped set’s restore too', async () => {
+      await card({
+        planned: { ...PLANNED, setGroups: [{ sets: 4, reps: 8 }], skippedSets: [3] },
+        sets: [set('s1', 1, 20), set('s2', 2, 22.5), set('s3', 3, 22.5)],
+      });
+      expect(disabled(screen.getByRole('button', { name: 'Extra set' }))).toBe(false);
+      await correctSet1();
+      expect(disabled(screen.getByRole('button', { name: 'Extra set' }))).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Restore set 4' }))).toBe(true);
+    });
+  });
+});
