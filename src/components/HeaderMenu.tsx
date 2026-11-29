@@ -91,7 +91,16 @@ export const HeaderMenu = () => {
       >
         {/* Full-screen scrim closes on tap; the dropdown hangs under the gear. */}
         <Scrim depth="light">
-          <Pressable className="flex-1" onPress={close}>
+          {/* It only routes the tap outside. Left accessible, Pressable's
+              default, it grouped the whole dropdown into one element and
+              VoiceOver never reached an entry (the dialog's lesson); Back and
+              the escape scrub close it for a screen reader. */}
+          <Pressable
+            className="flex-1"
+            onPress={close}
+            accessible={false}
+            onAccessibilityEscape={close}
+          >
             <View
               style={{ marginTop: anchor.top, marginRight: anchor.right }}
               className="self-end overflow-hidden rounded-card border border-ink-700 bg-ink-850"

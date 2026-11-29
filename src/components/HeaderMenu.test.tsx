@@ -40,6 +40,19 @@ describe('HeaderMenu', () => {
     jest.clearAllMocks();
   });
 
+  // The backdrop wraps the dropdown. Left accessible (Pressable's default) it
+  // merged every entry into one element, which VoiceOver could not get inside.
+  it('leaves every entry reachable by a screen reader', async () => {
+    await open();
+    const entry = screen.getByRole('menuitem', { name: /Settings/ });
+    // No element above an entry may be an accessibility element of its own.
+    for (let node = entry.parent; node; node = node.parent) {
+      expect(node.props.accessible).not.toBe(true);
+    }
+    await fireEvent.press(screen.getByRole('menuitem', { name: /Notifications/ }));
+    expect(mockPush).toHaveBeenCalledWith('/notifications');
+  });
+
   // The dropdown is placed from the gear's frame in the window: the Modal must
   // share that space on every Android, status bar included.
   it('opens edge to edge, in the space the gear was measured in', async () => {
