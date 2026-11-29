@@ -1,4 +1,4 @@
-import { and, eq, getTableColumns, isNull } from 'drizzle-orm';
+import { and, eq, getTableColumns, inArray, isNull } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -63,6 +63,10 @@ const remapDeep = (value: unknown, ids: Map<string, string>): unknown => {
   return value;
 };
 
+/** A program a lifter can be running: the Train tab shows one, and only one may exist. */
+const isRunning = (status: unknown): boolean =>
+  status == null || status === 'active' || status === 'paused';
+
 export type ImportSummary = Record<ImportTable, number>;
 
 /** Additive, transactional restore into `userId` — contract in @see AGENTS.md#what-this-is (import). */
@@ -97,6 +101,16 @@ export const importRows = (
         .from(bodyGoals)
         .where(and(eq(bodyGoals.userId, userId), isNull(bodyGoals.endedAt)))
         .all().length > 0;
+    // Same for the program: the one running on the device wins, and a file's own running
+    // enrollment lands abandoned (its sessions stay, as abandoning always keeps them).
+    let hasRunningProgram =
+      tx
+        .select({ id: userPrograms.id })
+        .from(userPrograms)
+        .where(
+          and(eq(userPrograms.userId, userId), inArray(userPrograms.status, ['active', 'paused'])),
+        )
+        .all().length > 0;
 
     for (const table of IMPORT_TABLES) {
       const rows = data[table] ?? [];
@@ -118,9 +132,19 @@ export const importRows = (
           }
           value[name] = v;
         }
-        // Ownership is never trusted from the file. NULL stays NULL (e.g. an
-        // enrolled copy's tree rows own nothing directly).
-        if ('userId' in columns && value.userId != null) value.userId = userId;
+        // Ownership is never trusted from the file, nor left to it: a required owner is the
+        // importer even when the file omits it. A nullable NULL stays NULL (an enrolled
+        // copy's tree rows own nothing directly).
+        if ('userId' in columns && (value.userId != null || columns.userId.notNull)) {
+          value.userId = userId;
+        }
+        // What a file creates is the lifter's own. Without this, an AI-written exercise or
+        // template (no `userId`, no `isCustom`) read as one metri ships: a catalog entry or a
+        // "Recommended" program nobody could edit or delete. An enrolled copy's row stays as is.
+        if (table === 'exercises' || (table === 'programs' && value.userProgramId == null)) {
+          value.userId = userId;
+          value.isCustom = true;
+        }
         // Stamp now so premium sync sees the rows as fresh local changes.
         if ('updatedAt' in columns) value.updatedAt = new Date();
         if ('createdAt' in columns && !(value.createdAt instanceof Date)) {
@@ -130,6 +154,10 @@ export const importRows = (
         if (table === 'bodyGoals' && value.endedAt == null) {
           if (hasActiveGoal) value.endedAt = new Date();
           hasActiveGoal = true;
+        }
+        if (table === 'userPrograms' && isRunning(value.status)) {
+          if (hasRunningProgram) value.status = 'abandoned';
+          hasRunningProgram = true;
         }
 
         const insert = tx.insert(schema).values(value as never);
