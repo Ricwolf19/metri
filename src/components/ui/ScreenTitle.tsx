@@ -1,5 +1,7 @@
 import { Text, View } from 'react-native';
 
+import { LARGE_TITLE, LEAD_TEXT } from './typography';
+
 type Props = {
   title: string;
   subtitle?: string;
@@ -14,9 +16,9 @@ type Props = {
  */
 export const ScreenTitle = ({ title, subtitle }: Props) => (
   <View className="mb-5">
-    <Text accessibilityRole="header" className="text-[28px] font-sans-bold leading-9 text-ink-50">
+    <Text accessibilityRole="header" className={LARGE_TITLE}>
       {title}
     </Text>
-    {subtitle ? <Text className="mt-1.5 text-sm leading-5 text-ink-400">{subtitle}</Text> : null}
+    {subtitle ? <Text className={`mt-1.5 ${LEAD_TEXT}`}>{subtitle}</Text> : null}
   </View>
 );

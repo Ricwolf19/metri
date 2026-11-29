@@ -9,7 +9,7 @@ import { HeaderMenu } from './HeaderMenu';
 import { FlaskIcon, HelpIcon } from './icons';
 import { SyncAvatar } from './SyncAvatar';
 import { IconButton } from './ui/IconButton';
-import { CONTROL_FONT_SCALE } from './ui/typography';
+import { CONTROL_FONT_SCALE, LARGE_TITLE, LEAD_TEXT } from './ui/typography';
 
 /** The help glyph, as quiet as the gear beside it (ink-300). */
 const HELP_GLYPH = tokenHex('--ink-300');
@@ -44,7 +44,7 @@ export const TabHeader = ({ title, subtitle }: Props) => {
           adjustsFontSizeToFit
           minimumFontScale={0.6}
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="min-w-0 flex-1 font-sans-bold text-[28px] leading-9 text-ink-50"
+          className={`min-w-0 flex-1 ${LARGE_TITLE}`}
         >
           {title}
         </Text>
@@ -67,7 +67,7 @@ export const TabHeader = ({ title, subtitle }: Props) => {
           <HeaderMenu />
         </View>
       </View>
-      {subtitle ? <Text className="mt-1.5 text-sm leading-5 text-ink-400">{subtitle}</Text> : null}
+      {subtitle ? <Text className={`mt-1.5 ${LEAD_TEXT}`}>{subtitle}</Text> : null}
     </View>
   );
 };
