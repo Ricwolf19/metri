@@ -978,16 +978,17 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   background — the PNG keeps its alpha, so the lifter lays it over their own photo in a story —
   white words with a shadow, in its own 4:3 shape. Two FORMATS, story 9:16 and square
   (`card-sizes.ts`: a story keeps its words clear of a story viewer's bars; the head and the
-  footer hold their places and only the body between them shrinks, so nothing runs off). A set
-  is `setText`'s and a reason `recordReason`'s, the summary screen's own helpers, so the card and
-  the page read the same (the card printed "60×8 kg" beside the screen's "60 kg × 8"). The
-  composer is `ShareSheet` (`ShareComposer`), opened from the summary's Share and its card and
-  from a session's share button in the day sheet: the cards side by side in a paging scroller
-  (swipe, or pick the style by name), the format (inert under the sticker), then Share; each open
-  starts on Summary as a story, and only the card in view carries the capture ref. Every preview
-  is `ScaledCard` — the card laid out at its own size and only DRAWN scaled (the capture renders
-  the view, never the frame's transform), a sticker over a `Checkerboard` that is never in the
-  PNG. The PROGRESS card (owner's call,
+  footer hold their places and only the body between them shrinks, so nothing runs off). The
+  records are `sessionRecords`', a set is `setText`'s and a reason `recordReason`'s, the summary
+  screen's own helpers, so the card and the page read the same (the card printed "60×8 kg" beside
+  the screen's "60 kg × 8"). The composer is `ShareSheet` (`ShareComposer`), opened from the
+  summary's Share and its card and from a session's share button in the day sheet: the cards side
+  by side in a paging scroller (swipe, or pick the style by name), the format (inert under the
+  sticker), then Share; each open starts on Summary as a story, and only the card in view carries
+  the capture ref. Every preview is `ScaledCard` (a session card's through `ScaledShareCard`, in
+  the page and in the composer alike) — the card laid out at its own size and only DRAWN scaled
+  (the capture renders the view, never the frame's transform), a sticker over a `Checkerboard`
+  that is never in the PNG. The PROGRESS card (owner's call,
   2026-11-17: photos may be shared when the lifter composes the card) — `/progress/share`,
   `ProgressShareCard` from `progressShareModel` (`features/photos/share-model.ts`): ONE pose, 1–4
   check-ins oldest first (1 single, 2 before/after, 3–4 timeline), story 9:16 / post 4:5 /
