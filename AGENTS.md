@@ -24,7 +24,10 @@ included, and whatever a file creates — an exercise, a template, a warm-up —
 own `isCustom` row: an AI-written one without them read as shipped, a catalog entry or a
 "Recommended" program nobody could edit), `updatedAt` is stamped so sync pushes the rows, a
 program or phase already running on the device wins (the file's lands abandoned / ended), and a
-repeated import duplicates rather than merges — the food import alone skips what is logged.
+repeated import duplicates rather than merges — the food import alone skips what is logged. A
+timestamp the importer keeps that does not parse refuses the file as invalid (`TIMESTAMPS` in
+`validate-import.ts`, held to the schema by a test): it fell to NULL on the way in, so a session's
+NOT NULL start failed the whole import with a raw constraint error and a nullable end was lost.
 `EXPORT_VERSION` 3 added export-only `progressPhotos` metadata (never the file paths); 4 adds the
 body and food tables; 5 adds the local-only `exerciseNotes` and `calculationHistory` (sync never
 carries them — a note on an existing exercise keeps the device's copy); 6 adds `exerciseSettings`

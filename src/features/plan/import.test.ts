@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, getTableColumns } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -14,6 +14,7 @@ import {
   programs,
   progressCheckins,
   progressPhotos,
+  reminders,
   routines,
   setLogs,
   trainingDays,
@@ -27,12 +28,15 @@ import {
 } from '@/db/schema';
 import { createTestDb } from '@/test/sqlite';
 
+import type { ImportTable } from './validate-import';
+
 vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
 
 const { db } = await import('@/db/client');
 const { importJsonText, importUserData } = await import('./import');
-const { FOOD_TABLES, TRAINING_TABLES, validateImport } = await import('./validate-import');
+const { FOOD_TABLES, IMPORT_TABLES, TIMESTAMPS, TRAINING_TABLES, validateImport } =
+  await import('./validate-import');
 const { buildExport } = await import('./export-data');
 const { TRAINING_EXAMPLE } = await import('./import-prompt');
 const { ownProgramsQuery, recommendedProgramsQuery } =
@@ -764,5 +768,87 @@ describe('one running program', () => {
   it("runs the file's program on a device that runs none", () => {
     importUserData(U2, JSON.parse(JSON.stringify(buildExport(U1))));
     expect(statusesOf(U2)).toEqual(['active']);
+  });
+});
+
+describe('timestamps a file gets wrong', () => {
+  beforeEach(() => {
+    wipe();
+    seedWorld(U1);
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+  });
+
+  /** The training export with its one session's fields replaced. */
+  const trainingWith = (session: Record<string, unknown>): string => {
+    const doc = JSON.parse(JSON.stringify(buildExport(U1, 'training')));
+    Object.assign(doc.data.workoutLogs[0], session);
+    return JSON.stringify(doc);
+  };
+
+  // The start became NULL on the way in and failed its NOT NULL inside the transaction:
+  // "The import failed" and a telemetry report, for what is only a bad file.
+  it.each([
+    ['text', 'yesterday'],
+    ['null', null],
+  ])('refuses a session whose start is %s, writing nothing', (_, startedAt) => {
+    expect(importJsonText(U2, trainingWith({ startedAt }), TRAINING_TABLES)).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+    expect(db.select().from(programs).where(eq(programs.userId, U2)).all()).toEqual([]);
+  });
+
+  // A finish that did not parse landed as NULL: the session lost its end without a word.
+  it('refuses a finish it could only have dropped', () => {
+    expect(importJsonText(U2, trainingWith({ completedAt: 'soon' }), TRAINING_TABLES)).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+  });
+
+  it('lands a start given in epoch milliseconds as the same moment', () => {
+    const at = Date.UTC(2026, 0, 5, 18);
+    expect(importJsonText(U2, trainingWith({ startedAt: at }), TRAINING_TABLES)).toMatchObject({
+      ok: true,
+    });
+    const [log] = db.select().from(workoutLogs).where(eq(workoutLogs.userId, U2)).all();
+    expect(log.startedAt.getTime()).toBe(at);
+  });
+
+  // A timestamp column added to an imported table must join the check, or a value the file
+  // gets wrong falls to NULL again.
+  it('checks every timestamp the importer keeps, as the schema declares it', () => {
+    const SCHEMA: Record<ImportTable, Parameters<typeof getTableColumns>[0]> = {
+      exercises,
+      programs,
+      routines,
+      workoutDays,
+      workoutDayExercises,
+      weekConfigs,
+      userPrograms,
+      workoutLogs,
+      setLogs,
+      trainingDays,
+      reminders,
+      bodyMetrics,
+      bodyMeasurements,
+      bodyGoals,
+      customFoods,
+      foodLogs,
+      exerciseNotes,
+      exerciseSettings,
+      calculationHistory,
+      warmupRoutines,
+    };
+    for (const table of IMPORT_TABLES) {
+      const kept = Object.entries(getTableColumns(SCHEMA[table]))
+        .filter(([, column]) => column.columnType === 'SQLiteTimestamp')
+        .filter(([name]) => name !== 'createdAt' && name !== 'updatedAt')
+        .map(([name, column]) => [name, column.notNull ? 'notNull' : 'nullable']);
+      expect({ table, kept: Object.fromEntries(kept) }).toEqual({
+        table,
+        kept: TIMESTAMPS[table] ?? {},
+      });
+    }
   });
 });

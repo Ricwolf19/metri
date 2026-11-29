@@ -133,7 +133,9 @@ export const importRows = (
           if (!(name in row)) continue;
           let v: unknown = row[name];
           // Timestamps serialize as ISO strings (or epoch-ms from AI-written
-          // files); revive them into Dates for the driver.
+          // files); revive them into Dates for the driver. `validateImport` has
+          // refused a kept one that does not parse (`TIMESTAMPS`): what is left to
+          // fall to null here is a `createdAt`, which then reads as now.
           if (col.columnType === 'SQLiteTimestamp' && v != null && !(v instanceof Date)) {
             const d = new Date(v as string | number);
             v = Number.isNaN(d.getTime()) ? null : d;

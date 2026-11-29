@@ -296,6 +296,58 @@ describe('validateImport — v8 warm-up routines', () => {
   });
 });
 
+describe('validateImport — the timestamps the importer keeps', () => {
+  const session = (over: Record<string, unknown> = {}) => ({
+    workoutLogs: [{ id: 'l', userProgramId: 'u', workoutDayId: 'd', weekNumber: 1, ...over }],
+  });
+
+  it('reads ISO text and epoch milliseconds, and a start left out (the column defaults it)', () => {
+    const iso = session({ startedAt: '2026-01-05T18:00:00.000Z', completedAt: null });
+    expect(validateImport(doc(iso))).toEqual({ ok: true });
+    expect(validateImport(doc(session({ startedAt: 1767636000000 })))).toEqual({ ok: true });
+    expect(validateImport(doc(session()))).toEqual({ ok: true });
+  });
+
+  // Each became NULL on the way in: a start then failed its NOT NULL with a raw SQLite error,
+  // and a finish or a phase's end was lost without a word.
+  it.each<[string, Record<string, unknown>, string]>([
+    ['a start that is not a date', session({ startedAt: 'yesterday' }), 'startedAt'],
+    ['a null start', session({ startedAt: null }), 'startedAt'],
+    ['a finish that is not a date', session({ completedAt: 'soon' }), 'completedAt'],
+    [
+      'an enrollment start that is a flag',
+      { userPrograms: [{ id: 'up', programId: 'p', startedAt: true }] },
+      'startedAt',
+    ],
+    [
+      'a phase end past any date',
+      {
+        bodyGoals: [
+          {
+            id: 'g1',
+            phase: 'cut',
+            startDate: '2026-09-20',
+            startWeightKg: 80,
+            rateKgPerWeek: -0.4,
+            targetKcal: 2200,
+            durationWeeks: 12,
+            checkinWeekday: 2,
+            proteinG: 176,
+            fatG: 62,
+            carbsG: 220,
+            endedAt: 1e20,
+          },
+        ],
+      },
+      'endedAt',
+    ],
+  ])('flags %s', (_, data, field) => {
+    const result = validateImport(doc(data));
+    if (result.ok) throw new Error('expected failure');
+    expect(result.issues?.map((i) => i.field)).toEqual([field]);
+  });
+});
+
 describe('validateImport — scoped to a module', () => {
   const data = {
     programs: [{ id: 'p', name: 'PPL' }],

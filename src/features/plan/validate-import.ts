@@ -1,5 +1,6 @@
-/** Shallow, hand-rolled validation (no zod for a small device-local schema): presence, primitive types, key enums.
- * Unknown fields/ids are harmless — the importer whitelists columns and regenerates ids. */
+/** Shallow, hand-rolled validation (no zod for a small device-local schema): presence, primitive
+ * types, key enums, and the timestamps the importer keeps. Unknown fields/ids are harmless — the
+ * importer whitelists columns and regenerates ids. */
 
 type ImportIssue = { table: string; index: number; field: string };
 
@@ -123,6 +124,26 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   warmupRoutines: { kind: ['warmup', 'mobility'], name: 'string', steps: 'array' },
 };
 
+/**
+ * The timestamps the importer revives into Dates (ISO text, or epoch-ms from an AI-written
+ * file) and stores as the file has them. One that did not parse became NULL on the way in: a
+ * nullable column lost it without a word, and a session's `startedAt` failed the whole import
+ * on its NOT NULL — a raw SQLite error and a telemetry report for what is only a bad file.
+ * Absent is fine (the column's default applies), and so is null where the column allows it.
+ * `createdAt` falls back to now and `updatedAt` is always stamped, so neither is listed; a
+ * test holds this table to the schema.
+ */
+export const TIMESTAMPS: Partial<Record<ImportTable, Record<string, 'notNull' | 'nullable'>>> = {
+  userPrograms: { startedAt: 'nullable', completedAt: 'nullable' },
+  workoutLogs: { startedAt: 'notNull', completedAt: 'nullable' },
+  bodyGoals: { endedAt: 'nullable' },
+};
+
+/** What the importer can turn into a Date: ISO text or epoch milliseconds (as `new Date` reads them). */
+const isTimestamp = (v: unknown): boolean =>
+  (typeof v === 'string' || typeof v === 'number' || v instanceof Date) &&
+  !Number.isNaN(new Date(v).getTime());
+
 const rowIssues = (table: ImportTable, row: unknown, index: number): ImportIssue[] => {
   if (typeof row !== 'object' || row === null) return [{ table, index, field: '(row)' }];
   const r = row as Record<string, unknown>;
@@ -137,6 +158,12 @@ const rowIssues = (table: ImportTable, row: unknown, index: number): ImportIssue
         : spec === 'object'
           ? typeof v !== 'object' || v === null || Array.isArray(v)
           : typeof v !== spec;
+    if (bad) issues.push({ table, index, field });
+  }
+  for (const [field, nullability] of Object.entries(TIMESTAMPS[table] ?? {})) {
+    const v = r[field];
+    if (v === undefined) continue;
+    const bad = v === null ? nullability === 'notNull' : !isTimestamp(v);
     if (bad) issues.push({ table, index, field });
   }
   return issues;
