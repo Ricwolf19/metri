@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { GearIcon, PlusIcon } from '@/components/icons';
-import { TopBar } from '@/components/TopBar';
+import { TabHeader } from '@/components/TabHeader';
 import { Card, FadeInUp, GridTile, PressableScale, Screen } from '@/components/ui';
 import { AnnouncementModal } from '@/features/announcements/AnnouncementModal';
 import { useAuth } from '@/features/auth/auth-context';
@@ -51,13 +51,9 @@ const Home = () => {
   if (!user) return null;
 
   return (
-    <Screen
-      scroll
-      edges={['top']}
-      contentClassName="px-5 pb-32"
-      header={<TopBar menu showFaq showBeta />}
-      onPullHold={spotlight?.open}
-    >
+    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
+      <TabHeader title={t('tab.home')} />
+
       <PremiumIntroModal />
       <AnnouncementModal />
 

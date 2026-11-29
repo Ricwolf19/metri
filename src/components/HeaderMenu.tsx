@@ -1,6 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
-import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Modal, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scrim } from '@/components/ui';
@@ -10,6 +10,7 @@ import { useTheme } from '@/theme/theme-context';
 
 import { BellIcon, GearIcon, LogOutIcon, ShieldIcon, StarIcon } from './icons';
 import type { IconProps } from './icons';
+import { menuAnchor } from './menu-anchor';
 
 type Item = {
   key: TranslationKey;
@@ -26,25 +27,46 @@ const ITEMS: Item[] = [
   { key: 'menu.legal', href: '/legal', Icon: ShieldIcon },
 ];
 
-/** The header's 3-dot overflow menu — a top-right anchored dropdown. */
+/** A tab's overflow menu (the gear at the end of its `TabHeader` row) — a dropdown hanging under it. */
 export const HeaderMenu = () => {
   const { brand } = useTheme();
   const router = useRouter();
   const t = useT();
   const { signOut, tier, isLocalOnly } = useAuth();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const trigger = useRef<View>(null);
   const [open, setOpen] = useState(false);
+  // Kept after closing, so the dropdown fades out where it hung.
+  const [anchor, setAnchor] = useState(() =>
+    menuAnchor({ x: 0, y: 0, width: 0, height: 0 }, width, insets.top),
+  );
+  const close = () => setOpen(false);
+
+  // The row scrolls with the page: the dropdown hangs where the gear is NOW.
+  const show = () => {
+    const node = trigger.current;
+    if (!node) {
+      setOpen(true);
+      return;
+    }
+    node.measureInWindow((x, y, w, h) => {
+      setAnchor(menuAnchor({ x, y, width: w, height: h }, width, insets.top));
+      setOpen(true);
+    });
+  };
 
   const go = (href: Href) => {
-    setOpen(false);
+    close();
     router.push(href);
   };
 
   return (
     <>
       <Pressable
+        ref={trigger}
         hitSlop={8}
-        onPress={() => setOpen(true)}
+        onPress={show}
         accessibilityRole="button"
         accessibilityLabel={t('menu.open')}
         className="h-9 w-9 items-center justify-center rounded-full bg-ink-800"
@@ -52,13 +74,13 @@ export const HeaderMenu = () => {
         <GearIcon color="#a1a1aa" size={18} />
       </Pressable>
 
-      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        {/* Full-screen scrim closes on tap; the sheet anchors under the header. */}
+      <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
+        {/* Full-screen scrim closes on tap; the dropdown hangs under the gear. */}
         <Scrim depth="light">
-          <Pressable className="flex-1" onPress={() => setOpen(false)}>
+          <Pressable className="flex-1" onPress={close}>
             <View
-              style={{ marginTop: insets.top + 52 }}
-              className="mr-4 self-end overflow-hidden rounded-card border border-ink-700 bg-ink-850"
+              style={{ marginTop: anchor.top, marginRight: anchor.right }}
+              className="self-end overflow-hidden rounded-card border border-ink-700 bg-ink-850"
             >
               {ITEMS.map(({ key, href, Icon }, i) => (
                 <Pressable
@@ -92,7 +114,7 @@ export const HeaderMenu = () => {
               ) : (
                 <Pressable
                   onPress={() => {
-                    setOpen(false);
+                    close();
                     signOut();
                     router.replace('/(auth)/sign-in');
                   }}

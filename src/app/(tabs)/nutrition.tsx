@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
-import { TopBar } from '@/components/TopBar';
+import { TabHeader } from '@/components/TabHeader';
 import {
   Button,
   Card,
   EmptyState,
   FadeInUp,
   Screen,
-  ScreenTitle,
   SCREEN_GUTTER,
   SectionLabel,
   Stat,
@@ -63,14 +62,8 @@ const Nutrition = () => {
   const thisWeekRow = log.calendar.find((r) => r.week === log.currentWeek) ?? null;
 
   return (
-    <Screen
-      scroll
-      edges={['top']}
-      contentClassName="px-5 pb-32"
-      header={<TopBar menu showFaq showBeta />}
-      onPullHold={spotlight?.open}
-    >
-      <ScreenTitle title={t('nutrition.title')} subtitle={t('nutrition.subtitle')} />
+    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
+      <TabHeader title={t('nutrition.title')} subtitle={t('nutrition.subtitle')} />
 
       <FadeInUp>
         <View className="mb-3 flex-row items-center justify-between">

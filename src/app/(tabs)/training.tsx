@@ -13,7 +13,7 @@ import {
   ScanQrIcon,
   SparksIcon,
 } from '@/components/icons';
-import { TopBar } from '@/components/TopBar';
+import { TabHeader } from '@/components/TabHeader';
 import {
   BlockingOverlay,
   Card,
@@ -154,13 +154,9 @@ const Training = () => {
   const playDisabled = !!activeWorkout;
 
   return (
-    <Screen
-      scroll
-      edges={['top']}
-      contentClassName="px-5 pb-32"
-      header={<TopBar menu showFaq showBeta />}
-      onPullHold={spotlight?.open}
-    >
+    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
+      <TabHeader title={t('tab.train')} />
+
       {activeWorkout ? (
         <FadeInUp>
           <PressableScale

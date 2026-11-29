@@ -1,26 +1,11 @@
 import { Redirect, Tabs, useRouter } from 'expo-router';
-import { type BottomTabBarProps } from 'expo-router/tabs';
 import { useLiveQuery } from '@/db/useLiveQuery';
-import { useEffect, useRef, type ComponentType } from 'react';
-import { Pressable, Text } from 'react-native';
-import Animated, {
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef } from 'react';
 
-import {
-  AppleIcon,
-  CompassIcon,
-  DumbbellIcon,
-  HomeIcon,
-  MetriIcon,
-  type IconProps,
-} from '@/components/icons';
+import { AppleIcon, CompassIcon, DumbbellIcon, HomeIcon, MetriIcon } from '@/components/icons';
+import { TabBar, TabBarIcon } from '@/components/TabBar';
 import { useDialog } from '@/components/ui';
-import { ScrollVisibilityProvider, useScrollVisibility } from '@/components/ui/scroll-visibility';
+import { ScrollVisibilityProvider } from '@/components/ui/scroll-visibility';
 import { useAuth } from '@/features/auth/auth-context';
 import { useCalendarSync } from '@/features/calendar/useCalendarSync';
 import { useQuickActions } from '@/features/quick-actions/useQuickActions';
@@ -33,122 +18,6 @@ import { SpotlightProvider } from '@/features/spotlight/SpotlightProvider';
 import { useAutoSync } from '@/features/sync/useAutoSync';
 import { useWidgetSync } from '@/features/widget/useWidgetSync';
 import { useT } from '@/i18n';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
-import { tokenHex, tokenRgba } from '@/theme/tokens';
-
-const TAB_BAR = {
-  active: tokenHex('--brand'),
-  // ink-400: an idle tab's icon and label still read 5.5:1 on the bar.
-  inactive: tokenHex('--ink-400'),
-  pill: tokenRgba('--brand', 0.13),
-};
-
-/** WhatsApp-style icon: a rounded pill behind the active tab's icon. */
-const TabBarIcon = ({
-  Icon,
-  color,
-  focused,
-}: {
-  Icon: ComponentType<IconProps>;
-  color: string;
-  focused: boolean;
-}) => {
-  const pop = useSharedValue(1);
-  useEffect(() => {
-    if (!focused) return;
-    pop.value = 0.92;
-    pop.value = withTiming(1, { duration: 180 });
-  }, [focused, pop]);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
-  return (
-    <Animated.View
-      // Inline borderRadius so the active highlight can never render square.
-      style={[
-        {
-          borderRadius: 9999,
-          backgroundColor: focused ? TAB_BAR.pill : 'transparent',
-        },
-        anim,
-      ]}
-      className="h-8 w-16 items-center justify-center"
-    >
-      <Icon color={color} size={20} strokeWidth={focused ? 2.4 : 2} />
-    </Animated.View>
-  );
-};
-
-/**
- * Floating Uber-style pill bar: detached from the screen edges, rounded, with
- * its own shadow. Rides the shared scroll-visibility value — slides off-screen
- * on scroll-down, back on scroll-up (same gesture that reveals the header).
- */
-const FloatingTabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
-  const insets = useSafeAreaInsets();
-  const vis = useScrollVisibility();
-  const shown = vis?.shown;
-  const bar = TAB_BAR;
-
-  const anim = useAnimatedStyle(() => {
-    const v = shown ? shown.value : 1;
-    return { transform: [{ translateY: interpolate(v, [0, 1], [insets.bottom + 120, 0]) }] };
-  }, [shown, insets.bottom]);
-
-  return (
-    <Animated.View
-      style={[
-        {
-          position: 'absolute',
-          left: 16,
-          right: 16,
-          bottom: insets.bottom + 8,
-          shadowColor: '#000',
-          shadowOpacity: 0.45,
-          shadowRadius: 16,
-          shadowOffset: { width: 0, height: 8 },
-          elevation: 16,
-        },
-        anim,
-      ]}
-      className="flex-row rounded-full border border-ink-700/60 bg-ink-850/95 px-1.5 py-2"
-    >
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
-        const focused = state.index === index;
-        const color = focused ? bar.active : bar.inactive;
-        const onPress = () => {
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
-        };
-        return (
-          <Pressable
-            key={route.key}
-            onPress={onPress}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={options.title}
-            // The bar's own padding joins the target: 44 dp tall at any font scale.
-            hitSlop={{ top: 8, bottom: 8 }}
-            className="min-h-11 flex-1 items-center justify-center rounded-full py-0.5"
-          >
-            {options.tabBarIcon?.({ focused, color, size: 20 })}
-            <Text
-              style={{ color }}
-              numberOfLines={1}
-              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-              className="mt-0.5 font-sans-medium text-[9px]"
-            >
-              {options.title}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </Animated.View>
-  );
-};
 
 const TabsLayout = () => {
   const { isReady, isAuthenticated, user } = useAuth();
@@ -228,7 +97,8 @@ const TabsLayout = () => {
     <ScrollVisibilityProvider>
       <SpotlightProvider>
         <Tabs
-          tabBar={(props) => <FloatingTabBar {...props} />}
+          // Docked, in the layout under the screens (`TabBar`): never hides.
+          tabBar={(props) => <TabBar {...props} />}
           screenOptions={{
             headerShown: false,
             animation: 'shift',

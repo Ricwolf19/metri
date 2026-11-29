@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { BookIcon, DumbbellIcon } from '@/components/icons';
-import { TopBar } from '@/components/TopBar';
+import { TabHeader } from '@/components/TabHeader';
 import { Deferred, FadeInUp, GridTile, Input, Screen, type Tile } from '@/components/ui';
 import { CALC_CONTENT } from '@/features/calculators/content';
 import { CALC_META, calcShortTitle } from '@/features/calculators/registry';
@@ -93,13 +93,9 @@ const Explore = () => {
   }, [needle, locale, docs, calcTile, docTile, libraryTile]);
 
   return (
-    <Screen
-      scroll
-      edges={['top']}
-      contentClassName="px-5 pb-32"
-      header={<TopBar menu showFaq showBeta />}
-      onPullHold={spotlight?.open}
-    >
+    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
+      <TabHeader title={t('tab.explore')} />
+
       <Input
         value={query}
         onChangeText={setQuery}

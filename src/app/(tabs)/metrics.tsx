@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { GearIcon } from '@/components/icons';
-import { TopBar } from '@/components/TopBar';
+import { TabHeader } from '@/components/TabHeader';
 import { Deferred, FadeInUp, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { MetricsDataProvider } from '@/features/metrics/MetricsData';
@@ -43,20 +43,16 @@ const Metrics = () => {
   );
 
   return (
-    <Screen
-      scroll
-      edges={['top']}
-      contentClassName="px-5 pb-32"
-      header={<TopBar menu showFaq showBeta />}
-      onPullHold={spotlight?.open}
-    >
+    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
+      <TabHeader title={t('tab.metrics')} />
+
       <MetricsDataProvider>
         {sections.map(({ id, Component }, i) => {
           const block = (
             <FadeInUp delay={Math.min(i * 50, 150)}>
               <View className={i > 0 ? 'mt-7' : ''}>
                 {/* The control rides the first section's title line rather than
-                    taking a row of its own under the header pill. */}
+                    taking a row of its own under the tab's title. */}
                 <Component headerRight={i === 0 ? customize : undefined} />
               </View>
             </FadeInUp>
