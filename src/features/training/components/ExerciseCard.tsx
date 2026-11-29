@@ -547,9 +547,10 @@ export const ExerciseCard = ({
     if (!focusKey) return;
     haptic('tap');
     stepDraft(focusKey, field, delta);
-    // Focus stays on the ± button, so the number it changed is spoken.
+    // Focus stays on the ± button, so the number it changed is spoken — as the
+    // field writes it, the style's decimal separator, never the draft's text.
     AccessibilityInfo.announceForAccessibility(
-      bumpAnnouncement(field, freshDraft(focusKey)[field], unit, t),
+      bumpAnnouncement(field, nf.field(freshDraft(focusKey)[field]), unit, t),
     );
   };
 

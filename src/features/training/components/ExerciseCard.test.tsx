@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { cleanup, fireEvent, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
+import { AccessibilityInfo } from 'react-native';
 
 import type { LoadDetail, PlannedSlot, SetLog } from '@/db/schema';
 import { settings } from '@/lib/storage';
@@ -132,6 +133,7 @@ const card = async (props: Partial<Props> = {}) => renderWithProviders(element(p
 describe('ExerciseCard', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    settings.setNumberFormat('system');
     settings.setDumbbellRack('kg', null);
     mockLogSet.mockClear();
     mockUpdateSet.mockClear();
@@ -175,6 +177,21 @@ describe('ExerciseCard', () => {
     it('has no such hint where the weight is needed', async () => {
       await card({ facts: { equipment: 'other', unilateral: false }, sets: [] });
       expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBeUndefined();
+    });
+  });
+
+  describe('the ± buttons', () => {
+    // The field wrote "22,5" while a screen reader heard the draft's "22.5".
+    it('speak the stepped weight as the field writes it, in the lifter’s style', async () => {
+      settings.setNumberFormat('point-comma');
+      settings.setWeightStep(2.5);
+      const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+      await card({ facts: { equipment: 'other', unilateral: false }, sets: [] });
+      await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '20');
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg) +2,5' }));
+      expect(screen.getByLabelText('Weight (kg)').props.value).toBe('22,5');
+      expect(announce).toHaveBeenLastCalledWith('Weight: 22,5 kg');
+      announce.mockRestore();
     });
   });
 
