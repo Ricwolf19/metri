@@ -13,7 +13,8 @@ export const interpolate = (
 ): string => {
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
-    if (!(name in vars)) return match;
+    // Own keys only: `in` also finds what every object inherits ("{constructor}").
+    if (!Object.hasOwn(vars, name)) return match;
     const value = vars[name];
     return typeof value === 'number' ? numberText(value, style) : value;
   });

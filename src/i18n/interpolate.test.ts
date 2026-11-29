@@ -19,4 +19,10 @@ describe('interpolate', () => {
     expect(interpolate('{a} and {b}', { a: 'x' }, 'comma-point')).toBe('x and {b}');
     expect(interpolate('Done', undefined, 'point-comma')).toBe('Done');
   });
+
+  it('fills a slot only from the vars handed in, never from what an object inherits', () => {
+    expect(interpolate('{constructor} {toString}', {}, 'comma-point')).toBe(
+      '{constructor} {toString}',
+    );
+  });
 });
