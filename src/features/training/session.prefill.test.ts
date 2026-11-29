@@ -260,16 +260,21 @@ describe('previousSessionSets in a plan of several phases', () => {
     const found = previous('e');
     expect(found?.logId).toBe('a-1');
     expect(found?.otherPhase).toEqual({ name: 'Base', orderIndex: 0 });
+    expect(found?.otherProgram).toBe(false);
   });
 
-  it('names the phase as stored, the unnamed one included, wherever the sets came from', () => {
+  it('names the phase as stored, the unnamed one included', () => {
     benched('e-1', 'e', 1_000, 80);
     // An unnamed phase: the label falls back on its slot (`routineDisplayName`).
     expect(previous('a')?.otherPhase).toEqual({ name: '', orderIndex: 1 });
+  });
 
-    benched('x-1', 'x', 2_000, 100, { userProgramId: 'up2' });
-    // Newest anywhere, from another enrollment: its phase is named too.
-    expect(previous('a')?.otherPhase).toEqual({ name: 'Strength block', orderIndex: 0 });
+  // Another plan's "Strength block" (or its "Phase 3") read as this plan's own phase.
+  it('from another enrollment says another program and names none of its phases', () => {
+    // Nothing in this plan has run the bench: the newest anywhere is another plan's.
+    benched('x-1', 'x', 1_000, 100, { userProgramId: 'up2' });
+
+    expect(previous('e')).toMatchObject({ logId: 'x-1', otherProgram: true, otherPhase: null });
   });
 
   it('a session whose split is gone reads anywhere, naming where it found the sets', () => {
@@ -298,10 +303,28 @@ describe('previousSessionSets in a single-phase plan', () => {
 
     const found = previous('sa', 'solo');
     expect(found?.logId).toBe('sb-1');
-    expect(found?.otherPhase).toBeNull();
+    expect(found).toMatchObject({ otherProgram: false, otherPhase: null });
 
     benched('x-1', 'x', 3_000, 100, { userProgramId: 'up2' });
-    expect(previous('sa', 'solo')?.otherPhase).toEqual({ name: 'Strength block', orderIndex: 0 });
+    // Newer, from another plan: said to be another program's, its phase unnamed.
+    expect(previous('sa', 'solo')).toMatchObject({
+      logId: 'x-1',
+      otherProgram: true,
+      otherPhase: null,
+    });
+  });
+
+  it('an earlier run of the same plan is another program too', () => {
+    // The lifter finished this plan once and enrolled again: a new copy, a new id.
+    routine('s0', 0, 'Only phase', { userProgramId: 'solo-before' });
+    split('sa0', 's0', ['bench', 'squat']);
+    benched('sa0-1', 'sa0', 1_000, 80, { userProgramId: 'solo-before' });
+
+    expect(previous('sa', 'solo')).toMatchObject({
+      logId: 'sa0-1',
+      otherProgram: true,
+      otherPhase: null,
+    });
   });
 });
 

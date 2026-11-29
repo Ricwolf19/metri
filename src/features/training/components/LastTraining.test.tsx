@@ -26,10 +26,14 @@ const logged: SetLog = {
   updatedAt: null,
 };
 
-const previous = (otherPhase: PreviousSession['otherPhase']): PreviousSession => ({
+const previous = (
+  otherPhase: PreviousSession['otherPhase'],
+  otherProgram = false,
+): PreviousSession => ({
   logId: 'l1',
   finishedAt: new Date(2026, 10, 20, 19, 0),
   sets: [logged],
+  otherProgram,
   otherPhase,
 });
 
@@ -52,6 +56,24 @@ describe('LastTraining', () => {
       <LastTraining previous={previous({ name: '', orderIndex: 0 })} unit="kg" effortMode="rir" />,
     );
     expect(screen.getByText(/^Último entreno · fase-1 · \S/)).toBeTruthy();
+  });
+
+  // Another plan's "Phase 3" read as this plan's phase 3: from another program
+  // the caption says only that, in either language.
+  it('says another program, never that program’s phase', async () => {
+    settings.setLocale('en');
+    await renderWithProviders(
+      <LastTraining previous={previous(null, true)} unit="kg" effortMode="rir" />,
+    );
+    expect(screen.getByText(/^Last training · another program · [^·]+$/)).toBeTruthy();
+  });
+
+  it('says otro programa in Spanish', async () => {
+    settings.setLocale('es');
+    await renderWithProviders(
+      <LastTraining previous={previous(null, true)} unit="kg" effortMode="rir" />,
+    );
+    expect(screen.getByText(/^Último entreno · otro programa · [^·]+$/)).toBeTruthy();
   });
 
   it('from the session’s own phase it says only when', async () => {

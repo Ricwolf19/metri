@@ -217,6 +217,7 @@ export const es: Record<TranslationKey, string> = {
   'training.repsShort': 'reps',
   'training.alternatives': 'Alternativas',
   'training.lastTraining': 'Último entreno',
+  'training.lastTrainingOtherProgram': 'otro programa',
   'suggest.load': '≈ {weight} {unit} × {reps}',
   'suggest.loadEffort': '≈ {weight} {unit} × {reps} @ {effort}',
   'suggest.reps': '≈ {reps} reps',

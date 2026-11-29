@@ -22,8 +22,10 @@ import { WeightText } from './WeightButton';
  * as weight × reps and its effort ("@2", "@ Hard" in simple mode, the flame for
  * a set to failure), plus how the load was built when a set carries that
  * detail. Sets from another phase say which ("Last training · Phase 1"), so the
- * first week of a phase never passes the last one's numbers off as its own. A
- * weight opens the picture of that set's load.
+ * first week of a phase never passes the last one's numbers off as its own;
+ * sets from another program say only that ("Last training · another program"):
+ * its phase names would read as this plan's. A weight opens the picture of
+ * that set's load.
  */
 export const LastTraining = ({
   previous,
@@ -45,7 +47,11 @@ export const LastTraining = ({
   const withLoad = previous.sets.find((s) => s.load && s.load.kind !== 'dumbbell');
   const caption = [
     t('training.lastTraining'),
-    previous.otherPhase ? routineDisplayName(previous.otherPhase, t) : null,
+    previous.otherProgram
+      ? t('training.lastTrainingOtherProgram')
+      : previous.otherPhase
+        ? routineDisplayName(previous.otherPhase, t)
+        : null,
     dayMonth(previous.finishedAt),
   ];
   return (

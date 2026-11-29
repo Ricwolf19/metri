@@ -217,6 +217,7 @@ export const en = {
   'training.repsShort': 'reps',
   'training.alternatives': 'Alternatives',
   'training.lastTraining': 'Last training',
+  'training.lastTrainingOtherProgram': 'another program',
   'suggest.load': '≈ {weight} {unit} × {reps}',
   'suggest.loadEffort': '≈ {weight} {unit} × {reps} @ {effort}',
   'suggest.reps': '≈ {reps} reps',

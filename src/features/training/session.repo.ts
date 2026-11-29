@@ -556,10 +556,17 @@ export type PreviousSession = {
   finishedAt: Date;
   sets: SetLog[];
   /**
-   * The phase these sets were trained in when it is not the session's own —
-   * the chips name it ("Last training · Phase 1", `routineDisplayName`). Null
-   * from the session's own phase, and once the split they were logged on is
-   * gone (an abandoned plan takes its tree along): nothing is left to name.
+   * These sets were trained under another enrollment — another plan, or an
+   * earlier run of this one: the chips say "another program" and name no
+   * phase, since that plan's "Phase 3" would read as this one's.
+   */
+  otherProgram: boolean;
+  /**
+   * The phase of THIS enrollment these sets were trained in when it is not the
+   * session's own — the chips name it ("Last training · Phase 1",
+   * `routineDisplayName`). Null from the session's own phase, from another
+   * program (`otherProgram`), and once the split they were logged on is gone
+   * (an abandoned plan takes its tree along): nothing is left to name.
    */
   otherPhase: Pick<Routine, 'name' | 'orderIndex'> | null;
 };
@@ -666,7 +673,10 @@ const planPlace = (log: Pick<WorkoutLog, 'userProgramId' | 'workoutDayId'>): Pla
   };
 };
 
-type PriorSession = Pick<WorkoutLog, 'id' | 'workoutDayId' | 'completedAt' | 'startedAt'>;
+type PriorSession = Pick<
+  WorkoutLog,
+  'id' | 'userProgramId' | 'workoutDayId' | 'completedAt' | 'startedAt'
+>;
 
 /** The lifter's newest COMPLETED session with a working set of the exercise, within `where`. */
 const latestSessionWith = (
@@ -677,6 +687,7 @@ const latestSessionWith = (
   db
     .select({
       id: workoutLogs.id,
+      userProgramId: workoutLogs.userProgramId,
       workoutDayId: workoutLogs.workoutDayId,
       completedAt: workoutLogs.completedAt,
       startedAt: workoutLogs.startedAt,
@@ -714,9 +725,10 @@ const phaseOfDay = (dayId: string): Pick<Routine, 'name' | 'orderIndex'> | null 
  * sat (`planPlace`): the session's own split in its phase first (last week's
  * Side A bench, for Side A), then any split of the phase, then anywhere — so
  * the first week of a phase reads the phase before it, and the chips say which
- * (`otherPhase`). A single-phase plan, or a session whose split is gone, reads
- * anywhere. The sets come in order, warm-ups out (`set_number` counts them).
- * The open session is excluded by status, so its own sets never feed back.
+ * (`otherPhase`) — or that the sets come from another program (`otherProgram`).
+ * A single-phase plan, or a session whose split is gone, reads anywhere. The
+ * sets come in order, warm-ups out (`set_number` counts them). The open
+ * session is excluded by status, so its own sets never feed back.
  * Keyed by exercise; one never trained has no entry.
  */
 export const previousSessionSets = (
@@ -751,13 +763,16 @@ export const previousSessionSets = (
       )
       .orderBy(asc(setLogs.setNumber))
       .all();
+    const otherProgram = prior.userProgramId !== log.userProgramId;
     found.set(exerciseId, {
       logId: prior.id,
       finishedAt: prior.completedAt ?? prior.startedAt,
       sets,
-      otherPhase: place?.phaseDayIds.includes(prior.workoutDayId)
-        ? null
-        : phaseOfDay(prior.workoutDayId),
+      otherProgram,
+      otherPhase:
+        otherProgram || place?.phaseDayIds.includes(prior.workoutDayId)
+          ? null
+          : phaseOfDay(prior.workoutDayId),
     });
   }
   return found;
