@@ -39,7 +39,10 @@ export type ImportTable = (typeof IMPORT_TABLES)[number];
 
 type FieldSpec = Record<string, 'string' | 'number' | readonly string[]>;
 
-// Required fields per table (beyond `id`); arrays are enum whitelists.
+// Required fields per table (beyond `id`); arrays are enum whitelists. Every NOT NULL column
+// without a default belongs here: missing, the row passed and then threw a raw SQLite error
+// inside the transaction, which is exactly the per-row reporting this validator exists to give
+// (an AI-written session without its `weekNumber` failed that way).
 const REQUIRED: Record<ImportTable, FieldSpec> = {
   exercises: {
     name: 'string',
@@ -49,10 +52,21 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   routines: { name: 'string', programId: 'string' },
   workoutDays: { name: 'string', routineId: 'string' },
   workoutDayExercises: { workoutDayId: 'string', exerciseId: 'string' },
-  weekConfigs: { workoutDayExerciseId: 'string', weekNumber: 'number' },
+  weekConfigs: {
+    workoutDayExerciseId: 'string',
+    weekNumber: 'number',
+    sets: 'number',
+    reps: 'number',
+  },
   userPrograms: { programId: 'string' },
-  workoutLogs: { userProgramId: 'string', workoutDayId: 'string' },
-  setLogs: { workoutLogId: 'string', exerciseId: 'string', weightKg: 'number', reps: 'number' },
+  workoutLogs: { userProgramId: 'string', workoutDayId: 'string', weekNumber: 'number' },
+  setLogs: {
+    workoutLogId: 'string',
+    exerciseId: 'string',
+    setNumber: 'number',
+    weightKg: 'number',
+    reps: 'number',
+  },
   trainingDays: { date: 'string', status: ['trained', 'rest', 'skipped', 'active'] },
   reminders: { title: 'string' },
   bodyMetrics: { date: 'string' },
@@ -63,9 +77,6 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
     startWeightKg: 'number',
     rateKgPerWeek: 'number',
     targetKcal: 'number',
-    // NOT NULL with no default: without these the row passes validation and
-    // then throws a raw SQLite error inside the transaction, which is exactly
-    // the per-row reporting this validator exists to give.
     durationWeeks: 'number',
     checkinWeekday: 'number',
     proteinG: 'number',

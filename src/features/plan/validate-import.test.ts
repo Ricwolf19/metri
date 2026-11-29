@@ -203,3 +203,35 @@ describe('validateImport — body goal completeness', () => {
     },
   );
 });
+
+describe('validateImport — training rows the table cannot store without', () => {
+  // Same class of bug as the phase above, on the rows an AI-written training file
+  // carries: the old prompt's sessions had no `weekNumber`, so every one of them
+  // passed here and then failed the whole import with a raw SQLite error.
+  it.each<[string, Record<string, unknown>, string]>([
+    [
+      'a week without its sets',
+      { weekConfigs: [{ id: 'w', workoutDayExerciseId: 's', weekNumber: 1, reps: 8 }] },
+      'sets',
+    ],
+    [
+      'a week without its reps',
+      { weekConfigs: [{ id: 'w', workoutDayExerciseId: 's', weekNumber: 1, sets: 3 }] },
+      'reps',
+    ],
+    [
+      'a session without its week',
+      { workoutLogs: [{ id: 'l', userProgramId: 'u', workoutDayId: 'd' }] },
+      'weekNumber',
+    ],
+    [
+      'a set without its number',
+      { setLogs: [{ id: 's', workoutLogId: 'l', exerciseId: 'e', weightKg: 80, reps: 5 }] },
+      'setNumber',
+    ],
+  ])('flags %s', (_, data, field) => {
+    const result = validateImport(doc(data));
+    if (result.ok) throw new Error('expected failure');
+    expect(result.issues?.map((i) => i.field)).toEqual([field]);
+  });
+});

@@ -32,6 +32,8 @@ const { db } = await import('@/db/client');
 const { importUserData } = await import('./import');
 const { validateImport } = await import('./validate-import');
 const { buildExport } = await import('./export-data');
+const { ownProgramsQuery, recommendedProgramsQuery } =
+  await import('@/features/training/programs.repo');
 
 const U1 = 'u-src';
 const U2 = 'u-dst';
@@ -536,5 +538,76 @@ describe('importUserData — local-only tables (v5)', () => {
 
     expect(validateImport(v4)).toEqual({ ok: true });
     expect(importUserData(U2, v4).exerciseNotes).toBe(0);
+  });
+});
+
+describe("what a file creates is the importer's own", () => {
+  beforeEach(() => {
+    wipe();
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+  });
+
+  // The old prompt's skeleton wrote exercises and programs with no owner: they landed as a
+  // catalog exercise and a "Recommended" program, neither editable nor deletable.
+  it('owns an AI-written exercise and template, filed under the own programs', () => {
+    importUserData(U2, {
+      data: {
+        exercises: [{ id: 'e', name: 'Landmine press', category: 'shoulders' }],
+        programs: [{ id: 'p', name: 'Mine' }],
+      },
+    });
+
+    const [ex] = db.select().from(exercises).where(eq(exercises.name, 'Landmine press')).all();
+    expect(ex).toMatchObject({ userId: U2, isCustom: true });
+    expect(
+      ownProgramsQuery(U2)
+        .all()
+        .map((p) => p.name),
+    ).toEqual(['Mine']);
+    expect(recommendedProgramsQuery().all()).toEqual([]);
+  });
+
+  // NOT NULL owner left out by the file: it threw a raw SQLite error for the whole import.
+  it('owns a row whose file left the owner out', () => {
+    importUserData(U2, {
+      data: { userPrograms: [{ id: 'up', programId: 'p', status: 'completed' }] },
+    });
+    expect(db.select().from(userPrograms).where(eq(userPrograms.userId, U2)).all()).toHaveLength(1);
+  });
+});
+
+describe('one running program', () => {
+  beforeEach(() => {
+    wipe();
+    seedWorld(U1);
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+  });
+
+  const statusesOf = (userId: string) =>
+    db
+      .select({ status: userPrograms.status })
+      .from(userPrograms)
+      .where(eq(userPrograms.userId, userId))
+      .all()
+      .map((r) => r.status)
+      .sort();
+
+  // Two running enrollments: the Train tab showed whichever was newer, and the other kept
+  // its schedule, its reminders' source and its settings' propagation alive in the dark.
+  it("keeps the program running on the device and lands the file's abandoned", () => {
+    db.insert(userPrograms)
+      .values({ id: 'own-up', userId: U2, programId: `${U1}-p`, status: 'active' })
+      .run();
+
+    importUserData(U2, JSON.parse(JSON.stringify(buildExport(U1))));
+
+    expect(statusesOf(U2)).toEqual(['abandoned', 'active']);
+    const [own] = db.select().from(userPrograms).where(eq(userPrograms.id, 'own-up')).all();
+    expect(own.status).toBe('active');
+  });
+
+  it("runs the file's program on a device that runs none", () => {
+    importUserData(U2, JSON.parse(JSON.stringify(buildExport(U1))));
+    expect(statusesOf(U2)).toEqual(['active']);
   });
 });
