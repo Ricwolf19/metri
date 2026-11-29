@@ -1285,6 +1285,14 @@ export const es: Record<TranslationKey, string> = {
   'load.needPerHand': 'Escribe el peso de una mancuerna',
   'load.dumbbellPresets': 'Mancuernas del rack',
   'load.pickDumbbell': 'Elige una mancuerna del rack.',
+  'load.exactWeight': 'Peso exacto',
+  'load.exactPerDumbbell': 'Peso exacto por mancuerna',
+  'load.exactDumbbellHint':
+    'Solo para esta serie: no se agrega al rack. Una mancuerna que tu gym tenga va en «Agregar una mancuerna».',
+  'load.exactStackHint':
+    'El total de esta serie, tal cual. En un pin guarda el pin; entre pines se registra como un número simple.',
+  'load.exactPlatesHint':
+    'El total de esta serie, tal cual. Los discos se guardan solo si el rack puede armarlo.',
   'load.showMore': 'Ver más',
   'load.showLess': 'Ver menos',
   'load.editRack': 'Editar rack',

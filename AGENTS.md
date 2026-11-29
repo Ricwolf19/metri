@@ -627,8 +627,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   the total, `RowDraft.side` is presentation); dumbbells take one dumbbell; the rest take the
   total. Every change to the number — typing AND the ± buttons — re-derives the detail through
   `deriveLoad` (plates split greedily onto the rack, a stack total onto its pin), so a bump never
-  drops the plates; the sheet is the one caller that hands its own `load`. Per side snaps to
-  0.25 kg / 0.5 lb and a dumbbell to .5 on blur and on confirm; reps are integers
+  drops the plates; the sheet is the one caller that hands its own `load`. A side the row
+  itself stepped snaps to 0.25 kg / 0.5 lb and a typed dumbbell (a kettlebell) to .5 on blur
+  and on confirm; a side DERIVED from a total — the sheet's, a seed's, a correction's — never
+  snaps, so an exact 101.3 is logged as 101.3, not 101.5; a correction seeds the logged number to
+  the cent, never `weightText`'s quarter (it re-saved 13.37 as 13.25); reps are integers
   (`lib/numbers.ts` holds the parsing, which accepts a comma). The sheet
   (`WeightCalculatorSheet`) opens in the mode of `exercises.equipment`; a machine offers plates
   or stack until the lifter chooses once (the card asks; `/training/exercise/[id]` can change it)
@@ -640,15 +643,24 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   500 kg a total) and the breakdown under the row is TEXT only ("20 + 2×(20, 2.5)") — plate
   swatches were tried and removed. `load` is written
   by the sheet's Apply and by that chooser only — never a slot field, never propagates — and
-  `reconcileLoad` still drops a detail that no longer adds up to the row. **Plates and a
-  configured pin stack are PICKED, never typed** (owner's call, 2026-11-02; dumbbells and every
-  stack joined on 2026-11-17): on a per-side row, any stack (a cable, a machine marked stack — one
-  not described yet opens the sheet on its base and plate) and a dumbbell, the weight field is
-  `LoadPickerField` — the total, or one dumbbell, opening the sheet — and the separate calculator
-  button goes; ± still step (a side through `deriveLoad`; a stack along its pins through
-  `stepAlong`, as far as the ± step reaches without passing it and at least one pin; a dumbbell
-  ONE dumbbell along the rack through `nextRung`, whatever the step — an odd one the gym added is
-  a stop: "nearest the target" hopped from the 10 over the lifter's 12).
+  `reconcileLoad` still drops a detail that no longer adds up to the row. **Plates, pins and
+  rack dumbbells are PICKED in the row, and the sheet also takes an EXACT weight** (owner's
+  calls: picked 2026-11-02, dumbbells and every stack 2026-11-17; the exact field 2026-11-29, "in
+  some cases it's better to enter the exact weight"): on a per-side row, any stack (a cable, a
+  machine marked stack — one not described yet opens the sheet on its base and plate) and a
+  dumbbell, the weight field is `LoadPickerField` — the total, or one dumbbell, opening the
+  sheet — and the separate calculator button goes. In those modes the sheet puts "Exact weight"
+  above the picks (`ExactWeightField`; per dumbbell for dumbbells; label and hint, never
+  focused on open — picking stays the fast path; capped like the mode's input, `exactCap`). The
+  last one touched wins and the other clears; a number makes Apply log it once, to the cent
+  (`exactLoad`): a dumbbell keeps `{ perHandKg, hands }` and is NOT added to the rack ("Add a
+  dumbbell" keeps one there, and each hint says which it does), a stack total on a pin keeps the
+  pin and any other logs as a plain total, plates stay only when the rack builds the total on the
+  base; the bar, the sled or a described stack is still remembered. ± still step (a side through
+  `deriveLoad`; a stack along its pins through `stepAlong`, as far as the ± step reaches without
+  passing it and at least one pin; a dumbbell ONE dumbbell along the rack through `nextRung`,
+  whatever the step — an odd one the gym added is a stop: "nearest the target" hopped from the 10
+  over the lifter's 12; from an exact one off the rack, the next rung above or below).
   Kettlebells and plain totals stay typed. Stacks and
   racks are a `Ladder` (`ladder.ts`): a start, a step, and `jumps` where the step changes ("from
   50, every 10") — a stack's live on its detail (`jumps`, additive: an older build reads one

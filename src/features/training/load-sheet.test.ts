@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { seedLoadSheet, sheetPins, untouchedStack } from './load-sheet';
+import { lbToKg } from '@/features/bmr/calc';
+
+import type { StackDetail } from './load';
+import {
+  capExactText,
+  exactCap,
+  exactLoad,
+  exactMode,
+  exactValue,
+  seedLoadSheet,
+  sheetPins,
+  untouchedStack,
+} from './load-sheet';
 import { DEFAULT_DUMBBELL_RACK } from './plate-math';
 
 const base = {
@@ -115,5 +127,95 @@ describe('weight sheet seed', () => {
       rackStepText: '2.5',
       rackJumps: [{ fromText: '50', stepText: '5' }],
     });
+  });
+});
+
+describe('exact weight', () => {
+  const plates = { weight: 20, kg: 20, sides: 2 as const };
+  const stack: StackDetail = { kind: 'machine', baseKg: 5, incrementKg: 5, steps: 0 };
+  const pins = [5, 10, 15, 20, 25, 30];
+  const exact = (
+    mode: 'barbell' | 'machine' | 'dumbbell',
+    value: number,
+    unit: 'kg' | 'lb' = 'kg',
+  ) => exactLoad({ mode, value, unit, hands: 2, base: plates, stack: { pins, detail: stack } });
+
+  // The owner's call: "in some cases it's better to enter the exact weight".
+  it('is offered where the weight is picked, and nowhere it is typed already', () => {
+    expect(exactMode('dumbbell', 'dumbbell')).toBe('dumbbell');
+    expect(exactMode('machine', 'cable')).toBe('machine');
+    expect(exactMode('barbell', 'barbell')).toBe('barbell');
+    expect(exactMode('barbell', 'machine')).toBe('barbell');
+    // A kettlebell's field takes any number; a plain number is one.
+    expect(exactMode('dumbbell', 'kettlebell')).toBeNull();
+    expect(exactMode('none', null)).toBeNull();
+  });
+
+  it('opens empty: picking stays the fast path', () => {
+    const seed = seedLoadSheet({
+      ...base,
+      equipment: 'dumbbell',
+      initialWeight: '13.37',
+      initialLoad: null,
+    });
+    expect(seed.exactText).toBe('');
+  });
+
+  it('stops at the cap of what it stands for: one dumbbell, or a total', () => {
+    expect(exactCap('dumbbell', 'kg')).toBe(100);
+    expect(exactCap('machine', 'kg')).toBe(500);
+    expect(exactCap('barbell', 'lb')).toBe(1100);
+    expect(capExactText('150', 'dumbbell', 'kg')).toBe('100');
+    expect(capExactText('150', 'machine', 'kg')).toBe('150');
+    expect(capExactText('2000', 'barbell', 'lb')).toBe('1100');
+    // What is not a number past the cap is left as typed.
+    expect(capExactText('13,5', 'dumbbell', 'kg')).toBe('13,5');
+    expect(capExactText('', 'dumbbell', 'kg')).toBe('');
+  });
+
+  it('reads a number above zero, a comma included, and nothing else', () => {
+    expect(exactValue('13.37')).toBe(13.37);
+    expect(exactValue('13,5')).toBe(13.5);
+    expect(exactValue('')).toBeNull();
+    expect(exactValue('0')).toBeNull();
+    expect(exactValue('abc')).toBeNull();
+  });
+
+  it('keeps a dumbbell as one dumbbell counted by the hands, in kg', () => {
+    expect(exact('dumbbell', 13.37)).toEqual({ kind: 'dumbbell', perHandKg: 13.37, hands: 2 });
+    expect(exact('dumbbell', 27, 'lb')).toEqual({
+      kind: 'dumbbell',
+      perHandKg: lbToKg(27),
+      hands: 2,
+    });
+  });
+
+  it('keeps a stack total on its pin, and none between pins', () => {
+    expect(exact('machine', 20)).toEqual({ ...stack, steps: 3 });
+    expect(exact('machine', 22.5)).toBeNull();
+    // Not described yet: no pins to land on.
+    expect(
+      exactLoad({ mode: 'machine', value: 20, unit: 'kg', hands: 2, base: plates, stack: null }),
+    ).toBeNull();
+  });
+
+  it('keeps plates only when the rack builds the total on the base', () => {
+    expect(exact('barbell', 100)).toEqual({ kind: 'barbell', barKg: 20, platesKg: [25, 15] });
+    // 101.3 is 40.65 a side: no plates make it.
+    expect(exact('barbell', 101.3)).toBeNull();
+    // Below the bar there is nothing to load; the bar alone is an empty bar.
+    expect(exact('barbell', 15)).toBeNull();
+    expect(exact('barbell', 20)).toEqual({ kind: 'barbell', barKg: 20, platesKg: [] });
+    // One post takes every plate once.
+    expect(
+      exactLoad({
+        mode: 'barbell',
+        value: 70,
+        unit: 'kg',
+        hands: 2,
+        base: { weight: 0, kg: 0, sides: 1 },
+        stack: null,
+      }),
+    ).toEqual({ kind: 'barbell', barKg: 0, platesKg: [25, 25, 20], sides: 1 });
   });
 });

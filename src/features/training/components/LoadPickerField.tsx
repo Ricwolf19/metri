@@ -16,11 +16,12 @@ type Props = {
 };
 
 /**
- * The weight field of an exercise loaded with plates or a pin stack: not a
- * keyboard but the load sheet, so the number is always one the rack can
- * build — the prefill arrives as plates, and a change is a plate or a pin,
- * never a typed total the bar cannot hold. Same box as `SetInput` (the reps
- * field sits beside it), with the dumbbell glyph saying where a tap leads.
+ * The weight field of an exercise loaded with plates, a pin stack or rack
+ * dumbbells: not a keyboard but the load sheet, so the number is one the rack
+ * can build — the prefill arrives as plates, and a change is a plate, a pin or
+ * a dumbbell — unless the lifter typed it into the sheet's "Exact weight" on
+ * purpose. Same box as `SetInput` (the reps field sits beside it), with the
+ * dumbbell glyph saying where a tap leads.
  */
 export const LoadPickerField = ({ value, unitLabel, onPress, disabled = false }: Props) => {
   const t = useT();

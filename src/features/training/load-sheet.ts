@@ -1,16 +1,18 @@
 import type { Equipment } from '@/db/schema';
-import { parseDecimal } from '@/lib/numbers';
+import { formatNumber, parseDecimal } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
 
 import { ladderValues, rungOf, type Ladder, type StepJump } from './ladder';
 import {
   inputCap,
   kgToUnit,
+  loadFromSide,
   loadModesFor,
   MAX_PINS,
   snapPlate,
   stackLadder,
   stackPins,
+  unitToKg,
   type LoadDetail,
   type LoadMode,
   type StackDetail,
@@ -21,6 +23,7 @@ import {
   barsFor,
   platesForSide,
   platesToSide,
+  sideFromTotal,
   sideTextFromTotal,
   totalFromSide,
 } from './plate-math';
@@ -105,6 +108,12 @@ export type LoadSheetValues = {
   // Dumbbell: ONE dumbbell, always — how many the set moves is the exercise's
   // (`defaultHands`), never a field.
   perHandText: string;
+  /**
+   * "Exact weight", typed instead of picked (display unit; ONE dumbbell in the
+   * dumbbell mode): when it reads as a number it is what Apply logs, once.
+   * Typing it clears the picks and a pick clears it — the two never disagree.
+   */
+  exactText: string;
   /** The gym's rack (a device setting), editable from here. */
   rackStartText: string;
   rackStepText: string;
@@ -186,9 +195,74 @@ export const seedLoadSheet = ({
     step: savedStack ? rungOf(stackPins(savedStack, unit), row) : null,
     // Dumbbell: the row's number IS one dumbbell.
     perHandText: initialWeight,
+    // Never seeded: picking stays the fast path, the field is the way out of it.
+    exactText: '',
     rackStartText: String(rack.start),
     rackStepText: String(rack.step),
     rackJumps: jumpsToText(rack.jumps),
     plainText: initialWeight,
   };
+};
+
+/* ── Exact weight ─────────────────────────────────────────────────────── */
+
+/** The modes whose picks a typed number can stand in for. */
+type PickedMode = 'barbell' | 'machine' | 'dumbbell';
+
+/**
+ * Where the sheet offers "Exact weight": plates, a stack and dumbbells off a
+ * rack are picked, and a load the picks cannot name (a total between pins, a
+ * plate the rack does not list, a dumbbell the gym has once) needs a way in.
+ * Null for a kettlebell and a plain number, which are typed already.
+ */
+export const exactMode = (mode: LoadMode, equipment: Equipment | null): PickedMode | null =>
+  mode === 'barbell' || mode === 'machine' || (mode === 'dumbbell' && equipment === 'dumbbell')
+    ? mode
+    : null;
+
+/** Where the field stops, like the mode's own input (`inputCap`): one dumbbell, or a total. */
+export const exactCap = (mode: PickedMode, unit: Units): number =>
+  inputCap(mode === 'dumbbell' ? 'perHand' : 'total', unit);
+
+/** The text as the field keeps it: past the cap it stops at the cap, like every load input. */
+export const capExactText = (text: string, mode: PickedMode, unit: Units): string => {
+  const typed = parseDecimal(text);
+  const cap = exactCap(mode, unit);
+  return typed != null && typed > cap ? formatNumber(cap) : text;
+};
+
+/** The weight the field holds, or null while it reads as none (empty, zero, not a number). */
+export const exactValue = (text: string): number | null => {
+  const n = parseDecimal(text);
+  return n != null && n > 0 ? n : null;
+};
+
+/**
+ * How an exact weight is built (kg; null = a plain number): ONE dumbbell
+ * counted by the exercise's hands, never added to the rack; a stack total that
+ * IS one of its pins keeps the pin, any other has none; plates only when the
+ * rack can build the total on the base — a total below the base, or one no
+ * plates make, is the number alone. The number itself is logged as typed.
+ */
+export const exactLoad = (input: {
+  mode: PickedMode;
+  /** The typed weight, display unit (`exactValue`). */
+  value: number;
+  unit: Units;
+  /** How many dumbbells a set moves (`exerciseHands`). */
+  hands: 1 | 2;
+  /** Plates: what they go on — its weight in the display unit, as stored, and its sides. */
+  base?: { weight: number; kg: number; sides: 1 | 2 };
+  /** Stack: its pins (display unit, the grid's own) and the stack they are; null undescribed. */
+  stack?: { pins: readonly number[]; detail: StackDetail } | null;
+}): LoadDetail | null => {
+  const { mode, value, unit, hands, base, stack } = input;
+  if (mode === 'dumbbell') return { kind: 'dumbbell', perHandKg: unitToKg(value, unit), hands };
+  if (mode === 'machine') {
+    const pin = stack ? rungOf(stack.pins, value) : null;
+    return stack && pin != null ? { ...stack.detail, steps: pin } : null;
+  }
+  // A cent of slack: the base reads at two decimals in the field.
+  if (!base || value < base.weight - 0.005) return null;
+  return loadFromSide(sideFromTotal(value, base.weight, base.sides), base.kg, unit, base.sides);
 };

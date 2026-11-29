@@ -134,6 +134,126 @@ describe('WeightCalculatorSheet', () => {
     expect(dumbbellRack('kg').extras).toEqual([13]);
   });
 
+  describe('exact weight', () => {
+    // The owner's call: "in some cases it's better to enter the exact weight".
+    it('offers a labelled field above the dumbbells, unfocused and with no placeholder', async () => {
+      await open();
+      const field = screen.getByLabelText('Exact weight per dumbbell');
+      expect(field.props.placeholder).toBeUndefined();
+      expect(field.props.autoFocus).toBeFalsy();
+      expect(field.props.value).toBe('');
+      // It reads apart from "Add a dumbbell", which keeps one with the rack.
+      expect(screen.getByText(/For this set only — it is not added to the rack/)).toBeTruthy();
+    });
+
+    it('logs a dumbbell as typed, to the cent, and never adds it to the rack', async () => {
+      const { onApply } = await open();
+      expect(screen.getByRole('button', { name: '20 kg', selected: true })).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText('Exact weight per dumbbell'), '13.37');
+      // Typing clears the pick: the sheet never holds two weights.
+      expect(screen.getByRole('button', { name: '20 kg', selected: false })).toBeTruthy();
+      expect(screen.getByText('13.37 kg')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      const load = { kind: 'dumbbell', perHandKg: 13.37, hands: 2 };
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({ row: { weightText: '13.37', load }, save: load }),
+      );
+      expect(dumbbellRack('kg').extras ?? []).toEqual([]);
+    });
+
+    it('clears the typed weight when a dumbbell is picked after it', async () => {
+      const { onApply } = await open();
+      const field = () => screen.getByLabelText('Exact weight per dumbbell');
+      await fireEvent.changeText(field(), '13.37');
+      await fireEvent.press(screen.getByRole('button', { name: '22.5 kg' }));
+      expect(field().props.value).toBe('');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      const load = { kind: 'dumbbell', perHandKg: 22.5, hands: 2 };
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({ row: { weightText: '22.5', load }, save: load }),
+      );
+    });
+
+    it('stops at the heaviest dumbbell a rack holds', async () => {
+      await open();
+      await fireEvent.changeText(screen.getByLabelText('Exact weight per dumbbell'), '150');
+      expect(screen.getByLabelText('Exact weight per dumbbell').props.value).toBe('100');
+    });
+
+    it('keeps a stack total on its pin, and a plain total between pins', async () => {
+      const stack = { kind: 'machine' as const, baseKg: 5, incrementKg: 5, steps: 3 };
+      const first = await open({ equipment: 'cable', initialLoad: stack });
+      const field = () => screen.getByLabelText('Exact weight');
+      expect(screen.getByText(/On a pin it keeps the pin/)).toBeTruthy();
+      await fireEvent.changeText(field(), '22.5');
+      expect(screen.getByRole('button', { name: '20 kg', selected: false })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      await waitFor(() =>
+        expect(first.onApply).toHaveBeenCalledWith({
+          row: { weightText: '22.5', load: null },
+          save: { ...stack, steps: 0 },
+        }),
+      );
+      await first.unmount();
+
+      const second = await open({ equipment: 'cable', initialLoad: stack });
+      await fireEvent.changeText(field(), '25');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      const pin = { ...stack, steps: 4 };
+      await waitFor(() =>
+        expect(second.onApply).toHaveBeenCalledWith({
+          row: { weightText: '25', load: pin },
+          save: pin,
+        }),
+      );
+    });
+
+    it('keeps plates only when the rack can build the total', async () => {
+      const plates = { kind: 'barbell' as const, barKg: 20, platesKg: [20] };
+      const first = await open({ equipment: 'barbell', initialWeight: '60', initialLoad: plates });
+      const field = () => screen.getByLabelText('Exact weight');
+      expect(screen.getByText(/The plates are kept only when the rack can make it/)).toBeTruthy();
+      await fireEvent.changeText(field(), '101.3');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      await waitFor(() =>
+        expect(first.onApply).toHaveBeenCalledWith({
+          row: { weightText: '101.3', load: null },
+          // The bar is still remembered for the exercise.
+          save: { kind: 'barbell', barKg: 20, platesKg: [] },
+        }),
+      );
+      await first.unmount();
+
+      const second = await open({ equipment: 'barbell', initialWeight: '60', initialLoad: plates });
+      await fireEvent.changeText(field(), '100');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      const built = { kind: 'barbell', barKg: 20, platesKg: [25, 15] };
+      await waitFor(() =>
+        expect(second.onApply).toHaveBeenCalledWith({
+          row: { weightText: '100', load: built },
+          save: built,
+        }),
+      );
+    });
+
+    it('gives the number back to the plates the moment one is loaded', async () => {
+      await open({ equipment: 'barbell', initialWeight: '60', initialLoad: null });
+      await fireEvent.changeText(screen.getByLabelText('Exact weight'), '101.3');
+      await fireEvent.press(screen.getAllByRole('button', { name: 'Add one 10 kg plate' })[0]);
+      expect(screen.getByLabelText('Exact weight').props.value).toBe('');
+      // The bar plus one 10 a side.
+      expect(screen.getByText('40 kg')).toBeTruthy();
+    });
+
+    it('is not offered where the weight is typed already', async () => {
+      await open({ equipment: 'kettlebell', hands: 1 });
+      expect(screen.queryByLabelText(/Exact weight/)).toBeNull();
+      await cleanup();
+      await open({ equipment: 'bodyweight', initialLoad: null });
+      expect(screen.queryByLabelText(/Exact weight/)).toBeNull();
+    });
+  });
+
   it('drops the pick with the odd dumbbell it was, so Apply cannot log one the rack lost', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: 'Add a dumbbell' }));

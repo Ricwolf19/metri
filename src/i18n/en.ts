@@ -1263,6 +1263,14 @@ export const en = {
   'load.needPerHand': 'Enter the weight of one dumbbell',
   'load.dumbbellPresets': 'Dumbbells on the rack',
   'load.pickDumbbell': 'Pick one dumbbell off the rack.',
+  'load.exactWeight': 'Exact weight',
+  'load.exactPerDumbbell': 'Exact weight per dumbbell',
+  'load.exactDumbbellHint':
+    'For this set only — it is not added to the rack. A dumbbell your gym keeps goes in “Add a dumbbell”.',
+  'load.exactStackHint':
+    'The total for this set, as typed. On a pin it keeps the pin; between pins it is logged as a plain number.',
+  'load.exactPlatesHint':
+    'The total for this set, as typed. The plates are kept only when the rack can make it.',
   'load.showMore': 'Show more',
   'load.showLess': 'Show less',
   'load.editRack': 'Edit rack',
