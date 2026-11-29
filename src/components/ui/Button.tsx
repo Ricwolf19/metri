@@ -3,6 +3,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { usePressScale } from '@/lib/usePressScale';
 import { useTheme } from '@/theme/theme-context';
+import { tokenHex } from '@/theme/tokens';
 
 import { CONTROL_FONT_SCALE } from './typography';
 
@@ -82,7 +83,7 @@ export const Button = ({
     secondary: '#f5f5f7',
     outline: '#e4e4e7',
     ghost: '#d4d4d8',
-    danger: '#f87171',
+    danger: tokenHex('--red-400'),
   };
 
   return (

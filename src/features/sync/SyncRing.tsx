@@ -4,6 +4,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import type { TranslationKey } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
+import { tokenHex } from '@/theme/tokens';
 
 import type { SyncState } from './status';
 import { useSyncState } from './useSyncState';
@@ -27,7 +28,7 @@ export const SYNC_LEGEND: { state: ShownState; key: TranslationKey }[] = [
 ];
 
 /** Error red-400, as the panel prints errors; the rest are theme tones. */
-const ERROR = '#f87171';
+const ERROR = tokenHex('--red-400');
 
 /** Ring colour per state, from the theme (`Animated` can't read CSS vars). */
 const useRingColor = (): Record<ShownState, string> => {

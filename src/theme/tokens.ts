@@ -39,6 +39,9 @@ export const THEME_VARS: Record<string, string> = {
   // what is painted with it can be computed (a tinted row's fill under an edge
   // fade, `edge-fade.ts`; the hold button's soft leading edge).
   '--red-500': '239 68 68',
+  // Tailwind's own red-400, the `text-red-400` of an error or a sign-out: listed
+  // so a glyph beside that text (an icon's `color`) is the same red.
+  '--red-400': '248 113 113',
 };
 
 const channels = (token: string): number[] => (THEME_VARS[token] ?? '0 0 0').split(' ').map(Number);
@@ -52,6 +55,9 @@ export const tokenHex = (token: string): `#${string}` =>
 /** `rgba(r,g,b,a)` for a token: a translucent tint where no class can reach. */
 export const tokenRgba = (token: string, alpha: number): string =>
   `rgba(${channels(token).join(',')},${alpha})`;
+
+/** Android's press ripple on a dark row (the header menu's entries): a faint light wash. */
+export const PRESS_RIPPLE = tokenRgba('--ink-50', 0.08);
 
 /**
  * Text selection. The highlight is TRANSLUCENT brand: an opaque lime behind

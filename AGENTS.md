@@ -164,7 +164,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   table in `theme/tokens.ts` — the light scale and the system/light/dark picker were removed on
   2026-10-20 (`settings.theme` is a retired key), so `useTheme()` carries no scheme; `ink-950`
   stays constant; accent text = `text-accent`, accent fills = `bg-lime-400`; icon `color=` props use
-  `useTheme()` values. `info` (sky) is the one informational tone — a per-side tag, "a load
+  `useTheme()` values, or `tokenHex` of a token: Tailwind's own reds the classes paint are listed
+  (`--red-500`, `--red-400`, held to Tailwind by `tokens.test.ts`) so a glyph is its label's red,
+  and Android's row ripple is `PRESS_RIPPLE`. `info` (sky) is the one informational tone — a per-side tag, "a load
   detail is saved", the swap-variant glyph (alternatives exist) — never a selection or an active state, which stay lime. The sole hex
   exceptions are `components/BarGraphic.tsx` (Olympic plate colours are the plate's identity, data
   not theme), `components/ui/share/palette.ts` (a share card is a PNG, always dark, never a

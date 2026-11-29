@@ -1,3 +1,7 @@
+/// <reference types="node" />
+import { createRequire } from 'node:module';
+
+import resolveConfig from 'tailwindcss/resolveConfig';
 import { describe, expect, it } from 'vitest';
 
 import { TEXT_SELECTION, THEME_VARS, tokenHex, tokenRgba } from './tokens';
@@ -68,5 +72,22 @@ describe('token helpers', () => {
     expect(tokenHex('--ink-900')).toBe('#09090b');
     expect(tokenHex('--brand')).toBe('#bef82b');
     expect(tokenRgba('--brand', 0.13)).toBe('rgba(190,248,43,0.13)');
+  });
+});
+
+describe('the reds', () => {
+  // A glyph's `color` must be the red its label's class paints: the sign-out icon in
+  // `--red-400` beside `text-red-400`, a fade over `bg-red-500/10` in `--red-500`.
+  it("are Tailwind's own, the ones the red classes read", () => {
+    const load = createRequire(import.meta.url);
+    const theme = resolveConfig(load('../../tailwind.config.js')).theme as unknown as {
+      colors: { red: Record<string, string> };
+    };
+    for (const step of ['400', '500']) {
+      const hex = theme.colors.red[step];
+      const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(' ');
+      expect({ step, channels: THEME_VARS[`--red-${step}`] }).toEqual({ step, channels });
+    }
+    expect(tokenHex('--red-400')).toBe('#f87171');
   });
 });

@@ -37,6 +37,7 @@ import { announce } from '@/lib/announce';
 import { PAN_SLOP, swipeDismisses } from './toast-swipe';
 import { useTopBarHeight } from './top-bar-anchor';
 import { useTheme } from '@/theme/theme-context';
+import { tokenHex } from '@/theme/tokens';
 
 type ToastType = 'success' | 'error' | 'info';
 type ToastAction = { label: string; onPress: () => void };
@@ -96,6 +97,10 @@ const ICON: Record<ToastType, React.ComponentType<IconProps>> = {
   error: WarningIcon,
   info: InfoCircleIcon,
 };
+
+/** The glyph's `color`, where no class reaches: the life bar's red, ink-300 for a note (a
+ * success takes the theme's accent). */
+const GLYPH = { error: tokenHex('--red-400'), info: tokenHex('--ink-300') };
 
 // Timers, shared-value writes and the pan gesture live in a module-scope factory
 // (React Compiler rule — AGENTS.md#architecture-invariants, Animations).
@@ -203,8 +208,7 @@ const ToastView = ({ toast, onDone }: { toast: Toast; onDone: (id: number) => vo
   const life = useSharedValue(1);
   const panY = useSharedValue(0);
 
-  const iconColor =
-    toast.type === 'success' ? accent : toast.type === 'error' ? '#f87171' : '#a1a1aa';
+  const iconColor = toast.type === 'success' ? accent : GLYPH[toast.type];
   const Icon = ICON[toast.type];
 
   const dismiss = useCallback(() => onDone(toast.id), [onDone, toast.id]);

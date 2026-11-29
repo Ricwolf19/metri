@@ -7,7 +7,7 @@ import { Scrim } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT, type TranslationKey } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
-import { tokenHex } from '@/theme/tokens';
+import { PRESS_RIPPLE, tokenHex } from '@/theme/tokens';
 
 import { BellIcon, GearIcon, LogOutIcon, ShieldIcon, StarIcon } from './icons';
 import type { IconProps } from './icons';
@@ -21,6 +21,12 @@ type Item = {
 
 /** The gear and the entries' glyphs: ink-300, quiet beside the row's brand flask. */
 const GLYPH = tokenHex('--ink-300');
+
+/** Sign out's glyph, the red of its `text-red-400` label. */
+const SIGN_OUT = tokenHex('--red-400');
+
+/** Every entry's press feedback on Android. */
+const RIPPLE = { color: PRESS_RIPPLE };
 
 /** Overflow entries: settings and the low-traffic pages that used to spend a
  * whole tab (WhatsApp-style kebab). Add here instead of widening the tab bar. */
@@ -110,7 +116,7 @@ export const HeaderMenu = () => {
                   key={key}
                   onPress={() => go(href)}
                   accessibilityRole="menuitem"
-                  android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+                  android_ripple={RIPPLE}
                   className={[
                     'flex-row items-center gap-3 px-4 py-3.5',
                     i > 0 ? 'border-t border-ink-800' : '',
@@ -126,7 +132,7 @@ export const HeaderMenu = () => {
                 <Pressable
                   onPress={() => go('/(auth)/sign-up')}
                   accessibilityRole="menuitem"
-                  android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+                  android_ripple={RIPPLE}
                   className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3.5"
                 >
                   <StarIcon color={brand} size={18} />
@@ -142,10 +148,10 @@ export const HeaderMenu = () => {
                     router.replace('/(auth)/sign-in');
                   }}
                   accessibilityRole="menuitem"
-                  android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+                  android_ripple={RIPPLE}
                   className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3.5"
                 >
-                  <LogOutIcon color="#f87171" size={18} />
+                  <LogOutIcon color={SIGN_OUT} size={18} />
                   <Text className="pr-6 text-base text-red-400">{t('profile.signOut')}</Text>
                 </Pressable>
               )}

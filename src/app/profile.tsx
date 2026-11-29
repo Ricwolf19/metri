@@ -51,6 +51,7 @@ import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { UNIT_SEGMENTS, useEquipmentUnits, useUnits } from '@/lib/useUnits';
 import { useTheme } from '@/theme/theme-context';
+import { tokenHex } from '@/theme/tokens';
 
 /** The number every format writes in Settings: a group and a decimal, so the styles differ at a glance. */
 const NUMBER_SAMPLE = 1234.5;
@@ -470,7 +471,7 @@ const ProfileContent = () => {
             label={t('profile.signOut')}
             variant="danger"
             onPress={onSignOut}
-            leftIcon={<LogOutIcon color="#f87171" size={18} />}
+            leftIcon={<LogOutIcon color={tokenHex('--red-400')} size={18} />}
           />
         )}
       </View>
