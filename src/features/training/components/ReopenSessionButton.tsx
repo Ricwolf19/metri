@@ -18,7 +18,7 @@ export const ReopenSessionButton = ({ onPress }: { onPress: () => void }) => {
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityHint={t('training.summaryBackHint')}
+      accessibilityHint={t('training.summaryReopenHint')}
       className="min-h-11 flex-row items-center gap-1.5 rounded-full border border-ink-700 bg-ink-800 px-3.5 active:bg-ink-700"
     >
       <UndoIcon color={muted} size={16} />
