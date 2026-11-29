@@ -17,7 +17,7 @@ import type { MetricsSectionProps } from '../sections';
 /** The two numbers that answer "how am I doing" without scrolling: streak and this week's volume. */
 export const SummarySection = ({ headerRight }: MetricsSectionProps) => {
   const t = useT();
-  const { compact } = useNumberFormat();
+  const { num, compact } = useNumberFormat();
   const { user } = useAuth();
   const userId = user?.id ?? '';
 
@@ -35,7 +35,7 @@ export const SummarySection = ({ headerRight }: MetricsSectionProps) => {
     <>
       {headerRight ? <View className="mb-2 flex-row justify-end">{headerRight}</View> : null}
       <Card className="flex-row">
-        <Stat label={t('metrics.streak')} value={`${streak}`} unit={t('metrics.days')} />
+        <Stat label={t('metrics.streak')} value={num(streak)} unit={t('metrics.days')} />
         <Stat
           label={t('metrics.weekVolume')}
           value={compact(fromKgHalf(volume[volume.length - 1]?.volume ?? 0, unit))}
