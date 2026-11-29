@@ -1,6 +1,6 @@
 import type { ViewStyle } from 'react-native';
 
-import { tokenRgba } from '@/theme/tokens';
+import { THEME_VARS } from '@/theme/tokens';
 
 /**
  * The fill a piece of UI sits on, named the way `Card` names its own: `base`
@@ -16,6 +16,42 @@ const SURFACE_TOKEN: Record<Surface, string> = {
   raised: '--ink-800',
   sunken: '--ink-850',
 };
+
+/**
+ * A translucent fill a box paints over whatever is under it, as its class names
+ * it: `bg-red-500/10` is `{ token: '--red-500', alpha: 0.1 }`. The box declares
+ * it beside the class (`<OnSurface tint>`), and the strips inside fade into the
+ * one opaque colour the two make together — faded into the card instead, a
+ * skipped row's red ended in a dark band.
+ */
+export type Tint = { token: string; alpha: number };
+
+/**
+ * An opaque colour as `r g b` channels, the shape the theme tokens hold: what a
+ * fade must end in. A string, so a fill computed again on every render is
+ * still the same value to whatever reads it.
+ */
+export type Fill = string;
+
+const channelsOf = (fill: Fill): number[] => fill.split(' ').map(Number);
+
+/** The colour a surface paints. */
+export const surfaceFill = (surface: Surface): Fill => THEME_VARS[SURFACE_TOKEN[surface]];
+
+/**
+ * `tint` laid over `under` the way the screen composites it, channel by channel:
+ * red-500 at 10 % over a card is one opaque reddish ink, never raw hex.
+ */
+export const tintedFill = (under: Fill, { token, alpha }: Tint): Fill => {
+  const top = channelsOf(THEME_VARS[token] ?? '0 0 0');
+  return channelsOf(under)
+    .map((c, i) => Math.round(top[i] * alpha + c * (1 - alpha)))
+    .join(' ');
+};
+
+/** `rgba(r,g,b,a)` for a fill: the colour stops take a string. */
+export const fillRgba = (fill: Fill, alpha: number): string =>
+  `rgba(${channelsOf(fill).join(',')},${alpha})`;
 
 export type FadeEdge = 'left' | 'right' | 'top' | 'bottom';
 
@@ -72,6 +108,28 @@ const STOPS = Array.from({ length: STOP_COUNT }, (_, i) => {
   return { alpha: Math.round(ease(t) * 1000) / 1000, at: `${t * 100}%` };
 });
 
+/**
+ * The eased ramp in ONE colour, from `alpha` where it starts to clear where it
+ * ends: an edge fade (opaque surface into the scroller) and the hold button's
+ * soft leading edge (its fill's own tint into nothing) are the same curve.
+ * One colour throughout, only its alpha moving: no grey band in the middle
+ * whichever space the platform interpolates in.
+ */
+export const easedRamp = (
+  fill: Fill,
+  alpha: number,
+  direction: string,
+): NonNullable<ViewStyle['experimental_backgroundImage']> => [
+  {
+    type: 'linear-gradient',
+    direction,
+    colorStops: STOPS.map((s) => ({
+      color: fillRgba(fill, Math.round(alpha * s.alpha * 1000) / 1000),
+      positions: [s.at],
+    })),
+  },
+];
+
 const PLACE: Record<FadeEdge, ViewStyle> = {
   left: { top: 0, bottom: 0, left: 0, width: FADE_SIZE.row },
   right: { top: 0, bottom: 0, right: 0, width: FADE_SIZE.row },
@@ -79,36 +137,25 @@ const PLACE: Record<FadeEdge, ViewStyle> = {
   bottom: { left: 0, right: 0, bottom: 0, height: FADE_SIZE.area },
 };
 
-const build = (surface: Surface, edge: FadeEdge): ViewStyle => ({
+const build = (fill: Fill, edge: FadeEdge): ViewStyle => ({
   position: 'absolute',
   ...PLACE[edge],
-  // One colour throughout, only its alpha moving: no grey band in the middle
-  // whichever space the platform interpolates in.
-  experimental_backgroundImage: [
-    {
-      type: 'linear-gradient',
-      direction: TOWARDS[edge],
-      colorStops: STOPS.map((s) => ({
-        color: tokenRgba(SURFACE_TOKEN[surface], s.alpha),
-        positions: [s.at],
-      })),
-    },
-  ],
+  experimental_backgroundImage: easedRamp(fill, 1, TOWARDS[edge]),
 });
 
 /**
- * Built once per (surface, edge) and kept: the style object holds its identity
+ * Built once per (fill, edge) and kept: the style object holds its identity
  * across renders, so a row that re-renders on every scroll event never re-sends
  * the gradient to the native side.
  */
 const STYLES = new Map<string, ViewStyle>();
 
-/** The absolute, gradient-filled style of a fade on `edge` over `surface`. */
-export const fadeStyle = (surface: Surface, edge: FadeEdge): ViewStyle => {
-  const key = `${surface}:${edge}`;
+/** The absolute, gradient-filled style of a fade on `edge` over `fill`. */
+export const fadeStyle = (fill: Fill, edge: FadeEdge): ViewStyle => {
+  const key = `${fill}:${edge}`;
   const seen = STYLES.get(key);
   if (seen) return seen;
-  const style = build(surface, edge);
+  const style = build(fill, edge);
   STYLES.set(key, style);
   return style;
 };

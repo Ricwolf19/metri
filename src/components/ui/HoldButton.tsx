@@ -6,6 +6,7 @@ import {
   Text,
   View,
   type AccessibilityActionEvent,
+  type ViewStyle,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -22,6 +23,7 @@ import { haptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/theme-context';
 import { THEME_VARS } from '@/theme/tokens';
 
+import { easedRamp, fillRgba, type Tint } from './edge-fade';
 import { CONTROL_FONT_SCALE } from './typography';
 
 type Variant = 'danger' | 'secondary';
@@ -56,9 +58,66 @@ const CONTAINER: Record<Variant, string> = {
 };
 /** Once the hold completes the control vanishes; only the loader stays in its place. */
 const BUSY = 'border border-transparent bg-transparent';
-const FILL: Record<Variant, string> = { danger: 'bg-red-500/30', secondary: 'bg-ink-600/60' };
+/** The fill that grows with the hold: red-500 at 30 %, ink-600 at 60 %. */
+const FILL: Record<Variant, Tint> = {
+  danger: { token: '--red-500', alpha: 0.3 },
+  secondary: { token: '--ink-600', alpha: 0.6 },
+};
 /** A ghost has no surface to fill, so its tint is softer still. */
-const GHOST_FILL: Record<Variant, string> = { danger: 'bg-red-500/15', secondary: 'bg-ink-600/40' };
+const GHOST_FILL: Record<Variant, Tint> = {
+  danger: { token: '--red-500', alpha: 0.15 },
+  secondary: { token: '--ink-600', alpha: 0.4 },
+};
+/**
+ * How far the fill's leading edge softens: a short ramp in its own colour
+ * (`easedRamp`), where a hard vertical line used to sweep across the button.
+ */
+export const SOFT_EDGE = 16;
+
+/**
+ * The track the fill grows along: the button plus `SOFT_EDGE` past its end,
+ * clipped by the button. At `progress` 1 the solid part reaches the end exactly
+ * (the fill is still the countdown) with the ramp beyond it, out of sight; at
+ * 0 the ramp sits before the start, out of sight too.
+ */
+const TRACK = {
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  bottom: 0,
+  right: -SOFT_EDGE,
+} as const;
+
+type FillStyles = { solid: ViewStyle; edge: ViewStyle };
+
+/** The fill's solid part and its soft edge in one tint, built once per tint and kept. */
+const FILL_STYLES = new Map<Tint, FillStyles>();
+
+const fillStyles = (tint: Tint): FillStyles => {
+  const seen = FILL_STYLES.get(tint);
+  if (seen) return seen;
+  const fill = THEME_VARS[tint.token];
+  const styles: FillStyles = {
+    solid: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      bottom: 0,
+      right: SOFT_EDGE,
+      backgroundColor: fillRgba(fill, tint.alpha),
+    },
+    edge: {
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      right: 0,
+      width: SOFT_EDGE,
+      experimental_backgroundImage: easedRamp(fill, tint.alpha, 'to right'),
+    },
+  };
+  FILL_STYLES.set(tint, styles);
+  return styles;
+};
 const LABEL: Record<Variant, string> = { danger: 'text-red-400', secondary: 'text-ink-50' };
 const HEIGHT: Record<Size, number> = { sm: 36, md: 44 };
 const CHIP = 40;
@@ -141,6 +200,7 @@ export const HoldButton = ({
   const spinner = variant === 'danger' ? danger : `rgb(${THEME_VARS['--ink-50']})`;
 
   const fillStyle = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+  const paint = fillStyles((ghost ? GHOST_FILL : FILL)[variant]);
 
   const complete = () => {
     if (busy || disabled) return;
@@ -228,12 +288,12 @@ export const HoldButton = ({
         ].join(' ')}
       >
         {busy ? null : (
-          <Animated.View
-            pointerEvents="none"
-            style={[{ position: 'absolute', left: 0, top: 0, bottom: 0 }, fillStyle]}
-          >
-            <View className={`h-full w-full ${(ghost ? GHOST_FILL : FILL)[variant]}`} />
-          </Animated.View>
+          <View pointerEvents="none" style={TRACK}>
+            <Animated.View style={[{ height: '100%' }, fillStyle]}>
+              <View style={paint.solid} />
+              <View style={paint.edge} />
+            </Animated.View>
+          </View>
         )}
         {busy ? (
           <ActivityIndicator size="small" color={spinner} />
