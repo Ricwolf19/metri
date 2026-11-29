@@ -21,6 +21,9 @@ import { FOODS } from './foods.data';
 /** Past these, a row is a broken file rather than a big meal. */
 const LIMIT = { name: 120, grams: 10_000, kcal: 10_000, macro: 1_000 } as const;
 
+/** No diary predates it: an earlier year is a typo ("0026-03-02"), not history. */
+const FIRST_YEAR = 1900;
+
 export type FoodEntry = {
   /** Its place in the file, 1-based: the spreadsheet's row (header = 1), or the entry's
    * place in a JSON list. What the confirm names when a row cannot be read. */
@@ -89,7 +92,7 @@ const dayOf = (raw: unknown, today: string): string | null => {
   const [y, month, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const day = new Date(Date.UTC(y, month - 1, d));
   const real = day.getUTCFullYear() === y && day.getUTCMonth() === month - 1;
-  return real && day.getUTCDate() === d && y >= 1900 && key <= today ? key : null;
+  return real && day.getUTCDate() === d && y >= FIRST_YEAR && key <= today ? key : null;
 };
 
 /**

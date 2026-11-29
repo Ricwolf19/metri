@@ -95,11 +95,12 @@ describe('readFoodFile — CSV', () => {
         `2026-03-02,lunch,${'x'.repeat(121)},150,195,4`, // 13: name too long
         '', // 14: blank, skipped but counted
         '2026-03-03,dinner,Soup,0,120,6', // 15: zero grams = none given
+        '0026-03-02,lunch,Rice,150,195,4', // 16: a year's typo, not history
       ].join('\n'),
     );
     expect(file.entries.map((e) => e.row)).toEqual([2, 15]);
     expect(file.entries[1].grams).toBeNull();
-    expect(file.invalidRows).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    expect(file.invalidRows).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16]);
   });
 
   it('reads both decimal marks when a number carries grouping', () => {
