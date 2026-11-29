@@ -262,9 +262,6 @@ export const es: Record<TranslationKey, string> = {
   'record.baselineNote':
     'Las dos primeras sesiones de un ejercicio marcan su punto de partida: los récords empiezan en la tercera.',
   'record.howLink': 'Cómo funcionan los récords',
-  'training.summaryShareTitle': 'Compártela',
-  'training.summaryShareBody':
-    'Una tarjeta con tu ejercicio destacado, tus récords y los números. Se crea en tu teléfono: tú eliges adónde va.',
   'training.summaryVsLast': 'Frente a la última vez',
   'training.summaryVsLastHint': 'Este split, la vez anterior: {when}',
   'training.summaryVsLastNone':
@@ -272,7 +269,7 @@ export const es: Record<TranslationKey, string> = {
   'training.summaryE1rm': '1RM est. {pct}',
   'training.summaryExercises': 'Ejercicios',
   'training.summaryMissed': 'No realizadas: {n}',
-  'training.summaryBack': 'Volver a la sesión',
+  'training.summaryReopen': 'Reabrir',
   'training.summaryBackHint':
     'La abre de nuevo para añadir o corregir series. Al terminarla otra vez conserva su día.',
   'training.reopenedHint':
@@ -1924,6 +1921,9 @@ export const es: Record<TranslationKey, string> = {
   'share.stickerHint': 'Sin fondo: ponlo sobre tu propia foto en una historia.',
   'share.privacy': 'Se crea en este teléfono y solo sale por el menú de compartir que tú abras.',
   'share.preview': 'Vista previa de la tarjeta: {style}',
+  'share.previewHint': 'Abre la tarjeta para elegir estilo y formato, y compartirla.',
+  'share.yourCard': 'Tu tarjeta',
+  'share.yourCardHint': 'Tócala para elegir estilo y formato.',
   'spotlight.placeholder': 'Buscar en metri…',
   'spotlight.screens': 'Pantallas',
   'spotlight.exercises': 'Ejercicios',

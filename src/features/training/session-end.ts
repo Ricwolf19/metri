@@ -66,6 +66,23 @@ export const isReopened = (log: Pick<WorkoutLog, 'status' | 'completedAt'>): boo
   log.status === 'in_progress' && log.completedAt != null;
 
 /**
+ * Whether the summary's top bar offers "Back to session": only on the summary
+ * the finish opened (`fromFinish`, never one read later from the day sheet),
+ * for a session that was finished, and never while another one is open — two
+ * sessions in progress at once is a state nothing else allows.
+ */
+export const canReopenFromSummary = ({
+  log,
+  fromFinish,
+  openIds,
+}: {
+  log: Pick<WorkoutLog, 'id' | 'completedAt'>;
+  fromFinish: boolean;
+  /** The owner's sessions in progress (`activeWorkoutQuery`). */
+  openIds: readonly string[];
+}): boolean => fromFinish && log.completedAt != null && openIds.every((id) => id === log.id);
+
+/**
  * A session's length as the record holds it: the one it was saved with, else
  * — an imported row may carry none — from its own end, else (still open) up
  * to `now`. ONE rule for the summary and the share card: with `now` for a

@@ -2,11 +2,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { CheckIcon, ShareIcon, SparksIcon, StarIcon } from '@/components/icons';
+import { CheckIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   BlockingOverlay,
-  Button,
   Card,
   Deferred,
   Screen,
@@ -17,15 +16,22 @@ import {
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
+import { sessionShareModel, type SessionShareData } from '@/features/share/models';
+import { ShareCardPreview } from '@/features/share/ShareCardPreview';
 import { ShareSheet } from '@/features/share/ShareSheet';
+import { ReopenSessionButton } from '@/features/training/components/ReopenSessionButton';
 import { SessionTimeCard } from '@/features/training/components/SessionTimeCard';
 import { SummaryExerciseSets } from '@/features/training/components/SummaryExerciseSets';
+import { SummaryFooter } from '@/features/training/components/SummaryFooter';
+import { SummaryRecords } from '@/features/training/components/SummaryRecords';
+import { SummaryTopExercise } from '@/features/training/components/SummaryTopExercise';
 import { SummaryVsLast } from '@/features/training/components/SummaryVsLast';
 import { effortModeFor } from '@/features/training/effort-mode';
 import { enrollmentQuery } from '@/features/training/enroll';
 import { dayDisplayName } from '@/features/training/labels';
 import { getWorkoutDay } from '@/features/training/programs.repo';
 import { fromKgHalf } from '@/features/training/progression';
+import { canReopenFromSummary } from '@/features/training/session-end';
 import { durationText } from '@/features/training/session-report';
 import { sessionReport } from '@/features/training/session-report.repo';
 import {
@@ -34,7 +40,6 @@ import {
   setLogsQuery,
   workoutQuery,
 } from '@/features/training/session.repo';
-import { recordReason, setText, topExerciseNote } from '@/features/training/summary-copy';
 import { useI18n, useT } from '@/i18n';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -44,9 +49,11 @@ import { useTheme } from '@/theme/theme-context';
 
 /**
  * What a finished session added up to — reached on its own when the last
- * planned set settles (`finished=1`, which also offers "Back to session"), or
- * read later from a day's sessions. Owner-scoped: the route is deep-linkable.
- * Everything on it is computed by `sessionReport` from the live rows.
+ * planned set settles (`finished=1`, which also offers "Back to session" in
+ * the top bar), or read later from a day's sessions. Owner-scoped: the route
+ * is deep-linkable. Everything on it is computed by `sessionReport` from the
+ * live rows; its card is the share template itself, live, and Share and Done
+ * stay fixed at the bottom.
  */
 const SessionSummaryScreen = () => {
   const { id, finished } = useLocalSearchParams<{ id: string; finished?: string }>();
@@ -56,7 +63,7 @@ const SessionSummaryScreen = () => {
   const { locale } = useI18n();
   const { user } = useAuth();
   const userId = user?.id ?? '';
-  const { brand, brandContrast } = useTheme();
+  const { brandContrast } = useTheme();
   const { date } = useDateFormat();
   const { num, style } = useNumberFormat();
   const { units: unit } = useEquipmentUnits();
@@ -103,10 +110,15 @@ const SessionSummaryScreen = () => {
   const effortMode = effortModeFor(enrollment?.programId, enrollment?.effortMode);
   const { summary } = report;
   const prs = summary.exercises.filter((e) => e.isPr);
-  const logged = report.exercises.filter((e) => e.sets.length);
+  // A card needs something logged: an empty session has nothing to share.
+  const shareable = report.exercises.some((e) => e.sets.length);
+  const shareData: SessionShareData = { summary, splitName, programLine: weekLine, unit };
   const fromFinish = finished === '1';
-  // Back to the session only right after finishing it, and never over another open one.
-  const canReopen = fromFinish && !!log.completedAt && !actives.some((a) => a.id !== log.id);
+  const canReopen = canReopenFromSummary({
+    log,
+    fromFinish,
+    openIds: actives.map((a) => a.id),
+  });
   const nameOf = (exerciseId: string) =>
     report.exercises.find((e) => e.exerciseId === exerciseId)?.name ?? exerciseId;
 
@@ -146,25 +158,10 @@ const SessionSummaryScreen = () => {
           showAvatar={false}
           title={t('training.summaryScreen')}
           subtitle={splitName}
+          right={canReopen ? <ReopenSessionButton onPress={reopen} /> : undefined}
         />
       }
-      footer={
-        <View className="flex-row gap-3">
-          {canReopen ? (
-            <View className="flex-1">
-              <Button
-                variant="ghost"
-                label={t('training.summaryBack')}
-                accessibilityHint={t('training.summaryBackHint')}
-                onPress={reopen}
-              />
-            </View>
-          ) : null}
-          <View className="flex-1">
-            <Button variant="secondary" label={t('common.done')} onPress={leave} />
-          </View>
-        </View>
-      }
+      footer={<SummaryFooter onShare={shareable ? () => setSharing(true) : null} onDone={leave} />}
     >
       <View className="items-center pt-3">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-brand">
@@ -202,15 +199,15 @@ const SessionSummaryScreen = () => {
             label={t('training.summarySets')}
             value={
               report.setsPlanned
-                ? `${report.setsDone}/${report.setsPlanned}`
-                : String(report.setsDone)
+                ? `${num(report.setsDone)}/${num(report.setsPlanned)}`
+                : num(report.setsDone)
             }
           />
-          <Stat label={t('training.summaryPrCount')} value={String(prs.length)} />
+          <Stat label={t('training.summaryPrCount')} value={num(prs.length)} />
         </View>
         {report.missedSets > 0 ? (
           <Text className="text-sm font-sans-semibold text-red-400">
-            {t('training.missedSets')}: {report.missedSets}
+            {t('training.missedSets')}: {num(report.missedSets)}
           </Text>
         ) : null}
         {/* A record count of 0 on a first session is the rule, not a bad day: say so. */}
@@ -228,70 +225,21 @@ const SessionSummaryScreen = () => {
         ) : null}
       </Card>
 
-      {summary.top ? (
-        <View className="mt-3 rounded-card border border-brand/30 bg-brand/10 p-5">
-          <View className="flex-row items-center gap-2">
-            <SparksIcon color={brand} size={16} />
-            <Text className="font-mono-medium text-xs uppercase tracking-wider text-accent">
-              {t('training.summaryTop')}
-            </Text>
-          </View>
-          <Text numberOfLines={2} className="mt-2 text-lg font-sans-bold text-ink-50">
-            {summary.top.name}
-          </Text>
-          <Text className="mt-0.5 text-sm text-ink-200">
-            {setText({ weightKg: summary.top.topKg, reps: summary.top.topReps }, unit, style)}
-          </Text>
-          <Text className="mt-1 text-sm font-sans-medium text-accent">
-            {topExerciseNote(summary.top, unit, t, style)}
-          </Text>
-        </View>
-      ) : null}
+      {summary.top ? <SummaryTopExercise top={summary.top} unit={unit} /> : null}
 
-      {/* The one brand action here: the card, built on the phone and handed to the OS sheet. */}
-      {logged.length ? (
-        <Card className="mt-3">
-          <Text className="text-base font-sans-semibold text-ink-50">
-            {t('training.summaryShareTitle')}
-          </Text>
-          <Text className="mt-1 text-sm leading-5 text-ink-400">
-            {t('training.summaryShareBody')}
-          </Text>
-          <View className="mt-4">
-            <Button
-              variant="brand"
-              size="xl"
-              label={t('share.session')}
-              leftIcon={<ShareIcon color={brandContrast} size={18} />}
-              onPress={() => setSharing(true)}
-            />
-          </View>
-        </Card>
-      ) : null}
-
-      {prs.length ? (
+      {/* The card itself, live: the template the composer captures. A tap opens it. */}
+      {shareable ? (
         <>
-          <SectionLabel label={t('training.summaryPrs')} />
-          <Card className="gap-3">
-            {prs.map((p) => (
-              <View key={p.exerciseId} className="flex-row items-center gap-3">
-                <StarIcon color={brand} size={14} />
-                <View className="min-w-0 flex-1">
-                  <Text numberOfLines={2} className="text-sm font-sans-medium text-ink-100">
-                    {p.name}
-                  </Text>
-                  {/* The record set and why it is one — the reason the exercise page gives. */}
-                  <Text className="mt-0.5 text-xs leading-4 text-ink-400">
-                    {p.record
-                      ? `${setText(p.record, unit, style)} · ${recordReason(p.record, unit, t, style)}`
-                      : setText({ weightKg: p.topKg, reps: p.topReps }, unit, style)}
-                  </Text>
-                </View>
-              </View>
-            ))}
-          </Card>
+          <SectionLabel label={t('share.yourCard')} hint={t('share.yourCardHint')} />
+          <ShareCardPreview
+            model={sessionShareModel({ ...shareData, look: 'summary', format: 'story', t, style })}
+            format="story"
+            onPress={() => setSharing(true)}
+          />
         </>
       ) : null}
+
+      <SummaryRecords exercises={summary.exercises} unit={unit} />
 
       <Deferred>
         <SectionLabel
@@ -326,11 +274,7 @@ const SessionSummaryScreen = () => {
         </Deferred>
       ) : null}
 
-      <ShareSheet
-        visible={sharing}
-        onClose={() => setSharing(false)}
-        data={{ summary, splitName, programLine: weekLine, unit }}
-      />
+      <ShareSheet visible={sharing} onClose={() => setSharing(false)} data={shareData} />
       <BlockingOverlay
         visible={blocking.busy !== null}
         onShow={blocking.onShow}

@@ -262,9 +262,6 @@ export const en = {
   'record.baselineNote':
     "An exercise's first two sessions set its baseline: records start from the third.",
   'record.howLink': 'How records work',
-  'training.summaryShareTitle': 'Share it',
-  'training.summaryShareBody':
-    'A card with your top exercise, your records and the numbers. Made on your phone — you choose where it goes.',
   'training.summaryVsLast': 'vs last time',
   'training.summaryVsLastHint': 'This split, its last run: {when}',
   'training.summaryVsLastNone':
@@ -272,7 +269,7 @@ export const en = {
   'training.summaryE1rm': 'e1RM {pct}',
   'training.summaryExercises': 'Exercises',
   'training.summaryMissed': 'Missed: {n}',
-  'training.summaryBack': 'Back to session',
+  'training.summaryReopen': 'Reopen',
   'training.summaryBackHint': 'Opens it again to add or fix sets. Finishing again keeps its day.',
   'training.reopenedHint':
     'Finished once and open again: add or fix sets, then finish it. It stays on the day you trained.',
@@ -1895,6 +1892,9 @@ export const en = {
   'share.stickerHint': 'No background: lay it over your own photo in a story.',
   'share.privacy': 'Made on this phone. It leaves only through the share sheet you open.',
   'share.preview': 'Card preview: {style}',
+  'share.previewHint': 'Opens the card to pick a style and a format, then share it.',
+  'share.yourCard': 'Your card',
+  'share.yourCardHint': 'Tap it to pick a style and a format.',
   'spotlight.placeholder': 'Search metri…',
   'spotlight.screens': 'Screens',
   'spotlight.exercises': 'Exercises',

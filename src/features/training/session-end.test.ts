@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { isReopened, SESSION_IDLE_CAP_MS, sessionEndAt, sessionFiling } from './session-end';
+import {
+  canReopenFromSummary,
+  isReopened,
+  SESSION_IDLE_CAP_MS,
+  sessionEndAt,
+  sessionFiling,
+} from './session-end';
 
 const MIN = 60_000;
 const START = new Date(2026, 10, 24, 18, 0).getTime();
@@ -114,5 +120,28 @@ describe('isReopened', () => {
     expect(isReopened({ status: 'in_progress', completedAt: null })).toBe(false);
     expect(isReopened({ status: 'completed', completedAt: new Date(START) })).toBe(false);
     expect(isReopened({ status: 'abandoned', completedAt: null })).toBe(false);
+  });
+});
+
+// The summary's top bar carries "Back to session" only where it always stood.
+describe('canReopenFromSummary', () => {
+  const log = { id: 'log-1', completedAt: new Date(START) };
+
+  it('offers it on the summary the finish opened, alone or over the session itself', () => {
+    expect(canReopenFromSummary({ log, fromFinish: true, openIds: [] })).toBe(true);
+    expect(canReopenFromSummary({ log, fromFinish: true, openIds: ['log-1'] })).toBe(true);
+  });
+
+  it('never on a summary read later, from the day sheet', () => {
+    expect(canReopenFromSummary({ log, fromFinish: false, openIds: [] })).toBe(false);
+  });
+
+  it('never for a session with no finish, nor over another open one', () => {
+    expect(
+      canReopenFromSummary({ log: { ...log, completedAt: null }, fromFinish: true, openIds: [] }),
+    ).toBe(false);
+    expect(canReopenFromSummary({ log, fromFinish: true, openIds: ['log-1', 'log-2'] })).toBe(
+      false,
+    );
   });
 });

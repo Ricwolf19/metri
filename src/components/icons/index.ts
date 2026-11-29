@@ -65,6 +65,7 @@ import {
   EyeClosed,
   ViewColumns2,
   MapPin,
+  Undo,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -152,3 +153,5 @@ export const EyeOffIcon = sized(EyeClosed, 'EyeOffIcon');
 export const CompareIcon = sized(ViewColumns2, 'CompareIcon');
 /** "Near you": a Google Maps search (the web barrel's name too). */
 export const MapPinIcon = sized(MapPin, 'MapPinIcon');
+/** Back to something closed: a finished session reopened from its summary. */
+export const UndoIcon = sized(Undo, 'UndoIcon');
