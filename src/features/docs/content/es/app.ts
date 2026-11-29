@@ -42,6 +42,12 @@ las fases siguientes copian la primera hasta que las cambies. Ese horario mueve 
 recordatorios y tu calendario de constancia. Solo hay un programa activo a la vez; cambiar
 lo reemplaza y abandonar conserva todos los entrenamientos que registraste.
 
+Al final de Entrenar, **Tus datos de entrenamiento** exporta tus programas, sesiones,
+series, constancia, notas de ejercicios y tus propios calentamientos en un solo archivo
+.json, e importa uno: de esta app, de un respaldo completo o de una IA (**Llénalo con IA**
+copia un prompt listo que escribe el archivo). Solo se lee el entrenamiento del archivo, e
+importar el mismo archivo dos veces lo duplica.
+
 ### La pantalla de entrenamiento
 
 Cada ejercicio muestra sus series planificadas y los números de la semana pasada. En cada
@@ -84,8 +90,9 @@ Toca tu avatar. Aquí defines:
 - **Apariencia**: sistema, claro u oscuro. **Idioma**: español o inglés.
 - **Recordatorios y notificaciones**, un interruptor por evento: registro diario, hora de
   entrenar, pesaje, calorías. La hora de entrenar sigue el horario de tu programa activo.
-- **Tu plan**: exportar e importar (con cuenta) y el prompt de IA para construir un archivo
-  de importación.
+- **Tu plan**: el respaldo completo (todo en un archivo .json, de ida y de vuelta, sin
+  necesidad de cuenta) y el reporte corporal para imprimir. El entrenamiento y la comida
+  tienen su propio importar y exportar al final de sus pestañas.
 - **Cuenta**: crear una, cerrar sesión o ver dónde se gestiona la contraseña.
 
 ## Consejos prácticos
@@ -189,8 +196,9 @@ sincronización, cuando la tienes, corre en segundo plano cada vez que hay conex
 ## Planes
 
 **¿Qué incluye el plan gratis?**
-Todo: programas, registro, calculadoras, guías, calendario, fotos, recordatorios. No hace
-falta cuenta. Una cuenta gratis añade exportar/importar y restaura tu perfil si reinstalas.
+Todo: programas, registro, calculadoras, guías, calendario, fotos, recordatorios, exportar
+e importar. No hace falta cuenta. Una cuenta gratis añade la seguridad de una cuenta y
+restaura tu perfil si reinstalas.
 
 **¿Qué añade Premium?**
 Sincronización y respaldo automáticos en la nube, para que tu entrenamiento esté seguro e
@@ -210,11 +218,20 @@ con tu cuenta. Las fotos y los recordatorios nunca salen del dispositivo en ning
 reportes de error llevan solo un id de cuenta, nunca datos personales.
 
 **¿Cómo funcionan exportar e importar?**
-Exportar crea un archivo JSON con tus programas, sesiones, series e historial de constancia.
-Importar lee ese archivo y añade sus filas a tu cuenta con ids nuevos, así que importar el
-mismo archivo dos veces lo duplica. Los dos necesitan una cuenta gratis. El **prompt de IA**
-de la misma pantalla es un texto listo: pégalo en cualquier asistente, describe tu historial
-de entrenamiento y te devuelve un archivo de importación válido.
+Cada módulo tiene los suyos al final de su pestaña, y ninguno necesita cuenta. **Entrenar**
+exporta tus programas, sesiones, series, constancia y calentamientos en un archivo .json e
+importa uno; lee solo el entrenamiento del archivo, también de un respaldo completo.
+**Nutrición** trae un historial de comidas desde un archivo CSV o JSON (una hoja de cálculo,
+otra app, una IA o una exportación de metri): muestra lo que leyó antes de escribir nada,
+omite lo que ya está en tu diario y nombra las filas que no puede leer. Exporta el diario
+en CSV o JSON y te da una plantilla CSV: una fila por registro, con las columnas date
+(AAAA-MM-DD), meal, food, grams, kcal, protein_g, carbs_g, fat_g y fiber_g (también en
+español). **Tu plan** guarda el respaldo completo: todo en un solo archivo .json.
+
+Una importación .json añade sus filas con ids nuevos, así que importar el mismo archivo dos
+veces lo duplica (la de comida es la excepción: omite lo que ya está). El **Llénalo con IA**
+de cada pestaña copia un prompt listo: pégalo en cualquier asistente, describe tu historial
+y te escribe un archivo para importar.
 
 **¿Qué significa el anillo alrededor de mi avatar?**
 Es el indicador de sincronización y solo aparece con Premium. Verde es respaldado, azul es
@@ -307,6 +324,10 @@ Registra por comida. Busca en los alimentos incluidos (español e inglés), reus
   cocido.
 - El número que importa es el **promedio de 7 días**, contado sobre los días que
   registraste. Un día de más o de menos no cambia nada — en el diario no hay rojo.
+- **Trae un historial** desde el final de la pestaña: un archivo CSV o JSON de una hoja de
+  cálculo, otra app o una IA. metri muestra lo que leyó (los registros nuevos, sus días, las
+  filas que no puede leer) antes de escribir nada, y omite lo que ya está registrado. El
+  diario sale en CSV o JSON desde el mismo lugar.
 - Todo funciona sin conexión. Los valores nutricionales incluidos vienen de USDA
   FoodData Central.
 
