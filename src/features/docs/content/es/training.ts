@@ -472,8 +472,9 @@ mejor máximo estimado: tiene que ser la serie más fuerte que hayas registrado.
 Nada más es récord. Ni un empate. Ni una valoración mejor de la misma serie:
 100 × 8 al fallo una semana y 100 × 8 a RIR 2 la siguiente es la misma barra,
 valorada distinto. Tampoco el volumen: más series o más kilos totales premian
-hacer más, no levantar más. Los ejercicios con peso corporal registran reps, y la
-carga añadida si van lastrados, nunca un máximo estimado.
+hacer más, no levantar más. Los ejercicios con peso corporal registran reps y la
+carga añadida si van lastrados; los de banda, reps y el peso nominal de la banda.
+Ninguno reclama nunca un máximo estimado.
 
 Cada ejercicio tiene un récord por sesión, primero el motivo más fuerte: mejor
 máximo estimado, luego el peso más alto, luego más reps. La misma estrella y las
@@ -575,8 +576,8 @@ siguiente serie": es una pista.
 | Último entreno hace más de 16 semanas                    | la serie de la última vez y "Empieza más ligero"       |
 
 Sin historial, te dice cuántas veces deberías poder levantar tu primer peso, y la
-siguiente serie se adapta. Los ejercicios con peso corporal reciben reps en vez de
-una carga, y una semana de porcentajes parte de tu máximo estimado. "Estimación
+siguiente serie se adapta. Los ejercicios con peso corporal o con banda reciben
+reps en vez de una carga, y una semana de porcentajes parte de tu máximo estimado. "Estimación
 aproximada" marca un número que ha tenido que estirarse: historial lejos de las
 reps de hoy, o de hace más de 4 semanas.
 
@@ -611,8 +612,10 @@ se queda en el cambio.
 - **Lo que no se registra.** Tempo, pausas, recorrido, agarre, otra barra,
   máquina o gimnasio, superseries, dolor. Una pausa o un cambio de técnica pueden
   parecer debilidad: un número más bajo no siempre es un paso atrás.
-- **La masa corporal.** Los ejercicios con peso corporal no tienen estimación: tu
-  peso no está en el número.
+- **La masa corporal y las bandas.** Los ejercicios con peso corporal no tienen
+  estimación: tu peso no está en el número. Los de banda tampoco: su tensión cambia
+  a lo largo de la repetición, así que su peso nominal no es una carga de la que
+  estimar.
 - **Las primeras semanas.** Los primeros récords llegan rápido: son reales, pero
   en parte aprendizaje. El punto de partida y el mínimo de 3 semanas evitan que
   signifiquen más que eso.

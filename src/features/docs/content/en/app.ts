@@ -6,9 +6,9 @@ export const app: DocSection[] = [
     category: 'app',
     title: 'Using the app: modules & tips',
     tags: ['app', 'guide', 'home', 'train', 'progress', 'settings', 'widget'],
-    body: `The app has five tabs at the bottom and a profile behind your avatar. This guide walks
-through each one, in the order you will meet them, and ends with the small habits that
-make daily use faster.
+    body: `The app has five tabs at the bottom and a menu behind the gear at the top of each.
+This guide walks through each tab, in the order you will meet them, and ends with the small
+habits that make daily use faster.
 
 ## Home
 
@@ -42,10 +42,10 @@ schedule drives your reminders and your consistency calendar. Only one program i
 abandoning keeps every workout you logged.
 
 At the end of Train, **Your training data** exports your programs, sessions, sets,
-adherence, exercise notes and your own warm-ups as one .json file, and imports one: from
-this app, a full backup or an AI (**Fill it with AI** copies a ready-made prompt that
-writes the file). Only the training in a file is read, and importing the same file twice
-duplicates it.
+adherence, exercise notes and settings, and your own warm-ups as one .json file, and
+imports one: from this app, a full backup or an AI (**Fill it with AI** copies a
+ready-made prompt that writes the file). Only the training in a file is read, and
+importing the same file twice duplicates it.
 
 ### The workout screen
 
@@ -80,18 +80,22 @@ by tag. Calculators can save their result to your profile, so Home and Progress 
 
 ## Profile & settings
 
-Tap your avatar. Here you set:
+Tap the gear at the top of a tab and open **Settings**. Here you set:
 
 - **Units**: kg or lb.
 - **Clock**: 12-hour or 24-hour.
 - **Date format**: system, day/month/year, month/day/year, year-month-day, short month, or full.
+- **Number format**: system, 1,234.5, 1.234,5 or 1 234,5.
 - **Language**: English or Spanish.
-- **Reminders & notifications**, one switch per event: daily check-in, training time,
-  weigh-in, calories. Training time follows your active program's schedule.
-- **Your plan**: the full backup (everything in one .json file, out and back in, no
-  account needed) and the printable body report. Training and food carry their own
-  import and export at the end of their tabs.
 - **Account**: create one, sign out, or see where the password is managed.
+
+The same menu holds:
+
+- **Notifications**, one switch per event: daily check-in, training time, weigh-in,
+  calories. Training time follows your active program's schedule.
+- **Plan**: the full backup (everything in one .json file, out and back in, no account
+  needed) and the printable body report. Training and food carry their own import and
+  export at the end of their tabs.
 
 ## Practical tips
 
@@ -135,6 +139,7 @@ know them, you never have to guess what a tap will do.
 | **Book** | Opens the guide for the screen you are on. |
 | **Question mark** | Quick answers and the Send feedback button. |
 | **Flask** | You are on the beta build. Tap to see what is new. |
+| **Gear** | The menu: Settings, Notifications, Plan, and Terms & Privacy. |
 | **Ring around the avatar** | Cloud sync status. Only appears with Premium sync. |
 
 The ring colours: **green** means everything is backed up, **blue** means syncing right
@@ -214,7 +219,8 @@ id, never personal data.
 
 **How do export and import work?**
 Each module carries its own at the end of its tab, and none needs an account. **Train**
-exports your programs, sessions, sets, adherence and warm-ups as one .json file and imports
+exports your programs, sessions, sets, adherence, exercise notes and settings, and
+warm-ups as one .json file and imports
 one; it reads only the training in a file, a full backup included. **Nutrition** brings a
 food history in from a CSV or JSON file (a spreadsheet, another app, an AI or a metri
 export): it shows what it read before writing anything, skips entries already in your
@@ -251,9 +257,9 @@ so it keeps ticking with the app in the background or the screen off. It has **S
 **+30 s** and **+1 min** buttons that work from the lock screen, and tapping it brings you
 back to the next set. When time is up it turns into "Rest over".
 
-**How do I change language, date format or clock format?**
-Open your profile from the avatar. Language, Time format and Date format are all there
-and apply instantly.
+**How do I change language, date, number or clock format?**
+Tap the gear at the top of a tab and open **Settings**. Language, Time format, Date format
+and Number format are all there and apply instantly.
 
 **How do I send feedback?**
 Open the quick answers (the question mark in the top bar) and tap **Send feedback**. It

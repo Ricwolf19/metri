@@ -49,6 +49,15 @@ describe('knowledge base parity', () => {
       );
   });
 
+  // The avatar opens the sync panel: settings and notifications sit behind the gear
+  // of a tab's header, and the guides went on sending people to the avatar for them.
+  it('never sends anyone to the avatar for settings', () => {
+    for (const d of [...en, ...es])
+      expect(d.body, d.id).not.toMatch(
+        /behind your avatar|your avatar\. Here|profile from the avatar|detrás de tu avatar|tu avatar\. Aquí|perfil desde el avatar/,
+      );
+  });
+
   // A `/nearby/<place>` link opens a Maps search; an unknown place opens nothing
   // (there is no web page to fall back to), and the two languages point to the
   // same places, as the web's guides do.

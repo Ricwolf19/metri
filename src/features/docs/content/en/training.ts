@@ -446,8 +446,9 @@ best estimated max: it has to be the strongest set you have logged.
 Nothing else is a record. Not a tie. Not a better rating of the same set:
 100 × 8 to failure one week and 100 × 8 at RIR 2 the next is the same bar, rated
 differently. Not volume either — more sets or more total kilos reward doing more,
-not lifting more. Body-weight exercises record reps, and the added load on a
-weighted one, never an estimated max.
+not lifting more. Body-weight exercises record reps and the added load on a
+weighted one; band exercises record reps and the band's rated weight. Neither ever
+claims an estimated max.
 
 Each exercise gets one record per session, its strongest reason first: best
 estimated max, then heaviest ever, then most reps. The same star and the same
@@ -540,8 +541,8 @@ never fills the set, whether "Fill in the next set" is on or off: it is a hint.
 | Last trained more than 16 weeks ago                  | last time's set, and "Start lighter"              |
 
 With no history it tells you how many times you should be able to lift your
-first weight, and the next set adapts. Body-weight exercises get reps instead of
-a load, and a percentage week works from your estimated max. "Rough estimate"
+first weight, and the next set adapts. Body-weight and band exercises get reps
+instead of a load, and a percentage week works from your estimated max. "Rough estimate"
 marks a number that had to stretch: history far from today's reps, or more than
 4 weeks old.
 
@@ -574,8 +575,9 @@ change alone.
 - **What is not logged.** Tempo, pauses, range of motion, grip, another bar,
   machine or gym, supersets, pain. A pause or a technique change can read as
   weaker — a lower number is not always a step back.
-- **Body mass.** Body-weight exercises have no estimate: your weight is not in
-  the number.
+- **Body mass and bands.** Body-weight exercises have no estimate: your weight is
+  not in the number. Band exercises have none either: a band's pull changes along
+  the rep, so its rated weight is no load to estimate from.
 - **The first weeks.** Early records come fast: real, but partly learning. The
   baseline and the 3-week floor keep them from meaning more than that.
 - **Fatigue and order.** One curve for rest and reserve, one allowance per

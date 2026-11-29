@@ -6,9 +6,9 @@ export const app: DocSection[] = [
     category: 'app',
     title: 'Usar la app: módulos y consejos',
     tags: ['app', 'guía', 'inicio', 'entrenar', 'progreso', 'ajustes', 'widget'],
-    body: `La app tiene cinco pestañas abajo y un perfil detrás de tu avatar. Esta guía recorre
-cada una en el orden en que las vas a encontrar y termina con los pequeños hábitos que
-hacen más rápido el uso diario.
+    body: `La app tiene cinco pestañas abajo y un menú detrás del engrane, arriba en cada una.
+Esta guía recorre cada pestaña en el orden en que las vas a encontrar y termina con los
+pequeños hábitos que hacen más rápido el uso diario.
 
 ## Inicio
 
@@ -43,10 +43,10 @@ horario mueve tus recordatorios y tu calendario de constancia. Solo hay un progr
 lo reemplaza y abandonar conserva todos los entrenamientos que registraste.
 
 Al final de Entrenar, **Tus datos de entrenamiento** exporta tus programas, sesiones,
-series, constancia, notas de ejercicios y tus propios calentamientos en un solo archivo
-.json, e importa uno: de esta app, de un respaldo completo o de una IA (**Llénalo con IA**
-copia un prompt listo que escribe el archivo). Solo se lee el entrenamiento del archivo, e
-importar el mismo archivo dos veces lo duplica.
+series, constancia, notas y ajustes de ejercicios y tus propios calentamientos en un solo
+archivo .json, e importa uno: de esta app, de un respaldo completo o de una IA
+(**Llénalo con IA** copia un prompt listo que escribe el archivo). Solo se lee el
+entrenamiento del archivo, e importar el mismo archivo dos veces lo duplica.
 
 ### La pantalla de entrenamiento
 
@@ -84,18 +84,22 @@ Inicio y Progreso lo recogen.
 
 ## Perfil y ajustes
 
-Toca tu avatar. Aquí defines:
+Toca el engrane arriba en una pestaña y abre **Ajustes**. Aquí defines:
 
 - **Unidades**: kg o lb.
 - **Reloj**: 12 o 24 horas.
 - **Formato de fecha**: sistema, día/mes/año, mes/día/año, año-mes-día, mes corto o completo.
+- **Formato de números**: sistema, 1,234.5, 1.234,5 o 1 234,5.
 - **Idioma**: español o inglés.
-- **Recordatorios y notificaciones**, un interruptor por evento: registro diario, hora de
-  entrenar, pesaje, calorías. La hora de entrenar sigue el horario de tu programa activo.
-- **Tu plan**: el respaldo completo (todo en un archivo .json, de ida y de vuelta, sin
+- **Cuenta**: crear una, cerrar sesión o ver dónde se gestiona la contraseña.
+
+El mismo menú tiene:
+
+- **Notificaciones**, un interruptor por evento: registro diario, hora de entrenar, pesaje,
+  calorías. La hora de entrenar sigue el horario de tu programa activo.
+- **Plan**: el respaldo completo (todo en un archivo .json, de ida y de vuelta, sin
   necesidad de cuenta) y el reporte corporal para imprimir. El entrenamiento y la comida
   tienen su propio importar y exportar al final de sus pestañas.
-- **Cuenta**: crear una, cerrar sesión o ver dónde se gestiona la contraseña.
 
 ## Consejos prácticos
 
@@ -139,6 +143,7 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | **Libro** | Abre la guía de la pantalla en la que estás. |
 | **Signo de interrogación** | Respuestas rápidas y el botón Enviar comentarios. |
 | **Matraz** | Estás en la versión beta. Toca para ver qué hay de nuevo. |
+| **Engrane** | El menú: Ajustes, Notificaciones, Plan, y Términos y privacidad. |
 | **Anillo alrededor del avatar** | Estado de la sincronización. Solo aparece con Premium. |
 
 Colores del anillo: **verde** es que todo está respaldado, **azul** es que está
@@ -222,7 +227,8 @@ reportes de error llevan solo un id de cuenta, nunca datos personales.
 
 **¿Cómo funcionan exportar e importar?**
 Cada módulo tiene los suyos al final de su pestaña, y ninguno necesita cuenta. **Entrenar**
-exporta tus programas, sesiones, series, constancia y calentamientos en un archivo .json e
+exporta tus programas, sesiones, series, constancia, notas y ajustes de ejercicios, y
+calentamientos en un archivo .json e
 importa uno; lee solo el entrenamiento del archivo, también de un respaldo completo.
 **Nutrición** trae un historial de comidas desde un archivo CSV o JSON (una hoja de cálculo,
 otra app, una IA o una exportación de metri): muestra lo que leyó antes de escribir nada,
@@ -262,9 +268,9 @@ Tiene botones **Saltar**, **+30 s** y **+1 min** que funcionan desde la pantalla
 bloqueo, y tocarla te devuelve a la siguiente serie. Cuando se acaba el tiempo, cambia a
 "Descanso terminado".
 
-**¿Cómo cambio el idioma, el formato de fecha o el de reloj?**
-Abre tu perfil desde el avatar. Idioma, Formato de hora y Formato de fecha están ahí y
-se aplican al instante.
+**¿Cómo cambio el idioma o el formato de fecha, de números o de reloj?**
+Toca el engrane arriba en una pestaña y abre **Ajustes**. Idioma, Formato de hora, Formato
+de fecha y Formato de números están ahí y se aplican al instante.
 
 **¿Cómo envío comentarios?**
 Abre las respuestas rápidas (el signo de interrogación de la barra superior) y toca
