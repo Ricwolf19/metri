@@ -31,8 +31,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { RoleBadge } from '@/features/auth/components/RoleBadge';
 import { pushProfile } from '@/features/auth/profile-sync';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
-import { pickFromCamera, pickFromLibrary } from '@/features/photos/capture';
-import { deletePhotoFiles, persistAvatar } from '@/features/photos/media';
+import { replaceAvatar } from '@/features/photos/avatar';
 import { UpdateCard } from '@/features/release/components/UpdateCard';
 import { useAppUpdate } from '@/features/release/useAppUpdate';
 import { activeEnrollmentQuery } from '@/features/training/enroll';
@@ -96,17 +95,11 @@ const ProfileContent = () => {
 
   const setPhoto = async (source: 'camera' | 'library') => {
     if (!user) return;
-    const uri = source === 'camera' ? await pickFromCamera() : await pickFromLibrary();
-    if (!uri) return;
-    try {
-      const saved = await persistAvatar(uri);
-      const old = user.avatarUri;
-      updateMyProfile({ avatarUri: saved });
-      deletePhotoFiles(old);
-      AccessibilityInfo.announceForAccessibility(t('photos.savedToast'));
-    } catch {
-      toast.error(t('photos.permDenied'));
-    }
+    const outcome = await replaceAvatar(source, user.avatarUri, (avatarUri) =>
+      updateMyProfile({ avatarUri }),
+    );
+    if (outcome === 'saved') AccessibilityInfo.announceForAccessibility(t('photos.savedToast'));
+    else if (outcome === 'failed') toast.error(t('photos.saveFailed'));
   };
 
   const onChangePhoto = () => {
