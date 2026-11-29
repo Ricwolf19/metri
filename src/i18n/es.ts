@@ -704,6 +704,36 @@ export const es: Record<TranslationKey, string> = {
   'plan.jsonOnly': 'Por ahora, el único formato es JSON.',
   'plan.exporting': 'Preparando tu archivo…',
   'plan.importing': 'Importando…',
+  // Las secciones de datos propias de Entrenar y Nutrición (features/plan, features/nutrition)
+  'foodData.title': 'Tus datos de alimentación',
+  'foodData.body':
+    'Trae tu historial de comidas desde una hoja de cálculo, otra app o una IA, o saca tu diario. Lo que ya está en tu diario se omite, así que importar el mismo archivo dos veces no agrega nada.',
+  'foodData.import': 'Importar historial (.csv o .json)',
+  'foodData.exportCsv': 'Exportar CSV',
+  'foodData.exportJson': 'Exportar JSON',
+  'foodData.template': 'Obtener la plantilla CSV',
+  'foodData.columns':
+    'Una fila por registro: fecha (AAAA-MM-DD), comida (desayuno, comida, cena o colación), alimento, gramos (opcional), kcal, proteína, carbohidratos, grasa y fibra (opcional) en gramos. La plantilla trae los encabezados en inglés; también sirven en español, con punto y coma y coma decimal.',
+  'foodData.aiPromptBody':
+    'Copia un prompt listo, pégalo en cualquier asistente de IA, cuéntale qué comiste y escribirá el CSV para importar aquí.',
+  'foodData.confirmTitle': '¿Importar historial de comidas?',
+  'foodData.confirmNew': 'Registros nuevos: {n}',
+  'foodData.confirmRange': 'Del {from} al {to}',
+  'foodData.confirmDay': 'El {date}',
+  'foodData.confirmSkipped': 'Ya están en tu diario, se omiten: {n}',
+  'foodData.confirmFoods': 'Alimentos propios agregados: {n}',
+  'foodData.confirmBad': 'Filas que no se pueden leer: {rows}',
+  'foodData.moreRows': '{rows} y {n} más',
+  'foodData.badRowsHint':
+    'Cada fila necesita una fecha AAAA-MM-DD (no futura), una comida (desayuno, comida, cena o colación), el nombre del alimento y sus kcal; las cantidades son números de cero en adelante.',
+  'foodData.confirmImport': 'Importar',
+  'foodData.nothingNewTitle': 'No hay nada nuevo que importar',
+  'foodData.nothingReadTitle': 'No se pudo leer nada de ese archivo',
+  'foodData.imported': 'Historial importado. Registros nuevos: {added}, ya estaban: {skipped}.',
+  'foodData.errUnreadable': 'Ese archivo no es un CSV de comidas ni una exportación de metri.',
+  'foodData.errColumns':
+    'Ese CSV necesita al menos las columnas de fecha, comida, alimento y kcal.',
+  'foodData.errEmpty': 'Ese archivo no tiene registros de comida.',
 
   // Documentos imprimibles (expo-print) — el formato de impresión de la página de cuerpo de metri.info
   'print.bodyTitle': 'Informe corporal y de entreno',

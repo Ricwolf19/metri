@@ -11,10 +11,11 @@ import { captureError } from './telemetry';
  */
 export type ShareOutcome = 'shared' | 'dismissed' | 'unavailable' | 'failed';
 
-export type SharedFileKind = 'json' | 'pdf' | 'png' | 'video';
+export type SharedFileKind = 'json' | 'csv' | 'pdf' | 'png' | 'video';
 
 const TYPES: Record<SharedFileKind, { mimeType: string; UTI: string }> = {
   json: { mimeType: 'application/json', UTI: 'public.json' },
+  csv: { mimeType: 'text/csv', UTI: 'public.comma-separated-values-text' },
   pdf: { mimeType: 'application/pdf', UTI: 'com.adobe.pdf' },
   png: { mimeType: 'image/png', UTI: 'public.png' },
   video: { mimeType: 'video/mp4', UTI: 'public.mpeg-4' },

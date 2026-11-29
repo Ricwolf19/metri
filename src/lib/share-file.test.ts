@@ -25,6 +25,14 @@ describe('shareFile', () => {
     });
   });
 
+  it('types a CSV for the spreadsheets it is meant for', async () => {
+    await shareFile('file:///c/diary.csv', 'csv', 'Diary');
+    expect(mocks.share.mock.calls[0][1]).toMatchObject({
+      mimeType: 'text/csv',
+      UTI: 'public.comma-separated-values-text',
+    });
+  });
+
   it('types a clip by its file', async () => {
     await shareFile('file:///c/a.mov', 'video', 'Clip');
     expect(mocks.share.mock.calls[0][1]).toMatchObject({ mimeType: 'video/quicktime' });

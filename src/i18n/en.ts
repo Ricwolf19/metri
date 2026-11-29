@@ -689,6 +689,35 @@ export const en = {
   'plan.jsonOnly': 'JSON is the only format for now.',
   'plan.exporting': 'Preparing your file…',
   'plan.importing': 'Importing…',
+  // The Train and Nutrition tabs' own data sections (features/plan, features/nutrition)
+  'foodData.title': 'Your food data',
+  'foodData.body':
+    'Bring your food history in from a spreadsheet, another app or an AI, or take your diary out. Entries already in your diary are skipped, so importing the same file twice adds nothing.',
+  'foodData.import': 'Import food history (.csv or .json)',
+  'foodData.exportCsv': 'Export CSV',
+  'foodData.exportJson': 'Export JSON',
+  'foodData.template': 'Get the CSV template',
+  'foodData.columns':
+    'One row per entry: date (YYYY-MM-DD), meal (breakfast, lunch, dinner or snack), food, grams (optional), kcal, protein_g, carbs_g, fat_g, fiber_g (optional). Spanish headers, semicolons and decimal commas work too.',
+  'foodData.aiPromptBody':
+    'Copy a ready-made prompt, paste it into any AI assistant, tell it what you ate, and it will write the CSV to import here.',
+  'foodData.confirmTitle': 'Import food history?',
+  'foodData.confirmNew': 'New entries: {n}',
+  'foodData.confirmRange': 'From {from} to {to}',
+  'foodData.confirmDay': 'On {date}',
+  'foodData.confirmSkipped': 'Already in your diary, skipped: {n}',
+  'foodData.confirmFoods': 'Your own foods added: {n}',
+  'foodData.confirmBad': "Rows that can't be read: {rows}",
+  'foodData.moreRows': '{rows} and {n} more',
+  'foodData.badRowsHint':
+    'Each row needs a date as YYYY-MM-DD (not in the future), a meal (breakfast, lunch, dinner or snack), a food name and its kcal; amounts are plain numbers, zero or more.',
+  'foodData.confirmImport': 'Import',
+  'foodData.nothingNewTitle': 'Nothing new to import',
+  'foodData.nothingReadTitle': 'Nothing in that file could be read',
+  'foodData.imported': 'Food history imported. New entries: {added}, already there: {skipped}.',
+  'foodData.errUnreadable': "That file isn't a food CSV or a metri export.",
+  'foodData.errColumns': 'That CSV needs at least the date, meal, food and kcal columns.',
+  'foodData.errEmpty': 'That file has no food entries.',
 
   // Printable documents (expo-print) — the metri.info body page's print format
   'print.bodyTitle': 'Body & training report',

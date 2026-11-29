@@ -1,0 +1,124 @@
+import { and, asc, eq, gte, lte } from 'drizzle-orm';
+
+import { db } from '@/db/client';
+import { customFoods, foodLogs } from '@/db/schema';
+import { dayStartMs } from '@/lib/date';
+import { randomId } from '@/lib/crypto';
+
+import { MEALS } from './diary';
+import type { DiaryRow } from './food-csv';
+import {
+  dateSpan,
+  entryKey,
+  planFoodImport,
+  type FoodFile,
+  type FoodImportPlan,
+} from './food-import';
+
+type Reader = Pick<typeof db, 'select'>;
+
+/** The plan against what `userId` holds now: the diary over the file's days, and their own foods. */
+const planAgainst = (
+  q: Reader,
+  userId: string,
+  file: FoodFile,
+  newId: () => string,
+): FoodImportPlan => {
+  const span = dateSpan(file.entries);
+  const logged = span
+    ? q
+        .select({
+          date: foodLogs.date,
+          meal: foodLogs.meal,
+          name: foodLogs.name,
+          grams: foodLogs.grams,
+          kcal: foodLogs.kcal,
+        })
+        .from(foodLogs)
+        .where(
+          and(
+            eq(foodLogs.userId, userId),
+            gte(foodLogs.date, span.from),
+            lte(foodLogs.date, span.to),
+          ),
+        )
+        .all()
+        .map(entryKey)
+    : [];
+  const own = file.foods.length
+    ? q.select().from(customFoods).where(eq(customFoods.userId, userId)).all()
+    : [];
+  return planFoodImport(file, logged, own, newId);
+};
+
+/** What importing `file` would do right now — the confirm's numbers — without writing. */
+export const previewFoodImport = (userId: string, file: FoodFile): FoodImportPlan =>
+  planAgainst(db, userId, file, randomId);
+
+/**
+ * Write `file` into `userId`'s diary in ONE transaction, planned again inside it so what
+ * lands matches what the diary holds at that moment. Every id is fresh, ownership is the
+ * importer's and `updatedAt` is now, so sync pushes each row. An entry's `createdAt` is its
+ * own day, in file order: it is history, and the day view and "Recent" both order by it.
+ */
+export const importFoodFile = (
+  userId: string,
+  file: FoodFile,
+): { added: number; skipped: number; foods: number } =>
+  db.transaction((tx) => {
+    const plan = planAgainst(tx, userId, file, randomId);
+    const now = new Date();
+    for (const food of plan.foods) {
+      tx.insert(customFoods)
+        .values({ ...food, userId, createdAt: now, updatedAt: now })
+        .run();
+    }
+    plan.entries.forEach((e, i) => {
+      tx.insert(foodLogs)
+        .values({
+          id: randomId(),
+          userId,
+          date: e.date,
+          meal: e.meal,
+          foodId: e.foodId,
+          name: e.name,
+          grams: e.grams,
+          kcal: e.kcal,
+          proteinG: e.proteinG,
+          carbsG: e.carbsG,
+          fatG: e.fatG,
+          fiberG: e.fiberG,
+          createdAt: new Date(dayStartMs(e.date) + i),
+          updatedAt: now,
+        })
+        .run();
+    });
+    return { added: plan.entries.length, skipped: plan.skipped, foods: plan.foods.length };
+  });
+
+const MEAL_ORDER = new Map(MEALS.map((meal, i) => [meal, i]));
+
+/** Every diary entry for the CSV: by day, then meal, then the order it was logged. */
+export const diaryRows = (userId: string): DiaryRow[] =>
+  db
+    .select({
+      date: foodLogs.date,
+      meal: foodLogs.meal,
+      name: foodLogs.name,
+      grams: foodLogs.grams,
+      kcal: foodLogs.kcal,
+      proteinG: foodLogs.proteinG,
+      carbsG: foodLogs.carbsG,
+      fatG: foodLogs.fatG,
+      fiberG: foodLogs.fiberG,
+    })
+    .from(foodLogs)
+    .where(eq(foodLogs.userId, userId))
+    .orderBy(asc(foodLogs.date), asc(foodLogs.createdAt))
+    .all()
+    // A stable sort: within a meal the logging order from the query stays.
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        (MEAL_ORDER.get(a.meal) ?? 0) - (MEAL_ORDER.get(b.meal) ?? 0),
+    );
