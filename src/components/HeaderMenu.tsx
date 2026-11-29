@@ -7,6 +7,7 @@ import { Scrim } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT, type TranslationKey } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
+import { tokenHex } from '@/theme/tokens';
 
 import { BellIcon, GearIcon, LogOutIcon, ShieldIcon, StarIcon } from './icons';
 import type { IconProps } from './icons';
@@ -17,6 +18,9 @@ type Item = {
   href: Href;
   Icon: React.ComponentType<IconProps>;
 };
+
+/** The gear and the entries' glyphs: ink-300, quiet beside the row's brand flask. */
+const GLYPH = tokenHex('--ink-300');
 
 /** Overflow entries: settings and the low-traffic pages that used to spend a
  * whole tab (WhatsApp-style kebab). Add here instead of widening the tab bar. */
@@ -71,7 +75,7 @@ export const HeaderMenu = () => {
         accessibilityLabel={t('menu.open')}
         className="h-9 w-9 items-center justify-center rounded-full bg-ink-800"
       >
-        <GearIcon color="#a1a1aa" size={18} />
+        <GearIcon color={GLYPH} size={18} />
       </Pressable>
 
       <Modal
@@ -103,7 +107,7 @@ export const HeaderMenu = () => {
                     i > 0 ? 'border-t border-ink-800' : '',
                   ].join(' ')}
                 >
-                  <Icon color="#a1a1aa" size={18} />
+                  <Icon color={GLYPH} size={18} />
                   <Text className="pr-6 text-base text-ink-100">
                     {key === 'menu.premium' ? `${t(key)} · ${t(`plan.tier.${tier}`)}` : t(key)}
                   </Text>
