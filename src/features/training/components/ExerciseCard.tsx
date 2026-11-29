@@ -60,10 +60,9 @@ import {
   type LoadDetail,
   type MachineKind,
 } from '../load';
-import { loadLadder } from '../load-rounding';
 import { exerciseHeads, muscleHeadKey } from '../muscles';
 import { sideFieldFromTotal, sideStep, totalFromSide } from '../plate-math';
-import { badgeDetail, badgeLabel, isSameWeightCue } from '../programs/badge-copy';
+import { badgeDetail, badgeLabel } from '../programs/badge-copy';
 import { takeRestBefore } from '../rest-taken';
 import { seedRow } from '../row-seed';
 import { DEFAULT_REST } from '../slot-draft';
@@ -81,11 +80,9 @@ import {
 } from '../session.repo';
 import { bumpValue, nextSetPrefill, weightText } from '../set-prefill';
 import { expandRows, setRows } from '../set-rows';
-import { rowPlans, suggestSet, type RowPlan } from '../set-suggestion';
-import { isLoadless, rateSets, type RatedSet } from '../strength';
-import { suggestionHistory } from '../strength.repo';
+import { useSetSuggestion } from '../useSetSuggestion';
 import { similarExercises, swapOptions } from '../variants';
-import { weekObjective, type PreviousWeek } from '../week-objective';
+import type { PreviousWeek } from '../week-objective';
 import {
   clearDraft,
   clearDraftLoads,
@@ -356,52 +353,23 @@ export const ExerciseCard = ({
   const correcting = editing != null;
 
   // The set suggestion (a hint beside the live row, never a fill) and the week
-  // objective read the exercise's recent history once per card — a sync read,
-  // like "Last training" — for this lifter, exercise and session.
-  const startedAtMs = sessionStartedAt.getTime();
-  const history = useMemo(
-    () => suggestionHistory(userId, planned.exerciseId, new Date(startedAtMs)),
-    [userId, planned.exerciseId, startedAtMs],
-  );
-  const plans = rowPlans(planned.setGroups);
-  // An extra row asks what the last planned row asked.
-  const planAt = (i: number): RowPlan | null => plans[i] ?? plans[plans.length - 1] ?? null;
-  const lastLogged = working[working.length - 1] ?? null;
-  const anchorIndex = lastLogged ? model.findIndex((r) => r.logged?.id === lastLogged.id) : -1;
-  const loads = loadLadder({
-    mode: inputMode,
+  // objective, from the exercise's recent history read once per card.
+  const { live: liveSuggestion, objective } = useSetSuggestion({
+    userId,
+    planned,
+    badges,
+    sessionStartedAt,
+    working,
+    model,
+    liveIndex,
+    priorShared,
     equipment: facts?.equipment ?? null,
-    unit,
-    rack: dumbbellRack(unit),
+    inputMode,
     stack,
-  });
-  const suggestFor = (row: RowPlan, today: RatedSet[]) =>
-    suggestSet({
-      row,
-      anchorRow: anchorIndex >= 0 ? planAt(anchorIndex) : null,
-      anchorNumber: anchorIndex >= 0 ? anchorIndex + 1 : null,
-      today,
-      history,
-      priorToday: priorShared,
-      plannedRestSeconds: planned.restSeconds ?? DEFAULT_REST,
-      loadless: isLoadless(facts?.equipment),
-      sameWeightCue: badges.some(isSameWeightCue),
-      // A machine re-chosen (plates ↔ stack) makes the old numbers another machine's.
-      machineKind: facts?.equipment === 'machine' ? (loadSetting?.load?.kind ?? null) : null,
-      loads,
-      now: startedAtMs,
-    });
-  const livePlan = liveIndex != null ? planAt(liveIndex) : null;
-  const liveSuggestion = livePlan
-    ? { suggestion: suggestFor(livePlan, rateSets(working)), row: livePlan, mode: effortMode }
-    : null;
-  // Set 1's hint from history alone: the objective's words show only when it agrees.
-  const startHint = plans[0] ? suggestFor(plans[0], []) : null;
-  const objective = weekObjective({
-    now: planned.setGroups,
-    last: previousWeek,
-    startHint: startHint?.kind === 'load' ? startHint.weightKg : null,
-    lastStart: history.sessions[0]?.sets[0]?.weightKg ?? null,
+    savedLoad: loadSetting?.load ?? null,
+    unit,
+    effortMode,
+    previousWeek,
   });
 
   const seedLive = (): RowDraft => {
