@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { TFunction } from '@/i18n';
 
 import type { SessionSummary } from '../training/session.repo';
+import { setText } from '../training/summary-copy';
 import { sessionShareModel } from './models';
 
 // The card copy is the key plus its params: what the model asked for is what is asserted.
@@ -54,8 +55,8 @@ describe('sessionShareModel', () => {
     expect(model.title).toBe('Side A');
     expect(model.subtitle).toBe('Foundations · Week 3');
     expect(model.rows).toEqual([
-      { name: 'Bench Press', detail: '100×6 kg', pr: true },
-      { name: 'Zercher Squat', detail: '120×5 kg', pr: false },
+      { name: 'Bench Press', detail: '100 kg × 6', pr: true },
+      { name: 'Zercher Squat', detail: '120 kg × 5', pr: false },
     ]);
     expect(model.lines).toEqual([]);
   });
@@ -98,7 +99,7 @@ describe('sessionShareModel', () => {
       t,
       style: 'point-comma',
     });
-    expect(model.rows?.[0]?.detail).toBe('62,5×8 kg');
+    expect(model.rows?.[0]?.detail).toBe('62,5 kg × 8');
     expect(model.metrics?.[1]).toEqual({ label: 'share.volume', value: '5.400 kg' });
   });
 
@@ -126,7 +127,7 @@ describe('sessionShareModel', () => {
     expect(model.highlight).toEqual({
       label: 'share.top',
       title: 'Back Squat',
-      detail: '120×5 kg',
+      detail: '120 kg × 5',
       note: 'training.topProgress:{"pct":"+4.2 %"}',
     });
   });
@@ -166,6 +167,21 @@ describe('sessionShareModel', () => {
       style: 'comma-point',
     });
     expect(model.highlight).toBeUndefined();
+  });
+
+  // The card printed "60×8 kg" beside the summary screen's "60 kg × 8": one helper writes both.
+  it('writes every set exactly as the summary screen does', () => {
+    const model = sessionShareModel({
+      summary: summary({ exercises: [exercise('a', 'A', 102.5, 10)] }),
+      splitName: 'Side A',
+      programLine: null,
+      unit: 'lb',
+      t,
+      style: 'comma-point',
+    });
+    expect(model.rows?.[0]?.detail).toBe(
+      setText({ weightKg: 102.5, reps: 10 }, 'lb', 'comma-point'),
+    );
   });
 
   it('caps the rows at eight and says how many more there were', () => {

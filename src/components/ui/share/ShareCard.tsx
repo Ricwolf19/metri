@@ -18,7 +18,7 @@ export type ShareCardProps = {
   highlight?: ShareHighlight;
   /** Stat tiles: up to three share a row; four go two by two. */
   metrics?: ShareMetric[];
-  /** Exercise rows: the name truncates, the result column stays aligned on the right. */
+  /** Exercise rows: the name truncates, the result column ("102.5 kg × 10") stays aligned on the right. */
   rows?: ShareRow[];
   lines?: string[];
   footer: string;
@@ -196,7 +196,7 @@ export const ShareCard = forwardRef<View, ShareCardProps>(function ShareCard(
               <Text
                 allowFontScaling={false}
                 numberOfLines={1}
-                style={{ color: SHARE.ink, width: 92 }}
+                style={{ color: SHARE.ink, width: 108 }}
                 className="text-right font-mono text-xs"
               >
                 {r.detail}

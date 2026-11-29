@@ -5,9 +5,8 @@ import type { Units } from '@/lib/storage';
 
 import { fromKgHalf } from '../training/progression';
 import { durationText } from '../training/session-report';
-import { weightText } from '../training/set-prefill';
 import type { SessionSummary } from '../training/session.repo';
-import { topExerciseNote } from '../training/summary-copy';
+import { setText, topExerciseNote } from '../training/summary-copy';
 
 /**
  * What a share card says, built as plain data so every place that shares a
@@ -31,9 +30,9 @@ export const sessionShareModel = (input: {
   style: NumberStyle;
 }): ShareModel => {
   const { summary, splitName, programLine, unit, t, style } = input;
-  // The weight as the session screen and the summary write it (a 21.25 kg
-  // one-post set stays 21.25, never rounded to the half).
-  const setDetail = (kg: number, reps: number) => `${weightText(kg, unit, style)}×${reps} ${unit}`;
+  // A set as the summary screen writes it, through the same helper ("60 kg × 8";
+  // a 21.25 kg one-post set stays 21.25, never rounded to the half).
+  const setDetail = (weightKg: number, reps: number) => setText({ weightKg, reps }, unit, style);
   const rows = summary.exercises.slice(0, MAX_ROWS).map((e) => ({
     name: e.name,
     detail: setDetail(e.topKg, e.topReps),
