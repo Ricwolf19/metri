@@ -19,7 +19,12 @@ export type CalcId =
   | 'wilks'
   | 'calsburned';
 
-export type SelectOption = { value: string; labelKey: TranslationKey };
+/** `labelVars` fill the label's slots; numbers there are written in the lifter's style. */
+export type SelectOption = {
+  value: string;
+  labelKey: TranslationKey;
+  labelVars?: Record<string, number>;
+};
 
 /** A field that only feeds the result while a sibling select holds one of
  * `values` (body fat in TDEE is Katch-McArdle only). Otherwise it renders

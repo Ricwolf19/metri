@@ -96,10 +96,12 @@ export const plates: CalcConfig = {
       kind: 'select',
       labelKey: 'calc.rack',
       default: 'kg',
-      options: [
-        { value: 'kg', labelKey: 'calc.rack.kg' },
-        { value: 'lb', labelKey: 'calc.rack.lb' },
-      ],
+      // The rack's ends go in as numbers, so the label writes them in the lifter's style.
+      options: (['kg', 'lb'] as const).map((rack) => ({
+        value: rack,
+        labelKey: `calc.rack.${rack}` as const,
+        labelVars: { max: PLATE_SETS[rack][0], min: PLATE_SETS[rack][PLATE_SETS[rack].length - 1] },
+      })),
     },
   ],
   compute: (v, fmt) => {

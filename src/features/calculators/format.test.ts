@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
+import { interpolate } from '@/i18n/interpolate';
+import { en } from '@/i18n/en';
+
 import { calcFormat } from './_shared';
 import { whtr } from './configs/body';
 import { tdeeConfig } from './configs/energy';
+import { plates } from './configs/strength';
 import { initialCalcValues } from './prefill';
 
 describe('calcFormat', () => {
@@ -19,5 +23,14 @@ describe('calcFormat', () => {
     expect(calcFormat('comma-point')(0.5, { decimals: 2 })).toBe('0.50');
     const ratio = whtr.compute(initialCalcValues(whtr, null), calcFormat('space-comma'));
     expect(ratio?.primaryValue).toMatch(/^0,\d{2}$/);
+  });
+
+  it("names a rack's ends as numbers, so its label follows the style too", () => {
+    const rack = plates.fields.find((f) => f.name === 'rack');
+    const kg = rack?.kind === 'select' ? rack.options[0] : undefined;
+    expect(kg?.labelVars).toEqual({ max: 25, min: 0.5 });
+    expect(interpolate(en['calc.rack.kg'], kg?.labelVars, 'point-comma')).toBe(
+      'kg plates (25 down to 0,5)',
+    );
   });
 });

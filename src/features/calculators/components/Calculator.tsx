@@ -160,7 +160,7 @@ const FieldControl = ({
   if (field.kind === 'number') {
     return <NumberField field={field} value={value} onChange={onChange} disabled={disabled} />;
   }
-  const items = field.options.map((o) => ({ value: o.value, label: t(o.labelKey) }));
+  const items = field.options.map((o) => ({ value: o.value, label: t(o.labelKey, o.labelVars) }));
   // Few options fit a segmented control; more open a dropdown.
   if (items.length <= 3) {
     return (
