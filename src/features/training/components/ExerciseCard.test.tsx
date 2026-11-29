@@ -111,6 +111,7 @@ const element = (props: Partial<Props> = {}) => (
     unit="kg"
     previous={null}
     sessionStartedAt={new Date(0)}
+    muscles={new Map()}
     priorShared={0}
     previousWeek={null}
     prefill

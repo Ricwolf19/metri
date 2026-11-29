@@ -7,6 +7,7 @@ import type { SuggestionLine } from './components/SetSuggestionLine';
 import { dumbbellRack } from './dumbbell-rack';
 import type { LoadDetail, RowInputMode, StackDetail } from './load';
 import { loadLadder } from './load-rounding';
+import type { MuscleIndex } from './muscle-load';
 import { isSameWeightCue } from './programs/badge-copy';
 import type { SetRow } from './set-rows';
 import { rowPlans, suggestSet, type RowPlan } from './set-suggestion';
@@ -23,6 +24,8 @@ type SetSuggestionInput = {
   badges: readonly string[];
   /** When the session began: the history read stops before it. */
   sessionStartedAt: Date;
+  /** What each exercise trains (`muscleIndex`), read once by the screen: the history's `prior`. */
+  muscles: MuscleIndex;
   /** The exercise's working sets this session, oldest first. */
   working: readonly SetLog[];
   /** The card's rows (`setRows`): the row each logged set fills… */
@@ -64,6 +67,7 @@ export const useSetSuggestion = ({
   planned,
   badges,
   sessionStartedAt,
+  muscles,
   working,
   model,
   liveIndex,
@@ -78,8 +82,8 @@ export const useSetSuggestion = ({
 }: SetSuggestionInput): SetSuggestionResult => {
   const startedAtMs = sessionStartedAt.getTime();
   const history = useMemo(
-    () => suggestionHistory(userId, planned.exerciseId, new Date(startedAtMs)),
-    [userId, planned.exerciseId, startedAtMs],
+    () => suggestionHistory(userId, planned.exerciseId, new Date(startedAtMs), muscles),
+    [userId, planned.exerciseId, startedAtMs, muscles],
   );
   const plans = rowPlans(planned.setGroups);
   // An extra row asks what the last planned row asked.

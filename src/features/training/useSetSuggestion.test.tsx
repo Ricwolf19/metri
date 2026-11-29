@@ -17,6 +17,14 @@ jest.mock('./strength.repo', () => ({
 
 type Input = Parameters<typeof useSetSuggestion>[0];
 
+/** The screen's index of what each exercise trains, handed down to the history read. */
+const MUSCLES: Input['muscles'] = new Map([
+  [
+    'cable-row',
+    { primary: ['mid_back'], secondary: ['biceps'], category: 'back', equipment: 'cable' },
+  ],
+]);
+
 const START = new Date(2026, 10, 24, 18);
 const DAY = 86_400_000;
 const LAST_WEEK = START.getTime() - 7 * DAY;
@@ -77,6 +85,7 @@ const input = (over: Partial<Input> = {}): Input => ({
   },
   badges: [],
   sessionStartedAt: START,
+  muscles: MUSCLES,
   working: [],
   model: [0, 1, 2].map((i) => ({ i, logged: null })),
   liveIndex: 0,
@@ -123,7 +132,8 @@ describe('useSetSuggestion', () => {
       row: { lo: 8, hi: 8, rirMid: 2 },
       mode: 'rir',
     });
-    expect(mockHistory).toHaveBeenCalledWith('u1', 'cable-row', START);
+    // The screen's muscle index rides along: the read never builds its own.
+    expect(mockHistory).toHaveBeenCalledWith('u1', 'cable-row', START, MUSCLES);
 
     // Set 1 landed on target: set 2 keeps its weight, from today's set.
     await rerender(afterSetOne());

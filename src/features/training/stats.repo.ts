@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -126,25 +126,57 @@ const historyOrder = [
   asc(setLogs.createdAt),
 ];
 
+/** One exercise's working sets in the lifter's own COMPLETED sessions: every history read's filter. */
+const ownHistoryOf = (userId: string, exerciseId: string) => [
+  eq(workoutLogs.userId, userId),
+  eq(workoutLogs.status, 'completed'),
+  eq(setLogs.exerciseId, exerciseId),
+  eq(setLogs.isWarmup, false),
+];
+
 /**
  * Live: every completed working set of one exercise, the lifter's own,
  * oldest session first (deps: user + exercise). A reopened session is in
  * progress, so it is in nobody's history until it is finished again.
+ * `range` keeps the sessions started from `from` and before `before`, in SQL:
+ * a window never reads the years outside it.
  */
-export const exerciseHistoryQuery = (userId: string, exerciseId: string) =>
+export const exerciseHistoryQuery = (
+  userId: string,
+  exerciseId: string,
+  range: { from?: Date; before?: Date } = {},
+) =>
   db
     .select(historyColumns)
     .from(setLogs)
     .innerJoin(workoutLogs, eq(workoutLogs.id, setLogs.workoutLogId))
     .where(
       and(
-        eq(workoutLogs.userId, userId),
-        eq(workoutLogs.status, 'completed'),
-        eq(setLogs.exerciseId, exerciseId),
-        eq(setLogs.isWarmup, false),
+        ...ownHistoryOf(userId, exerciseId),
+        range.from && gte(workoutLogs.startedAt, range.from),
+        range.before && lt(workoutLogs.startedAt, range.before),
       ),
     )
     .orderBy(...historyOrder);
+
+/**
+ * The first working set of the exercise's newest completed session started
+ * before `before` — newest by start, then id, `historyOrder` read backwards —
+ * as one row (none without one), however long the history.
+ */
+export const newestSessionSetQuery = (userId: string, exerciseId: string, before: Date) =>
+  db
+    .select(historyColumns)
+    .from(setLogs)
+    .innerJoin(workoutLogs, eq(workoutLogs.id, setLogs.workoutLogId))
+    .where(and(...ownHistoryOf(userId, exerciseId), lt(workoutLogs.startedAt, before)))
+    .orderBy(
+      desc(workoutLogs.startedAt),
+      desc(workoutLogs.id),
+      asc(setLogs.setNumber),
+      asc(setLogs.createdAt),
+    )
+    .limit(1);
 
 /** Rows of one exercise (already ordered by session, then set) folded into sessions. */
 export const groupSessions = (rows: readonly HistoryRow[]): ExerciseSession[] => {

@@ -60,6 +60,7 @@ import {
   type LoadDetail,
   type MachineKind,
 } from '../load';
+import type { MuscleIndex } from '../muscle-load';
 import { exerciseHeads, muscleHeadKey } from '../muscles';
 import { sideFieldFromTotal, sideStep, totalFromSide } from '../plate-math';
 import { badgeDetail, badgeLabel } from '../programs/badge-copy';
@@ -137,6 +138,11 @@ type CardProps = {
   /** When the session began: the set suggestion reads the history before it. */
   sessionStartedAt: Date;
   /**
+   * What each exercise trains (`muscleIndex`), read once by the screen: the
+   * suggestion's history counts the work done before the exercise each time.
+   */
+  muscles: MuscleIndex;
+  /**
    * Earlier sets this session on the exercise's muscle groups (`priorSharedSets`):
    * the suggestion accounts for the work already done.
    */
@@ -195,6 +201,7 @@ export const ExerciseCard = ({
   unit,
   previous,
   sessionStartedAt,
+  muscles,
   priorShared,
   previousWeek,
   prefill,
@@ -359,6 +366,7 @@ export const ExerciseCard = ({
     planned,
     badges,
     sessionStartedAt,
+    muscles,
     working,
     model,
     liveIndex,

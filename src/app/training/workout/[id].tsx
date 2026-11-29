@@ -263,7 +263,8 @@ const WorkoutSession = () => {
   const factsById = new Map(factRows.map((r) => [r.id, r]));
   const settingById = new Map(settingRows.map((r) => [r.exerciseId, r]));
   // What each exercise trains, read once: the set suggestion counts the work
-  // already done on the same muscle groups (`priorSharedSets`).
+  // already done on the same muscle groups (`priorSharedSets`), today and in
+  // each session of its history (the card hands it to `suggestionHistory`).
   const muscles = useMemo(() => muscleIndex(), []);
   // What the slot in view asked last week, for its week objective line: read
   // per slot and week, never per render (`previousWeekPlan`).
@@ -931,6 +932,7 @@ const WorkoutSession = () => {
               unit={unit}
               previous={previousBySlot.get(current.slotId) ?? null}
               sessionStartedAt={log.startedAt}
+              muscles={muscles}
               priorShared={priorSharedSets(
                 sets
                   .filter((s) => !s.isWarmup)
