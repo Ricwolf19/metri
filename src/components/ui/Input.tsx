@@ -3,6 +3,7 @@ import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-nat
 
 import { SearchIcon } from '@/components/icons';
 import { useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { CONTROL_FONT_SCALE } from './typography';
@@ -50,6 +51,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
   ref,
 ) {
   const t = useT();
+  const { field } = useNumberFormat();
   const { muted, textSelection } = useTheme();
   const [hidden, setHidden] = useState(!!secureTextEntry);
   const [focused, setFocused] = useState(false);
@@ -67,6 +69,9 @@ export const Input = forwardRef<TextInput, Props>(function Input(
     [],
   );
 
+  // A decimal field writes the lifter's decimal separator, whichever one its
+  // text was seeded or typed with (`parseDecimal` reads either back).
+  const shown = rest.keyboardType === 'decimal-pad' && value != null ? field(value) : value;
   const raw = value ?? '';
   const display = masked
     ? tailVisible && raw.length
@@ -141,7 +146,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           editable={disabled ? false : rest.editable}
           // Only secure fields go through the JS mask; plain inputs keep their
           // original (possibly uncontrolled) value handling.
-          value={secureTextEntry ? display : value}
+          value={secureTextEntry ? display : shown}
           onChangeText={secureTextEntry ? handleChange : onChangeText}
           onFocus={(e) => {
             setFocused(true);

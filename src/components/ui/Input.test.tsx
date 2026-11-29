@@ -28,3 +28,29 @@ describe('Input naming', () => {
     expect(field.props.returnKeyType).toBe('search');
   });
 });
+
+describe('Input decimals', () => {
+  beforeEach(() => settings.setLocale('en'));
+
+  it("writes a decimal field with the lifter's separator, whichever one it holds", async () => {
+    settings.setNumberFormat('point-comma');
+    await renderWithProviders(
+      <Input accessibilityLabel="Weight (kg)" keyboardType="decimal-pad" value="62.5" />,
+    );
+    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('62,5');
+  });
+
+  it('leaves the text of any other field as it is', async () => {
+    settings.setNumberFormat('point-comma');
+    await renderWithProviders(<Input accessibilityLabel="Note" value="Pausa 1.5 s" />);
+    expect(screen.getByLabelText('Note').props.value).toBe('Pausa 1.5 s');
+  });
+
+  it('writes a point in the default format, even over a typed comma', async () => {
+    settings.setNumberFormat('system');
+    await renderWithProviders(
+      <Input accessibilityLabel="Weight (kg)" keyboardType="decimal-pad" value="62,5" />,
+    );
+    expect(screen.getByLabelText('Weight (kg)').props.value).toBe('62.5');
+  });
+});

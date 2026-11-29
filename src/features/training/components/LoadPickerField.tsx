@@ -4,6 +4,7 @@ import { DumbbellIcon } from '@/components/icons';
 import { UnitSuffix } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 type Props = {
@@ -23,9 +24,11 @@ type Props = {
  * purpose. Same box as `SetInput` (the reps field sits beside it), with the
  * dumbbell glyph saying where a tap leads.
  */
-export const LoadPickerField = ({ value, unitLabel, onPress, disabled = false }: Props) => {
+export const LoadPickerField = ({ value: draft, unitLabel, onPress, disabled = false }: Props) => {
   const t = useT();
   const { info, muted } = useTheme();
+  // Written like the field it stands in for: the lifter's decimal separator.
+  const value = useNumberFormat().field(draft);
   const empty = value === '';
   return (
     <Pressable

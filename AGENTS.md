@@ -390,7 +390,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   caller's; a change is signed `+` / `−` and a zero carries no sign. A pure helper that writes a
   number takes the style as a REQUIRED argument (as `effortWords` takes the mode), and a number
   handed to `t` is written by the same rules (`interpolate`) — a year or an id goes in as a string.
-  The provider holds the format, so a switch re-renders behind the same overlay as a language
+  A text field never groups: a draft stays machine text, and a `decimal-pad` field (`Input`,
+  `SetInput`, the picker field) writes the style's decimal separator over whatever it holds
+  (`fieldText`) — `parseDecimal` reads either back. The provider holds the format, so a switch re-renders behind the same overlay as a language
   switch; headless surfaces (the widget, calendar titles) read the stored one (`tFor`'s default,
   `storedNumberStyle`). Exported files keep machine numbers and stored strings (a kept calculator
   result) stay as stored.

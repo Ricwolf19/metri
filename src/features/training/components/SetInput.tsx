@@ -3,6 +3,7 @@ import { TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
 import { UnitSuffix } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 type Props = {
@@ -36,6 +37,7 @@ export const SetInput = ({
   disabled = false,
 }: Props) => {
   const { textSelection } = useTheme();
+  const { field } = useNumberFormat();
   const [focused, setFocused] = useState(false);
   return (
     <View
@@ -45,7 +47,8 @@ export const SetInput = ({
       ].join(' ')}
     >
       <TextInput
-        value={value}
+        // The lifter's decimal separator, whichever one the draft holds.
+        value={keyboardType === 'decimal-pad' ? field(value) : value}
         onChangeText={onChangeText}
         keyboardType={keyboardType}
         maxLength={maxLength}
