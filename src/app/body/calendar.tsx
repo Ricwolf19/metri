@@ -1,4 +1,4 @@
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, EmptyState, Screen, SectionLabel, useDialog } from '@/components/ui';
@@ -9,6 +9,7 @@ import { suggestAdjustment } from '@/features/body/targets';
 import { useBodyLog } from '@/features/body/useBodyLog';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -53,7 +54,7 @@ const BodyCalendar = () => {
       confirmLabel: t('goal.adjustConfirm'),
       onConfirm: () => {
         applyAdjustment(goal, log.today, step);
-        AccessibilityInfo.announceForAccessibility(t('goal.adjusted'));
+        announce(t('goal.adjusted'));
       },
     });
   };

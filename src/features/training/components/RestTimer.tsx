@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, View } from 'react-native';
 
 import { CheckIcon, TimerIcon, XIcon } from '@/components/icons';
 import { ScrollRow, TIGHT_GUTTER } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT, type TFunction } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { mmss } from '@/lib/duration';
 import { useTheme } from '@/theme/theme-context';
 
@@ -95,7 +96,7 @@ export const RestTimer = ({ endsAt, onExtend, onDone }: Props) => {
         firedRef.current = true;
         // Said once per rest, by the same latch: the countdown itself is never
         // a live region (a tick every half second would talk over everything).
-        AccessibilityInfo.announceForAccessibility(t('training.restOver'));
+        announce(t('training.restOver'));
       }
     };
     const interval = setInterval(tick, 500);

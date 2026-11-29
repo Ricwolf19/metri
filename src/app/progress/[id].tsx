@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -25,6 +25,7 @@ import { deleteMedia, setMediaPose } from '@/features/photos/photos.repo';
 import { useProgressLog, type ProgressEntry } from '@/features/photos/useProgressLog';
 import { formatClockTime } from '@/features/training/schedule';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { shareFailed, shareFile } from '@/lib/share-file';
 import { useClockFormat } from '@/lib/useClockFormat';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -126,9 +127,7 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
           label={t(isClip ? 'photos.deleteClip' : 'photos.delete')}
           onComplete={() => {
             deleteMedia(media.id, user?.id ?? '');
-            AccessibilityInfo.announceForAccessibility(
-              t(isClip ? 'photos.clipDeleted' : 'photos.deletedToast'),
-            );
+            announce(t(isClip ? 'photos.clipDeleted' : 'photos.deletedToast'));
             onDeleted();
           }}
         />

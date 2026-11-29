@@ -2,7 +2,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
@@ -38,6 +38,7 @@ import { dayDisplayName, routineDisplayName } from '@/features/training/labels';
 import { muscleHeadKey } from '@/features/training/muscles';
 import { clampRmTestWeek } from '@/features/training/progression';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useReorderedList } from '@/lib/useReorderedList';
 import { useBusyThen } from '@/lib/useBusyThen';
 import { useTheme } from '@/theme/theme-context';
@@ -77,7 +78,7 @@ const EditRoutine = () => {
     onSave: ({ name, weeks, rmTest }) => {
       if (!routineId) return false;
       updateRoutine(routineId, { name, durationWeeks: weeks, rmTestWeek: rmTest });
-      AccessibilityInfo.announceForAccessibility(t('editor.savedToast'));
+      announce(t('editor.savedToast'));
     },
   });
   const [name, weeks, rmTest] = useWatch({
@@ -124,7 +125,7 @@ const EditRoutine = () => {
 
   const remove = () => {
     deleteRoutine(routineId);
-    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
+    announce(t('editor.deletedToast'));
     guard.leave(() => router.back());
   };
 

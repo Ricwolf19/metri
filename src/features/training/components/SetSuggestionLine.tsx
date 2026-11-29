@@ -1,9 +1,10 @@
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ScrollRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { EffortMode } from '@/db/schema';
 import { useT, type TFunction } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import type { NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
@@ -112,7 +113,7 @@ export const SetSuggestionLine = ({
     haptic('tap');
     // Machine text, as every draft holds a weight; the field shows it in the style.
     onFill({ weight: weightDraft(suggestion.weightKg, unit), reps: String(suggestion.reps) });
-    AccessibilityInfo.announceForAccessibility(t('suggest.filled', { value }));
+    announce(t('suggest.filled', { value }));
   };
 
   return (

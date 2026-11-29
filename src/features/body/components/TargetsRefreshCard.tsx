@@ -1,9 +1,10 @@
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button, Card, useDialog } from '@/components/ui';
 import type { BodyGoal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 
 import { refreshGoalTargets } from '../body-goals.repo';
 import { refreshedTargets } from '../targets';
@@ -47,7 +48,7 @@ export const TargetsRefreshCard = ({
       confirmLabel: t('goal.refreshCta'),
       onConfirm: () => {
         refreshGoalTargets(goal.id, next, { tdee, bodyFatPct: user.bodyFatPct });
-        AccessibilityInfo.announceForAccessibility(t('goal.refreshed'));
+        announce(t('goal.refreshed'));
       },
     });
 

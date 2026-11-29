@@ -2,7 +2,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
@@ -34,6 +34,7 @@ import {
 import { routineDisplayName } from '@/features/training/labels';
 import { getProgram } from '@/features/training/programs.repo';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useReorderedList } from '@/lib/useReorderedList';
 import { useBusyThen } from '@/lib/useBusyThen';
 import { useTheme } from '@/theme/theme-context';
@@ -64,7 +65,7 @@ const EditProgram = () => {
     onSave: ({ name, description }) => {
       if (!programId) return false;
       updateProgram(programId, { name, description: description || null });
-      AccessibilityInfo.announceForAccessibility(t('editor.savedToast'));
+      announce(t('editor.savedToast'));
     },
   });
   const name = useWatch({ control: draft.control, name: 'name' });
@@ -96,7 +97,7 @@ const EditProgram = () => {
       });
       return;
     }
-    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
+    announce(t('editor.deletedToast'));
     guard.leave(() => router.dismissTo('/training'));
   };
 

@@ -2,7 +2,7 @@ import { useCameraPermissions, type CameraType, type CameraView } from 'expo-cam
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -45,6 +45,7 @@ import { mediaUri } from '@/features/photos/media';
 import { addMedia, getCheckin } from '@/features/photos/photos.repo';
 import { useProgressLog } from '@/features/photos/useProgressLog';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { playSound } from '@/lib/sounds';
 import { captureError } from '@/lib/telemetry';
@@ -216,7 +217,7 @@ const CaptureContent = () => {
     setCountdown(left);
     playSound('timerTick');
     haptic('tick');
-    AccessibilityInfo.announceForAccessibility(String(left));
+    announce(String(left));
     timers.current.countdown = setTimeout(() => tick(left - 1), 1000);
   };
 
@@ -288,7 +289,7 @@ const CaptureContent = () => {
         setPose(next);
         return;
       }
-      AccessibilityInfo.announceForAccessibility(t('capture.checkinDone'));
+      announce(t('capture.checkinDone'));
       finish(id);
     } catch (e) {
       captureError(e);

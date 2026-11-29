@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ControlledInput, ControlledSegmentedControl, useSaveForm } from '@/components/form';
 import { BrandLogo, Button, Screen, SegmentedControl, type Segment } from '@/components/ui';
@@ -9,6 +9,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { quizUrl } from '@/features/beta/links';
 import { ACTIVITY_LEVELS, lbToKg } from '@/features/bmr/calc';
 import { LOCALES, useI18n } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { settings, type Units } from '@/lib/storage';
 import { openExternal } from '@/lib/open-external';
 
@@ -69,7 +70,7 @@ const Onboarding = () => {
           }
         : {},
     );
-    AccessibilityInfo.announceForAccessibility(t('onb.savedToast'));
+    announce(t('onb.savedToast'));
     setStep(2);
   };
   // `create`: Finish and Skip share one gate, so the profile is written once.

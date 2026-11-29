@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, Modal, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -12,6 +12,7 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
 import { BrandMark } from './BrandMark';
@@ -82,7 +83,7 @@ export const BlockingOverlay = ({ visible, label, onShow }: Props) => {
   // A live region only speaks when its text CHANGES, and this one mounts with
   // its text already set: say it once the Modal is actually up.
   const shown = () => {
-    AccessibilityInfo.announceForAccessibility(spoken);
+    announce(spoken);
     onShow?.();
   };
 

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { EditIcon, PlusIcon, SkipIcon, SwapIcon } from '@/components/icons';
 import {
@@ -26,6 +26,7 @@ import type {
 } from '@/db/schema';
 import { lbToKg } from '@/features/bmr/calc';
 import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { formatNumber, parseDecimal, parseInteger, roundHalf, snapTo } from '@/lib/numbers';
 import { settings, type Units } from '@/lib/storage';
@@ -525,9 +526,7 @@ export const ExerciseCard = ({
     stepDraft(focusKey, field, delta);
     // Focus stays on the ± button, so the number it changed is spoken — as the
     // field writes it, the style's decimal separator, never the draft's text.
-    AccessibilityInfo.announceForAccessibility(
-      bumpAnnouncement(field, nf.field(freshDraft(focusKey)[field]), unit, t),
-    );
+    announce(bumpAnnouncement(field, nf.field(freshDraft(focusKey)[field]), unit, t));
   };
 
   /**
@@ -603,7 +602,7 @@ export const ExerciseCard = ({
       clearDraft(workoutLogId, key);
       // The row turns into a logged one and the rest starts: say so, or a
       // screen reader user hears nothing at all.
-      AccessibilityInfo.announceForAccessibility(
+      announce(
         setLoggedAnnouncement(
           {
             n: index + 1,

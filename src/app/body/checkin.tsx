@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
@@ -43,6 +43,7 @@ import { fromCm, lengthUnitFor, toCm } from '@/features/body/units';
 import { dateFromKey, localDateKey } from '@/features/training/dates';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -183,7 +184,7 @@ const BodyCheckin = () => {
     }
     // What the day holds now is the baseline for the next change.
     setLoaded(loadDraft(userId, date, sites, units));
-    AccessibilityInfo.announceForAccessibility(t('body.checkinSaved'));
+    announce(t('body.checkinSaved'));
   };
 
   const form = useSaveForm<CheckinDraft>({
@@ -213,7 +214,7 @@ const BodyCheckin = () => {
       date,
       Object.fromEntries(sites.map((s) => [s, null])) as Partial<Record<SiteId, null>>,
     );
-    AccessibilityInfo.announceForAccessibility(t('body.dayDeleted'));
+    announce(t('body.dayDeleted'));
     changeDate(dateFromKey(date));
   };
 

@@ -1,9 +1,10 @@
-import { AccessibilityInfo, Pressable } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { TrashIcon } from '@/components/icons';
 import { useDialog, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
 import { syncTrainingReminder } from '../reminders';
@@ -41,7 +42,7 @@ export const DeleteSessionButton = ({ logId, compact = false, onDeleted }: Props
         onDeleted?.();
         // The session leaving the list is plain to see; the program moving back to its week is not.
         if (rewound) toast.success(t('training.sessionDeletedRewound'));
-        else AccessibilityInfo.announceForAccessibility(t('training.sessionDeleted'));
+        else announce(t('training.sessionDeleted'));
       },
     });
 

@@ -234,8 +234,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   on the clipboard, a new exercise or food in a list that does not show it) or one that carries
   news (the program moved back to its week, "adjust the amounts to your targets", a profile
   restored). A confirmation the screen already shows — a note or an editor saved, a deletion, a
-  weigh-in, a program started — is spoken instead (`AccessibilityInfo.announceForAccessibility`,
-  the same words), never drawn. A toast drops in under the
+  weigh-in, a program started — is spoken instead (`announce`, the same words), never drawn.
+  A toast drops in under the
   top chrome of the screen in focus — its top bar, or the status bar alone on a tab — by ONE rule
   (`top-bar-anchor.ts`: a bar claims its measured height while its screen is focused, and a
   release clears only its own claim, so the blur of the screen below never undoes the bar on top;
@@ -475,8 +475,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `tailwind.config.js` (`tailwind-config.test.ts` guards it) — `min-h-11` is the 44 dp floor —
   and every other step stays rem-based ×14 (`h-9` = 31.5, `h-8` = 28, `p-5` = 17.5); a comment
   quoting dp must say the real number. Toasts, the confirmations that are not toasted (Editors), a
-  logged set, rest over and each ± step are announced (`announceForAccessibility`, never a live
-  region on ticking text). Functional progress (the
+  logged set, rest over and each ± step are announced (`announce` in `lib/announce.ts`, the ONE
+  caller of `announceForAccessibility` — ESLint refuses another; never a live region on ticking
+  text). Functional progress (the
   hold fill, countdowns) uses `ReduceMotion.Never`; decoration follows the system setting.
 - **Docs markdown** (`features/docs/markdownStyles.ts`) must override every block the library
   styles by default (`fence`, `code_block`, `code_inline`, `link`…) — its defaults are light-theme

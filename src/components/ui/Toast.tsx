@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
@@ -33,6 +33,7 @@ import {
   type IconProps,
 } from '@/components/icons';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { PAN_SLOP, swipeDismisses } from './toast-swipe';
 import { useTopBarHeight } from './top-bar-anchor';
 import { useTheme } from '@/theme/theme-context';
@@ -310,9 +311,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     const id = nextId.current++;
     // `role="alert"` only sets a role description on Android: nothing is spoken
     // unless it is announced. A visible toast that is silent is a lost message.
-    AccessibilityInfo.announceForAccessibility(
-      opts?.action ? `${message}. ${opts.action.label}` : message,
-    );
+    announce(opts?.action ? `${message}. ${opts.action.label}` : message);
     setToasts((prev) => [
       ...prev,
       { id, type, message, action: opts?.action, sticky: opts?.sticky },

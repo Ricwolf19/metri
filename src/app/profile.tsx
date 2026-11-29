@@ -2,7 +2,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { CameraIcon, ChevronRightIcon, LogOutIcon, StarIcon } from '@/components/icons';
@@ -36,6 +36,7 @@ import { useAppUpdate } from '@/features/release/useAppUpdate';
 import { activeEnrollmentQuery } from '@/features/training/enroll';
 import { useSetPrefill } from '@/features/training/useSetPrefill';
 import { LOCALES, useI18n, type Locale } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { APP_VERSION, WEB_URL } from '@/lib/env';
 import { openExternal } from '@/lib/open-external';
 import { settings, type ClockFormat, type Units } from '@/lib/storage';
@@ -81,7 +82,7 @@ const ProfileContent = () => {
     normalize: ({ name }) => ({ name: name.trim() }),
     onSave: ({ name }) => {
       updateMyProfile({ displayName: name });
-      AccessibilityInfo.announceForAccessibility(t('profile.accountUpdatedToast'));
+      announce(t('profile.accountUpdatedToast'));
     },
   });
   const typedName = useWatch({ control: account.control, name: 'name' });
@@ -108,7 +109,7 @@ const ProfileContent = () => {
     const outcome = await replaceAvatar(source, user.avatarUri, (avatarUri) =>
       updateMyProfile({ avatarUri }),
     );
-    if (outcome === 'saved') AccessibilityInfo.announceForAccessibility(t('photos.savedToast'));
+    if (outcome === 'saved') announce(t('photos.savedToast'));
     else if (outcome === 'failed') toast.error(t('photos.saveFailed'));
   };
 

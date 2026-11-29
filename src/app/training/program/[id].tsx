@@ -7,7 +7,7 @@ import {
   useRouter,
 } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ActivityIcon, ChevronRightIcon, EditIcon, SparksIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -52,6 +52,7 @@ import { programSheetHtml } from '@/features/print/program-sheet';
 import { programSheetInput } from '@/features/print/program-sheet-data';
 import { usePdfActions } from '@/features/print/usePdfActions';
 import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { afterTransition } from '@/lib/useTransitionSettled';
 import { useTheme } from '@/theme/theme-context';
@@ -166,7 +167,7 @@ const ProgramDetail = () => {
       });
       return;
     }
-    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
+    announce(t('editor.deletedToast'));
     router.dismissTo('/training');
   };
 

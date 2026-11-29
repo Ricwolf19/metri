@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from '@/components/icons';
@@ -88,6 +88,7 @@ import { useSetPrefill } from '@/features/training/useSetPrefill';
 import { prefillSourceKey } from '@/features/training/variants';
 import { readFocusSlot, writeFocusSlot, type Effort } from '@/features/training/workout-drafts';
 import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { playSound } from '@/lib/sounds';
 import type { Units } from '@/lib/storage';
@@ -662,15 +663,13 @@ const WorkoutSession = () => {
     writeActiveOrder(ids);
     haptic('tick');
     // The chip moves out from under nothing a screen reader can see: say where it landed.
-    AccessibilityInfo.announceForAccessibility(
-      t('training.exerciseOf', { n: to + 1, total: planned.length }),
-    );
+    announce(t('training.exerciseOf', { n: to + 1, total: planned.length }));
   };
   const lift = (slotId: string) => {
     setLifted(slotId);
     setLiftOrder(planned.map((p) => p.slotId));
     setPageSlot(slotId);
-    AccessibilityInfo.announceForAccessibility(t('training.reorderHint'));
+    announce(t('training.reorderHint'));
   };
   // Putting a moved chip down asks whether the order is today's or the
   // split's from now on; the snapshot already holds it either way.

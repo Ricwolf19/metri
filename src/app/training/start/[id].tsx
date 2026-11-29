@@ -1,7 +1,7 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { BlockingOverlay, Button, Card, Screen, useDialog, useToast } from '@/components/ui';
@@ -27,6 +27,7 @@ import {
   type StartProblem,
 } from '@/features/training/schedule';
 import { useI18n, useT, type TFunction } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { captureError } from '@/lib/telemetry';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
@@ -126,7 +127,7 @@ const StartProgram = () => {
           enrollInProgram(user.id, programId, entries, locale);
         });
         void syncTrainingReminder(user.id, { enable: true });
-        AccessibilityInfo.announceForAccessibility(t('training.enrolledToast'));
+        announce(t('training.enrolledToast'));
         router.dismissTo('/training');
       } catch (e) {
         if (e instanceof StartValidationError) {

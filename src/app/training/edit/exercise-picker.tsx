@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { AccessibilityInfo, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PlusIcon, TrashIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -18,6 +18,7 @@ import { NewExerciseForm } from '@/features/training/components/NewExerciseForm'
 import { deleteCustomExercise } from '@/features/training/exercises.repo';
 import { dayDisplayName } from '@/features/training/labels';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
 const ExercisePicker = () => {
@@ -67,7 +68,7 @@ const ExercisePicker = () => {
 
   const removeExercise = (exerciseId: string) => {
     if (!deleteCustomExercise(exerciseId, user.id)) toast.error(t('editor.inUse'));
-    else AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
+    else announce(t('editor.deletedToast'));
   };
 
   return (

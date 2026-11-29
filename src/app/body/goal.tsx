@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import {
@@ -33,6 +33,7 @@ import { syncWeighInReminder } from '@/features/body/weigh-in-reminder';
 import { DAY_ORDER, WEEKDAY_KEY } from '@/features/training/labels';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { settings } from '@/lib/storage';
 import { captureError } from '@/lib/telemetry';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -160,7 +161,7 @@ const BodyGoalEditor = () => {
       carbsG: macros.carbsG,
     });
     syncWeighInReminder(checkinWeekday).catch(captureError);
-    AccessibilityInfo.announceForAccessibility(t('goal.started'));
+    announce(t('goal.started'));
     router.back();
   };
 

@@ -31,6 +31,19 @@ module.exports = defineConfig([
           ],
         },
       ],
+      // Every spoken line goes out through one helper (`@/lib/announce`).
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'AccessibilityInfo',
+          property: 'announceForAccessibility',
+          message: 'Speak through announce() from @/lib/announce.',
+        },
+      ],
     },
+  },
+  {
+    files: ['src/lib/announce.ts'],
+    rules: { 'no-restricted-properties': 'off' },
   },
 ]);

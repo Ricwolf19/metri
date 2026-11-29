@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   ActivityIndicator,
   Pressable,
   Text,
@@ -19,6 +18,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { useTheme } from '@/theme/theme-context';
 import { THEME_VARS } from '@/theme/tokens';
@@ -254,7 +254,7 @@ export const HoldButton = ({
       armed.current = null;
       ctl.reset();
     }, ARM_MS);
-    AccessibilityInfo.announceForAccessibility(t('common.holdArmed'));
+    announce(t('common.holdArmed'));
   };
   const onAccessibilityAction = (e: AccessibilityActionEvent) => {
     if (e.nativeEvent.actionName === 'activate') assistiveActivate();

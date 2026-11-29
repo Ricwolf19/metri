@@ -1,7 +1,7 @@
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Controller, useController } from 'react-hook-form';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { XIcon } from '@/components/icons';
@@ -43,6 +43,7 @@ import {
   type WeekDraft,
 } from '@/features/training/slot-draft';
 import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { mmss } from '@/lib/duration';
 import { useTheme } from '@/theme/theme-context';
 
@@ -106,7 +107,7 @@ const EditSlot = () => {
           setGroups: w.setGroups,
         })),
       });
-      AccessibilityInfo.announceForAccessibility(t('editor.savedToast'));
+      announce(t('editor.savedToast'));
     },
   });
   const { field: weeksField } = useController({
@@ -141,7 +142,7 @@ const EditSlot = () => {
   const applyToAll = () => {
     if (!cfg) return;
     weeksField.onChange(weeks.map((w) => ({ ...cfg, weekNumber: w.weekNumber })));
-    AccessibilityInfo.announceForAccessibility(t('editor.appliedToAll'));
+    announce(t('editor.appliedToAll'));
   };
 
   // Alternatives are structural: the picker appends immediately, removal too.
@@ -153,7 +154,7 @@ const EditSlot = () => {
 
   const remove = () => {
     deleteSlot(slot.id);
-    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
+    announce(t('editor.deletedToast'));
     guard.leave(() => router.back());
   };
 

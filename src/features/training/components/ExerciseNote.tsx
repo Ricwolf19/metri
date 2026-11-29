@@ -1,11 +1,12 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useState } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { EditIcon, TrashIcon } from '@/components/icons';
 import { Button, HoldButton, TextLink } from '@/components/ui';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
 import { exerciseNoteQuery, saveExerciseNote } from '../exercise-notes.repo';
@@ -105,13 +106,13 @@ const NoteEditor = ({
     onSave: (v) => {
       saveExerciseNote(userId, exerciseId, v.note);
       onDone();
-      AccessibilityInfo.announceForAccessibility(t('exNote.saved'));
+      announce(t('exNote.saved'));
     },
   });
   const remove = () => {
     saveExerciseNote(userId, exerciseId, '');
     onDone();
-    AccessibilityInfo.announceForAccessibility(t('exNote.deleted'));
+    announce(t('exNote.deleted'));
   };
 
   return (

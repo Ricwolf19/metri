@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { Redirect, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { AccessibilityInfo, Linking, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { BlockingOverlay, Button, Card, ClampedText, Screen, useToast } from '@/components/ui';
@@ -14,6 +14,7 @@ import {
   type SharedProgram,
 } from '@/features/plan/program-share-codec';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { captureError } from '@/lib/telemetry';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
@@ -68,9 +69,7 @@ const ScanProgram = () => {
         if (step.fresh) {
           setProgress({ have: step.have, total: step.total });
           setNotice(null);
-          AccessibilityInfo.announceForAccessibility(
-            t('programShare.progress', { have: step.have, total: step.total }),
-          );
+          announce(t('programShare.progress', { have: step.have, total: step.total }));
         }
         return;
       case 'complete':
@@ -109,7 +108,7 @@ const ScanProgram = () => {
         toast.error(t('programShare.failed'));
         return;
       }
-      AccessibilityInfo.announceForAccessibility(t('programShare.added'));
+      announce(t('programShare.added'));
       router.replace({ pathname: '/training/program/[id]', params: { id } });
     });
 

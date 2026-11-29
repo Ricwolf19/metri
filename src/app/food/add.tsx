@@ -2,7 +2,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { Button, CARD_SLICE, EmptyState, Input, Screen, SectionLabel } from '@/components/ui';
@@ -20,6 +20,7 @@ import {
 import { fromCatalog, fromCustom, searchFoods, type Food } from '@/features/nutrition/foods';
 import { FOODS } from '@/features/nutrition/foods.data';
 import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useTodayKey } from '@/lib/useTodayKey';
 
 /** The list virtualizes now, so a broad word can show a long page of matches. */
@@ -82,7 +83,7 @@ const AddFood = () => {
     totals: ReturnType<typeof scale>,
   ) => {
     addEntry(userId, { date, meal, foodId, name, grams, ...totals });
-    AccessibilityInfo.announceForAccessibility(t('diary.added'));
+    announce(t('diary.added'));
     router.back();
   };
 
@@ -190,7 +191,7 @@ const AddFood = () => {
         onDelete={(food) => {
           deleteCustomFood(food.id);
           setPicked(null);
-          AccessibilityInfo.announceForAccessibility(t('diary.foodDeleted'));
+          announce(t('diary.foodDeleted'));
         }}
       />
       <QuickAddSheet

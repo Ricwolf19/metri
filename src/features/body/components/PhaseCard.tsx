@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { AccessibilityInfo, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Button, Card, HoldButton, Stat } from '@/components/ui';
 import type { BodyGoal } from '@/db/schema';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { settings } from '@/lib/storage';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -61,7 +62,7 @@ export const PhaseCard = ({ goal, currentWeek }: Props) => {
           label={t('goal.end')}
           onComplete={() => {
             endGoal(goal.id);
-            AccessibilityInfo.announceForAccessibility(t('goal.ended'));
+            announce(t('goal.ended'));
           }}
         />
       </View>

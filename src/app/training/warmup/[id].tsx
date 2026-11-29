@@ -1,7 +1,7 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useFieldArray, useWatch, type Control } from 'react-hook-form';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, ControlledSegmentedControl, useSaveForm } from '@/components/form';
 import { PlusIcon, XIcon } from '@/components/icons';
@@ -25,6 +25,7 @@ import {
   updateWarmup,
 } from '@/features/training/warmups.repo';
 import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
 type StepDraft = { name: string; detail: string };
@@ -97,7 +98,7 @@ const WarmupDetail = () => {
       } else if (routine) {
         updateWarmup(routine.id, { name, description: description || null, steps: clean });
       }
-      AccessibilityInfo.announceForAccessibility(t('editor.savedToast'));
+      announce(t('editor.savedToast'));
     },
   });
   const steps = useFieldArray({
@@ -132,7 +133,7 @@ const WarmupDetail = () => {
   const remove = () => {
     if (!routine) return;
     deleteWarmup(routine.id, user.id);
-    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
+    announce(t('editor.deletedToast'));
     guard.leave(() => router.back());
   };
 
