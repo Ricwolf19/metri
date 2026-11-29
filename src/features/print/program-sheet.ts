@@ -1,4 +1,5 @@
 import type { TFunction } from '@/i18n';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 
 import { documentHtml, esc, note, section, statTiles } from './html';
 import { PRINT } from './palette';
@@ -27,6 +28,8 @@ type SheetExercise = {
 
 export type ProgramSheetInput = {
   lang: string;
+  /** How the paper writes numbers: the lifter's style, as on screen. */
+  numberStyle: NumberStyle;
   printedOn: string;
   name: string;
   description: string | null;
@@ -98,18 +101,15 @@ const splitTables = (
 export const programSheetHtml = (input: ProgramSheetInput, t: TFunction): string => {
   const weeks = input.phases.reduce((n, p) => n + p.weeks, 0);
   const splits = input.phases.reduce((n, p) => n + p.splits.length, 0);
+  const exercises = new Set(
+    input.phases.flatMap((p) => p.splits.flatMap((s) => s.exercises.map((e) => e.name))),
+  ).size;
+  const count = (n: number) => numberText(n, input.numberStyle);
   const tiles = statTiles([
-    { label: t('print.phases'), value: String(input.phases.length) },
-    { label: t('print.weeks'), value: String(weeks) },
-    { label: t('print.splits'), value: String(splits) },
-    {
-      label: t('print.exercises'),
-      value: String(
-        new Set(
-          input.phases.flatMap((p) => p.splits.flatMap((s) => s.exercises.map((e) => e.name))),
-        ).size,
-      ),
-    },
+    { label: t('print.phases'), value: count(input.phases.length) },
+    { label: t('print.weeks'), value: count(weeks) },
+    { label: t('print.splits'), value: count(splits) },
+    { label: t('print.exercises'), value: count(exercises) },
   ]);
   const phases = input.phases
     .map((phase) =>

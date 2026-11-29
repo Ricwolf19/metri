@@ -54,6 +54,7 @@ import { usePdfActions } from '@/features/print/usePdfActions';
 import { useI18n, useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { afterTransition } from '@/lib/useTransitionSettled';
 import { useTheme } from '@/theme/theme-context';
 
@@ -74,6 +75,7 @@ const ProgramDetail = () => {
   const dialog = useDialog();
   const { user } = useAuth();
   const { date } = useDateFormat();
+  const { style: numberStyle } = useNumberFormat();
   const pdf = usePdfActions();
   const programId = typeof id === 'string' ? id : '';
 
@@ -154,6 +156,7 @@ const ProgramDetail = () => {
         userProgramId: shownCopy,
         locale,
         t,
+        numberStyle,
         printedOn: t('print.printedOn', { date: date(new Date()) }),
       });
       return input ? { html: programSheetHtml(input, t), title: input.name } : null;

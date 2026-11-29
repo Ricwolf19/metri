@@ -10,6 +10,7 @@ import { getProgram, getProgramTree } from '@/features/training/programs.repo';
 import { splitPreview } from '@/features/training/session.repo';
 import { formatRest } from '@/features/training/session-timeline';
 import type { Locale, TFunction } from '@/i18n';
+import type { NumberStyle } from '@/lib/number-format';
 
 import type { ProgramSheetInput } from './program-sheet';
 
@@ -25,6 +26,8 @@ export const programSheetInput = (args: {
   userProgramId: string | null;
   locale: Locale;
   t: TFunction;
+  /** The lifter's number style (`useNumberFormat`). */
+  numberStyle: NumberStyle;
   printedOn: string;
 }): ProgramSheetInput | null => {
   const { programId, locale, t } = args;
@@ -34,6 +37,7 @@ export const programSheetInput = (args: {
   const preset = presetProgramCopy(program.id, locale);
   return {
     lang: locale,
+    numberStyle: args.numberStyle,
     printedOn: args.printedOn,
     name: preset?.name ?? program.name,
     description: preset?.description ?? program.description ?? null,

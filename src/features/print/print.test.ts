@@ -158,6 +158,7 @@ describe('figureSvg', () => {
 describe('programSheetHtml', () => {
   const sheet = (weeks: number): ProgramSheetInput => ({
     lang: 'en',
+    numberStyle: 'comma-point',
     printedOn: 'Printed on today',
     name: 'My <b>plan</b>',
     description: null,
@@ -204,6 +205,18 @@ describe('programSheetHtml', () => {
     const html = programSheetHtml(sheet(1), t);
     expect(html).toContain('My &lt;b&gt;plan&lt;/b&gt;');
     expect(html).not.toContain('<b>plan</b>');
+  });
+
+  // The tiles wrote `String(count)`: "1200" in a style that groups it as "1.200".
+  it("writes the tiles' counts in the lifter's style", () => {
+    const long: ProgramSheetInput = {
+      ...sheet(1),
+      numberStyle: 'point-comma',
+      phases: [{ name: 'Base', meta: '', weeks: 1200, splits: [{ name: 'A', exercises: [] }] }],
+    };
+    const html = programSheetHtml(long, t);
+    expect(html).toContain('1.200');
+    expect(html).not.toContain('1200');
   });
 });
 
