@@ -11,6 +11,7 @@ import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 const STATUS_CLASS: Record<WeekStatus, string> = {
   ahead: 'text-brand',
@@ -26,6 +27,7 @@ const BodyCalendar = () => {
   const dialog = useDialog();
   const { user } = useAuth();
   const { dateKey } = useDateFormat();
+  const { num } = useNumberFormat();
   const units = settings.getUnits();
   const log = useBodyLog(user?.id ?? '', user?.sex ?? null);
   const goal = log.goal;
@@ -105,10 +107,10 @@ const BodyCalendar = () => {
                   <Text className="text-[11px] text-ink-500">{dateKey(row.weekStart)}</Text>
                 </View>
                 <Text className="w-16 text-right text-sm text-ink-400">
-                  {fromKg(row.targetKg, units)}
+                  {num(fromKg(row.targetKg, units))}
                 </Text>
                 <Text className="w-16 text-right text-sm font-sans-semibold text-ink-50">
-                  {row.actualKg != null ? fromKg(row.actualKg, units) : '—'}
+                  {row.actualKg != null ? num(fromKg(row.actualKg, units)) : '—'}
                 </Text>
                 <Text className={['w-20 text-right text-xs', STATUS_CLASS[row.status]].join(' ')}>
                   {t(`goal.status.${row.status}`)}

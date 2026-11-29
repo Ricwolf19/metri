@@ -70,7 +70,7 @@ const WeighInForm = ({ onClose, userId, date, previousKg }: Omit<Props, 'visible
         rightSlot={<UnitSuffix label={units} />}
         hint={
           previousKg != null
-            ? t('body.lastWeighIn', { value: String(fromKg(previousKg, units)), unit: units })
+            ? t('body.lastWeighIn', { value: fromKg(previousKg, units), unit: units })
             : undefined
         }
         keyboardType="decimal-pad"

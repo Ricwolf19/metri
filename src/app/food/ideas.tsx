@@ -14,6 +14,7 @@ import {
   PLAN_SEEDS,
 } from '@/features/nutrition/plans';
 import { useI18n, useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 type Filter = 'all' | 'breakfast' | 'lunch' | 'dinner' | 'vegan';
@@ -26,6 +27,7 @@ type Filter = 'all' | 'breakfast' | 'lunch' | 'dinner' | 'vegan';
 const FoodIdeas = () => {
   const t = useT();
   const { locale } = useI18n();
+  const { num } = useNumberFormat();
   const router = useRouter();
   const { muted } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
@@ -57,7 +59,7 @@ const FoodIdeas = () => {
             {mealName(meal, locale)}
           </Text>
           <Text className="text-[11px] text-ink-500">
-            {totals.kcal} kcal ·{' '}
+            {num(totals.kcal)} kcal ·{' '}
             {t('diary.macroLine', {
               p: Math.round(totals.proteinG),
               c: Math.round(totals.carbsG),
@@ -99,7 +101,7 @@ const FoodIdeas = () => {
                     {planName(plan, locale)}
                   </Text>
                   <Text className="shrink-0 font-mono-medium text-xs text-ink-400">
-                    {totals.kcal} kcal
+                    {num(totals.kcal)} kcal
                   </Text>
                 </View>
                 <Text className="mt-1 text-sm leading-6 text-ink-400" numberOfLines={3}>

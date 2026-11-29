@@ -4,6 +4,7 @@ import { PlusIcon, XIcon } from '@/components/icons';
 import { Card } from '@/components/ui';
 import type { FoodLog, Meal } from '@/db/schema';
 import { useI18n, useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { sumTotals } from '../diary';
@@ -17,6 +18,7 @@ type Props = { meal: Meal; entries: FoodLog[]; onAdd: () => void };
 export const MealBlock = ({ meal, entries, onAdd }: Props) => {
   const t = useT();
   const { locale } = useI18n();
+  const { num } = useNumberFormat();
   const { brand, muted } = useTheme();
   const kcal = Math.round(sumTotals(entries).kcal);
 
@@ -27,7 +29,7 @@ export const MealBlock = ({ meal, entries, onAdd }: Props) => {
           {t(`diary.meal.${meal}`)}
         </Text>
         <View className="shrink-0 flex-row items-center gap-3">
-          {entries.length ? <Text className="text-xs text-ink-400">{kcal} kcal</Text> : null}
+          {entries.length ? <Text className="text-xs text-ink-400">{num(kcal)} kcal</Text> : null}
           <Pressable
             onPress={onAdd}
             hitSlop={8}
@@ -47,7 +49,7 @@ export const MealBlock = ({ meal, entries, onAdd }: Props) => {
               {entryLabel(e, FOODS, locale)}
             </Text>
             <Text className="text-[11px] text-ink-500">
-              {e.grams != null ? `${Math.round(e.grams)} g · ` : ''}
+              {e.grams != null ? `${num(Math.round(e.grams))} g · ` : ''}
               {t('diary.macroLine', {
                 p: Math.round(e.proteinG),
                 c: Math.round(e.carbsG),
@@ -55,7 +57,9 @@ export const MealBlock = ({ meal, entries, onAdd }: Props) => {
               })}
             </Text>
           </View>
-          <Text className="mr-3 text-sm font-sans-semibold text-ink-200">{Math.round(e.kcal)}</Text>
+          <Text className="mr-3 text-sm font-sans-semibold text-ink-200">
+            {num(Math.round(e.kcal))}
+          </Text>
           <Pressable
             hitSlop={8}
             onPress={() => deleteEntry(e.id)}

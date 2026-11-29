@@ -4,6 +4,7 @@ import { Card, EmptyState, Stat } from '@/components/ui';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { verdictFor, type CalendarRow } from '../calendar';
 import { LEVERS, leverKey } from '../interpret';
@@ -14,6 +15,7 @@ import { LEVERS, leverKey } from '../interpret';
  */
 export const WeightVsTargetCard = ({ row }: { row: CalendarRow | null }) => {
   const t = useT();
+  const { num } = useNumberFormat();
   const units = settings.getUnits();
 
   if (!row || row.actualKg == null) return <EmptyState hint={t('goal.emptyWeek')} />;
@@ -22,12 +24,8 @@ export const WeightVsTargetCard = ({ row }: { row: CalendarRow | null }) => {
   return (
     <Card>
       <View className="flex-row">
-        <Stat label={t('goal.planned')} value={String(fromKg(row.targetKg, units))} unit={units} />
-        <Stat
-          label={t('body.weekAverage')}
-          value={String(fromKg(row.actualKg, units))}
-          unit={units}
-        />
+        <Stat label={t('goal.planned')} value={num(fromKg(row.targetKg, units))} unit={units} />
+        <Stat label={t('body.weekAverage')} value={num(fromKg(row.actualKg, units))} unit={units} />
       </View>
       <Text className="mt-4 text-sm leading-6 text-ink-200">
         {verdict ? t(`goal.verdict.${verdict}`) : t('goal.verdict.thin')}

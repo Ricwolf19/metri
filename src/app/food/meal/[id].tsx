@@ -20,6 +20,7 @@ import { MEALS } from '@/features/nutrition/diary';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
 import { mealById, mealIngredients, mealName, mealTotals } from '@/features/nutrition/meals';
 import { useI18n, useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
@@ -28,6 +29,7 @@ const MealDetail = () => {
   const { id, slot } = useLocalSearchParams<{ id: string; slot?: string }>();
   const t = useT();
   const { locale } = useI18n();
+  const { num } = useNumberFormat();
   const router = useRouter();
   const toast = useToast();
   const { user } = useAuth();
@@ -86,12 +88,12 @@ const MealDetail = () => {
       <SectionLabel label={t('food.totals')} className="mt-2" />
       <Card>
         <View className="flex-row">
-          <Stat label={t('goal.kcal')} value={String(totals.kcal)} />
-          <Stat label={t('goal.protein')} value={String(Math.round(totals.proteinG))} unit="g" />
+          <Stat label={t('goal.kcal')} value={num(totals.kcal)} />
+          <Stat label={t('goal.protein')} value={num(Math.round(totals.proteinG))} unit="g" />
         </View>
         <View className="mt-4 flex-row">
-          <Stat label={t('goal.carbs')} value={String(Math.round(totals.carbsG))} unit="g" />
-          <Stat label={t('goal.fat')} value={String(Math.round(totals.fatG))} unit="g" />
+          <Stat label={t('goal.carbs')} value={num(Math.round(totals.carbsG))} unit="g" />
+          <Stat label={t('goal.fat')} value={num(Math.round(totals.fatG))} unit="g" />
         </View>
         <Text className="mt-4 text-xs leading-5 text-ink-500">{t('food.exampleNote')}</Text>
       </Card>
@@ -113,7 +115,7 @@ const MealDetail = () => {
                 {locale === 'es' ? i.food.es : i.food.en}
               </Text>
               <Text className="text-[11px] text-ink-500">
-                {i.grams} g · {i.totals.kcal} kcal
+                {num(i.grams)} g · {num(i.totals.kcal)} kcal
               </Text>
             </View>
             <ChevronRightIcon color={muted} size={16} />

@@ -31,6 +31,7 @@ import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 /**
@@ -45,6 +46,7 @@ const Nutrition = () => {
   const { user } = useAuth();
   const { muted } = useTheme();
   const { dateKey } = useDateFormat();
+  const { num } = useNumberFormat();
   const userId = user?.id ?? '';
   const log = useBodyLog(userId, user?.sex ?? null);
   // Null follows today; set only once the user steps to another day.
@@ -125,8 +127,15 @@ const Nutrition = () => {
         <SectionLabel label={t('diary.weekLabel')} hint={t('diary.weekHint')} />
         {diary.week.daysLogged > 0 ? (
           <Card className="flex-row">
-            <Stat label={t('diary.avgKcal')} value={String(diary.week.avgKcal)} />
-            <Stat label={t('diary.avgProtein')} value={String(diary.week.avgProteinG)} unit="g" />
+            <Stat
+              label={t('diary.avgKcal')}
+              value={diary.week.avgKcal != null ? num(diary.week.avgKcal) : '—'}
+            />
+            <Stat
+              label={t('diary.avgProtein')}
+              value={diary.week.avgProteinG != null ? num(diary.week.avgProteinG) : '—'}
+              unit="g"
+            />
             <Stat label={t('diary.daysLogged')} value={`${diary.week.daysLogged}/7`} />
           </Card>
         ) : (

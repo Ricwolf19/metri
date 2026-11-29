@@ -15,6 +15,7 @@ import {
   planTotals,
 } from '@/features/nutrition/plans';
 import { useI18n, useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
@@ -23,6 +24,7 @@ const PlanDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const t = useT();
   const { locale } = useI18n();
+  const { num } = useNumberFormat();
   const router = useRouter();
   const toast = useToast();
   const { user } = useAuth();
@@ -79,12 +81,12 @@ const PlanDetail = () => {
       <SectionLabel label={t('food.dayTotals')} />
       <Card>
         <View className="flex-row">
-          <Stat label={t('goal.kcal')} value={String(totals.kcal)} />
-          <Stat label={t('goal.protein')} value={String(Math.round(totals.proteinG))} unit="g" />
+          <Stat label={t('goal.kcal')} value={num(totals.kcal)} />
+          <Stat label={t('goal.protein')} value={num(Math.round(totals.proteinG))} unit="g" />
         </View>
         <View className="mt-4 flex-row">
-          <Stat label={t('goal.carbs')} value={String(Math.round(totals.carbsG))} unit="g" />
-          <Stat label={t('goal.fat')} value={String(Math.round(totals.fatG))} unit="g" />
+          <Stat label={t('goal.carbs')} value={num(Math.round(totals.carbsG))} unit="g" />
+          <Stat label={t('goal.fat')} value={num(Math.round(totals.fatG))} unit="g" />
         </View>
         <Text className="mt-4 text-xs leading-5 text-ink-500">{t('food.exampleNote')}</Text>
       </Card>
@@ -112,7 +114,7 @@ const PlanDetail = () => {
                 <Text className="mt-0.5 text-sm text-ink-100" numberOfLines={1}>
                   {mealName(meal, locale)}
                 </Text>
-                <Text className="text-[11px] text-ink-500">{mt.kcal} kcal</Text>
+                <Text className="text-[11px] text-ink-500">{num(mt.kcal)} kcal</Text>
               </View>
               <ChevronRightIcon color={muted} size={16} />
             </Pressable>

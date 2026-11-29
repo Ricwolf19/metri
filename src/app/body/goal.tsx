@@ -35,6 +35,7 @@ import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { captureError } from '@/lib/telemetry';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 const PHASES: BodyPhase[] = ['cut', 'maintain', 'recomp', 'bulk'];
 const LEVELS: TrainingLevel[] = ['beginner', 'intermediate', 'advanced'];
@@ -56,6 +57,7 @@ const roundHalf = (n: number): number => Math.round(n * 2) / 2;
  */
 const BodyGoalEditor = () => {
   const t = useT();
+  const { num } = useNumberFormat();
   const router = useRouter();
   const { user } = useAuth();
   const units = settings.getUnits();
@@ -109,7 +111,7 @@ const BodyGoalEditor = () => {
   const plan =
     goalWeight != null && weightKg != null ? cutDuration(weightKg - goalWeight, magnitude) : null;
   const durationWeeks = phase === 'cut' && plan ? plan.firstBlockWeeks : weeks;
-  const inUnits = (kg: number) => String(fromKg(kg, units));
+  const inUnits = (kg: number) => num(fromKg(kg, units));
 
   const ready = weightKg != null && user.tdee != null;
   // The same computation a running phase refreshes through (`phaseTargets`).
@@ -326,12 +328,12 @@ const BodyGoalEditor = () => {
           <SectionLabel label={t('goal.targets')} />
           <Card>
             <View className="flex-row">
-              <Stat label={t('goal.kcal')} value={String(macros.kcal)} />
-              <Stat label={t('goal.protein')} value={String(macros.proteinG)} unit="g" />
+              <Stat label={t('goal.kcal')} value={num(macros.kcal)} />
+              <Stat label={t('goal.protein')} value={num(macros.proteinG)} unit="g" />
             </View>
             <View className="mt-4 flex-row">
-              <Stat label={t('goal.carbs')} value={String(macros.carbsG)} unit="g" />
-              <Stat label={t('goal.fat')} value={String(macros.fatG)} unit="g" />
+              <Stat label={t('goal.carbs')} value={num(macros.carbsG)} unit="g" />
+              <Stat label={t('goal.fat')} value={num(macros.fatG)} unit="g" />
             </View>
             <Text className="mt-4 text-xs leading-5 text-ink-500">
               {t(macros.basis === 'lean' ? 'goal.basisLean' : 'goal.basisBodyweight')}

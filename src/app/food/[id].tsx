@@ -12,6 +12,7 @@ import { FOODS } from '@/features/nutrition/foods.data';
 import { MEAL_SEEDS, mealName } from '@/features/nutrition/meals';
 import { C } from '@/features/calculators/_shared';
 import { useI18n, useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 /**
  * A food's card: what 100 g holds, what a typical serving holds, where its
@@ -22,6 +23,7 @@ const FoodDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const t = useT();
   const { locale } = useI18n();
+  const { num } = useNumberFormat();
   const router = useRouter();
 
   const food = useMemo(() => {
@@ -75,15 +77,15 @@ const FoodDetail = () => {
       <SectionLabel label={t('food.per100')} className="mt-2" />
       <Card>
         <View className="flex-row">
-          <Stat label={t('goal.kcal')} value={String(Math.round(view.kcal))} />
-          <Stat label={t('goal.protein')} value={String(view.proteinG)} unit="g" />
+          <Stat label={t('goal.kcal')} value={num(Math.round(view.kcal))} />
+          <Stat label={t('goal.protein')} value={num(view.proteinG)} unit="g" />
         </View>
         <View className="mt-4 flex-row">
-          <Stat label={t('goal.carbs')} value={String(view.carbsG)} unit="g" />
-          <Stat label={t('goal.fat')} value={String(view.fatG)} unit="g" />
+          <Stat label={t('goal.carbs')} value={num(view.carbsG)} unit="g" />
+          <Stat label={t('goal.fat')} value={num(view.fatG)} unit="g" />
         </View>
         <View className="mt-4 flex-row">
-          <Stat label={t('diary.fiber')} value={String(view.fiberG)} unit="g" />
+          <Stat label={t('diary.fiber')} value={num(view.fiberG)} unit="g" />
           <View className="flex-1" />
         </View>
       </Card>
@@ -101,7 +103,7 @@ const FoodDetail = () => {
             .map((g) => (
               <Button
                 key={g}
-                label={`${g} g`}
+                label={`${num(g)} g`}
                 variant={g === grams ? 'brand' : 'secondary'}
                 onPress={() => setGrams(g)}
               />
@@ -110,12 +112,12 @@ const FoodDetail = () => {
         {/* Two rows of two: four columns leave ~67dp each, and the Spanish
             labels clip (see Stat's own note). */}
         <View className="mt-4 flex-row">
-          <Stat label={t('goal.kcal')} value={String(portion.kcal)} />
-          <Stat label={t('goal.protein')} value={String(portion.proteinG)} unit="g" />
+          <Stat label={t('goal.kcal')} value={num(portion.kcal)} />
+          <Stat label={t('goal.protein')} value={num(portion.proteinG)} unit="g" />
         </View>
         <View className="mt-3 flex-row">
-          <Stat label={t('goal.carbs')} value={String(portion.carbsG)} unit="g" />
-          <Stat label={t('goal.fat')} value={String(portion.fatG)} unit="g" />
+          <Stat label={t('goal.carbs')} value={num(portion.carbsG)} unit="g" />
+          <Stat label={t('goal.fat')} value={num(portion.fatG)} unit="g" />
         </View>
       </Card>
 
