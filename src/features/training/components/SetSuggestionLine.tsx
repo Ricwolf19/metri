@@ -125,10 +125,11 @@ export const SetSuggestionLine = ({
           </Text>
         </ScrollRow>
       </View>
+      {/* 31.5 dp tall (`min-h-9`: rem is 14) plus 7 dp of slop each way: a 44 dp target. */}
       <Pressable
         onPress={use}
         disabled={disabled}
-        hitSlop={6}
+        hitSlop={7}
         accessibilityRole="button"
         accessibilityLabel={t('suggest.useA11y', { value, basis })}
         className="min-h-9 shrink-0 items-center justify-center rounded-field border border-brand/40 px-3"
