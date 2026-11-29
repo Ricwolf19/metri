@@ -3,15 +3,14 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { BookIcon, DumbbellIcon } from '@/components/icons';
-import { TabHeader } from '@/components/TabHeader';
-import { Deferred, FadeInUp, GridTile, Input, Screen, type Tile } from '@/components/ui';
+import { TabScreen } from '@/components/TabScreen';
+import { Deferred, FadeInUp, GridTile, Input, type Tile } from '@/components/ui';
 import { CALC_CONTENT } from '@/features/calculators/content';
 import { CALC_META, calcShortTitle } from '@/features/calculators/registry';
 import type { CalcId } from '@/features/calculators/types';
 import { getDocs, searchDocs, type DocSection } from '@/features/docs';
 import { KnowledgeCheckCard } from '@/features/explore/KnowledgeCheckCard';
 import { TOPICS } from '@/features/explore/topics';
-import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useI18n, useT } from '@/i18n';
 
 const SectionHeader = ({ text }: { text: string }) => (
@@ -24,7 +23,6 @@ const SectionHeader = ({ text }: { text: string }) => (
  */
 const Explore = () => {
   const t = useT();
-  const spotlight = useSpotlight();
   const { locale } = useI18n();
   const { q } = useLocalSearchParams<{ q?: string }>();
   const [query, setQuery] = useState(q ?? '');
@@ -93,9 +91,7 @@ const Explore = () => {
   }, [needle, locale, docs, calcTile, docTile, libraryTile]);
 
   return (
-    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
-      <TabHeader title={t('tab.explore')} />
-
+    <TabScreen title={t('tab.explore')}>
       <Input
         value={query}
         onChangeText={setQuery}
@@ -147,7 +143,7 @@ const Explore = () => {
           })}
         </>
       )}
-    </Screen>
+    </TabScreen>
   );
 };
 

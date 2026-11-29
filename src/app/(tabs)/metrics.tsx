@@ -2,13 +2,12 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { GearIcon } from '@/components/icons';
-import { TabHeader } from '@/components/TabHeader';
-import { Deferred, FadeInUp, Screen } from '@/components/ui';
+import { TabScreen } from '@/components/TabScreen';
+import { Deferred, FadeInUp } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { MetricsDataProvider } from '@/features/metrics/MetricsData';
 import { visibleSections } from '@/features/metrics/sections';
 import { useMetricsLayout } from '@/features/metrics/useMetricsLayout';
-import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -21,7 +20,6 @@ import { useTheme } from '@/theme/theme-context';
  */
 const Metrics = () => {
   const t = useT();
-  const spotlight = useSpotlight();
   const router = useRouter();
   const { user } = useAuth();
   const { muted } = useTheme();
@@ -43,9 +41,7 @@ const Metrics = () => {
   );
 
   return (
-    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
-      <TabHeader title={t('tab.metrics')} />
-
+    <TabScreen title={t('tab.metrics')}>
       <MetricsDataProvider>
         {sections.map(({ id, Component }, i) => {
           const block = (
@@ -68,7 +64,7 @@ const Metrics = () => {
           );
         })}
       </MetricsDataProvider>
-    </Screen>
+    </TabScreen>
   );
 };
 

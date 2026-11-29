@@ -3,13 +3,12 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
-import { TabHeader } from '@/components/TabHeader';
+import { TabScreen } from '@/components/TabScreen';
 import {
   Button,
   Card,
   EmptyState,
   FadeInUp,
-  Screen,
   SCREEN_GUTTER,
   SectionLabel,
   Stat,
@@ -28,7 +27,6 @@ import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { useDiary } from '@/features/nutrition/useDiary';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
-import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -41,7 +39,6 @@ import { useTheme } from '@/theme/theme-context';
  */
 const Nutrition = () => {
   const t = useT();
-  const spotlight = useSpotlight();
   const router = useRouter();
   const { user } = useAuth();
   const { muted } = useTheme();
@@ -64,9 +61,7 @@ const Nutrition = () => {
   const thisWeekRow = log.calendar.find((r) => r.week === log.currentWeek) ?? null;
 
   return (
-    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
-      <TabHeader title={t('nutrition.title')} subtitle={t('nutrition.subtitle')} />
-
+    <TabScreen title={t('nutrition.title')} subtitle={t('nutrition.subtitle')}>
       <FadeInUp>
         <View className="mb-3 flex-row items-center justify-between">
           <Pressable
@@ -183,7 +178,7 @@ const Nutrition = () => {
           <AiPromptCard body={t('foodData.aiPromptBody')} prompt={buildFoodPrompt} />
         </View>
       </FadeInUp>
-    </Screen>
+    </TabScreen>
   );
 };
 

@@ -13,14 +13,13 @@ import {
   ScanQrIcon,
   SparksIcon,
 } from '@/components/icons';
-import { TabHeader } from '@/components/TabHeader';
+import { TabScreen } from '@/components/TabScreen';
 import {
   BlockingOverlay,
   Card,
   FadeInUp,
   HoldButton,
   PressableScale,
-  Screen,
   Skeleton,
   useToast,
   SectionLabel,
@@ -52,7 +51,6 @@ import {
 import { useEnrollment } from '@/features/training/useEnrollment';
 import { useI18n, useT } from '@/i18n';
 import { useBlockingTask } from '@/lib/useBlockingTask';
-import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useTheme } from '@/theme/theme-context';
 
 /**
@@ -64,7 +62,6 @@ import { useTheme } from '@/theme/theme-context';
 const Training = () => {
   const router = useRouter();
   const t = useT();
-  const spotlight = useSpotlight();
   const { locale } = useI18n();
   const toast = useToast();
   const { user } = useAuth();
@@ -154,9 +151,7 @@ const Training = () => {
   const playDisabled = !!activeWorkout;
 
   return (
-    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
-      <TabHeader title={t('tab.train')} />
-
+    <TabScreen title={t('tab.train')}>
       {activeWorkout ? (
         <FadeInUp>
           <PressableScale
@@ -368,7 +363,7 @@ const Training = () => {
               : t('training.finishing')
         }
       />
-    </Screen>
+    </TabScreen>
   );
 };
 

@@ -3,8 +3,8 @@ import { useCallback, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { GearIcon, PlusIcon } from '@/components/icons';
-import { TabHeader } from '@/components/TabHeader';
-import { Card, FadeInUp, GridTile, PressableScale, Screen } from '@/components/ui';
+import { TabScreen } from '@/components/TabScreen';
+import { Card, FadeInUp, GridTile, PressableScale } from '@/components/ui';
 import { AnnouncementModal } from '@/features/announcements/AnnouncementModal';
 import { useAuth } from '@/features/auth/auth-context';
 import { DEFAULT_PINNED, getQuickAction, type QuickAction } from '@/features/home/quick-actions';
@@ -16,7 +16,6 @@ import { DocsPromoBanner } from '@/features/docs/DocsPromoBanner';
 import { EnergyCard } from '@/features/home/components/EnergyCard';
 import { HomeUpdateCard } from '@/features/release/components/HomeUpdateCard';
 import { WidgetPromoBanner } from '@/features/widget/components/WidgetPromoBanner';
-import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useI18n, useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useTheme } from '@/theme/theme-context';
@@ -30,7 +29,6 @@ const Home = () => {
   const { user } = useAuth();
   const router = useRouter();
   const t = useT();
-  const spotlight = useSpotlight();
   const { locale } = useI18n();
   const { muted } = useTheme();
 
@@ -51,9 +49,7 @@ const Home = () => {
   if (!user) return null;
 
   return (
-    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
-      <TabHeader title={t('tab.home')} />
-
+    <TabScreen title={t('tab.home')}>
       <PremiumIntroModal />
       <AnnouncementModal />
 
@@ -129,7 +125,7 @@ const Home = () => {
           ))}
         </View>
       )}
-    </Screen>
+    </TabScreen>
   );
 };
 

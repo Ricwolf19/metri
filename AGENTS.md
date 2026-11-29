@@ -188,7 +188,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   screens have NO top bar.** Their navigation is the docked `TabBar` (`components/TabBar.tsx`:
   full width, solid ink-900, a hairline over the content, the safe-area inset under it, every tab
   44 dp), which sits IN the tab navigator's layout under the screens, so a tab's content ends at
-  its top edge and reserves nothing for it (no `pb-32` guess). The first content block is
+  its top edge and reserves nothing for it (no `pb-32` guess). A tab renders inside
+  `<TabScreen title subtitle?>` (`components/TabScreen.tsx`: the scroll `Screen` on the top edge
+  only, the gutter, the spotlight hold), whose first block is
   `<TabHeader title subtitle?>`: the title (one line, shrinking beside the controls rather than
   wrapping under them) and the avatar in its sync ring (the app's only sync signal), the beta
   flask, the quick answers and the menu (last: its dropdown hangs from the gear's measured frame,
