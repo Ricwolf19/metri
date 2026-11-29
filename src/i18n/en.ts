@@ -1223,6 +1223,8 @@ export const en = {
   'training.exerciseOf': 'Exercise {n} of {total}',
   'training.setsOf': '{done}/{total} sets',
   'training.weight': 'Weight',
+  'training.weightOptionalBody': 'Optional — leave it empty for body weight',
+  'training.weightOptionalBand': "Optional — the band's rated weight, if you know it",
   'training.reps': 'Reps',
   'training.stepSize': 'Step of {n}',
   'training.stepHint': 'Hold to change the step',

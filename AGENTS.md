@@ -686,7 +686,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   the total, `RowDraft.side` is presentation); dumbbells take one dumbbell; the rest take the
   total — a band (`equipment` `band`) too: its number is the band's rating, a plain number like
   bodyweight's (`LOAD_KIND_FOR.band` is null; typed `other`, the sheet offered it bar, pins and
-  dumbbells). On both the field may stay EMPTY and the set logs 0 (`weightOptional`): the check
+  dumbbells). On both the field may stay EMPTY and the set logs 0 (`weightOptional`), and its
+  screen-reader hint says so (`training.weightOptionalBody` / `…Band`): the check
   refused a pull-up with nothing added, which is a whole set. Every change to the number — typing AND the ± buttons — re-derives the detail through
   `deriveLoad` (plates split greedily onto the rack, a stack total onto its pin), so a bump never
   drops the plates; the sheet is the one caller that hands its own `load`. A side the row

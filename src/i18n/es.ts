@@ -1243,6 +1243,8 @@ export const es: Record<TranslationKey, string> = {
   'training.exerciseOf': 'Ejercicio {n} de {total}',
   'training.setsOf': '{done}/{total} series',
   'training.weight': 'Peso',
+  'training.weightOptionalBody': 'Opcional: déjalo vacío si es con tu peso corporal',
+  'training.weightOptionalBand': 'Opcional: el peso nominal de la banda, si lo sabes',
   'training.reps': 'Reps',
   'training.stepSize': 'Paso de {n}',
   'training.stepHint': 'Mantén pulsado para cambiar el paso',

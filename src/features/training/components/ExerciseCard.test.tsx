@@ -162,6 +162,20 @@ describe('ExerciseCard', () => {
       expect(mockLogSet).not.toHaveBeenCalled();
       expect(mockToast.error).toHaveBeenCalledWith('Enter the weight before checking the set');
     });
+
+    // A screen reader heard "Weight" and nothing said it could stay empty.
+    it.each<['bodyweight' | 'band', string]>([
+      ['bodyweight', 'Optional — leave it empty for body weight'],
+      ['band', "Optional — the band's rated weight, if you know it"],
+    ])('tells a screen reader a %s weight is optional', async (equipment, hint) => {
+      await card({ facts: { equipment, unilateral: false }, sets: [] });
+      expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBe(hint);
+    });
+
+    it('has no such hint where the weight is needed', async () => {
+      await card({ facts: { equipment: 'other', unilateral: false }, sets: [] });
+      expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBeUndefined();
+    });
   });
 
   describe('a correction', () => {

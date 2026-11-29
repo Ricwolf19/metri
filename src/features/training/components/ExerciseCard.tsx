@@ -857,6 +857,14 @@ export const ExerciseCard = ({
       kindTag,
       onChangeKind,
       picker,
+      // An empty weight logs as 0 here: a screen reader hears that it may stay empty.
+      weightHint: weightOptional(facts?.equipment)
+        ? t(
+            facts?.equipment === 'band'
+              ? 'training.weightOptionalBand'
+              : 'training.weightOptionalBody',
+          )
+        : undefined,
     };
   };
   // Plates write their seed at once; a stack needs base + pins, so it opens the sheet.

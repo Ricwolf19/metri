@@ -85,6 +85,8 @@ type Props = {
    * set; never on a correction.
    */
   suggestion?: SuggestionLine | null;
+  /** Read with the weight field, where an empty weight logs as 0 (body weight, a band). */
+  weightHint?: string;
 };
 
 /**
@@ -126,6 +128,7 @@ export const ActiveSetRow = ({
   picker = false,
   locked = false,
   suggestion = null,
+  weightHint,
 }: Props) => {
   const t = useT();
   const { brandContrast, muted, info, danger } = useTheme();
@@ -203,6 +206,7 @@ export const ActiveSetRow = ({
                   ? `${t(side.sides === 1 ? 'training.plates' : 'training.perSide')} (${unit})`
                   : `${t('training.weight')} (${unit})`
               }
+              accessibilityHint={weightHint}
             />
           )}
         </View>

@@ -13,6 +13,8 @@ type Props = {
   keyboardType: KeyboardTypeOptions;
   maxLength: number;
   accessibilityLabel: string;
+  /** What the field is for when its name alone does not say it (an optional weight). */
+  accessibilityHint?: string;
   /** Leaving the field: the row snaps the typed number onto the rack here. */
   onBlur?: () => void;
   /** Shown but not editable (another set of the exercise is being corrected). */
@@ -33,6 +35,7 @@ export const SetInput = ({
   keyboardType,
   maxLength,
   accessibilityLabel,
+  accessibilityHint,
   onBlur,
   disabled = false,
 }: Props) => {
@@ -55,6 +58,7 @@ export const SetInput = ({
         editable={!disabled}
         {...textSelection}
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
         accessibilityState={{ disabled }}
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
         onFocus={() => setFocused(true)}
