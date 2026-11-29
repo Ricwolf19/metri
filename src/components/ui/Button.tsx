@@ -48,7 +48,8 @@ const SIZE_BOX: Record<Size, string> = {
   sm: 'min-h-9 px-3.5 py-1.5',
   md: 'min-h-11 px-5 py-2.5',
   lg: 'min-h-12 px-6 py-3',
-  // 56dp: the one-thumb primary action of a card (e.g. Start on a program).
+  // 49 dp (min-h-14: rem is 14): the one-thumb primary action of a card or a
+  // bottom bar (Start on a program, Share on the session summary).
   xl: 'min-h-14 px-6 py-3.5',
 };
 
