@@ -5,6 +5,7 @@ import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { EffortMode } from '@/db/schema';
 import { useT, type TFunction } from '@/i18n';
 import { haptic } from '@/lib/haptics';
+import type { NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -19,12 +20,34 @@ export type SuggestionLine = { suggestion: SetSuggestion; row: RowPlan; mode: Ef
 
 type Fill = { weight: string; reps: string };
 
-/** Where a load or reps hint comes from, in words ("from set 1 today"). */
-const basisText = (
-  s: Extract<SetSuggestion, { kind: 'load' | 'reps' }>,
-  row: RowPlan,
+type Fillable = Extract<SetSuggestion, { kind: 'load' | 'reps' }>;
+
+/** A load or reps hint: something Use can fill. */
+const fillable = (s: SetSuggestion): s is Fillable => s.kind === 'load' || s.kind === 'reps';
+
+/** The line with nothing to fill, in words: how to start, or what was last done long ago. */
+const noteText = (
+  s: Exclude<SetSuggestion, Fillable>,
   t: TFunction,
+  format: { dayMonth: (d: Date) => string; unit: Units; style: NumberStyle },
 ): string => {
+  switch (s.kind) {
+    case 'firstTime':
+      return t('suggest.firstTime', { n: s.aboutReps });
+    case 'firstTimeReps':
+      return t('suggest.firstTimeReps');
+    case 'stale':
+      return t('suggest.stale', {
+        date: format.dayMonth(new Date(s.at)),
+        set: setText(s, format.unit, format.style),
+      });
+    case 'needsMax':
+      return t('suggest.needsMax');
+  }
+};
+
+/** Where a load or reps hint comes from, in words ("from set 1 today"). */
+const basisText = (s: Fillable, row: RowPlan, t: TFunction): string => {
   if (s.rough) return t('suggest.rough');
   switch (s.basis) {
     case 'today':
@@ -61,23 +84,12 @@ export const SetSuggestionLine = ({
   const { dayMonth } = useDateFormat();
   const { style } = useNumberFormat();
 
-  if (suggestion.kind !== 'load' && suggestion.kind !== 'reps') {
-    const note =
-      suggestion.kind === 'firstTime'
-        ? t('suggest.firstTime', { n: suggestion.aboutReps })
-        : suggestion.kind === 'firstTimeReps'
-          ? t('suggest.firstTimeReps')
-          : suggestion.kind === 'stale'
-            ? t('suggest.stale', {
-                date: dayMonth(new Date(suggestion.at)),
-                set: setText(suggestion, unit, style),
-              })
-            : t('suggest.needsMax');
+  if (!fillable(suggestion)) {
     return (
       <View className="mb-2 min-h-9 justify-center">
         <ScrollRow className="items-center pr-2" surface="sunken">
           <Text numberOfLines={1} className="text-xs text-ink-300">
-            {note}
+            {noteText(suggestion, t, { dayMonth, unit, style })}
           </Text>
         </ScrollRow>
       </View>
