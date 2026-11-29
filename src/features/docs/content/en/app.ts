@@ -83,7 +83,7 @@ Tap your avatar. Here you set:
 - **Units**: kg or lb.
 - **Clock**: 12-hour or 24-hour.
 - **Date format**: system, day/month/year, month/day/year, year-month-day, short month, or full.
-- **Appearance**: system, light or dark. **Language**: English or Spanish.
+- **Language**: English or Spanish.
 - **Reminders & notifications**, one switch per event: daily check-in, training time,
   weigh-in, calories. Training time follows your active program's schedule.
 - **Your plan**: the full backup (everything in one .json file, out and back in, no
@@ -249,8 +249,8 @@ so it keeps ticking with the app in the background or the screen off. It has **S
 back to the next set. When time is up it turns into "Rest over".
 
 **How do I change language, date format or clock format?**
-Open your profile from the avatar. Language, Appearance, Time format and Date format are
-all there and apply instantly.
+Open your profile from the avatar. Language, Time format and Date format are all there
+and apply instantly.
 
 **How do I send feedback?**
 Open the quick answers (the question mark in the top bar) and tap **Send feedback**. It

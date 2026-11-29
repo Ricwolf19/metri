@@ -35,6 +35,11 @@ describe('knowledge base parity', () => {
     }
   });
 
+  // The light/dark picker was removed on 2026-10-20; the app guide went on offering it.
+  it('never sends anyone to the removed appearance setting', () => {
+    for (const d of [...en, ...es]) expect(d.body, d.id).not.toMatch(/Appearance|Apariencia/);
+  });
+
   // A `/nearby/<place>` link opens a Maps search; an unknown place opens nothing
   // (there is no web page to fall back to), and the two languages point to the
   // same places, as the web's guides do.

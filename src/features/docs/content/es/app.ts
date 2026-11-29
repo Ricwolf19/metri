@@ -87,7 +87,7 @@ Toca tu avatar. Aquí defines:
 - **Unidades**: kg o lb.
 - **Reloj**: 12 o 24 horas.
 - **Formato de fecha**: sistema, día/mes/año, mes/día/año, año-mes-día, mes corto o completo.
-- **Apariencia**: sistema, claro u oscuro. **Idioma**: español o inglés.
+- **Idioma**: español o inglés.
 - **Recordatorios y notificaciones**, un interruptor por evento: registro diario, hora de
   entrenar, pesaje, calorías. La hora de entrenar sigue el horario de tu programa activo.
 - **Tu plan**: el respaldo completo (todo en un archivo .json, de ida y de vuelta, sin
@@ -260,8 +260,8 @@ bloqueo, y tocarla te devuelve a la siguiente serie. Cuando se acaba el tiempo, 
 "Descanso terminado".
 
 **¿Cómo cambio el idioma, el formato de fecha o el de reloj?**
-Abre tu perfil desde el avatar. Idioma, Apariencia, Formato de hora y Formato de fecha
-están ahí y se aplican al instante.
+Abre tu perfil desde el avatar. Idioma, Formato de hora y Formato de fecha están ahí y
+se aplican al instante.
 
 **¿Cómo envío comentarios?**
 Abre las respuestas rápidas (el signo de interrogación de la barra superior) y toca
