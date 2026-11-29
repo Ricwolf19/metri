@@ -57,6 +57,10 @@ const INDEX: ReadonlyMap<string, Pair> = new Map(
 export const badgeLabel = (badge: string, locale: Locale): string =>
   INDEX.get(fold(badge.trim()))?.[locale] ?? badge;
 
+/** A slot's cues on one line, each in the app language ("Same weight · Pause"). */
+export const cueLine = (badges: readonly string[], locale: Locale): string =>
+  badges.map((b) => badgeLabel(b, locale)).join(' · ');
+
 /** The technique a cue stands for, when it is one worth spelling out; null for a plain tag. */
 export const badgeDetail = (badge: string, locale: Locale): string | null =>
   INDEX.get(fold(badge.trim()))?.detail?.[locale] ?? null;

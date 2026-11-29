@@ -31,6 +31,7 @@ import {
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { WeekdayChips } from '@/features/training/components/WeekdayChips';
 import { exerciseHeads, muscleHeadKey, type MuscleHead } from '@/features/training/muscles';
+import { cueLine } from '@/features/training/programs/badge-copy';
 import { syncTrainingReminder } from '@/features/training/reminders';
 import {
   dayDisplayName,
@@ -209,7 +210,7 @@ const EditDay = () => {
           <ReorderRow
             {...moveActions(index, items.length, move)}
             title={exerciseDisplayName(item.exercise, locale)}
-            subtitle={item.slot.badges?.length ? item.slot.badges.join(' · ') : undefined}
+            subtitle={item.slot.badges?.length ? cueLine(item.slot.badges, locale) : undefined}
             dragLabel={t('editor.dragHandle')}
             onPress={() =>
               router.push({ pathname: '/training/edit/slot/[id]', params: { id: item.slot.id } })
