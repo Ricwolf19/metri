@@ -1,4 +1,5 @@
 import { useEffect, type ComponentType } from 'react';
+import type { ColorValue } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { type IconProps } from '@/components/icons';
@@ -12,7 +13,7 @@ const PILL = tokenRgba('--brand', 0.13);
  * the active one, which pops in as the tab is chosen. The bar hands it the
  * colour (active or idle) through the navigator's `tabBarIcon`.
  */
-export const TabBarIcon = ({
+const TabBarIcon = ({
   Icon,
   color,
   focused,
@@ -43,4 +44,16 @@ export const TabBarIcon = ({
       <Icon color={color} size={20} strokeWidth={focused ? 2.4 : 2} />
     </Animated.View>
   );
+};
+
+/**
+ * The navigator's `tabBarIcon` option for `Icon`, one line per tab in the
+ * layout. The option types its colour as any `ColorValue`; the docked
+ * `TabBar` always hands it a hex string, which the icon set takes.
+ */
+export const tabIcon = (Icon: ComponentType<IconProps>) => {
+  const TabIcon = ({ color, focused }: { color: ColorValue; focused: boolean }) => (
+    <TabBarIcon Icon={Icon} color={color as string} focused={focused} />
+  );
+  return TabIcon;
 };

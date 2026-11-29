@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 
 import { AppleIcon, CompassIcon, DumbbellIcon, HomeIcon, MetriIcon } from '@/components/icons';
 import { TabBar } from '@/components/TabBar';
-import { TabBarIcon } from '@/components/TabBarIcon';
+import { tabIcon } from '@/components/TabBarIcon';
 import { useDialog } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useCalendarSync } from '@/features/calendar/useCalendarSync';
@@ -119,45 +119,35 @@ const TabsLayout = () => {
           name="index"
           options={{
             title: t('tab.home'),
-            tabBarIcon: (p) => (
-              <TabBarIcon Icon={HomeIcon} color={p.color as string} focused={p.focused} />
-            ),
+            tabBarIcon: tabIcon(HomeIcon),
           }}
         />
         <Tabs.Screen
           name="training"
           options={{
             title: t('tab.train'),
-            tabBarIcon: (p) => (
-              <TabBarIcon Icon={DumbbellIcon} color={p.color as string} focused={p.focused} />
-            ),
+            tabBarIcon: tabIcon(DumbbellIcon),
           }}
         />
         <Tabs.Screen
           name="metrics"
           options={{
             title: t('tab.metrics'),
-            tabBarIcon: (p) => (
-              <TabBarIcon Icon={MetriIcon} color={p.color as string} focused={p.focused} />
-            ),
+            tabBarIcon: tabIcon(MetriIcon),
           }}
         />
         <Tabs.Screen
           name="nutrition"
           options={{
             title: t('tab.nutrition'),
-            tabBarIcon: (p) => (
-              <TabBarIcon Icon={AppleIcon} color={p.color as string} focused={p.focused} />
-            ),
+            tabBarIcon: tabIcon(AppleIcon),
           }}
         />
         <Tabs.Screen
           name="explore"
           options={{
             title: t('tab.explore'),
-            tabBarIcon: (p) => (
-              <TabBarIcon Icon={CompassIcon} color={p.color as string} focused={p.focused} />
-            ),
+            tabBarIcon: tabIcon(CompassIcon),
           }}
         />
       </Tabs>
