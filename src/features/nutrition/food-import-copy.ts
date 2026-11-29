@@ -1,0 +1,42 @@
+import type { TFunction } from '@/i18n';
+import type { NumberStyle } from '@/lib/number-format';
+
+import { dateSpan, rowSpans, type FoodFile, type FoodImportPlan } from './food-import';
+
+/** What the confirm is written with: the translator, the date preset and the number style. */
+type FoodImportCopy = {
+  t: TFunction;
+  /** A 'YYYY-MM-DD' key in the lifter's date preset (`useDateFormat().dateKey`). */
+  dateKey: (key: string) => string;
+  style: NumberStyle;
+};
+
+/**
+ * The food import's confirm, one fact a line: what lands and when, what is already logged,
+ * the lifter's own foods it adds, and the rows that cannot be read with what a row needs. The
+ * same lines say why a file with nothing to write has nothing. Pure: no render to test it.
+ */
+export const foodImportSummary = (
+  plan: FoodImportPlan,
+  file: FoodFile,
+  { t, dateKey, style }: FoodImportCopy,
+): string => {
+  const lines: string[] = [];
+  if (plan.entries.length) lines.push(t('foodData.confirmNew', { n: plan.entries.length }));
+  const span = dateSpan(plan.entries);
+  if (span) {
+    lines.push(
+      span.from === span.to
+        ? t('foodData.confirmDay', { date: dateKey(span.from) })
+        : t('foodData.confirmRange', { from: dateKey(span.from), to: dateKey(span.to) }),
+    );
+  }
+  if (plan.skipped) lines.push(t('foodData.confirmSkipped', { n: plan.skipped }));
+  if (plan.foods.length) lines.push(t('foodData.confirmFoods', { n: plan.foods.length }));
+  if (file.invalidRows.length) {
+    const { text, more } = rowSpans(file.invalidRows, style);
+    const rows = more ? t('foodData.moreRows', { rows: text, n: more }) : text;
+    lines.push(t('foodData.confirmBad', { rows }), '', t('foodData.badRowsHint'));
+  }
+  return lines.join('\n');
+};

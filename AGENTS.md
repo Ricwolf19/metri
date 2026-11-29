@@ -1243,8 +1243,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   amend the "local users never hit the network" rule when it does. Attribution:
   `features/nutrition/ATTRIBUTION.md`.
 - **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,
-  pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `FoodDataCard`
-  only asks and reports). Three shapes: the CSV, a plain JSON list with the CSV's keys (what an
+  pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `useFoodImport`
+  asks and reports, as `useJsonImport` does for the JSON cards, its confirm written by the pure
+  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Three shapes: the CSV, a plain JSON list with the CSV's keys (what an
   assistant writes), and any metri export, of which only `customFoods` + `foodLogs` are read. The
   CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams` (optional), `kcal`,
   `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (optional; any missing macro is 0, like a quick add)
