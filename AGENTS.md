@@ -764,8 +764,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   gym lost its pin from about pin 8 on).
 - **Prefill: set 1 from the previous session, every later set from the set just logged.**
   Set 1 opens on set 1 of the previous completed session of that exercise, the lifter's own
-  (`previousSessionSets`, owner-scoped: sync can hold another account's rows; so is
-  `suggestedWeight`), ranked by where it sat: the same split in the current phase, then any
+  (`previousSessionSets`, owner-scoped: sync can hold another account's rows; so are the set
+  suggestion's own reads), ranked by where it sat: the same split in the current phase, then any
   split of the phase, then anywhere — so the first week of a phase reads the phase before it. A
   single-phase plan, or a session whose split is gone, reads anywhere. The same split is the
   split itself or a TWIN holding exactly the same exercises (the pairing
@@ -827,6 +827,18 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   reps to failure, ±2 in reserve, rated with rated). Under 3 % is normal variation and is never
   called progress or regress; "vs last time" shows an estimate change only between sets that
   compare (`comparableGain`).
+- **The suggestion is a hint, never a fill** (`set-suggestion.ts`): one line on the live row
+  ("≈ 62.5 kg × 8 @ RIR 2 · from set 1 today") and a Use button that fills weight and reps,
+  never the effort. Set 1 from the 3 most recent comparable sessions of the last 16 weeks
+  (`suggestionHistory`, normalised for the sets before it, their rests and the work already
+  done on the same muscle groups, `priorSharedSets`); set 2 on from the set just logged,
+  keeping its weight while it is on target; the same-weight cue (`isSameWeightCue`, "Mismo
+  peso") keeps set 1's. Rounded DOWN (1 % tolerance) to what the gym holds
+  (`load-rounding.ts`: the bar plus 1.25 kg / 2.5 lb a side, the rack, the pins), more reps
+  when the next step is too big; no effort to solve from is double progression, body weight
+  works in reps, a %1RM row reads the max, another machine kind's history is dropped. It never
+  feeds prefill, a draft or the notification by itself, and shows whatever the prefill setting
+  (Foundations included: Use is a deliberate act, not prefill).
 - **Effort logging is per ENROLLMENT** (`user_programs.effort_mode`, synced, NULL = the
   program's default), because a preset template is not editable and the lifter must be able to
   change it on Foundations too. ONE resolver, `effortModeFor(templateId, stored)`
@@ -856,8 +868,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   stamped); the workout screen reads it LIVE from the log's `user_program_id`, so a change
   reaches a session already open. Export/import carry the column as-is (no version bump). An
   RPE or %1RM week reaches the session as the snapshot's `rpe` / `percent1Rm` (additive JSON,
-  `expandPrescription`): shown in the target; effort is still required only where the plan
-  names RIR or failure.
+  `expandPrescription`): shown in the target, read by the suggestion; effort is still required
+  only where the plan names RIR or failure.
 - **The session has ONE view** (the page is `ExerciseCard`, `features/training/components/ExerciseCard.tsx`,
   its control bar's effort pick `EffortChip`; `app/training/workout/[id].tsx` holds only the screen —
   the chip strip, paging and order guards, the rest bar, the effort sheet, finish/abandon and the
@@ -887,10 +899,12 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   modal with the drag list is gone. The screen reopens on the page the lifter left
   (`writeFocusSlot`/`readFocusSlot` in the drafts store; a notification's `?slot=` wins).
   `settings.workoutLayout` is retired — never reuse the id. The ± groups carry no visible
-  caption (the field above them says the unit). The active row is three lines: ONE uppercase
+  caption (the field above them says the unit). The active row is four lines: ONE uppercase
   mono header ("SET 1 | 12 REPS @ FAILURE") that scrolls sideways, never wraps or clips (the
   logged, skipped and pending rows' text is one scrolling line too: wrapped, a Spanish
-  "AL FALLO" grew the row and shoved the list), two full-width
+  "AL FALLO" grew the row and shoved the list), the suggestion line (`SetSuggestionLine`,
+  always present on the live row — a value with Use, or how to start, one scrolling line — so
+  the row keeps its height from set to set; never on a correction), two full-width
   number fields with no placeholder (the header names the target), the unit in its own box, then
   the action line — ONE sideways-
   scrolling line of fixed height on the left (base tag, total, plate breakdown: the data never

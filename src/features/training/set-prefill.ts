@@ -67,8 +67,9 @@ export const previousSetFor = <T extends PriorSet>(
  * and the previous session only serves as the reference ("Last training"). The
  * reps follow the logged set too, unless the plan steps the reps on this row
  * (a false pyramid 8-6-4), when the plan's number wins. With nothing logged
- * yet past set 1 (every set deleted) history serves as for set 1, then the
- * progression suggestion, then a plain 8-rep row.
+ * yet past set 1 (every set deleted) history serves as for set 1, then a plain
+ * 8-rep row with no weight. The set suggestion is a hint beside the row
+ * (`set-suggestion.ts`), never a fill: it does not come through here.
  */
 export const nextSetPrefill = (input: {
   /** 0-based ordinal of the working set being seeded. */
@@ -81,10 +82,8 @@ export const nextSetPrefill = (input: {
   previous: readonly PriorSet[];
   /** Working (non-warm-up) sets logged this session, in order. */
   logged: readonly PriorSet[];
-  /** Progression suggestion (kg), when history supports one. */
-  suggestedKg: number | null;
 }): { weightKg: number | null; reps: number; load: LoadDetail | null } => {
-  const { index, planReps, prevPlanReps, previous, logged, suggestedKg } = input;
+  const { index, planReps, prevPlanReps, previous, logged } = input;
   const justDone = logged[logged.length - 1];
   if (index > 0 && justDone) {
     const pyramidStep = planReps != null && planReps !== prevPlanReps;
@@ -104,7 +103,7 @@ export const nextSetPrefill = (input: {
       reps: planReps ?? justDone.reps,
       load: justDone.load ?? null,
     };
-  return { weightKg: suggestedKg, reps: planReps ?? 8, load: null };
+  return { weightKg: null, reps: planReps ?? 8, load: null };
 };
 
 /** The preset a beginner starts on: its sets open empty unless the lifter asks for prefill. */

@@ -47,7 +47,6 @@ import {
   type SessionTop,
   type TopCandidate,
 } from './session-report';
-import { estimate1Rm, roundToPlate, weightForReps } from './progression';
 import { DEFAULT_REST } from './slot-draft';
 import { bestStrength, isLoadless, rateSets, recordEstimate, type RatedSession } from './strength';
 import { ratedSessionsOf } from './strength.repo';
@@ -1300,42 +1299,4 @@ export const sessionSummary = (logId: string, locale: Locale = 'en'): SessionSum
     plannedSets: plannedSetCount(snapshot),
     top: pickTopExercise(candidates),
   };
-};
-
-/* ── Suggested weight (progressive overload) ───────────────────────────────── */
-
-/**
- * Suggest a working weight from the lifter's most recently logged working set
- * of this exercise in a completed session: estimate 1RM (Epley) then
- * back-solve for the target reps + RIR. Returns null when there's no history
- * (the user enters it manually).
- */
-export const suggestedWeight = (
-  userId: string,
-  exerciseId: string,
-  targetReps: number,
-  targetRir: number,
-): number | null => {
-  const [last] = db
-    .select({ weightKg: setLogs.weightKg, reps: setLogs.reps })
-    .from(setLogs)
-    .innerJoin(workoutLogs, eq(workoutLogs.id, setLogs.workoutLogId))
-    .where(
-      and(
-        // The lifter's own history only: sync can hold another account's rows.
-        eq(workoutLogs.userId, userId),
-        eq(setLogs.exerciseId, exerciseId),
-        eq(setLogs.isWarmup, false),
-        eq(workoutLogs.status, 'completed'),
-      ),
-    )
-    .orderBy(desc(setLogs.createdAt))
-    .limit(1)
-    .all();
-
-  if (!last) return null;
-  // A high-rep last set gives no usable estimate; let the user enter the load.
-  const estimated1Rm = estimate1Rm(last.weightKg, last.reps);
-  if (estimated1Rm == null) return null;
-  return roundToPlate(weightForReps(estimated1Rm, targetReps + targetRir));
 };

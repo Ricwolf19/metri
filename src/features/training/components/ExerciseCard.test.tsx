@@ -7,6 +7,7 @@ import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { NO_EFFORT } from '../effort-mode';
+import type { SuggestionHistory } from '../set-suggestion';
 import { clearSessionDrafts, type Effort } from '../workout-drafts';
 import { ExerciseCard } from './ExerciseCard';
 
@@ -50,8 +51,14 @@ jest.mock('../exercises.repo', () => ({
   exercisesQuery: () => ({ all: () => [] }),
 }));
 jest.mock('../exercise-settings.repo', () => ({ upsertExerciseSetting: jest.fn() }));
+// The suggestion's history read; each test hands the card the history it needs.
+jest.mock('../strength.repo', () => ({ suggestionHistory: () => mockHistory.current }));
 jest.mock('./SessionNotes', () => ({ SessionNotes: () => null }));
 jest.mock('./LastTraining', () => ({ LastTraining: () => null }));
+
+const mockHistory: { current: SuggestionHistory } = {
+  current: { sessions: [], lastEver: null },
+};
 
 const mockDialog = { confirm: jest.fn() };
 const mockToast = { error: jest.fn(), success: jest.fn(), show: jest.fn() };
@@ -102,7 +109,8 @@ const element = (props: Partial<Props> = {}) => (
     sets={[set('s1', 1, 20), set('s2', 2, 22.5)]}
     unit="kg"
     previous={null}
-    suggestedKg={null}
+    sessionStartedAt={new Date(0)}
+    priorShared={0}
     prefill
     effortMode="rir"
     facts={{ equipment: 'dumbbell', unilateral: false }}
@@ -284,6 +292,42 @@ describe('ExerciseCard', () => {
       // The check asks for the effort; closing the sheet logs nothing.
       expect(requestEffort).toHaveBeenCalledTimes(2);
       expect(mockLogSet).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the set suggestion', () => {
+    const RIR_2 = { ...PLANNED, setGroups: [{ sets: 3, reps: 8, rirMin: 2, rirMax: 2 }] };
+
+    // A hint, never a fill: with prefill off the row opens empty and Use is the lifter's act.
+    it('fills the live row on Use and keeps an effort already picked', async () => {
+      const requestEffort = jest.fn(async (): Promise<Effort | null> => ({
+        rir: 2,
+        failure: false,
+      }));
+      await card({ planned: RIR_2, prefill: false, requestEffort });
+      expect(screen.getByText('≈ 22.5 kg × 8 @ RIR 2 · from set 2 today')).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Effort: not set' }));
+      await fireEvent.press(screen.getByRole('button', { name: /Fills the set/ }));
+      expect(screen.getByRole('button', { name: 'Weight: 22.5 kg' })).toBeTruthy();
+      expect(screen.getByLabelText('Reps').props.value).toBe('8');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      expect(mockLogSet).toHaveBeenCalledWith(
+        expect.objectContaining({ weightKg: 22.5, reps: 8, rir: 2, isFailure: false }),
+      );
+      expect(requestEffort).toHaveBeenCalledTimes(1);
+    });
+
+    it('says how to start an exercise never trained', async () => {
+      await card({ planned: RIR_2, sets: [] });
+      expect(
+        screen.getByText('No history yet: start with a weight you could lift about 11 times'),
+      ).toBeTruthy();
+    });
+
+    it('rides on the live row only, never on a correction', async () => {
+      await card({ planned: RIR_2 });
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
+      expect(screen.getAllByText(/^≈ /)).toHaveLength(1);
     });
   });
 

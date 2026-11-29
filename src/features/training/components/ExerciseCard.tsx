@@ -60,9 +60,10 @@ import {
   type LoadDetail,
   type MachineKind,
 } from '../load';
+import { loadLadder } from '../load-rounding';
 import { exerciseHeads, muscleHeadKey } from '../muscles';
 import { sideFieldFromTotal, sideStep, totalFromSide } from '../plate-math';
-import { badgeDetail, badgeLabel } from '../programs/badge-copy';
+import { badgeDetail, badgeLabel, isSameWeightCue } from '../programs/badge-copy';
 import { takeRestBefore } from '../rest-taken';
 import { seedRow } from '../row-seed';
 import { DEFAULT_REST } from '../slot-draft';
@@ -80,6 +81,9 @@ import {
 } from '../session.repo';
 import { bumpValue, nextSetPrefill, weightText } from '../set-prefill';
 import { expandRows, setRows } from '../set-rows';
+import { rowPlans, suggestSet, type RowPlan } from '../set-suggestion';
+import { isLoadless, rateSets, type RatedSet } from '../strength';
+import { suggestionHistory } from '../strength.repo';
 import { similarExercises, swapOptions } from '../variants';
 import {
   clearDraft,
@@ -131,8 +135,13 @@ type CardProps = {
   unit: Units;
   /** The previous completed session of this exercise (prefill + "Last training"). */
   previous: PreviousSession | null;
-  /** Progression suggestion (kg) for the first set, when history supports one. */
-  suggestedKg: number | null;
+  /** When the session began: the set suggestion reads the history before it. */
+  sessionStartedAt: Date;
+  /**
+   * Earlier sets this session on the exercise's muscle groups (`priorSharedSets`):
+   * the suggestion accounts for the work already done.
+   */
+  priorShared: number;
   /**
    * The live row opens on the prefill chain (`nextSetPrefill`); off, it opens
    * empty and "Last training" is the only reference (`useSetPrefill`).
@@ -184,7 +193,8 @@ export const ExerciseCard = ({
   sets,
   unit,
   previous,
-  suggestedKg: suggested,
+  sessionStartedAt,
+  priorShared,
   prefill,
   effortMode,
   facts,
@@ -340,6 +350,47 @@ export const ExerciseCard = ({
    */
   const correcting = editing != null;
 
+  // The set suggestion (a hint beside the live row, never a fill) reads the
+  // exercise's recent history once per card — a sync read, like "Last
+  // training" — for this lifter, exercise and session.
+  const startedAtMs = sessionStartedAt.getTime();
+  const history = useMemo(
+    () => suggestionHistory(userId, planned.exerciseId, new Date(startedAtMs)),
+    [userId, planned.exerciseId, startedAtMs],
+  );
+  const plans = rowPlans(planned.setGroups);
+  // An extra row asks what the last planned row asked.
+  const planAt = (i: number): RowPlan | null => plans[i] ?? plans[plans.length - 1] ?? null;
+  const lastLogged = working[working.length - 1] ?? null;
+  const anchorIndex = lastLogged ? model.findIndex((r) => r.logged?.id === lastLogged.id) : -1;
+  const loads = loadLadder({
+    mode: inputMode,
+    equipment: facts?.equipment ?? null,
+    unit,
+    rack: dumbbellRack(unit),
+    stack,
+  });
+  const suggestFor = (row: RowPlan, today: RatedSet[]) =>
+    suggestSet({
+      row,
+      anchorRow: anchorIndex >= 0 ? planAt(anchorIndex) : null,
+      anchorNumber: anchorIndex >= 0 ? anchorIndex + 1 : null,
+      today,
+      history,
+      priorToday: priorShared,
+      plannedRestSeconds: planned.restSeconds ?? DEFAULT_REST,
+      loadless: isLoadless(facts?.equipment),
+      sameWeightCue: badges.some(isSameWeightCue),
+      // A machine re-chosen (plates ↔ stack) makes the old numbers another machine's.
+      machineKind: facts?.equipment === 'machine' ? (loadSetting?.load?.kind ?? null) : null,
+      loads,
+      now: startedAtMs,
+    });
+  const livePlan = liveIndex != null ? planAt(liveIndex) : null;
+  const liveSuggestion = livePlan
+    ? { suggestion: suggestFor(livePlan, rateSets(working)), row: livePlan, mode: effortMode }
+    : null;
+
   const seedLive = (): RowDraft => {
     // Prefill off (automatic on a beginner's Foundations, or the lifter's
     // choice): every set is filled by hand — no number, no picture to confirm.
@@ -355,7 +406,6 @@ export const ExerciseCard = ({
       prevPlanReps: i > 0 ? rows[i - 1]?.reps : undefined,
       previous: previousSets,
       logged: working,
-      suggestedKg: suggested,
     });
     return seedRow({
       fill,
@@ -1053,6 +1103,7 @@ export const ExerciseCard = ({
               label={t('training.setN', { n: i + 1 })}
               legend={legend}
               {...draftRowProps(liveKey)}
+              suggestion={liveSuggestion}
               locked={correcting}
               onConfirm={() => void confirm()}
               onSkip={row ? skipSet : undefined}

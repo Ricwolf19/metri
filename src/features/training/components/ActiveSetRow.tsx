@@ -19,6 +19,7 @@ import type { RowDraft } from '../workout-drafts';
 import { LoadBreakdown } from './LoadBreakdown';
 import { LoadPickerField } from './LoadPickerField';
 import { SetInput } from './SetInput';
+import { SetSuggestionLine, type SuggestionLine } from './SetSuggestionLine';
 
 /** A plate-loaded row: the field holds the weight PER SIDE; the base is a tag. */
 type SideInput = {
@@ -78,14 +79,21 @@ type Props = {
    * is saved or cancelled.
    */
   locked?: boolean;
+  /**
+   * The live row's set suggestion (`suggestSet`): always present there — a
+   * value with Use, or how to start — so the row keeps its height from set to
+   * set; never on a correction.
+   */
+  suggestion?: SuggestionLine | null;
 };
 
 /**
- * The set being filled, on three lines. The header is ONE uppercase mono line
+ * The set being filled, on four lines. The header is ONE uppercase mono line
  * ("SET 1 | 12 REPS @ FAILURE") that scrolls sideways rather than wrapping or
  * clipping: a long Spanish target still reads whole, and the row keeps its
- * height so the fields never move under the thumb. Then the two
- * number fields with nothing beside them. Then the action line: the base
+ * height so the fields never move under the thumb. On the live row the
+ * suggestion follows — a hint the lifter takes with Use, never a fill. Then
+ * the two number fields with nothing beside them. Then the action line: the base
  * weight, the derived total and its plate breakdown on the left as ONE
  * sideways-scrolling line of fixed height (the data never grows the row, so
  * the check stays where the thumb left it from set to set), Skip set in the
@@ -117,6 +125,7 @@ export const ActiveSetRow = ({
   onChangeKind,
   picker = false,
   locked = false,
+  suggestion = null,
 }: Props) => {
   const t = useT();
   const { brandContrast, muted, info, danger } = useTheme();
@@ -162,6 +171,15 @@ export const ActiveSetRow = ({
           </Pressable>
         ) : null}
       </View>
+      {suggestion ? (
+        <SetSuggestionLine
+          {...suggestion}
+          unit={unit}
+          disabled={locked}
+          // The total is the truth: `side` re-derives from it, and the effort is never touched.
+          onFill={({ weight, reps }) => onChange({ weight, reps, side: undefined })}
+        />
+      ) : null}
       <View className="flex-row items-center gap-2">
         <View className="flex-1">
           {picker && onOpenCalculator ? (

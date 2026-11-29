@@ -7,7 +7,7 @@ vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
 
 const { db } = await import('@/db/client');
-const { ratedSessionsOf } = await import('./strength.repo');
+const { ratedSessionsOf, suggestionHistory } = await import('./strength.repo');
 
 const DAY = 86_400_000;
 const NOW = new Date(2026, 10, 24, 18).getTime();
@@ -125,5 +125,66 @@ describe('ratedSessionsOf', () => {
     expect(
       ratedSessionsOf('u1', 'bench', { since: new Date(NOW - 10 * DAY) }).map((s) => s.logId),
     ).toEqual(['x1', 'x2', 'x3']);
+  });
+});
+
+describe('suggestionHistory', () => {
+  beforeEach(() => {
+    for (const t of [setLogs, workoutLogs, exercises, users]) db.delete(t).run();
+    db.insert(users).values({ id: 'u1', email: null, authKind: 'local' }).run();
+    db.insert(exercises)
+      .values([
+        { id: 'bench', name: 'Bench', category: 'chest', primaryMuscles: ['chest'] },
+        { id: 'incline', name: 'Incline', category: 'chest', primaryMuscles: ['upper_chest'] },
+        {
+          id: 'pushdown',
+          name: 'Pushdown',
+          category: 'arms',
+          primaryMuscles: ['triceps'],
+        },
+      ])
+      .run();
+    db.update(exercises)
+      .set({ secondaryMuscles: ['triceps'] })
+      .run();
+  });
+
+  it('reads the lookback newest first, each session with the work done before the exercise', () => {
+    log('recent', 7);
+    set('recent', 'incline', 60, 8, NOW - 7 * DAY);
+    set('recent', 'incline', 60, 8, NOW - 7 * DAY + 1);
+    set('recent', 'bench', 100, 5, NOW - 7 * DAY + 2);
+    log('older', 30);
+    set('older', 'pushdown', 30, 12, NOW - 30 * DAY);
+    set('older', 'bench', 95, 5, NOW - 30 * DAY + 1);
+    // Past the 112-day lookback: only "Last time", never read.
+    log('ancient', 200);
+    set('ancient', 'bench', 80, 5, NOW - 200 * DAY);
+
+    const history = suggestionHistory('u1', 'bench', new Date(NOW));
+    expect(history.sessions.map((s) => [s.logId, s.prior])).toEqual([
+      // Two incline sets share the chest: 2. A pushdown only hits the bench's triceps: ½.
+      ['recent', 2],
+      ['older', 0.5],
+    ]);
+    expect(history.lastEver).toMatchObject({ set: { weightKg: 100, reps: 5 } });
+  });
+
+  it('with only old history, hands "Last time" its newest session and nothing to read', () => {
+    log('ancient', 200);
+    set('ancient', 'bench', 80, 6, NOW - 200 * DAY);
+    const history = suggestionHistory('u1', 'bench', new Date(NOW));
+    expect(history.sessions).toEqual([]);
+    expect(history.lastEver).toMatchObject({ set: { weightKg: 80, reps: 6 } });
+    expect(suggestionHistory('u1', 'squat', new Date(NOW))).toEqual({
+      sessions: [],
+      lastEver: null,
+    });
+  });
+
+  it('never reads the session it is for, nor anything after it', () => {
+    log('today', 0);
+    set('today', 'bench', 110, 5, NOW + 1);
+    expect(suggestionHistory('u1', 'bench', new Date(NOW)).lastEver).toBeNull();
   });
 });

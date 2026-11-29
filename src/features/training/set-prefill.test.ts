@@ -95,7 +95,6 @@ describe('nextSetPrefill', () => {
       prevPlanReps: undefined,
       previous,
       logged: [],
-      suggestedKg: 90,
     });
     expect(fill).toEqual({ weightKg: 80, reps: 10, load: null });
   });
@@ -107,7 +106,6 @@ describe('nextSetPrefill', () => {
       prevPlanReps: 12,
       previous,
       logged: [{ weightKg: 82.5, reps: 13, load: plates }],
-      suggestedKg: 90,
     });
     expect(fill).toEqual({ weightKg: 82.5, reps: 13, load: plates });
   });
@@ -119,7 +117,6 @@ describe('nextSetPrefill', () => {
       prevPlanReps: 8,
       previous,
       logged: [{ weightKg: 100, reps: 8, load: null }],
-      suggestedKg: null,
     });
     expect(fill).toEqual({ weightKg: 100, reps: 6, load: null });
   });
@@ -132,7 +129,6 @@ describe('nextSetPrefill', () => {
         prevPlanReps: 12,
         previous,
         logged: [],
-        suggestedKg: null,
       }),
     ).toEqual({ weightKg: 77.5, reps: 9, load: previous[1].load });
     expect(
@@ -142,12 +138,11 @@ describe('nextSetPrefill', () => {
         prevPlanReps: 12,
         previous,
         logged: [],
-        suggestedKg: null,
       }),
     ).toMatchObject({ weightKg: 75, reps: 8 });
   });
 
-  it('falls back to the suggestion, then to a plain 8-rep row', () => {
+  it('with no history opens on the plan reps and no weight: the suggestion is a hint, never a fill', () => {
     expect(
       nextSetPrefill({
         index: 0,
@@ -155,9 +150,8 @@ describe('nextSetPrefill', () => {
         prevPlanReps: undefined,
         previous: [],
         logged: [],
-        suggestedKg: 90,
       }),
-    ).toEqual({ weightKg: 90, reps: 5, load: null });
+    ).toEqual({ weightKg: null, reps: 5, load: null });
     expect(
       nextSetPrefill({
         index: 0,
@@ -165,7 +159,6 @@ describe('nextSetPrefill', () => {
         prevPlanReps: undefined,
         previous: [],
         logged: [],
-        suggestedKg: null,
       }),
     ).toEqual({ weightKg: null, reps: 8, load: null });
   });

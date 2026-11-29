@@ -18,7 +18,7 @@ vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
 
 const { db } = await import('@/db/client');
-const { previousSessionSets, suggestedWeight } = await import('./session.repo');
+const { previousSessionSets } = await import('./session.repo');
 
 const EXERCISE = 'bench';
 const FOUNDATIONS = 'metri-foundations';
@@ -361,20 +361,5 @@ describe("previousSessionSets across Foundations' phase 3, four weekly routines"
     const found = previous('w1-a', ENROLLED);
     expect(found?.logId).toBe('f2-a-1');
     expect(found?.otherPhase).toEqual({ name: 'Phase 2 — Sides A/B/C', orderIndex: 2 });
-  });
-});
-
-describe('suggestedWeight', () => {
-  beforeEach(reset);
-
-  it("estimates from the lifter's own last working set, never another account's", () => {
-    log('mine', 'completed', 1_000);
-    set({ id: 's1', logId: 'mine', weightKg: 100, reps: 5, setNumber: 1, createdAt: 1_000 });
-    log('theirs', 'completed', 2_000, 'day-a', { userId: 'u2', userProgramId: 'up9' });
-    set({ id: 's2', logId: 'theirs', weightKg: 200, reps: 5, setNumber: 1, createdAt: 2_000 });
-
-    // The same reps at no reserve: back to the weight it was estimated from.
-    expect(suggestedWeight('u1', EXERCISE, 5, 0)).toBe(100);
-    expect(suggestedWeight('u2', EXERCISE, 5, 0)).toBe(200);
   });
 });

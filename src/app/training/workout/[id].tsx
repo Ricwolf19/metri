@@ -76,12 +76,13 @@ import {
   reorderSnapshot,
   setLogsQuery,
   setWarmupDone,
-  suggestedWeight,
   workoutQuery,
   type PreviousSession,
 } from '@/features/training/session.repo';
 import { nextSetPrefill, weightText } from '@/features/training/set-prefill';
 import { expandRows } from '@/features/training/set-rows';
+import { muscleIndex } from '@/features/training/stats.repo';
+import { priorSharedSets } from '@/features/training/strength';
 import { useSetPrefill } from '@/features/training/useSetPrefill';
 import { prefillSourceKey } from '@/features/training/variants';
 import { readFocusSlot, writeFocusSlot, type Effort } from '@/features/training/workout-drafts';
@@ -260,18 +261,9 @@ const WorkoutSession = () => {
   const [addOpen, setAddOpen] = useState(false);
   const factsById = new Map(factRows.map((r) => [r.id, r]));
   const settingById = new Map(settingRows.map((r) => [r.exerciseId, r]));
-  // Lifted out of the card so the notification's "next load" is the same
-  // number the row will open with.
-  const suggestedBySlot = useMemo(() => {
-    if (!log?.plannedSnapshot) return new Map<string, number | null>();
-    return new Map(
-      log.plannedSnapshot.map((p) => [
-        p.slotId,
-        suggestedWeight(log.userId, p.exerciseId, p.setGroups[0]?.reps ?? 8, 2),
-      ]),
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [log?.id, prefillKey]);
+  // What each exercise trains, read once: the set suggestion counts the work
+  // already done on the same muscle groups (`priorSharedSets`).
+  const muscles = useMemo(() => muscleIndex(), []);
 
   const plannedSetsOf = (p: PlannedSlot) => p.setGroups.reduce((x, g) => x + g.sets, 0);
   const workingSetsFor = (exerciseId: string) =>
@@ -302,7 +294,6 @@ const WorkoutSession = () => {
       prevPlanReps: upcoming.setNumber > 1 ? rows[upcoming.setNumber - 2]?.reps : undefined,
       previous: previousBySlot.get(slot.slotId)?.sets ?? [],
       logged,
-      suggestedKg: suggestedBySlot.get(slot.slotId) ?? null,
     });
     return {
       slotId: slot.slotId,
@@ -927,7 +918,14 @@ const WorkoutSession = () => {
               sets={setsFor(current.exerciseId)}
               unit={unit}
               previous={previousBySlot.get(current.slotId) ?? null}
-              suggestedKg={suggestedBySlot.get(current.slotId) ?? null}
+              sessionStartedAt={log.startedAt}
+              priorShared={priorSharedSets(
+                sets
+                  .filter((s) => !s.isWarmup)
+                  .map((s) => ({ exerciseId: s.exerciseId, at: s.createdAt.getTime() })),
+                current.exerciseId,
+                muscles,
+              )}
               prefill={prefill}
               effortMode={effortMode}
               facts={factsById.get(current.exerciseId) ?? null}
