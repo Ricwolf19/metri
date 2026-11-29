@@ -49,6 +49,22 @@ describe('effort', () => {
     );
   });
 
+  // Free mode's "No effort" is an answer the chip draws apart from no pick.
+  it('the chip says a deliberate "No effort" in free mode, and nothing else does', () => {
+    const none = { rir: null, failure: false };
+    expect(effortChipLabel(none, t, 'free')).toBe(
+      'training.effortValue(value=training.effortNone)',
+    );
+    expect(effortChipLabel(null, t, 'free')).toBe(
+      'training.effortValue(value=training.effortUnset)',
+    );
+    expect(effortChipLabel(none, t, 'rir')).toBe(
+      'training.effortValue(value=training.effortUnset)',
+    );
+    // A logged set with no effort still says nothing.
+    expect(effortPhrase(none, t, 'free')).toBeNull();
+  });
+
   // Simple mode draws the band ("× 8 @ Hard"): the reader hears the same word.
   it('simple mode speaks the band the row draws', () => {
     expect(effortPhrase({ rir: 1, failure: false }, t, 'simple')).toBe('training.effortHard');

@@ -1351,6 +1351,7 @@ export const es: Record<TranslationKey, string> = {
     'Serie {n} registrada: {weight}, {reps} repeticiones. Empieza el descanso.',
   'training.effortValue': 'Esfuerzo: {value}',
   'training.effortUnset': 'sin indicar',
+  'training.effortNone': 'ninguno en esta serie',
   'training.restOver': 'Descanso terminado',
   'training.restReady': 'Listo',
   'training.restDoneTitle': 'Descanso terminado',

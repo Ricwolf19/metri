@@ -32,7 +32,7 @@ import { settings, type Units } from '@/lib/storage';
 import { useTheme } from '@/theme/theme-context';
 
 import { dumbbellRack } from '../dumbbell-rack';
-import { effortRequired } from '../effort-mode';
+import { effortRequired, isNoEffort } from '../effort-mode';
 import { upsertExerciseSetting } from '../exercise-settings.repo';
 import { visualIdFor } from '../exercise-visuals';
 import { exercisesQuery, getExercise } from '../exercises.repo';
@@ -501,9 +501,9 @@ export const ExerciseCard = ({
     }
     // A prescription that measures effort is not logged without it (free mode
     // never asks): the effort chip in the action bar picks it ahead, else the
-    // check opens the picker.
+    // check opens the picker. Free mode's "no effort" is no reading either.
     const effort = draft.effort;
-    if (wantsEffort && !effort) return 'effort' as const;
+    if (wantsEffort && (!effort || isNoEffort(effort))) return 'effort' as const;
     const weightKg = unit === 'lb' ? lbToKg(w) : w;
     return {
       weightKg,
@@ -621,8 +621,12 @@ export const ExerciseCard = ({
   const pickEffort = async () => {
     if (!focusKey) return;
     const picked = await requestEffort();
+    // Free mode's "No effort" stays in the draft as itself (`NO_EFFORT`), so the
+    // chip reads "none, by choice" rather than "not picked"; it logs as no effort.
     if (picked)
-      patchDraft(focusKey, { effort: picked.rir == null && !picked.failure ? null : picked });
+      patchDraft(focusKey, {
+        effort: isNoEffort(picked) && effortMode !== 'free' ? null : picked,
+      });
   };
 
   // The swap sheet lists the exercise on the card, then its variants (the

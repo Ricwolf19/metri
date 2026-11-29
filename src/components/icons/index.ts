@@ -31,6 +31,7 @@ import {
   Lock,
   Plus,
   Minus,
+  Prohibition,
   Check,
   Timer,
   ClockRotateRight,
@@ -112,6 +113,8 @@ export const LogOutIcon = sized(LogOut, 'LogOutIcon');
 export const DumbbellIcon = sized(Gym, 'DumbbellIcon');
 export const PlusIcon = sized(Plus, 'PlusIcon');
 export const MinusIcon = sized(Minus, 'MinusIcon');
+/** "None, on purpose" — a set logged with no effort by choice (free mode). */
+export const NoneIcon = sized(Prohibition, 'NoneIcon');
 export const CheckIcon = sized(Check, 'CheckIcon');
 export const TimerIcon = sized(Timer, 'TimerIcon');
 export const HistoryIcon = sized(ClockRotateRight, 'HistoryIcon');

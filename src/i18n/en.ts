@@ -1328,6 +1328,7 @@ export const en = {
   'training.setLoggedA11y': 'Set {n} logged: {weight}, {reps} reps. Rest started.',
   'training.effortValue': 'Effort: {value}',
   'training.effortUnset': 'not set',
+  'training.effortNone': 'none for this set',
   'training.restOver': 'Rest over',
   'training.restReady': 'Ready',
   'training.restDoneTitle': 'Rest over',

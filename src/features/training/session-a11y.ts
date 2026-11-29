@@ -1,7 +1,7 @@
 import type { EffortMode } from '@/db/schema';
 import type { TFunction } from '@/i18n';
 
-import { rirText } from './effort-mode';
+import { isNoEffort, rirText } from './effort-mode';
 import { effortWords } from './labels';
 import type { Effort } from './workout-drafts';
 
@@ -28,14 +28,21 @@ export const effortPhrase = (
   return effort.rir == null ? null : `${rirText(effort.rir)} ${t('training.effortRir')}`;
 };
 
-/** The RIR chip names what it holds, not only what it is: "Effort: 2 in reserve". */
+/**
+ * The effort chip names what it holds, not only what it is: "Effort: 2 in
+ * reserve", "Effort: not set" — and in free mode, once "No effort" was picked,
+ * "Effort: none for this set", since the chip draws that apart from no pick.
+ */
 export const effortChipLabel = (
   effort: Effort | null | undefined,
   t: TFunction,
   mode: EffortMode,
 ): string =>
   t('training.effortValue', {
-    value: effortPhrase(effort, t, mode) ?? t('training.effortUnset'),
+    value:
+      mode === 'free' && isNoEffort(effort)
+        ? t('training.effortNone')
+        : (effortPhrase(effort, t, mode) ?? t('training.effortUnset')),
   });
 
 type SetFacts = {
