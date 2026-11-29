@@ -8,20 +8,31 @@ OPTIONAL: `users.authKind` separates device-only rows ('local') from Better Auth
 ('remote'); `src/app/index.tsx` gates on any user row existing. A later sign-in ADOPTS the local
 row in place (same id — `adoptLocalUser`); never create a second row for the same person.
 Local users must never hit the network (`revalidate`/`pushProfile` early-return). Export/import
-(`src/features/plan/`) is **unconditional** — local users included — and moves ONE .json FILE
-(`expo-sharing` out, the document picker in, both behind `<BlockingOverlay>`; never pasted text,
-and never `Share.share` with a `message`, which put the whole export on Android's sheet as text). Sync is the only paid
-capability; nothing may ever gate a user out of their own data. Import is additive: every id is
-regenerated (FKs rewritten, including inside JSON payloads), ownership is forced to the importer,
-`updatedAt` is stamped so sync pushes the rows, and a repeated import duplicates rather than
-merges. `EXPORT_VERSION` 3 added export-only `progressPhotos` metadata (never the file paths); 4 adds the
+is **unconditional** — local users included — and each module carries its own, near the END of
+its tab: Train's "Your training data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
+.json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary as
+CSV or JSON (the food bullet below), and /plan keeps the full backup of every table (`DataCard`)
+beside the body report; each import has its "Fill it with AI" prompt (`AiPromptCard`). Files only
+(`shareFile` out, the document picker in, both through `plan/file-transfer.ts` and behind
+`<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
+whole export on Android's sheet as text). Sync is the only paid capability; nothing may ever gate
+a user out of their own data. **Scoped means scoped**: a module's import validates and writes only
+its own tables, whatever the file holds (a full backup included), and its export writes only them,
+with no profile. The JSON import is additive: every id is regenerated (FKs rewritten, including
+inside JSON payloads), ownership is forced to the importer (a NOT NULL owner the file left out
+included, and whatever a file creates — an exercise, a template, a warm-up — lands as the lifter's
+own `isCustom` row: an AI-written one without them read as shipped, a catalog entry or a
+"Recommended" program nobody could edit), `updatedAt` is stamped so sync pushes the rows, a
+program or phase already running on the device wins (the file's lands abandoned / ended), and a
+repeated import duplicates rather than merges — the food import alone skips what is logged.
+`EXPORT_VERSION` 3 added export-only `progressPhotos` metadata (never the file paths); 4 adds the
 body and food tables; 5 adds the local-only `exerciseNotes` and `calculationHistory` (sync never
 carries them — a note on an existing exercise keeps the device's copy); 6 adds `exerciseSettings`
 (one per (user, exercise), the device's copy wins) — the `load` and `unilateral` columns ride on
 rows already exported; 7 adds export-only `progressCheckins` (id, date, note) and each media row's
-checkin id, kind, pose and clip length — never a path. Bumps only ever ADD keys, so
-`validate-import.ts` accepts 2–7. Cloud sync is
-Premium-only and automatic. `README.md` is the presentation card only; this file holds the rules
+checkin id, kind, pose and clip length — never a path; 8 adds the lifter's own `warmupRoutines`
+(`is_custom` rows, never the shipped ones). Bumps only ever ADD keys, so `validate-import.ts`
+accepts 2–8. Cloud sync is Premium-only and automatic. `README.md` is the presentation card only; this file holds the rules
 (the sync protocol's server half lives in the web repo's `docs/sync.md`).
 
 ## Layout
@@ -33,8 +44,9 @@ src/components/  ui/ (shared primitives — import from the barrel; share/ holds
                  icons/ (Iconoir barrel), TopBar
 src/db/          schema.ts, client.ts, migrations/ (generated)
 src/features/    training (repos, schedule, editors' components, analytics engine), metrics
-                 (tab sections + layout), auth, sync, plan (export/import), body (check-in, goals),
-                 nutrition (food diary), notifications, calculators, widget, legal, home, explore,
+                 (tab sections + layout), auth, sync, plan (export/import: the full backup, the
+                 training data card, file transfer, program QR), body (check-in, goals), nutrition
+                 (food diary + its CSV/JSON import), notifications, calculators, widget, legal, home, explore,
                  release (update check + card), quiz, docs (content/{en,es}/*), share (card models
                  + sheet), spotlight (hold-at-top search), dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
@@ -834,7 +846,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   session, a flat ordered `steps` JSON, never a program tree. Shipped ones carry a NULL `user_id`
   and `is_custom = 0`, are re-upserted by the seed (edit the copy in `warmup-content.ts` and it
   lands on the next launch) and can only be copied, never edited or deleted; only `is_custom`
-  rows sync. The shipped content follows RAMP (raise, activate, mobilise, potentiate) and static
+  rows sync, and only they travel in an export (v8), always landing as the importer's own. The
+  shipped content follows RAMP (raise, activate, mobilise, potentiate) and static
   stretching stays after the session — don't "fix" that into a pre-lift stretch.
 - **Share cards** are two templates, and `useShareCard` has exactly two callers. The SESSION card
   (owner's call, 2026-11-09: the exercise, plan and day variants are gone): ONE template
@@ -1077,6 +1090,28 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   offline — any future online food lookup must ship as an explicit, disclosed opt-in and
   amend the "local users never hit the network" rule when it does. Attribution:
   `features/nutrition/ATTRIBUTION.md`.
+- **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,
+  pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `FoodDataCard`
+  only asks and reports). Three shapes: the CSV, a plain JSON list with the CSV's keys (what an
+  assistant writes), and any metri export, of which only `customFoods` + `foodLogs` are read. The
+  CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams` (optional), `kcal`,
+  `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (optional; any missing macro is 0, like a quick add)
+  — READ forgivingly (English or Spanish headers and meal words, `,` or `;`, decimal commas, RFC
+  4180 quotes, a BOM; lookups are Maps, so a cell reading `constructor` finds nothing) and WRITTEN
+  strictly (comma, CRLF, the English header, dot decimals, a BOM so spreadsheets read accents).
+  Every row is untrusted: a real day not after today, a known meal, a name of at most 120
+  characters, finite numbers under `LIMIT`; a bad row is named by its spreadsheet row number
+  (blank lines count, a quoted line break does not) and never sinks the rest. The confirm — new
+  entries, their days, what is skipped, the unreadable rows as spans — comes before any write;
+  the write is ONE transaction, planned again inside it, behind the overlay. An entry is a
+  snapshot like a quick add (`food_id` NULL; an export's link to a catalogue food or to one of the
+  file's own foods survives), with a fresh id, the importer as owner, `updatedAt` now and
+  `createdAt` on its own day in file order. Duplicates (same user, date, meal, folded name, grams,
+  kcal) are COUNTED, never collapsed: an entry is skipped while the diary holds as many copies as
+  the file does, so a re-import adds nothing and two eggs logged one by one survive an export
+  round trip (collapsing lost one); the file's own foods reuse an identical one. Both AI prompts
+  (`plan/import-prompt.ts`, `nutrition/food-prompt.ts`) end on an example a test imports, so a
+  prompt can never drift from its importer. Training imports JSON only.
 - **Meal ideas and day plans** (`meals.ts`, `plans.ts`) are CONTENT, not tables: read-only presets
   in code, bilingual copy beside the data (never the i18n dictionaries), ids a contract. Logging a
   meal expands it into its INGREDIENT rows so the lifter can drop or change one part. They are

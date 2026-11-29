@@ -41,6 +41,12 @@ the first one until you change them. This schedule drives your reminders and you
 consistency calendar. Only one program is active at a time; switching replaces it, and
 abandoning keeps every workout you logged.
 
+At the end of Train, **Your training data** exports your programs, sessions, sets,
+adherence, exercise notes and your own warm-ups as one .json file, and imports one: from
+this app, a full backup or an AI (**Fill it with AI** copies a ready-made prompt that
+writes the file). Only the training in a file is read, and importing the same file twice
+duplicates it.
+
 ### The workout screen
 
 Each exercise shows its planned sets and last week's numbers. For each set you log
@@ -80,8 +86,9 @@ Tap your avatar. Here you set:
 - **Appearance**: system, light or dark. **Language**: English or Spanish.
 - **Reminders & notifications**, one switch per event: daily check-in, training time,
   weigh-in, calories. Training time follows your active program's schedule.
-- **Your plan**: export and import (with an account), and the AI prompt for building an
-  import file.
+- **Your plan**: the full backup (everything in one .json file, out and back in, no
+  account needed) and the printable body report. Training and food carry their own
+  import and export at the end of their tabs.
 - **Account**: create one, sign out, or see where the password is managed.
 
 ## Practical tips
@@ -183,8 +190,9 @@ you have it, runs in the background whenever there is a connection.
 ## Plans
 
 **What does Free include?**
-Everything: programs, logging, calculators, guides, calendar, photos, reminders. No account
-is needed. A free account adds export/import and restores your profile if you reinstall.
+Everything: programs, logging, calculators, guides, calendar, photos, reminders, export and
+import. No account is needed. A free account adds account security and restores your
+profile if you reinstall.
 
 **What does Premium add?**
 Automatic cloud sync and backup, so your training is safe and identical across devices.
@@ -202,11 +210,20 @@ Photos and reminders never leave the device in any mode. Error reports carry onl
 id, never personal data.
 
 **How do export and import work?**
-Export creates one JSON file with your programs, sessions, sets and adherence history.
-Import reads that file and adds its rows to your account with fresh ids, so importing the
-same file twice duplicates it. Both need a free account. The **AI prompt** on the same
-screen is a ready-made text: paste it into any assistant, describe your training history,
-and it returns a valid import file.
+Each module carries its own at the end of its tab, and none needs an account. **Train**
+exports your programs, sessions, sets, adherence and warm-ups as one .json file and imports
+one; it reads only the training in a file, a full backup included. **Nutrition** brings a
+food history in from a CSV or JSON file (a spreadsheet, another app, an AI or a metri
+export): it shows what it read before writing anything, skips entries already in your
+diary and names the rows it cannot read. It exports the diary as CSV or JSON and hands you
+a CSV template: one row per entry, with the columns date (YYYY-MM-DD), meal, food, grams,
+kcal, protein_g, carbs_g, fat_g and fiber_g. **Your plan** keeps the full backup:
+everything in one .json file.
+
+A .json import adds its rows with fresh ids, so importing the same file twice duplicates
+it (the food import is the exception: it skips what is already there). Each tab's **Fill
+it with AI** copies a ready-made prompt: paste it into any assistant, describe your
+history, and it writes a file to import.
 
 **What does the ring around my avatar mean?**
 It is the sync indicator and only appears with Premium. Green is backed up, blue is
@@ -292,6 +309,10 @@ calories of a meal you cannot weigh.
 - Weigh food **raw** and log it raw, unless the name says cooked.
 - The number that matters is the **7-day average**, counted over the days you
   logged. One day over or under changes nothing — there is no red in the diary.
+- **Bring a history in** from the end of the tab: a CSV or JSON file from a spreadsheet,
+  another app or an AI. metri shows what it read (the new entries, their days, the rows it
+  cannot read) before writing anything, and skips what is already logged. The diary goes
+  out as CSV or JSON from the same place.
 - Everything works offline. Built-in nutrient values come from USDA FoodData
   Central.
 
