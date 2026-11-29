@@ -86,13 +86,19 @@ import { warmupSeeds } from './warmup-content';
  * sheets draw, 2-minute rests where Foundations had 90 s, phase 3 week by
  * week, and the enrolled copies, history included, carried along
  * (`correctEnrolledCopies`).
+ * v18 drops the last grip cue, Foundations' "Agarre prono" on the plain
+ * pulldown (which IS the pronated grip), from the template and the enrolled
+ * copies. From v18 on, v17's corrections and every slot fix run once, on the
+ * bump that brought them: run again, they would undo what a lifter chose since
+ * (a 90 s rest, a swap back to the dumbbell fly). v15's guards itself.
  */
 const SEED_KEY = 'training_seed_version';
-const SEED_VERSION = '17';
+const SEED_VERSION = 18;
 
-const alreadySeeded = (): boolean => {
+/** The version this install last seeded at; 0 before its first seed. */
+const seededVersion = (): number => {
   const [row] = db.select().from(appMeta).where(eq(appMeta.key, SEED_KEY)).all();
-  return row?.value === SEED_VERSION;
+  return Number(row?.value) || 0;
 };
 
 /** Template programs shipped by older versions — v3 retired them (all-custom).
@@ -510,7 +516,8 @@ const enrolledSlots = (programId: string, routineOrders?: number[]) =>
 /**
  * Slots the old seed planned on the wrong exercise: a grip told apart only by
  * a cue (the cue goes; the grip is the exercise now), or kit the sheet does
- * not draw. `dayHas` tells Side A from Side B where the phase holds both.
+ * not draw. `dayHas` tells Side A from Side B where the phase holds both. A
+ * fix whose `to` is its `from` only drops the cue.
  */
 type SlotFix = {
   programId: string;
@@ -519,6 +526,8 @@ type SlotFix = {
   badge?: string;
   dayHas?: string;
   to: string;
+  /** The seed version that brought the fix (17 when absent); it runs on that bump only. */
+  since?: number;
 };
 const SLOT_FIXES: SlotFix[] = [
   {
@@ -558,13 +567,22 @@ const SLOT_FIXES: SlotFix[] = [
   { programId: PROGRESSION, from: 'pullover', to: 'cable-pullover' },
   { programId: PROGRESSION, routines: [1, 2], from: 'spider-curl', to: 'barbell-spider-curl' },
   { programId: PROGRESSION, routines: [1, 2], from: 'rear-delt-fly', to: 'machine-rear-delt-fly' },
+  {
+    programId: FOUNDATIONS,
+    routines: [2],
+    from: 'lat-pulldown',
+    badge: 'Agarre prono',
+    to: 'lat-pulldown',
+    since: 18,
+  },
 ];
 
 /** Stored cues are either language's spelling; compare on the Spanish one the seed writes. */
 const sameCue = (badge: string, cue: string): boolean => badgeLabel(badge, 'es') === cue;
 
-const applySlotFixes = (now: Date): void => {
-  for (const fix of SLOT_FIXES) {
+/** The fixes an install seeded at `from` has not had yet. */
+const applySlotFixes = (now: Date, from: number): void => {
+  for (const fix of SLOT_FIXES.filter((f) => (f.since ?? 17) > from)) {
     const rows = enrolledSlots(fix.programId, fix.routines);
     for (const { slot } of rows) {
       if (slot.exerciseId !== fix.from) continue;
@@ -879,19 +897,22 @@ const rekeyGripHistory = (now: Date): void => {
   }
 };
 
-/** v17: the enrolled copies follow the presets' re-read (see each step). */
-const correctEnrolledCopies = (): void => {
+/** The enrolled copies follow the presets' re-reads (see each step), each once: `from` is the version this install had. */
+const correctEnrolledCopies = (from: number): void => {
   const now = new Date();
-  reclonePhase3();
-  correctSideBAbs(now);
-  applySlotFixes(now);
+  const v17 = from < 17;
+  if (v17) reclonePhase3();
+  if (v17) correctSideBAbs(now);
+  applySlotFixes(now, from);
+  if (!v17) return;
   correctFoundationsRest(now);
   correctProgressionCopies(now);
   rekeyGripHistory(now);
 };
 
 export const seedTraining = async (): Promise<void> => {
-  if (alreadySeeded()) return;
+  const from = seededVersion();
+  if (from === SEED_VERSION) return;
 
   cleanupRetiredTemplates();
   migrateLegacyExercises();
@@ -899,13 +920,13 @@ export const seedTraining = async (): Promise<void> => {
   seedWarmups();
   for (const program of PROGRAM_SEEDS) seedProgram(program);
   correctFoundationsFrenchPress();
-  correctEnrolledCopies();
+  correctEnrolledCopies(from);
 
   db.insert(appMeta)
-    .values({ key: SEED_KEY, value: SEED_VERSION })
+    .values({ key: SEED_KEY, value: String(SEED_VERSION) })
     .onConflictDoUpdate({
       target: appMeta.key,
-      set: { value: SEED_VERSION, updatedAt: new Date() },
+      set: { value: String(SEED_VERSION), updatedAt: new Date() },
     })
     .run();
 };

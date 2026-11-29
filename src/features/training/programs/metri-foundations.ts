@@ -380,10 +380,10 @@ export const METRI_FOUNDATIONS: ProgramSeed = {
               weeks: fixedRow([4, 4, 3, 2], 10, REST_HEAVY),
             },
             {
+              // The plain pulldown IS the pronated grip: no cue names it (v18).
               exerciseId: 'lat-pulldown',
               restSeconds: REST_DEFAULT,
               weeks: fixedRow([5, 5, 5, 4], 10, REST_DEFAULT),
-              badges: ['Agarre prono'],
             },
             {
               exerciseId: 'barbell-curl',

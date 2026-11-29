@@ -640,6 +640,66 @@ describe('seedTraining v4', () => {
     expect(weeks.every((w) => w.restSeconds === 120)).toBe(true);
   });
 
+  it('v18 drops the pronated cue from the pulldown and re-runs none of v17', async () => {
+    // Arrange: a v17 install — the cue on the template's Side C pulldown and on
+    // the enrolled copy — where the lifter has since chosen a 90 s rest and swapped
+    // a phase 3 machine fly back to dumbbells (what v17's own fixes would undo).
+    const enrollment = await enrollFoundations();
+    const templatePull = db
+      .select()
+      .from(workoutDayExercises)
+      .where(
+        and(
+          eq(workoutDayExercises.workoutDayId, 'metri-foundations-r2-c'),
+          eq(workoutDayExercises.exerciseId, 'lat-pulldown'),
+        ),
+      )
+      .all();
+    expect(templatePull).toHaveLength(1);
+    const pull = slotsOf(enrolledDay(enrollment.id, 2, 3).id).find(
+      (s) => s.exerciseId === 'lat-pulldown',
+    )!;
+    for (const id of [templatePull[0].id, pull.id])
+      db.update(workoutDayExercises)
+        .set({ badges: ['Agarre prono'] })
+        .where(eq(workoutDayExercises.id, id))
+        .run();
+    const [rested] = slotsOf(enrolledDay(enrollment.id, 1, 1).id);
+    db.update(workoutDayExercises)
+      .set({ defaultRestSeconds: 90 })
+      .where(eq(workoutDayExercises.id, rested.id))
+      .run();
+    const [fly] = db
+      .select({ slot: workoutDayExercises })
+      .from(workoutDayExercises)
+      .innerJoin(workoutDays, eq(workoutDays.id, workoutDayExercises.workoutDayId))
+      .innerJoin(routines, eq(routines.id, workoutDays.routineId))
+      .where(
+        and(
+          eq(workoutDayExercises.userProgramId, enrollment.id),
+          eq(routines.orderIndex, 3),
+          eq(workoutDayExercises.exerciseId, 'machine-fly'),
+        ),
+      )
+      .all();
+    db.update(workoutDayExercises)
+      .set({ exerciseId: 'dumbbell-fly' })
+      .where(eq(workoutDayExercises.id, fly.slot.id))
+      .run();
+    backTo('17');
+
+    // Act
+    await seedTraining();
+
+    // Assert
+    const slot = (id: string) =>
+      db.select().from(workoutDayExercises).where(eq(workoutDayExercises.id, id)).all()[0];
+    expect(slot(templatePull[0].id).badges).toBeNull();
+    expect(slot(pull.id)).toMatchObject({ exerciseId: 'lat-pulldown', badges: null });
+    expect(slot(rested.id).defaultRestSeconds).toBe(90);
+    expect(slot(fly.slot.id).exerciseId).toBe('dumbbell-fly');
+  });
+
   /** Replace an enrollment's phase 3 with the old shape: two 2-week routines, days on Wed/Fri/Mon. */
   const oldPhase3 = (userProgramId: string) => {
     const phase3 = db
