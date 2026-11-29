@@ -313,6 +313,25 @@ describe('planFoodImport', () => {
     expect(plan.foods).toEqual([{ ...bar, id: 'new-1', name: 'Shake' }]);
     expect(plan.entries.map((e) => e.foodId)).toEqual(['mine', 'new-1', 'new-1', FOODS[0].id]);
   });
+
+  // A file's names are read with their spaces collapsed; a stored one keeps what was typed
+  // ("Protein  bar"), and the re-import of the lifter's own export doubled the food.
+  it("finds the lifter's own food whatever spaces its stored name kept", () => {
+    const bar: FileFood = {
+      id: 'f1',
+      name: 'Protein bar',
+      kcal: 350,
+      proteinG: 30,
+      carbsG: 40,
+      fatG: 9,
+      fiberG: 5,
+      servingG: 60,
+    };
+    const mine = { ...bar, id: 'mine', name: ' Protein  bar ' };
+    const plan = planFoodImport(fileOf([entry({ foodId: 'f1' })], [bar]), [], [mine], counter());
+    expect(plan.foods).toEqual([]);
+    expect(plan.entries[0].foodId).toBe('mine');
+  });
 });
 
 describe('rowSpans / dateSpan', () => {

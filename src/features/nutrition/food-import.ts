@@ -277,18 +277,22 @@ export const readFoodFile = (text: string, today: string): FoodRead => {
 
 type Keyed = Pick<FoodEntry, 'date' | 'meal' | 'name' | 'grams' | 'kcal'>;
 
+/** A name as both duplicate tests compare it: folded, its spaces collapsed the way a file's
+ * names are read (`nameOf`) — a stored name keeps the inner spaces it was typed with. */
+const nameKey = (name: string): string => fold(name).trim().replace(/\s+/g, ' ');
+
 /** The duplicate test: the same day, meal, folded name, grams and kcal, rounded as stored. */
 export const entryKey = (e: Keyed): string =>
   [
     e.date,
     e.meal,
-    fold(e.name).trim().replace(/\s+/g, ' '),
+    nameKey(e.name),
     e.grams == null ? '' : round1(e.grams),
     Math.round(e.kcal),
   ].join('|');
 
 const foodKey = (f: Omit<FileFood, 'id'>): string =>
-  [fold(f.name).trim(), f.kcal, f.proteinG, f.carbsG, f.fatG, f.fiberG, f.servingG].join('|');
+  [nameKey(f.name), f.kcal, f.proteinG, f.carbsG, f.fatG, f.fiberG, f.servingG].join('|');
 
 export type FoodImportPlan = {
   /** What lands, each with the id of the food it links to (if any) as it will be stored. */

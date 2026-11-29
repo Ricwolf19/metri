@@ -159,6 +159,29 @@ describe('the diary out and back in', () => {
     expect(db.select().from(customFoods).where(eq(customFoods.userId, B)).all()).toHaveLength(1);
   });
 
+  // `/food/new` trims a name but keeps its inner spaces; the file reads them collapsed.
+  it("adds nothing back to the lifter's own diary, a food typed with two spaces included", () => {
+    db.insert(customFoods)
+      .values({ id: 'bar', userId: A, name: 'Protein  bar', kcal: 350, servingG: 60 })
+      .run();
+    db.insert(foodLogs)
+      .values({
+        id: 'l',
+        userId: A,
+        date: '2026-03-02',
+        meal: 'snack',
+        foodId: 'bar',
+        name: 'Protein  bar',
+        grams: 60,
+        kcal: 210,
+      })
+      .run();
+
+    const json = JSON.stringify(buildExport(A, 'food'));
+    expect(importFoodFile(A, fileOf(json))).toEqual({ added: 0, skipped: 1, foods: 0 });
+    expect(db.select().from(customFoods).where(eq(customFoods.userId, A)).all()).toHaveLength(1);
+  });
+
   it('reads only the food of a full backup', () => {
     db.insert(programs).values({ id: 'p', name: 'Mine', isCustom: true, userId: A }).run();
     db.insert(foodLogs)
