@@ -55,4 +55,35 @@ describe('replaceAvatar', () => {
     expect(apply).not.toHaveBeenCalled();
     expect(deleted).not.toHaveBeenCalled();
   });
+
+  // The pick sat outside the try: a camera that would not open rejected out of
+  // the profile's dialog, unhandled — no message, the old photo silently kept.
+  it('reports a picker that could not open, never rejecting', async () => {
+    const broken = new Error('no camera app');
+    picked.mockRejectedValue(broken);
+    const apply = vi.fn();
+
+    expect(await replaceAvatar('camera', 'file:///docs/progress/avatar-0.jpg', apply)).toBe(
+      'failed',
+    );
+    expect(reported).toHaveBeenCalledWith(broken);
+    expect(apply).not.toHaveBeenCalled();
+    expect(deleted).not.toHaveBeenCalled();
+  });
+
+  it('removes the new copy when the profile could not take it, keeping the old one', async () => {
+    picked.mockResolvedValue('file:///cache/pick.jpg');
+    persisted.mockResolvedValue('file:///docs/progress/avatar-1.jpg');
+    const broken = new Error('database is locked');
+    const apply = vi.fn(() => {
+      throw broken;
+    });
+
+    expect(await replaceAvatar('library', 'file:///docs/progress/avatar-0.jpg', apply)).toBe(
+      'failed',
+    );
+    expect(reported).toHaveBeenCalledWith(broken);
+    expect(deleted).toHaveBeenCalledWith('file:///docs/progress/avatar-1.jpg');
+    expect(deleted).not.toHaveBeenCalledWith('file:///docs/progress/avatar-0.jpg');
+  });
 });

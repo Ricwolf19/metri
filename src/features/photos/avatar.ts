@@ -9,23 +9,27 @@ export type AvatarOutcome = 'saved' | 'cancelled' | 'failed';
 /**
  * Pick a photo and make it the avatar: the copy is saved before `apply` writes
  * it to the profile, and the old file goes only after that. A picker closed or
- * refused is `cancelled`, an answer; a photo that could not be saved is
- * `failed` and reported — the profile once worded it as a camera-access refusal.
+ * refused is `cancelled`, an answer; a picker that could not open or a photo
+ * that could not be saved is `failed` and reported — the profile once worded it
+ * as a camera-access refusal. It never rejects (the profile's dialog would drop
+ * the rejection), and a copy the profile never took is removed.
  */
 export const replaceAvatar = async (
   source: 'camera' | 'library',
   previous: string | null,
   apply: (uri: string) => void,
 ): Promise<AvatarOutcome> => {
-  const picked = source === 'camera' ? await pickFromCamera() : await pickFromLibrary();
-  if (!picked) return 'cancelled';
+  let saved: string | null = null;
   try {
-    const saved = await persistAvatar(picked);
+    const picked = source === 'camera' ? await pickFromCamera() : await pickFromLibrary();
+    if (!picked) return 'cancelled';
+    saved = await persistAvatar(picked);
     apply(saved);
-    deletePhotoFiles(previous);
-    return 'saved';
   } catch (e) {
+    if (saved) deletePhotoFiles(saved);
     captureError(e);
     return 'failed';
   }
+  deletePhotoFiles(previous);
+  return 'saved';
 };
