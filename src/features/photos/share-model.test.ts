@@ -63,6 +63,7 @@ const build = (entries: ProgressEntry[], stats: 'changes' | 'full' | 'none' = 'c
     siteLabel: 'Waist',
     dayMonth: (key) => key.slice(5),
     t,
+    style: 'comma-point',
   });
 
 describe('templateFor', () => {

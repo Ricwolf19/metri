@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import type { Units } from '@/lib/storage';
 
 import { avgWeightText, phaseLine } from '../format';
@@ -19,7 +20,8 @@ export const CompareCaption = ({
 }) => {
   const t = useT();
   const { dateKey } = useDateFormat();
-  const detail = [phaseLine(t, entry.stats), avgWeightText(entry.stats, units)]
+  const { style } = useNumberFormat();
+  const detail = [phaseLine(t, entry.stats), avgWeightText(entry.stats, units, style)]
     .filter(Boolean)
     .join(' · ');
   return (

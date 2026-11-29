@@ -1,5 +1,6 @@
 import type { MediaAlign, ProgressPose } from '@/db/schema';
 import type { TFunction } from '@/i18n';
+import type { NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
 
 import { photoForPose, poseLabelKey } from './checkins';
@@ -64,8 +65,10 @@ export const progressShareModel = (input: {
   /** A check-in date ('YYYY-MM-DD') as the card prints it ("12 Aug"). */
   dayMonth: (key: string) => string;
   t: TFunction;
+  /** The lifter's number style: the card writes numbers as the app does. */
+  style: NumberStyle;
 }): ProgressShareModel => {
-  const { pose, stats, units, siteLabel, dayMonth, t } = input;
+  const { pose, stats, units, siteLabel, dayMonth, t, style } = input;
   const withPhoto = input.entries
     .flatMap((entry) => {
       const photo = photoForPose(entry, pose);
@@ -97,8 +100,8 @@ export const progressShareModel = (input: {
     if (first === last) {
       // One check-in has no change to show: only `full` prints its numbers.
       if (stats === 'full') {
-        push(t('progressShare.chipWeight'), avgWeightText(first.stats, units));
-        push(siteLabel, siteText(first.stats.siteCm, units));
+        push(t('progressShare.chipWeight'), avgWeightText(first.stats, units, style));
+        push(siteLabel, siteText(first.stats.siteCm, units, style));
       }
     } else {
       const delta = compareDelta(
@@ -109,13 +112,13 @@ export const progressShareModel = (input: {
         stats === 'full' && a && b ? `${a} → ${b}` : null;
       push(
         t('progressShare.chipWeight'),
-        deltaWeightText(delta.kg, units),
-        span(avgWeightText(first.stats, units), avgWeightText(last.stats, units)),
+        deltaWeightText(delta.kg, units, style),
+        span(avgWeightText(first.stats, units, style), avgWeightText(last.stats, units, style)),
       );
       push(
         siteLabel,
-        deltaSiteText(delta.cm, units),
-        span(siteText(first.stats.siteCm, units), siteText(last.stats.siteCm, units)),
+        deltaSiteText(delta.cm, units, style),
+        span(siteText(first.stats.siteCm, units, style), siteText(last.stats.siteCm, units, style)),
       );
       push(t('progressShare.chipSpan'), daysText(t, delta));
     }

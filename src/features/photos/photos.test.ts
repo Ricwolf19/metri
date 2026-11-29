@@ -162,11 +162,18 @@ describe('checkinStats', () => {
 
 describe('format', () => {
   it('marks a thin average and signs every change', () => {
-    expect(avgWeightText({ avgKg: 81.25, weighIns: 2, siteCm: null, phase: null }, 'kg')).toBe(
-      '~81.3 kg',
-    );
-    expect(deltaWeightText(-6.2, 'kg')).toBe('−6.2 kg');
-    expect(deltaWeightText(0, 'kg')).toBe('±0 kg');
+    expect(
+      avgWeightText({ avgKg: 81.25, weighIns: 2, siteCm: null, phase: null }, 'kg', 'comma-point'),
+    ).toBe('~81.3 kg');
+    expect(deltaWeightText(-6.2, 'kg', 'comma-point')).toBe('−6.2 kg');
+    expect(deltaWeightText(0, 'kg', 'comma-point')).toBe('±0 kg');
+  });
+
+  it("writes the lifter's number style", () => {
+    expect(
+      avgWeightText({ avgKg: 81.25, weighIns: 7, siteCm: null, phase: null }, 'kg', 'point-comma'),
+    ).toBe('81,3 kg');
+    expect(deltaWeightText(0.4, 'kg', 'space-comma')).toBe('+0,4 kg');
   });
 });
 

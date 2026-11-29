@@ -34,6 +34,7 @@ import { useProgressLog } from '@/features/photos/useProgressLog';
 import { dateFromKey } from '@/features/training/dates';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { shareFailed } from '@/lib/share-file';
 import { useShareCard } from '@/lib/useShareCard';
 import { useUnits } from '@/lib/useUnits';
@@ -65,6 +66,7 @@ const ShareContent = () => {
   const toast = useToast();
   const { units } = useUnits();
   const { dayMonth } = useDateFormat();
+  const { style: numberStyle } = useNumberFormat();
   const { brandContrast } = useTheme();
   const { width: screenW, height: screenH } = useWindowDimensions();
   const params = useLocalSearchParams<{ ids?: string; pose?: string }>();
@@ -92,6 +94,7 @@ const ShareContent = () => {
         siteLabel: t(siteLabelKey(keySite)),
         dayMonth: (key) => dayMonth(dateFromKey(key)),
         t,
+        style: numberStyle,
       })
     : null;
   // A deep link naming nothing that holds the pose (or a check-in since deleted).

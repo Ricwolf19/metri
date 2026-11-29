@@ -32,6 +32,7 @@ import { useProgressLog, type ProgressEntry } from '@/features/photos/useProgres
 import { dateFromKey, localDateKey } from '@/features/training/dates';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useUnits } from '@/lib/useUnits';
 import { useTheme } from '@/theme/theme-context';
 
@@ -62,6 +63,7 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
   const { muted, brand } = useTheme();
   const { user } = useAuth();
   const { dateKey } = useDateFormat();
+  const { num, style } = useNumberFormat();
   const { units } = useUnits();
   const userId = user?.id ?? '';
   const { checkin, stats } = entry;
@@ -88,8 +90,8 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
   const capture = (params: { pose?: ProgressPose; mode?: 'video' }) =>
     router.push({ pathname: '/progress/capture', params: { checkin: checkin.id, ...params } });
 
-  const avg = avgWeightValue(stats, units) ?? '—';
-  const site = stats.siteCm == null ? '—' : `${fromCm(stats.siteCm, units)}`;
+  const avg = avgWeightValue(stats, units, style) ?? '—';
+  const site = stats.siteCm == null ? '—' : num(fromCm(stats.siteCm, units));
   const since = previous ? daysBetween(previous.checkin.date, checkin.date) : null;
 
   return (
@@ -118,7 +120,7 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
         />
         <Stat
           label={t('photos.statSince')}
-          value={since == null ? '—' : `${since}`}
+          value={since == null ? '—' : num(since)}
           unit={since == null ? undefined : t('photos.daysUnit')}
         />
       </Card>

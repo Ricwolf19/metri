@@ -7,6 +7,7 @@ import { siteLabelKey, type SiteId } from '@/features/body/sites';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { photoForPose, poseLabelKey, POSES, type TimelineFilter } from '../checkins';
@@ -44,12 +45,13 @@ export const CheckinCard = ({
 }: Props) => {
   const t = useT();
   const { dateKey } = useDateFormat();
+  const { style } = useNumberFormat();
   const { muted } = useTheme();
   const { checkin, stats } = entry;
   const date = dateKey(checkin.date);
   const phase = phaseLine(t, stats);
-  const avg = avgWeightText(stats, units);
-  const site = siteText(stats.siteCm, units);
+  const avg = avgWeightText(stats, units, style);
+  const site = siteText(stats.siteCm, units, style);
   const pills = [
     avg ? t('photos.weekAvg', { value: avg }) : null,
     site ? `${t(siteLabelKey(keySite))} ${site}` : null,
