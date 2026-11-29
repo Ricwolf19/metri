@@ -1773,6 +1773,8 @@ export const en = {
   'dateFormat.title': 'Date format',
   'dateFormat.system': 'System',
   'dateFormat.full': 'Full',
+  'numberFormat.title': 'Number format',
+  'numberFormat.system': 'System',
   'dayDetail.setsLine': '{count} sets · {volume} {unit}',
   'share.failed': 'Could not share right now.',
   'dayDetail.timeline': 'Timeline',

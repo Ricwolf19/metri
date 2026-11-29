@@ -1,5 +1,6 @@
 import { createMMKV } from 'react-native-mmkv';
 
+import { parseNumberFormat, type NumberFormat } from './number-format';
 import { parseJson, parseJsonArray } from './safe-json';
 
 /**
@@ -29,6 +30,8 @@ export const SettingKeys = {
   clock: 'settings.clock',
   // Read reactively through `useDateFormat`.
   dateFormat: 'settings.dateFormat',
+  // Held by the i18n provider (`t` writes numbers too); read through `useNumberFormat`.
+  numberFormat: 'settings.numberFormat',
   pinnedActions: 'settings.pinnedActions',
   // Optional tape sites the user switched on (see features/body/sites).
   proSites: 'body.proSites',
@@ -159,6 +162,13 @@ export const settings = {
   },
   setClockFormat(clock: ClockFormat) {
     storage.set(SettingKeys.clock, clock);
+  },
+  /** How numbers read (see lib/number-format); absent or unknown = 'system'. */
+  getNumberFormat(): NumberFormat {
+    return parseNumberFormat(storage.getString(SettingKeys.numberFormat));
+  },
+  setNumberFormat(format: NumberFormat) {
+    storage.set(SettingKeys.numberFormat, format);
   },
   /** Ids of the quick actions pinned to Home, or null if never customized. */
   getPinnedActions(): string[] | null {

@@ -382,6 +382,18 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   stale render must never overwrite a rest or missed day.
 - **Dates** render through `useDateFormat()` (user preset in Settings), never `toLocaleDateString`
   in a screen. Storage keys stay 'YYYY-MM-DD'.
+- **Numbers** render through `useNumberFormat()` (`lib/number-format.ts`), never `String(n)`,
+  `toFixed` or `toLocaleString` in a screen: thousands grouped from 1,000 and the decimal separator
+  of the lifter's format, a device setting beside the date preset — 'system' or "1,234.5" /
+  "1.234,5" / "1 234,5" (a no-break space), where 'system' writes "1,234.5" in both languages
+  (Mexico's convention, like the es-MX dates: "23.000" reads as 23 there). Rounding stays the
+  caller's; a change is signed `+` / `−` and a zero carries no sign. A pure helper that writes a
+  number takes the style as a REQUIRED argument (as `effortWords` takes the mode), and a number
+  handed to `t` is written by the same rules (`interpolate`) — a year or an id goes in as a string.
+  The provider holds the format, so a switch re-renders behind the same overlay as a language
+  switch; headless surfaces (the widget, calendar titles) read the stored one (`tFor`'s default,
+  `storedNumberStyle`). Exported files keep machine numbers and stored strings (a kept calculator
+  result) stay as stored.
 - **Section headers** are `<SectionLabel label hint>`; the hint always stacks below the label (a
   label + hint on one `justify-between` row overflows in ES).
 - **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an

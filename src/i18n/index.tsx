@@ -1,10 +1,12 @@
 import { getLocales } from 'expo-localization';
 import { createContext, useCallback, useContext, useMemo, useState, useTransition } from 'react';
 
+import { resolveNumberStyle, type NumberFormat, type NumberStyle } from '@/lib/number-format';
 import { settings } from '@/lib/storage';
 
 import { en, type TranslationKey } from './en';
 import { es } from './es';
+import { interpolate } from './interpolate';
 
 export type { TranslationKey } from './en';
 export type Locale = 'en' | 'es';
@@ -22,6 +24,11 @@ const deviceLocale = (): Locale => {
  * Same resolution the provider uses: saved choice, else device language. */
 export const resolveLocale = (): Locale => settings.getLocale() ?? deviceLocale();
 
+/** The number style outside React (the widget, notification copy): the stored format, read
+ * for the locale the copy is in. Screens use `useNumberFormat`. */
+const storedNumberStyle = (locale: Locale = resolveLocale()): NumberStyle =>
+  resolveNumberStyle(settings.getNumberFormat(), locale);
+
 export const LOCALES: { value: Locale; key: TranslationKey }[] = [
   { value: 'en', key: 'lang.en' },
   { value: 'es', key: 'lang.es' },
@@ -34,47 +41,52 @@ export type TFunction = (key: TranslationKey, vars?: Record<string, string | num
 type I18nContextValue = {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  /** True while a locale switch re-renders the tree (show a blocking overlay). */
+  /** The number format chosen in Settings, and the style it writes in this locale. */
+  numberFormat: NumberFormat;
+  setNumberFormat: (format: NumberFormat) => void;
+  numberStyle: NumberStyle;
+  /** True while a locale or number-format switch re-renders the tree (show a blocking overlay). */
   pending: boolean;
   t: TFunction;
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
-const interpolate = (template: string, vars?: Record<string, string | number>): string => {
-  if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (match, name) =>
-    name in vars ? String(vars[name]) : match,
-  );
-};
-
 /**
  * The translator for a locale, outside React — for surfaces drawn with no
- * provider mounted (the home-screen widget's headless renders). Screens use
- * `useT`.
+ * provider mounted (the home-screen widget's headless renders). Its numbers
+ * follow the stored format unless a style is handed in. Screens use `useT`.
  */
 export const tFor =
-  (locale: Locale): TFunction =>
+  (locale: Locale, style: NumberStyle = storedNumberStyle(locale)): TFunction =>
   (key, vars) =>
-    interpolate(DICTS[locale][key] ?? en[key] ?? key, vars);
+    interpolate(DICTS[locale][key] ?? en[key] ?? key, vars, style);
 
 export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
   // Saved choice wins; otherwise default to the device language (first launch).
   const [locale, setLocaleState] = useState<Locale>(() => resolveLocale());
+  const [numberFormat, setNumberFormatState] = useState<NumberFormat>(() =>
+    settings.getNumberFormat(),
+  );
 
-  // The switch re-renders every mounted screen at once; a transition keeps
+  // Either switch re-renders every mounted screen at once; a transition keeps
   // the tap responsive and exposes `pending` for the overlay.
   const [pending, startTransition] = useTransition();
   const setLocale = useCallback((next: Locale) => {
     settings.setLocale(next);
     startTransition(() => setLocaleState(next));
   }, []);
+  const setNumberFormat = useCallback((next: NumberFormat) => {
+    settings.setNumberFormat(next);
+    startTransition(() => setNumberFormatState(next));
+  }, []);
 
-  const t = useMemo<TFunction>(() => tFor(locale), [locale]);
+  const numberStyle = resolveNumberStyle(numberFormat, locale);
+  const t = useMemo<TFunction>(() => tFor(locale, numberStyle), [locale, numberStyle]);
 
   const value = useMemo<I18nContextValue>(
-    () => ({ locale, setLocale, pending, t }),
-    [locale, setLocale, pending, t],
+    () => ({ locale, setLocale, numberFormat, setNumberFormat, numberStyle, pending, t }),
+    [locale, setLocale, numberFormat, setNumberFormat, numberStyle, pending, t],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

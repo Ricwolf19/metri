@@ -1801,6 +1801,8 @@ export const es: Record<TranslationKey, string> = {
   'dateFormat.title': 'Formato de fecha',
   'dateFormat.system': 'Sistema',
   'dateFormat.full': 'Completo',
+  'numberFormat.title': 'Formato de números',
+  'numberFormat.system': 'Sistema',
   'dayDetail.setsLine': '{count} series · {volume} {unit}',
   'share.failed': 'No se pudo compartir ahora.',
   'dayDetail.timeline': 'Cronología',

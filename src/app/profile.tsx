@@ -40,9 +40,19 @@ import { APP_VERSION, WEB_URL } from '@/lib/env';
 import { openExternal } from '@/lib/open-external';
 import { settings, type ClockFormat, type Units } from '@/lib/storage';
 import { DATE_FORMATS, formatDate, type DateFormat } from '@/lib/date-format';
+import {
+  NUMBER_FORMATS,
+  numberText,
+  resolveNumberStyle,
+  type NumberFormat,
+} from '@/lib/number-format';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { UNIT_SEGMENTS, useEquipmentUnits, useUnits } from '@/lib/useUnits';
 import { useTheme } from '@/theme/theme-context';
+
+/** The number every format writes in Settings: a group and a decimal, so the styles differ at a glance. */
+const NUMBER_SAMPLE = 1234.5;
 
 const MetricRow = ({ label, value }: { label: string; value: string }) => {
   return (
@@ -84,6 +94,7 @@ const ProfileContent = () => {
   const { data: enrollments } = useLiveQuery(activeEnrollmentQuery(user?.id ?? ''), [user?.id]);
   const setPrefill = useSetPrefill(enrollments[0]?.programId);
   const dateFormat = useDateFormat();
+  const numberFormat = useNumberFormat();
   const [sampleDate] = useState(() => new Date());
   if (!user) return null;
 
@@ -154,6 +165,11 @@ const ProfileContent = () => {
     const name =
       f === 'system' ? t('dateFormat.system') : f === 'full' ? t('dateFormat.full') : null;
     return { value: f, label: name ? `${name} · ${sample}` : sample };
+  });
+  // Shown by example, like the dates: the separators are the whole difference.
+  const numberFormatItems: SelectItem<NumberFormat>[] = NUMBER_FORMATS.map((f) => {
+    const sample = numberText(NUMBER_SAMPLE, resolveNumberStyle(f, locale));
+    return { value: f, label: f === 'system' ? `${t('numberFormat.system')} · ${sample}` : sample };
   });
 
   return (
@@ -383,6 +399,18 @@ const ProfileContent = () => {
       </Text>
       <Card>
         <Select items={dateFormatItems} value={dateFormat.format} onChange={dateFormat.setFormat} />
+      </Card>
+
+      {/* Number format: how every number in the app reads ("23,000 lb"), a device setting too. */}
+      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
+        {t('numberFormat.title')}
+      </Text>
+      <Card>
+        <Select
+          items={numberFormatItems}
+          value={numberFormat.format}
+          onChange={numberFormat.setFormat}
+        />
       </Card>
 
       {/* Body metrics */}
