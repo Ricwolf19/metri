@@ -35,29 +35,24 @@ export const pickFileText = async (type: string | string[]): Promise<string | nu
 /**
  * The job a card hands `useBlockingTask` to send a file out: the overlay covers building
  * and writing it (a failure is reported and toasted), then the share sheet stands on its
- * own. `onShared` is for a caller that confirms a finished share (the full backup does).
+ * own. Only a failure is told: nothing confirms a share, because `shared` is no proof one
+ * happened — Android resolves it when the chooser is backed out too, so the full backup's
+ * "Your data was exported." toast could lie.
  */
 export const useShareExport = () => {
   const t = useT();
   const toast = useToast();
-  return (
-      write: () => Promise<string>,
-      kind: SharedFileKind,
-      title: string,
-      onShared?: () => void,
-    ) =>
-    async () => {
-      let uri: string;
-      try {
-        uri = await write();
-      } catch (e) {
-        captureError(e);
-        toast.error(t('plan.exportErrFailed'));
-        return;
-      }
-      void shareFile(uri, kind, title).then((outcome) => {
-        if (outcome === 'shared') onShared?.();
-        else if (shareFailed(outcome)) toast.error(t('share.failed'));
-      });
-    };
+  return (write: () => Promise<string>, kind: SharedFileKind, title: string) => async () => {
+    let uri: string;
+    try {
+      uri = await write();
+    } catch (e) {
+      captureError(e);
+      toast.error(t('plan.exportErrFailed'));
+      return;
+    }
+    void shareFile(uri, kind, title).then((outcome) => {
+      if (shareFailed(outcome)) toast.error(t('share.failed'));
+    });
+  };
 };

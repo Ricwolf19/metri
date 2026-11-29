@@ -80,7 +80,6 @@ export const en = {
   // Premium / beta
   'premium.title': 'Metri Premium',
   'premium.exportCta': 'Export my data',
-  'premium.exportedToast': 'Your data was exported.',
   'premium.howTitle': 'How to get Premium',
   'premium.howBody':
     "We're in open beta. Premium needs a free account first; request access to test sync by emailing us — Stripe checkout is coming soon.",

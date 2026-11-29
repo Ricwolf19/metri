@@ -78,7 +78,6 @@ export const es: Record<TranslationKey, string> = {
   // Premium / beta
   'premium.title': 'Metri Premium',
   'premium.exportCta': 'Exportar mi información',
-  'premium.exportedToast': 'Tu información fue exportada.',
   'premium.howTitle': 'Cómo obtener Premium',
   'premium.howBody':
     'Estamos en beta abierta. Premium requiere primero una cuenta gratuita; escríbenos para solicitar acceso y probar la sincronización. El pago con Stripe llega pronto.',

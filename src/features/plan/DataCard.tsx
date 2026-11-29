@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { BlockingOverlay, Button, Card, useToast } from '@/components/ui';
+import { BlockingOverlay, Button, Card } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
@@ -19,7 +19,6 @@ import { IMPORT_TABLES } from './validate-import';
  */
 export const DataCard = ({ userId }: { userId: string }) => {
   const t = useT();
-  const toast = useToast();
   const blocking = useBlockingTask<'exporting' | 'importing'>();
   const shareExport = useShareExport();
   const onImport = useJsonImport(userId, IMPORT_TABLES, (work) =>
@@ -30,12 +29,7 @@ export const DataCard = ({ userId }: { userId: string }) => {
     if (!userId) return;
     blocking.start(
       'exporting',
-      shareExport(
-        () => writeExportFile(userId),
-        'json',
-        t('premium.exportCta'),
-        () => toast.success(t('premium.exportedToast')),
-      ),
+      shareExport(() => writeExportFile(userId), 'json', t('premium.exportCta')),
     );
   };
 

@@ -176,7 +176,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   matches. The rule is enforced at five call sites; add the guard when you add the sixth. Every
   file handed to the OS share sheet goes through `shareFile` (`lib/share-file.ts`, the only module
   importing `expo-sharing`): it resolves to `shared | dismissed | unavailable | failed`, never
-  throws, reports only a real failure, and `shareFailed(outcome)` decides the toast.
+  throws, reports only a real failure, and `shareFailed(outcome)` decides the toast. Nothing
+  confirms a share: `shared` is no proof a file left (Android resolves it when the chooser is
+  backed out too), so the full backup's "Your data was exported." toast went.
 - **Expected outcomes never reach Sentry.** Connectivity loss is filtered centrally
   (`lib/network-errors.ts`, used by both `captureError` and `beforeSend` — SDK 57's global `fetch`
   is `expo/fetch`, so offline reads as `fetch failed: …`), and callers filter their own: a rejected
