@@ -581,6 +581,15 @@ type PlanPlace = {
   ranked: boolean;
 };
 
+/** The routines of one copy — an enrollment's, or the template's own when null. */
+const sameCopy = (userProgramId: string | null): SQL =>
+  userProgramId == null
+    ? isNull(routines.userProgramId)
+    : eq(routines.userProgramId, userProgramId);
+
+/** What a split plans as one key: a twin holds exactly the same exercises, in any order. */
+const planKey = (exerciseIds: readonly string[]): string => [...exerciseIds].sort().join('|');
+
 /**
  * The routines that make ONE phase with `routineId`: itself and, where a
  * preset builds a phase out of several (`presetPhaseOrders`: Foundations'
@@ -610,9 +619,7 @@ export const phaseRoutineIds = (routineId: string): string[] => {
       and(
         eq(routines.programId, here.programId),
         // The same copy (or the template itself): two enrollments never share a phase.
-        here.userProgramId == null
-          ? isNull(routines.userProgramId)
-          : eq(routines.userProgramId, here.userProgramId),
+        sameCopy(here.userProgramId),
         inArray(routines.orderIndex, orders),
         ne(routines.id, here.id),
       ),
@@ -649,7 +656,7 @@ const planPlace = (log: Pick<WorkoutLog, 'userProgramId' | 'workoutDayId'>): Pla
     const list = plans.get(r.dayId) ?? [];
     plans.set(r.dayId, r.exerciseId ? [...list, r.exerciseId] : list);
   }
-  const exercisesOf = (dayId: string) => [...(plans.get(dayId) ?? [])].sort().join('|');
+  const exercisesOf = (dayId: string) => planKey(plans.get(dayId) ?? []);
   const mine = exercisesOf(log.workoutDayId);
   const phaseDayIds = [...plans.keys()];
   return {
@@ -1211,9 +1218,7 @@ export const previousWeekPlan = (input: {
     .where(
       and(
         eq(routines.programId, routine.programId),
-        routine.userProgramId == null
-          ? isNull(routines.userProgramId)
-          : eq(routines.userProgramId, routine.userProgramId),
+        sameCopy(routine.userProgramId),
         lt(routines.orderIndex, routine.orderIndex),
       ),
     )
@@ -1229,11 +1234,7 @@ export const previousWeekPlan = (input: {
       .orderBy(asc(workoutDayExercises.orderIndex))
       .all();
   const mine = planOf(workoutDayId);
-  const exercisesOf = (slots: WorkoutDayExercise[]) =>
-    slots
-      .map((s) => s.exerciseId)
-      .sort()
-      .join('|');
+  const exercisesOf = (slots: WorkoutDayExercise[]) => planKey(slots.map((s) => s.exerciseId));
   const occurrence = mine
     .filter((s) => s.exerciseId === planned.exerciseId)
     .findIndex((s) => s.id === planned.id);
