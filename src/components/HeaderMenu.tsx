@@ -74,7 +74,17 @@ export const HeaderMenu = () => {
         <GearIcon color="#a1a1aa" size={18} />
       </Pressable>
 
-      <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
+      <Modal
+        visible={open}
+        transparent
+        animationType="fade"
+        // Edge to edge on every Android, as the window the gear was measured
+        // in is: short of the status bar (an Android below 15 without these),
+        // the dropdown hung a status bar's height under the gear.
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={close}
+      >
         {/* Full-screen scrim closes on tap; the dropdown hangs under the gear. */}
         <Scrim depth="light">
           <Pressable className="flex-1" onPress={close}>
