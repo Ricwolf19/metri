@@ -58,7 +58,11 @@ const sticker: ShareCardModel = {
 const show = (model: ShareCardModel, format: SessionFormat = 'story') =>
   renderWithProviders(<ShareCard model={model} format={format} />);
 
-type Host = { type: string; props: Record<string, unknown> };
+type Host = {
+  type: string;
+  props: Record<string, unknown>;
+  queryAll: (match: (node: Host) => boolean) => Host[];
+};
 
 const flat = (style: unknown) =>
   (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>;
@@ -67,8 +71,8 @@ const hosts = (match: (node: Host) => boolean): Host[] =>
   screen.container.queryAll((n) => match(n as unknown as Host)) as unknown as Host[];
 
 /** The card's own view: the one laid out at the card's width. */
-const root = () =>
-  flat(hosts((n) => n.type === 'View' && flat(n.props.style).width === 360)[0]?.props.style);
+const card = () => hosts((n) => n.type === 'View' && flat(n.props.style).width === 360)[0];
+const root = () => flat(card()?.props.style);
 
 describe('ShareCard', () => {
   it('leads the summary with the top lift, its name and why, then the four stats', async () => {
@@ -122,6 +126,13 @@ describe('ShareCard', () => {
   it('paints nothing behind the sticker, and lifts every word off the photo with a shadow', async () => {
     await show(sticker);
     expect(root().backgroundColor).toBeUndefined();
+    // Not the card's own view alone: a fill anywhere inside it lands in the PNG too.
+    const inside = card()?.queryAll((n) => n.type === 'View') ?? [];
+    expect(inside.length).toBeGreaterThan(3);
+    for (const view of inside) {
+      expect(flat(view.props.style).backgroundColor).toBeUndefined();
+      expect(String(view.props.className ?? '')).not.toMatch(/\bbg-/);
+    }
     const texts = hosts((n) => n.type === 'Text');
     expect(texts.length).toBeGreaterThan(8);
     for (const text of texts) expect(flat(text.props.style)).toHaveProperty('textShadowColor');
