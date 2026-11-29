@@ -29,6 +29,7 @@ export type ExerciseSessionPoint = {
   at: number;
   topKg: number;
   e1rmKg: number | null;
+  /** The session's working volume, unrounded: every display rounds in its own unit. */
   volumeKg: number;
   sets: RatedSet[];
   /** The record this session set (`seriesRecords`), if any. */
@@ -52,7 +53,9 @@ export const buildExerciseSeries = (
     at: s.finishedAt,
     topKg: Math.max(0, ...s.sets.map((x) => x.weightKg)),
     e1rmKg: bestStrength(s.sets, recordEstimate, opts.loadless)?.s ?? null,
-    volumeKg: Math.round(s.sets.reduce((sum, x) => sum + setVolumeKg(x), 0)),
+    // Unrounded: the card rounds once, in the unit it shows (`fromKgHalf`); whole
+    // kg first read a lb gym's 100 × 20 as "1999.5 lb".
+    volumeKg: s.sets.reduce((sum, x) => sum + setVolumeKg(x), 0),
     sets: s.sets,
     record: records[i],
     baseline: i < BASELINE_SESSIONS,

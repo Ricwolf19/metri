@@ -10,6 +10,7 @@ import {
   prEvents,
   weeklyTops,
 } from './exercise-trend';
+import { fromKgHalf } from './progression';
 import { rateSessions, type RatedSession } from './strength';
 
 const DAY = 86_400_000;
@@ -77,6 +78,18 @@ describe('buildExerciseSeries', () => {
     const [p] = series([session('a', 1, [[30, 10, null, load]])]);
     expect(p.volumeKg).toBe(600);
     expect(p.topKg).toBe(30);
+  });
+
+  // Rounded to whole kg here, a lb gym's 100 lb × 20 (907.18 kg) came back as
+  // 907 kg, "1999.5 lb" on the card: the volume stays unrounded and the card
+  // rounds once, in the unit it shows.
+  it('keeps the volume unrounded, so a lb gym reads its own numbers back', () => {
+    const lb100 = 100 / 2.2046226218;
+    const [p] = series([session('a', 1, [[lb100, 20]])]);
+    expect(p.volumeKg).toBeCloseTo(lb100 * 20, 9);
+    expect(fromKgHalf(p.volumeKg, 'lb')).toBe(2000);
+    // A kg gym keeps its half kilos: 22.5 × 7 is 157.5, never 158.
+    expect(series([session('b', 1, [[22.5, 7]])])[0].volumeKg).toBe(157.5);
   });
 
   it("stars a session only past the baseline, with the records' own rule", () => {
