@@ -139,6 +139,8 @@ const DIRECTION_KEY: Record<Direction, TranslationKey> = {
 
 const sideTexts = (diff: ObjectiveDiff, t: TFunction): [string, string] => {
   const reps = (g: SetGroup) => t('training.target', { reps: repsRange(g) });
+  const repsEffort = (g: SetGroup) =>
+    t('training.targetEffort', { reps: repsRange(g), effort: groupIntensity(g, t) });
   switch (diff.kind) {
     case 'effort':
       return [groupIntensity(diff.now, t), groupIntensity(diff.then, t)];
@@ -150,9 +152,7 @@ const sideTexts = (diff: ObjectiveDiff, t: TFunction): [string, string] => {
         t('stats.setsCount', { n: diff.then.sets }),
       ];
     case 'repsEffort':
-      return [diff.now, diff.then].map((g) =>
-        t('training.targetEffort', { reps: repsRange(g), effort: groupIntensity(g, t) }),
-      ) as [string, string];
+      return [repsEffort(diff.now), repsEffort(diff.then)];
     case 'plan':
       return [weekPlanText(diff.now, t), weekPlanText(diff.then, t)];
   }
