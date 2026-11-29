@@ -25,6 +25,8 @@ const { EXERCISE_SEEDS } = await import('./exercises.seed');
 const { enrollInProgram } = await import('./enroll');
 const { PROGRAM_SEEDS } = await import('./programs');
 const { deleteRoutine } = await import('./authoring.repo');
+const { getProgramTree } = await import('./programs.repo');
+const { validateProgramForStart } = await import('./schedule');
 
 const wipe = () => {
   for (const table of [
@@ -48,7 +50,7 @@ describe('seedTraining v4', () => {
   beforeEach(wipe);
 
   // AAA per case; the suite runs the real migration SQL via sql.js.
-  it('seeds the course catalog and both presets on a fresh install', async () => {
+  it('seeds the course catalog and every preset on a fresh install', async () => {
     await seedTraining();
 
     const all = db.select().from(exercises).all();
@@ -56,7 +58,13 @@ describe('seedTraining v4', () => {
     expect(all.every((e) => !e.isCustom && e.userId === null)).toBe(true);
 
     const templates = db.select().from(programs).where(isNull(programs.userProgramId)).all();
-    expect(templates.map((p) => p.id).sort()).toEqual(['metri-foundations', 'metri-progression']);
+    expect(templates.map((p) => p.id).sort()).toEqual([
+      'metri-foundations',
+      'metri-home-3',
+      'metri-home-4',
+      'metri-home-5',
+      'metri-progression',
+    ]);
 
     // Foundations: 3 phases; phase 1 = 3 days × 10 slots × 4 weeks each.
     const f1Days = db
@@ -814,6 +822,154 @@ describe('seedTraining v4', () => {
       ),
     );
     expect(repeats).toEqual([]);
+  });
+
+  const HOME_IDS = ['metri-home-3', 'metri-home-4', 'metri-home-5'];
+
+  it('v19 seeds Metri Home: three 4-week phases, the splits and slots of the plan', async () => {
+    await seedTraining();
+
+    const slotsPerSplit: Record<string, number[]> = {
+      'metri-home-3': [7, 8, 8],
+      'metri-home-4': [7, 7, 7, 6],
+      'metri-home-5': [6, 6, 6, 6, 6],
+    };
+    for (const id of HOME_IDS) {
+      const phases = db
+        .select()
+        .from(routines)
+        .where(and(eq(routines.programId, id), isNull(routines.userProgramId)))
+        .all()
+        .sort((a, b) => a.orderIndex - b.orderIndex);
+      expect(phases.map((r) => [r.id, r.durationWeeks, r.rmTestWeek])).toEqual(
+        ['p1', 'p2', 'p3'].map((slug) => [`${id}-${slug}`, 4, 4]),
+      );
+      for (const phase of phases) {
+        const days = db
+          .select()
+          .from(workoutDays)
+          .where(eq(workoutDays.routineId, phase.id))
+          .all()
+          .sort((a, b) => a.orderIndex - b.orderIndex);
+        expect(days.map((d) => slotsOf(d.id).length)).toEqual(slotsPerSplit[id]);
+        for (const slot of days.flatMap((d) => slotsOf(d.id))) {
+          const weeks = db
+            .select()
+            .from(weekConfigs)
+            .where(eq(weekConfigs.workoutDayExerciseId, slot.id))
+            .all();
+          expect(weeks).toHaveLength(4);
+        }
+      }
+      // The start flow takes each of them as it ships.
+      expect(validateProgramForStart(getProgramTree(id, null))).toEqual([]);
+    }
+
+    // A main lift's week 4: ONE top set to failure (the rep test), the rest backing off.
+    const [rampWeek4] = db
+      .select()
+      .from(weekConfigs)
+      .where(eq(weekConfigs.id, 'metri-home-4-p1-a-1-dumbbell-bench-press-w4'))
+      .all();
+    expect(rampWeek4.setGroups).toEqual([
+      { sets: 1, reps: 6, repsMax: 10, toFailure: true },
+      { sets: 3, reps: 6, repsMax: 10, rirMin: 3, rirMax: 4 },
+    ]);
+  });
+
+  // Every exercise v19 brought; `push-up` is a pre-v4 id an install may hold demoted.
+  const HOME_EXERCISES = [
+    'push-up',
+    'deficit-push-up',
+    'decline-push-up',
+    'close-grip-push-up',
+    'dumbbell-floor-press',
+    'chin-up',
+    'negative-pull-up',
+    'band-assisted-pull-up',
+    'band-lat-pulldown',
+    'band-row',
+    'band-face-pull',
+    'band-pull-apart',
+    'split-squat',
+    'front-foot-elevated-split-squat',
+    'step-up',
+    'single-leg-romanian-deadlift',
+    'nordic-hamstring-curl',
+    'sliding-leg-curl',
+    'sissy-squat',
+    'kettlebell-swing',
+    'kettlebell-goblet-squat',
+    'hanging-knee-raise',
+  ];
+
+  it('v19 adds Metri Home to a v18 install and leaves an enrolled Progression copy alone', async () => {
+    // Arrange: a v18 install running Progression, with no home preset, no home
+    // exercise, and the push-up v4 demoted to the lifter's own exercise.
+    await seedTraining();
+    const tplDays = db
+      .select({ id: workoutDays.id })
+      .from(workoutDays)
+      .where(
+        and(like(workoutDays.routineId, 'metri-progression%'), isNull(workoutDays.userProgramId)),
+      )
+      .all();
+    const enrollment = enrollInProgram(
+      'u-1',
+      'metri-progression',
+      tplDays.map((d) => ({ dayId: d.id, weekday: 2 })),
+    );
+    db.delete(weekConfigs).where(like(weekConfigs.id, 'metri-home-%')).run();
+    db.delete(workoutDayExercises).where(like(workoutDayExercises.id, 'metri-home-%')).run();
+    db.delete(workoutDays).where(like(workoutDays.id, 'metri-home-%')).run();
+    db.delete(routines).where(like(routines.id, 'metri-home-%')).run();
+    db.delete(programs).where(like(programs.id, 'metri-home-%')).run();
+    db.delete(exercises)
+      .where(
+        inArray(
+          exercises.id,
+          HOME_EXERCISES.filter((id) => id !== 'push-up'),
+        ),
+      )
+      .run();
+    db.update(exercises)
+      .set({ isCustom: true, userId: 'u-1', name: 'Pushups' })
+      .where(eq(exercises.id, 'push-up'))
+      .run();
+    const enrolledCopy = () => ({
+      routines: db.select().from(routines).where(eq(routines.userProgramId, enrollment.id)).all(),
+      days: db.select().from(workoutDays).where(eq(workoutDays.userProgramId, enrollment.id)).all(),
+      slots: db
+        .select()
+        .from(workoutDayExercises)
+        .where(eq(workoutDayExercises.userProgramId, enrollment.id))
+        .all(),
+      weeks: db
+        .select()
+        .from(weekConfigs)
+        .where(eq(weekConfigs.userProgramId, enrollment.id))
+        .all(),
+    });
+    const before = enrolledCopy();
+    expect(before.slots.length).toBeGreaterThan(0);
+    backTo('18');
+
+    // Act
+    await seedTraining();
+
+    // Assert
+    const templates = db
+      .select({ id: programs.id })
+      .from(programs)
+      .where(isNull(programs.userProgramId))
+      .all()
+      .map((p) => p.id);
+    expect(templates).toEqual(expect.arrayContaining(HOME_IDS));
+    const seeded = db.select().from(exercises).where(inArray(exercises.id, HOME_EXERCISES)).all();
+    expect(seeded).toHaveLength(HOME_EXERCISES.length);
+    expect(seeded.every((e) => !e.isCustom && e.userId === null)).toBe(true);
+    expect(seeded.find((e) => e.id === 'push-up')?.name).toBe('Push-Up');
+    expect(enrolledCopy()).toEqual(before);
   });
 
   it('v13 re-seed stamps the RM-test week on an existing template routine and nothing else', async () => {

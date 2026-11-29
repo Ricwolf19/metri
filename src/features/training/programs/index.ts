@@ -2,6 +2,14 @@ import type { EffortMode } from '@/db/schema';
 import type { Locale } from '@/i18n';
 
 import { FOUNDATIONS_CONTENT, METRI_FOUNDATIONS } from './metri-foundations';
+import {
+  HOME_CONTENT_3,
+  HOME_CONTENT_4,
+  HOME_CONTENT_5,
+  METRI_HOME_3,
+  METRI_HOME_4,
+  METRI_HOME_5,
+} from './metri-home';
 import { METRI_PROGRESSION, PROGRESSION_CONTENT } from './metri-progression';
 import type { ProgramSeed } from './types';
 
@@ -11,18 +19,38 @@ export type { ProgramSeed } from './types';
  * Built-in program templates. Ids of retired seeds (pb-2-0, ul-4, fb-3)
  * must never be reused.
  */
-export const PROGRAM_SEEDS: ProgramSeed[] = [METRI_FOUNDATIONS, METRI_PROGRESSION];
+export const PROGRAM_SEEDS: ProgramSeed[] = [
+  METRI_FOUNDATIONS,
+  METRI_PROGRESSION,
+  METRI_HOME_3,
+  METRI_HOME_4,
+  METRI_HOME_5,
+];
 
 /**
  * How a preset logs effort until the lifter picks otherwise (`effortModeFor`).
  * Foundations sends a beginner to failure on nearly everything and teaches the
- * terms as it goes, so it asks in plain words; Progression is built on RIR.
+ * terms as it goes, so it asks in plain words; Progression and the home
+ * programs ramp their main lifts by RIR.
  * Code, not seed: an enrollment stores only the lifter's own pick.
  */
 export const PRESET_EFFORT_MODE: Readonly<Partial<Record<string, EffortMode>>> = {
   [METRI_FOUNDATIONS.id]: 'simple',
   [METRI_PROGRESSION.id]: 'rir',
+  [METRI_HOME_3.id]: 'rir',
+  [METRI_HOME_4.id]: 'rir',
+  [METRI_HOME_5.id]: 'rir',
 };
+
+/** The presets built for dumbbells, a bench, a pull-up bar and bands: the Train tab
+ * lists them on their own, and their program screen links the home guide and a gym. */
+const HOME_PRESET_IDS: ReadonlySet<string> = new Set([
+  METRI_HOME_3.id,
+  METRI_HOME_4.id,
+  METRI_HOME_5.id,
+]);
+
+export const isHomePreset = (programId: string): boolean => HOME_PRESET_IDS.has(programId);
 
 /**
  * The routine orders that make ONE phase with the routine at `orderIndex` of
@@ -57,6 +85,9 @@ type PresetCopy = {
 const PRESET_CONTENT: Record<string, Record<Locale, PresetCopy>> = {
   [METRI_FOUNDATIONS.id]: FOUNDATIONS_CONTENT,
   [METRI_PROGRESSION.id]: PROGRESSION_CONTENT,
+  [METRI_HOME_3.id]: HOME_CONTENT_3,
+  [METRI_HOME_4.id]: HOME_CONTENT_4,
+  [METRI_HOME_5.id]: HOME_CONTENT_5,
 };
 
 /** Localized name/description for a preset template program (null for others). */

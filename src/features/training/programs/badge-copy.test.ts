@@ -30,6 +30,18 @@ describe('badgeDetail', () => {
     expect(badgeDetail('pause', 'es')).toBe('Detente abajo, luego empuja');
   });
 
+  // Metri Home's goblet squat stores the Spanish cue, like every preset cue.
+  it('names and spells out the raised heels in both languages', () => {
+    expect(badgeLabel('Talones elevados', 'en')).toBe('Heels raised');
+    expect(badgeLabel('heels raised', 'es')).toBe('Talones elevados');
+    expect(badgeDetail('Talones elevados', 'en')).toBe(
+      'Heels on a plate or a wedge: more knee bend, more quads',
+    );
+    expect(badgeDetail('Heels raised', 'es')).toBe(
+      'Talones sobre un disco o una cuña: más flexión de rodilla, más cuádriceps',
+    );
+  });
+
   it('has nothing to add to a grip or a typed cue', () => {
     expect(badgeDetail('Agarre supino', 'en')).toBeNull();
     expect(badgeDetail('Tempo 3-1-1', 'en')).toBeNull();

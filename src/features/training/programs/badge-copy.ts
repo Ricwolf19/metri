@@ -44,6 +44,15 @@ const COPY: Pair[] = [
       en: 'Your 8-rep max on every set; the reps drop',
     },
   },
+  // Metri Home's goblet squat: the heels raised push the knees forward, onto the quads.
+  {
+    es: 'Talones elevados',
+    en: 'Heels raised',
+    detail: {
+      es: 'Talones sobre un disco o una cuña: más flexión de rodilla, más cuádriceps',
+      en: 'Heels on a plate or a wedge: more knee bend, more quads',
+    },
+  },
 ];
 
 /** Either language's spelling finds the pair, so stored EN and ES cues both resolve. */

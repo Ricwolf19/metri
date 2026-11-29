@@ -91,9 +91,14 @@ import { warmupSeeds } from './warmup-content';
  * copies. From v18 on, v17's corrections and every slot fix run once, on the
  * bump that brought them: run again, they would undo what a lifter chose since
  * (a 90 s rest, a swap back to the dumbbell fly). v15's guards itself.
+ *
+ * v19 adds the Metri Home presets (`metri-home-3/4/5`) and the 22 home
+ * exercises (push-ups, chin-ups, bands, split squats, Nordic curls…); `push-up`
+ * is a pre-v4 id the upsert re-promotes, as v10 did. Inserts only: nothing is
+ * retired and no enrolled copy is touched.
  */
 const SEED_KEY = 'training_seed_version';
-const SEED_VERSION = 18;
+const SEED_VERSION = 19;
 
 /** The version this install last seeded at; 0 before its first seed. */
 const seededVersion = (): number => {
