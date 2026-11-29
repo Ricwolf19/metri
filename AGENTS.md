@@ -57,7 +57,8 @@ src/i18n/        en.ts + es.ts (flat keys), provider
 src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), file
                  transfer (a picked file in, a cache file out), small hooks (useDateFormat,
                  useTodayKey…)
-src/test/        sql.js harness for repo tests
+src/test/        sql.js harness for repo tests, the render helper, screens/ (a screen's own tests:
+                 Expo Router would read a test file in src/app as a route)
 ```
 
 ## Commands

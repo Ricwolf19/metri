@@ -5,7 +5,15 @@ import { Pressable, Text, View } from 'react-native';
 
 import { StarIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Card, CARD_GUTTER, DurationPicker, FadeInUp, Screen, TextLink } from '@/components/ui';
+import {
+  Card,
+  CARD_GUTTER,
+  DurationPicker,
+  FadeInUp,
+  Screen,
+  ScreenLead,
+  TextLink,
+} from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { ExerciseFrames } from '@/features/training/components/ExerciseFrames';
@@ -156,10 +164,11 @@ const ExerciseHistory = () => {
         <TopBar
           showBack
           title={exercise ? exerciseDisplayName(exercise, locale) : t('exHistory.title')}
-          subtitle={t('exHistory.subtitle')}
         />
       }
     >
+      {/* A sentence, so the content's lead: the bar's one-line subtitle cut it off. */}
+      <ScreenLead text={t('exHistory.subtitle')} />
       {historyFirst && exercise ? (
         <View className="mb-4 flex-row items-center justify-between">
           <Text className="text-sm font-sans-semibold text-ink-200">{t('exHistory.sessions')}</Text>
