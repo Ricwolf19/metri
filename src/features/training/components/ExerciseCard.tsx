@@ -55,6 +55,7 @@ import {
   STACK_MACHINE_SEED,
   stackPins,
   unitToKg,
+  weightOptional,
   type LoadDetail,
   type MachineKind,
 } from '../load';
@@ -496,7 +497,9 @@ export const ExerciseCard = ({
     // The check is tapped without leaving the field, so the blur snap runs here too.
     snapDraft(key);
     const draft = freshDraft(key);
-    const w = parseDecimal(draft.weight);
+    // Bodyweight and band sets may leave it empty: nothing added logs as 0.
+    const w =
+      weightOptional(facts?.equipment) && !draft.weight.trim() ? 0 : parseDecimal(draft.weight);
     // Reps are whole: a "8.5" is a typo, not half a rep.
     const r = parseInteger(draft.reps);
     if (w == null) {

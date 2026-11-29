@@ -34,6 +34,15 @@ export const LOAD_KIND_FOR: Record<Equipment, LoadKind | null> = {
   other: null,
 };
 
+/**
+ * Equipment whose weight field may stay empty: the body is the load, and the
+ * number is only what is ADDED (a loaded backpack on a chin-up) or a band's
+ * rating. Empty logs as 0 rather than refusing the set — a pull-up with no
+ * added weight is a complete set, not a missing one.
+ */
+export const weightOptional = (equipment: Equipment | null | undefined): boolean =>
+  equipment === 'bodyweight' || equipment === 'band';
+
 const EVERY_MODE: LoadMode[] = ['barbell', 'machine', 'dumbbell', 'none'];
 
 /** The bar a barbell exercise is assumed to carry until the sheet says otherwise. */

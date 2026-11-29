@@ -132,6 +132,29 @@ describe('ExerciseCard', () => {
     clearSessionDrafts(LOG);
   });
 
+  describe('an optional weight', () => {
+    /** Set 1 of an exercise with nothing logged yet: reps typed, the weight left empty. */
+    const checkWithoutWeight = async (facts: Props['facts']) => {
+      mockToast.error.mockClear();
+      await card({ facts, sets: [] });
+      await fireEvent.changeText(screen.getByLabelText('Reps'), '10');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+    };
+
+    // A pull-up with nothing added was refused: "Enter the weight before checking the set".
+    it.each(['bodyweight', 'band'] as const)('logs an empty %s weight as 0', async (equipment) => {
+      await checkWithoutWeight({ equipment, unilateral: false });
+      expect(mockLogSet).toHaveBeenCalledWith(expect.objectContaining({ weightKg: 0, reps: 10 }));
+      expect(mockToast.error).not.toHaveBeenCalled();
+    });
+
+    it('still asks for the weight of a loaded exercise', async () => {
+      await checkWithoutWeight({ equipment: 'dumbbell', unilateral: false });
+      expect(mockLogSet).not.toHaveBeenCalled();
+      expect(mockToast.error).toHaveBeenCalledWith('Enter the weight before checking the set');
+    });
+  });
+
   describe('a correction', () => {
     /** Set 1 reopened: its row reads "Set 1 · editing" above the live set 3. */
     const correctSet1 = async () => {

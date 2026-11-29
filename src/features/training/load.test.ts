@@ -31,6 +31,7 @@ import {
   stackPlates,
   unitToKg,
   unstackPlates,
+  weightOptional,
   type LoadDetail,
 } from './load';
 import { totalFromSide } from './plate-math';
@@ -150,6 +151,15 @@ describe('units', () => {
     expect(loadModesFor('band')).toEqual(['none']);
     expect(loadModesFor('other')).toHaveLength(4);
     expect(loadModesFor(null)).toHaveLength(4);
+  });
+
+  // The check refused a pull-up with no added weight: the body is the load.
+  it('lets bodyweight and band sets go without a weight, nothing else', () => {
+    expect(weightOptional('bodyweight')).toBe(true);
+    expect(weightOptional('band')).toBe(true);
+    for (const e of ['barbell', 'dumbbell', 'machine', 'cable', 'kettlebell', 'other'] as const)
+      expect(weightOptional(e)).toBe(false);
+    expect(weightOptional(null)).toBe(false);
   });
 
   it('survives an lb round-trip through kg storage', () => {
