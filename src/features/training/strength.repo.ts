@@ -2,12 +2,11 @@ import { and, eq, inArray } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { setLogs, type WorkoutLog } from '@/db/schema';
+import { DAY_MS } from '@/lib/date';
 
 import { SUGGESTION_LOOKBACK_DAYS, type SuggestionHistory } from './set-suggestion';
 import { exerciseHistoryQuery, groupSessions, muscleIndex } from './stats.repo';
 import { priorSharedSets, rateSessions, type RatedSession } from './strength';
-
-const DAY_MS = 86_400_000;
 
 /** `a` came before `b`: by start, then by id (equal starts arrive from a sync or an import). */
 const earlier = (a: { startedAt: number; logId: string }, b: { startedAt: number; id: string }) =>

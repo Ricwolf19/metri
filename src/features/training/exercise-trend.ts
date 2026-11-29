@@ -1,3 +1,5 @@
+import { DAY_MS } from '@/lib/date';
+
 import { mondayOf } from './dates';
 import { setVolumeKg } from './load';
 import { BASELINE_SESSIONS, seriesRecords, type ExerciseRecord } from './records';
@@ -20,8 +22,6 @@ import {
  * count, at most 12 to failure and 3 in reserve), so a high-rep day or a set
  * far from failure reads null rather than inflating the line.
  */
-
-const DAY_MS = 86_400_000;
 
 export type ExerciseSessionPoint = {
   logId: string;

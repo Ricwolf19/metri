@@ -1,4 +1,5 @@
 import type { LoadDetail, SetGroup } from '@/db/schema';
+import { DAY_MS } from '@/lib/date';
 
 import type { LoadLadder } from './load-rounding';
 import {
@@ -36,7 +37,6 @@ import {
 
 /** History older than this says nothing about today (strength holds ~4 weeks off, then drops). */
 export const SUGGESTION_LOOKBACK_DAYS = 112;
-const DAY_MS = 86_400_000;
 /** A suggestion whose newest evidence is older than this is labelled rough. */
 const ROUGH_AFTER_DAYS = 28;
 /** How many recent sessions set 1 reads, and their weights by recency. */

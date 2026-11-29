@@ -1,3 +1,5 @@
+import { DAY_MS } from '@/lib/date';
+
 import {
   bestStrength,
   comparable,
@@ -16,7 +18,6 @@ import {
  * here ever names a drop. Pure.
  */
 
-const DAY_MS = 86_400_000;
 /** How far back the comparison reads. */
 const WINDOW_DAYS = 56;
 /** At least this many comparable sessions… */
