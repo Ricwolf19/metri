@@ -181,7 +181,6 @@ const EditSlot = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={exerciseDisplayName(exercise, locale)}
           subtitle={day ? dayDisplayName(day, t) : undefined}
         />

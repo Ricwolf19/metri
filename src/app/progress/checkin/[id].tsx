@@ -101,7 +101,6 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={dateKey(checkin.date)}
           subtitle={phaseLine(t, stats) ?? undefined}
         />

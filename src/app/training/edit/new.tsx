@@ -34,7 +34,7 @@ const NewProgram = () => {
       scroll
       edges={['top']}
       contentClassName="px-5 pb-10"
-      header={<TopBar showBack showAvatar={false} title={t('editor.newProgram')} />}
+      header={<TopBar showBack title={t('editor.newProgram')} />}
     >
       <Card>
         <View className="gap-4">

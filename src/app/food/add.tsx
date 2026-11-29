@@ -123,14 +123,7 @@ const AddFood = () => {
   return (
     <Screen
       contentClassName="px-5"
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('diary.addTitle')}
-          subtitle={t(`diary.meal.${meal}`)}
-        />
-      }
+      header={<TopBar showBack title={t('diary.addTitle')} subtitle={t(`diary.meal.${meal}`)} />}
     >
       <View className="mt-2">
         <Input

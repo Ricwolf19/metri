@@ -39,7 +39,7 @@ const FoodDetail = () => {
 
   if (!food) {
     return (
-      <Screen contentClassName="px-5" header={<TopBar showBack showAvatar={false} />}>
+      <Screen contentClassName="px-5" header={<TopBar showBack />}>
         <Text className="mt-8 text-sm text-ink-400">{t('food.notFound')}</Text>
       </Screen>
     );
@@ -66,12 +66,7 @@ const FoodDetail = () => {
       scroll
       contentClassName="px-5 pb-10"
       header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={view.name}
-          subtitle={t(`food.category.${food.raw.category}`)}
-        />
+        <TopBar showBack title={view.name} subtitle={t(`food.category.${food.raw.category}`)} />
       }
     >
       <SectionLabel label={t('food.per100')} className="mt-2" />

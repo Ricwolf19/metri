@@ -79,14 +79,7 @@ const NewFood = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('diary.newFood')}
-          subtitle={t('diary.newFoodSubtitle')}
-        />
-      }
+      header={<TopBar showBack title={t('diary.newFood')} subtitle={t('diary.newFoodSubtitle')} />}
       footer={
         <Button
           label={t('editor.save')}

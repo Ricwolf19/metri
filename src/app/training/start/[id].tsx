@@ -152,7 +152,6 @@ const StartProgram = () => {
   const header = (
     <TopBar
       showBack
-      showAvatar={false}
       title={program.name}
       subtitle={problems.length ? t('start.problemsTitle') : t('start.scheduleTitle')}
     />

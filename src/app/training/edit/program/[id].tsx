@@ -157,12 +157,7 @@ const EditProgram = () => {
     <Screen
       edges={['top']}
       header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={name.trim() || program.name}
-          subtitle={t('editor.editProgram')}
-        />
+        <TopBar showBack title={name.trim() || program.name} subtitle={t('editor.editProgram')} />
       }
       footer={
         <Button

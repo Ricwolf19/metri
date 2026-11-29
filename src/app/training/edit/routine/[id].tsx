@@ -212,7 +212,6 @@ const EditRoutine = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={name.trim() || routineDisplayName(routine, t)}
           subtitle={t('editor.phaseName')}
         />

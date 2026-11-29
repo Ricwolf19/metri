@@ -29,14 +29,7 @@ const ExerciseLibrary = () => {
       scroll={creating}
       edges={['top']}
       contentClassName={creating ? 'px-5 pb-10' : 'px-5 pt-2'}
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('exercise.library')}
-          subtitle={t('exercise.librarySub')}
-        />
-      }
+      header={<TopBar showBack title={t('exercise.library')} subtitle={t('exercise.librarySub')} />}
     >
       {creating ? (
         <NewExerciseForm

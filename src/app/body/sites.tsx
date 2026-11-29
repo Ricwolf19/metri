@@ -22,14 +22,7 @@ const BodySites = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('body.sitesTitle')}
-          subtitle={t('body.sitesSubtitle')}
-        />
-      }
+      header={<TopBar showBack title={t('body.sitesTitle')} subtitle={t('body.sitesSubtitle')} />}
     >
       <SectionLabel label={t('body.sitesCore')} hint={t('body.sitesCoreHint')} className="mt-2" />
       <Card>

@@ -77,7 +77,7 @@ const SignUp = () => {
     <Screen
       scroll
       contentClassName="grow px-5 pb-10"
-      header={<TopBar showBack showAvatar={false} right={<LocaleToggle />} />}
+      header={<TopBar showBack right={<LocaleToggle />} />}
     >
       <View className="mb-4 items-center">
         <BrandMark size={72} />

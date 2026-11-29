@@ -63,12 +63,7 @@ const BodyCalendar = () => {
       scroll
       contentClassName="px-5 pb-10"
       header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('goal.calendarTitle')}
-          subtitle={t('goal.calendarSubtitle')}
-        />
+        <TopBar showBack title={t('goal.calendarTitle')} subtitle={t('goal.calendarSubtitle')} />
       }
     >
       {!goal ? (

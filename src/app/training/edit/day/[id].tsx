@@ -200,7 +200,6 @@ const EditDay = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={draft.name.trim() || dayDisplayName(day, t)}
           subtitle={routine ? routineDisplayName(routine, t) : undefined}
         />

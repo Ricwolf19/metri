@@ -781,7 +781,6 @@ const WorkoutSession = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={day ? dayDisplayName(day, t) : t('training.workout')}
           subtitle={[
             t('training.weekN', { n: log.weekNumber }),

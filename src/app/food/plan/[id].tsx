@@ -34,7 +34,7 @@ const PlanDetail = () => {
   const plan = planById(String(id));
   if (!plan || !user) {
     return (
-      <Screen contentClassName="px-5" header={<TopBar showBack showAvatar={false} />}>
+      <Screen contentClassName="px-5" header={<TopBar showBack />}>
         <Text className="mt-8 text-sm text-ink-400">{t('food.notFound')}</Text>
       </Screen>
     );
@@ -64,14 +64,7 @@ const PlanDetail = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={planName(plan, locale)}
-          subtitle={t('food.planSubtitle')}
-        />
-      }
+      header={<TopBar showBack title={planName(plan, locale)} subtitle={t('food.planSubtitle')} />}
       footer={<Button label={t('food.logPlan')} variant="brand" fullWidth onPress={logDay} />}
     >
       <Card className="mt-2">

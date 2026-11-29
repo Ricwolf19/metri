@@ -78,9 +78,7 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar showBack showAvatar={false} title={title} subtitle={dateKey(entry.checkin.date)} />
-      }
+      header={<TopBar showBack title={title} subtitle={dateKey(entry.checkin.date)} />}
     >
       {isClip ? (
         <ClipPlayer uri={uri} aspect={aspect} />

@@ -54,9 +54,7 @@ const SignIn = () => {
       contentClassName="grow justify-center px-6 py-10"
       // Local users come here to link an account and must be able to leave;
       // iOS has no system back, so show the chevron.
-      header={
-        isLocalOnly ? <TopBar showBack showAvatar={false} right={<LocaleToggle />} /> : undefined
-      }
+      header={isLocalOnly ? <TopBar showBack right={<LocaleToggle />} /> : undefined}
     >
       {isLocalOnly ? null : (
         <View className="absolute right-6 top-3 z-10">

@@ -226,14 +226,7 @@ const BodyCheckin = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('body.checkin')}
-          subtitle={t('body.checkinSubtitle')}
-        />
-      }
+      header={<TopBar showBack title={t('body.checkin')} subtitle={t('body.checkinSubtitle')} />}
       footer={
         <Button
           label={t('editor.save')}

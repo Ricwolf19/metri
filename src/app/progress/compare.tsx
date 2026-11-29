@@ -91,7 +91,7 @@ const CompareContent = () => {
       <Screen
         scroll
         contentClassName="px-5 pb-10"
-        header={<TopBar showBack showAvatar={false} title={t('photos.compare')} />}
+        header={<TopBar showBack title={t('photos.compare')} />}
       >
         <Card>
           <Text className="text-sm text-ink-300">{t('compare.needTwo')}</Text>
@@ -285,7 +285,7 @@ const CompareContent = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={<TopBar showBack showAvatar={false} title={t('photos.compare')} />}
+      header={<TopBar showBack title={t('photos.compare')} />}
     >
       <View className="gap-3">
         <ChipRow items={poseItems} value={pose} onChange={setPoseChoice} bleed={SCREEN_GUTTER} />

@@ -78,12 +78,7 @@ const ExercisePicker = () => {
       edges={['top']}
       contentClassName={creating ? 'px-5 pb-10' : 'px-5 pt-2'}
       header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('editor.pickExercise')}
-          subtitle={dayDisplayName(day, t)}
-        />
+        <TopBar showBack title={t('editor.pickExercise')} subtitle={dayDisplayName(day, t)} />
       }
     >
       {creating ? (

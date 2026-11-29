@@ -67,7 +67,6 @@ const ShareProgram = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={t('programShare.title')}
           subtitle={'codes' in built ? built.name : undefined}
         />

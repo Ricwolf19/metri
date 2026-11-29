@@ -129,7 +129,7 @@ const ShareContent = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={<TopBar showBack showAvatar={false} title={t('progressShare.title')} />}
+      header={<TopBar showBack title={t('progressShare.title')} />}
     >
       {/* The card is laid out at its own size and only DRAWN scaled: the capture
           renders the view itself, so the PNG is the full card either way. */}

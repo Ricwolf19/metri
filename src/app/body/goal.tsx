@@ -168,9 +168,7 @@ const BodyGoalEditor = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar showBack showAvatar={false} title={t('goal.title')} subtitle={t('goal.subtitle')} />
-      }
+      header={<TopBar showBack title={t('goal.title')} subtitle={t('goal.subtitle')} />}
       footer={
         <Button
           label={t('goal.start')}

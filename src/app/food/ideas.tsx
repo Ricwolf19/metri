@@ -76,14 +76,7 @@ const FoodIdeas = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={t('food.ideasTitle')}
-          subtitle={t('food.ideasSubtitle')}
-        />
-      }
+      header={<TopBar showBack title={t('food.ideasTitle')} subtitle={t('food.ideasSubtitle')} />}
     >
       <SectionLabel label={t('food.plans')} hint={t('food.plansHint')} className="mt-2" />
       <View className="gap-3">

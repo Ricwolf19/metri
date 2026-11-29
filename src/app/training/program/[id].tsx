@@ -178,7 +178,6 @@ const ProgramDetail = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={preset?.name ?? program.name}
           subtitle={t('training.phasesWeeks', { phases: tree.routines.length, weeks: totalWeeks })}
         />

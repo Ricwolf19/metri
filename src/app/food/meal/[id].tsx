@@ -43,7 +43,7 @@ const MealDetail = () => {
 
   if (!meal || !user) {
     return (
-      <Screen contentClassName="px-5" header={<TopBar showBack showAvatar={false} />}>
+      <Screen contentClassName="px-5" header={<TopBar showBack />}>
         <Text className="mt-8 text-sm text-ink-400">{t('food.notFound')}</Text>
       </Screen>
     );
@@ -75,14 +75,7 @@ const MealDetail = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar
-          showBack
-          showAvatar={false}
-          title={mealName(meal, locale)}
-          subtitle={t('food.mealIdea')}
-        />
-      }
+      header={<TopBar showBack title={mealName(meal, locale)} subtitle={t('food.mealIdea')} />}
       footer={<Button label={t('food.logMeal')} variant="brand" fullWidth onPress={logIt} />}
     >
       <SectionLabel label={t('food.totals')} className="mt-2" />

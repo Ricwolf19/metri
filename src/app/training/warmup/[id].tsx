@@ -144,7 +144,6 @@ const WarmupDetail = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={isNew ? t('warmup.create') : (copy?.name ?? '')}
           subtitle={t(kind === 'warmup' ? 'warmup.sectionWarmup' : 'warmup.sectionMobility')}
         />

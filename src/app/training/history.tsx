@@ -80,7 +80,6 @@ const History = () => {
       header={
         <TopBar
           showBack
-          showAvatar={false}
           title={t('training.sessions')}
           subtitle={programName ?? t('training.sessionsSub')}
         />

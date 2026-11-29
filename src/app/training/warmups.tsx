@@ -38,9 +38,7 @@ const Warmups = () => {
       scroll
       edges={['top']}
       contentClassName="px-5 pb-10"
-      header={
-        <TopBar showBack showAvatar={false} title={t('warmup.title')} subtitle={t('warmup.sub')} />
-      }
+      header={<TopBar showBack title={t('warmup.title')} subtitle={t('warmup.sub')} />}
     >
       <Card className="mb-2 border-brand/25 bg-brand/5">
         <Text className="text-sm leading-6 text-ink-200">{t('warmup.why')}</Text>

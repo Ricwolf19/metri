@@ -206,7 +206,7 @@ const ScanProgram = () => {
       scroll
       edges={['top']}
       contentClassName="px-5 pb-10"
-      header={<TopBar showBack showAvatar={false} title={t('programShare.scanTitle')} />}
+      header={<TopBar showBack title={t('programShare.scanTitle')} />}
     >
       {body}
       <BlockingOverlay

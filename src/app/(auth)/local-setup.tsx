@@ -49,7 +49,7 @@ const LocalSetup = () => {
     <Screen
       scroll
       contentClassName="grow px-5 pb-10"
-      header={<TopBar showBack showAvatar={false} right={<LocaleToggle />} />}
+      header={<TopBar showBack right={<LocaleToggle />} />}
     >
       <ScreenTitle title={t('auth.localTitle')} subtitle={t('auth.localSubtitle')} />
 
