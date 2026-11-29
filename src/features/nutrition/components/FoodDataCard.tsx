@@ -86,7 +86,8 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
         toast.error(t('plan.importErrFailed'));
         return;
       }
-      toast.success(t('foodData.imported', { added: result.added, skipped: result.skipped }));
+      // New foods land in "My foods", a list the diary does not show: say so too.
+      toast.success(t(result.foods ? 'foodData.importedFoods' : 'foodData.imported', result));
     });
 
   /** The confirm's lines: what lands and when, what is skipped, what cannot be read and why. */
@@ -113,7 +114,9 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
 
   const review = (file: FoodFile) => {
     const plan = previewFoodImport(userId, file);
-    if (plan.entries.length) {
+    // A new food of the lifter's own is news on its own: a file that brings only foods
+    // (its entries all logged already, or none at all) still has something to write.
+    if (plan.entries.length || plan.foods.length) {
       dialog.confirm({
         title: t('foodData.confirmTitle'),
         message: summary(plan, file),
@@ -123,8 +126,9 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
       return;
     }
     // Nothing would land: say why, with nothing to confirm.
+    const read = file.entries.length || file.foods.length;
     dialog.show({
-      title: t(file.entries.length ? 'foodData.nothingNewTitle' : 'foodData.nothingReadTitle'),
+      title: t(read ? 'foodData.nothingNewTitle' : 'foodData.nothingReadTitle'),
       message: summary(plan, file),
       actions: [{ label: t('common.close'), style: 'cancel' }],
     });
@@ -143,7 +147,11 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
     if (text === null) return;
     const read = readFoodFile(text, localDateKey());
     if (!read.ok) toast.error(t(READ_ERROR[read.reason]));
-    else if (!read.file.entries.length && !read.file.invalidRows.length) {
+    else if (
+      !read.file.entries.length &&
+      !read.file.invalidRows.length &&
+      !read.file.foods.length
+    ) {
       toast.info(t('foodData.errEmpty'));
     } else review(read.file);
   };

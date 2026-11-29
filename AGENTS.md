@@ -1254,8 +1254,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   Every row is untrusted: a real day not after today, a known meal, a name of at most 120
   characters, finite numbers under `LIMIT`; a bad row is named by its spreadsheet row number
   (blank lines count, a quoted line break does not) and never sinks the rest. The confirm — new
-  entries, their days, what is skipped, the unreadable rows as spans — comes before any write;
-  the write is ONE transaction, planned again inside it, behind the overlay. An entry is a
+  entries, their days, what is skipped, the lifter's own foods it adds, the unreadable rows as
+  spans — comes before any write, and a new own food is news by itself: a file whose entries are
+  all logged already, or that holds only foods, still imports them (it used to answer "Nothing
+  new" over "Your own foods added: 1", or refuse the file as having no entries). The write is ONE
+  transaction, planned again inside it, behind the overlay. An entry is a
   snapshot like a quick add (`food_id` NULL; an export's link to a catalogue food or to one of the
   file's own foods survives), with a fresh id, the importer as owner, `updatedAt` now and
   `createdAt` on its own day in file order. Duplicates (same user, date, meal, folded name, grams,

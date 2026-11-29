@@ -771,6 +771,8 @@ export const es: Record<TranslationKey, string> = {
   'foodData.nothingNewTitle': 'No hay nada nuevo que importar',
   'foodData.nothingReadTitle': 'No se pudo leer nada de ese archivo',
   'foodData.imported': 'Historial importado. Registros nuevos: {added}, ya estaban: {skipped}.',
+  'foodData.importedFoods':
+    'Historial importado. Registros nuevos: {added}, ya estaban: {skipped}, alimentos propios agregados: {foods}.',
   'foodData.errUnreadable': 'Ese archivo no es un CSV de comidas ni una exportación de metri.',
   'foodData.errColumns':
     'Ese CSV necesita al menos las columnas de fecha, comida, alimento y kcal.',

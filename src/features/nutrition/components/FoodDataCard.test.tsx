@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
-import { planFoodImport, type FoodFile, type FoodImportPlan } from '../food-import';
+import { entryKey, planFoodImport, type FoodFile, type FoodImportPlan } from '../food-import';
 import { FoodDataCard } from './FoodDataCard';
 
 // Jest hoists `jest.mock` above the imports: only `mock`-prefixed names may be
@@ -21,11 +21,19 @@ jest.mock('@/features/plan/export', () => ({
 }));
 // The database stays out: the preview is the real plan against what the test says is logged.
 const mockPreview = jest.fn<(userId: string, file: FoodFile) => FoodImportPlan>();
-const mockImport = jest.fn();
+const mockImport = jest.fn<() => { added: number; skipped: number; foods: number }>();
 jest.mock('../food-data.repo', () => ({
   previewFoodImport: (userId: string, file: FoodFile) => mockPreview(userId, file),
   importFoodFile: () => mockImport(),
   diaryRows: () => [],
+}));
+// The overlay's frame never comes under Jest: the card's work runs on the press.
+jest.mock('@/lib/useBlockingTask', () => ({
+  useBlockingTask: () => ({
+    busy: null,
+    start: (_kind: string, work: () => void) => work(),
+    onShow: () => {},
+  }),
 }));
 jest.mock('@/lib/telemetry', () => ({ captureError: jest.fn() }));
 const mockConfirm = jest.fn();
@@ -43,6 +51,12 @@ const CSV = [
   '2026-03-03,lunch,Rice,150,195',
   '2026-03-03,brunch,Rice,150,195',
 ].join('\n');
+
+const BAR = { id: 'f-1', name: 'Protein bar', kcal: 380, proteinG: 30, carbsG: 40, fatG: 10 };
+
+/** A metri food export: the lifter's own foods, and the diary entries given. */
+const exportOf = (foodLogs: object[]) =>
+  JSON.stringify({ app: 'metri', exportVersion: 8, data: { customFoods: [BAR], foodLogs } });
 
 const pick = async (text: string | null) => {
   mockPick.mockResolvedValue(text);
@@ -82,6 +96,59 @@ describe('FoodDataCard', () => {
     const [{ title, message }] = mockShow.mock.calls[0] as [{ title: string; message: string }];
     expect(title).toBe('Nothing new to import');
     expect(message).toContain('Already in your diary, skipped: 2');
+    expect(mockConfirm).not.toHaveBeenCalled();
+  });
+
+  // A new food of the lifter's own is something to import: the dialog said "Nothing new to
+  // import" over "Your own foods added: 1", and wrote nothing.
+  it("imports a file whose only news is the lifter's own foods", async () => {
+    const entry = { date: '2026-03-02', meal: 'snack', name: 'Protein bar', grams: 60, kcal: 228 };
+    mockPreview.mockImplementation((_userId, file) =>
+      planFoodImport(file, file.entries.map(entryKey), [], () => 'id'),
+    );
+    mockImport.mockReturnValue({ added: 0, skipped: 1, foods: 1 });
+
+    await pick(exportOf([entry]));
+
+    await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+    const [{ message, onConfirm }] = mockConfirm.mock.calls[0] as [
+      { message: string; onConfirm: () => void },
+    ];
+    expect(message).toContain('Already in your diary, skipped: 1');
+    expect(message).toContain('Your own foods added: 1');
+    expect(mockShow).not.toHaveBeenCalled();
+
+    onConfirm();
+    expect(mockImport).toHaveBeenCalledTimes(1);
+    expect(mockToast.success).toHaveBeenCalledWith(
+      'Food history imported. New entries: 0, already there: 1, your own foods added: 1.',
+    );
+  });
+
+  // A file of foods and no diary was refused as "no food entries".
+  it('reads a file that holds only foods', async () => {
+    mockImport.mockReturnValue({ added: 0, skipped: 0, foods: 1 });
+
+    await pick(exportOf([]));
+
+    await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+    const [{ message, onConfirm }] = mockConfirm.mock.calls[0] as [
+      { message: string; onConfirm: () => void },
+    ];
+    expect(message).toBe('Your own foods added: 1');
+    expect(mockToast.info).not.toHaveBeenCalled();
+    onConfirm();
+    expect(mockImport).toHaveBeenCalledTimes(1);
+  });
+
+  it('says nothing is new when the file only repeats foods already saved', async () => {
+    mockPreview.mockImplementation(() => ({ entries: [], skipped: 0, foods: [] }));
+
+    await pick(exportOf([]));
+
+    await waitFor(() => expect(mockShow).toHaveBeenCalledTimes(1));
+    const [{ title }] = mockShow.mock.calls[0] as [{ title: string }];
+    expect(title).toBe('Nothing new to import');
     expect(mockConfirm).not.toHaveBeenCalled();
   });
 

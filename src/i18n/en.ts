@@ -757,6 +757,8 @@ export const en = {
   'foodData.nothingNewTitle': 'Nothing new to import',
   'foodData.nothingReadTitle': 'Nothing in that file could be read',
   'foodData.imported': 'Food history imported. New entries: {added}, already there: {skipped}.',
+  'foodData.importedFoods':
+    'Food history imported. New entries: {added}, already there: {skipped}, your own foods added: {foods}.',
   'foodData.errUnreadable': "That file isn't a food CSV or a metri export.",
   'foodData.errColumns': 'That CSV needs at least the date, meal, food and kcal columns.',
   'foodData.errEmpty': 'That file has no food entries.',
