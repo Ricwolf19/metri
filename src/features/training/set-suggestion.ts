@@ -1,15 +1,18 @@
 import type { LoadDetail, SetGroup } from '@/db/schema';
 import { DAY_MS } from '@/lib/date';
 
+import { RIR_OPEN_END } from './effort-mode';
 import type { LoadLadder } from './load-rounding';
 import {
   ASSUMED_REST_SECONDS,
   COMPARABLE_N,
+  EPLEY_DIVISOR,
   fatigueAfter,
   loadFor,
   preFatigue,
   recordEstimate,
   repsToFailure,
+  rirOfRpe,
   strengthOf,
   trendEstimate,
   type RatedSession,
@@ -55,6 +58,13 @@ const BIG_STEP = 0.95;
 const MAX_EXTRA_REPS = 5;
 /** Two loads this close are the same load. */
 const SAME_LOAD = 0.01;
+/** Without an effort to solve from, set 1 repeats a set this many reps either side of the range. */
+const NEAR_REPS = 2;
+/** An RPE target on a half point (7.5) is met by either whole reserve beside it. */
+const RPE_SLACK = 0.5;
+
+/** How much a comparable session counts by its distance in reps to failure: half at the edge (±3). */
+const nearness = (dn: number): number => 1 - dn / (2 * COMPARABLE_N);
 
 type RowEffort =
   | { kind: 'failure' }
@@ -91,7 +101,7 @@ export const rowPlanOf = (group: SetGroup): RowPlan => {
     return {
       ...plan,
       effort: { kind: 'rpe', value: group.rpe },
-      rirMid: Math.min(5, Math.max(0, 10 - group.rpe)),
+      rirMid: Math.min(RIR_OPEN_END, Math.max(0, rirOfRpe(group.rpe))),
     };
   }
   if (group.percent1Rm != null) {
@@ -226,7 +236,7 @@ const onTarget = (set: RatedSet, plan: RowPlan): boolean => {
     case 'rir':
       return set.rir >= plan.effort.min && set.rir <= plan.effort.max;
     case 'rpe':
-      return Math.abs(set.rir - (10 - plan.effort.value)) <= 0.5;
+      return Math.abs(set.rir - rirOfRpe(plan.effort.value)) <= RPE_SLACK;
     default:
       return false;
   }
@@ -251,7 +261,8 @@ const repeatFirst = (input: Input): SetSuggestion => {
   const usable = kindOk(input);
   for (const session of history.sessions) {
     const set = session.sets.find(
-      (s) => usable(s) && s.weightKg > 0 && s.reps >= row.lo - 2 && s.reps <= row.hi + 2,
+      (s) =>
+        usable(s) && s.weightKg > 0 && s.reps >= row.lo - NEAR_REPS && s.reps <= row.hi + NEAR_REPS,
     );
     if (set) return repeated(input, set, 'asLastTime', null);
   }
@@ -289,7 +300,7 @@ const firstSet = (input: Input): SetSuggestion => {
   let rough: boolean;
   if (close.length) {
     freshS = weightedMean(
-      close.map((r, i) => ({ v: r.fresh, w: RECENCY[i] * (1 - r.dn / 6) * weightOf(r.set) })),
+      close.map((r, i) => ({ v: r.fresh, w: RECENCY[i] * nearness(r.dn) * weightOf(r.set) })),
     );
     rough = old(close[0].session.startedAt);
   } else {
@@ -338,7 +349,11 @@ const fromToday = (input: Input, anchor: RatedSet): SetSuggestion => {
   return solved(input, sStar, 'today', anchorNumber, false);
 };
 
-/** Body weight (or every set at 0 kg): the load is held and the reps are the progression. */
+/**
+ * Body weight (or every set at 0 kg): the load is held and the reps are the
+ * progression. At a held load S scales with `EPLEY_DIVISOR + n`, so a change
+ * in strength is a change in the reps to failure: n' = (30 + n) × k − 30.
+ */
 const suggestReps = (input: Input): SetSuggestion => {
   const { row, today, history, priorToday, anchorNumber, plannedRestSeconds, now } = input;
   const anchor = today[today.length - 1];
@@ -355,7 +370,8 @@ const suggestReps = (input: Input): SetSuggestion => {
       (onTarget(anchor, anchorRow) && samePlan(row, anchorRow))
     )
       return reps(anchor.reps, 'today', anchorNumber);
-    const rtf = (30 + anchor.n) * (1 - fatigueAfter(anchor, plannedRestSeconds)) - 30;
+    const rtf =
+      (EPLEY_DIVISOR + anchor.n) * (1 - fatigueAfter(anchor, plannedRestSeconds)) - EPLEY_DIVISOR;
     return reps(Math.floor(rtf - rirMid), 'today', anchorNumber);
   }
   const atLoad = history.sessions.flatMap((session) => {
@@ -366,11 +382,15 @@ const suggestReps = (input: Input): SetSuggestion => {
   if (rirMid == null || !rated.length) return reps(atLoad[0].set.reps, 'asLastTime', null);
   const fresh = weightedMean(
     rated.map((r, i) => ({
-      v: (30 + r.set.n) / carriedFatigue(r.session, r.set) / (1 - preFatigue(r.session.prior)) - 30,
+      v:
+        (EPLEY_DIVISOR + r.set.n) /
+          carriedFatigue(r.session, r.set) /
+          (1 - preFatigue(r.session.prior)) -
+        EPLEY_DIVISOR,
       w: RECENCY[i],
     })),
   );
-  const rtf = (30 + fresh) * (1 - preFatigue(priorToday)) - 30;
+  const rtf = (EPLEY_DIVISOR + fresh) * (1 - preFatigue(priorToday)) - EPLEY_DIVISOR;
   return reps(
     Math.floor(rtf - rirMid),
     'history',

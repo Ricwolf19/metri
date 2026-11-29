@@ -50,6 +50,13 @@ const COMPARABLE_RIR = 2;
 export const NORMAL_VARIATION = 0.03;
 /** The rest a logged set is assumed to have had when none was recorded. */
 export const ASSUMED_REST_SECONDS = 120;
+/** Epley's divisor: each rep to failure is worth a thirtieth of the weight. */
+export const EPLEY_DIVISOR = 30;
+/** The top of the RPE scale: RPE 10 is failure, so the reserve is what is left under it. */
+const RPE_MAX = 10;
+
+/** The reps in reserve an RPE names: RPE 8 is 2 left. */
+export const rirOfRpe = (rpe: number): number => RPE_MAX - rpe;
 
 /**
  * Equipment whose number is not the load: body mass is not in `weight_kg`, and
@@ -128,7 +135,7 @@ export const rateSet = (row: SetReading, ordinal: number): RatedSet => {
   };
   if (row.isFailure) return read(0, true);
   if (row.rir != null) return read(row.rir, true);
-  if (row.rpe != null) return read(10 - row.rpe, true);
+  if (row.rpe != null) return read(rirOfRpe(row.rpe), true);
   return read(0, false);
 };
 
@@ -154,7 +161,7 @@ export const rateSessions = (
   }));
 
 /** Epley on the reps to failure; a single (or less) is the weight itself. */
-export const epleyFactor = (n: number): number => (n <= 1 ? 1 : 1 + n / 30);
+export const epleyFactor = (n: number): number => (n <= 1 ? 1 : 1 + n / EPLEY_DIVISOR);
 
 export const strengthOf = (weightKg: number, n: number): number => weightKg * epleyFactor(n);
 
@@ -162,7 +169,8 @@ export const strengthOf = (weightKg: number, n: number): number => weightKg * ep
 export const loadFor = (s: number, n: number): number => s / epleyFactor(n);
 
 /** The reps to failure S allows at `weightKg` (the inverse, for n ≥ 1). */
-export const repsToFailure = (s: number, weightKg: number): number => 30 * (s / weightKg - 1);
+export const repsToFailure = (s: number, weightKg: number): number =>
+  EPLEY_DIVISOR * (s / weightKg - 1);
 
 const estimate = (set: RatedSet, loadless: boolean, maxN: number, maxRir: number): number | null =>
   set.weightKg > 0 &&
