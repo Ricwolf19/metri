@@ -50,7 +50,7 @@ export const tintedFill = (under: Fill, { token, alpha }: Tint): Fill => {
 };
 
 /** `rgba(r,g,b,a)` for a fill: the colour stops take a string. */
-const fillRgba = (fill: Fill, alpha: number): string =>
+export const fillRgba = (fill: Fill, alpha: number): string =>
   `rgba(${channelsOf(fill).join(',')},${alpha})`;
 
 export type FadeEdge = 'left' | 'right' | 'top' | 'bottom';
@@ -110,10 +110,12 @@ const STOPS = Array.from({ length: STOP_COUNT }, (_, i) => {
 
 /**
  * The eased ramp in ONE colour, from `alpha` where it starts to clear where it
- * ends. One colour throughout, only its alpha moving: no grey band in the middle
+ * ends: an edge fade (opaque surface into the scroller) and the hold button's
+ * soft leading edge (its fill's own tint into nothing) are the same curve.
+ * One colour throughout, only its alpha moving: no grey band in the middle
  * whichever space the platform interpolates in.
  */
-const easedRamp = (
+export const easedRamp = (
   fill: Fill,
   alpha: number,
   direction: string,

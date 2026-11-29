@@ -6,7 +6,15 @@ import { describe, expect, it } from 'vitest';
 
 import { THEME_VARS, tokenRgba } from '@/theme/tokens';
 
-import { FADE_SIZE, fadeStyle, hiddenEnds, surfaceFill, tintedFill } from './edge-fade';
+import {
+  FADE_SIZE,
+  easedRamp,
+  fadeStyle,
+  fillRgba,
+  hiddenEnds,
+  surfaceFill,
+  tintedFill,
+} from './edge-fade';
 import { SHEET_GUTTER } from './gutter';
 
 describe('hiddenEnds', () => {
@@ -162,5 +170,20 @@ describe('tintedFill', () => {
     const g = gradientOf(fadeStyle(fill, 'right'));
     expect(g.colorStops[0].color).toBe('rgba(40,23,26,1)');
     expect(g.colorStops.at(-1)?.color).toBe('rgba(40,23,26,0)');
+  });
+});
+
+describe('easedRamp', () => {
+  // The hold button's soft leading edge: its fill's own tint, eased into nothing.
+  it('runs one colour from the given alpha to clear on the same curve', () => {
+    const [ramp] = easedRamp(THEME_VARS['--red-500'], 0.3, 'to right') as Gradient[];
+    expect(ramp.direction).toBe('to right');
+    expect(ramp.colorStops[0].color).toBe(fillRgba(THEME_VARS['--red-500'], 0.3));
+    expect(ramp.colorStops.at(-1)?.color).toBe(fillRgba(THEME_VARS['--red-500'], 0));
+    const full = curveOf(fadeStyle(surfaceFill('base'), 'left'));
+    ramp.colorStops.forEach((stop, i) => {
+      const alpha = Number(/,([\d.]+)\)$/.exec(stop.color)?.[1]);
+      expect(alpha).toBeCloseTo(full[i].alpha * 0.3, 3);
+    });
   });
 });

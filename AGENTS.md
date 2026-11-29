@@ -180,7 +180,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Editors** buffer a draft + `dirty`, persist structure (add/delete/reorder) immediately, and
   guard leaving with `useUnsavedGuard` (Save & leave / Discard / Cancel). Every irreversible action
   is a `<HoldButton>` (press-and-hold) — inline and inside dialogs (`style: 'destructive'` renders
-  one; `ghost` draws only the glyph, for an irreversible action sitting among inputs). Its firing is the component's OWN timer (armed on press-in, disarmed on press-out), never
+  one; `ghost` draws only the glyph, for an irreversible action sitting among inputs). Its fill
+  leads with a soft edge (`SOFT_EDGE`, a ramp in the fill's own tint, on a track that runs that
+  far past the button so the solid part still reaches the end as it fires): paint only, where a
+  hard line used to sweep across. Its firing is the component's OWN timer (armed on press-in,
+  disarmed on press-out), never
   `Pressable.onLongPress`: Pressability drops its long-press timer when the finger drifts more
   than ten points while the press stays active, so a thumb that moved watched the fill reach
   100 % and nothing fire. **A toast only tells what the screen can't show** (owner's call,
