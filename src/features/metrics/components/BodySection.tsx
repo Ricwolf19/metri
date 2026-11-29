@@ -22,10 +22,9 @@ import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import type { MetricsSectionProps } from '../sections';
-
-const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
 const TONE_CLASS = { good: 'text-brand', info: 'text-ink-300', warn: 'text-amber-500' } as const;
 
@@ -39,6 +38,7 @@ export const BodySection = ({ headerRight }: MetricsSectionProps) => {
   const router = useRouter();
   const { user } = useAuth();
   const { dateKey, dayMonth } = useDateFormat();
+  const { num, signed } = useNumberFormat();
   const units = settings.getUnits();
   const [weighing, setWeighing] = useState(false);
   const log = useBodyLog(user?.id ?? '', user?.sex ?? null);
@@ -76,7 +76,7 @@ export const BodySection = ({ headerRight }: MetricsSectionProps) => {
         <View className="flex-row">
           <Stat
             label={t('body.weekAverage')}
-            value={thisWeek?.avgKg != null ? String(fromKg(thisWeek.avgKg, units)) : '—'}
+            value={thisWeek?.avgKg != null ? num(fromKg(thisWeek.avgKg, units)) : '—'}
             unit={units}
           />
           <Stat

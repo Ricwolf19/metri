@@ -11,6 +11,7 @@ import { Text, View } from 'react-native';
 import { CartesianChart, Line } from 'victory-native';
 
 import { useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { tokenHex } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme-context';
 
@@ -56,7 +57,7 @@ type Props = {
   /** When a point is, for the readout ("12 Nov", "week of 3 Nov"). */
   formatX?: (x: number, series: Series) => string;
   unit?: string;
-  /** How a value reads; one decimal by default. */
+  /** How a value reads, on the axis too; one decimal in the lifter's number style by default. */
   yFormat?: (value: number) => string;
   height?: number;
 };
@@ -97,10 +98,15 @@ export const TrendChart = ({
   xLabels,
   formatX,
   unit = '',
-  yFormat = (v) => String(Math.round(v * 10) / 10),
+  yFormat,
   height = 132,
 }: Props) => {
   const t = useT();
+  const { num, compact } = useNumberFormat();
+  const tenth = (v: number) => Math.round(v * 10) / 10;
+  const valueText = yFormat ?? ((v: number) => num(tenth(v)));
+  // The axis is a narrow column beside the plot: four digits there read "23.4k".
+  const axisText = yFormat ?? ((v: number) => compact(tenth(v)));
   const { brand } = useTheme();
   const ink500 = tokenHex('--ink-500');
   const ink400 = tokenHex('--ink-400');
@@ -123,10 +129,10 @@ export const TrendChart = ({
   const summary = extent
     ? t('chart.summary', {
         series: seriesLabel ?? '',
-        first: `${yFormat(extent.first)} ${unit}`.trim(),
-        last: `${yFormat(extent.last)} ${unit}`.trim(),
-        min: `${yFormat(extent.min)} ${unit}`.trim(),
-        max: `${yFormat(extent.max)} ${unit}`.trim(),
+        first: `${valueText(extent.first)} ${unit}`.trim(),
+        last: `${valueText(extent.last)} ${unit}`.trim(),
+        min: `${valueText(extent.min)} ${unit}`.trim(),
+        max: `${valueText(extent.max)} ${unit}`.trim(),
       })
     : t('chart.empty');
 
@@ -158,7 +164,7 @@ export const TrendChart = ({
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={summary}>
       <ChartReadout
-        value={active ? yFormat(active.y) : '—'}
+        value={active ? valueText(active.y) : '—'}
         unit={active ? unit : undefined}
         caption={caption}
       />
@@ -282,7 +288,7 @@ export const TrendChart = ({
         {axis ? (
           <View className="ml-2 justify-between" style={{ height }}>
             {axis.map((v, i) => (
-              <AxisValue key={i} value={yFormat(v)} />
+              <AxisValue key={i} value={axisText(v)} />
             ))}
           </View>
         ) : null}

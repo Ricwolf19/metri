@@ -61,9 +61,10 @@ describe('HealthSection', () => {
         average: { steps: 8100, activeKcal: null, sleepMin: 420 },
       },
     });
+    // The tile is tight and reads "4.2k"; the line under it has the room for the full number.
     expect(screen.getByText('4.2k')).toBeOnTheScreen();
     expect(screen.getByText('7:25')).toBeOnTheScreen();
-    expect(screen.getByText('7-day average: 8.1k steps · 7:00 h sleep')).toBeOnTheScreen();
+    expect(screen.getByText('7-day average: 8,100 steps · 7:00 h sleep')).toBeOnTheScreen();
     expect(
       screen.getByText('Not shared: active energy. Allow it under Manage access.'),
     ).toBeOnTheScreen();

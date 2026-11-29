@@ -5,6 +5,7 @@ import { useT } from '@/i18n';
 import { muscleHeadKey, type MuscleHead } from '@/features/training/muscles';
 import type { MuscleBalance, MuscleFatigue, MuscleStrength } from '@/features/training/muscle-load';
 import { balanceFill, DETRAINED_DAYS } from '@/features/training/muscle-colors';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 export type MuscleDetail = {
@@ -34,6 +35,7 @@ const Row = ({ label, value }: { label: string; value: string }) => (
 
 const HeadBlock = ({ head, detail }: { head: MuscleHead; detail: MuscleDetail }) => {
   const t = useT();
+  const { num } = useNumberFormat();
   const theme = useTheme();
   const { balance, fatigue, strength, exercises } = detail;
 
@@ -49,7 +51,7 @@ const HeadBlock = ({ head, detail }: { head: MuscleHead; detail: MuscleDetail })
         </Text>
       </View>
 
-      <Row label={t('stats.weeklySets')} value={String(balance.sets)} />
+      <Row label={t('stats.weeklySets')} value={num(balance.sets)} />
       <Row label={t('stats.fatigue')} value={`${Math.round(fatigue.index * 100)}%`} />
       <Row
         label={t('stats.lastTrained')}
@@ -62,7 +64,7 @@ const HeadBlock = ({ head, detail }: { head: MuscleHead; detail: MuscleDetail })
         }
       />
       {strength.bestE1rmKg != null ? (
-        <Row label={t('stats.bestE1rm')} value={`${strength.bestE1rmKg} kg`} />
+        <Row label={t('stats.bestE1rm')} value={`${num(strength.bestE1rmKg)} kg`} />
       ) : null}
       {strength.daysSince != null && strength.daysSince >= DETRAINED_DAYS ? (
         <Text className="mt-2 text-xs leading-5 text-amber-500">{t('stats.detrained')}</Text>
@@ -78,7 +80,7 @@ const HeadBlock = ({ head, detail }: { head: MuscleHead; detail: MuscleDetail })
               <Text className="flex-1 text-xs text-ink-300" numberOfLines={1}>
                 {e.name}
               </Text>
-              <Text className="ml-3 text-xs text-ink-500">{e.sets}</Text>
+              <Text className="ml-3 text-xs text-ink-500">{num(e.sets)}</Text>
             </View>
           ))}
         </View>

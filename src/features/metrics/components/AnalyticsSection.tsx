@@ -56,13 +56,13 @@ import { dateFromKey } from '@/features/training/dates';
 import { fromKgHalf } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useEquipmentUnits } from '@/lib/useUnits';
 import { dayStartMs } from '@/lib/date';
 import { useFocusRead } from '@/lib/useFocusRead';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
-import { fmtVol } from '../format';
 import { useWeeklyVolume } from '../MetricsData';
 import type { MetricsSectionProps } from '../sections';
 
@@ -89,6 +89,7 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
   // Volume rows are kg from SQL; everything shown converts and rounds to the half.
   const { units: unit } = useEquipmentUnits();
   const { date: formatDate, dayMonth, month: monthName } = useDateFormat();
+  const { num } = useNumberFormat();
   const today = useTodayKey();
 
   const [view, setView] = useState<MapView>('balance');
@@ -208,6 +209,7 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
   const hasSets = sets.length > 0;
   const hasVolume = volume.some((w) => w.volume > 0);
   const rate = adherence ? adherenceRate(adherence) : null;
+  const avgRir = averageRir(effort);
 
   const monthBars: BarDatum[] = months.map((m) => {
     const first = dateFromKey(`${m.month}-01`);
@@ -215,7 +217,7 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
       label: monthName(first),
       caption: monthName(first, 'long'),
       value: m.count,
-      display: String(m.count),
+      display: num(m.count),
     };
   });
   const volumeBars: BarDatum[] = volume.map((w) => {
@@ -224,7 +226,8 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
       label: start,
       caption: t('chart.weekOf', { date: start }),
       value: w.volume,
-      display: fmtVol(fromKgHalf(w.volume, unit)),
+      // The readout above the bars has the room: the full number, never "23.4k".
+      display: num(fromKgHalf(w.volume, unit)),
     };
   });
 
@@ -313,9 +316,9 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
 
       <SectionLabel label={t('stats.training')} />
       <Card className="flex-row">
-        <Stat label={t('stats.workouts')} value={String(counts?.total ?? 0)} />
-        <Stat label={t('stats.thisMonth')} value={String(counts?.thisMonth ?? 0)} />
-        <Stat label={t('stats.weeklySets')} value={String(Math.round(totalFractional))} />
+        <Stat label={t('stats.workouts')} value={num(counts?.total ?? 0)} />
+        <Stat label={t('stats.thisMonth')} value={num(counts?.thisMonth ?? 0)} />
+        <Stat label={t('stats.weeklySets')} value={num(Math.round(totalFractional))} />
       </Card>
 
       <Card className="mt-3">
@@ -343,8 +346,11 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
       <SectionLabel label={t('stats.effort')} hint={t('stats.effortHint')} />
       <Card>
         <View className="flex-row">
-          <Stat label={t('stats.hardSets')} value={String(hardSetCount(effort))} />
-          <Stat label={t('stats.avgRir')} value={averageRir(effort)?.toFixed(1) ?? '—'} />
+          <Stat label={t('stats.hardSets')} value={num(hardSetCount(effort))} />
+          <Stat
+            label={t('stats.avgRir')}
+            value={avgRir == null ? '—' : num(avgRir, { decimals: 1 })}
+          />
           <Stat label={t('stats.onTarget')} value={rate == null ? '—' : `${rate}%`} />
         </View>
         {rate == null ? (
@@ -354,10 +360,10 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
         ) : (
           <View className="mt-3 gap-1">
             <Text className="text-xs text-ink-400">
-              {t('stats.effortEasy')}: {adherence?.easy ?? 0}
+              {t('stats.effortEasy')}: {num(adherence?.easy ?? 0)}
             </Text>
             <Text className="text-xs text-ink-400">
-              {t('stats.effortHard')}: {adherence?.hard ?? 0}
+              {t('stats.effortHard')}: {num(adherence?.hard ?? 0)}
             </Text>
           </View>
         )}
@@ -381,7 +387,7 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
                   {w.completedAt ? formatDate(w.completedAt) : '—'}
                 </Text>
                 <Text className="mt-0.5 text-xs text-ink-400" numberOfLines={1}>
-                  {t('stats.setsCount', { n: w.setCount })} · {fmtVol(fromKgHalf(w.volumeKg, unit))}{' '}
+                  {t('stats.setsCount', { n: w.setCount })} · {num(fromKgHalf(w.volumeKg, unit))}{' '}
                   {unit}
                 </Text>
               </View>

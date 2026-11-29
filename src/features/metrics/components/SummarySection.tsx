@@ -9,14 +9,15 @@ import { fromKgHalf } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useFocusRead } from '@/lib/useFocusRead';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
-import { fmtVol } from '../format';
 import { useWeeklyVolume } from '../MetricsData';
 import type { MetricsSectionProps } from '../sections';
 
 /** The two numbers that answer "how am I doing" without scrolling: streak and this week's volume. */
 export const SummarySection = ({ headerRight }: MetricsSectionProps) => {
   const t = useT();
+  const { compact } = useNumberFormat();
   const { user } = useAuth();
   const userId = user?.id ?? '';
 
@@ -37,7 +38,7 @@ export const SummarySection = ({ headerRight }: MetricsSectionProps) => {
         <Stat label={t('metrics.streak')} value={`${streak}`} unit={t('metrics.days')} />
         <Stat
           label={t('metrics.weekVolume')}
-          value={fmtVol(fromKgHalf(volume[volume.length - 1]?.volume ?? 0, unit))}
+          value={compact(fromKgHalf(volume[volume.length - 1]?.volume ?? 0, unit))}
           unit={unit}
         />
       </Card>

@@ -6,8 +6,8 @@ import { installHealthProvider, openHealthSettings } from '@/features/health/hea
 import { HEALTH_METRICS, sleepParts, type HealthMetric } from '@/features/health/health-summary';
 import { useHealthData } from '@/features/health/useHealthData';
 import { useT, type TranslationKey } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
-import { fmtVol } from '../format';
 import type { MetricsSectionProps } from '../sections';
 
 const METRIC_NAME: Record<HealthMetric, TranslationKey> = {
@@ -29,6 +29,7 @@ const sleepText = (minutes: number): string => {
  */
 export const HealthSection = ({ headerRight }: MetricsSectionProps) => {
   const t = useT();
+  const { num, compact } = useNumberFormat();
   const router = useRouter();
   const { state, connect, disconnect } = useHealthData();
 
@@ -69,9 +70,7 @@ export const HealthSection = ({ headerRight }: MetricsSectionProps) => {
         const { summary, granted } = state;
         const missing = HEALTH_METRICS.filter((m) => !granted.includes(m));
         const avg = [
-          summary.average.steps != null
-            ? t('health.avgSteps', { n: fmtVol(summary.average.steps) })
-            : null,
+          summary.average.steps != null ? t('health.avgSteps', { n: summary.average.steps }) : null,
           summary.average.activeKcal != null
             ? t('health.avgKcal', { n: summary.average.activeKcal })
             : null,
@@ -84,11 +83,12 @@ export const HealthSection = ({ headerRight }: MetricsSectionProps) => {
             <View className="flex-row">
               <Stat
                 label={t('health.stepsToday')}
-                value={summary.today.steps != null ? fmtVol(summary.today.steps) : '—'}
+                // Three tiles to a row: the one place steps read "4.2k".
+                value={summary.today.steps != null ? compact(summary.today.steps) : '—'}
               />
               <Stat
                 label={t('health.activeToday')}
-                value={summary.today.activeKcal != null ? String(summary.today.activeKcal) : '—'}
+                value={summary.today.activeKcal != null ? num(summary.today.activeKcal) : '—'}
                 unit="kcal"
               />
               <Stat

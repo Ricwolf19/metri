@@ -389,14 +389,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (Mexico's convention, like the es-MX dates: "23.000" reads as 23 there). Rounding stays the
   caller's; a change is signed `+` / `−` and a zero carries no sign. A pure helper that writes a
   number takes the style as a REQUIRED argument (`weightText(kg, unit, style)`, `describeLoad`,
-  `setText` — as `effortWords` takes the mode), and a number
-  handed to `t` is written by the same rules (`interpolate`) — a year or an id goes in as a string.
-  A text field never groups: a draft stays machine text, and a `decimal-pad` field (`Input`,
-  `SetInput`, the picker field) writes the style's decimal separator over whatever it holds
-  (`fieldText`) — `parseDecimal` reads either back. The provider holds the format, so a switch re-renders behind the same overlay as a language
-  switch; headless surfaces (the widget, calendar titles) read the stored one (`tFor`'s default,
-  `storedNumberStyle`). Exported files keep machine numbers and stored strings (a kept calculator
-  result) stay as stored.
+  `setText` — as `effortWords` takes the mode), and a number handed to `t` is written by the same
+  rules (`interpolate`) — a year or an id goes in as a string. The compact "23.4k" (`compact`) is
+  only for a tight spot — a Metrics tile (the week's volume, today's steps) and a chart's axis; a
+  readout, a sentence or a list line writes the whole number. A text field never groups: a draft
+  stays machine text, and a `decimal-pad` field (`Input`, `SetInput`, the picker field) writes the
+  style's decimal separator over whatever it holds (`fieldText`) — `parseDecimal` reads either
+  back. The provider holds the format, so a switch re-renders behind the same overlay as a
+  language switch; headless surfaces (the widget, calendar titles) read the stored one (`tFor`'s
+  default, `storedNumberStyle`). Exported files keep machine numbers and stored strings (a kept
+  calculator result) stay as stored.
 - **Section headers** are `<SectionLabel label hint>`; the hint always stacks below the label (a
   label + hint on one `justify-between` row overflows in ES).
 - **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
