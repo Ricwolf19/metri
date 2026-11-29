@@ -28,6 +28,7 @@ import { closeSession } from '@/features/training/close-session';
 import { isReopened } from '@/features/training/session-end';
 import { activeWorkoutQuery } from '@/features/training/session.repo';
 import { useAutoAdherence } from '@/features/training/useAutoAdherence';
+import { useRetiredBadgeNotes } from '@/features/training/useRetiredBadgeNotes';
 import { SpotlightProvider } from '@/features/spotlight/SpotlightProvider';
 import { useAutoSync } from '@/features/sync/useAutoSync';
 import { useWidgetSync } from '@/features/widget/useWidgetSync';
@@ -167,6 +168,8 @@ const TabsLayout = () => {
   useQuickActions(isReady && isAuthenticated && !!user?.onboardedAt);
   // The opt-in phone-calendar mirror of the plan's training days.
   useCalendarSync(user?.id);
+  // Exercise-level badges are retired: what was typed there joins the exercise's note, once.
+  useRetiredBadgeNotes(user?.id);
 
   // Focus mode: an in-progress session owns the app. Fresh (today, <8h) →
   // jump straight into it on launch; stale → ask whether to save or discard.

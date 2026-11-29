@@ -22,9 +22,14 @@ export const getExerciseSetting = (userId: string, exerciseId: string): Exercise
     .where(and(eq(exerciseSettings.userId, userId), eq(exerciseSettings.exerciseId, exerciseId)))
     .all()[0] ?? null;
 
+/**
+ * What the app writes. No `badges`: an exercise's own cues are retired (a cue
+ * is an instruction of the ROUTINE, on its slot; setup lives in the personal
+ * note, `noteRetiredBadges`). The synced column stays as wire format and
+ * nothing reads it for display or seeding.
+ */
 export type SettingPatch = {
   restSeconds?: number | null;
-  badges?: string[] | null;
   alternativeExerciseIds?: string[] | null;
   /** Written by the session's weight sheet and by the machine plates/stack
    * chooser (`machineLoadKind`); it is not a slot field and never propagates. */
@@ -49,13 +54,14 @@ export const exerciseSettingsQuery = (userId: string, exerciseIds: string[]) =>
  * own (`catalogRestSeconds`), so a new slot, a swap and a mid-session add all
  * agree, and settings propagation compares against the same baseline (and,
  * with nothing saved, the rule older builds seeded with: `legacyRestSeconds`).
+ * Never cues: a new slot starts with none, whatever an older build saved on
+ * the exercise.
  */
 export const slotSeed = (
-  preset: Pick<ExerciseSetting, 'restSeconds' | 'badges' | 'alternativeExerciseIds'> | null,
+  preset: Pick<ExerciseSetting, 'restSeconds' | 'alternativeExerciseIds'> | null,
   fallbackRest: number = DEFAULT_REST,
-): Pick<WorkoutDayExercise, 'defaultRestSeconds' | 'badges' | 'alternativeExerciseIds'> => ({
+): Pick<WorkoutDayExercise, 'defaultRestSeconds' | 'alternativeExerciseIds'> => ({
   defaultRestSeconds: preset?.restSeconds ?? fallbackRest,
-  badges: preset?.badges?.length ? preset.badges : null,
   alternativeExerciseIds: preset?.alternativeExerciseIds?.length
     ? preset.alternativeExerciseIds
     : null,
@@ -94,7 +100,8 @@ const sameValue = (a: unknown, b: unknown): boolean =>
 
 const isEmptyList = (v: unknown): boolean => v == null || (Array.isArray(v) && v.length === 0);
 
-const SLOT_FIELDS = ['defaultRestSeconds', 'badges', 'alternativeExerciseIds'] as const;
+// Cues are not among them: they are the routine's, written on the slot alone.
+const SLOT_FIELDS = ['defaultRestSeconds', 'alternativeExerciseIds'] as const;
 type SlotField = (typeof SLOT_FIELDS)[number];
 
 /**
@@ -116,8 +123,8 @@ const propagateSettingsToEnrolled = (
   const before = slotSeed(previous, fallbackRest);
   const after = slotSeed(current, fallbackRest);
   // The rest is in play when the SAVED rest changed: a first save of exactly the
-  // default still reaches slots on the legacy rule, and a badge or load edit
-  // never re-rests anything.
+  // default still reaches slots on the legacy rule, and an alternatives or load
+  // edit never re-rests anything.
   const fields = SLOT_FIELDS.filter((f) =>
     f === 'defaultRestSeconds'
       ? !sameValue(previous?.restSeconds, current?.restSeconds)
@@ -157,13 +164,6 @@ const propagateSettingsToEnrolled = (
       .set({ ...Object.fromEntries(changed.map((f) => [f, after[f]])), updatedAt: now })
       .where(eq(workoutDayExercises.id, slot.id))
       .run();
-    propagateSlotMeta(
-      slot.id,
-      {
-        ...(changed.includes('defaultRestSeconds') ? { rest: true } : {}),
-        ...(changed.includes('badges') ? { badges: after.badges ?? [] } : {}),
-      },
-      userId,
-    );
+    if (changed.includes('defaultRestSeconds')) propagateSlotMeta(slot.id, { rest: true }, userId);
   }
 };

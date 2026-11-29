@@ -9,8 +9,9 @@ import { useTheme } from '@/theme/theme-context';
 
 import { badgeLabel } from '../programs/badge-copy';
 
-/** Chip list + add field for short technique badges ("CON PAUSA"), capped at
- * MAX_BADGES; used by the slot editor and the per-exercise defaults. */
+/** Chip list + add field for a slot's cues ("PAUSA", "MISMO PESO"), capped at
+ * MAX_BADGES: the routine's instructions for the exercise, edited in the slot
+ * editor only — the exercise's own setup lives in its personal note. */
 export const BadgesEditor = ({
   value,
   onChange,
