@@ -218,7 +218,9 @@ const WorkoutSession = () => {
   const prefillKey = prefillSourceKey(log?.plannedSnapshot ?? []);
   const previousBySlot = useMemo(() => {
     if (!log?.plannedSnapshot) return new Map<string, PreviousSession | null>();
-    return new Map(log.plannedSnapshot.map((p) => [p.slotId, previousSessionSets(p.exerciseId)]));
+    return new Map(
+      log.plannedSnapshot.map((p) => [p.slotId, previousSessionSets(log.userId, p.exerciseId)]),
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [log?.id, prefillKey]);
   // What each card needs to know about its exercise beyond the snapshot, keyed
@@ -257,7 +259,7 @@ const WorkoutSession = () => {
     return new Map(
       log.plannedSnapshot.map((p) => [
         p.slotId,
-        suggestedWeight(p.exerciseId, p.setGroups[0]?.reps ?? 8, 2),
+        suggestedWeight(log.userId, p.exerciseId, p.setGroups[0]?.reps ?? 8, 2),
       ]),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
