@@ -1,0 +1,333 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  dateSpan,
+  entryKey,
+  planFoodImport,
+  readFoodFile,
+  rowSpans,
+  type FileFood,
+  type FoodEntry,
+  type FoodFile,
+} from './food-import';
+import { FOOD_EXAMPLE } from './food-prompt';
+import { FOODS } from './foods.data';
+
+const TODAY = '2026-11-29';
+
+const read = (text: string): FoodFile => {
+  const result = readFoodFile(text, TODAY);
+  if (!result.ok) throw new Error(`expected a file, got ${result.reason}`);
+  return result.file;
+};
+
+describe('readFoodFile — CSV', () => {
+  it('reads the English header with every column', () => {
+    const file = read(
+      'date,meal,food,grams,kcal,protein_g,carbs_g,fat_g,fiber_g\n' +
+        '2026-03-02,lunch,Rice,150,195,4.1,42.3,0.4,0.6',
+    );
+    expect(file).toEqual({
+      entries: [
+        {
+          row: 2,
+          date: '2026-03-02',
+          meal: 'lunch',
+          name: 'Rice',
+          grams: 150,
+          kcal: 195,
+          proteinG: 4.1,
+          carbsG: 42.3,
+          fatG: 0.4,
+          fiberG: 0.6,
+          foodId: null,
+        },
+      ],
+      invalidRows: [],
+      foods: [],
+    });
+  });
+
+  it('reads a Spanish spreadsheet: its headers, semicolons, decimal commas and meal words', () => {
+    const file = read(
+      '\uFEFFFecha;Comida;Alimento;Gramos;Kcal;Proteína (g);Carbohidratos (g);Grasa (g);Fibra (g)\r\n' +
+        '2026-03-02;Desayuno;Avena;60;227;8,4;40;4;6\r\n' +
+        '2026-03-02;Colación;"Barra; proteína";;210,5;20;22;7;\r\n',
+    );
+    expect(file.invalidRows).toEqual([]);
+    expect(
+      file.entries.map((e) => [e.meal, e.name, e.grams, e.kcal, e.proteinG, e.fiberG]),
+    ).toEqual([
+      ['breakfast', 'Avena', 60, 227, 8.4, 6],
+      ['snack', 'Barra; proteína', null, 211, 20, 0],
+    ]);
+  });
+
+  it('needs only the date, meal, food and kcal, leaving the macros at zero like a quick add', () => {
+    const [entry] = read('meal,food,kcal,date\nsnack, Black  coffee ,5,2026-03-02').entries;
+    expect(entry).toMatchObject({
+      meal: 'snack',
+      name: 'Black coffee',
+      kcal: 5,
+      grams: null,
+      proteinG: 0,
+      carbsG: 0,
+      fatG: 0,
+      fiberG: 0,
+    });
+  });
+
+  it('names every row it cannot read by its spreadsheet number, and keeps the rest', () => {
+    const file = read(
+      [
+        'date,meal,food,grams,kcal,protein_g',
+        '2026-03-02,lunch,Rice,150,195,4', // 2
+        '2026-02-30,lunch,Rice,150,195,4', // 3: no such day
+        '2026-12-01,lunch,Rice,150,195,4', // 4: after today
+        '02/03/2026,lunch,Rice,150,195,4', // 5: not YYYY-MM-DD
+        '2026-03-02,brunch,Rice,150,195,4', // 6: no such meal
+        '2026-03-02,lunch,,150,195,4', // 7: no name
+        '2026-03-02,lunch,Rice,150,,4', // 8: no kcal
+        '2026-03-02,lunch,Rice,150,-5,4', // 9: below zero
+        '2026-03-02,lunch,Rice,150,195,abc', // 10: not a number
+        '2026-03-02,lunch,Rice,150,99999,4', // 11: past the cap
+        '2026-03-02,lunch,Rice,1e3,195,4', // 12: an exponent
+        `2026-03-02,lunch,${'x'.repeat(121)},150,195,4`, // 13: name too long
+        '', // 14: blank, skipped but counted
+        '2026-03-03,dinner,Soup,0,120,6', // 15: zero grams = none given
+      ].join('\n'),
+    );
+    expect(file.entries.map((e) => e.row)).toEqual([2, 15]);
+    expect(file.entries[1].grams).toBeNull();
+    expect(file.invalidRows).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+  });
+
+  it('reads both decimal marks when a number carries grouping', () => {
+    const file = read(
+      'date;meal;food;kcal\n2026-03-02;lunch;A;1.250,4\n2026-03-02;lunch;B;1,250.4',
+    );
+    expect(file.entries.map((e) => e.kcal)).toEqual([1250, 1250]);
+  });
+
+  it('asks for the columns it needs', () => {
+    expect(readFoodFile('date,meal,kcal\n2026-03-02,lunch,100', TODAY)).toEqual({
+      ok: false,
+      reason: 'columns',
+    });
+  });
+
+  it('reads an empty file, or a header alone, as nothing', () => {
+    const nothing = { entries: [], invalidRows: [], foods: [] };
+    expect(read('')).toEqual(nothing);
+    expect(read('date,meal,food,kcal\r\n')).toEqual(nothing);
+  });
+
+  it("reads the food AI prompt's own example without a bad row", () => {
+    const file = read(FOOD_EXAMPLE);
+    expect(file.invalidRows).toEqual([]);
+    expect(file.entries.map((e) => e.name)).toEqual([
+      'Rolled oats',
+      'Whole milk',
+      'Chicken breast, grilled',
+      'Protein bar',
+    ]);
+  });
+});
+
+describe('readFoodFile — JSON', () => {
+  it('reads a plain list with the CSV keys, numbers as numbers or as text', () => {
+    const file = read(
+      JSON.stringify([
+        {
+          date: '2026-03-02',
+          meal: 'dinner',
+          food: 'Salmon',
+          grams: 180,
+          kcal: 367,
+          protein_g: 39.6,
+        },
+        {
+          fecha: '2026-03-02',
+          comida: 'cena',
+          alimento: 'Arroz',
+          gramos: '150',
+          kcal: '195',
+          proteinG: '4,1',
+        },
+        { date: '2026-03-02', meal: 'dinner' },
+        'not an entry',
+      ]),
+    );
+    expect(file.entries.map((e) => [e.name, e.meal, e.grams, e.proteinG])).toEqual([
+      ['Salmon', 'dinner', 180, 39.6],
+      ['Arroz', 'dinner', 150, 4.1],
+    ]);
+    expect(file.invalidRows).toEqual([3, 4]);
+  });
+
+  it("reads only a metri export's food: its own foods and each entry's link", () => {
+    const catalog = FOODS[0].id;
+    const doc = {
+      app: 'metri',
+      exportVersion: 8,
+      data: {
+        customFoods: [
+          {
+            id: 'f1',
+            name: 'Protein bar',
+            kcal: 350,
+            proteinG: 30,
+            carbsG: 40,
+            fatG: 9,
+            fiberG: 5,
+            servingG: 60,
+          },
+          { id: 'f-bad', name: '', kcal: 10 },
+        ],
+        foodLogs: [
+          {
+            date: '2026-03-02',
+            meal: 'snack',
+            foodId: 'f1',
+            name: 'Protein bar',
+            grams: 60,
+            kcal: 210,
+            proteinG: 18,
+          },
+          {
+            date: '2026-03-02',
+            meal: 'lunch',
+            foodId: catalog,
+            name: 'Chicken',
+            grams: 150,
+            kcal: 248,
+          },
+          {
+            date: '2026-03-02',
+            meal: 'lunch',
+            foodId: 'deleted-food',
+            name: 'Old food',
+            kcal: 100,
+          },
+          { date: '2026-03-02', meal: 'lunch', foodId: 'f-bad', name: 'Bad food', kcal: 10 },
+          { date: '2026-03-02', meal: 'brunch', name: 'Unknown meal', kcal: 10 },
+        ],
+        programs: [{ id: 'p', name: 'Not food' }],
+      },
+    };
+    const file = read(JSON.stringify(doc));
+    expect(file.foods.map((f) => f.id)).toEqual(['f1']);
+    expect(file.entries.map((e) => e.foodId)).toEqual(['f1', catalog, null, null]);
+    expect(file.invalidRows).toEqual([5]);
+  });
+
+  it.each([2, 4, 8])('reads a version %i export', (exportVersion) => {
+    const doc = {
+      app: 'metri',
+      exportVersion,
+      data: { foodLogs: [{ date: '2026-03-02', meal: 'lunch', name: 'Rice', kcal: 195 }] },
+    };
+    expect(read(JSON.stringify(doc)).entries).toHaveLength(1);
+  });
+
+  it('answers version for a newer export and unreadable for anything else', () => {
+    const newer = JSON.stringify({ app: 'metri', exportVersion: 99, data: {} });
+    expect(readFoodFile(newer, TODAY)).toEqual({ ok: false, reason: 'version' });
+    expect(readFoodFile(JSON.stringify({ entries: [] }), TODAY)).toEqual({
+      ok: false,
+      reason: 'unreadable',
+    });
+    expect(readFoodFile('{ not json', TODAY)).toEqual({ ok: false, reason: 'unreadable' });
+  });
+});
+
+describe('planFoodImport', () => {
+  const entry = (over: Partial<FoodEntry> = {}): FoodEntry => ({
+    row: 2,
+    date: '2026-03-02',
+    meal: 'snack',
+    name: 'Egg',
+    grams: 50,
+    kcal: 72,
+    proteinG: 6,
+    carbsG: 0,
+    fatG: 5,
+    fiberG: 0,
+    foodId: null,
+    ...over,
+  });
+  const fileOf = (entries: FoodEntry[], foods: FileFood[] = []): FoodFile => ({
+    entries,
+    invalidRows: [],
+    foods,
+  });
+  const counter = () => {
+    let n = 0;
+    return () => `new-${(n += 1)}`;
+  };
+
+  it('skips what the diary already holds, folded and rounded as stored', () => {
+    const logged = [
+      entryKey({ date: '2026-03-02', meal: 'snack', name: '  EGG ', grams: 50.04, kcal: 72.4 }),
+    ];
+    const plan = planFoodImport(
+      fileOf([entry(), entry({ row: 3, meal: 'lunch' })]),
+      logged,
+      [],
+      counter(),
+    );
+    expect(plan.skipped).toBe(1);
+    expect(plan.entries.map((e) => e.row)).toEqual([3]);
+  });
+
+  // Two eggs logged one by one are two entries: collapsing them lost one on every round trip.
+  it('counts copies: both identical entries land, and a re-import adds neither', () => {
+    const twice = fileOf([entry(), entry({ row: 3 })]);
+    expect(planFoodImport(twice, [], [], counter()).entries).toHaveLength(2);
+    expect(planFoodImport(twice, [entryKey(entry())], [], counter()).entries).toHaveLength(1);
+    const both = [entryKey(entry()), entryKey(entry())];
+    expect(planFoodImport(twice, both, [], counter())).toMatchObject({ entries: [], skipped: 2 });
+  });
+
+  it("reuses the lifter's own copy of a food, collapses the file's twins and relinks the entries", () => {
+    const bar: FileFood = {
+      id: 'f1',
+      name: 'Protein bar',
+      kcal: 350,
+      proteinG: 30,
+      carbsG: 40,
+      fatG: 9,
+      fiberG: 5,
+      servingG: 60,
+    };
+    const file = fileOf(
+      [
+        entry({ foodId: 'f1' }),
+        entry({ row: 3, name: 'Shake', foodId: 'f2' }),
+        entry({ row: 4, name: 'Shake too', foodId: 'f3' }),
+        entry({ row: 5, name: 'Chicken', foodId: FOODS[0].id }),
+      ],
+      [bar, { ...bar, id: 'f2', name: 'Shake' }, { ...bar, id: 'f3', name: 'shake' }],
+    );
+    const plan = planFoodImport(file, [], [{ ...bar, id: 'mine' }], counter());
+    expect(plan.foods).toEqual([{ ...bar, id: 'new-1', name: 'Shake' }]);
+    expect(plan.entries.map((e) => e.foodId)).toEqual(['mine', 'new-1', 'new-1', FOODS[0].id]);
+  });
+});
+
+describe('rowSpans / dateSpan', () => {
+  it('joins runs of rows, and counts the rows past the spans it lists', () => {
+    expect(rowSpans([9, 4, 10, 11, 17])).toEqual({ text: '4, 9–11, 17', more: 0 });
+    expect(rowSpans([1, 3, 5, 7, 9, 11, 13, 14, 15])).toEqual({
+      text: '1, 3, 5, 7, 9, 11',
+      more: 3,
+    });
+  });
+
+  it('spans the first and last day', () => {
+    expect(
+      dateSpan([{ date: '2026-03-05' }, { date: '2026-01-02' }, { date: '2026-02-01' }]),
+    ).toEqual({ from: '2026-01-02', to: '2026-03-05' });
+    expect(dateSpan([])).toBeNull();
+  });
+});

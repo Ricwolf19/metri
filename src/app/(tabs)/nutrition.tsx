@@ -21,9 +21,12 @@ import { WeightVsTargetCard } from '@/features/body/components/WeightVsTargetCar
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
 import { addDays } from '@/features/body/weekly';
 import { DayTotalsCard } from '@/features/nutrition/components/DayTotalsCard';
+import { FoodDataCard } from '@/features/nutrition/components/FoodDataCard';
 import { MealBlock } from '@/features/nutrition/components/MealBlock';
 import { MEALS } from '@/features/nutrition/diary';
+import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { useDiary } from '@/features/nutrition/useDiary';
+import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -165,6 +168,15 @@ const Nutrition = () => {
           <WeightVsTargetCard row={thisWeekRow} />
         </FadeInUp>
       ) : null}
+
+      {/* The diary in and out, last: a tool, kept out of the day's way. */}
+      <FadeInUp delay={180}>
+        <SectionLabel label={t('foodData.title')} />
+        <View className="gap-3">
+          <FoodDataCard userId={user.id} />
+          <AiPromptCard body={t('foodData.aiPromptBody')} prompt={buildFoodPrompt} />
+        </View>
+      </FadeInUp>
     </Screen>
   );
 };
