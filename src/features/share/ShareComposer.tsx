@@ -49,7 +49,16 @@ export const ShareComposer = ({ data }: { data: SessionShareData }) => {
   const look = looks.includes(picked) ? picked : looks[0];
   const previewHeight = composerPreviewHeight(windowHeight);
 
+  // The page under the lifter's finger is the style picked, from the first frame
+  // of a drag: settling only on `onMomentumScrollEnd` let a Share tapped mid-fling
+  // capture the style left behind, and iOS fires no momentum end at all for a
+  // drag released right on a page. A jump from the style picker scrolls the pager
+  // itself, and must not flick the selection through the pages it passes.
+  const dragging = useRef(false);
+  const settle = (offsetX: number) =>
+    setPicked(looks[settledPage(offsetX, pageWidth, looks.length)]);
   const pick = (next: ShareLook) => {
+    dragging.current = false;
     setPicked(next);
     pager.current?.scrollTo({ x: looks.indexOf(next) * pageWidth, animated: true });
   };
@@ -76,9 +85,18 @@ export const ShareComposer = ({ data }: { data: SessionShareData }) => {
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             overScrollMode="never"
-            onMomentumScrollEnd={(e) =>
-              setPicked(looks[settledPage(e.nativeEvent.contentOffset.x, pageWidth, looks.length)])
-            }
+            scrollEventThrottle={32}
+            onScrollBeginDrag={() => {
+              dragging.current = true;
+            }}
+            onScroll={(e) => {
+              if (dragging.current) settle(e.nativeEvent.contentOffset.x);
+            }}
+            onScrollEndDrag={(e) => settle(e.nativeEvent.contentOffset.x)}
+            onMomentumScrollEnd={(e) => {
+              dragging.current = false;
+              settle(e.nativeEvent.contentOffset.x);
+            }}
           >
             {looks.map((l) => (
               <View

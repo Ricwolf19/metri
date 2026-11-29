@@ -126,6 +126,38 @@ describe('ShareComposer', () => {
     expect(await shareNow()).toEqual({ width: 1080, height: 810 });
   });
 
+  it('captures the page under the finger mid-drag, and a release on a page settles it', async () => {
+    await open();
+    const [pager] = screen.container.queryAll(
+      (n) => n.type === 'RCTScrollView' && !!n.props.horizontal,
+    );
+    const at = (page: number) => ({
+      nativeEvent: { contentOffset: { x: page * Dimensions.get('window').width, y: 0 } },
+    });
+    // A fling still under way: past halfway to Records, no momentum end yet.
+    await fireEvent(pager, 'scrollBeginDrag', at(0));
+    await fireEvent(pager, 'scroll', at(0.6));
+    expect(screen.getByText('card records story captured')).toBeOnTheScreen();
+    expect(await shareNow()).toEqual({ width: 1080, height: 1920 });
+    // Released right on the sticker's page: iOS sends no momentum end for it.
+    await fireEvent(pager, 'scrollEndDrag', at(2));
+    expect(screen.getByRole('button', { name: 'Sticker', selected: true })).toBeOnTheScreen();
+    expect(await shareNow()).toEqual({ width: 1080, height: 810 });
+  });
+
+  it('jumps from the style picker without flicking through the pages between', async () => {
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: 'Sticker' }));
+    const [pager] = screen.container.queryAll(
+      (n) => n.type === 'RCTScrollView' && !!n.props.horizontal,
+    );
+    // The pager's own animated scroll passes Records on the way: ignored.
+    await fireEvent(pager, 'scroll', {
+      nativeEvent: { contentOffset: { x: Dimensions.get('window').width, y: 0 } },
+    });
+    expect(screen.getByRole('button', { name: 'Sticker', selected: true })).toBeOnTheScreen();
+  });
+
   it('keeps the sticker its own transparent shape: the format stays in view, inert', async () => {
     await open();
     await fireEvent.press(screen.getByRole('button', { name: 'Sticker' }));
