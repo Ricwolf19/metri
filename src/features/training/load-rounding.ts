@@ -47,13 +47,14 @@ const ladderOver = (loads: Loads, unit: Units): LoadLadder => {
   const toKg = (v: number) => unitToKg(v, unit);
   if ('values' in loads) {
     const values = [...loads.values].sort((a, b) => a - b);
+    // Heaviest first, once: rounding down takes the first load at or under the target.
+    const descending = [...values].reverse();
     const first = values[0];
     const last = values[values.length - 1];
     return {
-      roundDown: (kg) =>
-        toKg([...values].reverse().find((v) => v <= toUnit(kg) * TOLERANCE + EPS) ?? first),
+      roundDown: (kg) => toKg(descending.find((v) => v <= toUnit(kg) * TOLERANCE + EPS) ?? first),
       stepUp: (kg) => toKg(values.find((v) => v > toUnit(kg) + EPS) ?? last),
-      stepDown: (kg) => toKg([...values].reverse().find((v) => v < toUnit(kg) - EPS) ?? first),
+      stepDown: (kg) => toKg(descending.find((v) => v < toUnit(kg) - EPS) ?? first),
       lightestKg: toKg(first),
     };
   }
