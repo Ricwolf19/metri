@@ -36,7 +36,7 @@ const SEPARATORS: Record<NumberStyle, { group: string; decimal: string }> = {
   'comma-point': { group: ',', decimal: '.' },
   'point-comma': { group: '.', decimal: ',' },
   // A no-break space: a number never wraps between its groups.
-  'space-comma': { group: ' ', decimal: ',' },
+  'space-comma': { group: '\u00a0', decimal: ',' },
 };
 
 export type NumberOptions = {

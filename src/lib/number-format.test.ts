@@ -12,7 +12,7 @@ import {
 } from './number-format';
 import { parseDecimal } from './numbers';
 
-const NBSP = ' ';
+const NBSP = '\u00a0';
 
 describe('numberText', () => {
   it.each([
