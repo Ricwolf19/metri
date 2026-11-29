@@ -2,10 +2,13 @@ import { Text, View } from 'react-native';
 
 import { ScrollArea, Sheet } from '@/components/ui';
 import { useT } from '@/i18n';
+import { kgToUnit } from '@/features/training/load';
 import { muscleHeadKey, type MuscleHead } from '@/features/training/muscles';
 import type { MuscleBalance, MuscleFatigue, MuscleStrength } from '@/features/training/muscle-load';
 import { balanceFill, DETRAINED_DAYS } from '@/features/training/muscle-colors';
+import type { Units } from '@/lib/storage';
 import { useNumberFormat } from '@/lib/useNumberFormat';
+import { useEquipmentUnits } from '@/lib/useUnits';
 import { useTheme } from '@/theme/theme-context';
 
 export type MuscleDetail = {
@@ -33,7 +36,16 @@ const Row = ({ label, value }: { label: string; value: string }) => (
   </View>
 );
 
-const HeadBlock = ({ head, detail }: { head: MuscleHead; detail: MuscleDetail }) => {
+const HeadBlock = ({
+  head,
+  detail,
+  unit,
+}: {
+  head: MuscleHead;
+  detail: MuscleDetail;
+  /** The equipment unit: an estimated max is measured on the kit, like the sets it came from. */
+  unit: Units;
+}) => {
   const t = useT();
   const { num } = useNumberFormat();
   const theme = useTheme();
@@ -64,7 +76,11 @@ const HeadBlock = ({ head, detail }: { head: MuscleHead; detail: MuscleDetail })
         }
       />
       {strength.bestE1rmKg != null ? (
-        <Row label={t('stats.bestE1rm')} value={`${num(strength.bestE1rmKg)} kg`} />
+        <Row
+          label={t('stats.bestE1rm')}
+          // Rounded once, in the unit shown: kg rounded first drifted a lb gym's numbers.
+          value={`${num(kgToUnit(strength.bestE1rmKg, unit), { maxDecimals: 1 })} ${unit}`}
+        />
       ) : null}
       {strength.daysSince != null && strength.daysSince >= DETRAINED_DAYS ? (
         <Text className="mt-2 text-xs leading-5 text-amber-500">{t('stats.detrained')}</Text>
@@ -92,6 +108,7 @@ const HeadBlock = ({ head, detail }: { head: MuscleHead; detail: MuscleDetail })
 /** Per-muscle breakdown behind a tapped region on the body map. */
 export const MuscleDetailSheet = ({ heads, details, onClose }: Props) => {
   const t = useT();
+  const { units: unit } = useEquipmentUnits();
   return (
     <Sheet visible={heads.length > 0} onClose={onClose} snapPoints={['55%', '92%']} expandable>
       <ScrollArea inSheet className="px-5">
@@ -103,7 +120,7 @@ export const MuscleDetailSheet = ({ heads, details, onClose }: Props) => {
           </Text>
           {heads.map((head) => {
             const detail = details.get(head);
-            return detail ? <HeadBlock key={head} head={head} detail={detail} /> : null;
+            return detail ? <HeadBlock key={head} head={head} detail={detail} unit={unit} /> : null;
           })}
         </View>
       </ScrollArea>

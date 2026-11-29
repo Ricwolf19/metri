@@ -188,7 +188,10 @@ export type MuscleStrength = {
   head: MuscleHead;
   /** Days since this muscle was last trained; null when never. */
   daysSince: number | null;
-  /** Best estimated 1RM among the exercises training it; null when unknown. */
+  /**
+   * Best estimated 1RM among the exercises training it; null when unknown.
+   * Unrounded: the sheet rounds once, in the unit it shows.
+   */
   bestE1rmKg: number | null;
 };
 
@@ -222,7 +225,7 @@ export const muscleStrength = (
     return {
       head,
       daysSince: at == null ? null : Math.floor((now - at) / (24 * MS_PER_HOUR)),
-      bestE1rmKg: best == null ? null : Math.round(best * 10) / 10,
+      bestE1rmKg: best ?? null,
     };
   });
 };

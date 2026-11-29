@@ -210,6 +210,11 @@ describe('muscleStrength', () => {
     expect(chestOf([set({ weightKg: 140, reps: 1, isFailure: true })]).bestE1rmKg).toBe(140);
   });
 
+  // Rounded here, a lb gym's best read 0.1 lb off: the sheet rounds once, in its unit.
+  it('hands the estimate over unrounded', () => {
+    expect(chestOf([set({ weightKg: 100, reps: 5, rir: 2 })]).bestE1rmKg).toBe(100 * (1 + 7 / 30));
+  });
+
   it('ignores sets too far from failure to claim a max', () => {
     // 20 reps would extrapolate to a wildly optimistic 1RM; 4 in reserve is a guess.
     expect(chestOf([set({ weightKg: 60, reps: 20 })]).bestE1rmKg).toBeNull();
