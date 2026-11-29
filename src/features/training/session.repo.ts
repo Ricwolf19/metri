@@ -539,14 +539,14 @@ const renumberSets = (workoutLogId: string, exerciseId: string): void => {
 export type PreviousSession = { logId: string; finishedAt: Date; sets: SetLog[] };
 
 /**
- * The last time this exercise was trained: the newest COMPLETED session with a
- * working set of it — any split, any week — and those sets in order. Set N of
- * the live card is seeded from set N here and the card shows the whole thing
- * as "Last training". The open session is excluded by status, so its own sets
- * never feed back; "last week" (same split at week − 1) was empty in week 1 of
- * every phase and blind to the same exercise on another split.
+ * The last time the lifter trained this exercise: their newest COMPLETED
+ * session with a working set of it — any split, any week — and those sets in
+ * order. Set N of the live card is seeded from set N here and the card shows
+ * the whole thing as "Last training". The open session is excluded by status,
+ * so its own sets never feed back; "last week" (same split at week − 1) was
+ * empty in week 1 of every phase and blind to the same exercise on another split.
  */
-export const previousSessionSets = (exerciseId: string): PreviousSession | null => {
+export const previousSessionSets = (userId: string, exerciseId: string): PreviousSession | null => {
   const [prior] = db
     .select({
       id: workoutLogs.id,
@@ -557,6 +557,8 @@ export const previousSessionSets = (exerciseId: string): PreviousSession | null 
     .innerJoin(setLogs, eq(setLogs.workoutLogId, workoutLogs.id))
     .where(
       and(
+        // The lifter's own history only: sync can hold another account's rows.
+        eq(workoutLogs.userId, userId),
         eq(setLogs.exerciseId, exerciseId),
         eq(setLogs.isWarmup, false),
         eq(workoutLogs.status, 'completed'),
@@ -1122,12 +1124,13 @@ export const sessionSummary = (logId: string, locale: Locale = 'en'): SessionSum
 /* ── Suggested weight (progressive overload) ───────────────────────────────── */
 
 /**
- * Suggest a working weight from the most recently logged working set of this
- * exercise in a completed session: estimate 1RM (Epley) then back-solve for
- * the target reps + RIR. Returns null when there's no history (the user enters
- * it manually).
+ * Suggest a working weight from the lifter's most recently logged working set
+ * of this exercise in a completed session: estimate 1RM (Epley) then
+ * back-solve for the target reps + RIR. Returns null when there's no history
+ * (the user enters it manually).
  */
 export const suggestedWeight = (
+  userId: string,
   exerciseId: string,
   targetReps: number,
   targetRir: number,
@@ -1138,6 +1141,8 @@ export const suggestedWeight = (
     .innerJoin(workoutLogs, eq(workoutLogs.id, setLogs.workoutLogId))
     .where(
       and(
+        // The lifter's own history only: sync can hold another account's rows.
+        eq(workoutLogs.userId, userId),
         eq(setLogs.exerciseId, exerciseId),
         eq(setLogs.isWarmup, false),
         eq(workoutLogs.status, 'completed'),

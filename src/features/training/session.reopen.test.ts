@@ -314,7 +314,7 @@ describe('a reopened session and the program', () => {
         .all()
         .map((r) => r.dayId),
     ).toEqual(['b1']);
-    expect(previousSessionSets('bench')).toBeNull();
+    expect(previousSessionSets('u1', 'bench')).toBeNull();
     // …and the program did not rewind for it.
     expect(position()).toEqual({ routineId: 'p1', week: 2 });
 
