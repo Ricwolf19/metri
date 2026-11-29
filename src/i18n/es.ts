@@ -699,12 +699,20 @@ export const es: Record<TranslationKey, string> = {
   'plan.bulletFuture': 'Futuras apps incluidas (versión para reloj en progreso)',
   'plan.dataTitle': 'Tus datos',
   'plan.dataBody':
-    'Todo en un solo archivo .json: programas, sesiones, series, adherencia, cuerpo y comida. Expórtalo para guardar una copia o moverlo, importa uno para restaurar. Las filas se agregan con ids nuevos, así que importar el mismo archivo dos veces lo duplica.',
+    'Todo en un solo archivo .json: programas, sesiones, series, adherencia, calentamientos, cuerpo y comida. Expórtalo para guardar una copia o moverlo, importa uno para restaurar. Las filas se agregan con ids nuevos, así que importar el mismo archivo dos veces lo duplica.',
   'plan.importPick': 'Importar un archivo .json',
-  'plan.jsonOnly': 'Por ahora, el único formato es JSON.',
+  'plan.dataModules':
+    'El entrenamiento y la comida también viajan por separado, desde el final de las pestañas Entrenar y Nutrición (el diario también en CSV), cada uno con su propio prompt de Llénalo con IA.',
   'plan.exporting': 'Preparando tu archivo…',
   'plan.importing': 'Importando…',
   // Las secciones de datos propias de Entrenar y Nutrición (features/plan, features/nutrition)
+  'trainingData.title': 'Tus datos de entrenamiento',
+  'trainingData.body':
+    'Programas, sesiones, series, adherencia, notas de ejercicios y tus calentamientos en un solo archivo .json. Al importar se lee solo el entrenamiento de un archivo (también de un respaldo completo) y se agrega con ids nuevos, así que el mismo archivo dos veces lo duplica.',
+  'trainingData.export': 'Exportar entrenamiento (.json)',
+  'trainingData.importEmpty': 'Ese archivo no tiene datos de entrenamiento.',
+  'trainingData.aiPromptBody':
+    'Copia un prompt listo, pégalo en cualquier asistente de IA, describe tu historial de entrenamiento y escribirá un archivo .json para importar aquí.',
   'foodData.title': 'Tus datos de alimentación',
   'foodData.body':
     'Trae tu historial de comidas desde una hoja de cálculo, otra app o una IA, o saca tu diario. Lo que ya está en tu diario se omite, así que importar el mismo archivo dos veces no agrega nada.',
@@ -823,8 +831,6 @@ export const es: Record<TranslationKey, string> = {
   'plan.importErrInvalid': 'Ese archivo no coincide con el formato de exportación de Metri.',
   'plan.importErrVersion': 'Esa versión de exportación no es compatible.',
   'plan.aiPromptTitle': 'Llénalo con IA',
-  'plan.aiPromptBody':
-    'Copia un prompt listo, pégalo en cualquier asistente de IA, describe tu historial de entrenamiento y generará un archivo de importación válido.',
   'plan.aiPromptCopy': 'Copiar el prompt de IA',
   'plan.aiPromptCopied': 'Prompt copiado — pégalo en la IA que prefieras.',
   'menu.premium': 'Plan',

@@ -1,16 +1,14 @@
-import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { CheckIcon, StarIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, ScreenTitle, useToast } from '@/components/ui';
+import { Button, Card, Screen, ScreenTitle } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import type { Tier } from '@/features/auth/entitlements';
-import { buildImportPrompt } from '@/features/plan/import-prompt';
 import { DataCard } from '@/features/plan/DataCard';
 import { BodyReportCard } from '@/features/print/BodyReportCard';
-import { useI18n, useT, type TranslationKey } from '@/i18n';
+import { useT, type TranslationKey } from '@/i18n';
 import { WEB_URL } from '@/lib/env';
 import { openExternal } from '@/lib/open-external';
 import { useTheme } from '@/theme/theme-context';
@@ -63,21 +61,15 @@ const TierCard = ({ cardTier, current }: { cardTier: Tier; current: boolean }) =
   );
 };
 
-/** Plan hub: current tier, what each tier adds, export/import + AI import prompt.
+/** Plan hub: current tier, what each tier adds, the full backup and the body report.
  * Export and import are unconditional — no account, no tier. The user's data is never held
- * hostage; sync is the only paid capability (@see entitlements.ts). */
+ * hostage; sync is the only paid capability (@see entitlements.ts). Training and food each
+ * carry their own import, export and AI prompt at the end of their tabs. */
 const Plan = () => {
   const t = useT();
   const { brand } = useTheme();
-  const { locale } = useI18n();
   const router = useRouter();
   const { user, tier, isPremium } = useAuth();
-  const toast = useToast();
-
-  const onCopyPrompt = async () => {
-    await Clipboard.setStringAsync(buildImportPrompt(locale));
-    toast.success(t('plan.aiPromptCopied'));
-  };
 
   return (
     <Screen
@@ -105,22 +97,13 @@ const Plan = () => {
         <TierCard cardTier="premium" current={tier === 'premium'} />
       </View>
 
-      {/* Export / import — the "your data is never held hostage" tools */}
+      {/* The full backup — the "your data is never held hostage" tool — and the body report */}
       <Text className="mb-2 mt-8 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
         {t('plan.dataTitle')}
       </Text>
       <View className="gap-3">
         <DataCard userId={user?.id ?? ''} />
         {user ? <BodyReportCard userId={user.id} sex={user.sex ?? null} /> : null}
-        <Card>
-          <Text className="text-base font-sans-semibold text-ink-50">
-            {t('plan.aiPromptTitle')}
-          </Text>
-          <Text className="mt-1 text-sm leading-6 text-ink-400">{t('plan.aiPromptBody')}</Text>
-          <View className="mt-4">
-            <Button label={t('plan.aiPromptCopy')} variant="secondary" onPress={onCopyPrompt} />
-          </View>
-        </Card>
       </View>
 
       {/* How to get Premium (beta: manual grant) */}

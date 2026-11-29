@@ -75,7 +75,7 @@ export const DataCard = ({ userId }: { userId: string }) => {
         <Button label={t('premium.exportCta')} variant="brand" onPress={onExport} />
         <Button label={t('plan.importPick')} variant="secondary" onPress={() => void onImport()} />
       </View>
-      <Text className="mt-3 text-xs leading-5 text-ink-500">{t('plan.jsonOnly')}</Text>
+      <Text className="mt-3 text-xs leading-5 text-ink-500">{t('plan.dataModules')}</Text>
       <BlockingOverlay
         visible={blocking.busy !== null}
         label={blocking.busy === 'exporting' ? t('plan.exporting') : t('plan.importing')}
