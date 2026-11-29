@@ -21,14 +21,21 @@ import {
   Screen,
   SCREEN_GUTTER,
   SectionLabel,
+  TextLink,
   useDialog,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import {
   ProgramQuickView,
   type QuickViewTarget,
 } from '@/features/training/components/ProgramQuickView';
-import { presetDayName, presetProgramCopy, presetRoutineName } from '@/features/training/programs';
+import {
+  isHomePreset,
+  presetDayName,
+  presetProgramCopy,
+  presetRoutineName,
+} from '@/features/training/programs';
 import { deleteProgramTree } from '@/features/training/authoring.repo';
 import type { EffortMode } from '@/db/schema';
 import { EFFORT_MODES, effortModeFor } from '@/features/training/effort-mode';
@@ -186,6 +193,20 @@ const ProgramDetail = () => {
         >
           {preset?.description ?? (program.description || t('training.noDescription'))}
         </Text>
+        {/* A home preset says plainly what home training cannot do: the guide that
+            explains it, and a gym near you for when the dumbbells stop being enough. */}
+        {isHomePreset(program.id) ? (
+          <View className="-mt-2 mb-5 gap-4">
+            <TextLink
+              size="base"
+              label={t('program.homeGuide')}
+              onPress={() =>
+                router.push({ pathname: '/docs/[id]', params: { id: 'training-at-home' } })
+              }
+            />
+            <NearbyLinks places={['gym']} bleed={SCREEN_GUTTER} />
+          </View>
+        ) : null}
       </FadeInUp>
 
       <SectionLabel label={t('editor.phases')} className="mt-0" />

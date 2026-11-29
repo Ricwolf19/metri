@@ -31,7 +31,7 @@ import { buildImportPrompt } from '@/features/plan/import-prompt';
 import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
 import { isRmTestWeek } from '@/features/training/progression';
 import { ProgramCard } from '@/features/training/components/ProgramCard';
-import { presetProgramCopy } from '@/features/training/programs';
+import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { SplitRow } from '@/features/training/components/SplitRow';
 import { abandonEnrollment, setEnrollmentPosition } from '@/features/training/enroll';
@@ -107,7 +107,11 @@ const Training = () => {
   const pending = nextPendingSplit(days, resolvedIds);
   const activeProgramId = structure?.program?.id ?? null;
   const ownVisible = own.filter((p) => p.id !== activeProgramId);
-  const recommendedVisible = recommended.filter((p) => p.id !== activeProgramId);
+  // The home presets get a section of their own: their kit is what sets them apart.
+  const recommendedVisible = recommended.filter(
+    (p) => p.id !== activeProgramId && !isHomePreset(p.id),
+  );
+  const homeVisible = recommended.filter((p) => p.id !== activeProgramId && isHomePreset(p.id));
 
   const resolvedStatus = new Map<string, WorkoutStatus>(
     completedRows.map((r) => [r.dayId, r.status]),
@@ -299,6 +303,23 @@ const Training = () => {
           />
           <View className="gap-3">
             {recommendedVisible.map((p, i) => (
+              <FadeInUp key={p.id} delay={i * 60}>
+                <ProgramCard program={p} />
+              </FadeInUp>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {homeVisible.length ? (
+        <>
+          <SectionLabel
+            label={t('training.atHome')}
+            hint={t('training.atHomeHint')}
+            className="mt-6"
+          />
+          <View className="gap-3">
+            {homeVisible.map((p, i) => (
               <FadeInUp key={p.id} delay={i * 60}>
                 <ProgramCard program={p} />
               </FadeInUp>

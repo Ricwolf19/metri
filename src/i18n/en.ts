@@ -1118,6 +1118,7 @@ export const en = {
   'program.editSplit': 'Edit this split',
   'program.noSplits': 'This phase has no splits yet.',
   'program.quickViewHint': 'Opens a quick view of its sessions',
+  'program.homeGuide': "What training at home can and can't do",
   'program.effortMode': 'Effort logging',
   'program.effortModeHint':
     "How each set's effort is logged on this program. Metri Foundations starts on Simple.",
@@ -1700,6 +1701,8 @@ export const en = {
   'muscle.adductors': 'Adductors',
   'training.today': 'Today',
   'training.recommended': 'Start here — ready-made plans',
+  'training.atHome': 'Train at home',
+  'training.atHomeHint': 'Dumbbells, a bench, a pull-up bar and bands',
   'training.yourPrograms': 'Your programs',
   'training.start': 'Start',
   'training.phasesWeeks': '{phases} phases · {weeks} weeks',

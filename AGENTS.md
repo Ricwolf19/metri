@@ -887,6 +887,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   by the seed on templates only, edited in the routine editor, clamped by `clampRmTestWeek`).
   `isRmTestWeek` drives the Train-tab chip (`info`) and the workout subtitle; the guide is
   `/docs/when-to-test-rm`.
+- **Metri Home** (`programs/metri-home.ts`: `metri-home-3`/`-4`/`-5`, owner-approved
+  2026-11-29) trains with a pair of dumbbells, a bench, a doorway bar and bands: slot exercises
+  are `dumbbell`, `bodyweight` or `band` only, a kettlebell only among the alternatives, never a
+  barbell, machine or cable (`metri-home.test.ts`, with the weekly volume targets). Every slot is
+  a rep RANGE and one of three kinds (`ramp`, `steady`, `acc`); its week 4 is a REP test — the
+  top set to failure at the week-3 load — not a 1RM, which a home has neither the load nor the
+  safeties for (`when-to-test-rm` says so "At home"). `isHomePreset` sets them apart: the Train
+  tab lists them in their own "Train at home" section after "Recommended", and their program
+  screen links the `training-at-home` guide and a gym near you under the description — the
+  description says plainly what dumbbells cannot build.
 - **The Metrics tab owns no content.** It ships with the sections you write to first (body, then
   photos — a weigh-in never sits below the fold) and renders the registry in
   `features/metrics/sections.ts`,

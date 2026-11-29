@@ -1138,6 +1138,7 @@ export const es: Record<TranslationKey, string> = {
   'program.editSplit': 'Editar este split',
   'program.noSplits': 'Esta fase aún no tiene splits.',
   'program.quickViewHint': 'Abre una vista rápida de sus sesiones',
+  'program.homeGuide': 'Lo que entrenar en casa puede y no puede hacer',
   'program.effortMode': 'Registro del esfuerzo',
   'program.effortModeHint':
     'Cómo se registra el esfuerzo de cada serie en este programa. Metri Cimientos empieza en Sencillo.',
@@ -1725,6 +1726,8 @@ export const es: Record<TranslationKey, string> = {
   'muscle.adductors': 'Aductores',
   'training.today': 'Hoy',
   'training.recommended': 'Empieza aquí — planes listos',
+  'training.atHome': 'Entrena en casa',
+  'training.atHomeHint': 'Mancuernas, un banco, una barra de dominadas y bandas',
   'training.yourPrograms': 'Tus programas',
   'training.start': 'Iniciar',
   'training.phasesWeeks': '{phases} fases · {weeks} semanas',
