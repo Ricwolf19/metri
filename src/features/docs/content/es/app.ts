@@ -53,7 +53,9 @@ importar el mismo archivo dos veces lo duplica.
 Cada ejercicio muestra sus series planificadas y los números de la semana pasada. En cada
 serie registras **peso × reps**, opcionalmente el **RIR** que te quedó, y si llegaste al
 **fallo**. Añade una serie extra cuando el plan se queda corto. Al terminar, un resumen
-muestra volumen, series efectivas, duración y nuevos PR.
+muestra volumen, series efectivas, duración y nuevos PR, con tu **tarjeta para compartir**
+debajo: tócala, o **Compartir** abajo, para elegir un estilo (el resumen, tus récords o un
+sticker sin fondo para ponerlo sobre tu propia foto) y un formato (historia o cuadrado).
 
 Tras una serie arranca el **temporizador de descanso**. Puedes sumar **+30 s**, **+1 min**
 o **+2 min**, o saltarlo. En Android también publica una notificación en la pantalla de
@@ -66,9 +68,9 @@ Cuando el descanso termina, la notificación cambia a "Descanso terminado".
 El **calendario de constancia** muestra un punto por día: **lima** es que entrenaste,
 **rojo** es un día planificado que faltaste, **gris** es descanso. Solo los días
 planificados pueden romper una racha; los no planificados son neutros. Toca cualquier día
-para abrir la **hoja de detalle** con cada serie que registraste y un botón **Compartir este
-día** que genera una tarjeta para publicar o guardar. Desde esa hoja también puedes marcar
-a mano un día pasado.
+para abrir la **hoja de detalle** con cada serie que registraste y un botón para **compartir**
+cada sesión con la misma tarjeta, para publicarla o guardarla. Desde esa hoja también puedes
+marcar a mano un día pasado.
 
 Progreso también sigue tu **peso corporal** (con tu BMR y TDEE de las calculadoras) y tus
 **fotos de progreso**, que puedes comparar lado a lado. Las fotos se quedan en el

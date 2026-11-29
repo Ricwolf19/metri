@@ -48,7 +48,7 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  training data card, file transfer, program QR), body (check-in, goals), nutrition
                  (food diary + its CSV/JSON import), notifications, calculators, widget, legal, home, explore,
                  release (update check + card), quiz, docs (content/{en,es}/*), share (card models
-                 + sheet), spotlight (hold-at-top search), nearby ("near you" Maps searches),
+                 + composer), spotlight (hold-at-top search), nearby ("near you" Maps searches),
                  dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
 src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), small
@@ -636,8 +636,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   of a phase back to the one before; deltas neutral, no colour, no arrows) and the time breakdown
   (`session-timing.ts`), an ESTIMATE that says so: lifting at 40 s a set, rest as recorded (else
   planned, capped by the gap), setup allowances, idle — and with 30 % or more of the sets logged in
-  a batch (under 20 s apart, no rest between) only the total and the timed rests. Reached from the
-  finish it offers "Back to session"; from the day sheet's "Summary" it is read-only. **Reopened**
+  a batch (under 20 s apart, no rest between) only the total and the timed rests. Its share card
+  sits in the page, live, under the top exercise (`ShareCardPreview`: the template itself, scaled;
+  a tap opens the composer), and Share — the screen's one lime action — and Done stay fixed in its
+  bottom bar (`SummaryFooter`; Share only once something was logged). Reached from the finish its
+  top bar offers "Back to session" (`ReopenSessionButton`: a glyph and "Reopen", 44 dp, its
+  meaning in the hint; `canReopenFromSummary`: never on a summary read later, never over another
+  open session); from the day sheet's "Summary" it is read-only. **Reopened**
   = `in_progress` with `completedAt` KEPT (`isReopened`, made only by `reopenWorkout`): it never
   rewinds the program (`advanceUserProgram` moves only on the cursor's own week, so finishing again
   never advances twice) nor touches the day mark, and it is never abandoned — no X,
@@ -649,7 +654,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   an older session's end with today's rule (one saved up to a late tap is no idle time), never
   counts an exercise added today as missed, and the summary, the card and the day sheet write
   weights and durations through the same helpers (`weightText`, `durationText`,
-  `recordedDurationSeconds`). Volumes are summed unrounded and rounded once, in the display unit
+  `recordedDurationSeconds`) — and the summary and the card a set through ONE, `setText`
+  ("60 kg × 8"). Volumes are summed unrounded and rounded once, in the display unit
   (whole kg first read a lb gym's 100 × 20 as "1999.5 lb").
 - **Session history is append-only; deletion is the one undo** — except a logged SET, which the
   lifter reopens in place from the pencil at its row's end (`updateSet`: same ordinal, no rest,
@@ -957,14 +963,31 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   rows sync, and only they travel in an export (v8), always landing as the importer's own. The
   shipped content follows RAMP (raise, activate, mobilise, potentiate) and static
   stretching stays after the session — don't "fix" that into a pre-lift stretch.
-- **Share cards** are two templates, and `useShareCard` has exactly two callers. The SESSION card
-  (owner's call, 2026-11-09: the exercise, plan and day variants are gone): ONE template
-  (`components/ui/share/ShareCard`) from `sessionShareModel` (`features/share/models.ts`) inside
-  `ShareSheet`, opened from the session summary and from a session in the day sheet; it carries
-  the top exercise's highlight (its note: the record's reason or the 8-week progress) and four
-  stats two by two, every text `allowFontScaling={false}`. Exercise
-  rows carry the FULL exercise name, clamped to one line with an ellipsis, with the result in a
-  fixed right-aligned column (codes were tried and read worse). The PROGRESS card (owner's call,
+- **Share cards** are two templates, and `useShareCard` has exactly two callers (`ShareComposer`
+  and `/progress/share`). The SESSION card (owner's calls: 2026-11-09, one template — the
+  exercise, plan and day variants are gone; 2026-11-29, styles, formats and the card in the
+  summary's page): ONE template (`components/ui/share/ShareCard`, its data `card-model.ts`)
+  filled by `sessionShareModel` (`features/share/models.ts`) in three STYLES. Summary: a hero
+  number — the top exercise's top set with its name and its reason (the 8-week progress, the
+  record's reason, its volume), or the session's volume when that set has no weight on it, the top
+  exercise then set apart under it — and the stats, four two by two, or three beside a volume
+  hero, which is the fourth. Records: each record's set and its reason in words (`recordReason`),
+  the FULL exercise name on its own line, clamped with an ellipsis, 4 to a story and 3 to a
+  square, then "+n more"; a session that set none is never offered the style (`shareLooks`: a
+  card that says "no records" is nobody's post). Sticker: the split and the four stats on NO
+  background — the PNG keeps its alpha, so the lifter lays it over their own photo in a story —
+  white words with a shadow, in its own 4:3 shape. Two FORMATS, story 9:16 and square
+  (`card-sizes.ts`: a story keeps its words clear of a story viewer's bars; the head and the
+  footer hold their places and only the body between them shrinks, so nothing runs off). A set
+  is `setText`'s and a reason `recordReason`'s, the summary screen's own helpers, so the card and
+  the page read the same (the card printed "60×8 kg" beside the screen's "60 kg × 8"). The
+  composer is `ShareSheet` (`ShareComposer`), opened from the summary's Share and its card and
+  from a session's share button in the day sheet: the cards side by side in a paging scroller
+  (swipe, or pick the style by name), the format (inert under the sticker), then Share; each open
+  starts on Summary as a story, and only the card in view carries the capture ref. Every preview
+  is `ScaledCard` — the card laid out at its own size and only DRAWN scaled (the capture renders
+  the view, never the frame's transform), a sticker over a `Checkerboard` that is never in the
+  PNG. The PROGRESS card (owner's call,
   2026-11-17: photos may be shared when the lifter composes the card) — `/progress/share`,
   `ProgressShareCard` from `progressShareModel` (`features/photos/share-model.ts`): ONE pose, 1–4
   check-ins oldest first (1 single, 2 before/after, 3–4 timeline), story 9:16 / post 4:5 /
@@ -973,11 +996,15 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   "Full" is picked; "Hide face" is a blurred copy of each photo clipped to a top band (native
   image views, so view-shot keeps it — never a Skia canvas, which it may not capture). It lives in
   `features/photos/components/` (it needs `AlignedPhoto` and `mediaUri`; ui never imports features)
-  and draws with `share/palette.ts`. Card text is `allowFontScaling={false}`: a fixed-size PNG
-  must not overflow. Either card is a PNG built on the device that the lifter hands to the OS
-  share sheet themselves (the progress one at 1080 px wide, `share({ width, height })`, which resolves to a `shareFile` outcome, or `null` for a tap while
-  one is under way — the guard is a ref, since a double tap lands before `busy` re-renders); nothing
-  else captures a view, and nothing is uploaded.
+  and draws with `share/palette.ts`. Card text is `allowFontScaling={false}` (`CardText`): a
+  fixed-size PNG must not overflow. Either card is a PNG built on the device at a FIXED 1080 px
+  width, never the screen's density (`outputSize`, `share/formats.ts`, which both cards lay out
+  from: 360 dp ×3 — a story 1080 × 1920, a square 1080 × 1080, the sticker 1080 × 810), that the
+  lifter hands to the OS share sheet themselves (`share({ width, height })`, which resolves to a
+  `shareFile` outcome — toasted only when it really failed — or `null` for a tap while one is
+  under way — the guard is a ref, since a double tap lands before `busy` re-renders); nothing
+  else captures a view, and nothing is uploaded. No style draws a muscle map (not for now, owner's
+  call 2026-11-29).
 - **Spotlight** (`features/spotlight/`) opens from `Screen`'s `onPullHold` — at the top of a tab,
   drag down and hold the finger for `HOLD_MS` (1 s; the progress hairline only starts after
   `HOLD_DEBOUNCE_MS`, so a scroll that merely began at the top never flashes it). The sheet opens

@@ -52,7 +52,9 @@ duplicates it.
 Each exercise shows its planned sets and last week's numbers. For each set you log
 **weight × reps**, optionally the **RIR** you had left, and whether you went to
 **failure**. Add an extra set when the plan is not enough. When you finish, a summary shows
-volume, working sets, duration and new PRs.
+volume, working sets, duration and new PRs, with your **share card** under them: tap it, or
+**Share** at the bottom, to pick a style (the summary, your records, or a sticker with no
+background to lay over your own photo) and a format (a story or a square).
 
 After a set the **rest timer** starts. You can add **+30 s**, **+1 min** or **+2 min**,
 or skip it. On Android it also posts a lock-screen notification with a **live countdown**
@@ -65,8 +67,8 @@ notification changes to "Rest over".
 The **consistency calendar** shows one dot per day: **lime** means trained, **red** means a
 planned day you missed, **gray** means rest. Only planned days can break a streak; unplanned
 days are neutral. Tap any day to open the **day detail sheet** with every set you logged and
-a **Share this day** button that renders a card you can post or save. You can also mark a
-past day by hand from that sheet.
+a **share** button on each session that makes the same card, to post or save. You can also
+mark a past day by hand from that sheet.
 
 Progress also tracks **body weight** (with your BMR and TDEE from the calculators) and
 **progress photos**, which you can compare side by side. Photos stay on the device.
