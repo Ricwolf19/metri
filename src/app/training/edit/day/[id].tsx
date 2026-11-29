@@ -1,7 +1,7 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { PlusIcon } from '@/components/icons';
@@ -17,7 +17,6 @@ import {
   moveActions,
   Screen,
   SectionLabel,
-  useToast,
   useUnsavedGuard,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
@@ -56,7 +55,6 @@ const EditDay = () => {
   const router = useRouter();
   const t = useT();
   const { locale } = useI18n();
-  const toast = useToast();
   const { user } = useAuth();
   const { brand } = useTheme();
   const dayId = typeof id === 'string' ? id : '';
@@ -89,7 +87,7 @@ const EditDay = () => {
     const next = { ...draft, name };
     setDraft(next);
     setSaved(next);
-    toast.success(t('editor.savedToast'));
+    AccessibilityInfo.announceForAccessibility(t('editor.savedToast'));
     return true;
   };
 
@@ -103,7 +101,7 @@ const EditDay = () => {
 
   const remove = () => {
     deleteDay(dayId);
-    toast.info(t('editor.deletedToast'));
+    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
     guard.leave(() => router.back());
   };
 

@@ -288,7 +288,7 @@ const CaptureContent = () => {
         setPose(next);
         return;
       }
-      toast.success(t('capture.checkinDone'));
+      AccessibilityInfo.announceForAccessibility(t('capture.checkinDone'));
       finish(id);
     } catch (e) {
       captureError(e);

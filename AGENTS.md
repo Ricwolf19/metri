@@ -183,7 +183,14 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   one; `ghost` draws only the glyph, for an irreversible action sitting among inputs). Its firing is the component's OWN timer (armed on press-in, disarmed on press-out), never
   `Pressable.onLongPress`: Pressability drops its long-press timer when the finger drifts more
   than ten points while the press stays active, so a thumb that moved watched the fill reach
-  100 % and nothing fire. Toasts only for save/delete/start/abandon; a toast drops in under the
+  100 % and nothing fire. **A toast only tells what the screen can't show** (owner's call,
+  2026-11-29: a toast over the note just saved was noise): an error or refusal not shown inline,
+  an outcome that lands out of sight (a program abandoned, a result kept on the profile, a prompt
+  on the clipboard, a new exercise or food in a list that does not show it) or one that carries
+  news (the program moved back to its week, "adjust the amounts to your targets", a profile
+  restored). A confirmation the screen already shows — a note or an editor saved, a deletion, a
+  weigh-in, a program started — is spoken instead (`AccessibilityInfo.announceForAccessibility`,
+  the same words), never drawn. A toast drops in under the
   header pill and leaves with an UPWARD swipe (a heads-up banner's gesture), never a sideways one.
   Its pan claims a sideways drag too (`PAN_SLOP` both ways) and only `swipeDismisses`
   (`toast-swipe.ts`: up, and more up than sideways) lets it go: with the pan failing sideways, the
@@ -390,8 +397,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   NOT Tailwind's ×16: spacing `10`/`11`/`12` are pinned to exactly 40/44/48 dp in
   `tailwind.config.js` (`tailwind-config.test.ts` guards it) — `min-h-11` is the 44 dp floor —
   and every other step stays rem-based ×14 (`h-9` = 31.5, `h-8` = 28, `p-5` = 17.5); a comment
-  quoting dp must say the real number. Toasts, a logged set, rest over and each ± step are announced
-  (`announceForAccessibility`, never a live region on ticking text). Functional progress (the
+  quoting dp must say the real number. Toasts, the confirmations that are not toasted (Editors), a
+  logged set, rest over and each ± step are announced (`announceForAccessibility`, never a live
+  region on ticking text). Functional progress (the
   hold fill, countdowns) uses `ReduceMotion.Never`; decoration follows the system setting.
 - **Docs markdown** (`features/docs/markdownStyles.ts`) must override every block the library
   styles by default (`fence`, `code_block`, `code_inline`, `link`…) — its defaults are light-theme

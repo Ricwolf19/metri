@@ -1,6 +1,6 @@
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 
-import { Button, Card, useDialog, useToast } from '@/components/ui';
+import { Button, Card, useDialog } from '@/components/ui';
 import type { BodyGoal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
@@ -23,7 +23,6 @@ export const TargetsRefreshCard = ({
 }) => {
   const t = useT();
   const dialog = useDialog();
-  const toast = useToast();
   const { user } = useAuth();
   if (!user || user.tdee == null) return null;
   const tdee = user.tdee;
@@ -48,7 +47,7 @@ export const TargetsRefreshCard = ({
       confirmLabel: t('goal.refreshCta'),
       onConfirm: () => {
         refreshGoalTargets(goal.id, next, { tdee, bodyFatPct: user.bodyFatPct });
-        toast.success(t('goal.refreshed'));
+        AccessibilityInfo.announceForAccessibility(t('goal.refreshed'));
       },
     });
 

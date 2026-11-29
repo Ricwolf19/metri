@@ -2,7 +2,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
@@ -61,7 +61,7 @@ const EditProgram = () => {
     onSave: ({ name, description }) => {
       if (!programId) return false;
       updateProgram(programId, { name, description: description || null });
-      toast.success(t('editor.savedToast'));
+      AccessibilityInfo.announceForAccessibility(t('editor.savedToast'));
     },
   });
   const name = useWatch({ control: draft.control, name: 'name' });
@@ -90,7 +90,7 @@ const EditProgram = () => {
       });
       return;
     }
-    toast.info(t('editor.deletedToast'));
+    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
     guard.leave(() => router.dismissTo('/training'));
   };
 

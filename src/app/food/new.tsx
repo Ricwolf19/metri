@@ -54,6 +54,7 @@ const NewFood = () => {
         fiberG: num(v.fiber),
         servingG: num(v.serving) || 100,
       });
+      // Back on the add screen the list is recents: a new food shows only once searched for.
       toast.success(t('diary.foodSaved'));
       router.back();
     },

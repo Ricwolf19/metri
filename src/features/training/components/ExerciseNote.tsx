@@ -1,10 +1,10 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { EditIcon, TrashIcon } from '@/components/icons';
-import { Button, HoldButton, TextLink, useToast } from '@/components/ui';
+import { Button, HoldButton, TextLink } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -96,22 +96,22 @@ const NoteEditor = ({
   onDone: () => void;
 }) => {
   const t = useT();
-  const toast = useToast();
   const { danger } = useTheme();
   // Save only a real change: the note is stored trimmed, so spaces alone are none.
+  // The note is on screen as the editor closes: spoken, never toasted (AGENTS.md, Editors).
   const form = useSaveForm<{ note: string }>({
     defaultValues: { note: note ?? '' },
     normalize: (v) => ({ note: v.note.trim() }),
     onSave: (v) => {
       saveExerciseNote(userId, exerciseId, v.note);
       onDone();
-      toast.success(t('exNote.saved'));
+      AccessibilityInfo.announceForAccessibility(t('exNote.saved'));
     },
   });
   const remove = () => {
     saveExerciseNote(userId, exerciseId, '');
     onDone();
-    toast.info(t('exNote.deleted'));
+    AccessibilityInfo.announceForAccessibility(t('exNote.deleted'));
   };
 
   return (

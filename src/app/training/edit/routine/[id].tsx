@@ -2,7 +2,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
@@ -19,7 +19,6 @@ import {
   Select,
   Stepper,
   useDialog,
-  useToast,
   useUnsavedGuard,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
@@ -50,7 +49,6 @@ const EditRoutine = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const t = useT();
-  const toast = useToast();
   const dialog = useDialog();
   const { user } = useAuth();
   const { brand } = useTheme();
@@ -76,7 +74,7 @@ const EditRoutine = () => {
     onSave: ({ name, weeks, rmTest }) => {
       if (!routineId) return false;
       updateRoutine(routineId, { name, durationWeeks: weeks, rmTestWeek: rmTest });
-      toast.success(t('editor.savedToast'));
+      AccessibilityInfo.announceForAccessibility(t('editor.savedToast'));
     },
   });
   const [name, weeks, rmTest] = useWatch({
@@ -120,7 +118,7 @@ const EditRoutine = () => {
 
   const remove = () => {
     deleteRoutine(routineId);
-    toast.info(t('editor.deletedToast'));
+    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
     guard.leave(() => router.back());
   };
 

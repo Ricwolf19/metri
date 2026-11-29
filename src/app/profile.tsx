@@ -2,7 +2,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { CameraIcon, ChevronRightIcon, LogOutIcon, StarIcon } from '@/components/icons';
@@ -73,7 +73,7 @@ const ProfileContent = () => {
     normalize: ({ name }) => ({ name: name.trim() }),
     onSave: ({ name }) => {
       updateMyProfile({ displayName: name });
-      toast.success(t('profile.accountUpdatedToast'));
+      AccessibilityInfo.announceForAccessibility(t('profile.accountUpdatedToast'));
     },
   });
   const typedName = useWatch({ control: account.control, name: 'name' });
@@ -103,7 +103,7 @@ const ProfileContent = () => {
       const old = user.avatarUri;
       updateMyProfile({ avatarUri: saved });
       deletePhotoFiles(old);
-      toast.success(t('photos.savedToast'));
+      AccessibilityInfo.announceForAccessibility(t('photos.savedToast'));
     } catch {
       toast.error(t('photos.permDenied'));
     }

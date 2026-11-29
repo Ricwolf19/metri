@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 
-import { Button, Card, HoldButton, Stat, useToast } from '@/components/ui';
+import { Button, Card, HoldButton, Stat } from '@/components/ui';
 import type { BodyGoal } from '@/db/schema';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
@@ -15,7 +15,6 @@ type Props = { goal: BodyGoal; currentWeek: number };
 export const PhaseCard = ({ goal, currentWeek }: Props) => {
   const t = useT();
   const router = useRouter();
-  const toast = useToast();
   const units = settings.getUnits();
   const week = Math.min(goal.durationWeeks, currentWeek + 1);
 
@@ -60,7 +59,7 @@ export const PhaseCard = ({ goal, currentWeek }: Props) => {
           label={t('goal.end')}
           onComplete={() => {
             endGoal(goal.id);
-            toast.info(t('goal.ended'));
+            AccessibilityInfo.announceForAccessibility(t('goal.ended'));
           }}
         />
       </View>

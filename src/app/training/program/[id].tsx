@@ -7,7 +7,7 @@ import {
   useRouter,
 } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { ActivityIcon, ChevronRightIcon, EditIcon, SparksIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -22,7 +22,6 @@ import {
   SCREEN_GUTTER,
   SectionLabel,
   useDialog,
-  useToast,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import {
@@ -64,7 +63,6 @@ const ProgramDetail = () => {
   const t = useT();
   const { muted } = useTheme();
   const { locale } = useI18n();
-  const toast = useToast();
   const dialog = useDialog();
   const { user } = useAuth();
   const { date } = useDateFormat();
@@ -161,7 +159,7 @@ const ProgramDetail = () => {
       });
       return;
     }
-    toast.info(t('editor.deletedToast'));
+    AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
     router.dismissTo('/training');
   };
 

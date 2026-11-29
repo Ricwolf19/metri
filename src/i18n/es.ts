@@ -648,6 +648,7 @@ export const es: Record<TranslationKey, string> = {
   'toast.swipeHint': 'Desliza hacia arriba para descartar',
   'exercise.library': 'Ejercicios',
   'exercise.librarySub': 'Técnica e historial de cada movimiento.',
+  'exercise.createdToast': '“{name}” se agregó a tus ejercicios',
   'exercise.openDoc': 'Ver guía de técnica',
   'exNote.title': 'Mi nota',
   'exNote.hint': 'Aparece en este ejercicio en cada sesión.',
@@ -1416,6 +1417,7 @@ export const es: Record<TranslationKey, string> = {
   'editor.repsMax': 'Reps máx',
   'editor.intensity': 'Intensidad',
   'editor.applyToAll': 'Aplicar a todas las semanas',
+  'editor.appliedToAll': 'Aplicado a todas las semanas',
   'editor.completeWeeksHint':
     'Elige intensidad y define series y reps en todas las semanas para guardar',
   'editor.toFailure': 'Al fallo',

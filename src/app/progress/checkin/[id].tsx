@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { CameraIcon, ChevronDownIcon, ChevronRightIcon, VideoIcon } from '@/components/icons';
@@ -13,7 +13,6 @@ import {
   Screen,
   SectionLabel,
   Stat,
-  useToast,
   useUnsavedGuard,
 } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
@@ -59,7 +58,6 @@ type ScreenProps = {
 
 const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
   const router = useRouter();
-  const toast = useToast();
   const t = useT();
   const { muted, brand } = useTheme();
   const { user } = useAuth();
@@ -74,7 +72,7 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
     normalize: (v) => ({ note: v.note.trim() }),
     onSave: ({ note }) => {
       updateCheckin(checkin.id, userId, { note: note || null });
-      toast.success(t('photos.noteSaved'));
+      AccessibilityInfo.announceForAccessibility(t('photos.noteSaved'));
     },
   });
   useUnsavedGuard({ dirty: form.isDirty, onSave: form.saveNow });
@@ -244,7 +242,7 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
           label={t('photos.deleteCheckin')}
           onComplete={() => {
             deleteCheckin(checkin.id, userId);
-            toast.success(t('photos.checkinDeleted'));
+            AccessibilityInfo.announceForAccessibility(t('photos.checkinDeleted'));
             onDeleted();
           }}
         />

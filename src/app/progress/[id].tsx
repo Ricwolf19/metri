@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 
 import { ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -128,7 +128,9 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
           label={t(isClip ? 'photos.deleteClip' : 'photos.delete')}
           onComplete={() => {
             deleteMedia(media.id, user?.id ?? '');
-            toast.success(t(isClip ? 'photos.clipDeleted' : 'photos.deletedToast'));
+            AccessibilityInfo.announceForAccessibility(
+              t(isClip ? 'photos.clipDeleted' : 'photos.deletedToast'),
+            );
             onDeleted();
           }}
         />
