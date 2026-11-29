@@ -1,14 +1,12 @@
 import { forwardRef, useState } from 'react';
 import { Text, View, type LayoutChangeEvent } from 'react-native';
 
-import { BrandMark } from '@/components/ui';
+import { BrandMark, CARD_WIDTH, FORMAT_RATIO, type ShareFormat } from '@/components/ui';
 import { SHARE } from '@/components/ui/share/palette';
 
-import { FORMAT_RATIO, panelGrid, type ProgressShareModel, type ShareFormat } from '../share-model';
+import { panelGrid, type ProgressShareModel } from '../share-model';
 import { ShareCardPanel } from './ShareCardPanel';
 
-/** The card's width in dp; captured at 1080 px, so ×3 on the way out. */
-export const CARD_WIDTH = 360;
 const GAP = 8;
 
 export type ShareStyle = 'frame' | 'clean';

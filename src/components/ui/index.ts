@@ -38,6 +38,8 @@ export { SegmentedControl, type Segment } from './SegmentedControl';
 export { OptionSheet } from './OptionSheet';
 export { Select, type SelectItem } from './Select';
 export { ShareCard, type ShareCardProps } from './share/ShareCard';
+export { ScaledCard } from './share/ScaledCard';
+export { CARD_WIDTH, FORMAT_RATIO, outputSize, type ShareFormat } from './share/formats';
 export { useReorderableScrollEdge, useScrollEdge } from './scroll-edge';
 export { ScrollRow } from './ScrollRow';
 export { PICKER_STOPS, Sheet } from './Sheet';

@@ -141,10 +141,6 @@ export const progressShareModel = (input: {
   };
 };
 
-/** The card's three shapes, as height ÷ width: a story, a feed post, a square. */
-export type ShareFormat = 'story' | 'post' | 'square';
-export const FORMAT_RATIO: Record<ShareFormat, number> = { story: 16 / 9, post: 5 / 4, square: 1 };
-
 /**
  * How `count` 3:4 photos fill an `area`: every columns × rows split that holds
  * them is tried and the one drawing the LARGEST photo wins (a pair sits side

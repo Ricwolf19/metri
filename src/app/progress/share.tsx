@@ -6,30 +6,26 @@ import { ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
+  CARD_WIDTH,
   Card,
+  FORMAT_RATIO,
+  outputSize,
+  ScaledCard,
   Screen,
   SegmentedControl,
   Slider,
   useToast,
   type Segment,
+  type ShareFormat,
 } from '@/components/ui';
 import { keepUnlockedWhile } from '@/features/app-lock/lock';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
 import { siteLabelKey } from '@/features/body/sites';
 import { isPose } from '@/features/photos/checkins';
-import {
-  CARD_WIDTH,
-  ProgressShareCard,
-  type ShareStyle,
-} from '@/features/photos/components/ProgressShareCard';
+import { ProgressShareCard, type ShareStyle } from '@/features/photos/components/ProgressShareCard';
 import { ShareToggle } from '@/features/photos/components/ShareToggle';
-import {
-  FORMAT_RATIO,
-  progressShareModel,
-  type ShareFormat,
-  type ShareStatsMode,
-} from '@/features/photos/share-model';
+import { progressShareModel, type ShareStatsMode } from '@/features/photos/share-model';
 import { useProgressLog } from '@/features/photos/useProgressLog';
 import { dateFromKey } from '@/features/training/dates';
 import { useT } from '@/i18n';
@@ -40,8 +36,6 @@ import { useShareCard } from '@/lib/useShareCard';
 import { useUnits } from '@/lib/useUnits';
 import { useTheme } from '@/theme/theme-context';
 
-/** Every card leaves 1080 px wide, whatever the phone's density. */
-const OUTPUT_WIDTH = 1080;
 /** The preview never takes more than this share of the screen's height. */
 const PREVIEW_HEIGHT = 0.55;
 const INSET = 40;
@@ -100,15 +94,13 @@ const ShareContent = () => {
   // A deep link naming nothing that holds the pose (or a check-in since deleted).
   if (!model || model.panels.length === 0) return <Redirect href="/progress" />;
 
-  const cardH = CARD_WIDTH * FORMAT_RATIO[format];
-  const scale = Math.min(1, (screenW - INSET) / CARD_WIDTH, (screenH * PREVIEW_HEIGHT) / cardH);
   const faceBand = hideFace ? BAND_MIN + band * (BAND_MAX - BAND_MIN) : null;
 
   // The share sheet is another activity on Android: the trip must not relock
-  // the composer and throw away the card being made.
+  // the composer and throw away the card being made. Every card leaves 1080 px
+  // wide, whatever the phone's density.
   const onShare = async () => {
-    const size = { width: OUTPUT_WIDTH, height: OUTPUT_WIDTH * FORMAT_RATIO[format] };
-    const outcome = await keepUnlockedWhile(() => share(size));
+    const outcome = await keepUnlockedWhile(() => share(outputSize(FORMAT_RATIO[format])));
     if (shareFailed(outcome)) toast.error(t('progressShare.failed'));
   };
 
@@ -133,19 +125,12 @@ const ShareContent = () => {
     >
       {/* The card is laid out at its own size and only DRAWN scaled: the capture
           renders the view itself, so the PNG is the full card either way. */}
-      <View
-        accessible
-        accessibilityLabel={t('progressShare.preview')}
-        style={{ width: CARD_WIDTH * scale, height: cardH * scale }}
-        className="self-center overflow-hidden rounded-card border border-ink-700"
-      >
-        <View
-          style={{
-            width: CARD_WIDTH,
-            height: cardH,
-            transform: [{ scale }],
-            transformOrigin: 'top left',
-          }}
+      <View accessible accessibilityLabel={t('progressShare.preview')} className="self-center">
+        <ScaledCard
+          width={CARD_WIDTH}
+          height={CARD_WIDTH * FORMAT_RATIO[format]}
+          maxWidth={screenW - INSET}
+          maxHeight={screenH * PREVIEW_HEIGHT}
         >
           <ProgressShareCard
             ref={ref}
@@ -156,7 +141,7 @@ const ShareContent = () => {
             faceBand={faceBand}
             footer={t('share.footer')}
           />
-        </View>
+        </ScaledCard>
       </View>
 
       <View className="mt-5 gap-4">
