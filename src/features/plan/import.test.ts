@@ -18,6 +18,7 @@ import {
   trainingDays,
   userPrograms,
   users,
+  warmupRoutines,
   weekConfigs,
   workoutDayExercises,
   workoutDays,
@@ -171,7 +172,7 @@ describe('buildExport — data freedom guarantees', () => {
 
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
 
-    expect(doc.exportVersion).toBe(7);
+    expect(doc.exportVersion).toBe(8);
     expect(doc.data.progressPhotos).toHaveLength(1);
     const [photo] = doc.data.progressPhotos;
     // The weight/date timeline is extractable...
@@ -499,7 +500,7 @@ describe('importUserData — local-only tables (v5)', () => {
       ])
       .run();
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
-    expect(doc.exportVersion).toBe(7);
+    expect(doc.exportVersion).toBe(8);
     expect(validateImport(doc)).toEqual({ ok: true });
 
     const summary = importUserData(U2, doc);
@@ -538,6 +539,72 @@ describe('importUserData — local-only tables (v5)', () => {
 
     expect(validateImport(v4)).toEqual({ ok: true });
     expect(importUserData(U2, v4).exerciseNotes).toBe(0);
+  });
+});
+
+describe('warm-up routines (v8)', () => {
+  beforeEach(() => {
+    wipe();
+    db.delete(warmupRoutines).run();
+    seedWorld(U1);
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+    // One metri ships (no owner) beside one of the lifter's own.
+    db.insert(warmupRoutines)
+      .values([
+        {
+          id: 'shipped-ramp',
+          userId: null,
+          kind: 'warmup',
+          name: 'RAMP',
+          steps: [{ name: 'Bike' }],
+          isCustom: false,
+        },
+        {
+          id: 'own-hips',
+          userId: U1,
+          kind: 'mobility',
+          name: 'My hips',
+          steps: [{ name: 'Cat-cow', detail: '10 slow' }],
+          orderIndex: 100,
+          isCustom: true,
+        },
+      ])
+      .run();
+  });
+
+  // Before v8 a lifter's own routines were in no file at all.
+  it("exports the lifter's own routines and never the shipped ones", () => {
+    const doc = JSON.parse(JSON.stringify(buildExport(U1)));
+    expect(doc.data.warmupRoutines.map((r: { id: string }) => r.id)).toEqual(['own-hips']);
+    expect(validateImport(doc)).toEqual({ ok: true });
+  });
+
+  it("lands them as the importer's own, editable copy", () => {
+    const summary = importUserData(U2, JSON.parse(JSON.stringify(buildExport(U1))));
+
+    expect(summary.warmupRoutines).toBe(1);
+    const [mine] = db.select().from(warmupRoutines).where(eq(warmupRoutines.userId, U2)).all();
+    expect(mine).toMatchObject({
+      kind: 'mobility',
+      name: 'My hips',
+      isCustom: true,
+      orderIndex: 100,
+      steps: [{ name: 'Cat-cow', detail: '10 slow' }],
+    });
+    expect(mine.id).not.toBe('own-hips');
+  });
+
+  // With no owner a routine reads as one metri ships: never editable, never deletable.
+  it('never lands one as shipped, whatever the file says', () => {
+    importUserData(U2, {
+      data: {
+        warmupRoutines: [
+          { id: 'w', userId: null, isCustom: false, kind: 'warmup', name: 'Fake', steps: [] },
+        ],
+      },
+    });
+    const [row] = db.select().from(warmupRoutines).where(eq(warmupRoutines.name, 'Fake')).all();
+    expect(row).toMatchObject({ userId: U2, isCustom: true });
   });
 });
 
