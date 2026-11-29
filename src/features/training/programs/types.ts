@@ -50,6 +50,13 @@ type RoutineSeed = {
   durationWeeks?: number;
   /** The routine-relative week to test maxes in — the last week of the block, as a rule. */
   rmTestWeek?: number;
+  /**
+   * The phase this routine belongs to when the preset builds ONE phase out of
+   * several routines (Foundations' phase 3: a routine per week); absent = a
+   * phase of its own. Seed data only — no column carries it, so a copy finds
+   * its phase by order (`presetPhaseOrders`).
+   */
+  phase?: number;
   days: DaySeed[];
 };
 

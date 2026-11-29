@@ -72,6 +72,11 @@ describe('correcting and deleting logged sets', () => {
   it('the previous-session ordinals follow the renumbering', () => {
     const [first] = db.select().from(setLogs).orderBy(asc(setLogs.setNumber)).all();
     deleteSet(first.id);
-    expect(previousSessionSets(U, 'bench')?.sets.map((s) => s.weightKg)).toEqual([82.5, 85, 85]);
+    const next = { userId: U, userProgramId: 'up', workoutDayId: 'day' };
+    expect(
+      previousSessionSets(next, ['bench'])
+        .get('bench')
+        ?.sets.map((s) => s.weightKg),
+    ).toEqual([82.5, 85, 85]);
   });
 });

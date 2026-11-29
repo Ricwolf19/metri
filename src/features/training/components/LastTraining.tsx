@@ -8,7 +8,7 @@ import type { Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useTheme } from '@/theme/theme-context';
 
-import { effortMark } from '../labels';
+import { effortMark, routineDisplayName } from '../labels';
 import { describeLoad, isPair } from '../load';
 import { loggedSetLabel } from '../session-a11y';
 import type { PreviousSession } from '../session.repo';
@@ -16,10 +16,13 @@ import { weightText } from '../set-prefill';
 import { WeightText } from './WeightButton';
 
 /**
- * The last time THIS exercise was trained, whatever split or week it sat in:
- * every working set as weight × reps and its effort ("@2", "@ Hard" in simple
- * mode, the flame for a set to failure), plus how the load was built when a set
- * carries that detail. A weight opens the picture of that set's load.
+ * The previous performance of THIS exercise (`previousSessionSets`: this
+ * split of the phase first, then the phase, then anywhere): every working set
+ * as weight × reps and its effort ("@2", "@ Hard" in simple mode, the flame for
+ * a set to failure), plus how the load was built when a set carries that
+ * detail. Sets from another phase say which ("Last training · Phase 1"), so the
+ * first week of a phase never passes the last one's numbers off as its own. A
+ * weight opens the picture of that set's load.
  */
 export const LastTraining = ({
   previous,
@@ -38,11 +41,14 @@ export const LastTraining = ({
   const { danger } = useTheme();
   const { dayMonth } = useDateFormat();
   const withLoad = previous.sets.find((s) => s.load && s.load.kind !== 'dumbbell');
+  const caption = [
+    t('training.lastTraining'),
+    previous.otherPhase ? routineDisplayName(previous.otherPhase, t) : null,
+    dayMonth(previous.finishedAt),
+  ];
   return (
     <View className="mt-2">
-      <Text className="text-xs text-ink-400">
-        {t('training.lastTraining')} · {dayMonth(previous.finishedAt)}
-      </Text>
+      <Text className="text-xs text-ink-400">{caption.filter(Boolean).join(' · ')}</Text>
       <View className="mt-1">
         {/* It sits straight on the session's exercise Card: through its p-5. */}
         <ScrollRow className="gap-1.5" bleed={CARD_GUTTER}>

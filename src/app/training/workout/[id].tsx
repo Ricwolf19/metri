@@ -213,13 +213,19 @@ const WorkoutSession = () => {
 
   // Prefill source per snapshot slot, keyed by the exercise ON the slot and
   // re-read when a slot swaps exercise, so a variant never inherits another
-  // variant's loads: the previous session of that exercise feeds both the
-  // card's "Last training" line and set-by-set seeding.
+  // variant's loads: the previous session of that exercise — this split of
+  // the phase first, then the phase, then anywhere (`previousSessionSets`) —
+  // feeds the card's "Last training" line, set-by-set seeding and the
+  // notification's next set. The log fixes the lifter, split and enrollment.
   const prefillKey = prefillSourceKey(log?.plannedSnapshot ?? []);
   const previousBySlot = useMemo(() => {
     if (!log?.plannedSnapshot) return new Map<string, PreviousSession | null>();
+    const byExercise = previousSessionSets(
+      log,
+      log.plannedSnapshot.map((p) => p.exerciseId),
+    );
     return new Map(
-      log.plannedSnapshot.map((p) => [p.slotId, previousSessionSets(log.userId, p.exerciseId)]),
+      log.plannedSnapshot.map((p) => [p.slotId, byExercise.get(p.exerciseId) ?? null]),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [log?.id, prefillKey]);

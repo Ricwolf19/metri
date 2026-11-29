@@ -24,6 +24,25 @@ export const PRESET_EFFORT_MODE: Readonly<Partial<Record<string, EffortMode>>> =
   [METRI_PROGRESSION.id]: 'rir',
 };
 
+/**
+ * The routine orders that make ONE phase with the routine at `orderIndex` of
+ * preset `programId`, when the preset builds that phase out of several
+ * routines (`RoutineSeed.phase`); null when the routine is a phase of its own,
+ * or the program is no preset. Order is how a copy finds its phase: an
+ * enrolled copy keeps its template's `program_id` and `order_index`, while its
+ * ids are random (or `${enrollment}:${template}` where the seed rebuilt a
+ * phase). Foundations' phase 3 sits on orders 3 and up in every layout it has
+ * shipped — one routine (r3) until seed v12, two 2-week ones (r3a, r3b) until
+ * v17, a routine per week (r3w1…r3w4) since — so a copy of any of them reads
+ * as the one phase it is.
+ */
+export const presetPhaseOrders = (programId: string, orderIndex: number): number[] | null => {
+  const seed = PROGRAM_SEEDS.find((p) => p.id === programId);
+  const phase = seed?.routines.find((r) => r.orderIndex === orderIndex)?.phase;
+  if (!seed || phase == null) return null;
+  return seed.routines.filter((r) => r.phase === phase).map((r) => r.orderIndex);
+};
+
 type PresetCopy = {
   name: string;
   description: string;
