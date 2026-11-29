@@ -18,6 +18,8 @@ export type LoadedSet = {
   /** Reps in reserve, null when the lifter did not record it. */
   rir: number | null;
   isFailure: boolean;
+  /** Legacy RPE (an older build, an import): read where no RIR was stored, as `rateSet` reads it. */
+  rpe?: number | null;
   /** Epoch ms. */
   at: number;
 };

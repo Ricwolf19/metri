@@ -48,7 +48,13 @@ let seq = 0;
 const logSession = (
   completedAt: Date,
   plannedSnapshot: PlannedSlot[] | null,
-  sets: { rir: number | null; isWarmup?: boolean; weightKg?: number; reps?: number }[],
+  sets: {
+    rir: number | null;
+    rpe?: number;
+    isWarmup?: boolean;
+    weightKg?: number;
+    reps?: number;
+  }[],
   status: 'completed' | 'abandoned' = 'completed',
 ) => {
   const id = `log-${seq++}`;
@@ -75,6 +81,7 @@ const logSession = (
         weightKg: s.weightKg ?? 100,
         reps: s.reps ?? 8,
         rir: s.rir,
+        rpe: s.rpe ?? null,
         isWarmup: s.isWarmup ?? false,
         createdAt: completedAt,
       })
@@ -209,6 +216,13 @@ describe('effortSets and loadedSets', () => {
       isFailure: false,
     });
     expect(typeof loadedSets(U, EPOCH)[0].at).toBe('number');
+  });
+
+  // The exercise page read a legacy RPE as its reserve; a muscle's best read
+  // the same set as unrated, so the two "best estimated max" disagreed.
+  it('loadedSets carries a legacy RPE, read where no RIR was stored', () => {
+    logSession(new Date('2026-09-18'), null, [{ rir: null, rpe: 8, weightKg: 100, reps: 5 }]);
+    expect(loadedSets(U, EPOCH)[0]).toMatchObject({ rir: null, rpe: 8 });
   });
 });
 

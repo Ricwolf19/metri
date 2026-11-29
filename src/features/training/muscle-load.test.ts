@@ -201,6 +201,11 @@ describe('muscleStrength', () => {
 
   it('counts the reps in reserve: 100 × 5 with 2 left reads like a 7-rep max', () => {
     expect(chestOf([set({ weightKg: 100, reps: 5, rir: 2 })]).bestE1rmKg).toBeCloseTo(123.3, 1);
+    // A legacy RPE 8 is 2 left too, as the exercise page reads it.
+    expect(chestOf([set({ weightKg: 100, reps: 5, rir: null, rpe: 8 })]).bestE1rmKg).toBeCloseTo(
+      123.3,
+      1,
+    );
     // A single to failure is the weight itself, as the 1RM calculator reads it.
     expect(chestOf([set({ weightKg: 140, reps: 1, isFailure: true })]).bestE1rmKg).toBe(140);
   });

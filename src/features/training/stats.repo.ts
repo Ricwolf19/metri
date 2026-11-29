@@ -279,6 +279,7 @@ export const loadedSets = (userId: string, since: Date): LoadedSet[] =>
       weightKg: setLogs.weightKg,
       rir: setLogs.rir,
       isFailure: setLogs.isFailure,
+      rpe: setLogs.rpe,
       createdAt: setLogs.createdAt,
     })
     .from(setLogs)
@@ -298,6 +299,7 @@ export const loadedSets = (userId: string, since: Date): LoadedSet[] =>
       weightKg: r.weightKg,
       rir: r.rir,
       isFailure: r.isFailure,
+      rpe: r.rpe,
       at: r.createdAt.getTime(),
     }));
 
