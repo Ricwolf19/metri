@@ -67,3 +67,13 @@ export type ProgramSeed = {
   durationWeeks: number;
   routines: RoutineSeed[];
 };
+
+/** A preset's display copy in one language: the seed keeps an EN base, the UI reads this. */
+export type PresetCopy = {
+  name: string;
+  description: string;
+  /** Routine slug → localized phase name. */
+  routines: Record<string, string>;
+  /** `${routineSlug}.${daySlug}` → localized day name. */
+  days: Record<string, string>;
+};

@@ -1,7 +1,7 @@
 import type { SetGroup } from '@/db/schema';
 import type { Locale } from '@/i18n';
 
-import type { ProgramSeed, SlotSeed, WeekSeed } from './types';
+import type { PresetCopy, ProgramSeed, SlotSeed, WeekSeed } from './types';
 
 /**
  * "Metri Home" — powerbuilding for a home with a pair of adjustable dumbbells,
@@ -164,15 +164,7 @@ const dayNames = (names: Record<string, string>): Record<string, string> =>
     ),
   );
 
-type HomeContent = Record<
-  Locale,
-  {
-    name: string;
-    description: string;
-    routines: Record<string, string>;
-    days: Record<string, string>;
-  }
->;
+type HomeContent = Record<Locale, PresetCopy>;
 
 /* ── Metri Home · 3 days: full body A / B / C ────────────────────────────── */
 

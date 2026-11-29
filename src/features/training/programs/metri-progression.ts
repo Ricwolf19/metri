@@ -1,7 +1,7 @@
 import type { SetGroup } from '@/db/schema';
 import type { Locale } from '@/i18n';
 
-import type { ProgramSeed, WeekSeed } from './types';
+import type { PresetCopy, ProgramSeed, WeekSeed } from './types';
 
 /**
  * "Metri Progression" — 3 phases x 4 weeks, 4 days/week (sides A-D).
@@ -911,15 +911,7 @@ export const METRI_PROGRESSION: ProgramSeed = {
 };
 
 /** Localized program, routine, and day names. Day keys: `${routineSlug}.${daySlug}`. */
-export const PROGRESSION_CONTENT: Record<
-  Locale,
-  {
-    name: string;
-    description: string;
-    routines: Record<string, string>;
-    days: Record<string, string>;
-  }
-> = {
+export const PROGRESSION_CONTENT: Record<Locale, PresetCopy> = {
   es: {
     name: 'Metri Progresión',
     description:

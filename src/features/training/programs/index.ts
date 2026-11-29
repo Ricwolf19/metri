@@ -11,7 +11,7 @@ import {
   METRI_HOME_5,
 } from './metri-home';
 import { METRI_PROGRESSION, PROGRESSION_CONTENT } from './metri-progression';
-import type { ProgramSeed } from './types';
+import type { PresetCopy, ProgramSeed } from './types';
 
 export type { ProgramSeed } from './types';
 
@@ -69,14 +69,6 @@ export const presetPhaseOrders = (programId: string, orderIndex: number): number
   const phase = seed?.routines.find((r) => r.orderIndex === orderIndex)?.phase;
   if (!seed || phase == null) return null;
   return seed.routines.filter((r) => r.phase === phase).map((r) => r.orderIndex);
-};
-
-type PresetCopy = {
-  name: string;
-  description: string;
-  routines: Record<string, string>;
-  /** `${routineSlug}.${daySlug}` → localized day name. */
-  days: Record<string, string>;
 };
 
 /** Bilingual display copy for the preset templates, keyed by template id.

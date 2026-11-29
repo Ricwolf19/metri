@@ -1,6 +1,6 @@
 import type { Locale } from '@/i18n';
 
-import type { ProgramSeed, SlotSeed, WeekSeed } from './types';
+import type { PresetCopy, ProgramSeed, SlotSeed, WeekSeed } from './types';
 
 /**
  * "Metri Foundations" — 12-week beginner powerbuilding base. Three phases of
@@ -404,15 +404,7 @@ export const METRI_FOUNDATIONS: ProgramSeed = {
 };
 
 /** Localized display copy, keyed by routine slug and `${routineSlug}.${daySlug}`. */
-export const FOUNDATIONS_CONTENT: Record<
-  Locale,
-  {
-    name: string;
-    description: string;
-    routines: Record<string, string>;
-    days: Record<string, string>;
-  }
-> = {
+export const FOUNDATIONS_CONTENT: Record<Locale, PresetCopy> = {
   es: {
     name: 'Metri Cimientos',
     description:
