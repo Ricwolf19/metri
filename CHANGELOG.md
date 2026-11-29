@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.24.0](https://github.com/Ricwolf19/metri/compare/metri-v1.23.0...metri-v1.24.0) (2026-11-29)
+
+
+### Features
+
+* **nutrition:** import and export the food diary ([52a7172](https://github.com/Ricwolf19/metri/commit/52a717299126ec15630503b9021f3376493c24ca))
+* **plan:** carry own warm-ups in the export ([ec3c38c](https://github.com/Ricwolf19/metri/commit/ec3c38cebaa6b3bfe52e51f59660dc8617145512))
+* **plan:** scope export and import per module ([4b0cad2](https://github.com/Ricwolf19/metri/commit/4b0cad2bc9960c25610dd2c872359f1fd0442577))
+* **session:** fix the effort chip at one size ([ea8aa3c](https://github.com/Ricwolf19/metri/commit/ea8aa3cbf0cfedbadbd2deef07deb94b14f54c97))
+* **session:** type an exact weight in the load sheet ([4d732dc](https://github.com/Ricwolf19/metri/commit/4d732dc7fc2c0adaa33513e79333d5c4f11611c6))
+* **training:** move training data to the train tab ([401e13f](https://github.com/Ricwolf19/metri/commit/401e13f371aaa16fee8426b6e1f53868bc71ce90))
+* **training:** read last training from the phase ([18079ae](https://github.com/Ricwolf19/metri/commit/18079aee3d77f1ae3047af47d53ae5647f1f55f9))
+* **training:** retire exercise-level badges ([015aa67](https://github.com/Ricwolf19/metri/commit/015aa67a84f3e34f28862c3f9fb8a57670f5f0b9))
+
+
+### Bug Fixes
+
+* **i18n:** stop saying export needs an account ([cf90f4f](https://github.com/Ricwolf19/metri/commit/cf90f4f51a731fe154801144ec4917e18afe94b2))
+* **i18n:** word slot cues as routine instructions ([b771f33](https://github.com/Ricwolf19/metri/commit/b771f33489e8c034965f6ebb13d7c8d987481de6))
+* **plan:** own every row an import creates ([e557f29](https://github.com/Ricwolf19/metri/commit/e557f29743085f44ed891b04f1e3672a9a0bee6f))
+* **profile:** name a failed avatar save ([1ea0966](https://github.com/Ricwolf19/metri/commit/1ea0966df8ce1c43a92488ace13e10b3fea5abf7))
+* **session:** lock the card while a set is corrected ([166c232](https://github.com/Ricwolf19/metri/commit/166c23265c16c21a02751bdac21950a1bbecd529))
+* **training:** drop the pronated grip cue ([25f3564](https://github.com/Ricwolf19/metri/commit/25f356489c6431f5da6aaeeff919f532455b06b7))
+* **training:** scope last training to the lifter ([7ec0305](https://github.com/Ricwolf19/metri/commit/7ec030587184cc44440830691664cf1656b478af))
+* **training:** show split cues in the app language ([55dbe3d](https://github.com/Ricwolf19/metri/commit/55dbe3d57a4b5e1658e6ace3232e94758572c38c))
+* **ui:** fade tinted rows into their own fill ([95bc4be](https://github.com/Ricwolf19/metri/commit/95bc4bef7b02fa4a7645c74bd84593e5d1fa1833))
+* **ui:** soften the hold fill's leading edge ([35ab15c](https://github.com/Ricwolf19/metri/commit/35ab15c85fef8186fe2bd58bed72c32960d13e80))
+* **ui:** toast only what the screen cannot show ([7d0bcef](https://github.com/Ricwolf19/metri/commit/7d0bcef9fcfc3e317bff70438679ccc6da48540f))
+
 ## [1.23.0](https://github.com/Ricwolf19/metri/compare/metri-v1.22.0...metri-v1.23.0) (2026-11-24)
 
 
