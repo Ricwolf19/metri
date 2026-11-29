@@ -25,7 +25,7 @@ import {
 } from '@/db/schema';
 import { randomId } from '@/lib/crypto';
 
-import { IMPORT_TABLES, type ImportTable } from './validate-import';
+import { IMPORT_TABLES, validateImport, type ImportTable } from './validate-import';
 
 // Parent-first (FK direction), same discipline as SYNC_TABLES.
 const TABLES: Record<ImportTable, Parameters<typeof getTableColumns>[0]> = {
@@ -71,21 +71,27 @@ const isRunning = (status: unknown): boolean =>
 
 export type ImportSummary = Record<ImportTable, number>;
 
-/** Additive, transactional restore into `userId` — contract in @see AGENTS.md#what-this-is (import). */
+/** Additive, transactional restore into `userId` — contract in @see AGENTS.md#what-this-is (import).
+ * `tables` scopes it to one module's share of the file (the Train tab passes TRAINING_TABLES). */
 export const importUserData = (
   userId: string,
   doc: { data: Partial<Record<ImportTable, Row[]>> },
-): ImportSummary => importRows(userId, doc).summary;
+  tables: readonly ImportTable[] = IMPORT_TABLES,
+): ImportSummary => importRows(userId, doc, tables).summary;
 
 /** `importUserData` plus the file id → fresh id map, for a caller that opens what it wrote
  * (a program received by QR goes through here — @see program-share.ts). */
 export const importRows = (
   userId: string,
   doc: { data: Partial<Record<ImportTable, Row[]>> },
+  tables: readonly ImportTable[] = IMPORT_TABLES,
 ): { summary: ImportSummary; ids: ReadonlyMap<string, string> } => {
   const data = doc.data;
+  // Parent-first whatever order the caller named them in; a table outside the scope is never
+  // read, and its ids stay out of the map, so nothing in scope is rewritten to point at it.
+  const scope = IMPORT_TABLES.filter((t) => tables.includes(t));
   const ids = new Map<string, string>();
-  for (const table of IMPORT_TABLES) {
+  for (const table of scope) {
     for (const row of data[table] ?? []) {
       if (typeof row.id === 'string') ids.set(row.id, randomId());
     }
@@ -114,7 +120,7 @@ export const importRows = (
         )
         .all().length > 0;
 
-    for (const table of IMPORT_TABLES) {
+    for (const table of scope) {
       const rows = data[table] ?? [];
       if (!rows.length) continue;
       const schema = TABLES[table];
@@ -186,4 +192,32 @@ export const importRows = (
   });
 
   return { summary, ids };
+};
+
+export type JsonImportOutcome =
+  { ok: true; rows: number } | { ok: false; reason: 'invalid' | 'version' | 'empty' };
+
+/**
+ * A picked .json file's text into `userId`, scoped to `tables`: parsed (a UTF-8 BOM some
+ * editors write is not the file's fault), validated over the rows it will write, then
+ * imported. `empty` is a valid file with nothing in scope — a food export picked on the
+ * Train tab. Throws only when the write itself fails.
+ */
+export const importJsonText = (
+  userId: string,
+  text: string,
+  tables: readonly ImportTable[] = IMPORT_TABLES,
+): JsonImportOutcome => {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    return { ok: false, reason: 'invalid' };
+  }
+  const check = validateImport(raw, tables);
+  if (!check.ok) return { ok: false, reason: check.reason };
+  const doc = raw as { data: Partial<Record<ImportTable, Row[]>> };
+  if (!tables.some((table) => doc.data[table]?.length)) return { ok: false, reason: 'empty' };
+  const summary = importUserData(userId, doc, tables);
+  return { ok: true, rows: Object.values(summary).reduce((sum, n) => sum + n, 0) };
 };

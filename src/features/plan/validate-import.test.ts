@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { validateImport } from './validate-import';
+import { FOOD_TABLES, TRAINING_TABLES, validateImport } from './validate-import';
 
 // Builder: a valid v2 document; each case overrides only what it breaks.
 // v3 differs only by an export-only `progressPhotos` key, so both must pass.
@@ -257,5 +257,30 @@ describe('validateImport — v8 warm-up routines', () => {
     );
     if (result.ok) throw new Error('expected failure');
     expect(result.issues?.map((i) => i.field)).toEqual(['kind', 'steps']);
+  });
+});
+
+describe('validateImport — scoped to a module', () => {
+  const data = {
+    programs: [{ id: 'p', name: 'PPL' }],
+    foodLogs: [{ id: 'f', date: '2026-09-20', meal: 'brunch', name: 'Eggs', kcal: 150 }],
+  };
+
+  it("checks only the module's tables: another module's broken row never blocks it", () => {
+    expect(validateImport(doc(data), TRAINING_TABLES)).toEqual({ ok: true });
+    expect(validateImport(doc(data), FOOD_TABLES)).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(validateImport(doc(data))).toMatchObject({ ok: false, reason: 'invalid' });
+  });
+
+  it('checks the envelope alone when no table is named', () => {
+    expect(validateImport(doc({ programs: 'not a list' }), [])).toEqual({ ok: true });
+    expect(validateImport(doc({}, { exportVersion: 99 }), [])).toMatchObject({
+      ok: false,
+      reason: 'version',
+    });
+  });
+
+  it('keeps the two modules apart', () => {
+    expect(TRAINING_TABLES.filter((table) => FOOD_TABLES.includes(table))).toEqual([]);
   });
 });

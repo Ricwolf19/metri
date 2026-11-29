@@ -38,6 +38,31 @@ export const IMPORT_TABLES = [
 
 export type ImportTable = (typeof IMPORT_TABLES)[number];
 
+/**
+ * The Train tab's share of a file: what its export writes and the ONLY tables its import
+ * reads, whatever the file holds (a full backup included) — programs and their trees, the
+ * enrollments, sessions and sets, adherence, the lifter's own exercises with their notes and
+ * settings, and their warm-ups. Body, food, reminders and calculator runs are not training.
+ */
+export const TRAINING_TABLES: readonly ImportTable[] = [
+  'exercises',
+  'programs',
+  'routines',
+  'workoutDays',
+  'workoutDayExercises',
+  'weekConfigs',
+  'userPrograms',
+  'workoutLogs',
+  'setLogs',
+  'trainingDays',
+  'exerciseNotes',
+  'exerciseSettings',
+  'warmupRoutines',
+];
+
+/** The Nutrition tab's share: the lifter's own foods and the diary (@see nutrition/food-import.ts). */
+export const FOOD_TABLES: readonly ImportTable[] = ['customFoods', 'foodLogs'];
+
 type FieldSpec = Record<string, 'string' | 'number' | 'array' | readonly string[]>;
 
 // Required fields per table (beyond `id`); arrays are enum whitelists. Every NOT NULL column
@@ -114,7 +139,12 @@ const rowIssues = (table: ImportTable, row: unknown, index: number): ImportIssue
   return issues;
 };
 
-export const validateImport = (raw: unknown): ImportValidation => {
+/** The envelope, then the rows of `tables`: a module's import checks only what it will write,
+ * so a full backup's other tables can never block it. */
+export const validateImport = (
+  raw: unknown,
+  tables: readonly ImportTable[] = IMPORT_TABLES,
+): ImportValidation => {
   if (typeof raw !== 'object' || raw === null) return { ok: false, reason: 'invalid' };
   const doc = raw as Record<string, unknown>;
   if (doc.app !== 'metri' || typeof doc.exportVersion !== 'number') {
@@ -131,7 +161,7 @@ export const validateImport = (raw: unknown): ImportValidation => {
 
   const data = doc.data as Record<string, unknown>;
   const issues: ImportIssue[] = [];
-  for (const table of IMPORT_TABLES) {
+  for (const table of tables) {
     const rows = data[table];
     if (rows === undefined) continue; // absent array = empty, fine
     if (!Array.isArray(rows)) return { ok: false, reason: 'invalid' };

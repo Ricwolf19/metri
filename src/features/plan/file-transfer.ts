@@ -1,0 +1,52 @@
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
+
+import { useToast } from '@/components/ui';
+import { useT } from '@/i18n';
+import { shareFailed, shareFile, type SharedFileKind } from '@/lib/share-file';
+import { captureError } from '@/lib/telemetry';
+
+/**
+ * How every data card's files come in and go out — the full backup on /plan and the
+ * Train and Nutrition tabs' own. Files only: a picked document in, a file handed to
+ * the OS share sheet out; never pasted text, which no real export fits in.
+ */
+
+/** One picked file as text, or null when the lifter backed out. Throws when the device
+ * cannot read it — a surprise the caller reports. */
+export const pickFileText = async (type: string | string[]): Promise<string | null> => {
+  const res = await DocumentPicker.getDocumentAsync({ type, copyToCacheDirectory: true });
+  const uri = res.assets?.[0]?.uri;
+  if (res.canceled || !uri) return null;
+  return FileSystem.readAsStringAsync(uri);
+};
+
+/**
+ * The job a card hands `useBlockingTask` to send a file out: the overlay covers building
+ * and writing it (a failure is reported and toasted), then the share sheet stands on its
+ * own. `onShared` is for a caller that confirms a finished share (the full backup does).
+ */
+export const useShareExport = () => {
+  const t = useT();
+  const toast = useToast();
+  return (
+      write: () => Promise<string>,
+      kind: SharedFileKind,
+      title: string,
+      onShared?: () => void,
+    ) =>
+    async () => {
+      let uri: string;
+      try {
+        uri = await write();
+      } catch (e) {
+        captureError(e);
+        toast.error(t('plan.exportErrFailed'));
+        return;
+      }
+      void shareFile(uri, kind, title).then((outcome) => {
+        if (outcome === 'shared') onShared?.();
+        else if (shareFailed(outcome)) toast.error(t('share.failed'));
+      });
+    };
+};
