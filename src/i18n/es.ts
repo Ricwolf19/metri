@@ -71,7 +71,7 @@ export const es: Record<TranslationKey, string> = {
   'auth.name': 'Nombre',
   'auth.email': 'Correo',
   'auth.cloudNote':
-    'Una cuenta gratuita también habilita la app web, añade seguridad y te permite exportar e importar tus datos. La sincronización y el respaldo en la nube son un beneficio Premium, y Metri funciona por completo sin ninguna cuenta.',
+    'Una cuenta gratuita también habilita la app web y añade seguridad. La sincronización y el respaldo en la nube son un beneficio Premium, y Metri funciona por completo sin ninguna cuenta, exportar e importar incluidos.',
   'auth.errTerms': 'Acepta los Términos para continuar.',
   'auth.verifySent': 'Revisa tu correo para verificar tu cuenta y luego inicia sesión.',
   'plan.premium': 'Premium',
@@ -675,10 +675,10 @@ export const es: Record<TranslationKey, string> = {
   'auth.localStart': 'Empezar a entrenar',
   'auth.continueWithout': 'Continuar sin cuenta',
   'auth.localTradeoff':
-    'Importante: sin una cuenta no hay forma de recuperar estos datos si pierdes el teléfono o desinstalas la app, y la exportación queda bloqueada. Una cuenta gratuita te da esa red de seguridad.',
+    'Importante: sin una cuenta no hay forma de recuperar estos datos si pierdes el teléfono o desinstalas la app, salvo con una exportación que guardes tú. Una cuenta gratuita te da esa red de seguridad.',
   'banner.localTitle': 'Estás en modo local',
   'banner.localBody':
-    'Todas las funciones son gratuitas y tus datos se quedan en este teléfono. Una cuenta gratuita añade seguridad, exportación e importación para cambiar de dispositivo y el acceso a la sincronización Premium, conservando todo lo que ya registraste.',
+    'Todas las funciones son gratuitas, exportar e importar incluidos, y tus datos se quedan en este teléfono. Una cuenta gratuita añade seguridad y el acceso a la sincronización Premium, conservando todo lo que ya registraste.',
   'banner.localCta': 'Crear una cuenta gratuita',
   'plan.title': 'Tu plan',
   'plan.currentTier': 'Plan actual: {tier}',

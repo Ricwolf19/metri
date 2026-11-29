@@ -22,8 +22,8 @@ de tu teléfono.
 
 | Modo | Qué obtienes | Dónde viven tus datos |
 | --- | --- | --- |
-| **Local** | Todas las funciones: programas, registro, temporizador, calendario, calculadoras, guías | Solo en este teléfono |
-| **Cuenta gratis** | Todo lo anterior, más exportar/importar y restaurar tu perfil al reinstalar | En este teléfono, más un archivo que controlas tú |
+| **Local** | Todas las funciones: programas, registro, temporizador, calendario, calculadoras, guías, exportar e importar | Solo en este teléfono, más los archivos que exportes |
+| **Cuenta gratis** | Todo lo anterior, más la seguridad de una cuenta y restaurar tu perfil al reinstalar | En este teléfono, más tu perfil en tu cuenta |
 | **Premium** | Todo lo anterior, más sincronización y respaldo automáticos entre dispositivos | Sincronizados con tu cuenta |
 
 Puedes empezar en local y crear la cuenta después: la app adopta el perfil que ya tienes,
