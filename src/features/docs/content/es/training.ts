@@ -134,9 +134,9 @@ sube a medida que te adaptas:
 | 4      | 1×6 RIR 0 (fallo) + 3×6 RIR 3–4     |
 
 En la semana 4, tras la serie al fallo, baja a un peso con el que podrías hacer
-**7–8 reps** para que las series restantes caigan de verdad en RIR 3–4. Entre
-series, quitar ~5% está bien siempre que la fatiga te acerque al fallo más de lo
-prescrito.
+**9–10 reps** en fresco — alrededor de un 10% menos que la serie al fallo — para
+que las series restantes caigan de verdad en RIR 3–4. Entre series, quitar ~5%
+está bien siempre que la fatiga te acerque al fallo más de lo prescrito.
 
 ## Fallo técnico vs fallo absoluto
 
@@ -390,6 +390,9 @@ una fracción del riesgo, y su estimación cae dentro de un pequeño margen:
 
 e1RM = peso × (1 + reps / 30)
 
+La estimación de metri cuenta las reps que te quedaban: 100 × 5 con 2 en reserva
+equivale a un máximo de 7 reps.
+
 ## Cuándo
 
 - **La última semana de un bloque**, o la primera tras una descarga, cuando la
@@ -438,7 +441,191 @@ estimados, que se desvían pasadas unas diez repeticiones. Ver
 
 Relacionado: [sobrecarga progresiva](/docs/progressive-overload),
 [intensidad y RIR](/docs/training-intensity),
-[cómo funciona un programa](/docs/how-a-program-works).`,
+[cómo funciona un programa](/docs/how-a-program-works),
+[récords y cargas sugeridas](/docs/records-and-suggestions).`,
+  },
+  {
+    id: 'records-and-suggestions',
+    category: 'training',
+    title: 'Récords, progreso y cargas sugeridas',
+    tags: ['récords', 'pr', 'e1rm', 'progreso', 'sugerencia', 'rir', 'punto de partida'],
+    body: `Un récord es algo nuevo en la barra, el progreso es una tendencia de semanas y la
+carga que se sugiere en cada serie es una estimación que puedes usar o no. Las tres
+leen el mismo número: un máximo estimado que cuenta las reps que te quedaban.
+
+## Qué cuenta como récord
+
+Una serie es récord cuando ninguna serie anterior del ejercicio la igualó a la vez
+en peso y en reps. Hay tres tipos, y la estrella siempre dice cuál:
+
+| Récord                       | Cuándo                                      | Ejemplo                               |
+| ---------------------------- | ------------------------------------------- | ------------------------------------- |
+| El peso más alto hasta ahora | más peso que cualquier serie anterior       | 102.5 × 1 tras un mejor de 100 × 5    |
+| Más reps con un peso         | más reps que nunca con ese peso o con más   | 40 × 13 tras 40 × 12                  |
+| Mejor máximo estimado        | también la serie más fuerte, por estimación | 97.5 × 8 tras 100 × 5, ambas al fallo |
+
+"Más reps" cuenta lo que podías hacer, no solo lo que hiciste: 80 × 9 al fallo
+tras 80 × 8 con 3 en reserva no es récord, porque aquel 80 × 8 tenía 11 dentro.
+Un peso que nunca habías usado, más ligero que tu mejor marca, solo es récord como
+mejor máximo estimado: tiene que ser la serie más fuerte que hayas registrado.
+
+Nada más es récord. Ni un empate. Ni una valoración mejor de la misma serie:
+100 × 8 al fallo una semana y 100 × 8 a RIR 2 la siguiente es la misma barra,
+valorada distinto. Tampoco el volumen: más series o más kilos totales premian
+hacer más, no levantar más. Los ejercicios con peso corporal registran reps, y la
+carga añadida si van lastrados, nunca un máximo estimado.
+
+Cada ejercicio tiene un récord por sesión, primero el motivo más fuerte: mejor
+máximo estimado, luego el peso más alto, luego más reps. La misma estrella y las
+mismas palabras salen en el resumen, en la tarjeta para compartir y en la página
+del ejercicio.
+
+## Las dos primeras sesiones son el punto de partida
+
+Las primeras sesiones de un ejercicio nuevo son sobre todo aprendizaje: el
+recorrido, la colocación, el peso que encaja. Los números saltan por motivos que
+aún no son fuerza. Por eso las dos primeras sesiones de un ejercicio marcan su
+punto de partida y los récords empiezan en la tercera.
+
+## El máximo estimado
+
+e1RM = peso × (1 + (reps + RIR) / 30)
+
+Una repetición al fallo es el propio peso, y una serie al fallo tiene 0 en
+reserva. Una serie registrada sin esfuerzo se lee como si fuera al fallo, con las
+menos reps que permite, así que solo puede quedarse corta. "5+" es solo un mínimo
+y se deja fuera.
+
+| Serie                         | Reps hasta el fallo | Máximo estimado |
+| ----------------------------- | ------------------- | --------------- |
+| 100 × 5 al fallo              | 5                   | 116.7 kg        |
+| 100 × 5 a RIR 2               | 7                   | 123.3 kg        |
+| 120 × 1 al fallo              | 1                   | 120 kg          |
+| 60 × 10, sin esfuerzo anotado | 10                  | 80 kg           |
+
+100 × 5 con 2 en reserva equivale a un máximo de 7 reps; por eso el e1RM de un
+ejercicio sube cuando anotas tu reserva: la serie era más fuerte que sus reps. Y
+por eso una valoración sola nunca hace un récord: mueve la estimación, pero la
+barra llevó el mismo peso las mismas reps. El mejor máximo estimado solo cuenta
+series de hasta 12 reps hasta el fallo con 3 en reserva como mucho; más allá, la
+fórmula y la valoración se desvían demasiado para hablar de un máximo. El
+progreso y las sugerencias aceptan hasta 20 reps hasta el fallo y 4 en reserva,
+porque solo comparan series parecidas.
+
+> **Consejo:** Anota el esfuerzo de cada serie que puedas. Una serie sin él se lee como si fuera al fallo, así que solo puede bajar tus números.
+
+## Progreso, no el día
+
+Un máximo se mueve alrededor de un 3% de una sesión a otra solo por el sueño, la
+comida y el estrés, y más en principiantes. Lo que quede por debajo del 3% es
+variación normal: metri nunca lo llama progreso, ni un paso atrás.
+
+El progreso compara la mejor estimación de la sesión con la **mediana** de las
+sesiones comparables del ejercicio en las 8 semanas anteriores:
+
+| Regla                         | Valor                                         |
+| ----------------------------- | --------------------------------------------- |
+| Ventana                       | las 8 semanas antes de la sesión              |
+| Sesiones necesarias           | al menos 3, la más antigua de hace 3+ semanas |
+| Reps hasta el fallo parecidas | a 3 o menos de distancia                      |
+| Reserva parecida              | a 2 o menos, valoradas con valoradas          |
+| Progreso                      | un 3% o más por encima de la mediana          |
+
+La mediana de unas cuantas sesiones a lo largo de unas semanas es donde estabas
+hace un mes o así; una sesión contra la siguiente mide sobre todo el día, y el
+mínimo de 3 semanas evita que las semanas de aprendizaje de un ejercicio nuevo
+pasen por fuerza. Comparar solo series parecidas evita que una semana de test al
+fallo "progrese" frente a semanas a RIR 3 (las valoraciones suelen quedarse
+cortas con la reserva) y deja fuera una descarga por sí sola. El ejercicio
+destacado del resumen lee el progreso así; "Los que más mejoran", en Métricas,
+compara las dos primeras y las dos últimas sesiones de 90 días a reps parecidas,
+con el mismo mínimo del 3%.
+
+## Cómo se calcula la carga sugerida
+
+La serie en la que estás muestra una línea, por ejemplo "≈ 62.5 kg × 8 @ RIR 2 ·
+según tu serie 1 de hoy". **Usar** rellena el peso y las reps, nunca el esfuerzo.
+La línea nunca rellena la serie por sí sola, tengas activado o no "Rellenar la
+siguiente serie": es una pista.
+
+- **La serie 1** lee tus 3 sesiones más recientes del ejercicio a reps parecidas
+  de las últimas 16 semanas, y la más nueva pesa más. Cada una se lleva primero a
+  fresco: las series anteriores, el descanso entre ellas y el trabajo que ya
+  llevabas ese día con los mismos músculos. Después se descuenta el trabajo de
+  hoy con esos músculos.
+- **De la serie 2 en adelante** lee la serie que acabas de registrar. Si cumplió
+  el objetivo y la prescripción no cambia, el peso se queda: las series fijas
+  mantienen un peso mientras sigan cumpliendo. Más fácil de lo pedido, sube; más
+  difícil, baja.
+- **Una indicación "Mismo peso"** (una pirámide falsa) mantiene el peso de la
+  serie 1.
+- **Redondeada hacia abajo** a lo que tiene tu gimnasio — tu barra más 1.25 kg
+  (2.5 lb) por lado, tus mancuernas, los pines de tu máquina — con un 1% de
+  margen: 42.4 pasa a 42.5, no a 40.
+- **Si el siguiente salto es demasiado grande** (más de un 5% por debajo del
+  objetivo), propone más reps con el peso más ligero en vez de una carga que no
+  puedes levantar.
+
+| Situación                                                | La línea                                               |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| 4×6 a RIR 2–3; la semana pasada, 90 × 6 con 4 en reserva | ≈ 92.5 kg × 6 @ RIR 2-3                                |
+| Lo mismo, pero aquella serie dejó 3                      | ≈ 90 kg × 6 @ RIR 2-3                                  |
+| Series a RIR 3–4 tras un 100 × 6 al fallo                | ≈ 87.5 kg × 6 @ RIR 3-4 · según tu serie 1 de hoy      |
+| Ejercicio nunca entrenado, 8 reps a RIR 2                | empieza con un peso que podrías levantar unas 11 veces |
+| Último entreno hace más de 16 semanas                    | la serie de la última vez y "Empieza más ligero"       |
+
+Sin historial, te dice cuántas veces deberías poder levantar tu primer peso, y la
+siguiente serie se adapta. Los ejercicios con peso corporal reciben reps en vez de
+una carga, y una semana de porcentajes parte de tu máximo estimado. "Estimación
+aproximada" marca un número que ha tenido que estirarse: historial lejos de las
+reps de hoy, o de hace más de 4 semanas.
+
+## El objetivo de la semana
+
+Cuando la prescripción de un ejercicio cambia respecto a la semana pasada, aparece
+una línea bajo "Último entreno": "Esta semana RIR 2-3 (la semana pasada RIR 3-4):
+sube un poco el peso". La primera semana de una fase se compara con el final de la
+anterior ("al final de Fase 1: …").
+
+Compara solo el plan, nunca lo que hiciste: sin flechas, sin colores, sin nota. La
+dirección — mantén el peso, sube un poco el peso, sube el peso, baja un poco el
+peso, baja el peso — solo aparece cuando la sugerencia de la serie 1 va en el
+mismo sentido. Si tus series de la semana pasada ya dejaron la reserva que pide
+esta, el plan dice "más peso" mientras tus números dicen "el mismo", y la línea
+se queda en el cambio.
+
+## Lo que no puede saber
+
+- **Tu forma de hoy.** El sueño, la comida y el estrés mueven un máximo alrededor
+  de un 3%. La serie 1 no puede verlo: por eso la serie 2 escucha a la serie 1, y
+  cada número lleva "≈".
+- **El error de tu valoración.** Las reps en reserva las estimas tú: alrededor de
+  una rep de error cerca del fallo, más lejos de él, y casi todo el mundo se queda
+  corto por una rep. Las estimaciones de series valoradas salen un poco bajas.
+- **La fórmula es un promedio.** Una máquina, una prensa, una serie de muchas
+  reps o una persona pueden quedar unos puntos porcentuales por encima o por
+  debajo. Las reps parecidas anulan casi todo eso; un número llevado de un rango
+  de reps a otro se rebaja y se marca como aproximado.
+- **La destreza en cada rango.** Entrenar a 4 reps te hace mejor en series de 4:
+  un número llevado de series de 8 a series de 4 la subestima, y al revés.
+- **Lo que no se registra.** Tempo, pausas, recorrido, agarre, otra barra,
+  máquina o gimnasio, superseries, dolor. Una pausa o un cambio de técnica pueden
+  parecer debilidad: un número más bajo no siempre es un paso atrás.
+- **La masa corporal.** Los ejercicios con peso corporal no tienen estimación: tu
+  peso no está en el número.
+- **Las primeras semanas.** Los primeros récords llegan rápido: son reales, pero
+  en parte aprendizaje. El punto de partida y el mínimo de 3 semanas evitan que
+  signifiquen más que eso.
+- **La fatiga y el orden.** Una curva por descanso y reserva, un ajuste por cada
+  serie anterior con los mismos grupos musculares: un modelo, no una medición.
+- **Otros ejercicios.** Las cargas nunca pasan de una variante a otra: una
+  variante nueva empieza con "Sin historial".
+- **Los récords se mueven.** Se leen de tu historial, nunca se guardan: borra o
+  corrige una sesión y cada estrella posterior se vuelve a leer.
+
+Relacionado: [intensidad y RIR](/es/docs/training-intensity),
+[cuándo probar un máximo](/es/docs/when-to-test-rm),
+[sobrecarga progresiva](/es/docs/progressive-overload).`,
   },
   {
     id: 'training-at-home',

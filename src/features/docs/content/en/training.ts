@@ -123,9 +123,10 @@ A common 4-week block trims RIR every week, so intensity rises as you adapt:
 | 3    | 4×6 RIR 1–2                       |
 | 4    | 1×6 RIR 0 (failure) + 3×6 RIR 3–4 |
 
-In week 4, after the failure set, drop to a weight you could do **7–8 reps** with
-so the remaining sets genuinely land at RIR 3–4. Between sets, shaving ~5% is fine
-whenever fatigue pushes you closer to failure than prescribed.
+In week 4, after the failure set, drop to a weight you could do **9–10 reps** with
+fresh — about 10% under the failure set — so the remaining sets genuinely land at
+RIR 3–4. Between sets, shaving ~5% is fine whenever fatigue pushes you closer to
+failure than prescribed.
 
 ## Technical vs absolute failure
 
@@ -365,6 +366,9 @@ fraction of the risk, and its estimate lands within a few percent:
 
 e1RM = weight × (1 + reps / 30)
 
+metri's estimate counts the reps you had left: 100 × 5 with 2 in reserve reads
+like a 7-rep max.
+
 ## When
 
 - **The last week of a block**, or the first after a deload, once the fatigue
@@ -411,7 +415,179 @@ estimated maxes, which drift past about ten reps. See
 
 Related: [progressive overload](/docs/progressive-overload),
 [intensity & RIR](/docs/training-intensity),
-[how a program works](/docs/how-a-program-works).`,
+[how a program works](/docs/how-a-program-works),
+[records & suggested loads](/docs/records-and-suggestions).`,
+  },
+  {
+    id: 'records-and-suggestions',
+    category: 'training',
+    title: 'Records, progress and suggested loads',
+    tags: ['records', 'pr', 'e1rm', 'progress', 'suggestion', 'rir', 'baseline'],
+    body: `A record is something new on the bar, progress is a trend over weeks, and the
+load suggested on each set is an estimate you can take or leave. All three read
+one number: an estimated max that counts the reps you had left.
+
+## What counts as a record
+
+A set is a record when no earlier set of the exercise matched it on both weight
+and reps. There are three kinds, and the star always says which:
+
+| Record                | When                                          | Example                                 |
+| --------------------- | --------------------------------------------- | --------------------------------------- |
+| Heaviest ever         | more weight than any earlier set              | 102.5 × 1 after a best of 100 × 5       |
+| Most reps at a weight | more reps than ever at that weight or heavier | 40 × 13 after 40 × 12                   |
+| Best estimated max    | also the strongest set ever, by estimate      | 97.5 × 8 after 100 × 5, both to failure |
+
+"More reps" counts what you could have done, not only what you did: 80 × 9 to
+failure after 80 × 8 with 3 in reserve is no record — that 80 × 8 had 11 in it.
+A weight you have never lifted before, lighter than your best, records only as a
+best estimated max: it has to be the strongest set you have logged.
+
+Nothing else is a record. Not a tie. Not a better rating of the same set:
+100 × 8 to failure one week and 100 × 8 at RIR 2 the next is the same bar, rated
+differently. Not volume either — more sets or more total kilos reward doing more,
+not lifting more. Body-weight exercises record reps, and the added load on a
+weighted one, never an estimated max.
+
+Each exercise gets one record per session, its strongest reason first: best
+estimated max, then heaviest ever, then most reps. The same star and the same
+words show on the summary, the share card and the exercise page.
+
+## The first two sessions are a baseline
+
+The first sessions of a new exercise are mostly learning: the groove, the setup,
+the weight that fits. Numbers jump for reasons that are not strength yet. So an
+exercise's first two sessions set its baseline, and records start from the third.
+
+## The estimated max
+
+e1RM = weight × (1 + (reps + RIR) / 30)
+
+A single to failure is the weight itself, and a set to failure has 0 in reserve.
+A set logged without an effort is read as if to failure — the fewest reps it
+allows — so it can only read low. "5+" is only a lower bound and is left out.
+
+| Set                       | Reps to failure | Estimated max |
+| ------------------------- | --------------- | ------------- |
+| 100 × 5 to failure        | 5               | 116.7 kg      |
+| 100 × 5 at RIR 2          | 7               | 123.3 kg      |
+| 120 × 1 to failure        | 1               | 120 kg        |
+| 60 × 10, no effort logged | 10              | 80 kg         |
+
+100 × 5 with 2 in reserve reads like a 7-rep max, which is why an exercise's e1RM
+rises when you log your reserve: the set was stronger than its reps. It is also
+why a rating alone never makes a record — it moves the estimate, but the bar held
+the same weight for the same reps. A best estimated max only counts sets of up
+to 12 reps to failure with at most 3 in reserve; past that the formula and the
+rating drift too far to claim a max. Progress and suggestions take up to 20 reps
+to failure and 4 in reserve, because they only compare similar sets.
+
+> **Tip:** Log the effort of every set you can. A set without one is read as if to failure, so it can only pull your numbers down.
+
+## Progress, not the day
+
+A max moves about 3% from one session to the next on sleep, food and stress
+alone, and more in beginners. Anything under 3% is normal variation: metri never
+calls it progress, or a step back.
+
+Progress compares the session's best estimate with the **median** of the
+exercise's comparable sessions of the 8 weeks before it:
+
+| Rule                    | Value                                |
+| ----------------------- | ------------------------------------ |
+| Window                  | the 8 weeks before the session       |
+| Sessions needed         | at least 3, the oldest 3+ weeks back |
+| Similar reps to failure | within 3                             |
+| Similar reserve         | within 2, rated sets with rated sets |
+| Progress                | 3% or more above the median          |
+
+The median of a few sessions across a few weeks is where you were a month or so
+ago; one session against the next mostly measures the day, and the 3-week floor
+keeps a new exercise's learning weeks from passing for strength. Comparing only
+similar sets keeps a test week to failure from "progressing" against weeks at
+RIR 3 — ratings tend to under-call the reserve — and leaves a deload out on its
+own. The summary's top exercise reads progress this way; Metrics' most improved
+compares the first two and the last two sessions of 90 days at similar reps,
+with the same 3% floor.
+
+## How the suggested load is worked out
+
+The set you are on shows one line, such as "≈ 62.5 kg × 8 @ RIR 2 · from set 1
+today". **Use** fills the weight and the reps — never the effort. The line itself
+never fills the set, whether "Fill in the next set" is on or off: it is a hint.
+
+- **Set 1** reads your 3 most recent sessions of the exercise at similar reps
+  from the last 16 weeks, the newest counting most. Each is first brought back to
+  fresh: the sets before it, the rest between them and the work already done on
+  the same muscles that day. Today's earlier work on those muscles is then taken
+  off again.
+- **Set 2 onwards** reads the set you just logged. On target with the same
+  prescription, the weight stays: straight sets keep one weight while they keep
+  landing. Easier than asked, it climbs; harder, it drops.
+- **A "Same weight" cue** (a false pyramid) keeps set 1's weight.
+- **Rounded down** to what your gym holds — your bar plus 1.25 kg (2.5 lb) a
+  side, your dumbbell rack, your machine's pins — with 1% of slack: 42.4 becomes
+  42.5, not 40.
+- **When the next step is too big** (more than 5% under the target), it offers
+  more reps at the lighter weight instead of a load you cannot hit.
+
+| Situation                                            | The line                                          |
+| ---------------------------------------------------- | ------------------------------------------------- |
+| 4×6 at RIR 2–3, after last week's 90 × 6 with 4 left | ≈ 92.5 kg × 6 @ RIR 2-3                           |
+| The same, but last week's set left 3                 | ≈ 90 kg × 6 @ RIR 2-3                             |
+| A back-off at RIR 3–4 after 100 × 6 to failure       | ≈ 87.5 kg × 6 @ RIR 3-4 · from set 1 today        |
+| Never trained, 8 reps at RIR 2                       | start with a weight you could lift about 11 times |
+| Last trained more than 16 weeks ago                  | last time's set, and "Start lighter"              |
+
+With no history it tells you how many times you should be able to lift your
+first weight, and the next set adapts. Body-weight exercises get reps instead of
+a load, and a percentage week works from your estimated max. "Rough estimate"
+marks a number that had to stretch: history far from today's reps, or more than
+4 weeks old.
+
+## The week objective
+
+When this week's prescription for an exercise differs from last week's, one line
+sits under "Last training": "This week RIR 2-3 (last week RIR 3-4): add a little
+weight". The first week of a phase compares with the end of the one before
+("end of Phase 1: …").
+
+It compares the plan only, never what you did: no arrows, no colour, no score.
+The direction — keep the weight, add a little weight, add weight, take a little
+off, take weight off — shows only when the suggestion for set 1 moves the same
+way. When last week's sets already left the reserve this week asks for, the plan
+says "heavier" while your numbers say "the same", and the line keeps to the
+change alone.
+
+## What it cannot know
+
+- **Today's form.** Sleep, food and stress move a max by about 3%. Set 1 cannot
+  see that — which is why set 2 listens to set 1, and every number says "≈".
+- **The rating's error.** Reps in reserve are your own call: about a rep off
+  near failure, more further out, and most lifters under-call them by about one.
+  Estimates from rated sets read a little low.
+- **The formula is an average.** A machine, a leg press, a high-rep set or a
+  person can sit a few percent off it. Similar reps cancel most of that; a
+  number carried across rep ranges is shaded and called rough.
+- **Rep-range skill.** Training at 4 reps makes you better at 4-rep sets: a
+  number carried from 8-rep sets to 4 underestimates it, and the reverse.
+- **What is not logged.** Tempo, pauses, range of motion, grip, another bar,
+  machine or gym, supersets, pain. A pause or a technique change can read as
+  weaker — a lower number is not always a step back.
+- **Body mass.** Body-weight exercises have no estimate: your weight is not in
+  the number.
+- **The first weeks.** Early records come fast: real, but partly learning. The
+  baseline and the 3-week floor keep them from meaning more than that.
+- **Fatigue and order.** One curve for rest and reserve, one allowance per
+  earlier set on the same muscle groups: a model, not a measurement.
+- **Other exercises.** Loads never cross variants: a new variant starts from
+  "No history yet".
+- **Records move.** They are read from your history, never stored: delete or
+  correct a session and every later star is read again.
+
+Related: [intensity & RIR](/docs/training-intensity),
+[when to test a max](/docs/when-to-test-rm),
+[progressive overload](/docs/progressive-overload).`,
   },
   {
     id: 'training-at-home',
