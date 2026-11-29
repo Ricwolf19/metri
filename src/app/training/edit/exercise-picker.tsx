@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 
 import { PlusIcon, TrashIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -67,7 +67,7 @@ const ExercisePicker = () => {
 
   const removeExercise = (exerciseId: string) => {
     if (!deleteCustomExercise(exerciseId, user.id)) toast.error(t('editor.inUse'));
-    else toast.info(t('editor.deletedToast'));
+    else AccessibilityInfo.announceForAccessibility(t('editor.deletedToast'));
   };
 
   return (

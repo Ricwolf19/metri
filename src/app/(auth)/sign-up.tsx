@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
@@ -57,7 +57,7 @@ const SignUp = () => {
           router.replace('/(auth)/sign-in');
           return;
         }
-        toast.success(t('auth.createdToast'));
+        AccessibilityInfo.announceForAccessibility(t('auth.createdToast'));
         router.replace('/(tabs)');
         router.push('/beta');
       } catch (e) {

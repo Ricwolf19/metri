@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
@@ -15,7 +15,6 @@ import {
   SectionLabel,
   TextLink,
   UnitSuffix,
-  useToast,
   useUnsavedGuard,
 } from '@/components/ui';
 import { db } from '@/db/client';
@@ -79,7 +78,6 @@ const loadDraft = (userId: string, date: string, sites: SiteId[], units: 'kg' | 
 const BodyCheckin = () => {
   const t = useT();
   const router = useRouter();
-  const toast = useToast();
   const { user, updateMyProfile, reload } = useAuth();
   const { dateKey } = useDateFormat();
   const today = useTodayKey();
@@ -181,7 +179,7 @@ const BodyCheckin = () => {
     }
     // What the day holds now is the baseline for the next change.
     setLoaded(loadDraft(userId, date, sites, units));
-    toast.success(t('body.checkinSaved'));
+    AccessibilityInfo.announceForAccessibility(t('body.checkinSaved'));
   };
 
   const form = useSaveForm<CheckinDraft>({
@@ -211,7 +209,7 @@ const BodyCheckin = () => {
       date,
       Object.fromEntries(sites.map((s) => [s, null])) as Partial<Record<SiteId, null>>,
     );
-    toast.info(t('body.dayDeleted'));
+    AccessibilityInfo.announceForAccessibility(t('body.dayDeleted'));
     changeDate(dateFromKey(date));
   };
 

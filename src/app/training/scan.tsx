@@ -109,7 +109,7 @@ const ScanProgram = () => {
         toast.error(t('programShare.failed'));
         return;
       }
-      toast.success(t('programShare.added'));
+      AccessibilityInfo.announceForAccessibility(t('programShare.added'));
       router.replace({ pathname: '/training/program/[id]', params: { id } });
     });
 

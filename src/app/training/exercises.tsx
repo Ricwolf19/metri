@@ -42,9 +42,10 @@ const ExerciseLibrary = () => {
           userId={user.id}
           submitLabel={t('editor.addExercise')}
           onCancel={() => setCreating(false)}
-          onCreated={() => {
+          // The list it joins is alphabetical and long: the new row is rarely in sight.
+          onCreated={(exercise) => {
             setCreating(false);
-            toast.success(t('editor.savedToast'));
+            toast.success(t('exercise.createdToast', { name: exercise.name }));
           }}
         />
       ) : (

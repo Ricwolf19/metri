@@ -1,7 +1,7 @@
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Card, EmptyState, Screen, SectionLabel, useDialog, useToast } from '@/components/ui';
+import { Card, EmptyState, Screen, SectionLabel, useDialog } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { applyAdjustment } from '@/features/body/body-goals.repo';
 import { judgedTrend, type WeekStatus } from '@/features/body/calendar';
@@ -24,7 +24,6 @@ const STATUS_CLASS: Record<WeekStatus, string> = {
 const BodyCalendar = () => {
   const t = useT();
   const dialog = useDialog();
-  const toast = useToast();
   const { user } = useAuth();
   const { dateKey } = useDateFormat();
   const units = settings.getUnits();
@@ -52,7 +51,7 @@ const BodyCalendar = () => {
       confirmLabel: t('goal.adjustConfirm'),
       onConfirm: () => {
         applyAdjustment(goal, log.today, step);
-        toast.success(t('goal.adjusted'));
+        AccessibilityInfo.announceForAccessibility(t('goal.adjusted'));
       },
     });
   };

@@ -2,18 +2,10 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import {
-  Button,
-  CARD_SLICE,
-  EmptyState,
-  Input,
-  Screen,
-  SectionLabel,
-  useToast,
-} from '@/components/ui';
+import { Button, CARD_SLICE, EmptyState, Input, Screen, SectionLabel } from '@/components/ui';
 import type { Meal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { AmountSheet } from '@/features/nutrition/components/AmountSheet';
@@ -51,7 +43,6 @@ const AddFood = () => {
   const t = useT();
   const { locale } = useI18n();
   const router = useRouter();
-  const toast = useToast();
   const { user } = useAuth();
   const today = useTodayKey();
   const params = useLocalSearchParams<{ meal?: string; date?: string }>();
@@ -91,7 +82,7 @@ const AddFood = () => {
     totals: ReturnType<typeof scale>,
   ) => {
     addEntry(userId, { date, meal, foodId, name, grams, ...totals });
-    toast.success(t('diary.added'));
+    AccessibilityInfo.announceForAccessibility(t('diary.added'));
     router.back();
   };
 
@@ -206,7 +197,7 @@ const AddFood = () => {
         onDelete={(food) => {
           deleteCustomFood(food.id);
           setPicked(null);
-          toast.info(t('diary.foodDeleted'));
+          AccessibilityInfo.announceForAccessibility(t('diary.foodDeleted'));
         }}
       />
       <QuickAddSheet

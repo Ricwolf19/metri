@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { BrandMark, Button, Screen, useToast } from '@/components/ui';
@@ -31,7 +31,10 @@ const SignIn = () => {
       setError(null);
       try {
         const { restored } = await signInRemote(email, password);
-        toast.success(t(restored ? 'auth.profileRestored' : 'auth.welcomeToast'));
+        // A restored profile brings back settings and language out of sight; a plain
+        // sign-in shows for itself.
+        if (restored) toast.success(t('auth.profileRestored'));
+        else AccessibilityInfo.announceForAccessibility(t('auth.welcomeToast'));
         router.replace('/(tabs)');
         router.push('/beta');
       } catch (e) {

@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { AccessibilityInfo, Pressable } from 'react-native';
 
 import { TrashIcon } from '@/components/icons';
 import { useDialog, useToast } from '@/components/ui';
@@ -39,7 +39,9 @@ export const DeleteSessionButton = ({ logId, compact = false, onDeleted }: Props
         // Moving back a phase can change which weekdays are planned.
         if (rewound && user) void syncTrainingReminder(user.id);
         onDeleted?.();
-        toast.success(t(rewound ? 'training.sessionDeletedRewound' : 'training.sessionDeleted'));
+        // The session leaving the list is plain to see; the program moving back to its week is not.
+        if (rewound) toast.success(t('training.sessionDeletedRewound'));
+        else AccessibilityInfo.announceForAccessibility(t('training.sessionDeleted'));
       },
     });
 

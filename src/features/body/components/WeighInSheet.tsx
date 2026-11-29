@@ -1,8 +1,8 @@
 import { useWatch } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
-import { Button, Sheet, SheetForm, UnitSuffix, useToast } from '@/components/ui';
+import { Button, Sheet, SheetForm, UnitSuffix } from '@/components/ui';
 import { lbToKg } from '@/features/bmr/calc';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
@@ -37,7 +37,6 @@ export const WeighInSheet = ({ visible, ...props }: Props) => {
 
 const WeighInForm = ({ onClose, userId, date, previousKg }: Omit<Props, 'visible'>) => {
   const t = useT();
-  const toast = useToast();
   const units = settings.getUnits();
   const toKg = (typed: number) => (units === 'lb' ? lbToKg(typed) : typed);
 
@@ -49,7 +48,7 @@ const WeighInForm = ({ onClose, userId, date, previousKg }: Omit<Props, 'visible
       const typed = parseWeight(weight);
       if (typed == null) return false;
       saveBodyMetric(userId, date, { weightKg: Math.round(toKg(typed) * 100) / 100 });
-      toast.success(t('body.weighInSaved'));
+      AccessibilityInfo.announceForAccessibility(t('body.weighInSaved'));
       onClose();
     },
   });

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import {
@@ -12,7 +12,6 @@ import {
   Select,
   Stat,
   Stepper,
-  useToast,
   type Segment,
   type SelectItem,
 } from '@/components/ui';
@@ -58,7 +57,6 @@ const roundHalf = (n: number): number => Math.round(n * 2) / 2;
 const BodyGoalEditor = () => {
   const t = useT();
   const router = useRouter();
-  const toast = useToast();
   const { user } = useAuth();
   const units = settings.getUnits();
   const log = useBodyLog(user?.id ?? '', user?.sex ?? null);
@@ -160,7 +158,7 @@ const BodyGoalEditor = () => {
       carbsG: macros.carbsG,
     });
     syncWeighInReminder(checkinWeekday).catch(captureError);
-    toast.success(t('goal.started'));
+    AccessibilityInfo.announceForAccessibility(t('goal.started'));
     router.back();
   };
 
