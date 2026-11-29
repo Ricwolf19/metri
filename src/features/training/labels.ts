@@ -80,7 +80,7 @@ export type SetTarget = {
 };
 
 /** "8" or "8–10": the reps a set or a group asks for. */
-const repsRange = (r: { reps: number; repsMax?: number }): string =>
+export const repsRange = (r: { reps: number; repsMax?: number }): string =>
   `${r.reps}${r.repsMax ? `–${r.repsMax}` : ''}`;
 
 /**
@@ -101,6 +101,12 @@ export const groupIntensity = (g: SetGroup, t: TFunction): string => {
   if (g.percent1Rm != null) return t('training.percentTarget', { value: g.percent1Rm });
   return '';
 };
+
+/** A week's prescription in one line: "1 × 6 @ RIR 0 + 3 × 6 @ RIR 3-4". */
+export const weekPlanText = (groups: readonly SetGroup[], t: TFunction): string =>
+  groups
+    .map((g) => [`${g.sets} × ${repsRange(g)}`, groupIntensity(g, t)].filter(Boolean).join(' @ '))
+    .join(' + ');
 
 /**
  * The effort a row asks for, as the set suggestion names it: the plan's own

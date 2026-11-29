@@ -85,6 +85,7 @@ import { rowPlans, suggestSet, type RowPlan } from '../set-suggestion';
 import { isLoadless, rateSets, type RatedSet } from '../strength';
 import { suggestionHistory } from '../strength.repo';
 import { similarExercises, swapOptions } from '../variants';
+import { weekObjective, type PreviousWeek } from '../week-objective';
 import {
   clearDraft,
   clearDraftLoads,
@@ -113,6 +114,7 @@ import { LoggedRow, PendingRow, SkippedRow } from './SetRows';
 import { StepGroup } from './StepGroup';
 import { SwapScopeSheet } from './SwapScopeSheet';
 import { SwapSheet, type SwapOption } from './SwapSheet';
+import { WeekObjectiveLine } from './WeekObjectiveLine';
 import { WeightCalculatorSheet } from './WeightCalculatorSheet';
 
 /** How long the "change it on the exercise page" hint stays after a load kind is chosen. */
@@ -142,6 +144,8 @@ type CardProps = {
    * the suggestion accounts for the work already done.
    */
   priorShared: number;
+  /** What the slot asked last week (`previousWeekPlan`), for the week objective line. */
+  previousWeek: PreviousWeek | null;
   /**
    * The live row opens on the prefill chain (`nextSetPrefill`); off, it opens
    * empty and "Last training" is the only reference (`useSetPrefill`).
@@ -195,6 +199,7 @@ export const ExerciseCard = ({
   previous,
   sessionStartedAt,
   priorShared,
+  previousWeek,
   prefill,
   effortMode,
   facts,
@@ -350,9 +355,9 @@ export const ExerciseCard = ({
    */
   const correcting = editing != null;
 
-  // The set suggestion (a hint beside the live row, never a fill) reads the
-  // exercise's recent history once per card — a sync read, like "Last
-  // training" — for this lifter, exercise and session.
+  // The set suggestion (a hint beside the live row, never a fill) and the week
+  // objective read the exercise's recent history once per card — a sync read,
+  // like "Last training" — for this lifter, exercise and session.
   const startedAtMs = sessionStartedAt.getTime();
   const history = useMemo(
     () => suggestionHistory(userId, planned.exerciseId, new Date(startedAtMs)),
@@ -390,6 +395,14 @@ export const ExerciseCard = ({
   const liveSuggestion = livePlan
     ? { suggestion: suggestFor(livePlan, rateSets(working)), row: livePlan, mode: effortMode }
     : null;
+  // Set 1's hint from history alone: the objective's words show only when it agrees.
+  const startHint = plans[0] ? suggestFor(plans[0], []) : null;
+  const objective = weekObjective({
+    now: planned.setGroups,
+    last: previousWeek,
+    startHint: startHint?.kind === 'load' ? startHint.weightKg : null,
+    lastStart: history.sessions[0]?.sets[0]?.weightKg ?? null,
+  });
 
   const seedLive = (): RowDraft => {
     // Prefill off (automatic on a beginner's Foundations, or the lifter's
@@ -1015,6 +1028,7 @@ export const ExerciseCard = ({
           onSetPress={setPreview}
         />
       ) : null}
+      {objective ? <WeekObjectiveLine objective={objective} /> : null}
 
       {/* Asked once per machine, before the first number: plates and a pin stack
           are different rows (per side vs total) and different pictures. */}

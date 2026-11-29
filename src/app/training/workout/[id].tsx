@@ -73,6 +73,7 @@ import {
   getWorkout,
   markRemainingSkipped,
   previousSessionSets,
+  previousWeekPlan,
   reorderSnapshot,
   setLogsQuery,
   setWarmupDone,
@@ -264,6 +265,18 @@ const WorkoutSession = () => {
   // What each exercise trains, read once: the set suggestion counts the work
   // already done on the same muscle groups (`priorSharedSets`).
   const muscles = useMemo(() => muscleIndex(), []);
+  // What the slot in view asked last week, for its week objective line: read
+  // per slot and week, never per render (`previousWeekPlan`).
+  const focusedSlot = snapshotNow.find((p) => p.slotId === focusedSlotId) ?? null;
+  const previousWeek = useMemo(
+    () =>
+      focusedSlot && workoutDayId && log
+        ? previousWeekPlan({ workoutDayId, weekNumber: log.weekNumber, slot: focusedSlot })
+        : null,
+    // The slot's id and its `added` mark are all the read depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [focusedSlotId, focusedSlot?.added?.at, workoutDayId, log?.weekNumber],
+  );
 
   const plannedSetsOf = (p: PlannedSlot) => p.setGroups.reduce((x, g) => x + g.sets, 0);
   const workingSetsFor = (exerciseId: string) =>
@@ -926,6 +939,7 @@ const WorkoutSession = () => {
                 current.exerciseId,
                 muscles,
               )}
+              previousWeek={current.slotId === focusedSlotId ? previousWeek : null}
               prefill={prefill}
               effortMode={effortMode}
               facts={factsById.get(current.exerciseId) ?? null}

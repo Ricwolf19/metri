@@ -111,6 +111,7 @@ const element = (props: Partial<Props> = {}) => (
     previous={null}
     sessionStartedAt={new Date(0)}
     priorShared={0}
+    previousWeek={null}
     prefill
     effortMode="rir"
     facts={{ equipment: 'dumbbell', unilateral: false }}
@@ -328,6 +329,16 @@ describe('ExerciseCard', () => {
       await card({ planned: RIR_2 });
       await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
       expect(screen.getAllByText(/^≈ /)).toHaveLength(1);
+    });
+
+    it('draws the week objective under "Last training" when the plan changed', async () => {
+      await card({
+        planned: RIR_2,
+        previousWeek: { groups: [{ sets: 3, reps: 8, rirMin: 3, rirMax: 3 }], otherPhase: null },
+      });
+      expect(
+        screen.getByText('This week RIR 2 (last week RIR 3): add a little weight'),
+      ).toBeTruthy();
     });
   });
 

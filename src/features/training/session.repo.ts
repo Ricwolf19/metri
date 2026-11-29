@@ -1163,6 +1163,104 @@ const weekConfigFor = (slotId: string, weekNumber: number): WeekConfig | null =>
     )
     .all()[0] ?? null;
 
+/**
+ * What a slot asked last week, for the week objective (`week-objective.ts`):
+ * the week before in its routine, or — in a routine's first week — the
+ * previous routine of the copy, at its last week, on the slot that planned
+ * the same exercise there. The slot's PLANNED exercise (`exercise_id`): a swap
+ * for today does not change what the plan compares. Among the previous
+ * routine's splits it prefers the same non-empty name, then a twin (exactly
+ * the same exercises), then the first by order; within it the same
+ * occurrence of the exercise (the second pulldown pairs with the second).
+ * `otherPhase` names that routine when it is another phase (`phaseRoutineIds`:
+ * Foundations' week-2 routine reads week 1 as last week). Null for an exercise
+ * added today, or with nothing earlier. Expanded as `startWorkout` expands, so
+ * the two weeks compare exactly as the sessions ran.
+ */
+export const previousWeekPlan = (input: {
+  workoutDayId: string;
+  weekNumber: number;
+  slot: Pick<PlannedSlot, 'slotId' | 'added'>;
+}): { groups: SetGroup[]; otherPhase: Pick<Routine, 'name' | 'orderIndex'> | null } | null => {
+  const { workoutDayId, weekNumber, slot } = input;
+  if (slot.added) return null;
+  const [planned] = db
+    .select()
+    .from(workoutDayExercises)
+    .where(eq(workoutDayExercises.id, slot.slotId))
+    .all();
+  // A slot added for today has no plan row at all.
+  if (!planned || planned.workoutDayId !== workoutDayId) return null;
+  if (weekNumber > 1) {
+    return {
+      groups: expandPrescription(weekConfigFor(planned.id, weekNumber - 1)),
+      otherPhase: null,
+    };
+  }
+  const [here] = db
+    .select({ routine: routines, dayName: workoutDays.name })
+    .from(workoutDays)
+    .innerJoin(routines, eq(routines.id, workoutDays.routineId))
+    .where(eq(workoutDays.id, workoutDayId))
+    .all();
+  if (!here) return null;
+  const { routine } = here;
+  const [previous] = db
+    .select()
+    .from(routines)
+    .where(
+      and(
+        eq(routines.programId, routine.programId),
+        routine.userProgramId == null
+          ? isNull(routines.userProgramId)
+          : eq(routines.userProgramId, routine.userProgramId),
+        lt(routines.orderIndex, routine.orderIndex),
+      ),
+    )
+    .orderBy(desc(routines.orderIndex))
+    .limit(1)
+    .all();
+  if (!previous) return null;
+  const planOf = (dayId: string) =>
+    db
+      .select()
+      .from(workoutDayExercises)
+      .where(eq(workoutDayExercises.workoutDayId, dayId))
+      .orderBy(asc(workoutDayExercises.orderIndex))
+      .all();
+  const mine = planOf(workoutDayId);
+  const exercisesOf = (slots: WorkoutDayExercise[]) =>
+    slots
+      .map((s) => s.exerciseId)
+      .sort()
+      .join('|');
+  const occurrence = mine
+    .filter((s) => s.exerciseId === planned.exerciseId)
+    .findIndex((s) => s.id === planned.id);
+  const candidates = db
+    .select()
+    .from(workoutDays)
+    .where(eq(workoutDays.routineId, previous.id))
+    .orderBy(asc(workoutDays.orderIndex))
+    .all()
+    .map((day) => ({ day, slots: planOf(day.id) }))
+    .filter(({ slots }) => slots.some((s) => s.exerciseId === planned.exerciseId));
+  const name = here.dayName.trim();
+  const split =
+    (name ? candidates.find(({ day }) => day.name.trim() === name) : undefined) ??
+    candidates.find(({ slots }) => exercisesOf(slots) === exercisesOf(mine)) ??
+    candidates[0];
+  if (!split) return null;
+  const matches = split.slots.filter((s) => s.exerciseId === planned.exerciseId);
+  const match = matches[Math.max(0, occurrence)] ?? matches[matches.length - 1];
+  return {
+    groups: expandPrescription(weekConfigFor(match.id, previous.durationWeeks)),
+    otherPhase: phaseRoutineIds(routine.id).includes(previous.id)
+      ? null
+      : { name: previous.name, orderIndex: previous.orderIndex },
+  };
+};
+
 /** Persist a mid-session exercise reorder ("machine was taken, did legs first") —
  * the reordered snapshot IS the record of how the session actually ran. */
 export const reorderSnapshot = (logId: string, orderedSlotIds: string[]): void => {

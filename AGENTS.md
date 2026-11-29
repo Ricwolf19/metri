@@ -839,6 +839,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   works in reps, a %1RM row reads the max, another machine kind's history is dropped. It never
   feeds prefill, a draft or the notification by itself, and shows whatever the prefill setting
   (Foundations included: Use is a deliberate act, not prefill).
+- **The week objective** (`week-objective.ts`) is one neutral line under "Last training" when a
+  slot's prescription differs from last week's (`previousWeekPlan`; week 1 of a phase: the
+  previous phase's last week, same exercise and occurrence — Foundations' weekly phase-3
+  routines read each other as last week): "This week RIR 2-3 (last week RIR 3-4): add a little
+  weight". It compares the PLAN only, from the first row; the direction words (1 % and 4 %
+  bands) show only when the set-1 suggestion moves the same way — no arrows, no colour, no
+  percentage.
 - **Effort logging is per ENROLLMENT** (`user_programs.effort_mode`, synced, NULL = the
   program's default), because a preset template is not editable and the lifter must be able to
   change it on Foundations too. ONE resolver, `effortModeFor(templateId, stored)`

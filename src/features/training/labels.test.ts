@@ -14,6 +14,7 @@ import {
   scheduleLabel,
   setGroupLine,
   targetLine,
+  weekPlanText,
 } from './labels';
 
 // Captures the key + vars instead of translating — the mapping is the contract.
@@ -105,6 +106,19 @@ describe('plan read-outs', () => {
       'training.percentTarget(value=75)',
     );
     expect(groupIntensity({ sets: 3, reps: 5 }, tt)).toBe('');
+  });
+
+  it('weekPlanText reads a whole week, the effort left out where it names none', () => {
+    expect(
+      weekPlanText(
+        [
+          { sets: 1, reps: 6, rirMin: 0, rirMax: 0 },
+          { sets: 3, reps: 6, rirMin: 3, rirMax: 4 },
+        ],
+        tt,
+      ),
+    ).toBe('1 × 6 @ RIR 0 + 3 × 6 @ RIR 3-4');
+    expect(weekPlanText([{ sets: 3, reps: 8, repsMax: 10 }], tt)).toBe('3 × 8–10');
   });
 
   it("effortTargetText: the plan's words, or in simple mode the band it aims at", () => {
