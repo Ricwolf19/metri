@@ -1,8 +1,8 @@
 import { useToast } from '@/components/ui';
 import { useT, type TranslationKey } from '@/i18n';
+import { pickFileText } from '@/lib/file-transfer';
 import { captureError } from '@/lib/telemetry';
 
-import { pickFileText } from './file-transfer';
 import { importJsonText, type JsonImportOutcome } from './import';
 import type { ImportTable } from './validate-import';
 

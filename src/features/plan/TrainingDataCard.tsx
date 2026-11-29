@@ -2,10 +2,10 @@ import { Text, View } from 'react-native';
 
 import { BlockingOverlay, Button, Card } from '@/components/ui';
 import { useT } from '@/i18n';
+import { useShareExport } from '@/lib/file-transfer';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
 import { writeExportFile } from './export';
-import { useShareExport } from './file-transfer';
 import { useJsonImport } from './useJsonImport';
 import { TRAINING_TABLES } from './validate-import';
 

@@ -13,7 +13,7 @@ its tab: Train's "Your training data" (`plan/TrainingDataCard`) moves `TRAINING_
 .json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary as
 CSV or JSON (the food bullet below), and /plan keeps the full backup of every table (`DataCard`)
 beside the body report; each import has its "Fill it with AI" prompt (`AiPromptCard`). Files only
-(`shareFile` out, the document picker in, both through `plan/file-transfer.ts` and behind
+(`shareFile` out, the document picker in, both through `lib/file-transfer.ts` and behind
 `<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
 whole export on Android's sheet as text). Sync is the only paid capability; nothing may ever gate
 a user out of their own data. **Scoped means scoped**: a module's import validates and writes only
@@ -48,14 +48,15 @@ src/components/  ui/ (shared primitives — import from the barrel; share/ holds
 src/db/          schema.ts, client.ts, migrations/ (generated)
 src/features/    training (repos, schedule, editors' components, analytics engine), metrics
                  (tab sections + layout), auth, sync, plan (export/import: the full backup, the
-                 training data card, file transfer, program QR), body (check-in, goals), nutrition
+                 training data card, program QR), body (check-in, goals), nutrition
                  (food diary + its CSV/JSON import), notifications, calculators, widget, legal, home, explore,
                  release (update check + card), quiz, docs (content/{en,es}/*), share (card models
                  + composer), spotlight (hold-at-top search), nearby ("near you" Maps searches),
                  dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
-src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), small
-                 hooks (useDateFormat, useTodayKey…)
+src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), file
+                 transfer (a picked file in, a cache file out), small hooks (useDateFormat,
+                 useTodayKey…)
 src/test/        sql.js harness for repo tests
 ```
 

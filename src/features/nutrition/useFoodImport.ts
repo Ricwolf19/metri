@@ -1,7 +1,7 @@
 import { useDialog, useToast } from '@/components/ui';
-import { pickFileText } from '@/features/plan/file-transfer';
 import { localDateKey } from '@/features/training/dates';
 import { useT, type TranslationKey } from '@/i18n';
+import { pickFileText } from '@/lib/file-transfer';
 import { captureError } from '@/lib/telemetry';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';

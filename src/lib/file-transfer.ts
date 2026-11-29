@@ -3,13 +3,15 @@ import * as FileSystem from 'expo-file-system/legacy';
 
 import { useToast } from '@/components/ui';
 import { useT } from '@/i18n';
-import { shareFailed, shareFile, type SharedFileKind } from '@/lib/share-file';
-import { captureError } from '@/lib/telemetry';
+
+import { shareFailed, shareFile, type SharedFileKind } from './share-file';
+import { captureError } from './telemetry';
 
 /**
  * How every data card's files come in and go out — the full backup on /plan and the
- * Train and Nutrition tabs' own. Files only: a picked document in, a file handed to
- * the OS share sheet out; never pasted text, which no real export fits in.
+ * Train and Nutrition tabs' own. Files only: a picked document in, a file written to
+ * the cache and handed to the OS share sheet out; never pasted text, which no real
+ * export fits in.
  */
 
 /** The native picker holds ONE pending pick per process: a second call while it is up
@@ -30,6 +32,18 @@ export const pickFileText = async (type: string | string[]): Promise<string | nu
   } finally {
     picking = false;
   }
+};
+
+/**
+ * A text document as a FILE in the cache directory, never as text: `Share.share`
+ * with a `message` put the whole JSON on the Android share sheet as plain
+ * text (the `url` is iOS-only there), which is what made a big export hang
+ * with no sign of life. Hand the uri to `shareFile`.
+ */
+export const writeCacheFile = async (fileName: string, text: string): Promise<string> => {
+  const uri = `${FileSystem.cacheDirectory}${fileName}`;
+  await FileSystem.writeAsStringAsync(uri, text);
+  return uri;
 };
 
 /**

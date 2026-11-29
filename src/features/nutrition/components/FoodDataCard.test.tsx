@@ -10,13 +10,13 @@ import { FoodDataCard } from './FoodDataCard';
 // Jest hoists `jest.mock` above the imports: only `mock`-prefixed names may be
 // captured by a factory, and only read lazily (inside the returned functions).
 const mockPick = jest.fn<() => Promise<string | null>>();
-jest.mock('@/features/plan/file-transfer', () => ({
+jest.mock('@/lib/file-transfer', () => ({
   pickFileText: () => mockPick(),
   useShareExport: () => () => async () => {},
+  writeCacheFile: jest.fn(),
 }));
 jest.mock('@/features/plan/export', () => ({
   exportFileName: () => 'f.csv',
-  writeCacheFile: jest.fn(),
   writeExportFile: jest.fn(),
 }));
 // The database stays out: the preview is the real plan against what the test says is logged.

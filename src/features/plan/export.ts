@@ -1,6 +1,5 @@
-import * as FileSystem from 'expo-file-system/legacy';
-
 import { localDateKey } from '@/features/training/dates';
+import { writeCacheFile } from '@/lib/file-transfer';
 
 import { buildExport, type ExportScope } from './export-data';
 
@@ -17,18 +16,6 @@ export const exportFileName = (
   extension: 'json' | 'csv',
   date = new Date(),
 ): string => `${STEM[scope]}-${localDateKey(date)}.${extension}`;
-
-/**
- * A text document as a FILE in the cache directory, never as text: `Share.share`
- * with a `message` put the whole JSON on the Android share sheet as plain
- * text (the `url` is iOS-only there), which is what made a big export hang
- * with no sign of life. Hand the uri to `shareFile`.
- */
-export const writeCacheFile = async (fileName: string, text: string): Promise<string> => {
-  const uri = `${FileSystem.cacheDirectory}${fileName}`;
-  await FileSystem.writeAsStringAsync(uri, text);
-  return uri;
-};
 
 /** The export (everything, or one module's share) as a .json file. Building the document is
  * synchronous — run it behind `<BlockingOverlay>`; a failure arrives as a rejection. */

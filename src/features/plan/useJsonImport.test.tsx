@@ -12,7 +12,7 @@ import { IMPORT_TABLES, TRAINING_TABLES } from './validate-import';
 // Jest hoists `jest.mock` above the imports: only `mock`-prefixed names may be
 // captured by a factory, and only read lazily (inside the returned functions).
 const mockPick = jest.fn<() => Promise<string | null>>();
-jest.mock('./file-transfer', () => ({
+jest.mock('@/lib/file-transfer', () => ({
   pickFileText: () => mockPick(),
   useShareExport: () => () => async () => {},
 }));

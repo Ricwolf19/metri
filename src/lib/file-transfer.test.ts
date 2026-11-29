@@ -4,15 +4,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   pick: vi.fn<() => Promise<{ canceled: boolean; assets?: { uri: string }[] }>>(),
   read: vi.fn(async (_uri: string) => 'text'),
+  write: vi.fn(async (_uri: string, _text: string) => {}),
 }));
 vi.mock('expo-document-picker', () => ({ getDocumentAsync: mocks.pick }));
-vi.mock('expo-file-system/legacy', () => ({ readAsStringAsync: mocks.read }));
+vi.mock('expo-file-system/legacy', () => ({
+  cacheDirectory: 'file:///cache/',
+  readAsStringAsync: mocks.read,
+  writeAsStringAsync: mocks.write,
+}));
 vi.mock('@/components/ui', () => ({ useToast: vi.fn() }));
 vi.mock('@/i18n', () => ({ useT: vi.fn() }));
-vi.mock('@/lib/share-file', () => ({ shareFile: vi.fn(), shareFailed: vi.fn() }));
-vi.mock('@/lib/telemetry', () => ({ captureError: vi.fn() }));
+vi.mock('./share-file', () => ({ shareFile: vi.fn(), shareFailed: vi.fn() }));
+vi.mock('./telemetry', () => ({ captureError: vi.fn() }));
 
-const { pickFileText } = await import('./file-transfer');
+const { pickFileText, writeCacheFile } = await import('./file-transfer');
 
 describe('pickFileText', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -50,5 +55,14 @@ describe('pickFileText', () => {
 
     await expect(pickFileText('application/json')).rejects.toThrow('unreadable');
     expect(await pickFileText('application/json')).toBe('text');
+  });
+});
+
+describe('writeCacheFile', () => {
+  it('writes the text as a file in the cache and hands back its uri', async () => {
+    expect(await writeCacheFile('metri-food.csv', 'date,meal')).toBe(
+      'file:///cache/metri-food.csv',
+    );
+    expect(mocks.write).toHaveBeenCalledWith('file:///cache/metri-food.csv', 'date,meal');
   });
 });
