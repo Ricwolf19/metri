@@ -2,6 +2,7 @@ import { CATEGORY_HEADS, knownHeads, MUSCLE_HEADS, type MuscleHead } from './mus
 import { isLoadless, rateSet, recordEstimate } from './strength';
 
 import type { Equipment, ExerciseCategory } from '@/db/schema';
+import { DAY_MS } from '@/lib/date';
 
 /**
  * Per-muscle training load: how much work each muscle got, how recently, and
@@ -224,7 +225,7 @@ export const muscleStrength = (
     const best = bestE1rm.get(head);
     return {
       head,
-      daysSince: at == null ? null : Math.floor((now - at) / (24 * MS_PER_HOUR)),
+      daysSince: at == null ? null : Math.floor((now - at) / DAY_MS),
       bestE1rmKg: best ?? null,
     };
   });

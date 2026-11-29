@@ -13,6 +13,7 @@ import {
 } from 'react-native-health-connect';
 
 import { dateFromKey, localDateKey } from '@/features/training/dates';
+import { DAY_MS } from '@/lib/date';
 import { openExternal } from '@/lib/open-external';
 import { captureError } from '@/lib/telemetry';
 
@@ -106,7 +107,6 @@ export const openHealthSettings = (): void => {
 
 export const installHealthProvider = (): void => openExternal(PROVIDER_STORE_URL);
 
-const DAY_MS = 86_400_000;
 /** A night is read from 18:00 to 18:00, so the sleep that crosses midnight stays whole. */
 const NIGHT_STARTS_AT_HOUR = 18;
 

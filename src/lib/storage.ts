@@ -1,5 +1,6 @@
 import { createMMKV } from 'react-native-mmkv';
 
+import { DAY_MS } from './date';
 import { parseNumberFormat, type NumberFormat } from './number-format';
 import { parseJson, parseJsonArray } from './safe-json';
 
@@ -128,21 +129,21 @@ export const settings = {
     return storage.getNumber(SettingKeys.localBannerSnoozedUntil) ?? 0;
   },
   snoozeLocalBanner(days = 14) {
-    storage.set(SettingKeys.localBannerSnoozedUntil, Date.now() + days * 86_400_000);
+    storage.set(SettingKeys.localBannerSnoozedUntil, Date.now() + days * DAY_MS);
   },
   // Home widget promo snooze deadline (epoch ms).
   getWidgetPromoSnoozedUntil(): number {
     return storage.getNumber(SettingKeys.widgetPromoSnoozedUntil) ?? 0;
   },
   snoozeWidgetPromo(days = 14) {
-    storage.set(SettingKeys.widgetPromoSnoozedUntil, Date.now() + days * 86_400_000);
+    storage.set(SettingKeys.widgetPromoSnoozedUntil, Date.now() + days * DAY_MS);
   },
   // "Read the guides" banner snooze deadline (epoch ms).
   getDocsPromoSnoozedUntil(): number {
     return storage.getNumber(SettingKeys.docsPromoSnoozedUntil) ?? 0;
   },
   snoozeDocsPromo(days = 30) {
-    storage.set(SettingKeys.docsPromoSnoozedUntil, Date.now() + days * 86_400_000);
+    storage.set(SettingKeys.docsPromoSnoozedUntil, Date.now() + days * DAY_MS);
   },
   /** Plate jump and rep jump the ± buttons apply; a lifter's does not change per set. */
   getWeightStep(): number {

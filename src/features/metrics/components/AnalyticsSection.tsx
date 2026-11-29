@@ -58,7 +58,7 @@ import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useEquipmentUnits } from '@/lib/useUnits';
-import { dayStartMs } from '@/lib/date';
+import { DAY_MS, dayStartMs } from '@/lib/date';
 import { useFocusRead } from '@/lib/useFocusRead';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
@@ -68,7 +68,6 @@ import type { MetricsSectionProps } from '../sections';
 
 type Window = '7' | '30' | '90';
 
-const DAY_MS = 86_400_000;
 /** A read that lands within this never dims the map: a dim that flashes for a
  * frame or two is the very flicker the busy state exists to replace. */
 const BUSY_DELAY_MS = 120;

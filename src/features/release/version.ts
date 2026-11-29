@@ -1,3 +1,5 @@
+import { DAY_MS } from '@/lib/date';
+
 /**
  * Version comparison for the "new version available" indicator, numeric per
  * dot segment: `1.11` equals `1.11.0` (a missing segment counts as 0). A
@@ -30,7 +32,7 @@ export const isNewerVersion = (installed: string, latest: string): boolean => {
 };
 
 /** At most one check a day. */
-const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const CHECK_INTERVAL_MS = DAY_MS;
 
 /**
  * Whether to ask the server for the latest version now. A local account never

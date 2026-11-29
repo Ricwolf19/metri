@@ -1,4 +1,5 @@
 import { dateFromKey, localDateKey } from '@/features/training/dates';
+import { DAY_MS } from '@/lib/date';
 
 /**
  * Weigh-ins judged the only way they mean anything: as a WEEKLY AVERAGE.
@@ -14,12 +15,10 @@ export const MIN_WEIGH_INS = 3;
 /** A day-to-day move this large is water and gut content, not tissue. */
 const WATER_JUMP_KG = 1;
 
-const MS_PER_DAY = 86_400_000;
-
 /** Whole days from `a` to `b` (both 'YYYY-MM-DD'). Rounded, so a DST shift
  * between two local midnights cannot turn 7 days into 6.96. */
 export const daysBetween = (a: string, b: string): number =>
-  Math.round((dateFromKey(b).getTime() - dateFromKey(a).getTime()) / MS_PER_DAY);
+  Math.round((dateFromKey(b).getTime() - dateFromKey(a).getTime()) / DAY_MS);
 
 export const addDays = (key: string, days: number): string => {
   const d = dateFromKey(key);

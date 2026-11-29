@@ -11,7 +11,7 @@ import { muscleHeadKey } from '@/features/training/muscles';
 import { fromKg } from '@/features/training/progression';
 import { loadedSets, muscleIndex } from '@/features/training/stats.repo';
 import type { Locale, TFunction } from '@/i18n';
-import { dayStartMs } from '@/lib/date';
+import { DAY_MS, dayStartMs } from '@/lib/date';
 import type { NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
 
@@ -19,7 +19,6 @@ import type { BodyReportInput } from './body-report';
 
 type BodyLog = ReturnType<typeof useBodyLog>;
 
-const DAY_MS = 86_400_000;
 /** The web page's default window; the map reads the month like the Metrics tab opens on. */
 const REPORT_WINDOW_DAYS = 30;
 

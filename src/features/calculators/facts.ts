@@ -1,4 +1,5 @@
 import type { User } from '@/db/schema';
+import { DAY_MS } from '@/lib/date';
 
 import { FORMULA_ENUM } from './energy-snapshot';
 import { type ActivityLevel, type BmrFormula, type Sex, bmr, tdee } from './math';
@@ -44,7 +45,7 @@ export type LogFacts = {
 /** A kept `calculation_history` run: only the inputs that fed its result. */
 export type SavedCalc = { calcId: string; inputs: unknown; createdAt: Date };
 
-const YEAR_MS = 365.25 * 86_400_000;
+const YEAR_MS = 365.25 * DAY_MS;
 
 /** A remote profile can carry the web's `'unset'`. */
 const known = (v: string | null | undefined) => (v && v !== 'unset' ? v : null);

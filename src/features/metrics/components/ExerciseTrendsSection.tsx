@@ -13,6 +13,7 @@ import { exerciseSetsSinceQuery, groupByExercise } from '@/features/training/sta
 import { isLoadless, rateSessions, type RatedSession } from '@/features/training/strength';
 import { useI18n, useT } from '@/i18n';
 import { dateFromKey } from '@/features/training/dates';
+import { DAY_MS } from '@/lib/date';
 import { useEquipmentUnits } from '@/lib/useUnits';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
@@ -23,7 +24,6 @@ const ACTIVE_DAYS = 30;
 const IMPROVED_DAYS = 90;
 const MIN_SESSIONS = 4;
 const MAX_ROWS = 3;
-const DAY_MS = 86_400_000;
 
 /**
  * What is moving: how many lifts were trained lately, and which ones raised

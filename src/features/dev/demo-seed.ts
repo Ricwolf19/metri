@@ -32,6 +32,7 @@ import { upsertExerciseSetting } from '@/features/training/exercise-settings.rep
 import { roundToPlate } from '@/features/training/progression';
 import type { Locale } from '@/i18n';
 import { randomId } from '@/lib/crypto';
+import { DAY_MS } from '@/lib/date';
 
 /**
  * DEVELOPMENT ONLY — three months of plausible history for one user, so every
@@ -43,7 +44,6 @@ import { randomId } from '@/lib/crypto';
  * section that calls it renders under `__DEV__` only.
  */
 
-const DAY_MS = 86_400_000;
 const WEEKS = 12;
 const PROGRAM_ID = 'metri-foundations';
 const SESSION_HOUR = 18;
