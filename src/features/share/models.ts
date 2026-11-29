@@ -4,16 +4,16 @@ import { numberText, type NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
 
 import { fromKgHalf } from '../training/progression';
-import type { ExerciseRecord } from '../training/records';
 import { durationText } from '../training/session-report';
 import type { SessionSummary } from '../training/session.repo';
-import { recordReason, setText, topExerciseNote } from '../training/summary-copy';
+import { recordReason, sessionRecords, setText, topExerciseNote } from '../training/summary-copy';
 
 /**
  * What a session card says, built as plain data so every place that shares a
  * session (the summary screen, a day in the calendar) renders the ONE template
  * and the copy is tested without a view. It reads the summary's own words
- * (`summary-copy.ts`): a set is `setText`'s, a record's reason `recordReason`'s.
+ * (`summary-copy.ts`): its records are `sessionRecords`', a set is `setText`'s,
+ * a record's reason `recordReason`'s.
  * @see AGENTS.md "Share cards".
  */
 
@@ -29,16 +29,15 @@ export type SessionShareData = {
 /** How many records each format holds before the rest is counted ("+2 more"). */
 const RECORDS_FIT: Record<SessionFormat, number> = { story: 4, square: 3 };
 
-const recordsOf = (summary: SessionSummary): { name: string; record: ExerciseRecord }[] =>
-  summary.exercises.flatMap((e) => (e.record ? [{ name: e.name, record: e.record }] : []));
-
 /**
  * The styles a session can be shared in, in the composer's order. Records only
  * when the session set one: a card that says "no records" is nobody's post, so
  * the style is left out rather than drawn empty.
  */
 export const shareLooks = (summary: SessionSummary): ShareLook[] =>
-  recordsOf(summary).length ? ['summary', 'records', 'sticker'] : ['summary', 'sticker'];
+  sessionRecords(summary.exercises).length
+    ? ['summary', 'records', 'sticker']
+    : ['summary', 'sticker'];
 
 export const sessionShareModel = (
   input: SessionShareData & {
@@ -50,7 +49,7 @@ export const sessionShareModel = (
   },
 ): ShareCardModel => {
   const { summary, splitName, programLine, unit, look, format, t, style } = input;
-  const records = recordsOf(summary);
+  const records = sessionRecords(summary.exercises);
   const set = (weightKg: number, reps: number) => setText({ weightKg, reps }, unit, style);
   const duration: ShareMetric = {
     label: t('share.duration'),

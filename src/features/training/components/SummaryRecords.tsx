@@ -8,12 +8,12 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import type { SessionSummary } from '../session.repo';
-import { recordReason, setText } from '../summary-copy';
+import { recordReason, sessionRecords, setText } from '../summary-copy';
 
 /**
  * The summary's records: each exercise that set one, its record set and the
- * reason in words — the lines the share card's Records style prints, through
- * the same helpers. Nothing at all when the session set none.
+ * reason in words — the list and the lines the share card's Records style
+ * prints, through the same helpers. Nothing at all when the session set none.
  */
 export const SummaryRecords = ({
   exercises,
@@ -25,24 +25,22 @@ export const SummaryRecords = ({
   const t = useT();
   const { style } = useNumberFormat();
   const { brand } = useTheme();
-  const prs = exercises.filter((e) => e.isPr);
-  if (!prs.length) return null;
+  const records = sessionRecords(exercises);
+  if (!records.length) return null;
   return (
     <>
       <SectionLabel label={t('training.summaryPrs')} />
       <Card className="gap-3">
-        {prs.map((p) => (
-          <View key={p.exerciseId} className="flex-row items-center gap-3">
+        {records.map((r) => (
+          <View key={r.exerciseId} className="flex-row items-center gap-3">
             <StarIcon color={brand} size={14} />
             <View className="min-w-0 flex-1">
               <Text numberOfLines={2} className="text-sm font-sans-medium text-ink-100">
-                {p.name}
+                {r.name}
               </Text>
               {/* The record set and why it is one — the reason the exercise page gives. */}
               <Text className="mt-0.5 text-xs leading-4 text-ink-400">
-                {p.record
-                  ? `${setText(p.record, unit, style)} · ${recordReason(p.record, unit, t, style)}`
-                  : setText({ weightKg: p.topKg, reps: p.topReps }, unit, style)}
+                {`${setText(r.record, unit, style)} · ${recordReason(r.record, unit, t, style)}`}
               </Text>
             </View>
           </View>

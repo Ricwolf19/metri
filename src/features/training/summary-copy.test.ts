@@ -6,6 +6,7 @@ import type { SessionTop } from './session-report';
 import {
   loggedSetText,
   recordReason,
+  sessionRecords,
   setText,
   signedNumber,
   signedPercent,
@@ -87,6 +88,25 @@ describe('recordReason', () => {
     expect(recordReason({ kind: 'reps', weightKg: 0, reps: 11, e1rmKg: null }, 'kg', t, CP)).toBe(
       'record.repsBodyweight',
     );
+  });
+});
+
+// The summary's records and the card's Records style are one list.
+describe('sessionRecords', () => {
+  it('keeps the exercises that set a record, in logging order, each with it', () => {
+    const bench = { kind: 'weight' as const, weightKg: 100, reps: 5, e1rmKg: null };
+    const curl = { kind: 'reps' as const, weightKg: 20, reps: 15, e1rmKg: null };
+    expect(
+      sessionRecords([
+        { exerciseId: 'bench', name: 'Bench Press', record: bench },
+        { exerciseId: 'squat', name: 'Back Squat', record: null },
+        { exerciseId: 'curl', name: 'Curl', record: curl },
+      ]),
+    ).toEqual([
+      { exerciseId: 'bench', name: 'Bench Press', record: bench },
+      { exerciseId: 'curl', name: 'Curl', record: curl },
+    ]);
+    expect(sessionRecords([{ exerciseId: 'squat', name: 'Back Squat', record: null }])).toEqual([]);
   });
 });
 

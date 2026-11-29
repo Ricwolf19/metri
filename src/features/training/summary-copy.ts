@@ -52,6 +52,16 @@ export const recordReason = (
   return t('record.weight');
 };
 
+/**
+ * The exercises that set a record, each with it, in logging order: the list the
+ * summary prints and the share card's Records style draws, picked once so the
+ * two never disagree.
+ */
+export const sessionRecords = <E extends { record: ExerciseRecord | null }>(
+  exercises: readonly E[],
+): (E & { record: ExerciseRecord })[] =>
+  exercises.flatMap((e) => (e.record ? [{ ...e, record: e.record }] : []));
+
 /** Why the top exercise is the top one: its 8-week progress, its record, or its volume. */
 export const topExerciseNote = (
   top: SessionTop,
