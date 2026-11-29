@@ -34,7 +34,9 @@ export const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) =>
       style={{ paddingBottom: Math.max(insets.bottom, ROW_PAD) }}
       className="border-t border-ink-700 bg-ink-900"
     >
-      <View className="flex-row px-1.5 pt-2">
+      {/* A tab list, as React Navigation's own bar declares it: a screen reader
+          says which of the five a tab is, not only that it is one. */}
+      <View accessibilityRole="tablist" className="flex-row px-1.5 pt-2">
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const focused = state.index === index;

@@ -76,8 +76,14 @@ describe('TabBar', () => {
     expect(flat(barBox().props.style).paddingBottom).toBe(7);
   });
 
-  it('gives every tab a 44 dp target, icon and label', async () => {
+  it('gives every tab a 44 dp target, icon and label, in one tab list', async () => {
     await show();
+    // A container, not an element of its own (that would merge the tabs into
+    // one on iOS), so it is found by its role prop rather than `getByRole`.
+    const lists = screen.container.queryAll(
+      (n) => typeof n.type === 'string' && n.props.accessibilityRole === 'tablist',
+    );
+    expect(lists).toHaveLength(1);
     const tabs = screen.getAllByRole('tab');
     expect(tabs).toHaveLength(3);
     for (const t of tabs) expect(String(t.props.className)).toContain('min-h-11');
