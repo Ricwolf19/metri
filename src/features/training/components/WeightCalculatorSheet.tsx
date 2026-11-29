@@ -11,8 +11,19 @@ import type { Units } from '@/lib/storage';
 
 import { addRackExtra, dumbbellRack, removeRackExtra, saveRackLadder } from '../dumbbell-rack';
 import { rungOf } from '../ladder';
-import { loadModesFor, rackWeights, unitToKg, type LoadDetail, type LoadMode } from '../load';
 import {
+  loadModesFor,
+  rackWeights,
+  unitToKg,
+  type LoadDetail,
+  type LoadMode,
+  type StackDetail,
+} from '../load';
+import {
+  capExactText,
+  exactLoad,
+  exactMode,
+  exactValue,
   parseJumpTexts,
   seedLoadSheet,
   sheetPins,
@@ -33,6 +44,7 @@ import {
 import { useGridExpanded } from '../workout-drafts';
 import { BarbellLoadForm } from './load/BarbellLoadForm';
 import { DumbbellLoadForm } from './load/DumbbellLoadForm';
+import { ExactWeightField } from './load/ExactWeightField';
 import { LoadSectionLabel } from './load/LoadSectionLabel';
 import { MachineLoadForm } from './load/MachineLoadForm';
 
@@ -78,9 +90,11 @@ const num = parseDecimal;
  * The weight sheet, shaped by how the exercise is loaded: a bar takes plates
  * per side (and remembers which bar; a plate-loaded machine types its base
  * instead), a stack takes a base + increment and offers the pins as badges,
- * dumbbells take ONE dumbbell off the gym's rack. The sheet works in the
- * DISPLAY unit end to end (see plate-math) and converts once at Apply; an open
- * that leaves every field as it was → Apply returns the row's text as-is.
+ * dumbbells take ONE dumbbell off the gym's rack. Where it picks (plates, pins,
+ * the rack), "Exact weight" above the picks takes a number straight in for
+ * this set (`exactLoad`). The sheet works in the DISPLAY unit end to end (see
+ * plate-math) and converts once at Apply; an open that leaves every field as
+ * it was → Apply returns the row's text as-is.
  */
 export const WeightCalculatorSheet = ({ visible, onClose, ...props }: Props) => {
   // The sheet stays mounted between opens; the form inside starts over on
@@ -140,6 +154,23 @@ const LoadSheetForm = ({
     (value: LoadSheetValues[K]) =>
       form.setValue(key, value as never, { shouldDirty: true });
 
+  /* ── Exact weight ────────────────────────────────────────────────────── */
+  // Typed instead of picked, where the mode picks (plates, a stack, rack
+  // dumbbells). The last one touched wins: typing clears the picks, and a pick
+  // clears the number, so the sheet never holds two weights at once.
+  const exactIn = exactMode(v.mode, equipment);
+  const exact = exactIn ? exactValue(v.exactText) : null;
+  const clearExact = () => set('exactText')('');
+  const onExactText = (text: string) => {
+    if (!exactIn) return;
+    const next = capExactText(text, exactIn, unit);
+    set('exactText')(next);
+    if (next.trim() === '') return;
+    if (exactIn === 'dumbbell') set('perHandText')('');
+    else if (exactIn === 'machine') set('step')(null);
+    else set('plates')([]);
+  };
+
   /* ── Plates ──────────────────────────────────────────────────────────── */
   const bar = barsFor(unit).find((b) => b.id === v.barId) ?? barsFor(unit)[0];
   const sledWeight = num(v.sledText) ?? 0;
@@ -155,8 +186,14 @@ const LoadSheetForm = ({
     [t, unit],
   );
   // From the live value, not the render's: two quick taps must both land.
-  const onAddPlate = (p: number) => set('plates')(addPlate(form.getValues('plates'), p));
-  const onRemovePlate = (p: number) => set('plates')(removePlate(form.getValues('plates'), p));
+  const onAddPlate = (p: number) => {
+    set('plates')(addPlate(form.getValues('plates'), p));
+    clearExact();
+  };
+  const onRemovePlate = (p: number) => {
+    set('plates')(removePlate(form.getValues('plates'), p));
+    clearExact();
+  };
 
   /* ── Stack ───────────────────────────────────────────────────────────── */
   const base = num(v.baseText) ?? 0;
@@ -165,7 +202,7 @@ const LoadSheetForm = ({
   const machineTotal = v.step != null ? (pins[v.step] ?? 0) : 0;
   // A described stack is worth keeping before any pin is picked: Apply then
   // saves the machine, and the row's field picks the pin from it next.
-  const stackOnly = v.mode === 'machine' && inc > 0 && v.step == null;
+  const stackOnly = v.mode === 'machine' && inc > 0 && v.step == null && exact == null;
 
   /* ── Dumbbell ────────────────────────────────────────────────────────── */
   // The number is ONE dumbbell, and so is what the sheet shows: a pair is
@@ -182,11 +219,12 @@ const LoadSheetForm = ({
   const addExtra = (weight: number) => {
     if (rungOf(weights, weight) == null) setExtras(addRackExtra(unit, weight));
     set('perHandText')(formatNumber(weight));
+    clearExact();
   };
   const removeExtra = (weight: number) => {
     setExtras(removeRackExtra(unit, weight));
-    // The dumbbell in hand just left the rack: pick again, or Apply would log
-    // one the gym no longer has (picked, never typed).
+    // The dumbbell in hand just left the rack: pick again (or type it as an
+    // exact weight), or Apply would log a pick the rack no longer holds.
     if (perHand != null && Math.abs(perHand - weight) <= 0.01) set('perHandText')('');
   };
   const rackChanged = (values: LoadSheetValues): boolean =>
@@ -195,26 +233,48 @@ const LoadSheetForm = ({
     JSON.stringify(values.rackJumps) !== JSON.stringify(seed.rackJumps);
 
   const total =
-    v.mode === 'barbell'
+    exact ??
+    (v.mode === 'barbell'
       ? barbellTotal
       : v.mode === 'machine'
         ? machineTotal
         : v.mode === 'dumbbell'
           ? (perHand ?? 0)
-          : (num(v.plainText) ?? 0);
+          : (num(v.plainText) ?? 0));
 
   // Every mode but the plain number must leave with a complete picture: that
-  // picture is what the sheet saves, a half-described stack saves nothing.
-  const canApply = v.mode === 'dumbbell' ? perHand != null : v.mode === 'machine' ? inc > 0 : true;
+  // picture is what the sheet saves, a half-described stack saves nothing. An
+  // exact weight is complete on its own.
+  const canApply =
+    exact != null ||
+    (v.mode === 'dumbbell' ? perHand != null : v.mode === 'machine' ? inc > 0 : true);
 
   const build = (values: LoadSheetValues): LoadApply => {
     if (!form.isDirty) return { row: null, save: null };
+    // Typed, the exact weight is what the row logs — once, to the cent — with
+    // the picture the picks would have drawn only where they can draw it.
+    const typed = exactIn ? exactValue(values.exactText) : null;
+    const exactRow = (load: LoadDetail | null) => ({ weightText: formatNumber(typed ?? 0), load });
     if (values.mode === 'barbell') {
+      const barKg = plateMachine ? unitToKg(sledWeight, unit) : bar.kg;
+      const onePost = plateMachine && values.sides === 1 ? { sides: 1 as const } : {};
+      if (typed != null) {
+        const load = exactLoad({
+          mode: 'barbell',
+          value: typed,
+          unit,
+          hands,
+          base: { weight: baseWeight, kg: barKg, sides: plateMachine ? values.sides : 2 },
+        });
+        // The bar (or sled) is remembered either way; plates only when they make the total.
+        const save: LoadDetail = load ?? { kind: 'barbell', barKg, platesKg: [], ...onePost };
+        return { row: exactRow(load), save };
+      }
       const load: LoadDetail = {
         kind: 'barbell',
-        barKg: plateMachine ? unitToKg(sledWeight, unit) : bar.kg,
+        barKg,
         platesKg: values.plates.map((p) => unitToKg(p, unit)),
-        ...(plateMachine && values.sides === 1 ? { sides: 1 as const } : {}),
+        ...onePost,
       };
       return { row: { weightText: String(barbellTotal), load }, save: load };
     }
@@ -225,7 +285,7 @@ const LoadSheetForm = ({
       }));
       // An untouched stack saves as it was: its fields are rounded in the other unit.
       const kept = untouchedStack(values, seed, initialLoad);
-      const load: LoadDetail = kept
+      const load: StackDetail = kept
         ? { ...kept, steps: values.step ?? 0 }
         : {
             kind: 'machine',
@@ -234,11 +294,28 @@ const LoadSheetForm = ({
             steps: values.step ?? 0,
             ...(jumps.length ? { jumps } : {}),
           };
+      if (typed != null) {
+        // On a pin it keeps the pin; a stack described here is saved either way.
+        const described = inc > 0 ? load : null;
+        const pin = exactLoad({
+          mode: 'machine',
+          value: typed,
+          unit,
+          hands,
+          stack: described ? { pins, detail: described } : null,
+        });
+        return { row: exactRow(pin), save: described ? (pin ?? described) : null };
+      }
       return values.step == null
         ? { row: null, save: load }
         : { row: { weightText: String(machineTotal), load }, save: load };
     }
     if (values.mode === 'dumbbell') {
+      // One dumbbell either way; a typed one is never added to the rack.
+      if (typed != null) {
+        const load = exactLoad({ mode: 'dumbbell', value: typed, unit, hands });
+        return { row: exactRow(load), save: load };
+      }
       const kg = unitToKg(perHand ?? 0, unit);
       const load: LoadDetail = { kind: 'dumbbell', perHandKg: kg, hands };
       return { row: { weightText: String(perHand ?? ''), load }, save: load };
@@ -274,6 +351,11 @@ const LoadSheetForm = ({
         </>
       ) : null}
 
+      {/* Above the picks, never focused on open: picking stays the fast path. */}
+      {exactIn ? (
+        <ExactWeightField mode={exactIn} unit={unit} value={v.exactText} onChange={onExactText} />
+      ) : null}
+
       {v.mode === 'barbell' ? (
         <BarbellLoadForm
           unit={unit}
@@ -306,7 +388,10 @@ const LoadSheetForm = ({
           }}
           pins={pins}
           step={v.step}
-          onPick={set('step')}
+          onPick={(pin) => {
+            set('step')(pin);
+            clearExact();
+          }}
           near={num(initialWeight)}
           expanded={pinsOpen}
           onExpandedChange={setPinsOpen}
@@ -317,10 +402,13 @@ const LoadSheetForm = ({
         <DumbbellLoadForm
           unit={unit}
           perHandText={v.perHandText}
-          onPerHandText={set('perHandText')}
+          onPerHandText={(text) => {
+            set('perHandText')(text);
+            clearExact();
+          }}
           weights={weights}
           typed={equipment !== 'dumbbell'}
-          missing={perHand == null}
+          missing={perHand == null && exact == null}
           rack={{
             startText: v.rackStartText,
             onStartText: set('rackStartText'),

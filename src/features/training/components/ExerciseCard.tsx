@@ -362,9 +362,13 @@ export const ExerciseCard = ({
       hands,
     });
   };
-  /** A correction starts from what was logged — never from history. */
+  /**
+   * A correction starts from what was logged — never from history — to the
+   * cent, like every field: the display's rounding (`weightText`, a quarter in
+   * kg) re-saved an exact 13.37 as 13.25 when only the reps were fixed.
+   */
   const editSeed = (logged: SetLog): RowDraft => ({
-    weight: weightText(logged.weightKg, unit),
+    weight: formatNumber(kgToUnit(logged.weightKg, unit)),
     reps: String(logged.reps),
     effort:
       logged.rir != null || logged.isFailure
@@ -405,14 +409,18 @@ export const ExerciseCard = ({
     });
   };
   /**
-   * The typed number onto what exists: a side to the smallest plate, one
-   * dumbbell to the half; the total of a stack or a plain number is left as
-   * typed. Silent — this IS the rounding the lifter expects, not a correction.
+   * The number the row itself produced, onto what exists: a side it stepped
+   * (±) to the smallest plate, a typed dumbbell (a kettlebell) to the half; the
+   * total of a stack or a plain number is left as typed. Silent — this IS the
+   * rounding the lifter expects, not a correction. A side DERIVED from a total
+   * is never snapped: the sheet's (an exact weight off the plates included),
+   * a seed's or a correction's total is logged exactly as it reads.
    */
   const snapDraft = (key: DraftKey) => {
     const draft = freshDraft(key);
     if (perSide) {
-      const side = parseDecimal(sideOf(draft));
+      if (draft.side === undefined) return;
+      const side = parseDecimal(draft.side);
       if (side == null) return;
       const snapped = snapTo(side, sideStep(unit));
       if (snapped !== side) setSide(key, formatNumber(snapped));

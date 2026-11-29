@@ -66,9 +66,10 @@ type Props = {
   /** On a machine the tag is the way to re-choose plates / one post / stack. */
   onChangeKind?: () => void;
   /**
-   * Plates or a configured pin stack: the weight is picked in the load sheet,
-   * never typed. The field shows the total and opens the sheet; the separate
-   * calculator button goes (the field IS the button).
+   * Plates, a pin stack or rack dumbbells: the weight is picked in the load
+   * sheet (or typed there as an exact weight), never typed in the row. The
+   * field shows the total and opens the sheet; the separate calculator button
+   * goes (the field IS the button).
    */
   picker?: boolean;
   /**

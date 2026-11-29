@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { cleanup, fireEvent, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 
-import type { PlannedSlot, SetLog } from '@/db/schema';
+import type { LoadDetail, PlannedSlot, SetLog } from '@/db/schema';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
@@ -60,20 +60,25 @@ const mockUpdateSet = jest.fn();
 
 const LOG = 'log-card';
 
-const set = (id: string, n: number, weightKg: number, reps = 8): SetLog => ({
+const set = (
+  id: string,
+  n: number,
+  weightKg: number,
+  load: LoadDetail | null = { kind: 'dumbbell', perHandKg: weightKg, hands: 2 },
+): SetLog => ({
   id,
   workoutLogId: LOG,
   exerciseId: 'test-press',
   setNumber: n,
   weightKg,
-  reps,
+  reps: 8,
   rpe: null,
   rir: null,
   isWarmup: false,
   isFailure: false,
   notes: null,
   restBeforeSeconds: null,
-  load: { kind: 'dumbbell', perHandKg: weightKg, hands: 2 },
+  load,
   createdAt: new Date(0),
   updatedAt: null,
 });
@@ -256,6 +261,68 @@ describe('ExerciseCard', () => {
       // The check asks for the effort; closing the sheet logs nothing.
       expect(requestEffort).toHaveBeenCalledTimes(2);
       expect(mockLogSet).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('an exact weight', () => {
+    /** The live row's picker, the sheet's "Exact weight", Apply. */
+    const typeExact = async (from: string, label: string, text: string) => {
+      await fireEvent.press(screen.getByRole('button', { name: `Weight: ${from} kg` }));
+      await fireEvent.changeText(screen.getByLabelText(label), text);
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+    };
+
+    // A rack dumbbell never snaps to the half on the check: the number is real.
+    it('logs a dumbbell exactly as typed, to the cent', async () => {
+      await card();
+      await typeExact('22.5', 'Exact weight per dumbbell', '13.37');
+      expect(screen.getByRole('button', { name: 'Weight: 13.37 kg' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      expect(mockLogSet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weightKg: 13.37,
+          load: { kind: 'dumbbell', perHandKg: 13.37, hands: 2 },
+        }),
+      );
+    });
+
+    it('steps from an off-rack dumbbell to the next one on the rack, either way', async () => {
+      settings.setWeightStep(2.5);
+      await card();
+      await typeExact('22.5', 'Exact weight per dumbbell', '13.37');
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg) −2.5' }));
+      expect(screen.getByRole('button', { name: 'Weight: 12.5 kg' })).toBeTruthy();
+      await typeExact('12.5', 'Exact weight per dumbbell', '13.37');
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg) +2.5' }));
+      expect(screen.getByRole('button', { name: 'Weight: 15 kg' })).toBeTruthy();
+    });
+
+    // The per-side snap moved an exact 101.3 (40.65 a side) to 101.5 on the check.
+    it('logs a total no plates make as typed, not snapped onto a plate', async () => {
+      const plates: LoadDetail = { kind: 'barbell', barKg: 20, platesKg: [20] };
+      await card({
+        facts: { equipment: 'barbell', unilateral: false },
+        sets: [set('b1', 1, 60, plates)],
+      });
+      await typeExact('60', 'Exact weight', '101.3');
+      expect(screen.getByRole('button', { name: 'Weight: 101.3 kg' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      expect(mockLogSet).toHaveBeenCalledWith(
+        expect.objectContaining({ weightKg: 101.3, load: null }),
+      );
+    });
+
+    // A correction opened on the display's quarter (13.25) and re-saved it.
+    it('survives a correction that only fixes the reps', async () => {
+      await card({ sets: [set('s1', 1, 13.37), set('s2', 2, 22.5)] });
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
+      expect(screen.getByRole('button', { name: 'Weight: 13.37 kg' })).toBeTruthy();
+      await fireEvent.changeText(screen.getAllByLabelText('Reps')[0], '10');
+      await fireEvent.press(screen.getAllByRole('button', { name: 'Add set' })[0]);
+      expect(mockUpdateSet).toHaveBeenCalledWith(
+        's1',
+        expect.objectContaining({ weightKg: 13.37, reps: 10 }),
+      );
     });
   });
 });

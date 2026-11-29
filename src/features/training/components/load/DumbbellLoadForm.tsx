@@ -27,13 +27,14 @@ type RackFields = {
 
 /**
  * The dumbbell mode of the weight sheet: ONE dumbbell picked off the gym's
- * rack (a grid, like a stack's pins — never a typed number, so the row always
- * names a dumbbell that exists). The number is always one dumbbell: how many
- * the set moves is the exercise's, never asked here. Behind "Edit rack" the
- * rack itself, for a gym whose dumbbells go up differently; behind "Add a
- * dumbbell" the odd ones no step reaches (the 12 lb on a rack of 5s). A
- * kettlebell keeps a typed field over the same grid. Presentational — the
- * sheet owns the state.
+ * rack (a grid, like a stack's pins, so a pick always names a dumbbell that
+ * exists; a number for this set only is the sheet's "Exact weight" above the
+ * grid). The number is always one dumbbell: how many the set moves is the
+ * exercise's, never asked here. Behind "Edit rack" the rack itself, for a gym
+ * whose dumbbells go up differently; behind "Add a dumbbell" the odd ones no
+ * step reaches (the 12 lb on a rack of 5s), kept with the rack. A kettlebell
+ * keeps a typed field over the same grid. Presentational — the sheet owns the
+ * state.
  */
 export const DumbbellLoadForm = ({
   unit,
@@ -86,7 +87,8 @@ export const DumbbellLoadForm = ({
           />
         </View>
       ) : null}
-      <LoadSectionLabel label={t('load.dumbbellPresets')} first={!typed} />
+      {/* Never first: the kettlebell's field, or the sheet's exact weight, sits above. */}
+      <LoadSectionLabel label={t('load.dumbbellPresets')} />
       {!typed && missing ? (
         <Text className="mb-2 text-xs leading-4 text-ink-400">{t('load.pickDumbbell')}</Text>
       ) : null}
