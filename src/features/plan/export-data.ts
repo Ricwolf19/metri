@@ -29,25 +29,13 @@ import {
 
 export const EXPORT_VERSION = 8;
 
-/** Everything the user owns as one JSON document. Identity/entitlement fields and device paths are
- * excluded; ids ship for in-file integrity and are regenerated on import.
- *
- * `progressPhotos` carries **metadata only** (the image files never leave the device, and the
- * on-disk paths are meaningless elsewhere). It ships so the weight/date timeline is extractable —
- * it is deliberately absent from IMPORT_TABLES, since a row without its file is unusable.
- *
- * v5 adds the two local-only tables (`exerciseNotes`, `calculationHistory`): sync never carries
- * them, so the file is the only way they leave the device. v6 adds `exerciseSettings` (the
- * per-exercise defaults, including the last load config); the `load` and `unilateral` columns
- * ride on rows that were already exported. v7 adds export-only `progressCheckins` (the sittings
- * the photos and clips belong to) and each media row's check-in, kind, pose and clip length —
- * still metadata only, never a path or a file. v8 adds the lifter's own `warmupRoutines` (the
- * shipped ones are the app's, never the lifter's to carry). */
-export const buildExport = (userId: string) => {
-  const [u] = db.select().from(users).where(eq(users.id, userId)).all();
+/** What a file carries: everything (the full backup on /plan), or one module's tables —
+ * @see TRAINING_TABLES / FOOD_TABLES in validate-import.ts, which the export tests hold these to. */
+export type ExportScope = 'all' | 'training' | 'food';
 
-  // Enrolled trees are tagged with the enrollment id at every level; custom
-  // authored templates hang off `programs.userId` with NULL userProgramId.
+/** The Train tab's tables. Enrolled trees are tagged with the enrollment id at every level;
+ * custom authored templates hang off `programs.userId` with NULL userProgramId. */
+const trainingData = (userId: string) => {
   const ups = db.select().from(userPrograms).where(eq(userPrograms.userId, userId)).all();
   const upIds = ups.map((p) => p.id);
 
@@ -90,83 +78,118 @@ export const buildExport = (userId: string) => {
   const logIds = logs.map((l) => l.id);
 
   return {
-    app: 'metri',
-    exportVersion: EXPORT_VERSION,
-    exportedAt: Date.now(),
-    profile: u
-      ? {
-          displayName: u.displayName,
-          sex: u.sex,
-          age: u.age,
-          heightCm: u.heightCm,
-          weightKg: u.weightKg,
-          activityLevel: u.activityLevel,
-          bodyFatPct: u.bodyFatPct,
-        }
-      : null,
-    data: {
-      exercises: db.select().from(exercises).where(eq(exercises.userId, userId)).all(),
-      programs: ownPrograms,
-      routines: ownRoutines,
-      workoutDays: ownDays,
-      workoutDayExercises: ownSlots,
-      weekConfigs: ownConfigs,
-      userPrograms: ups,
-      workoutLogs: logs,
-      setLogs: logIds.length
-        ? db.select().from(setLogs).where(inArray(setLogs.workoutLogId, logIds)).all()
-        : [],
-      trainingDays: db.select().from(trainingDays).where(eq(trainingDays.userId, userId)).all(),
-      reminders: db.select().from(reminders).where(eq(reminders.userId, userId)).all(),
-      bodyMetrics: db.select().from(bodyMetrics).where(eq(bodyMetrics.userId, userId)).all(),
-      bodyMeasurements: db
-        .select()
-        .from(bodyMeasurements)
-        .where(eq(bodyMeasurements.userId, userId))
-        .all(),
-      bodyGoals: db.select().from(bodyGoals).where(eq(bodyGoals.userId, userId)).all(),
-      customFoods: db.select().from(customFoods).where(eq(customFoods.userId, userId)).all(),
-      foodLogs: db.select().from(foodLogs).where(eq(foodLogs.userId, userId)).all(),
-      exerciseNotes: db.select().from(exerciseNotes).where(eq(exerciseNotes.userId, userId)).all(),
-      exerciseSettings: db
-        .select()
-        .from(exerciseSettings)
-        .where(eq(exerciseSettings.userId, userId))
-        .all(),
-      calculationHistory: db
-        .select()
-        .from(calculationHistory)
-        .where(eq(calculationHistory.userId, userId))
-        .all(),
-      // The lifter's own only: the shipped routines (NULL user) come with every install.
-      warmupRoutines: db
-        .select()
-        .from(warmupRoutines)
-        .where(and(eq(warmupRoutines.userId, userId), eq(warmupRoutines.isCustom, true)))
-        .all(),
-      progressCheckins: db
-        .select({
-          id: progressCheckins.id,
-          date: progressCheckins.date,
-          note: progressCheckins.note,
-        })
-        .from(progressCheckins)
-        .where(eq(progressCheckins.userId, userId))
-        .all(),
-      progressPhotos: db
-        .select({
-          id: progressPhotos.id,
-          checkinId: progressPhotos.checkinId,
-          kind: progressPhotos.kind,
-          pose: progressPhotos.pose,
-          durationMs: progressPhotos.durationMs,
-          takenAt: progressPhotos.takenAt,
-          weightKg: progressPhotos.weightKg,
-          note: progressPhotos.note,
-        })
-        .from(progressPhotos)
-        .where(eq(progressPhotos.userId, userId))
-        .all(),
-    },
+    exercises: db.select().from(exercises).where(eq(exercises.userId, userId)).all(),
+    programs: ownPrograms,
+    routines: ownRoutines,
+    workoutDays: ownDays,
+    workoutDayExercises: ownSlots,
+    weekConfigs: ownConfigs,
+    userPrograms: ups,
+    workoutLogs: logs,
+    setLogs: logIds.length
+      ? db.select().from(setLogs).where(inArray(setLogs.workoutLogId, logIds)).all()
+      : [],
+    trainingDays: db.select().from(trainingDays).where(eq(trainingDays.userId, userId)).all(),
+    exerciseNotes: db.select().from(exerciseNotes).where(eq(exerciseNotes.userId, userId)).all(),
+    exerciseSettings: db
+      .select()
+      .from(exerciseSettings)
+      .where(eq(exerciseSettings.userId, userId))
+      .all(),
+    // The lifter's own only: the shipped routines (NULL user) come with every install.
+    warmupRoutines: db
+      .select()
+      .from(warmupRoutines)
+      .where(and(eq(warmupRoutines.userId, userId), eq(warmupRoutines.isCustom, true)))
+      .all(),
   };
 };
+
+/** The Nutrition tab's tables: the lifter's own foods and every diary entry. */
+const foodData = (userId: string) => ({
+  customFoods: db.select().from(customFoods).where(eq(customFoods.userId, userId)).all(),
+  foodLogs: db.select().from(foodLogs).where(eq(foodLogs.userId, userId)).all(),
+});
+
+/** What only the full backup carries: body, reminders, calculator runs and the photo metadata. */
+const otherData = (userId: string) => ({
+  reminders: db.select().from(reminders).where(eq(reminders.userId, userId)).all(),
+  bodyMetrics: db.select().from(bodyMetrics).where(eq(bodyMetrics.userId, userId)).all(),
+  bodyMeasurements: db
+    .select()
+    .from(bodyMeasurements)
+    .where(eq(bodyMeasurements.userId, userId))
+    .all(),
+  bodyGoals: db.select().from(bodyGoals).where(eq(bodyGoals.userId, userId)).all(),
+  calculationHistory: db
+    .select()
+    .from(calculationHistory)
+    .where(eq(calculationHistory.userId, userId))
+    .all(),
+  progressCheckins: db
+    .select({
+      id: progressCheckins.id,
+      date: progressCheckins.date,
+      note: progressCheckins.note,
+    })
+    .from(progressCheckins)
+    .where(eq(progressCheckins.userId, userId))
+    .all(),
+  progressPhotos: db
+    .select({
+      id: progressPhotos.id,
+      checkinId: progressPhotos.checkinId,
+      kind: progressPhotos.kind,
+      pose: progressPhotos.pose,
+      durationMs: progressPhotos.durationMs,
+      takenAt: progressPhotos.takenAt,
+      weightKg: progressPhotos.weightKg,
+      note: progressPhotos.note,
+    })
+    .from(progressPhotos)
+    .where(eq(progressPhotos.userId, userId))
+    .all(),
+});
+
+const profileOf = (userId: string) => {
+  const [u] = db.select().from(users).where(eq(users.id, userId)).all();
+  return u
+    ? {
+        displayName: u.displayName,
+        sex: u.sex,
+        age: u.age,
+        heightCm: u.heightCm,
+        weightKg: u.weightKg,
+        activityLevel: u.activityLevel,
+        bodyFatPct: u.bodyFatPct,
+      }
+    : null;
+};
+
+/** Everything the user owns as one JSON document, or one module's share of it (`scope`).
+ * Identity/entitlement fields and device paths are excluded; ids ship for in-file integrity and
+ * are regenerated on import. A module's file carries no profile: it is nobody's training or food.
+ *
+ * `progressPhotos` carries **metadata only** (the image files never leave the device, and the
+ * on-disk paths are meaningless elsewhere). It ships so the weight/date timeline is extractable —
+ * it is deliberately absent from IMPORT_TABLES, since a row without its file is unusable.
+ *
+ * v5 adds the two local-only tables (`exerciseNotes`, `calculationHistory`): sync never carries
+ * them, so the file is the only way they leave the device. v6 adds `exerciseSettings` (the
+ * per-exercise defaults, including the last load config); the `load` and `unilateral` columns
+ * ride on rows that were already exported. v7 adds export-only `progressCheckins` (the sittings
+ * the photos and clips belong to) and each media row's check-in, kind, pose and clip length —
+ * still metadata only, never a path or a file. v8 adds the lifter's own `warmupRoutines` (the
+ * shipped ones are the app's, never the lifter's to carry). */
+export const buildExport = (userId: string, scope: ExportScope = 'all') => ({
+  app: 'metri',
+  exportVersion: EXPORT_VERSION,
+  exportedAt: Date.now(),
+  profile: scope === 'all' ? profileOf(userId) : null,
+  data:
+    scope === 'training'
+      ? trainingData(userId)
+      : scope === 'food'
+        ? foodData(userId)
+        : { ...trainingData(userId), ...foodData(userId), ...otherData(userId) },
+});

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   bodyGoals,
   bodyMeasurements,
+  bodyMetrics,
   calculationHistory,
   customFoods,
   exerciseNotes,
@@ -30,8 +31,8 @@ vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
 
 const { db } = await import('@/db/client');
-const { importUserData } = await import('./import');
-const { validateImport } = await import('./validate-import');
+const { importJsonText, importUserData } = await import('./import');
+const { FOOD_TABLES, TRAINING_TABLES, validateImport } = await import('./validate-import');
 const { buildExport } = await import('./export-data');
 const { ownProgramsQuery, recommendedProgramsQuery } =
   await import('@/features/training/programs.repo');
@@ -605,6 +606,68 @@ describe('warm-up routines (v8)', () => {
     });
     const [row] = db.select().from(warmupRoutines).where(eq(warmupRoutines.name, 'Fake')).all();
     expect(row).toMatchObject({ userId: U2, isCustom: true });
+  });
+});
+
+describe('module scopes', () => {
+  beforeEach(() => {
+    wipe();
+    db.delete(foodLogs).run();
+    db.delete(customFoods).run();
+    db.delete(bodyMetrics).run();
+    db.delete(warmupRoutines).run();
+    seedWorld(U1);
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+    db.insert(foodLogs)
+      .values({ id: 'l1', userId: U1, date: '2026-09-20', meal: 'lunch', name: 'Rice', kcal: 200 })
+      .run();
+    db.insert(bodyMetrics).values({ id: 'b1', userId: U1, date: '2026-09-20', weightKg: 80 }).run();
+  });
+
+  const keysOf = (scope: 'training' | 'food') =>
+    Object.keys(JSON.parse(JSON.stringify(buildExport(U1, scope))).data).sort();
+
+  it('exports exactly the tables each module reads', () => {
+    expect(keysOf('training')).toEqual([...TRAINING_TABLES].sort());
+    expect(keysOf('food')).toEqual([...FOOD_TABLES].sort());
+  });
+
+  it('carries no profile in a module file, while the full backup still does', () => {
+    expect(buildExport(U1, 'training').profile).toBeNull();
+    expect(buildExport(U1, 'food').profile).toBeNull();
+    expect(buildExport(U1).profile).not.toBeNull();
+  });
+
+  it('reads only the training from a full backup', () => {
+    expect(importJsonText(U2, JSON.stringify(buildExport(U1)), TRAINING_TABLES)).toMatchObject({
+      ok: true,
+    });
+
+    expect(db.select().from(programs).where(eq(programs.userId, U2)).all()).toHaveLength(1);
+    expect(db.select().from(setLogs).all()).toHaveLength(2);
+    expect(db.select().from(foodLogs).where(eq(foodLogs.userId, U2)).all()).toEqual([]);
+    expect(db.select().from(bodyMetrics).where(eq(bodyMetrics.userId, U2)).all()).toEqual([]);
+  });
+
+  it('answers empty for a file with no training in it', () => {
+    const food = JSON.stringify(buildExport(U1, 'food'));
+    expect(importJsonText(U2, food, TRAINING_TABLES)).toEqual({ ok: false, reason: 'empty' });
+  });
+
+  it("imports a backup's training even when one of its food rows is broken", () => {
+    const doc = JSON.parse(JSON.stringify(buildExport(U1)));
+    doc.data.foodLogs[0].meal = 'brunch';
+
+    expect(importJsonText(U2, JSON.stringify(doc))).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(importJsonText(U2, JSON.stringify(doc), TRAINING_TABLES)).toMatchObject({ ok: true });
+  });
+
+  it('reads a file saved with a BOM, and names what is wrong with the others', () => {
+    const training = JSON.stringify(buildExport(U1, 'training'));
+    expect(importJsonText(U2, `\uFEFF${training}`, TRAINING_TABLES)).toMatchObject({ ok: true });
+    expect(importJsonText(U2, 'not json')).toEqual({ ok: false, reason: 'invalid' });
+    const future = JSON.stringify({ app: 'metri', exportVersion: 99, data: {} });
+    expect(importJsonText(U2, future)).toEqual({ ok: false, reason: 'version' });
   });
 });
 
