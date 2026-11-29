@@ -712,6 +712,30 @@ describe('seedTraining v4', () => {
     expect(slot(fly.slot.id).exerciseId).toBe('dumbbell-fly');
   });
 
+  it('a later bump never runs v18 again: a cue the lifter put back since stays', async () => {
+    // Arrange: a v18 install whose lifter has since written the cue on the pulldown again.
+    const enrollment = await enrollFoundations();
+    const pull = slotsOf(enrolledDay(enrollment.id, 2, 3).id).find(
+      (s) => s.exerciseId === 'lat-pulldown',
+    )!;
+    db.update(workoutDayExercises)
+      .set({ badges: ['Agarre prono'] })
+      .where(eq(workoutDayExercises.id, pull.id))
+      .run();
+    backTo('18');
+
+    // Act
+    await seedTraining();
+
+    // Assert
+    const [after] = db
+      .select()
+      .from(workoutDayExercises)
+      .where(eq(workoutDayExercises.id, pull.id))
+      .all();
+    expect(after).toMatchObject({ exerciseId: 'lat-pulldown', badges: ['Agarre prono'] });
+  });
+
   /** Replace an enrollment's phase 3 with the old shape: two 2-week routines, days on Wed/Fri/Mon. */
   const oldPhase3 = (userProgramId: string) => {
     const phase3 = db

@@ -500,6 +500,11 @@ const correctFoundationsFrenchPress = (): void => {
 
 const FOUNDATIONS = 'metri-foundations';
 const PROGRESSION = 'metri-progression';
+/**
+ * The bump that re-read both presets against their sheets (v17): its
+ * corrections, and every slot fix that names no `since`, came with it.
+ */
+const SHEETS_REREAD = 17;
 
 /** Enrolled slots of a preset, with the day each sits on (routine orderIndex filter optional). */
 const enrolledSlots = (programId: string, routineOrders?: number[]) =>
@@ -531,7 +536,7 @@ type SlotFix = {
   badge?: string;
   dayHas?: string;
   to: string;
-  /** The seed version that brought the fix (17 when absent); it runs on that bump only. */
+  /** The seed version that brought the fix (`SHEETS_REREAD` when absent); it runs on that bump only. */
   since?: number;
 };
 const SLOT_FIXES: SlotFix[] = [
@@ -587,7 +592,7 @@ const sameCue = (badge: string, cue: string): boolean => badgeLabel(badge, 'es')
 
 /** The fixes an install seeded at `from` has not had yet. */
 const applySlotFixes = (now: Date, from: number): void => {
-  for (const fix of SLOT_FIXES.filter((f) => (f.since ?? 17) > from)) {
+  for (const fix of SLOT_FIXES.filter((f) => (f.since ?? SHEETS_REREAD) > from)) {
     const rows = enrolledSlots(fix.programId, fix.routines);
     for (const { slot } of rows) {
       if (slot.exerciseId !== fix.from) continue;
@@ -905,14 +910,17 @@ const rekeyGripHistory = (now: Date): void => {
 /** The enrolled copies follow the presets' re-reads (see each step), each once: `from` is the version this install had. */
 const correctEnrolledCopies = (from: number): void => {
   const now = new Date();
-  const v17 = from < 17;
-  if (v17) reclonePhase3();
-  if (v17) correctSideBAbs(now);
+  const reread = from < SHEETS_REREAD;
+  if (reread) {
+    reclonePhase3();
+    correctSideBAbs(now);
+  }
   applySlotFixes(now, from);
-  if (!v17) return;
-  correctFoundationsRest(now);
-  correctProgressionCopies(now);
-  rekeyGripHistory(now);
+  if (reread) {
+    correctFoundationsRest(now);
+    correctProgressionCopies(now);
+    rekeyGripHistory(now);
+  }
 };
 
 export const seedTraining = async (): Promise<void> => {
