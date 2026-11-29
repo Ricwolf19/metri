@@ -260,6 +260,24 @@ describe('rest follows the exercise', () => {
     expect(slotById(kept!.slotId).defaultRestSeconds).toBe(120);
   });
 
+  it('adds an exercise with no cues, whatever an older build saved on the exercise', () => {
+    // A cue is the routine's instruction; the exercise's own badges are retired.
+    db.insert(exerciseSettings)
+      .values({ id: 'set-old', userId: U, exerciseId: 'deadlift', badges: ['BENCH 30°'] })
+      .run();
+    const log = start();
+
+    const today = addSessionExercise({
+      logId: log.id,
+      userId: U,
+      exerciseId: 'deadlift',
+      keep: false,
+      locale: 'en',
+    });
+
+    expect(today?.badges).toEqual([]);
+  });
+
   it('a past session keeps its saved length and its records when read again', () => {
     const log = start();
     logSet({ workoutLogId: log.id, exerciseId: 'back-extension', weightKg: 20, reps: 12 });

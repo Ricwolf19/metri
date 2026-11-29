@@ -57,7 +57,8 @@ export const addSessionExercise = (input: {
     name: exerciseDisplayName(exercise, locale),
     setGroups: ADDED_SETS,
     restSeconds,
-    badges: seed.badges ?? [],
+    // Cues are a routine's instructions: an exercise from outside the plan has none.
+    badges: [],
     alternativeExerciseIds: seed.alternativeExerciseIds ?? [],
     notes: null,
     added,

@@ -1421,12 +1421,12 @@ export const es: Record<TranslationKey, string> = {
   'editor.completeWeeksHint':
     'Elige intensidad y define series y reps en todas las semanas para guardar',
   'editor.toFailure': 'Al fallo',
-  'editor.badges': 'Indicaciones',
+  'editor.badges': 'Indicaciones de la rutina',
   'editor.badgesHint':
-    'Hasta 5 indicaciones cortas (máximo 24 caracteres) que verás al entrenar: la preparación que de otro modo se olvida, como el ángulo del banco, el pin de la máquina, la altura del asiento o el agarre.',
+    'Hasta 5 indicaciones cortas (máximo 24 caracteres) para este ejercicio en esta rutina, que verás al entrenar: una pausa, el mismo peso en todas las series, un tempo. La preparación, como el ángulo del banco o el pin de la máquina, va en la nota del ejercicio.',
   'editor.addBadge': 'Agregar indicación',
   'editor.newBadge': 'Nueva indicación',
-  'editor.badgeExample': 'ej. BANCO 30° · PIN 7',
+  'editor.badgeExample': 'ej. PAUSA 2S · TEMPO 3-1-1',
   'editor.pickExercise': 'Elegir ejercicio',
   'editor.searchExercises': 'Buscar ejercicios',
   'editor.noMatches': 'Ningún ejercicio coincide. Prueba otra palabra u otro músculo.',

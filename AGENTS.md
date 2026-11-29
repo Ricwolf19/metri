@@ -1106,19 +1106,28 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   heads; the category derives via `HEAD_CATEGORY`), and split/session muscle chips always
   derive from the exercises (`exerciseHeads` / `dayMuscleHeads`) — the manual focus-muscles
   picker is retired and `workout_days.focus_muscles` stays as dormant wire format.
-- **Per-exercise defaults** (`exercise_settings`, synced) seed `addSlot` (rest, badges,
+- **Per-exercise defaults** (`exercise_settings`, synced) seed `addSlot` (rest and
   alternatives; `slotSeed`) and are edited on `/training/exercise/[id]` (the rest row shows the exercise's default,
   captioned "Suggested for this exercise", and writes nothing until the lifter turns the wheel).
+  **A cue belongs to the routine, never to the exercise** (owner's call, 2026-11-29: notes say
+  it better): the exercise-level "Coaching badges" are gone. A cue ("Mismo peso", "Pausa 2s") is
+  an instruction of a SLOT — the presets' own, or one the lifter writes in the slot editor's
+  "Routine cues" — and an exercise's setup (bench angle, machine pin) is its personal note.
+  `exercise_settings.badges` stays as wire format (sync and export carry it as-is) and nothing
+  reads it for display, seeding or propagation; `noteRetiredBadges` (run by `useRetiredBadgeNotes`
+  in the tabs layout) copies what was typed there into each exercise's note as one line, once per
+  user on the device (an `app_meta` flag, set once there was something to copy; a line the note
+  already holds is never added again).
   An edit follows into slots of ACTIVE enrollments only, and only for a field still UNTOUCHED —
   holding the PREVIOUS default. With no rest saved, a rest is untouched at `catalogRestSeconds`
   OR at the two-band rule older builds seeded with (`legacyRestFor` / `legacyRestSeconds`: a curl
   at 120 where the table says 75; every preset slot, whose sheet rests follow the same rule), so
   a first library rest edit follows into them too; once the lifter saved a rest, that value is
-  the only baseline. The rest is in play only when the SAVED rest changes (a badge or load edit
-  never re-rests). The one test is `untouched` in `propagateSettingsToEnrolled`; a
+  the only baseline. The rest is in play only when the SAVED rest changes (an alternatives or
+  load edit never re-rests). The one test is `untouched` in `propagateSettingsToEnrolled`; a
   slot the lifter customised, or a paused/finished program, keeps its values, and untouched slots
   are never stamped. A preset's per-week rests still win in-session over the slot default. Live sessions re-resolve rest through `propagateSlotMeta` with
-  `startWorkout`'s rule (week override, then slot default); a swapped variant keeps its badges. Slot prescriptions save-block
+  `startWorkout`'s rule (week override, then slot default); a swapped variant keeps its slot's cues. Slot prescriptions save-block
   until every week has an effort method + sets + reps (`slot-draft.ts` owns that logic).
 - Conventional Commits (commitlint); husky runs lint-staged pre-commit and `bun run ci` pre-push.
 

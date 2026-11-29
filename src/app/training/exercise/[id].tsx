@@ -15,7 +15,6 @@ import {
   TextLink,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
-import { BadgesEditor } from '@/features/training/components/BadgesEditor';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { ExerciseFrames } from '@/features/training/components/ExerciseFrames';
 import { ExerciseTrendCard } from '@/features/training/components/ExerciseTrendCard';
@@ -216,12 +215,6 @@ const ExerciseHistory = () => {
                 />
               </View>
             ) : null}
-
-            <Text className="mb-2 mt-4 text-sm text-ink-200">{t('editor.badges')}</Text>
-            <BadgesEditor
-              value={setting?.badges ?? []}
-              onChange={(badges) => saveSetting({ badges: badges.length ? badges : null })}
-            />
 
             {exercise.equipment === 'machine' ? (
               <View className="mt-4">

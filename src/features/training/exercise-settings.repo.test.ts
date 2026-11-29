@@ -53,22 +53,22 @@ describe('exercise settings', () => {
 
   it('upserts one row per (user, exercise)', () => {
     upsertExerciseSetting(U, 'deadlift', { restSeconds: 180 });
-    upsertExerciseSetting(U, 'deadlift', { badges: ['CON PAUSA'] });
+    upsertExerciseSetting(U, 'deadlift', { alternativeExerciseIds: ['sumo-deadlift'] });
 
     const setting = getExerciseSetting(U, 'deadlift');
     expect(setting?.restSeconds).toBe(180);
-    expect(setting?.badges).toEqual(['CON PAUSA']);
+    expect(setting?.alternativeExerciseIds).toEqual(['sumo-deadlift']);
   });
 
   it('writes nothing when the patch matches what is stored', () => {
     const load = { kind: 'barbell' as const, barKg: 20, platesKg: [20, 10] };
-    upsertExerciseSetting(U, 'deadlift', { restSeconds: 180, badges: null, load });
+    upsertExerciseSetting(U, 'deadlift', { restSeconds: 180, alternativeExerciseIds: null, load });
     const stamp = new Date('2026-01-01T00:00:00Z');
     db.update(exerciseSettings).set({ updatedAt: stamp }).run();
 
-    // The weight sheet re-applying the saved load, an emptied badge list over none.
+    // The weight sheet re-applying the saved load, an emptied list over none.
     upsertExerciseSetting(U, 'deadlift', { load: { ...load, platesKg: [20, 10] } });
-    upsertExerciseSetting(U, 'deadlift', { restSeconds: 180, badges: [] });
+    upsertExerciseSetting(U, 'deadlift', { restSeconds: 180, alternativeExerciseIds: [] });
     expect(getExerciseSetting(U, 'deadlift')?.updatedAt).toEqual(stamp);
 
     upsertExerciseSetting(U, 'deadlift', { restSeconds: 150 });
@@ -103,20 +103,23 @@ describe('exercise settings', () => {
     expect(slotRow()).toEqual(before);
   });
 
-  it('seeds a new slot with the owner defaults', () => {
+  it('seeds a new slot with the owner defaults, never the badges an older build saved', () => {
     db.insert(programs).values({ id: 'p', name: 'P', isCustom: true, userId: U }).run();
     db.insert(routines).values({ id: 'r', programId: 'p', name: '', orderIndex: 0 }).run();
     db.insert(workoutDays).values({ id: 'd', routineId: 'r', name: '', orderIndex: 0 }).run();
     upsertExerciseSetting(U, 'deadlift', {
       restSeconds: 240,
-      badges: ['RESET'],
       alternativeExerciseIds: ['sumo-deadlift'],
     });
+    // Exercise-level badges are retired: a cue is the routine's, written on its slot.
+    db.update(exerciseSettings)
+      .set({ badges: ['RESET'] })
+      .run();
 
     const slot = addSlot('d', null, 'deadlift');
 
     expect(slot.defaultRestSeconds).toBe(240);
-    expect(slot.badges).toEqual(['RESET']);
+    expect(slot.badges).toBeNull();
     expect(slot.alternativeExerciseIds).toEqual(['sumo-deadlift']);
   });
 
@@ -158,7 +161,7 @@ describe('exercise settings', () => {
     expect(slot.badges).toBeNull();
   });
 
-  it('propagates badge/rest edits into enrolled slots and the active session snapshot', () => {
+  it('propagates a rest edit into enrolled slots and the active session snapshot', () => {
     db.insert(programs).values({ id: 'p2', name: 'P2', isCustom: true, userId: U }).run();
     db.insert(routines).values({ id: 'r2', programId: 'p2', name: '', orderIndex: 0 }).run();
     db.insert(workoutDays).values({ id: 'd2', routineId: 'r2', name: '', orderIndex: 0 }).run();
@@ -203,7 +206,7 @@ describe('exercise settings', () => {
       })
       .run();
 
-    upsertExerciseSetting(U, 'deadlift', { restSeconds: 240, badges: ['PAUSA LARGA'] });
+    upsertExerciseSetting(U, 'deadlift', { restSeconds: 240 });
 
     const [slot] = db
       .select()
@@ -211,7 +214,7 @@ describe('exercise settings', () => {
       .where(eq(workoutDayExercises.id, 'slot1'))
       .all();
     expect(slot.defaultRestSeconds).toBe(240);
-    expect(slot.badges).toEqual(['PAUSA LARGA']);
+    expect(slot.badges).toBeNull();
 
     const [template] = db
       .select()
@@ -221,10 +224,7 @@ describe('exercise settings', () => {
     expect(template.badges).toBeNull();
 
     const [log] = db.select().from(workoutLogs).where(eq(workoutLogs.id, 'log1')).all();
-    expect(log.plannedSnapshot?.[0]).toMatchObject({
-      badges: ['PAUSA LARGA'],
-      restSeconds: 240,
-    });
+    expect(log.plannedSnapshot?.[0]).toMatchObject({ badges: [], restSeconds: 240 });
   });
 
   it('moves only active-enrollment slots that still hold the previous default', () => {
@@ -378,11 +378,11 @@ describe('exercise settings', () => {
       expect(restOf('legacy')).toBe(120);
     });
 
-    it('never re-rests a slot on a badge or load edit', () => {
+    it('never re-rests a slot on an alternatives or load edit', () => {
       catalog('barbell-curl');
       enrolled('barbell-curl', { legacy: 120 });
 
-      upsertExerciseSetting(U, 'barbell-curl', { badges: ['LENTO'] });
+      upsertExerciseSetting(U, 'barbell-curl', { alternativeExerciseIds: ['hammer-curl'] });
       upsertExerciseSetting(U, 'barbell-curl', {
         load: { kind: 'barbell', barKg: 20, platesKg: [5] },
       });
