@@ -43,8 +43,10 @@ export const LockGate = ({
 
   if (!locked) return <>{children}</>;
 
+  // The bar names the section the lock keeps, as its own bar does once open.
+  const title = t(section === 'photos' ? 'photos.title' : 'profile.title');
   return (
-    <Screen edges={['top']} header={<TopBar showBack showAvatar={false} />}>
+    <Screen edges={['top']} header={<TopBar showBack title={title} />}>
       <View className="flex-1 items-center justify-center bg-ink-900 px-8">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-ink-800">
           <LockIcon color={muted} size={26} />

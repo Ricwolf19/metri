@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { CheckIcon, StarIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, ScreenTitle } from '@/components/ui';
+import { Button, Card, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import type { Tier } from '@/features/auth/entitlements';
 import { DataCard } from '@/features/plan/DataCard';
@@ -75,7 +75,13 @@ const Plan = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-12"
-      header={<TopBar showBack showAvatar={false} />}
+      header={
+        <TopBar
+          showBack
+          title={t('plan.title')}
+          subtitle={t('plan.currentTier', { tier: t(TIER_LABEL[tier]) })}
+        />
+      }
       footer={
         <Button
           label={t('common.continue')}
@@ -85,11 +91,6 @@ const Plan = () => {
         />
       }
     >
-      <ScreenTitle
-        title={t('plan.title')}
-        subtitle={t('plan.currentTier', { tier: t(TIER_LABEL[tier]) })}
-      />
-
       {/* Tiers, current first-class */}
       <View className="gap-3">
         <TierCard cardTier="local" current={tier === 'local'} />

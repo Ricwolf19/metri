@@ -9,7 +9,6 @@ import {
   FadeInUp,
   Screen,
   SCREEN_GUTTER,
-  ScreenTitle,
   Skeleton,
 } from '@/components/ui';
 import { getDocById } from '@/features/docs';
@@ -39,9 +38,7 @@ const DocDetail = () => {
   const onLinkPress = (href: string) => openContentLink(href, router, t);
 
   return (
-    <Screen scroll contentClassName="px-5 pb-12" header={<TopBar showBack showAvatar={false} />}>
-      <ScreenTitle title={section.title} />
-
+    <Screen scroll contentClassName="px-5 pb-12" header={<TopBar showBack title={section.title} />}>
       <FadeInUp>
         {/* Tags are tappable — they search the docs by that tag. */}
         <View className="mb-4">

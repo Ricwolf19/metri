@@ -32,6 +32,7 @@ export { Scrim } from './Scrim';
 export { Screen } from './Screen';
 export { SectionLabel } from './SectionLabel';
 export { ScrollArea } from './ScrollArea';
+export { ScreenLead } from './ScreenLead';
 export { ScreenTitle } from './ScreenTitle';
 export { SegmentedControl, type Segment } from './SegmentedControl';
 export { OptionSheet } from './OptionSheet';

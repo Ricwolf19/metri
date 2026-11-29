@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { ExternalLinkIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, ScreenTitle, SectionLabel, TextLink } from '@/components/ui';
+import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
 import { SYNC_LEGEND, SyncSwatch } from '@/features/sync/SyncRing';
 import { useRouter } from 'expo-router';
@@ -33,7 +33,7 @@ const Faq = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-12"
-      header={<TopBar showBack showAvatar={false} />}
+      header={<TopBar showBack title={t('faq.title')} />}
       footer={
         <Button
           label={t('common.continue')}
@@ -43,8 +43,6 @@ const Faq = () => {
         />
       }
     >
-      <ScreenTitle title={t('faq.title')} />
-
       {/* Sync ring */}
       <SectionLabel label={t('faq.ringTitle')} />
       <Card className="gap-2.5">

@@ -6,11 +6,11 @@ type Props = {
 };
 
 /**
- * The large page title, rendered as the first block of a screen's CONTENT (not
- * in the navbar) so it scrolls away and gives the height back — the iOS
- * large-title pattern. Full width by design: it never competes with the back
- * chevron or the header accessories, so long titles and subtitles wrap instead
- * of truncating.
+ * A large title in the CONTENT, for a form that introduces itself (the account
+ * screens: the heading under the brand mark, the note on what an account
+ * keeps). Full width by design, so long titles and subtitles wrap instead of
+ * truncating. A nested screen's title lives in its `TopBar`, a tab's in its
+ * `TabHeader` — never this under a bar that already names the page.
  */
 export const ScreenTitle = ({ title, subtitle }: Props) => (
   <View className="mb-5">

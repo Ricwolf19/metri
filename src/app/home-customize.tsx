@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { CheckIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { GridTile, Screen, ScreenTitle } from '@/components/ui';
+import { GridTile, Screen, ScreenLead } from '@/components/ui';
 import { TOPICS } from '@/features/explore/topics';
 import { DEFAULT_PINNED, getQuickActions, type QuickAction } from '@/features/home/quick-actions';
 import { useI18n, useT } from '@/i18n';
@@ -69,8 +69,12 @@ const HomeCustomize = () => {
   const leftovers = catalogue.filter((a) => !claimed.has(a.id));
 
   return (
-    <Screen scroll contentClassName="px-5 pb-12" header={<TopBar showBack showAvatar={false} />}>
-      <ScreenTitle title={t('home.customizeTitle')} subtitle={t('home.customizeSub')} />
+    <Screen
+      scroll
+      contentClassName="px-5 pb-12"
+      header={<TopBar showBack title={t('home.customizeTitle')} />}
+    >
+      <ScreenLead text={t('home.customizeSub')} />
 
       {sections.map(({ key, actions }) =>
         actions.length ? (

@@ -41,7 +41,7 @@ accepts 2–8. Cloud sync is Premium-only and automatic. `README.md` is the pres
 src/app/         Expo Router screens: (auth), (tabs), training/{program,start,edit,workout,history},
                  metrics-customize, plan, profile…
 src/components/  ui/ (shared primitives — import from the barrel; share/ holds the card template),
-                 icons/ (Iconoir barrel), TopBar
+                 icons/ (Iconoir barrel), TopBar (nested screens), TabBar + TabHeader (tabs)
 src/db/          schema.ts, client.ts, migrations/ (generated)
 src/features/    training (repos, schedule, editors' components, analytics engine), metrics
                  (tab sections + layout), auth, sync, plan (export/import: the full backup, the
@@ -181,10 +181,30 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`lib/network-errors.ts`, used by both `captureError` and `beforeSend` — SDK 57's global `fetch`
   is `expo/fetch`, so offline reads as `fetch failed: …`), and callers filter their own: a rejected
   credential (`AuthRejectedError`), a dismissed share sheet, a refused sync session.
-- **Screens**: navbar via `Screen`'s `header` slot (`<TopBar>`, floating pill). Tab screens:
-  `<TopBar menu showFaq showBeta />` + `<ScreenTitle>` as the first content block. Nested screens:
-  `<TopBar showBack showAvatar={false} title subtitle />` and no `ScreenTitle` (training is
-  migrated; other nested screens follow). The `footer` rides the keyboard (`KeyboardStickyView`);
+- **Screens** are Material's navigation bar + top app bar, iOS's tab bar + navigation bar (owner's
+  call, 2026-11-29: the Uber-style floating pills spent room on a spacer guessed for their height,
+  a bar of nothing but a check, and hid on scroll, so every control in them was a moving target).
+  **Nothing hides on scroll**: the hide-on-scroll controller is gone, don't bring one back. **Tab
+  screens have NO top bar.** Their navigation is the docked `TabBar` (`components/TabBar.tsx`:
+  full width, solid ink-900, a hairline over the content, the safe-area inset under it, every tab
+  44 dp), which sits IN the tab navigator's layout under the screens, so a tab's content ends at
+  its top edge and reserves nothing for it (no `pb-32` guess). The first content block is
+  `<TabHeader title subtitle?>`: the title (one line, shrinking beside the controls rather than
+  wrapping under them) and the avatar in its sync ring (the app's only sync signal), the beta
+  flask, the quick answers and the menu (last: its dropdown hangs from the gear's measured frame,
+  `menu-anchor.ts`, since the row scrolls away with the content). **Nested screens** pass
+  `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
+  holds FIXED in the layout above the content (never floating over it: the content starts under
+  it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two
+  lines, the subtitle one, and a sentence that explains the page is a `<ScreenLead>` in the content
+  (the bar's one-line subtitle cut it off). The bar is ink-900 like the page and draws its hairline
+  only while content sits under it (`scroll-edge.ts`, iOS's scroll-edge look): a scroll `Screen`
+  feeds it from its own scroll view; a static one whose list scrolls itself right under the bar
+  makes a `useScrollEdge()`, hands it over as `scrollEdge` and gives the list its `onScroll`
+  (`useReorderableScrollEdge` for a `ReorderableList`), with `TOP_BAR_GAP` in the list's content;
+  content pinned under the bar (a search above its list) keeps a fixed `pt-2` instead.
+  `ScreenTitle` is left to the account forms' headings, and `showAvatar` is deprecated (ignored:
+  the avatar lives in `TabHeader`). The `footer` rides the keyboard (`KeyboardStickyView`);
   a scroll `Screen` keeps `KEYBOARD_CLEARANCE` (`components/ui/keyboard-room.ts`: a hint, then the
   next field or the Save) plus the lifted footer between a focused field and the keyboard, and a
   static one pads to the footer's top. A screen with its own `KeyboardAwareScrollView` uses the
@@ -208,7 +228,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   restored). A confirmation the screen already shows — a note or an editor saved, a deletion, a
   weigh-in, a program started — is spoken instead (`AccessibilityInfo.announceForAccessibility`,
   the same words), never drawn. A toast drops in under the
-  header pill and leaves with an UPWARD swipe (a heads-up banner's gesture), never a sideways one.
+  top chrome of the screen in focus — its top bar, or the status bar alone on a tab — by ONE rule
+  (`top-bar-anchor.ts`: a bar claims its measured height while its screen is focused, and a
+  release clears only its own claim, so the blur of the screen below never undoes the bar on top;
+  the old `insets.top + 60` hung every tab's toast under a pill that is gone), gliding when a
+  change of screen moves the anchor, and leaves with an UPWARD swipe (a heads-up banner's gesture), never a sideways one.
   Its pan claims a sideways drag too (`PAN_SLOP` both ways) and only `swipeDismisses`
   (`toast-swipe.ts`: up, and more up than sideways) lets it go: with the pan failing sideways, the
   press underneath survived the drag and its release dismissed the toast like a tap.
@@ -381,8 +405,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   pinned to 42.x — 43 imports a renamed `react-native-skia` package, not the
   `@shopify/react-native-skia` Expo SDK 57 ships.
 - **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
-  `Screen scroll` renders every row, so its screen is a non-scroll `Screen` (the static header
-  gap) with the search fixed above the list and the rest as `ListHeaderComponent`. `ExerciseList`
+  `Screen scroll` renders every row, so its screen is a non-scroll `Screen` (its list carries
+  `TOP_BAR_GAP` and reports its scroll to the bar, "Screens") with the search fixed above the
+  list and the rest as `ListHeaderComponent`. `ExerciseList`
   (library, editor picker, the session's add sheet — `inSheet` shrinks it to the sheet's cap and
   the keyboard the way `ScrollArea inSheet` does), session history (headings and rows as one flat
   list) and the food search are; a short bounded list stays a plain map. A list drawn as slices of one card uses `CARD_SLICE`

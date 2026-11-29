@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { DownloadIcon, FlaskIcon, GithubIcon, MailIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, ScreenTitle, SectionLabel, TextLink } from '@/components/ui';
+import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
 import { useRouter } from 'expo-router';
 import { useI18n } from '@/i18n';
@@ -42,7 +42,7 @@ const Beta = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-12"
-      header={<TopBar showBack showAvatar={false} />}
+      header={<TopBar showBack title={t('beta.title')} />}
       footer={
         <Button
           label={t('common.continue')}
@@ -52,8 +52,6 @@ const Beta = () => {
         />
       }
     >
-      <ScreenTitle title={t('beta.title')} />
-
       {/* Which build am I on */}
       <Card className="items-center border-brand/30 bg-brand/10">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-brand">

@@ -9,7 +9,7 @@ import {
   Card,
   Input,
   Screen,
-  ScreenTitle,
+  ScreenLead,
   SegmentedControl,
   Select,
   TextLink,
@@ -298,9 +298,9 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
     <Screen
       scroll
       contentClassName="px-5 pb-12"
-      header={<TopBar showBack showAvatar={false} docId={docId} />}
+      header={<TopBar showBack title={content.h1} docId={docId} />}
     >
-      <ScreenTitle title={content.h1} subtitle={content.tagline} />
+      <ScreenLead text={content.tagline} />
 
       {/* Actions sit on top, ahead of everything whose height follows the
           inputs (the result, its note and rows, the disabled-field reasons),

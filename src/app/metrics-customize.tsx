@@ -2,7 +2,16 @@ import { useState } from 'react';
 import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { TopBar } from '@/components/TopBar';
-import { ReorderRow, moveActions, Screen, ScreenTitle, Switch } from '@/components/ui';
+import {
+  ReorderRow,
+  moveActions,
+  Screen,
+  ScreenLead,
+  Switch,
+  TOP_BAR_GAP,
+  useReorderableScrollEdge,
+  useScrollEdge,
+} from '@/components/ui';
 import type { MetricsSectionId } from '@/features/metrics/layout';
 import { orderedSections, type MetricsSection } from '@/features/metrics/sections';
 import { metricsLayout } from '@/features/metrics/useMetricsLayout';
@@ -15,6 +24,9 @@ import { useT } from '@/i18n';
  */
 const MetricsCustomize = () => {
   const t = useT();
+  // The list scrolls itself: it tells the bar when rows pass under it.
+  const edge = useScrollEdge();
+  const onScroll = useReorderableScrollEdge(edge);
   // Non-reactive read, seeded once: this screen OWNS the order while it is open,
   // so re-rendering from its own writes would fight the drag.
   const saved = metricsLayout.get();
@@ -38,8 +50,12 @@ const MetricsCustomize = () => {
   };
 
   return (
-    <Screen edges={['top']} contentClassName="px-5" header={<TopBar showBack showAvatar={false} />}>
-      <ScreenTitle title={t('metrics.customizeTitle')} subtitle={t('metrics.customizeSub')} />
+    <Screen
+      edges={['top']}
+      contentClassName="px-5"
+      header={<TopBar showBack title={t('metrics.customizeTitle')} />}
+      scrollEdge={edge}
+    >
       <ReorderableList
         data={items}
         keyExtractor={(s) => s.id}
@@ -59,7 +75,9 @@ const MetricsCustomize = () => {
           />
         )}
         onReorder={({ from, to }) => move(from, to)}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        ListHeaderComponent={<ScreenLead text={t('metrics.customizeSub')} />}
+        onScroll={onScroll}
+        contentContainerStyle={{ paddingTop: TOP_BAR_GAP, paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
       />

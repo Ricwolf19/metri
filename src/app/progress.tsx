@@ -11,7 +11,9 @@ import {
   IconButton,
   Screen,
   SCREEN_GUTTER,
-  ScreenTitle,
+  ScreenLead,
+  TOP_BAR_GAP,
+  useScrollEdge,
   type ChipItem,
 } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
@@ -42,7 +44,7 @@ type Item =
  * The progress timeline: every photo check-in, newest first under month
  * headings, narrowed by pose or to the clips. It grows a card a week for
  * years, so the list virtualizes and IS the scroller (AGENTS "Long lists");
- * the title, the filter and the compare action ride as its header.
+ * the lead line, the filter and the compare action ride as its header.
  */
 const ProgressContent = () => {
   const { user } = useAuth();
@@ -53,6 +55,8 @@ const ProgressContent = () => {
   const { units } = useUnits();
   const { entries, keySite } = useProgressLog(user?.id ?? '', user?.sex ?? null);
   const [filter, setFilter] = useState<TimelineFilter>('all');
+  // The list scrolls itself: it tells the bar when cards pass under it.
+  const edge = useScrollEdge();
 
   if (!user) return <Redirect href="/" />;
 
@@ -78,8 +82,8 @@ const ProgressContent = () => {
   const capture = (params: { checkin?: string; pose?: string } = {}) =>
     router.push({ pathname: '/progress/capture', params });
 
-  // The header's own control, sized like every other one in the pill: a
-  // 44 dp disc made the pill taller than the toasts anchored under it.
+  // The bar's own action, a 31.5 dp disc like every other one there (its slop
+  // reaches 44 dp): a 44 dp disc made the bar taller than its siblings'.
   const addButton = (
     <IconButton
       icon={<PlusIcon color={brandContrast} size={20} strokeWidth={2.5} />}
@@ -91,7 +95,7 @@ const ProgressContent = () => {
 
   const header = (
     <View className="pb-2">
-      <ScreenTitle title={t('photos.title')} subtitle={t('photos.subtitle')} />
+      <ScreenLead text={t('photos.subtitle')} />
       {entries.length ? (
         <>
           <ChipRow items={filters} value={filter} onChange={setFilter} bleed={SCREEN_GUTTER} />
@@ -119,7 +123,11 @@ const ProgressContent = () => {
   );
 
   return (
-    <Screen edges={['top']} header={<TopBar showBack showAvatar={false} right={addButton} />}>
+    <Screen
+      edges={['top']}
+      header={<TopBar showBack title={t('photos.title')} right={addButton} />}
+      scrollEdge={edge}
+    >
       {/* The side padding lives in the list's content, not around the list: a
           frame inset by it clipped the strips inside at the padding line. */}
       <FlashList
@@ -130,7 +138,13 @@ const ProgressContent = () => {
         // The filter chips and each check-in's extras scroll sideways: Android
         // 12+'s stretch overscroll caught the next swipe on them after a drag.
         overScrollMode="never"
-        contentContainerStyle={{ paddingHorizontal: SCREEN_GUTTER, paddingBottom: 40 }}
+        onScroll={edge.onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{
+          paddingHorizontal: SCREEN_GUTTER,
+          paddingTop: TOP_BAR_GAP,
+          paddingBottom: 40,
+        }}
         ListHeaderComponent={header}
         ListEmptyComponent={
           entries.length ? (

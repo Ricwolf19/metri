@@ -14,7 +14,6 @@ import {
   Input,
   PressableScale,
   Screen,
-  ScreenTitle,
   SectionLabel,
   SegmentedControl,
   type Segment,
@@ -162,10 +161,8 @@ const ProfileContent = () => {
       scroll
       edges={['top']}
       contentClassName="px-5 pb-10"
-      header={<TopBar showBack showAvatar={false} />}
+      header={<TopBar showBack title={t('profile.title')} />}
     >
-      <ScreenTitle title={t('profile.title')} />
-
       <Card className="items-center">
         <Pressable
           onPress={onChangePhoto}

@@ -3,15 +3,7 @@ import { Text, View } from 'react-native';
 
 import { BellIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import {
-  Card,
-  Screen,
-  ScreenTitle,
-  SectionLabel,
-  SegmentedControl,
-  Stepper,
-  Switch,
-} from '@/components/ui';
+import { Card, Screen, SectionLabel, SegmentedControl, Stepper, Switch } from '@/components/ui';
 import {
   CHECKIN_OFFSET_RANGE,
   DEFAULT_CHECKIN_OFFSET_MIN,
@@ -193,9 +185,11 @@ const Notifications = () => {
   };
 
   return (
-    <Screen scroll contentClassName="px-5 pb-12" header={<TopBar showBack showAvatar={false} />}>
-      <ScreenTitle title={t('menu.notifications')} />
-
+    <Screen
+      scroll
+      contentClassName="px-5 pb-12"
+      header={<TopBar showBack title={t('menu.notifications')} />}
+    >
       <Card>
         <View className="flex-row items-center justify-between">
           <View className="flex-1 pr-4">
