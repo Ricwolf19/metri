@@ -402,7 +402,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   caller's; a change is signed `+` / `−` and a zero carries no sign. A pure helper that writes a
   number takes the style as a REQUIRED argument (`weightText(kg, unit, style)`, `describeLoad`,
   `setText` — as `effortWords` takes the mode), and a number handed to `t` is written by the same
-  rules (`interpolate`) — a year or an id goes in as a string. Numbers listed together are never
+  rules (`interpolate`) — a year or an id goes in as a string, and the slots that name
+  something written (`version`, `year`, `id`, `code`, `date`, `time`, `day`, `when`) take strings
+  only (`TVars`: a number there is a type error). Numbers listed together are never
   comma-joined, since a decimal comma reads as one: a side's plates are summed ("2×(20 + 2.5)",
   `describeLoad`), a session's reps split by "/" ("6/6/5"), and a plain list of whole numbers (an
   import's unreadable rows) takes `listSeparator` — ", " where the decimal is a point, "; " where

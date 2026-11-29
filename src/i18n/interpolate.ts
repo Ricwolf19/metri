@@ -1,5 +1,15 @@
 import { numberText, type NumberStyle } from '@/lib/number-format';
 
+/** The slots that name something already written — never a count — so never a number. */
+type WrittenSlot = 'version' | 'year' | 'id' | 'code' | 'date' | 'time' | 'day' | 'when';
+
+/**
+ * What fills a string's `{slots}`. A number is grouped in the lifter's style, so a slot that
+ * names something already written takes a string only: `{ year: 2026 }` is a type error, where
+ * it would have read "2,026".
+ */
+export type TVars = Record<string, string | number> & Partial<Record<WrittenSlot, string>>;
+
 /**
  * A dictionary string with its `{name}` slots filled. A NUMBER is written in the lifter's style
  * (`numberText`: grouped from 1,000, the style's decimal, its own decimals kept), so a count or a
@@ -8,7 +18,7 @@ import { numberText, type NumberStyle } from '@/lib/number-format';
  */
 export const interpolate = (
   template: string,
-  vars: Record<string, string | number> | undefined,
+  vars: TVars | undefined,
   style: NumberStyle,
 ): string => {
   if (!vars) return template;

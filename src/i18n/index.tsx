@@ -6,7 +6,7 @@ import { settings } from '@/lib/storage';
 
 import { en, type TranslationKey } from './en';
 import { es } from './es';
-import { interpolate } from './interpolate';
+import { interpolate, type TVars } from './interpolate';
 
 export type { TranslationKey } from './en';
 export type Locale = 'en' | 'es';
@@ -36,7 +36,7 @@ export const LOCALES: { value: Locale; key: TranslationKey }[] = [
 
 const DICTS: Record<Locale, Record<TranslationKey, string>> = { en, es };
 
-export type TFunction = (key: TranslationKey, vars?: Record<string, string | number>) => string;
+export type TFunction = (key: TranslationKey, vars?: TVars) => string;
 
 type I18nContextValue = {
   locale: Locale;
