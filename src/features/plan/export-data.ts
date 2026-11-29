@@ -20,13 +20,14 @@ import {
   trainingDays,
   userPrograms,
   users,
+  warmupRoutines,
   weekConfigs,
   workoutDayExercises,
   workoutDays,
   workoutLogs,
 } from '@/db/schema';
 
-export const EXPORT_VERSION = 7;
+export const EXPORT_VERSION = 8;
 
 /** Everything the user owns as one JSON document. Identity/entitlement fields and device paths are
  * excluded; ids ship for in-file integrity and are regenerated on import.
@@ -40,7 +41,8 @@ export const EXPORT_VERSION = 7;
  * per-exercise defaults, including the last load config); the `load` and `unilateral` columns
  * ride on rows that were already exported. v7 adds export-only `progressCheckins` (the sittings
  * the photos and clips belong to) and each media row's check-in, kind, pose and clip length —
- * still metadata only, never a path or a file. */
+ * still metadata only, never a path or a file. v8 adds the lifter's own `warmupRoutines` (the
+ * shipped ones are the app's, never the lifter's to carry). */
 export const buildExport = (userId: string) => {
   const [u] = db.select().from(users).where(eq(users.id, userId)).all();
 
@@ -135,6 +137,12 @@ export const buildExport = (userId: string) => {
         .select()
         .from(calculationHistory)
         .where(eq(calculationHistory.userId, userId))
+        .all(),
+      // The lifter's own only: the shipped routines (NULL user) come with every install.
+      warmupRoutines: db
+        .select()
+        .from(warmupRoutines)
+        .where(and(eq(warmupRoutines.userId, userId), eq(warmupRoutines.isCustom, true)))
         .all(),
       progressCheckins: db
         .select({

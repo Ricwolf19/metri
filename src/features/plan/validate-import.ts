@@ -9,9 +9,9 @@ export type ImportValidation =
 /** Versions this build can restore. Every bump so far only ADDS keys (v3: export-only
  * `progressPhotos` metadata; v4: the body and food tables; v5: exercise notes and calculator
  * history; v6: exercise settings; v7: export-only `progressCheckins` and the media rows' pose,
- * kind and check-in), so an older file is a valid newer one minus those keys — they all import
- * identically. */
-const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7] as const;
+ * kind and check-in; v8: the lifter's own warm-up routines), so an older file is a valid newer
+ * one minus those keys — they all import identically. */
+const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7, 8] as const;
 
 export const IMPORT_TABLES = [
   'exercises',
@@ -33,11 +33,12 @@ export const IMPORT_TABLES = [
   'exerciseNotes',
   'exerciseSettings',
   'calculationHistory',
+  'warmupRoutines',
 ] as const;
 
 export type ImportTable = (typeof IMPORT_TABLES)[number];
 
-type FieldSpec = Record<string, 'string' | 'number' | readonly string[]>;
+type FieldSpec = Record<string, 'string' | 'number' | 'array' | readonly string[]>;
 
 // Required fields per table (beyond `id`); arrays are enum whitelists. Every NOT NULL column
 // without a default belongs here: missing, the row passed and then threw a raw SQLite error
@@ -93,6 +94,7 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   exerciseNotes: { exerciseId: 'string', note: 'string' },
   exerciseSettings: { exerciseId: 'string' },
   calculationHistory: { calcId: 'string', primaryValue: 'string' },
+  warmupRoutines: { kind: ['warmup', 'mobility'], name: 'string', steps: 'array' },
 };
 
 const rowIssues = (table: ImportTable, row: unknown, index: number): ImportIssue[] => {
@@ -104,7 +106,9 @@ const rowIssues = (table: ImportTable, row: unknown, index: number): ImportIssue
     const v = r[field];
     const bad = Array.isArray(spec)
       ? typeof v !== 'string' || !spec.includes(v)
-      : typeof v !== spec;
+      : spec === 'array'
+        ? !Array.isArray(v)
+        : typeof v !== spec;
     if (bad) issues.push({ table, index, field });
   }
   return issues;

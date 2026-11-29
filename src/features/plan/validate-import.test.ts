@@ -18,7 +18,7 @@ describe('validateImport — envelope', () => {
     ['wrong app', doc({}, { app: 'other' }), 'invalid'],
     ['missing version', doc({}, { exportVersion: undefined }), 'invalid'],
     ['old version', doc({}, { exportVersion: 1 }), 'version'],
-    ['future version', doc({}, { exportVersion: 8 }), 'version'],
+    ['future version', doc({}, { exportVersion: 9 }), 'version'],
     ['data not an object', doc({}, { data: 'x' }), 'invalid'],
     ['table not an array', doc({ programs: {} }), 'invalid'],
   ])('rejects %s', (_, input, reason) => {
@@ -30,7 +30,7 @@ describe('validateImport — envelope', () => {
     expect(validateImport(doc())).toEqual({ ok: true });
   });
 
-  it.each([2, 3, 4, 5, 6, 7])('accepts export version %i', (exportVersion) => {
+  it.each([2, 3, 4, 5, 6, 7, 8])('accepts export version %i', (exportVersion) => {
     expect(validateImport(doc({}, { exportVersion }))).toEqual({ ok: true });
   });
 
@@ -233,5 +233,29 @@ describe('validateImport — training rows the table cannot store without', () =
     const result = validateImport(doc(data));
     if (result.ok) throw new Error('expected failure');
     expect(result.issues?.map((i) => i.field)).toEqual([field]);
+  });
+});
+
+describe('validateImport — v8 warm-up routines', () => {
+  const routine = (over: Record<string, unknown> = {}) => ({
+    id: 'w1',
+    kind: 'mobility',
+    name: 'Hips',
+    steps: [{ name: 'Cat-cow', detail: '10 slow' }],
+    ...over,
+  });
+
+  it('accepts a routine of steps', () => {
+    expect(validateImport(doc({ warmupRoutines: [routine()] }, { exportVersion: 8 }))).toEqual({
+      ok: true,
+    });
+  });
+
+  it('flags an unknown kind and steps that are not a list', () => {
+    const result = validateImport(
+      doc({ warmupRoutines: [routine({ kind: 'stretch', steps: 'cat-cow' })] }),
+    );
+    if (result.ok) throw new Error('expected failure');
+    expect(result.issues?.map((i) => i.field)).toEqual(['kind', 'steps']);
   });
 });

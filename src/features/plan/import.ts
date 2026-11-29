@@ -17,6 +17,7 @@ import {
   setLogs,
   trainingDays,
   userPrograms,
+  warmupRoutines,
   weekConfigs,
   workoutDayExercises,
   workoutDays,
@@ -47,6 +48,7 @@ const TABLES: Record<ImportTable, Parameters<typeof getTableColumns>[0]> = {
   exerciseNotes,
   exerciseSettings,
   calculationHistory,
+  warmupRoutines,
 };
 
 type Row = Record<string, unknown>;
@@ -141,7 +143,11 @@ export const importRows = (
         // What a file creates is the lifter's own. Without this, an AI-written exercise or
         // template (no `userId`, no `isCustom`) read as one metri ships: a catalog entry or a
         // "Recommended" program nobody could edit or delete. An enrolled copy's row stays as is.
-        if (table === 'exercises' || (table === 'programs' && value.userProgramId == null)) {
+        if (
+          table === 'exercises' ||
+          table === 'warmupRoutines' ||
+          (table === 'programs' && value.userProgramId == null)
+        ) {
           value.userId = userId;
           value.isCustom = true;
         }
