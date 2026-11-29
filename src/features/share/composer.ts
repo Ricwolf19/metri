@@ -16,7 +16,9 @@ import { FIT_CAP } from '@/components/ui/sheet-math';
  * spare. Past it the body scrolls; the Share bar never does.
  */
 const COMPOSER_CHROME = 440;
+/** A short phone's floor: smaller, the card no longer reads; the body scrolls instead. */
 const PREVIEW_MIN = 200;
+/** A tall phone's ceiling: taller, the pickers and Share drift out of the thumb's reach. */
 const PREVIEW_MAX = 440;
 
 /**

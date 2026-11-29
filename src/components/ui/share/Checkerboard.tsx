@@ -3,6 +3,7 @@ import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 
 import { tokenHex } from '@/theme/tokens';
 
+/** One square's side in dp, drawn at the preview's size: never scaled with the card. */
 const CELL = 10;
 const LIGHT = tokenHex('--ink-600');
 const DARK = tokenHex('--ink-800');

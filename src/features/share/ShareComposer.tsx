@@ -116,6 +116,7 @@ export const ShareComposer = ({ data }: { data: SessionShareData }) => {
               onChange={setFormat}
               disabled={look === 'sticker'}
             />
+            {/* Two lines held (`min-h-8` = 2 × `leading-4`): a longer hint never resizes the sheet. */}
             <Text className="mt-1.5 min-h-8 text-xs leading-4 text-ink-400">
               {look === 'sticker' ? t('share.stickerHint') : t(`share.formatHint.${format}`)}
             </Text>
