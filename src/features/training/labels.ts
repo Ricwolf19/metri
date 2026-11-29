@@ -83,13 +83,23 @@ export type SetTarget = {
 const repsRange = (r: { reps: number; repsMax?: number }): string =>
   `${r.reps}${r.repsMax ? `–${r.repsMax}` : ''}`;
 
-/** The effort a set group asks for: "Failure", "RIR 2", "RIR 1-2" or nothing. */
+/**
+ * The effort a set group asks for: "Failure", "RIR 2", "RIR 1-2", "RPE 8",
+ * "75 % 1RM" or nothing. An RPE or %1RM week reaches the session as the
+ * snapshot's `rpe` / `percent1Rm` (additive JSON): without them it read as a
+ * bare "8 reps".
+ */
 export const groupIntensity = (g: SetGroup, t: TFunction): string => {
   if (g.toFailure) return t('training.failure');
-  if (g.rirMin == null && g.rirMax == null) return '';
-  if (g.rirMax == null || g.rirMin === g.rirMax) return `RIR ${g.rirMin ?? g.rirMax}`;
-  if (g.rirMin == null) return `RIR ${g.rirMax}`;
-  return `RIR ${g.rirMin}-${g.rirMax}`;
+  if (g.rirMin != null || g.rirMax != null) {
+    if (g.rirMax == null || g.rirMin === g.rirMax) return `RIR ${g.rirMin ?? g.rirMax}`;
+    if (g.rirMin == null) return `RIR ${g.rirMax}`;
+    return `RIR ${g.rirMin}-${g.rirMax}`;
+  }
+  // Number vars: `t` writes them in the lifter's style ("RPE 7,5").
+  if (g.rpe != null) return t('training.rpeTarget', { value: g.rpe });
+  if (g.percent1Rm != null) return t('training.percentTarget', { value: g.percent1Rm });
+  return '';
 };
 
 /**

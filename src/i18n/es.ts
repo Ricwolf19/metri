@@ -212,6 +212,8 @@ export const es: Record<TranslationKey, string> = {
   'training.setN': 'Serie {n}',
   'training.target': '{reps} reps',
   'training.targetEffort': '{reps} reps @ {effort}',
+  'training.rpeTarget': 'RPE {value}',
+  'training.percentTarget': '{value} % 1RM',
   'training.repsShort': 'reps',
   'training.alternatives': 'Alternativas',
   'training.lastTraining': 'Último entreno',

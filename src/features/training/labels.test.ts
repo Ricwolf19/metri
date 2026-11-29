@@ -6,6 +6,7 @@ import {
   dayDisplayName,
   effortMark,
   effortWords,
+  groupIntensity,
   phaseMeta,
   routineDisplayName,
   scheduleLabel,
@@ -91,6 +92,17 @@ describe('plan read-outs', () => {
     ],
   ] as const)('setGroupLine: %s', (_label, group, name, expected) => {
     expect(setGroupLine(group, name, tt)).toBe(expected);
+  });
+
+  it('names an RPE or a %1RM week, which a session used to show as bare reps', () => {
+    expect(groupIntensity({ sets: 3, reps: 5, rpe: 8 }, tt)).toBe('training.rpeTarget(value=8)');
+    expect(groupIntensity({ sets: 3, reps: 5, rpe: 7.5 }, tt)).toBe(
+      'training.rpeTarget(value=7.5)',
+    );
+    expect(groupIntensity({ sets: 3, reps: 5, percent1Rm: 75 }, tt)).toBe(
+      'training.percentTarget(value=75)',
+    );
+    expect(groupIntensity({ sets: 3, reps: 5 }, tt)).toBe('');
   });
 
   it('phaseMeta names the RM test week only when the phase has one', () => {

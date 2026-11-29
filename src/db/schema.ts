@@ -320,7 +320,10 @@ export type NewWorkoutDayExercise = typeof workoutDayExercises.$inferInsert;
 export type IntensityType = 'rir' | 'rpe' | 'percentage';
 
 /** One block of sets sharing a scheme — a week can prescribe several (e.g. the
- * classic "1×6 RIR 0 top set + 3×6 RIR 3-4 back-off"). */
+ * classic "1×6 RIR 0 top set + 3×6 RIR 3-4 back-off"). `rpe` and `percent1Rm`
+ * reach a session's snapshot from a flat RPE / %1RM week (`expandPrescription`);
+ * additive JSON — an older build ignores them, and `week_configs.set_groups`
+ * never carries them. */
 export type SetGroup = {
   sets: number;
   reps: number;
@@ -328,6 +331,8 @@ export type SetGroup = {
   rirMin?: number;
   rirMax?: number;
   toFailure?: boolean;
+  rpe?: number;
+  percent1Rm?: number;
 };
 
 /**

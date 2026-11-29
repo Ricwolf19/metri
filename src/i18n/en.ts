@@ -212,6 +212,8 @@ export const en = {
   'training.setN': 'Set {n}',
   'training.target': '{reps} reps',
   'training.targetEffort': '{reps} reps @ {effort}',
+  'training.rpeTarget': 'RPE {value}',
+  'training.percentTarget': '{value} % 1RM',
   'training.repsShort': 'reps',
   'training.alternatives': 'Alternatives',
   'training.lastTraining': 'Last training',

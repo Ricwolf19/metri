@@ -834,7 +834,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   report). Edited on the program screen while the program is enrolled (a
   `ChoiceCarousel`, saved on the pick through `setEffortMode`, owner-scoped, `updatedAt`
   stamped); the workout screen reads it LIVE from the log's `user_program_id`, so a change
-  reaches a session already open. Export/import carry the column as-is (no version bump).
+  reaches a session already open. Export/import carry the column as-is (no version bump). An
+  RPE or %1RM week reaches the session as the snapshot's `rpe` / `percent1Rm` (additive JSON,
+  `expandPrescription`): shown in the target; effort is still required only where the plan
+  names RIR or failure.
 - **The session has ONE view** (the page is `ExerciseCard`, `features/training/components/ExerciseCard.tsx`,
   its control bar's effort pick `EffortChip`; `app/training/workout/[id].tsx` holds only the screen —
   the chip strip, paging and order guards, the rest bar, the effort sheet, finish/abandon and the

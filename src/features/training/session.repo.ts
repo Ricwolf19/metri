@@ -82,11 +82,16 @@ export const getWorkout = (id: string): WorkoutLog | null => {
 export const workoutQuery = (id: string) =>
   db.select().from(workoutLogs).where(eq(workoutLogs.id, id)).limit(1);
 
-/** The week's prescription as concrete set groups: explicit `setGroups` win,
- * else the flat scheme, else a sane default for slots with no config. */
+/**
+ * The week's prescription as concrete set groups: explicit `setGroups` win,
+ * else the flat scheme, else a sane default for slots with no config. A flat
+ * RPE or %1RM week carries its value as `rpe` / `percent1Rm` (additive JSON in
+ * the snapshot): dropped, the session showed "8 reps" with no effort at all.
+ */
 const expandPrescription = (config: WeekConfig | null): SetGroup[] => {
   if (config?.setGroups?.length) return config.setGroups;
   if (config) {
+    const value = config.toFailure ? null : config.intensityValue;
     return [
       {
         sets: config.sets,
@@ -95,6 +100,8 @@ const expandPrescription = (config: WeekConfig | null): SetGroup[] => {
         ...(config.rirMin != null ? { rirMin: config.rirMin } : {}),
         ...(config.rirMax != null ? { rirMax: config.rirMax } : {}),
         ...(config.toFailure ? { toFailure: true } : {}),
+        ...(value != null && config.intensityType === 'rpe' ? { rpe: value } : {}),
+        ...(value != null && config.intensityType === 'percentage' ? { percent1Rm: value } : {}),
       },
     ];
   }
