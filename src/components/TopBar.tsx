@@ -21,7 +21,8 @@ type Props = {
   /** One line under the title (a split's week, the meal, the day). A sentence
    * that explains the page belongs in the content (`ScreenLead`), where it wraps. */
   subtitle?: string;
-  /** The screen's own actions, at the trailing end (`IconButton`s). */
+  /** The screen's own actions, at the trailing end: `IconButton`s, or one short labelled
+   * 44 dp pill (the session summary's Reopen). */
   right?: React.ReactNode;
   /** When set, shows a "how to use" book button linking to that doc section. */
   docId?: string;
