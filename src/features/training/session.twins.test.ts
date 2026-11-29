@@ -206,3 +206,118 @@ describe('adding an exercise to a live session', () => {
     expect(snapshot(startWorkout(U, UP, 'c', 2).id).map((p) => p.exerciseId)).toContain('row');
   });
 });
+
+/**
+ * Foundations' phase 3 is four one-week routines that make ONE phase
+ * (`presetPhaseOrders`): "from now on" must reach every week's twin, not stop
+ * at the week it was made in — and never reach phase 2 or another copy.
+ */
+describe('"from now on" across Foundations\' weekly phase-3 routines', () => {
+  const F = 'metri-foundations';
+  const OTHER = 'up-2';
+  const SIDE_A = ['squat', 'bench', 'row', 'pulldown', 'pulldown'];
+
+  beforeEach(() => {
+    seed();
+    db.insert(userPrograms)
+      .values({ id: OTHER, userId: U, programId: F, status: 'paused', currentWeek: 1 })
+      .run();
+    const routine = (id: string, orderIndex: number, userProgramId = UP) => ({
+      id,
+      programId: F,
+      name: '',
+      orderIndex,
+      userProgramId,
+      durationWeeks: 1,
+    });
+    db.insert(routines)
+      .values([
+        { ...routine('f2', 2), durationWeeks: 4 },
+        routine('w1', 3),
+        routine('w2', 4),
+        routine('w3', 5),
+        // Another enrollment of the same preset: its own copy, never this one's twin.
+        routine('x1', 3, OTHER),
+      ])
+      .run();
+    const day = (id: string, routineId: string, orderIndex: number, userProgramId = UP) => ({
+      id,
+      routineId,
+      name: '',
+      orderIndex,
+      userProgramId,
+    });
+    db.insert(workoutDays)
+      .values([
+        day('f2-a', 'f2', 0),
+        day('w1-a', 'w1', 0),
+        day('w1-b', 'w1', 1),
+        day('w1-a2', 'w1', 2),
+        day('w2-b', 'w2', 0),
+        day('w2-a', 'w2', 1),
+        day('w3-a', 'w3', 0),
+        day('x1-a', 'x1', 0, OTHER),
+      ])
+      .run();
+    const slots = (dayId: string, ids: string[], userProgramId = UP) =>
+      ids.map((exerciseId, orderIndex) => ({
+        id: `${dayId}-${orderIndex}`,
+        workoutDayId: dayId,
+        exerciseId,
+        orderIndex,
+        userProgramId,
+      }));
+    db.insert(workoutDayExercises)
+      .values([
+        ...slots('f2-a', SIDE_A),
+        ...slots('w1-a', SIDE_A),
+        ...slots('w1-b', ['curl', 'bench']),
+        ...slots('w1-a2', SIDE_A),
+        ...slots('w2-b', ['curl', 'bench']),
+        ...slots('w2-a', SIDE_A),
+        ...slots('w3-a', SIDE_A),
+        ...slots('x1-a', SIDE_A, OTHER),
+      ])
+      .run();
+  });
+
+  const swapWeek1Bench = (scope: Parameters<typeof applySwap>[0]['scope']) =>
+    applySwap({
+      logId: startWorkout(U, UP, 'w1-a', 1).id,
+      slotId: 'w1-a-1',
+      exerciseId: 'db-bench',
+      exerciseName: 'db-bench',
+      reason: 'preference',
+      scope,
+    });
+
+  it('a cycle swap made in week 1 reaches every week of the phase, never phase 2 or another copy', () => {
+    swapWeek1Bench({ kind: 'cycle' });
+    for (const id of ['w1-a-1', 'w1-a2-1', 'w1-b-1', 'w2-a-1', 'w2-b-1', 'w3-a-1'])
+      expect(slot(id).exerciseId, id).toBe('db-bench');
+    expect(slot('f2-a-1').exerciseId).toBe('bench');
+    expect(slot('x1-a-1').exerciseId).toBe('bench');
+  });
+
+  it('"next N sessions" counts down on the twins of the later weeks too', () => {
+    swapWeek1Bench({ kind: 'sessions', count: 3 });
+    expect(slot('w2-a-1').swap).toMatchObject({ exerciseId: 'db-bench', sessionsLeft: 2 });
+    expect(slot('w3-a-1').swap).toMatchObject({ exerciseId: 'db-bench', sessionsLeft: 2 });
+    expect(slot('f2-a-1').swap).toBeNull();
+
+    // Week 2 spends one of the shared two, wherever the twin sits.
+    expect(snapshot(startWorkout(U, UP, 'w2-a', 1).id)[1].exerciseId).toBe('db-bench');
+    expect(slot('w3-a-1').swap).toMatchObject({ sessionsLeft: 1 });
+  });
+
+  it('a reorder kept from now on reaches the identical splits of the later weeks', () => {
+    reorderSplitFromNowOn('w1-a', ['w1-a-2', 'w1-a-0', 'w1-a-1', 'w1-a-3', 'w1-a-4']);
+    expect(orderOf('w1-a2')).toEqual(['w1-a2-2', 'w1-a2-0', 'w1-a2-1', 'w1-a2-3', 'w1-a2-4']);
+    expect(orderOf('w2-a')).toEqual(['w2-a-2', 'w2-a-0', 'w2-a-1', 'w2-a-3', 'w2-a-4']);
+    expect(orderOf('w3-a')).toEqual(['w3-a-2', 'w3-a-0', 'w3-a-1', 'w3-a-3', 'w3-a-4']);
+    // Phase 2 and the other enrollment keep their order; so does a split that only overlaps.
+    expect(orderOf('f2-a')).toEqual(['f2-a-0', 'f2-a-1', 'f2-a-2', 'f2-a-3', 'f2-a-4']);
+    expect(orderOf('x1-a')).toEqual(['x1-a-0', 'x1-a-1', 'x1-a-2', 'x1-a-3', 'x1-a-4']);
+    expect(orderOf('w2-b')).toEqual(['w2-b-0', 'w2-b-1']);
+  });
+});

@@ -21,7 +21,7 @@ import { recordDeletion } from '@/features/sync/tombstones';
 import { randomId } from '@/lib/crypto';
 
 import { MAX_BADGE_LEN, MAX_BADGES } from './badge-limits';
-import { catalogRestSeconds, propagateSlotMeta } from './session.repo';
+import { catalogRestSeconds, phaseRoutineIds, propagateSlotMeta } from './session.repo';
 import { getExerciseSetting, slotSeed } from './exercise-settings.repo';
 import { exerciseHeads, type MuscleHead } from './muscles';
 
@@ -632,7 +632,9 @@ export const reorderSlots = (dayId: string, orderedIds: string[]): void => {
  * A session's reorder kept "from now on": the split takes the order, and so
  * does every other split of the phase that holds EXACTLY the same exercises —
  * a full body A/B/C repeats one list, and reordering A while B and C kept the
- * old order meant redoing it every session. Splits that merely share some
+ * old order meant redoing it every session. The phase is `phaseRoutineIds`'s:
+ * Foundations' phase 3 is a routine per week, and a reorder that stopped at
+ * the week came back the next Monday. Splits that merely share some
  * exercises keep theirs. Ids that are not slots of the day (an exercise added
  * for today only) are ignored; slots the order does not name keep their place
  * at the end.
@@ -655,7 +657,8 @@ export const reorderSplitFromNowOn = (dayId: string, orderedSlotIds: string[]): 
     return slot ? [tag(slots, slot)] : [];
   });
   const key = (tags: string[]) => [...tags].sort().join('|');
-  for (const twin of daysQuery(day.routineId).all()) {
+  const days = phaseRoutineIds(day.routineId).flatMap((id) => daysQuery(id).all());
+  for (const twin of days) {
     if (twin.id === dayId) continue;
     const theirs = slotSiblings(twin.id);
     const byTag = new Map(theirs.map((s) => [tag(theirs, s), s.id]));

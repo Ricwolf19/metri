@@ -1,4 +1,17 @@
-import { and, asc, desc, eq, inArray, isNotNull, lt, lte, ne, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import type { Locale } from '@/i18n';
@@ -569,35 +582,68 @@ type PlanPlace = {
   ranked: boolean;
 };
 
+/**
+ * The routines that make ONE phase with `routineId`: itself and, where a
+ * preset builds a phase out of several (`presetPhaseOrders`: Foundations'
+ * phase 3 is a routine per week), the others of the same copy — matched by
+ * the template's `program_id` and `order_index`, which a copy keeps. "Last
+ * training", a swap beyond today and a reorder kept from now on all reach the
+ * phase through here: stopping at the routine stopped them at the week.
+ * Unknown routine: just itself.
+ */
+export const phaseRoutineIds = (routineId: string): string[] => {
+  const [here] = db
+    .select({
+      id: routines.id,
+      programId: routines.programId,
+      orderIndex: routines.orderIndex,
+      userProgramId: routines.userProgramId,
+    })
+    .from(routines)
+    .where(eq(routines.id, routineId))
+    .all();
+  const orders = here ? presetPhaseOrders(here.programId, here.orderIndex) : null;
+  if (!here || !orders) return [routineId];
+  const others = db
+    .select({ id: routines.id })
+    .from(routines)
+    .where(
+      and(
+        eq(routines.programId, here.programId),
+        // The same copy (or the template itself): two enrollments never share a phase.
+        here.userProgramId == null
+          ? isNull(routines.userProgramId)
+          : eq(routines.userProgramId, here.userProgramId),
+        inArray(routines.orderIndex, orders),
+        ne(routines.id, here.id),
+      ),
+    )
+    .orderBy(asc(routines.orderIndex))
+    .all();
+  return [here.id, ...others.map((r) => r.id)];
+};
+
 const planPlace = (log: Pick<WorkoutLog, 'userProgramId' | 'workoutDayId'>): PlanPlace | null => {
   const [here] = db
-    .select({ id: routines.id, programId: routines.programId, orderIndex: routines.orderIndex })
+    .select({ routineId: workoutDays.routineId })
     .from(workoutDays)
     .innerJoin(routines, eq(routines.id, workoutDays.routineId))
     .where(eq(workoutDays.id, log.workoutDayId))
     .all();
   if (!here) return null;
-  const phaseOf = (r: typeof here): string => {
-    const orders = presetPhaseOrders(r.programId, r.orderIndex);
-    return orders ? `${r.programId}@${orders[0]}` : r.id;
-  };
-  const phase = phaseOf(here);
+  const phase = phaseRoutineIds(here.routineId);
   // The log's enrollment: every routine of its copy carries the enrollment's id.
   const plan = db
-    .select({ id: routines.id, programId: routines.programId, orderIndex: routines.orderIndex })
+    .select({ id: routines.id })
     .from(routines)
     .where(eq(routines.userProgramId, log.userProgramId))
     .all();
-  const phaseRoutineIds = [
-    here.id,
-    ...plan.filter((r) => r.id !== here.id && phaseOf(r) === phase).map((r) => r.id),
-  ];
   // Each split of the phase with what it plans (a split with no slot plans nothing).
   const rows = db
     .select({ dayId: workoutDays.id, exerciseId: workoutDayExercises.exerciseId })
     .from(workoutDays)
     .leftJoin(workoutDayExercises, eq(workoutDayExercises.workoutDayId, workoutDays.id))
-    .where(inArray(workoutDays.routineId, phaseRoutineIds))
+    .where(inArray(workoutDays.routineId, phase))
     .all();
   const plans = new Map<string, string[]>();
   for (const r of rows) {
@@ -610,7 +656,7 @@ const planPlace = (log: Pick<WorkoutLog, 'userProgramId' | 'workoutDayId'>): Pla
   return {
     phaseDayIds,
     splitDayIds: phaseDayIds.filter((id) => id === log.workoutDayId || exercisesOf(id) === mine),
-    ranked: new Set([phase, ...plan.map(phaseOf)]).size > 1,
+    ranked: plan.some((r) => !phase.includes(r.id)),
   };
 };
 
@@ -731,9 +777,11 @@ const dayPlans = (workoutDayId: string, exerciseId: string): boolean =>
 /**
  * The same planned exercise on the OTHER splits of the slot's phase: a full
  * body A/B/C repeats its exercises, and a swap "from now on" made on A must
- * not come back on B. Matched by exercise and by occurrence within the day
- * (the second lat pulldown of B pairs with the second of B's twin, never the
- * first — they carry different grips).
+ * not come back on B. The phase is `phaseRoutineIds`'s, so Foundations'
+ * weekly phase-3 routines are one: a swap made in week 1 reaches weeks 2–4.
+ * Matched by exercise and by occurrence within the day (the second lat
+ * pulldown of B pairs with the second of B's twin, never the first — they
+ * carry different grips).
  */
 const siblingSlots = (slot: WorkoutDayExercise): WorkoutDayExercise[] => {
   const [day] = db
@@ -748,7 +796,7 @@ const siblingSlots = (slot: WorkoutDayExercise): WorkoutDayExercise[] => {
     .innerJoin(workoutDays, eq(workoutDays.id, workoutDayExercises.workoutDayId))
     .where(
       and(
-        eq(workoutDays.routineId, day.routineId),
+        inArray(workoutDays.routineId, phaseRoutineIds(day.routineId)),
         eq(workoutDayExercises.exerciseId, slot.exerciseId),
       ),
     )

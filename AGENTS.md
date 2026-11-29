@@ -770,7 +770,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `reorderSplitFromNowOn` uses): Foundations' phase 1 is one session on three days and phase 3's
   "Side A (2nd)" repeats Side A, so an exact-row rule would read Session 2 a week back, past
   Monday's identical Session 1. A phase is a routine, except where a preset builds one out of
-  several (`RoutineSeed.phase`, read back by `presetPhaseOrders`): Foundations' phase 3 is a
+  several (`RoutineSeed.phase`, read back by `presetPhaseOrders`; `phaseRoutineIds` is the ONE
+  reader, for this, for swaps beyond today and for a reorder kept from now on): Foundations' phase 3 is a
   routine per week, and a copy finds its phase by the `program_id` + `order_index` it keeps from
   its template — its ids are random — on orders 3 and up in all three layouts phase 3 has
   shipped (`r3`, `r3a`/`r3b`, `r3w1`…`r3w4`). Warm-ups are filtered BEFORE indexing because
@@ -855,7 +856,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   one place per arrow tap — `reorderSnapshot` at once — and a tap on the strip puts it down,
   which asks once whether the order is today's or from now on (`reorderSplitFromNowOn`: the
   enrolled day AND every split of the phase holding EXACTLY the same exercises — a full body
-  A/B/C repeats one list — paired by exercise + occurrence; partial overlaps keep theirs); the
+  A/B/C repeats one list — paired by exercise + occurrence; partial overlaps keep theirs; the
+  phase is `phaseRoutineIds`'s, so a reorder in Foundations' week-1 routine reaches weeks 2–4,
+  where it used to stop at the week and come back the next Monday); the
   modal with the drag list is gone. The screen reopens on the page the lifter left
   (`writeFocusSlot`/`readFocusSlot` in the drafts store; a notification's `?slot=` wins).
   `settings.workoutLayout` is retired — never reuse the id. The ± groups carry no visible
@@ -881,7 +884,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   the next N sessions (`workout_day_exercises.swap`, a synced countdown column consumed by
   `startWorkout`) or the rest of the cycle (`applySwap` rewrites the ENROLLED slot and keeps
   the planned exercise among its alternatives; templates never). Beyond today a swap reaches
-  the same exercise on the phase's OTHER splits (`siblingSlots`, by exercise + occurrence), and
+  the same exercise on the phase's OTHER splits (`siblingSlots`, by exercise + occurrence,
+  across every routine of the phase — `phaseRoutineIds`: a swap in Foundations' weekly phase-3
+  routines stopped at the week it was made in), and
   "next N sessions" is ONE countdown shared by those twins — N sessions with the exercise,
   whichever split they fall on. A twin that already plans the new exercise keeps its slot, and neither the sheet nor the editor's picker offers one already on the split: sets are counted per exercise, so a second copy reads as the first one's sets. "Enrolled" is proven through
   the LOG (the slot sits on the day the session started from), not through
