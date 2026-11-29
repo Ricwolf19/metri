@@ -4,6 +4,7 @@ import { type BottomTabBarProps } from 'expo-router/tabs';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
@@ -88,6 +89,25 @@ describe('TabBar', () => {
     expect(tabs).toHaveLength(3);
     for (const t of tabs) expect(String(t.props.className)).toContain('min-h-11');
     expect(screen.getByText('Explore')).toBeTruthy();
+  });
+
+  // 9 px sat under every platform's floor (Material 12 sp, iOS 10 pt). At 12 the label's
+  // line still fits the 44 dp tab at the font cap, so the tab adds no padding of its own,
+  // and the longest label (Spanish "Nutrición") shrinks rather than clips on a narrow bar.
+  it("labels each tab at Material's 12, on one line that shrinks before it clips", async () => {
+    await show();
+    const label = screen.getByText('Explore');
+    expect(String(label.props.className)).toContain('text-[12px]');
+    expect(label.props).toMatchObject({
+      numberOfLines: 1,
+      adjustsFontSizeToFit: true,
+      maxFontSizeMultiplier: CONTROL_FONT_SCALE,
+    });
+    expect(label.props.minimumFontScale).toBeGreaterThan(0);
+    expect(label.props.minimumFontScale).toBeLessThan(1);
+    for (const t of screen.getAllByRole('tab')) {
+      expect(String(t.props.className)).not.toMatch(/\bp[ytb]?-/);
+    }
   });
 
   it('switches to another tab, and leaves the current one alone', async () => {

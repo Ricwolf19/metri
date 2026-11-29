@@ -193,7 +193,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   **Nothing hides on scroll**: the hide-on-scroll controller is gone, don't bring one back. **Tab
   screens have NO top bar.** Their navigation is the docked `TabBar` (`components/TabBar.tsx`:
   full width, solid ink-900, a hairline over the content, the safe-area inset under it, every tab
-  44 dp), which sits IN the tab navigator's layout under the screens, so a tab's content ends at
+  44 dp at any font scale, its label Material's 12 on one line that shrinks before it clips — 9 px
+  sat under every platform's floor), which sits IN the tab navigator's layout under the screens, so a tab's content ends at
   its top edge and reserves nothing for it (no `pb-32` guess). A tab renders inside
   `<TabScreen title subtitle?>` (`components/TabScreen.tsx`: the scroll `Screen` on the top edge
   only, the gutter, the spotlight hold), whose first block is

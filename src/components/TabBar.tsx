@@ -15,6 +15,15 @@ const TAB_BAR = {
 const ROW_PAD = 7;
 
 /**
+ * How far a label may shrink to stay on one line. The longest is Spanish "Nutrición": 52.7 dp
+ * of Geist Medium at 12, 68.5 dp at the 1.3 control cap, in the 69.9 dp a 360 dp bar gives each
+ * of five tabs ((360 − 2 × 5.25) / 5): it fits there whole, and on a narrower window (a larger
+ * display size, split screen) it shrinks before it would clip, to 0.85 at most — a 300 dp bar.
+ * iOS holds that floor; Android shrinks as far as it has to.
+ */
+const LABEL_MIN_SCALE = 0.85;
+
+/**
  * The docked navigation bar (Material's navigation bar, iOS's tab bar): full
  * width along the bottom, a solid surface with a hairline over the content and
  * the safe-area inset under it. It is IN the layout — the tab navigator stacks
@@ -56,16 +65,22 @@ export const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) =>
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={options.title}
-              // The bar's own padding joins the target: 44 dp tall at any font scale.
+              // The bar's own padding joins the target. The tab is the 44 dp floor at
+              // any font scale, so the bar never grows with the text: icon 20 + 1.75 +
+              // the label's line (1.3 em of Geist, 20.3 dp at the cap) is 42 dp at
+              // most — which is why the tab has no padding of its own.
               hitSlop={{ top: ROW_PAD, bottom: ROW_PAD }}
-              className="min-h-11 flex-1 items-center justify-center rounded-full py-0.5"
+              className="min-h-11 flex-1 items-center justify-center rounded-full"
             >
               {options.tabBarIcon?.({ focused, color, size: 20 })}
+              {/* Material's 12 sp label (9 px sat under every platform's floor). */}
               <Text
                 style={{ color }}
                 numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={LABEL_MIN_SCALE}
                 maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                className="mt-0.5 font-sans-medium text-[9px]"
+                className="mt-0.5 font-sans-medium text-[12px]"
               >
                 {options.title}
               </Text>
