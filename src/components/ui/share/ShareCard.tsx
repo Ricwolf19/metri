@@ -1,237 +1,181 @@
-import { forwardRef } from 'react';
-import { Text, View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 
 import { BrandMark } from '../BrandMark';
+import {
+  cardRatio,
+  type RecordsCardModel,
+  type SessionFormat,
+  type ShareCardModel,
+  type SummaryCardModel,
+} from './card-model';
+import { CARD_SIZES } from './card-sizes';
+import { CardText } from './CardText';
+import { CARD_WIDTH } from './formats';
 import { SHARE } from './palette';
+import { RecordsBody } from './RecordsBody';
+import { StickerCard } from './StickerCard';
+import { SummaryBody } from './SummaryBody';
 
-type ShareMetric = { label: string; value: string };
-/** One exercise line: the full name, what was done, a star when it was a record. */
-type ShareRow = { name: string; detail: string; pr?: boolean };
-/** The headline under the title: the session's top exercise and why it is the top one. */
-type ShareHighlight = { label: string; title: string; detail?: string; note?: string };
-
-export type ShareCardProps = {
-  /** Small lime uppercase line above the title (e.g. "Training day"). */
-  eyebrow: string;
-  title: string;
-  subtitle?: string;
-  highlight?: ShareHighlight;
-  /** Stat tiles: up to three share a row; four go two by two. */
-  metrics?: ShareMetric[];
-  /** Exercise rows: the name truncates, the result column ("102.5 kg × 10") stays aligned on the right. */
-  rows?: ShareRow[];
-  lines?: string[];
-  footer: string;
+type Props = {
+  model: ShareCardModel;
+  /** Story 9:16 or square; the sticker keeps its own shape whatever it says. */
+  format: SessionFormat;
+  /** The capture target (`useShareCard`): the card view itself, never its preview frame. */
+  ref?: React.Ref<View>;
 };
 
-const WIDTH = 340;
+const glow = (size: number, color: string, at: ViewStyle): ViewStyle => ({
+  position: 'absolute',
+  width: size,
+  height: size,
+  borderRadius: size / 2,
+  backgroundColor: color,
+  ...at,
+});
 
-/** Rows of stat tiles: never four to a row — a value then has ~60 px. */
-const tileRows = (metrics: ShareMetric[]): ShareMetric[][] => {
-  const perRow = metrics.length > 3 ? 2 : metrics.length;
-  const rows: ShareMetric[][] = [];
-  for (let i = 0; i < metrics.length; i += perRow) rows.push(metrics.slice(i, i + perRow));
-  return rows;
+const Head = ({
+  model,
+  format,
+}: {
+  model: SummaryCardModel | RecordsCardModel;
+  format: SessionFormat;
+}) => {
+  const s = CARD_SIZES[format];
+  const square = format === 'square';
+  const brand = (
+    <View className="flex-row items-center gap-2">
+      <BrandMark size={s.frame.mark} />
+      <CardText style={[s.wordmark, { color: SHARE.ink }]} className="font-sans-bold tracking-wide">
+        Metri
+      </CardText>
+    </View>
+  );
+  const eyebrow = (
+    <CardText
+      numberOfLines={1}
+      style={[s.eyebrow, { color: SHARE.brand }]}
+      className={`font-mono-medium uppercase ${square ? 'tracking-[2px]' : 'tracking-[3px]'}`}
+    >
+      {model.eyebrow}
+    </CardText>
+  );
+
+  // A square has no room to spare: the eyebrow shares the mark's line, the
+  // week the title's.
+  if (square) {
+    return (
+      <View>
+        <View className="flex-row items-center justify-between gap-3">
+          {brand}
+          <View className="min-w-0 shrink">{eyebrow}</View>
+        </View>
+        <View className="mt-2.5 flex-row items-baseline gap-2">
+          <CardText
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            style={[s.title, { color: SHARE.ink }]}
+            className="min-w-0 shrink font-sans-bold"
+          >
+            {model.title}
+          </CardText>
+          {model.subtitle ? (
+            <CardText
+              numberOfLines={1}
+              style={[s.subtitle, { color: SHARE.muted }]}
+              className="shrink-0"
+            >
+              {model.subtitle}
+            </CardText>
+          ) : null}
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View>
+      {brand}
+      <View className="mt-6">{eyebrow}</View>
+      <CardText
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+        style={[s.title, { color: SHARE.ink, marginTop: 6 }]}
+        className="font-sans-bold"
+      >
+        {model.title}
+      </CardText>
+      {model.subtitle ? (
+        <CardText numberOfLines={1} style={[s.subtitle, { color: SHARE.muted, marginTop: 4 }]}>
+          {model.subtitle}
+        </CardText>
+      ) : null}
+    </View>
+  );
 };
 
 /**
- * Brand share card (twin of metri.info's OG card). Always dark — it is an
- * image, not a themed surface. Render it, then capture with `useShareCard`.
- * Every text is `allowFontScaling={false}`: a fixed-size PNG must not overflow
- * because the phone's font is set large.
+ * The session share card (twin of metri.info's OG card): a fixed-size image,
+ * always dark — the palette is `SHARE`, never the theme — in three styles
+ * (`model.look`: the summary, the records, a transparent sticker) and two
+ * formats. The head and the footer hold their places; the body is centred
+ * between them and is the part that shrinks, so nothing ever runs off the card.
+ * Render it, then capture it with `useShareCard`.
  */
-export const ShareCard = forwardRef<View, ShareCardProps>(function ShareCard(
-  { eyebrow, title, subtitle, highlight, metrics = [], rows = [], lines = [], footer },
-  ref,
-) {
+export const ShareCard = ({ model, format, ref }: Props) => {
+  if (model.look === 'sticker') return <StickerCard ref={ref} model={model} />;
+  const s = CARD_SIZES[format];
+  const story = format === 'story';
   return (
     <View
       ref={ref}
       collapsable={false}
-      style={{ width: WIDTH, backgroundColor: SHARE.bg }}
-      className="overflow-hidden rounded-card border border-ink-700 p-6"
+      style={{
+        width: CARD_WIDTH,
+        height: CARD_WIDTH * cardRatio(model.look, format),
+        backgroundColor: SHARE.bg,
+        paddingHorizontal: s.frame.padX,
+        paddingTop: s.frame.padTop,
+        paddingBottom: s.frame.padBottom,
+      }}
+      className="overflow-hidden"
     >
       <View
         pointerEvents="none"
-        style={{
-          position: 'absolute',
-          right: -120,
-          top: -160,
-          width: 320,
-          height: 320,
-          borderRadius: 160,
-          backgroundColor: SHARE.glow,
-        }}
+        style={
+          story
+            ? glow(340, SHARE.glow, { right: -140, top: -150 })
+            : glow(300, SHARE.glow, { right: -130, top: -170 })
+        }
       />
-
-      <View className="flex-row items-center gap-2.5">
-        <BrandMark size={28} />
-        <Text
-          allowFontScaling={false}
-          style={{ color: SHARE.ink }}
-          className="text-base font-sans-bold tracking-wide"
-        >
-          Metri
-        </Text>
-      </View>
-
-      <Text
-        allowFontScaling={false}
-        style={{ color: SHARE.brand }}
-        className="mt-6 font-mono-medium text-[11px] uppercase tracking-[3px]"
-      >
-        {eyebrow}
-      </Text>
-      <Text
-        allowFontScaling={false}
-        style={{ color: SHARE.ink }}
-        className="mt-2 text-[26px] leading-8 font-sans-bold"
-      >
-        {title}
-      </Text>
-      {subtitle ? (
-        <Text
-          allowFontScaling={false}
-          style={{ color: SHARE.muted }}
-          className="mt-1.5 text-sm leading-5"
-        >
-          {subtitle}
-        </Text>
-      ) : null}
-
-      {highlight ? (
+      {story ? (
         <View
-          style={{ borderColor: SHARE.brandSoft, backgroundColor: SHARE.tile }}
-          className="mt-5 rounded-field border px-3.5 py-3"
+          pointerEvents="none"
+          style={glow(320, SHARE.glowSoft, { left: -170, bottom: -140 })}
+        />
+      ) : null}
+
+      <Head model={model} format={format} />
+      <View style={{ flexGrow: 1, minHeight: s.frame.gap }} />
+      <View style={{ flexShrink: 1 }} className="overflow-hidden">
+        {model.look === 'summary' ? (
+          <SummaryBody model={model} format={format} />
+        ) : (
+          <RecordsBody model={model} format={format} />
+        )}
+      </View>
+      <View style={{ flexGrow: 1, minHeight: s.frame.gap }} />
+
+      <View className="flex-row items-center gap-2">
+        <View style={{ backgroundColor: SHARE.brand, height: 1, width: 16 }} />
+        <CardText
+          numberOfLines={1}
+          style={[s.footer, { color: SHARE.dim }]}
+          className="min-w-0 flex-1"
         >
-          <Text
-            allowFontScaling={false}
-            style={{ color: SHARE.brand }}
-            className="font-mono-medium text-[10px] uppercase tracking-[2px]"
-          >
-            ★ {highlight.label}
-          </Text>
-          <View className="mt-1.5 flex-row items-baseline">
-            <Text
-              allowFontScaling={false}
-              numberOfLines={1}
-              ellipsizeMode="tail"
-              style={{ color: SHARE.ink }}
-              className="min-w-0 flex-1 pr-3 text-base font-sans-bold"
-            >
-              {highlight.title}
-            </Text>
-            {highlight.detail ? (
-              <Text
-                allowFontScaling={false}
-                numberOfLines={1}
-                style={{ color: SHARE.ink }}
-                className="shrink-0 font-mono-medium text-sm"
-              >
-                {highlight.detail}
-              </Text>
-            ) : null}
-          </View>
-          {highlight.note ? (
-            <Text
-              allowFontScaling={false}
-              numberOfLines={1}
-              style={{ color: SHARE.line }}
-              className="mt-1 text-xs"
-            >
-              {highlight.note}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
-
-      {metrics.length ? (
-        <View className="mt-5 gap-2">
-          {tileRows(metrics).map((row) => (
-            <View key={row.map((m) => m.label).join('|')} className="flex-row gap-2">
-              {row.map((m) => (
-                <View
-                  key={m.label}
-                  style={{ backgroundColor: SHARE.tile, borderColor: SHARE.tileBorder }}
-                  className="flex-1 rounded-field border px-3 py-2.5"
-                >
-                  <Text
-                    allowFontScaling={false}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.6}
-                    style={{ color: SHARE.ink }}
-                    className="text-lg font-sans-bold"
-                  >
-                    {m.value}
-                  </Text>
-                  <Text
-                    allowFontScaling={false}
-                    numberOfLines={1}
-                    style={{ color: SHARE.dim }}
-                    className="mt-0.5 font-mono-medium text-[10px] uppercase tracking-wider"
-                  >
-                    {m.label}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      {rows.length ? (
-        <View className="mt-5 gap-1.5">
-          {rows.map((r, i) => (
-            <View key={`${i}-${r.name}`} className="flex-row items-center">
-              <Text
-                allowFontScaling={false}
-                numberOfLines={1}
-                ellipsizeMode="tail"
-                style={{ color: SHARE.line }}
-                className="min-w-0 flex-1 pr-3 text-xs"
-              >
-                {r.name}
-              </Text>
-              <Text
-                allowFontScaling={false}
-                numberOfLines={1}
-                style={{ color: SHARE.ink, width: 108 }}
-                className="text-right font-mono text-xs"
-              >
-                {r.detail}
-              </Text>
-              <Text
-                allowFontScaling={false}
-                style={{ color: SHARE.brand, width: 16 }}
-                className="text-right text-xs"
-              >
-                {r.pr ? '★' : ''}
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      {lines.length ? (
-        <View className="mt-5 gap-1">
-          {lines.map((line, i) => (
-            <Text
-              key={`${i}-${line}`}
-              allowFontScaling={false}
-              numberOfLines={1}
-              style={{ color: SHARE.line }}
-              className="text-xs"
-            >
-              {line}
-            </Text>
-          ))}
-        </View>
-      ) : null}
-
-      <Text allowFontScaling={false} style={{ color: SHARE.dim }} className="mt-6 text-xs">
-        {footer}
-      </Text>
+          {model.footer}
+        </CardText>
+      </View>
     </View>
   );
-});
+};

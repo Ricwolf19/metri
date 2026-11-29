@@ -1,48 +1,29 @@
-import { View } from 'react-native';
+import { useOpenKey } from '@/components/form';
+import { Sheet } from '@/components/ui';
 
-import { Button, ScrollArea, Sheet, ShareCard, useToast } from '@/components/ui';
-import { useT } from '@/i18n';
-import { shareFailed } from '@/lib/share-file';
-import { useShareCard } from '@/lib/useShareCard';
-
-import type { ShareModel } from './models';
+import type { SessionShareData } from './models';
+import { ShareComposer } from './ShareComposer';
 
 /**
- * The one place a card is previewed and captured: a sheet with the card as the
- * lifter will send it and a Share button that hands the PNG to the OS. Every
- * entry point builds a `ShareModel` and opens this; nothing else calls
- * `useShareCard`. A dismissed share sheet is a choice, not a failure.
+ * The one place a session card is composed and captured: the summary screen
+ * and the day sheet hand it a session and open it; nothing else calls
+ * `useShareCard` for a session. Each open starts on the summary style as a
+ * story, the card the summary screen shows. The data is kept after closing, so
+ * the sheet plays its fall with the card still in it.
  */
 export const ShareSheet = ({
-  model,
+  data,
   visible,
   onClose,
 }: {
-  model: ShareModel | null;
+  data: SessionShareData | null;
   visible: boolean;
   onClose: () => void;
 }) => {
-  const t = useT();
-  const toast = useToast();
-  const { ref, share, busy } = useShareCard(t('share.action'));
-  const onShare = async () => {
-    if (shareFailed(await share())) toast.error(t('share.failed'));
-  };
+  const openKey = useOpenKey(visible);
   return (
-    <Sheet visible={visible && model !== null} onClose={onClose}>
-      <ScrollArea inSheet>
-        <View className="items-center pb-6">
-          {model ? <ShareCard ref={ref} {...model} /> : null}
-          <View className="mt-4 w-full">
-            <Button
-              variant="brand"
-              label={t('share.action')}
-              loading={busy}
-              onPress={() => void onShare()}
-            />
-          </View>
-        </View>
-      </ScrollArea>
+    <Sheet visible={visible && data !== null} onClose={onClose}>
+      {data ? <ShareComposer key={openKey} data={data} /> : null}
     </Sheet>
   );
 };

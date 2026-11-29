@@ -7,7 +7,7 @@ import { DumbbellIcon, FlameIcon, ShareIcon } from '@/components/icons';
 import { BadgeRow, IconButton, OnSurface, ScrollArea, Sheet, TextLink } from '@/components/ui';
 import type { SkipReason, TrainingDayStatus } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
-import { sessionShareModel, type ShareModel } from '@/features/share/models';
+import type { SessionShareData } from '@/features/share/models';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { useI18n, useT, type TFunction, type TranslationKey } from '@/i18n';
 import { numberText, type NumberStyle } from '@/lib/number-format';
@@ -93,9 +93,9 @@ export const DayDetailSheet = ({
       if (!next.delete(logId)) next.add(logId);
       return next;
     });
-  // The card is kept after closing, so the share sheet plays its fall with it
-  // (a model cleared on close emptied the sheet mid-fall).
-  const [shareModel, setShareModel] = useState<ShareModel | null>(null);
+  // The session is kept after closing, so the share sheet plays its fall with
+  // its card (data cleared on close emptied the sheet mid-fall).
+  const [shareData, setShareData] = useState<SessionShareData | null>(null);
   const [sharing, setSharing] = useState(false);
   const [marking, setMarking] = useState(false);
   // The status picked, waiting for its reason.
@@ -141,19 +141,15 @@ export const DayDetailSheet = ({
     router.push({ pathname: '/training/summary/[id]', params: { id: logId } });
   };
 
-  // Sharing a past session draws the same card as finishing one.
+  // Sharing a past session opens the same composer as finishing one.
   const shareSession = (logId: string, name: string) => {
     const week = getWorkout(logId)?.weekNumber;
-    setShareModel(
-      sessionShareModel({
-        summary: sessionSummary(logId, locale),
-        splitName: name,
-        programLine: week != null ? t('training.weekN', { n: week }) : null,
-        unit,
-        t,
-        style,
-      }),
-    );
+    setShareData({
+      summary: sessionSummary(logId, locale),
+      splitName: name,
+      programLine: week != null ? t('training.weekN', { n: week }) : null,
+      unit,
+    });
     setSharing(true);
   };
 
@@ -350,7 +346,7 @@ export const DayDetailSheet = ({
           ) : null}
         </View>
       </ScrollArea>
-      <ShareSheet visible={sharing} onClose={() => setSharing(false)} model={shareModel} />
+      <ShareSheet visible={sharing} onClose={() => setSharing(false)} data={shareData} />
     </Sheet>
   );
 };

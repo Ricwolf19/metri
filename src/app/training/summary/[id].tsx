@@ -17,7 +17,6 @@ import {
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
-import { sessionShareModel } from '@/features/share/models';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { SessionTimeCard } from '@/features/training/components/SessionTimeCard';
 import { SummaryExerciseSets } from '@/features/training/components/SummaryExerciseSets';
@@ -330,7 +329,7 @@ const SessionSummaryScreen = () => {
       <ShareSheet
         visible={sharing}
         onClose={() => setSharing(false)}
-        model={sessionShareModel({ summary, splitName, programLine: weekLine, unit, t, style })}
+        data={{ summary, splitName, programLine: weekLine, unit }}
       />
       <BlockingOverlay
         visible={blocking.busy !== null}

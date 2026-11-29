@@ -13,8 +13,12 @@ export const SHARE = {
   brand: '#bef82b',
   brandSoft: 'rgba(190,248,43,0.35)',
   glow: 'rgba(190,248,43,0.14)',
+  /** The story's second, fainter glow, low on the other side. */
+  glowSoft: 'rgba(190,248,43,0.07)',
   tile: 'rgba(255,255,255,0.05)',
   tileBorder: 'rgba(255,255,255,0.08)',
   /** The label pill laid over a progress photo. */
   scrim: 'rgba(9,9,11,0.72)',
+  /** Behind the sticker's text: it reads over a bright photo as over a dark one. */
+  shadow: 'rgba(0,0,0,0.6)',
 } as const;

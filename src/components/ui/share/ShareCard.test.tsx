@@ -1,50 +1,145 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { renderWithProviders } from '@/test/render';
 
+import type { SessionFormat, ShareCardModel } from './card-model';
 import { ShareCard } from './ShareCard';
 
 // Jest has no SVG transformer (the mark's asset imports as a plain object): the mark draws nothing here.
 jest.mock('@/components/ui/BrandMark', () => ({ BrandMark: () => null }));
 
-const card = (
-  <ShareCard
-    eyebrow="Workout complete"
-    title="Upper A"
-    subtitle="Week 3"
-    highlight={{
-      label: 'Top exercise',
-      title: 'Barbell Bench Press',
-      detail: '102.5×5 kg',
-      note: 'Estimated 1RM +4.2 % vs last time',
-    }}
-    metrics={[
-      { label: 'Duration', value: '1h 05m' },
-      { label: 'Volume', value: '5400 kg' },
-      { label: 'Sets', value: '18' },
-      { label: 'Records', value: '2' },
-    ]}
-    rows={[{ name: 'Barbell Bench Press', detail: '102.5×5 kg', pr: true }]}
-    footer="metri.info · open source"
-  />
-);
+const head = {
+  eyebrow: 'Workout complete',
+  title: 'Upper A',
+  subtitle: 'Week 3',
+  footer: 'metri.info · open source',
+};
+
+const stats = [
+  { label: 'Duration', value: '1h 05m' },
+  { label: 'Volume', value: '5,400 kg' },
+  { label: 'Sets', value: '18' },
+  { label: 'Records', value: '2' },
+];
+
+const summary: ShareCardModel = {
+  look: 'summary',
+  ...head,
+  hero: {
+    kind: 'lift',
+    label: 'Top exercise',
+    name: 'Barbell Bench Press',
+    value: '102.5 kg × 5',
+    note: 'Estimated max +4.2 % vs your last 8 weeks',
+  },
+  metrics: stats,
+};
+
+const records: ShareCardModel = {
+  look: 'records',
+  ...head,
+  eyebrow: 'New records',
+  records: [
+    { name: 'Barbell Bench Press', set: '102.5 kg × 5', reason: 'Heaviest ever' },
+    { name: 'Curl', set: '40 kg × 13', reason: 'Most reps at 40 kg' },
+  ],
+  more: '+2 more',
+};
+
+const sticker: ShareCardModel = {
+  look: 'sticker',
+  title: 'Upper A',
+  subtitle: 'Week 3',
+  metrics: stats,
+};
+
+const show = (model: ShareCardModel, format: SessionFormat = 'story') =>
+  renderWithProviders(<ShareCard model={model} format={format} />);
+
+type Host = { type: string; props: Record<string, unknown> };
+
+const flat = (style: unknown) =>
+  (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>;
+
+const hosts = (match: (node: Host) => boolean): Host[] =>
+  screen.container.queryAll((n) => match(n as unknown as Host)) as unknown as Host[];
+
+/** The card's own view: the one laid out at the card's width. */
+const root = () =>
+  flat(hosts((n) => n.type === 'View' && flat(n.props.style).width === 360)[0]?.props.style);
 
 describe('ShareCard', () => {
-  it('heads the session with its top exercise, why, and the four stats', async () => {
-    await renderWithProviders(card);
+  it('leads the summary with the top lift, its name and why, then the four stats', async () => {
+    await show(summary);
     expect(screen.getByText('★ Top exercise')).toBeOnTheScreen();
-    expect(screen.getByText('Estimated 1RM +4.2 % vs last time')).toBeOnTheScreen();
-    for (const value of ['1h 05m', '5400 kg', '18', '2']) {
+    expect(screen.getByText('Barbell Bench Press')).toBeOnTheScreen();
+    expect(screen.getByText('102.5 kg × 5')).toBeOnTheScreen();
+    expect(screen.getByText('Estimated max +4.2 % vs your last 8 weeks')).toBeOnTheScreen();
+    for (const value of ['1h 05m', '5,400 kg', '18', '2']) {
       expect(screen.getByText(value)).toBeOnTheScreen();
     }
   });
 
+  it('sets the top exercise apart under a volume hero', async () => {
+    await show({
+      ...summary,
+      hero: { kind: 'volume', label: 'Volume', value: '5,400 kg' },
+      highlight: {
+        label: 'Top exercise',
+        title: 'Pull-up',
+        detail: '0 kg × 12',
+        note: 'Most reps at body weight',
+      },
+      metrics: stats.filter((m) => m.label !== 'Volume'),
+    });
+    expect(screen.getByText('5,400 kg')).toBeOnTheScreen();
+    expect(screen.getByText('★ Top exercise')).toBeOnTheScreen();
+    expect(screen.getByText('Pull-up')).toBeOnTheScreen();
+    expect(screen.getByText('0 kg × 12')).toBeOnTheScreen();
+  });
+
+  it('lists every record with its set and its reason, and counts the rest', async () => {
+    await show(records, 'square');
+    expect(screen.getByText('New records')).toBeOnTheScreen();
+    expect(screen.getByText('Curl')).toBeOnTheScreen();
+    expect(screen.getByText('40 kg × 13')).toBeOnTheScreen();
+    expect(screen.getByText(/Most reps at 40 kg/)).toBeOnTheScreen();
+    expect(screen.getByText('+2 more')).toBeOnTheScreen();
+  });
+
+  it('is a story 9:16 or a square, and the sticker keeps its own shape', async () => {
+    await show(summary, 'story');
+    expect(root()).toMatchObject({ width: 360, height: 640 });
+    await show(records, 'square');
+    expect(root()).toMatchObject({ width: 360, height: 360 });
+    await show(sticker, 'square');
+    expect(root()).toMatchObject({ width: 360, height: 270 });
+  });
+
+  // The PNG keeps its alpha: the lifter lays the sticker over their own photo.
+  it('paints nothing behind the sticker, and lifts every word off the photo with a shadow', async () => {
+    await show(sticker);
+    expect(root().backgroundColor).toBeUndefined();
+    const texts = hosts((n) => n.type === 'Text');
+    expect(texts.length).toBeGreaterThan(8);
+    for (const text of texts) expect(flat(text.props.style)).toHaveProperty('textShadowColor');
+    await show(summary);
+    expect(root().backgroundColor).toEqual(expect.any(String));
+  });
+
   it('never scales its text with the phone: it is a fixed-size image', async () => {
-    await renderWithProviders(card);
-    // Every text the card draws, the empty PR column aside.
-    const texts = screen.getAllByText(/./);
-    expect(texts.length).toBeGreaterThan(10);
-    expect(texts.filter((node) => node.props.allowFontScaling !== false)).toEqual([]);
+    for (const [model, format] of [
+      [summary, 'story'],
+      [summary, 'square'],
+      [records, 'story'],
+      [sticker, 'story'],
+    ] as const) {
+      await show(model, format);
+      const texts = screen.getAllByText(/./);
+      expect(texts.length).toBeGreaterThan(5);
+      expect(texts.filter((node) => node.props.allowFontScaling !== false)).toEqual([]);
+    }
   });
 });
