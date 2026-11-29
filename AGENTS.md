@@ -663,9 +663,22 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   unit's ROUNDED fields drifted off the real totals and past the plate change (a kg stack in a lb
   gym lost its pin from about pin 8 on).
 - **Prefill: set 1 from the previous session, every later set from the set just logged.**
-  Set 1 opens on set 1 of the previous completed session of that exercise
-  (`previousSessionSets`, any split, any week; warm-ups filtered BEFORE indexing because
-  `set_number` counts them) and the card shows that session as "Last training". Set 2 onwards
+  Set 1 opens on set 1 of the previous completed session of that exercise, the lifter's own
+  (`previousSessionSets`, owner-scoped: sync can hold another account's rows; so is
+  `suggestedWeight`), ranked by where it sat: the same split in the current phase, then any
+  split of the phase, then anywhere — so the first week of a phase reads the phase before it. A
+  single-phase plan, or a session whose split is gone, reads anywhere. The same split is the
+  split itself or a TWIN holding exactly the same exercises (the pairing
+  `reorderSplitFromNowOn` uses): Foundations' phase 1 is one session on three days and phase 3's
+  "Side A (2nd)" repeats Side A, so an exact-row rule would read Session 2 a week back, past
+  Monday's identical Session 1. A phase is a routine, except where a preset builds one out of
+  several (`RoutineSeed.phase`, read back by `presetPhaseOrders`): Foundations' phase 3 is a
+  routine per week, and a copy finds its phase by the `program_id` + `order_index` it keeps from
+  its template — its ids are random — on orders 3 and up in all three layouts phase 3 has
+  shipped (`r3`, `r3a`/`r3b`, `r3w1`…`r3w4`). Warm-ups are filtered BEFORE indexing because
+  `set_number` counts them. The card shows that session as "Last training", naming its phase when
+  it is another one ("Last training · Phase 1", `routineDisplayName`), and the notification's
+  next set reads the same source. Set 2 onwards
   opens on the set just logged HERE — weight, reps and plates — because the current session is
   the source of truth once it has a number; the plan's reps win only on a pyramid step
   (`nextSetPrefill`, `prevPlanReps`). A seeded per-side row is written FROM the inherited plates

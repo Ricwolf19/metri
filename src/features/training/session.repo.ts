@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull, lt, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, lt, lte, ne, sql, type SQL } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import type { Locale } from '@/i18n';
@@ -7,6 +7,7 @@ import { exerciseDisplayName } from './labels';
 import {
   exerciseSettings,
   exercises,
+  routines,
   setLogs,
   weekConfigs,
   workoutDayExercises,
@@ -15,6 +16,7 @@ import {
   type Exercise,
   type LoadDetail,
   type PlannedSlot,
+  type Routine,
   type SetGroup,
   type SetLog,
   type SlotSwap,
@@ -31,6 +33,7 @@ import { dayQuery, markTrainingDay, releaseTrainingDay } from './adherence.repo'
 import { advanceUserProgram, rewindUserProgram } from './enroll';
 import { defaultRestFor, legacyRestFor } from './exercise-rest';
 import { setVolumeKg } from './load';
+import { presetPhaseOrders } from './programs';
 import { plannedSets } from './rest-summary';
 import { sessionBadges } from './session-badges';
 import { isReopened, recordedDurationSeconds, sessionEndAt, sessionFiling } from './session-end';
@@ -536,20 +539,93 @@ const renumberSets = (workoutLogId: string, exerciseId: string): void => {
   });
 };
 
-export type PreviousSession = { logId: string; finishedAt: Date; sets: SetLog[] };
+export type PreviousSession = {
+  logId: string;
+  finishedAt: Date;
+  sets: SetLog[];
+  /**
+   * The phase these sets were trained in when it is not the session's own —
+   * the chips name it ("Last training · Phase 1", `routineDisplayName`). Null
+   * from the session's own phase, and once the split they were logged on is
+   * gone (an abandoned plan takes its tree along): nothing is left to name.
+   */
+  otherPhase: Pick<Routine, 'name' | 'orderIndex'> | null;
+};
 
 /**
- * The last time the lifter trained this exercise: their newest COMPLETED
- * session with a working set of it — any split, any week — and those sets in
- * order. Set N of the live card is seeded from set N here and the card shows
- * the whole thing as "Last training". The open session is excluded by status,
- * so its own sets never feed back; "last week" (same split at week − 1) was
- * empty in week 1 of every phase and blind to the same exercise on another split.
+ * Where a session sits in its plan, as "Last training" ranks what came
+ * before: every split of its phase in its enrollment and, among them, its own
+ * split and the twins that repeat it. A phase is a routine, or the routines a
+ * preset builds one phase out of (`presetPhaseOrders`: Foundations' phase 3 is
+ * a routine per week). A twin holds EXACTLY the same exercises, the pairing
+ * `reorderSplitFromNowOn` uses too: Foundations' phase 1 is one session on
+ * three days, and phase 3's "Side A (2nd)" — like every week's "Side A" —
+ * repeats Side A, so the newest of them is the last time on that split.
  */
-export const previousSessionSets = (userId: string, exerciseId: string): PreviousSession | null => {
-  const [prior] = db
+type PlanPlace = {
+  phaseDayIds: string[];
+  splitDayIds: string[];
+  /** The plan has another phase to tell apart; a single-phase plan ranks nothing. */
+  ranked: boolean;
+};
+
+const planPlace = (log: Pick<WorkoutLog, 'userProgramId' | 'workoutDayId'>): PlanPlace | null => {
+  const [here] = db
+    .select({ id: routines.id, programId: routines.programId, orderIndex: routines.orderIndex })
+    .from(workoutDays)
+    .innerJoin(routines, eq(routines.id, workoutDays.routineId))
+    .where(eq(workoutDays.id, log.workoutDayId))
+    .all();
+  if (!here) return null;
+  const phaseOf = (r: typeof here): string => {
+    const orders = presetPhaseOrders(r.programId, r.orderIndex);
+    return orders ? `${r.programId}@${orders[0]}` : r.id;
+  };
+  const phase = phaseOf(here);
+  // The log's enrollment: every routine of its copy carries the enrollment's id.
+  const plan = db
+    .select({ id: routines.id, programId: routines.programId, orderIndex: routines.orderIndex })
+    .from(routines)
+    .where(eq(routines.userProgramId, log.userProgramId))
+    .all();
+  const phaseRoutineIds = [
+    here.id,
+    ...plan.filter((r) => r.id !== here.id && phaseOf(r) === phase).map((r) => r.id),
+  ];
+  // Each split of the phase with what it plans (a split with no slot plans nothing).
+  const rows = db
+    .select({ dayId: workoutDays.id, exerciseId: workoutDayExercises.exerciseId })
+    .from(workoutDays)
+    .leftJoin(workoutDayExercises, eq(workoutDayExercises.workoutDayId, workoutDays.id))
+    .where(inArray(workoutDays.routineId, phaseRoutineIds))
+    .all();
+  const plans = new Map<string, string[]>();
+  for (const r of rows) {
+    const list = plans.get(r.dayId) ?? [];
+    plans.set(r.dayId, r.exerciseId ? [...list, r.exerciseId] : list);
+  }
+  const exercisesOf = (dayId: string) => [...(plans.get(dayId) ?? [])].sort().join('|');
+  const mine = exercisesOf(log.workoutDayId);
+  const phaseDayIds = [...plans.keys()];
+  return {
+    phaseDayIds,
+    splitDayIds: phaseDayIds.filter((id) => id === log.workoutDayId || exercisesOf(id) === mine),
+    ranked: new Set([phase, ...plan.map(phaseOf)]).size > 1,
+  };
+};
+
+type PriorSession = Pick<WorkoutLog, 'id' | 'workoutDayId' | 'completedAt' | 'startedAt'>;
+
+/** The lifter's newest COMPLETED session with a working set of the exercise, within `where`. */
+const latestSessionWith = (
+  userId: string,
+  exerciseId: string,
+  where: SQL | undefined,
+): PriorSession | null =>
+  db
     .select({
       id: workoutLogs.id,
+      workoutDayId: workoutLogs.workoutDayId,
       completedAt: workoutLogs.completedAt,
       startedAt: workoutLogs.startedAt,
     })
@@ -559,28 +635,80 @@ export const previousSessionSets = (userId: string, exerciseId: string): Previou
       and(
         // The lifter's own history only: sync can hold another account's rows.
         eq(workoutLogs.userId, userId),
+        eq(workoutLogs.status, 'completed'),
         eq(setLogs.exerciseId, exerciseId),
         eq(setLogs.isWarmup, false),
-        eq(workoutLogs.status, 'completed'),
+        where,
       ),
     )
     .orderBy(desc(workoutLogs.completedAt), desc(workoutLogs.startedAt))
     .limit(1)
-    .all();
-  if (!prior) return null;
-  const sets = db
-    .select()
-    .from(setLogs)
-    .where(
-      and(
-        eq(setLogs.workoutLogId, prior.id),
-        eq(setLogs.exerciseId, exerciseId),
-        eq(setLogs.isWarmup, false),
-      ),
-    )
-    .orderBy(asc(setLogs.setNumber))
-    .all();
-  return { logId: prior.id, finishedAt: prior.completedAt ?? prior.startedAt, sets };
+    .all()[0] ?? null;
+
+/** The phase a split sits in, as `routineDisplayName` reads it; null once the split is gone. */
+const phaseOfDay = (dayId: string): Pick<Routine, 'name' | 'orderIndex'> | null =>
+  db
+    .select({ name: routines.name, orderIndex: routines.orderIndex })
+    .from(workoutDays)
+    .innerJoin(routines, eq(routines.id, workoutDays.routineId))
+    .where(eq(workoutDays.id, dayId))
+    .all()[0] ?? null;
+
+/**
+ * The previous performance of each exercise a session plans: what the card
+ * shows as "Last training", what seeds its set 1 and what the notification's
+ * next set names — one source for the three. It is the lifter's newest
+ * COMPLETED session with a working set of the exercise, ranked by where it
+ * sat (`planPlace`): the session's own split in its phase first (last week's
+ * Side A bench, for Side A), then any split of the phase, then anywhere — so
+ * the first week of a phase reads the phase before it, and the chips say which
+ * (`otherPhase`). A single-phase plan, or a session whose split is gone, reads
+ * anywhere. The sets come in order, warm-ups out (`set_number` counts them).
+ * The open session is excluded by status, so its own sets never feed back.
+ * Keyed by exercise; one never trained has no entry.
+ */
+export const previousSessionSets = (
+  log: Pick<WorkoutLog, 'userId' | 'userProgramId' | 'workoutDayId'>,
+  exerciseIds: readonly string[],
+): Map<string, PreviousSession> => {
+  const place = planPlace(log);
+  const tiers: (SQL | undefined)[] = place?.ranked
+    ? [
+        inArray(workoutLogs.workoutDayId, place.splitDayIds),
+        inArray(workoutLogs.workoutDayId, place.phaseDayIds),
+        undefined,
+      ]
+    : [undefined];
+  const found = new Map<string, PreviousSession>();
+  for (const exerciseId of new Set(exerciseIds)) {
+    // The first tier holding one wins; the later ones are never queried.
+    const prior = tiers.reduce<PriorSession | null>(
+      (hit, tier) => hit ?? latestSessionWith(log.userId, exerciseId, tier),
+      null,
+    );
+    if (!prior) continue;
+    const sets = db
+      .select()
+      .from(setLogs)
+      .where(
+        and(
+          eq(setLogs.workoutLogId, prior.id),
+          eq(setLogs.exerciseId, exerciseId),
+          eq(setLogs.isWarmup, false),
+        ),
+      )
+      .orderBy(asc(setLogs.setNumber))
+      .all();
+    found.set(exerciseId, {
+      logId: prior.id,
+      finishedAt: prior.completedAt ?? prior.startedAt,
+      sets,
+      otherPhase: place?.phaseDayIds.includes(prior.workoutDayId)
+        ? null
+        : phaseOfDay(prior.workoutDayId),
+    });
+  }
+  return found;
 };
 
 const getExerciseRow = (id: string): Exercise | null =>

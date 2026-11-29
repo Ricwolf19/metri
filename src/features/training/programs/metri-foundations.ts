@@ -203,6 +203,8 @@ const phase3Week = (week: Week): ProgramSeed['routines'][number] => {
     name: `Phase 3 — Week ${week + 1} (${aba ? 'A·B·A' : 'B·A·B'})`,
     orderIndex: 3 + week,
     durationWeeks: 1,
+    // Four routines, ONE phase: "Last training" reads the four weeks as one.
+    phase: 3,
     // The program's last week: the one moment a beginner's rep max is worth testing.
     ...(week === 3 ? { rmTestWeek: 1 } : {}),
     days: aba
