@@ -64,6 +64,7 @@ import {
   Eye,
   EyeClosed,
   ViewColumns2,
+  MapPin,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -149,3 +150,5 @@ export const GalleryIcon = sized(MediaImage, 'GalleryIcon');
 export const EyeIcon = sized(Eye, 'EyeIcon');
 export const EyeOffIcon = sized(EyeClosed, 'EyeOffIcon');
 export const CompareIcon = sized(ViewColumns2, 'CompareIcon');
+/** "Near you": a Google Maps search (the web barrel's name too). */
+export const MapPinIcon = sized(MapPin, 'MapPinIcon');

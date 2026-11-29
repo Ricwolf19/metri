@@ -48,7 +48,8 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  training data card, file transfer, program QR), body (check-in, goals), nutrition
                  (food diary + its CSV/JSON import), notifications, calculators, widget, legal, home, explore,
                  release (update check + card), quiz, docs (content/{en,es}/*), share (card models
-                 + sheet), spotlight (hold-at-top search), dev (demo seed)
+                 + sheet), spotlight (hold-at-top search), nearby ("near you" Maps searches),
+                 dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
 src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), small
                  hooks (useDateFormat, useTodayKey…)
@@ -1141,6 +1142,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **External URLs go through `openExternal`** (`lib/open-external.ts`): a web page, a `mailto:`,
   the APK download. It swallows the OS refusal (no browser, an unhandled scheme) on purpose —
   environmental, never a `captureError`. Notification deep links are the other path (below).
+  "Near you" (`features/nearby/`, a port of metri.info's `lib/nearby.ts` plus `sporting-goods`)
+  is one of these: a keyless Google Maps search (`mapsSearchUrl`) worded in the app's language,
+  drawn as chips by `NearbyLinks` — no location permission, no request from the app, nothing
+  counted (the web's `nearby_opened` event has no counterpart: telemetry is for surprises), so a
+  local user may tap one like any link out. `legal/content.ts` says so under Permissions.
 - **Notification taps** open `data.url` only when `appLinkFrom` accepts it (`metri://` scheme
   only) — a payload naming a web page must never open outside the app.
 - **New synced tables ship web-first.** The server rejects a whole push containing an unknown
@@ -1148,7 +1154,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Knowledge base** lives in `features/docs/content/{en,es}/<category>.ts`, aggregated by
   `content/{en,es}.ts` in the Explore order; `docs.test.ts` enforces identical id sequences and
   resolvable `/docs/<id>` links. Voice: metri's own, agnostic, no coach/course/brand names; numbers
-  in tables (rendered as cards); calculator links use the web slugs mapped in `openContentLink.ts`.
+  in tables (rendered as cards); calculator links use the web slugs mapped in `openContentLink.ts`,
+  and `/nearby/<place>` opens that Maps search — `openContentLink(href, router, t)` takes the
+  translator (the module stays free of the i18n provider's imports); an unknown place opens
+  nothing, never the site.
   A new `DocCategory` must be added to `TOPICS` (`features/explore/topics.ts`) or it never shows.
   Home pins `DEFAULT_PINNED` (`features/home/quick-actions.ts`) until the user customizes.
 - **Seed ids are a contract.** Catalog exercise ids and preset template ids (`metri-foundations`,

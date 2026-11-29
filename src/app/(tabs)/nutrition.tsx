@@ -11,6 +11,7 @@ import {
   FadeInUp,
   Screen,
   ScreenTitle,
+  SCREEN_GUTTER,
   SectionLabel,
   Stat,
 } from '@/components/ui';
@@ -26,6 +27,7 @@ import { MealBlock } from '@/features/nutrition/components/MealBlock';
 import { MEALS } from '@/features/nutrition/diary';
 import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { useDiary } from '@/features/nutrition/useDiary';
+import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 import { useT } from '@/i18n';
@@ -160,6 +162,8 @@ const Nutrition = () => {
             </View>
           </Card>
         )}
+        {/* A dietitian near you, with or without a phase: a Maps search, nothing sent. */}
+        <NearbyLinks places={['nutritionist']} bleed={SCREEN_GUTTER} className="mt-4" />
       </FadeInUp>
 
       {goal ? (

@@ -31,12 +31,12 @@ const BodySkeleton = () => (
 
 const DocDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const router = useRouter();
 
   const section = typeof id === 'string' ? getDocById(locale, id) : null;
   if (!section) return <Redirect href="/explore" />;
-  const onLinkPress = (href: string) => openContentLink(href, router);
+  const onLinkPress = (href: string) => openContentLink(href, router, t);
 
   return (
     <Screen scroll contentClassName="px-5 pb-12" header={<TopBar showBack showAvatar={false} />}>

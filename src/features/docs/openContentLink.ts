@@ -1,5 +1,7 @@
 import type { useRouter } from 'expo-router';
 import type { CalcId } from '@/features/calculators/types';
+import { isNearbyPlace, nearbyUrl } from '@/features/nearby/nearby';
+import type { TFunction } from '@/i18n';
 import { WEB_URL } from '@/lib/env';
 import { openExternal } from '@/lib/open-external';
 
@@ -11,8 +13,10 @@ type Router = ReturnType<typeof useRouter>;
  * Activity for a bare path, so handing one to `Linking.openURL` throws.
  *
  * Resolution order: docs open in-app, known tool slugs open the in-app
- * calculator, anything else opens the website page in the browser. Never
- * throws; worst case is a captured no-op.
+ * calculator, `/nearby/<place>` opens a Google Maps search, anything else opens
+ * the website page in the browser. Never throws; worst case is a captured
+ * no-op. The translator is a parameter, not an import, so this module stays
+ * free of the i18n provider's React Native imports.
  */
 
 /** Web tool slugs (EN + ES) → in-app calculator ids. Content-driven: covers
@@ -62,7 +66,7 @@ const TOOL_SLUG_TO_CALC: Record<string, CalcId> = {
 
 /** Handle a markdown link tap. Returns false so the renderer's default
  * `Linking.openURL` never runs. */
-export const openContentLink = (href: string, router: Router): false => {
+export const openContentLink = (href: string, router: Router, t: TFunction): false => {
   if (/^https?:\/\//.test(href)) {
     openExternal(href);
     return false;
@@ -92,6 +96,13 @@ export const openContentLink = (href: string, router: Router): false => {
       : undefined;
   if (calcId) {
     router.push({ pathname: '/calculators/[id]', params: { id: calcId } });
+    return false;
+  }
+  // "Near you": a Maps search in the app's language, which is the doc's too (the
+  // docs screen renders the current locale). An unknown place opens nothing —
+  // docs.test keeps one from shipping — and never the site, which has no /nearby.
+  if (section === 'nearby') {
+    if (isNearbyPlace(slug)) openExternal(nearbyUrl(slug, t));
     return false;
   }
 

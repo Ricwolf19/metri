@@ -31,7 +31,9 @@ const Legal = () => {
       <Card>
         {docSections(getLegal(locale)).map((part, i) => (
           <Deferred key={i} order={i} fallback={i === 0 ? undefined : null}>
-            <DocMarkdown onLinkPress={(href) => openContentLink(href, router)}>{part}</DocMarkdown>
+            <DocMarkdown onLinkPress={(href) => openContentLink(href, router, t)}>
+              {part}
+            </DocMarkdown>
           </Deferred>
         ))}
       </Card>

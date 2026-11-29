@@ -964,6 +964,20 @@ export const es: Record<TranslationKey, string> = {
 
   // Docs
 
+  // Near you (features/nearby): a Google Maps search per kind of place, worded as on metri.info
+  'nearby.title': 'Cerca de ti',
+  'nearby.gym': 'Gimnasios',
+  'nearby.gymQuery': 'gimnasios cerca de mí',
+  'nearby.sportingGoods': 'Tiendas de deportes',
+  'nearby.sportingGoodsQuery': 'tienda de deportes cerca de mí',
+  'nearby.supplements': 'Tiendas de suplementos',
+  'nearby.supplementsQuery': 'tienda de suplementos cerca de mí',
+  'nearby.nutritionist': 'Nutriólogos',
+  'nearby.nutritionistQuery': 'nutriólogo cerca de mí',
+  'nearby.note':
+    'Se abre Google Maps. metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.',
+  'nearby.opensMaps': 'Abre Google Maps',
+
   // Progress photos
   'capture.close': 'Cerrar la cámara',
   'capture.done': 'Listo',

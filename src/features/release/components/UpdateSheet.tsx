@@ -58,7 +58,7 @@ export const UpdateSheet = ({ update, visible, onClose }: Props) => {
 
         <SectionLabel label={t('release.whatsNew')} />
         {release.notes.trim() ? (
-          <DocMarkdown onLinkPress={(href) => openContentLink(href, router)}>
+          <DocMarkdown onLinkPress={(href) => openContentLink(href, router, t)}>
             {release.notes}
           </DocMarkdown>
         ) : (

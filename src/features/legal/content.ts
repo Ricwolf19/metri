@@ -38,6 +38,7 @@ While metri is in beta, we email the address on your account (if you created one
 - **Health Connect (Android)** — optional. If you connect it, metri reads your steps, active energy and sleep to show them on the Metrics tab. They are read on this device when you open it, never stored, synced or sent anywhere, and metri never writes to Health Connect. Weight and body fat are not read. Remove access any time in Health Connect or with Disconnect.
 - **Calendar** — optional, off until you turn it on in Notifications. metri creates a calendar of its own named "metri" on this phone and writes your next four weeks of planned training days into it; it never reads your other calendars or their events. On Android it is a local calendar that no account syncs. Turning it off deletes that calendar and everything in it.
 - **Fingerprint, face or screen lock** — optional, to lock your progress photos and clips or settings. The check is your phone's own: metri only learns whether it succeeded, and never sees, stores or sends your biometrics or PIN.
+- **Find near you** — some guides, the home programs and the nutrition tab link to a Google Maps search for a kind of place (gyms, stores, dietitians). metri asks for no location and sends nothing; the search and the results are between you and Google.
 
 You can erase everything at any time by deleting the app or clearing its storage.
 
@@ -80,6 +81,7 @@ Mientras metri está en beta, te escribimos al correo de tu cuenta (si creaste u
 - **Health Connect (Android)** — opcional. Si lo conectas, metri lee tus pasos, energía activa y sueño para mostrarlos en la pestaña Métricas. Se leen en este dispositivo al abrirla, nunca se guardan, sincronizan ni envían, y metri nunca escribe en Health Connect. El peso y la grasa corporal no se leen. Quita el acceso cuando quieras en Health Connect o con Desconectar.
 - **Calendario** — opcional, apagado hasta que lo actives en Notificaciones. metri crea un calendario propio llamado «metri» en este teléfono y escribe ahí tus días de entreno de las próximas cuatro semanas; nunca lee tus otros calendarios ni sus eventos. En Android es un calendario local que ninguna cuenta sincroniza. Al desactivarlo se borra ese calendario con todo lo que contiene.
 - **Huella, cara o bloqueo de pantalla** — opcional, para bloquear tus fotos y clips de progreso o los ajustes. La comprobación es del propio teléfono: metri solo sabe si salió bien, y nunca ve, guarda ni envía tus datos biométricos ni tu PIN.
+- **Cerca de ti** — algunas guías, los programas en casa y la pestaña de nutrición enlazan a una búsqueda de Google Maps de un tipo de lugar (gimnasios, tiendas, nutriólogos). metri no pide tu ubicación ni envía nada; la búsqueda y los resultados quedan entre tú y Google.
 
 Puedes borrar todo en cualquier momento eliminando la app o limpiando su almacenamiento.
 

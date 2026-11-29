@@ -946,6 +946,20 @@ export const en = {
 
   // Docs
 
+  // Near you (features/nearby): a Google Maps search per kind of place, worded as on metri.info
+  'nearby.title': 'Near you',
+  'nearby.gym': 'Gyms',
+  'nearby.gymQuery': 'gyms near me',
+  'nearby.sportingGoods': 'Sporting goods stores',
+  'nearby.sportingGoodsQuery': 'sporting goods store near me',
+  'nearby.supplements': 'Supplement stores',
+  'nearby.supplementsQuery': 'supplement store near me',
+  'nearby.nutritionist': 'Dietitians',
+  'nearby.nutritionistQuery': 'registered dietitian near me',
+  'nearby.note':
+    "Opens Google Maps. metri doesn't see or store your location, and the results are Google's, not our picks.",
+  'nearby.opensMaps': 'Opens Google Maps',
+
   // Progress photos
   'capture.close': 'Close the camera',
   'capture.done': 'Done',

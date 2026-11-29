@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import type { ASTNode, RenderRules } from 'react-native-markdown-display';
 
+import { useT } from '@/i18n';
+
 import { openContentLink } from './openContentLink';
 
 /** Recursively pull the plain text out of a markdown AST node (handles **bold**, etc.). */
@@ -37,15 +39,18 @@ const cellOf = (node: ASTNode): Cell => ({ text: nodeText(node), href: linkIn(no
  * the docs (lime, underlined) — the food tables say "tap a food", and the
  * flattened text used to swallow the link.
  */
-const CellText = ({ cell, className }: { cell: Cell; className: string }) => (
-  <Text
-    onPress={cell.href ? () => openContentLink(cell.href ?? '', router) : undefined}
-    accessibilityRole={cell.href ? 'link' : undefined}
-    className={[className, cell.href ? 'text-accent underline' : ''].join(' ')}
-  >
-    {cell.text}
-  </Text>
-);
+const CellText = ({ cell, className }: { cell: Cell; className: string }) => {
+  const t = useT();
+  return (
+    <Text
+      onPress={cell.href ? () => openContentLink(cell.href ?? '', router, t) : undefined}
+      accessibilityRole={cell.href ? 'link' : undefined}
+      className={[className, cell.href ? 'text-accent underline' : ''].join(' ')}
+    >
+      {cell.text}
+    </Text>
+  );
+};
 
 /** Up to this many columns a phone-width grid still reads; wider tables stack. */
 const GRID_MAX_COLUMNS = 4;
