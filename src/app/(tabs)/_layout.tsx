@@ -3,7 +3,8 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { useEffect, useRef } from 'react';
 
 import { AppleIcon, CompassIcon, DumbbellIcon, HomeIcon, MetriIcon } from '@/components/icons';
-import { TabBar, TabBarIcon } from '@/components/TabBar';
+import { TabBar } from '@/components/TabBar';
+import { TabBarIcon } from '@/components/TabBarIcon';
 import { useDialog } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useCalendarSync } from '@/features/calendar/useCalendarSync';

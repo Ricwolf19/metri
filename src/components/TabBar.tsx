@@ -1,56 +1,18 @@
 import { type BottomTabBarProps } from 'expo-router/tabs';
-import { useEffect, type ComponentType } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { type IconProps } from '@/components/icons';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
-import { tokenHex, tokenRgba } from '@/theme/tokens';
+import { tokenHex } from '@/theme/tokens';
 
 const TAB_BAR = {
   active: tokenHex('--brand'),
   // ink-400: an idle tab's icon and label still read 5.5:1 on the bar.
   inactive: tokenHex('--ink-400'),
-  pill: tokenRgba('--brand', 0.13),
 };
 
 /** `pt-2`: the room above and below the tabs, which a tab's target reaches into. */
 const ROW_PAD = 7;
-
-/** WhatsApp-style icon: a rounded pill behind the active tab's icon. */
-export const TabBarIcon = ({
-  Icon,
-  color,
-  focused,
-}: {
-  Icon: ComponentType<IconProps>;
-  color: string;
-  focused: boolean;
-}) => {
-  const pop = useSharedValue(1);
-  useEffect(() => {
-    if (!focused) return;
-    pop.value = 0.92;
-    pop.value = withTiming(1, { duration: 180 });
-  }, [focused, pop]);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
-  return (
-    <Animated.View
-      // Inline borderRadius so the active highlight can never render square.
-      style={[
-        {
-          borderRadius: 9999,
-          backgroundColor: focused ? TAB_BAR.pill : 'transparent',
-        },
-        anim,
-      ]}
-      className="h-8 w-16 items-center justify-center"
-    >
-      <Icon color={color} size={20} strokeWidth={focused ? 2.4 : 2} />
-    </Animated.View>
-  );
-};
 
 /**
  * The docked navigation bar (Material's navigation bar, iOS's tab bar): full
