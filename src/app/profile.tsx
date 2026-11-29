@@ -425,8 +425,14 @@ const ProfileContent = () => {
               value={user.sex === 'female' ? t('bmr.female') : t('bmr.male')}
             />
             <MetricRow label={t('profile.age')} value={`${user.age}`} />
-            <MetricRow label={t('profile.height')} value={`${user.heightCm} cm`} />
-            <MetricRow label={t('profile.weight')} value={`${user.weightKg} kg`} />
+            <MetricRow
+              label={t('profile.height')}
+              value={user.heightCm != null ? `${numberFormat.num(user.heightCm)} cm` : '—'}
+            />
+            <MetricRow
+              label={t('profile.weight')}
+              value={user.weightKg != null ? `${numberFormat.num(user.weightKg)} kg` : '—'}
+            />
             {user.activityLevel ? (
               <MetricRow
                 label={t('profile.activity')}

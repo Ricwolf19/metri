@@ -6,6 +6,7 @@ import { DocMarkdown } from '@/features/docs/DocMarkdown';
 import { openContentLink } from '@/features/docs/openContentLink';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { openExternal } from '@/lib/open-external';
 
 import { startUpdate } from '../start-update';
@@ -27,13 +28,14 @@ export const UpdateSheet = ({ update, visible, onClose }: Props) => {
   const t = useT();
   const router = useRouter();
   const { date } = useDateFormat();
+  const { num } = useNumberFormat();
   const { release, kind } = update;
 
   const published = new Date(release.publishedAt);
   const meta = [date(published)];
   // The APK size is what the browser downloads; an OTA bundle is far smaller.
   if (kind === 'apk' && release.sizeBytes > 0) {
-    meta.push(t('release.size', { size: (release.sizeBytes / BYTES_PER_MB).toFixed(1) }));
+    meta.push(t('release.size', { size: num(release.sizeBytes / BYTES_PER_MB, { decimals: 1 }) }));
   }
 
   return (
