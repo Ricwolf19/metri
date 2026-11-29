@@ -6,6 +6,7 @@ import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, Stat, TextLink } from '@/components/ui';
 import { CalcChart } from '@/features/calculators/components/CalcChart';
 import type { CalcChart as Chart } from '@/features/calculators/types';
+import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { scale } from '@/features/nutrition/diary';
 import { fromCatalog } from '@/features/nutrition/foods';
 import { FOODS } from '@/features/nutrition/foods.data';
@@ -71,14 +72,7 @@ const FoodDetail = () => {
     >
       <SectionLabel label={t('food.per100')} className="mt-2" />
       <Card>
-        <View className="flex-row">
-          <Stat label={t('goal.kcal')} value={num(Math.round(view.kcal))} />
-          <Stat label={t('goal.protein')} value={num(view.proteinG)} unit="g" />
-        </View>
-        <View className="mt-4 flex-row">
-          <Stat label={t('goal.carbs')} value={num(view.carbsG)} unit="g" />
-          <Stat label={t('goal.fat')} value={num(view.fatG)} unit="g" />
-        </View>
+        <MacroStats macros={view} />
         <View className="mt-4 flex-row">
           <Stat label={t('diary.fiber')} value={num(view.fiberG)} unit="g" />
           <View className="flex-1" />
@@ -104,16 +98,7 @@ const FoodDetail = () => {
               />
             ))}
         </View>
-        {/* Two rows of two: four columns leave ~67dp each, and the Spanish
-            labels clip (see Stat's own note). */}
-        <View className="mt-4 flex-row">
-          <Stat label={t('goal.kcal')} value={num(portion.kcal)} />
-          <Stat label={t('goal.protein')} value={num(portion.proteinG)} unit="g" />
-        </View>
-        <View className="mt-3 flex-row">
-          <Stat label={t('goal.carbs')} value={num(portion.carbsG)} unit="g" />
-          <Stat label={t('goal.fat')} value={num(portion.fatG)} unit="g" />
-        </View>
+        <MacroStats className="mt-4" macros={portion} />
       </Card>
 
       {usedIn.length ? (

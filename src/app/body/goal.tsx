@@ -10,7 +10,6 @@ import {
   SectionLabel,
   SegmentedControl,
   Select,
-  Stat,
   Stepper,
   type Segment,
   type SelectItem,
@@ -30,6 +29,7 @@ import { clampRate, suggestRate } from '@/features/body/rate';
 import { phaseTargets } from '@/features/body/targets';
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
 import { syncWeighInReminder } from '@/features/body/weigh-in-reminder';
+import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { DAY_ORDER, WEEKDAY_KEY } from '@/features/training/labels';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
@@ -326,14 +326,7 @@ const BodyGoalEditor = () => {
         <>
           <SectionLabel label={t('goal.targets')} />
           <Card>
-            <View className="flex-row">
-              <Stat label={t('goal.kcal')} value={num(macros.kcal)} />
-              <Stat label={t('goal.protein')} value={num(macros.proteinG)} unit="g" />
-            </View>
-            <View className="mt-4 flex-row">
-              <Stat label={t('goal.carbs')} value={num(macros.carbsG)} unit="g" />
-              <Stat label={t('goal.fat')} value={num(macros.fatG)} unit="g" />
-            </View>
+            <MacroStats macros={macros} wholeGrams />
             <Text className="mt-4 text-xs leading-5 text-ink-500">
               {t(macros.basis === 'lean' ? 'goal.basisLean' : 'goal.basisBodyweight')}
             </Text>

@@ -3,8 +3,9 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, SectionLabel, Stat, useToast } from '@/components/ui';
+import { Button, Card, Screen, SectionLabel, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
 import { mealIngredients, mealName, mealTotals } from '@/features/nutrition/meals';
 import {
@@ -73,14 +74,7 @@ const PlanDetail = () => {
 
       <SectionLabel label={t('food.dayTotals')} />
       <Card>
-        <View className="flex-row">
-          <Stat label={t('goal.kcal')} value={num(totals.kcal)} />
-          <Stat label={t('goal.protein')} value={num(Math.round(totals.proteinG))} unit="g" />
-        </View>
-        <View className="mt-4 flex-row">
-          <Stat label={t('goal.carbs')} value={num(Math.round(totals.carbsG))} unit="g" />
-          <Stat label={t('goal.fat')} value={num(Math.round(totals.fatG))} unit="g" />
-        </View>
+        <MacroStats macros={totals} wholeGrams />
         <Text className="mt-4 text-xs leading-5 text-ink-500">{t('food.exampleNote')}</Text>
       </Card>
 

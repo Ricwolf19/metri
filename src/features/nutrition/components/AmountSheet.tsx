@@ -2,12 +2,12 @@ import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
-import { Button, HoldButton, Sheet, SheetForm, Stat } from '@/components/ui';
+import { Button, HoldButton, Sheet, SheetForm } from '@/components/ui';
 import { useT } from '@/i18n';
-import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { scale } from '../diary';
 import type { Food } from '../foods';
+import { MacroStats } from './MacroStats';
 
 type Props = {
   food: Food | null;
@@ -37,7 +37,6 @@ export const AmountSheet = ({ food, onClose, ...props }: Props) => {
 
 const AmountForm = ({ food, initialGrams, onConfirm, onDelete }: Omit<Props, 'onClose'>) => {
   const t = useT();
-  const { num } = useNumberFormat();
   // `create`: the prefilled amount is a valid answer as it stands, and one entry
   // per opening — the screen pops after the first, and a second tap during the
   // transition logged the food twice.
@@ -70,14 +69,7 @@ const AmountForm = ({ food, initialGrams, onConfirm, onDelete }: Omit<Props, 'on
       />
       <Text className="mt-1 text-[11px] leading-4 text-ink-500">{t('diary.rawHint')}</Text>
 
-      <View className="mt-4 flex-row">
-        <Stat label={t('goal.kcal')} value={totals ? num(totals.kcal) : '—'} />
-        <Stat label={t('goal.protein')} value={totals ? num(totals.proteinG) : '—'} unit="g" />
-      </View>
-      <View className="mt-3 flex-row">
-        <Stat label={t('goal.carbs')} value={totals ? num(totals.carbsG) : '—'} unit="g" />
-        <Stat label={t('goal.fat')} value={totals ? num(totals.fatG) : '—'} unit="g" />
-      </View>
+      <MacroStats className="mt-4" macros={totals} />
 
       <View className="mt-5">
         <Button

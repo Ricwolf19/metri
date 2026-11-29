@@ -417,7 +417,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   uppercase mono label with wide tracking is the widest text the app renders — the label
   auto-shrinks (`adjustsFontSizeToFit`) and the unit is `shrink-0`, so Spanish can't knock the
   values off a shared baseline. Never four to a row: `ExerciseTrendCard` runs its four as two by
-  two. A list row never carries a third column of copy (a session count, a set total) beside a
+  two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
+  targets, a food, an amount, a meal, a day plan). A list row never carries a third column of copy (a session count, a set total) beside a
   name — it rides on a line under the name, which may take two lines.
 - **Charts** are `TrendChart` (series over time) and `BarChart` (the Metrics bars) in
   `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'

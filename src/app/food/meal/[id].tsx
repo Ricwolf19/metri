@@ -10,12 +10,12 @@ import {
   Screen,
   SectionLabel,
   SegmentedControl,
-  Stat,
   useToast,
   type Segment,
 } from '@/components/ui';
 import type { Meal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
+import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { MEALS } from '@/features/nutrition/diary';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
 import { mealById, mealIngredients, mealName, mealTotals } from '@/features/nutrition/meals';
@@ -80,14 +80,7 @@ const MealDetail = () => {
     >
       <SectionLabel label={t('food.totals')} className="mt-2" />
       <Card>
-        <View className="flex-row">
-          <Stat label={t('goal.kcal')} value={num(totals.kcal)} />
-          <Stat label={t('goal.protein')} value={num(Math.round(totals.proteinG))} unit="g" />
-        </View>
-        <View className="mt-4 flex-row">
-          <Stat label={t('goal.carbs')} value={num(Math.round(totals.carbsG))} unit="g" />
-          <Stat label={t('goal.fat')} value={num(Math.round(totals.fatG))} unit="g" />
-        </View>
+        <MacroStats macros={totals} wholeGrams />
         <Text className="mt-4 text-xs leading-5 text-ink-500">{t('food.exampleNote')}</Text>
       </Card>
 
