@@ -16,6 +16,7 @@ export const glossary: DocSection[] = [
       'unilateral',
       'per hand',
       'dumbbell',
+      'rep test',
     ],
     body: `Short definitions of the terms used across these guides, in alphabetical
 order. The numbers are typical defaults, not rules.
@@ -45,6 +46,7 @@ order. The numbers are typical defaults, not rules.
 | **Per hand**                      | The weight of **one** dumbbell (the sheet's "weight per dumbbell"): what you log on a dumbbell exercise. With one in each hand, the weight moved (weight × reps) counts it twice |
 | **Ramp-up sets**                  | Light warm-up sets that don't count (~RIR 10), climbing toward the working weight              |
 | **Recomposition**                 | Losing fat and gaining muscle at the same bodyweight, usually at maintenance                   |
+| **Rep test**                      | A top set of every clean rep at a weight you can repeat; next block, more reps at that weight is progress. The week-4 test of the Metri Home programs |
 | **RIR**                           | Reps in reserve — reps left before failure                                                     |
 | **RIR ramp**                      | Reducing RIR week by week across a block until the last week reaches failure                   |
 | **ROM**                           | Range of motion                                                                                |

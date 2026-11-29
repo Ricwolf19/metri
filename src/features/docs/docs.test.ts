@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { isNearbyPlace } from '@/features/nearby/nearby';
 import { fold } from '@/lib/text';
 
 import { en } from './content/en';
@@ -32,6 +33,27 @@ describe('knowledge base parity', () => {
         }
       }
     }
+  });
+
+  // A `/nearby/<place>` link opens a Maps search; an unknown place opens nothing
+  // (there is no web page to fall back to), and the two languages point to the
+  // same places, as the web's guides do.
+  it('links only to places near you that it knows, the same in both languages', () => {
+    const places = (docs: typeof en) =>
+      Object.fromEntries(
+        docs.map((d) => [
+          d.id,
+          [...d.body.matchAll(/\]\((?:\/es)?\/nearby\/([^)\s]*)\)/g)].map((m) => m[1]),
+        ]),
+      );
+    const [enPlaces, esPlaces] = [places(en), places(es)];
+    for (const [id, list] of [...Object.entries(enPlaces), ...Object.entries(esPlaces)])
+      for (const place of list) expect(isNearbyPlace(place), `${id} -> ${place}`).toBe(true);
+    expect(esPlaces).toEqual(enPlaces);
+    // Also proves the matcher still finds them.
+    expect(Object.values(enPlaces).flat()).toEqual(
+      expect.arrayContaining(['gym', 'sporting-goods', 'supplements']),
+    );
   });
 });
 

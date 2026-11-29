@@ -16,6 +16,7 @@ export const glossary: DocSection[] = [
       'unilateral',
       'por mano',
       'mancuerna',
+      'prueba de repeticiones',
     ],
     body: `Definiciones breves de los términos que usan estas guías, en orden alfabético.
 Los números son valores típicos, no reglas.
@@ -39,6 +40,7 @@ Los números son valores típicos, no reglas.
 | **Pausa de dieta (diet break)**       | 1–2 semanas en mantenimiento dentro de una definición larga; una herramienta de adherencia, no un reinicio metabólico |
 | **Por mano**                          | El peso de **una** mancuerna (el "peso por mancuerna" de la hoja): lo que registras en un ejercicio con mancuernas. Con una en cada mano, el peso movido (peso × reps) lo cuenta dos veces |
 | **Proteína de alto valor biológico**  | Proteína con perfil completo de aminoácidos que el cuerpo aprovecha bien: huevo, lácteos, carne, pescado |
+| **Prueba de repeticiones**            | Una serie tope con todas las repeticiones limpias a un peso que puedas repetir; el siguiente bloque, más repeticiones con ese peso es progreso. La prueba de la semana 4 de los programas Metri Casa |
 | **Rampa de RIR**                      | Reducir el RIR semana a semana dentro de un bloque hasta llegar al fallo en la última            |
 | **Recomposición**                     | Perder grasa y ganar músculo con el mismo peso corporal, normalmente en mantenimiento           |
 | **RIR**                               | Reps en reserva — las que faltan para el fallo                                                  |

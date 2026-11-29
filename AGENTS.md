@@ -1157,7 +1157,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   in tables (rendered as cards); calculator links use the web slugs mapped in `openContentLink.ts`,
   and `/nearby/<place>` opens that Maps search — `openContentLink(href, router, t)` takes the
   translator (the module stays free of the i18n provider's imports); an unknown place opens
-  nothing, never the site.
+  nothing, never the site, and `docs.test.ts` keeps one from shipping and the places the same in
+  both languages. A guide may close on a `## Sources` list before its "Related" line
+  (`training-at-home` was the first; the web keeps its own in `DOC_SOURCES`); citations stay
+  untranslated.
   A new `DocCategory` must be added to `TOPICS` (`features/explore/topics.ts`) or it never shows.
   Home pins `DEFAULT_PINNED` (`features/home/quick-actions.ts`) until the user customizes.
 - **Seed ids are a contract.** Catalog exercise ids and preset template ids (`metri-foundations`,

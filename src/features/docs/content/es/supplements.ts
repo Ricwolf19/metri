@@ -54,6 +54,8 @@ hora de dormir.
 
 > **Consejo:** Primero la comida. Los suplementos cubren huecos — nunca reemplazan calorías, proteína ni sueño.
 
+> **Cerca de ti:** [Tiendas de suplementos](/nearby/supplements). Se abre Google Maps; metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.
+
 Relacionado: [macros](/es/docs/macros), [hidratación](/es/docs/hydration),
 [sueño, descargas y recuperación](/es/docs/sleep).`,
   },

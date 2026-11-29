@@ -400,8 +400,143 @@ prescriptions and the RIR do the work. If the estimate from your heaviest
 working set (metri shows it on every exercise as e1RM) is already above the
 test, trust the training, not the test day.
 
+## At home
+
+A barbell 1RM needs a barbell, heavy plates and safeties. With dumbbells or your
+body weight, test **reps at a weight you can repeat**: in week 4, take the weight
+of your week-3 sets and do every clean rep you can on the top set. Next block,
+more reps at that weight is your progress — compare reps at the same weight, not
+estimated maxes, which drift past about ten reps. See
+[training at home](/docs/training-at-home).
+
 Related: [progressive overload](/docs/progressive-overload),
 [intensity & RIR](/docs/training-intensity),
+[how a program works](/docs/how-a-program-works).`,
+  },
+  {
+    id: 'training-at-home',
+    category: 'training',
+    title: "Training at home: what it can and can't do",
+    tags: ['home', 'dumbbells', 'bands', 'bodyweight', 'equipment', 'gym'],
+    body: `Dumbbells, a bench, a pull-up bar and a few bands can build real muscle. They
+cannot build a maximal barbell squat, bench press or deadlift, and the legs
+outgrow them first. Knowing which is which keeps you training at home for the
+right reasons, and tells you when a gym is the next step.
+
+## What home training does well
+
+- **Muscle.** Across a wide range of loads, muscle grows about as well with
+  light weights as with heavy ones, as long as each set ends close to failure.
+  That is the catch at home: a light set stopped early builds little, so most
+  sets here end at or near failure.
+- **Push-ups.** Taken hard, push-ups grew the chest and triceps like a bench
+  press at the same effort.
+- **Bands, for some jobs.** Bands raise strength about as much as weights,
+  mostly in people new to training; there is little data on muscle size. They
+  suit rows, pulldowns, face pulls and pull-aparts.
+- **One leg at a time.** A Bulgarian split squat with half the weight of a back
+  squat asks about as much of the front leg, and training it raised squat
+  strength as much as squatting did.
+
+## What it can't do
+
+| Limit | Why | What the programs do |
+| --- | --- | --- |
+| A maximal barbell lift | Strength is specific: a 1RM grows most with heavy loads (80 % and up) and with practising that lift; dumbbell pressing mostly builds dumbbell pressing | Week 4 tests reps at a fixed weight, not a 1RM |
+| Heavy legs and back | Dumbbells have a top weight, and legs pass it within months | Split squats, single-leg RDLs, pauses, more range |
+| Load at the stretch | A band is slackest where the muscle is longest, and its pull can't be weighed | Bands only for upper-back and shoulder work |
+| Small jumps | Adjustable dumbbells often jump 2–2.5 kg a hand, about 10 % at 24 kg | Rep ranges: add reps before weight |
+| Safeties | Failing a heavy press needs a spotter or safeties | Dumbbells only: you can always set them down |
+
+In a six-week trial, training with minimal equipment built as much muscle as a
+gym did, but less deadlift and bench strength.
+
+## The kit
+
+| Item | What for | Approx. cost (USD) |
+| --- | --- | --- |
+| Adjustable dumbbells, a pair | Presses, rows, split squats, RDLs | 150–450 to ~24 kg a hand; 400–800 to ~40 kg |
+| Adjustable bench, flat to incline | Presses, rows, split squats | 80–250 |
+| Doorway pull-up bar | Chin-ups, pull-ups, knee raises | 20–50 |
+| Loop bands, light to heavy, and tube bands with a door anchor | Face pulls, rows, pull-aparts, assisted pull-ups | 30–80 |
+| Kettlebell (optional) | Swings, goblet squats | 30–90 |
+
+Prices vary a lot by country and brand; the whole kit costs about one to two
+years of a budget gym. Buy dumbbells heavier than you need today: the legs
+will ask for them first.
+
+> **Near you:** [Sporting goods stores](/nearby/sporting-goods). Opens Google Maps; metri doesn't see or store your location, and the results are Google's, not our picks.
+
+## Making light weights hard
+
+One lever at a time, in this order, with the same setup every session so the
+log stays comparable:
+
+1. **Reps.** Climb the rep range; at the top on every set, take the next
+   dumbbell and start again at the bottom.
+2. **No heavier dumbbell?** Keep adding reps, up to about 20 for the upper
+   body and 25 for legs, raises and bands, at the same effort.
+3. **Slower lowering.** 3–4 s down: reps lasting up to about 8 s still build
+   muscle.
+4. **Pauses.** 1 s, then 2 s at the bottom; the programs prescribe them in
+   phases 1 and 2.
+5. **One side, or more range.** Goblet squat, then split squat, Bulgarian
+   split squat, front foot raised; RDL, then single-leg RDL; push-up, then
+   deficit, then feet raised.
+6. **Added load.** A loaded backpack on push-ups and chin-ups; log its weight.
+
+> **Tip:** Describe your dumbbells once in the weight sheet (where they start, how they step, any odd ones) so the ± buttons walk your own set.
+
+When a lift has used every lever (the hardest version, the top of the range,
+still at the effort asked for), that muscle has outgrown your kit.
+
+## Testing at home
+
+A barbell 1RM needs a barbell and safeties. At home, week 4 of every phase is a
+**rep test**: on the top set, take the weight of your week-3 sets and do every
+clean rep you can, then log it. Progress is more reps at the same weight, so
+compare those, not estimated maxes, which drift past about ten reps. See
+[when to test a max](/docs/when-to-test-rm).
+
+## When to move to a gym
+
+- Your legs pass the top of the range with your heaviest dumbbells on the
+  hardest variation: more than about 20 reps a leg on the Bulgarian split
+  squat at the effort asked for.
+- You want a bigger squat, bench press or deadlift, or to compete. That takes a
+  barbell, heavy loads and practice of those lifts.
+- Several lifts have stalled for 3–4 weeks after using every lever above.
+- You'd train harder with machines that make heavy leg work to failure safe,
+  or with a spotter.
+
+The muscle you built at home comes with you: start Metri Progression (or Metri
+Foundations if the barbell is new to you) and expect a few weeks of learning
+the barbell lifts.
+
+> **Near you:** [Find a gym](/nearby/gym). Opens Google Maps; metri doesn't see or store your location, and the results are Google's, not our picks.
+
+## Sources
+
+- Lopez P et al. 2021. Resistance training load effects on muscle hypertrophy and strength gain. *Med Sci Sports Exerc*. [doi:10.1249/MSS.0000000000002585](https://doi.org/10.1249/MSS.0000000000002585)
+- Schoenfeld BJ et al. 2017. Strength and hypertrophy adaptations between low- vs. high-load resistance training. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000002200](https://doi.org/10.1519/JSC.0000000000002200)
+- Lasevicius T et al. 2022. Muscle failure promotes greater muscle hypertrophy in low-load but not in high-load resistance training. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000003454](https://doi.org/10.1519/JSC.0000000000003454)
+- Currier BS et al. 2026. ACSM position stand: resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults. *Med Sci Sports Exerc*. [doi:10.1249/MSS.0000000000003897](https://doi.org/10.1249/MSS.0000000000003897)
+- Kikuchi N, Nakazato K 2017. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. *J Exerc Sci Fit*. [doi:10.1016/j.jesf.2017.06.003](https://doi.org/10.1016/j.jesf.2017.06.003)
+- Calatayud J et al. 2015. Bench press and push-up at comparable levels of muscle activity results in similar strength gains. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000000589](https://doi.org/10.1519/JSC.0000000000000589)
+- Ebben WP et al. 2011. Kinetic analysis of several variations of push-ups. *J Strength Cond Res*. [doi:10.1519/JSC.0b013e31820c8587](https://doi.org/10.1519/JSC.0b013e31820c8587)
+- Lopes JSS et al. 2019. Effects of training with elastic resistance versus conventional resistance on muscular strength. *SAGE Open Med*. [doi:10.1177/2050312119831116](https://doi.org/10.1177/2050312119831116)
+- Iversen VM et al. 2017. Multiple-joint exercises using elastic resistance bands vs. conventional resistance-training equipment. *Eur J Sport Sci*. [doi:10.1080/17461391.2017.1337229](https://doi.org/10.1080/17461391.2017.1337229)
+- DeForest BA et al. 2014. Muscle activity in single- vs. double-leg squats. *Int J Exerc Sci*. [doi:10.70252/MXVZ7653](https://doi.org/10.70252/MXVZ7653)
+- Speirs DE et al. 2016. Unilateral vs. bilateral squat training for strength, sprints, and agility in academy rugby players. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000001096](https://doi.org/10.1519/JSC.0000000000001096)
+- Saeterbakken AH et al. 2016. Resistance-training exercises with different stability requirements: time course of task specificity. *Eur J Appl Physiol*. [doi:10.1007/s00421-016-3470-3](https://doi.org/10.1007/s00421-016-3470-3)
+- Mattocks KT et al. 2017. Practicing the test produces strength equivalent to higher volume training. *Med Sci Sports Exerc*. [doi:10.1249/MSS.0000000000001300](https://doi.org/10.1249/MSS.0000000000001300)
+- Cintineo HP et al. 2024. Effects of minimal-equipment resistance training and blood flow restriction on military-relevant performance outcomes. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000004596](https://doi.org/10.1519/JSC.0000000000004596)
+- Schoenfeld BJ et al. 2015. Effect of repetition duration during resistance training on muscle hypertrophy. *Sports Med*. [doi:10.1007/s40279-015-0304-0](https://doi.org/10.1007/s40279-015-0304-0)
+- Reynolds JM et al. 2006. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. *J Strength Cond Res*. [doi:10.1519/R-15304.1](https://doi.org/10.1519/R-15304.1)
+
+Related: [progressive overload](/docs/progressive-overload),
+[intensity & RIR](/docs/training-intensity),
+[volume, frequency & rest](/docs/volume-frequency),
 [how a program works](/docs/how-a-program-works).`,
   },
 ];

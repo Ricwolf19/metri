@@ -426,8 +426,150 @@ prescripciones y el RIR hacen el trabajo. Si la estimación de tu serie efectiva
 más pesada (metri la muestra en cada ejercicio como e1RM) ya está por encima del
 test, confía en el entrenamiento, no en el día del test.
 
+## En casa
+
+Un 1RM con barra necesita barra, discos pesados y seguros. Con mancuernas o con
+tu peso corporal, prueba **repeticiones con un peso que puedas repetir**: en la
+semana 4, toma el peso de tus series de la semana 3 y haz todas las repeticiones
+limpias que puedas en la serie tope. En el siguiente bloque, más repeticiones con
+ese peso es tu progreso: compara repeticiones con el mismo peso, no máximos
+estimados, que se desvían pasadas unas diez repeticiones. Ver
+[entrenar en casa](/docs/training-at-home).
+
 Relacionado: [sobrecarga progresiva](/docs/progressive-overload),
 [intensidad y RIR](/docs/training-intensity),
 [cómo funciona un programa](/docs/how-a-program-works).`,
+  },
+  {
+    id: 'training-at-home',
+    category: 'training',
+    title: 'Entrenar en casa: lo que puede y lo que no',
+    tags: ['casa', 'mancuernas', 'bandas', 'peso corporal', 'equipo', 'gimnasio'],
+    body: `Unas mancuernas, un banco, una barra de dominadas y unas bandas construyen
+músculo de verdad. Lo que no construyen es una sentadilla, un press banca o un
+peso muerto máximos con barra, y las piernas son lo primero que las supera.
+Saber qué es qué te deja entrenar en casa por buenas razones, y te dice cuándo
+el siguiente paso es un gimnasio.
+
+## Lo que el entreno en casa hace bien
+
+- **Músculo.** En un rango amplio de cargas, el músculo crece casi igual con
+  pesos ligeros que con pesados, siempre que cada serie termine cerca del
+  fallo. Ahí está la trampa en casa: una serie ligera que se corta pronto
+  construye poco, así que aquí casi todas las series terminan en el fallo o
+  muy cerca.
+- **Lagartijas.** Hechas duras, hicieron crecer pecho y tríceps como un press
+  banca con el mismo esfuerzo.
+- **Bandas, para algunas cosas.** Las bandas suben la fuerza casi tanto como
+  las pesas, sobre todo en quien empieza; sobre el tamaño del músculo hay pocos
+  datos. Sirven para remos, jalones, face pulls y pull-aparts.
+- **Una pierna a la vez.** Una sentadilla búlgara con la mitad del peso de una
+  sentadilla con barra le exige casi lo mismo a la pierna de delante, y
+  entrenarla subió la fuerza en sentadilla tanto como entrenar sentadilla.
+
+## Lo que no puede hacer
+
+| Límite | Por qué | Qué hacen los programas |
+| --- | --- | --- |
+| Un levantamiento máximo con barra | La fuerza es específica: el 1RM crece más con cargas pesadas (80 % o más) y practicando ese levantamiento; empujar mancuernas sobre todo mejora empujar mancuernas | La semana 4 prueba repeticiones con un peso fijo, no un 1RM |
+| Piernas y espalda pesadas | Las mancuernas tienen un peso tope, y las piernas lo pasan en meses | Búlgaras, rumano a una pierna, pausas, más recorrido |
+| Carga en el estiramiento | La banda va más floja donde el músculo está más largo, y su tensión no se puede pesar | Bandas solo para espalda alta y hombro |
+| Saltos pequeños | Las mancuernas ajustables suelen saltar 2–2,5 kg por mano, un 10 % a 24 kg | Rangos de repeticiones: suma repeticiones antes que peso |
+| Seguros | Fallar un press pesado necesita ayudante o seguros | Solo mancuernas: siempre puedes dejarlas en el suelo |
+
+En un estudio de seis semanas, entrenar con material mínimo construyó tanto
+músculo como el gimnasio, pero menos fuerza en peso muerto y press banca.
+
+## El equipo
+
+| Equipo | Para qué | Costo aprox. (USD) |
+| --- | --- | --- |
+| Mancuernas ajustables, un par | Presses, remos, búlgaras, peso muerto rumano | 150–450 hasta ~24 kg por mano; 400–800 hasta ~40 kg |
+| Banco ajustable, de plano a inclinado | Presses, remos, búlgaras | 80–250 |
+| Barra de dominadas para puerta | Dominadas, elevaciones de rodillas | 20–50 |
+| Bandas de circuito, de ligera a fuerte, y bandas con agarres y anclaje de puerta | Face pulls, remos, pull-aparts, dominadas asistidas | 30–80 |
+| Kettlebell (opcional) | Swings, sentadilla goblet | 30–90 |
+
+Los precios cambian mucho según el país y la marca; todo el equipo cuesta más
+o menos lo que uno o dos años de un gimnasio económico. Compra mancuernas más
+pesadas de lo que necesitas hoy: las piernas las pedirán primero.
+
+> **Cerca de ti:** [Tiendas de deportes](/nearby/sporting-goods). Se abre Google Maps; metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.
+
+## Cómo hacer que un peso ligero cueste
+
+Una palanca a la vez, en este orden, con la misma colocación en cada sesión
+para que el registro siga siendo comparable:
+
+1. **Repeticiones.** Sube dentro del rango; cuando llegues arriba en todas las
+   series, toma la siguiente mancuerna y vuelve a empezar desde abajo.
+2. **¿No hay mancuerna más pesada?** Sigue sumando repeticiones, hasta unas
+   20 en torso y 25 en piernas, elevaciones y bandas, con el mismo esfuerzo.
+3. **Bajada más lenta.** 3–4 s abajo: repeticiones de hasta unos 8 s siguen
+   construyendo músculo.
+4. **Pausas.** 1 s y luego 2 s abajo; los programas las piden en las fases 1
+   y 2.
+5. **Un lado, o más recorrido.** Sentadilla goblet, luego desplante estático,
+   búlgara, pie delantero elevado; rumano, luego rumano a una pierna;
+   lagartija, luego con déficit, luego declinada.
+6. **Carga añadida.** Una mochila con peso en lagartijas y dominadas; registra
+   lo que pesa.
+
+> **Consejo:** Describe tus mancuernas una vez en la hoja de peso (dónde empiezan, cuánto suben, las que no sigan la escala) para que los botones ± recorran tu propio juego.
+
+Cuando un ejercicio ya usó todas las palancas (la variante más difícil, el
+tope del rango, todavía con el esfuerzo pedido), ese músculo ya superó lo que
+tu equipo le puede dar.
+
+## Probar en casa
+
+Un 1RM con barra necesita barra y seguros. En casa, la semana 4 de cada fase es
+una **prueba de repeticiones**: en la serie tope, toma el peso de tus series de
+la semana 3 y haz todas las repeticiones limpias que puedas; luego regístralas.
+El progreso es hacer más repeticiones con el mismo peso, así que compara eso, no
+máximos estimados, que se desvían pasadas unas diez repeticiones. Ver
+[cuándo probar un máximo](/es/docs/when-to-test-rm).
+
+## Cuándo pasar a un gimnasio
+
+- Tus piernas pasan el tope del rango con tus mancuernas más pesadas en la
+  variante más difícil: más de unas 20 repeticiones por pierna en la búlgara
+  con el esfuerzo pedido.
+- Quieres una sentadilla, un press banca o un peso muerto más grandes, o
+  competir. Eso pide barra, cargas pesadas y practicar esos levantamientos.
+- Varios ejercicios llevan 3–4 semanas estancados después de usar todas las
+  palancas de arriba.
+- Entrenarías más duro con máquinas que hacen seguro llevar la pierna al fallo
+  con peso, o con alguien que te asista.
+
+El músculo que construiste en casa se va contigo: empieza Metri Progresión (o
+Metri Cimientos si la barra es nueva para ti) y cuenta con unas semanas
+aprendiendo los levantamientos con barra.
+
+> **Cerca de ti:** [Busca un gimnasio](/nearby/gym). Se abre Google Maps; metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.
+
+## Fuentes
+
+- Lopez P et al. 2021. Resistance training load effects on muscle hypertrophy and strength gain. *Med Sci Sports Exerc*. [doi:10.1249/MSS.0000000000002585](https://doi.org/10.1249/MSS.0000000000002585)
+- Schoenfeld BJ et al. 2017. Strength and hypertrophy adaptations between low- vs. high-load resistance training. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000002200](https://doi.org/10.1519/JSC.0000000000002200)
+- Lasevicius T et al. 2022. Muscle failure promotes greater muscle hypertrophy in low-load but not in high-load resistance training. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000003454](https://doi.org/10.1519/JSC.0000000000003454)
+- Currier BS et al. 2026. ACSM position stand: resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults. *Med Sci Sports Exerc*. [doi:10.1249/MSS.0000000000003897](https://doi.org/10.1249/MSS.0000000000003897)
+- Kikuchi N, Nakazato K 2017. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. *J Exerc Sci Fit*. [doi:10.1016/j.jesf.2017.06.003](https://doi.org/10.1016/j.jesf.2017.06.003)
+- Calatayud J et al. 2015. Bench press and push-up at comparable levels of muscle activity results in similar strength gains. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000000589](https://doi.org/10.1519/JSC.0000000000000589)
+- Ebben WP et al. 2011. Kinetic analysis of several variations of push-ups. *J Strength Cond Res*. [doi:10.1519/JSC.0b013e31820c8587](https://doi.org/10.1519/JSC.0b013e31820c8587)
+- Lopes JSS et al. 2019. Effects of training with elastic resistance versus conventional resistance on muscular strength. *SAGE Open Med*. [doi:10.1177/2050312119831116](https://doi.org/10.1177/2050312119831116)
+- Iversen VM et al. 2017. Multiple-joint exercises using elastic resistance bands vs. conventional resistance-training equipment. *Eur J Sport Sci*. [doi:10.1080/17461391.2017.1337229](https://doi.org/10.1080/17461391.2017.1337229)
+- DeForest BA et al. 2014. Muscle activity in single- vs. double-leg squats. *Int J Exerc Sci*. [doi:10.70252/MXVZ7653](https://doi.org/10.70252/MXVZ7653)
+- Speirs DE et al. 2016. Unilateral vs. bilateral squat training for strength, sprints, and agility in academy rugby players. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000001096](https://doi.org/10.1519/JSC.0000000000001096)
+- Saeterbakken AH et al. 2016. Resistance-training exercises with different stability requirements: time course of task specificity. *Eur J Appl Physiol*. [doi:10.1007/s00421-016-3470-3](https://doi.org/10.1007/s00421-016-3470-3)
+- Mattocks KT et al. 2017. Practicing the test produces strength equivalent to higher volume training. *Med Sci Sports Exerc*. [doi:10.1249/MSS.0000000000001300](https://doi.org/10.1249/MSS.0000000000001300)
+- Cintineo HP et al. 2024. Effects of minimal-equipment resistance training and blood flow restriction on military-relevant performance outcomes. *J Strength Cond Res*. [doi:10.1519/JSC.0000000000004596](https://doi.org/10.1519/JSC.0000000000004596)
+- Schoenfeld BJ et al. 2015. Effect of repetition duration during resistance training on muscle hypertrophy. *Sports Med*. [doi:10.1007/s40279-015-0304-0](https://doi.org/10.1007/s40279-015-0304-0)
+- Reynolds JM et al. 2006. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. *J Strength Cond Res*. [doi:10.1519/R-15304.1](https://doi.org/10.1519/R-15304.1)
+
+Relacionado: [sobrecarga progresiva](/es/docs/progressive-overload),
+[intensidad y RIR](/es/docs/training-intensity),
+[volumen, frecuencia y descanso](/es/docs/volume-frequency),
+[cómo funciona un programa](/es/docs/how-a-program-works).`,
   },
 ];

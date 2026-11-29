@@ -50,6 +50,8 @@ never after 15–16 h — it is still in your system at bedtime.
 
 > **Tip:** Food first. Supplements fill gaps — they never replace calories, protein or sleep.
 
+> **Near you:** [Supplement stores](/nearby/supplements). Opens Google Maps; metri doesn't see or store your location, and the results are Google's, not our picks.
+
 Related: [macros](/docs/macros), [hydration](/docs/hydration),
 [sleep, deloads & recovery](/docs/sleep).`,
   },
