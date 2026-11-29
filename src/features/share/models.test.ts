@@ -15,6 +15,9 @@ const exercise = (id: string, name: string, topKg: number, topReps: number, isPr
   topKg,
   topReps,
   isPr,
+  record: isPr ? { kind: 'weight' as const, weightKg: topKg, reps: topReps, e1rmKg: null } : null,
+  baseline: false,
+  loadless: false,
 });
 
 const summary = (over: Partial<SessionSummary>): SessionSummary => ({
@@ -110,6 +113,7 @@ describe('sessionShareModel', () => {
           topKg: 120,
           topReps: 5,
           gain: 0.042,
+          record: null,
           volumeKg: 1800,
         },
       }),
@@ -125,6 +129,31 @@ describe('sessionShareModel', () => {
       detail: '120×5 kg',
       note: 'training.topProgress:{"pct":"+4.2 %"}',
     });
+  });
+
+  it('a record at the top says why it is one, as the summary does', () => {
+    const record = { kind: 'reps' as const, weightKg: 40, reps: 13, e1rmKg: null };
+    const model = sessionShareModel({
+      summary: summary({
+        exercises: [exercise('curl', 'Curl', 40, 13, true)],
+        top: {
+          exerciseId: 'curl',
+          name: 'Curl',
+          reason: 'record',
+          topKg: 40,
+          topReps: 13,
+          gain: null,
+          record,
+          volumeKg: 520,
+        },
+      }),
+      splitName: 'Arms',
+      programLine: null,
+      unit: 'kg',
+      t,
+      style: 'point-comma',
+    });
+    expect(model.highlight?.note).toBe('record.reps:{"weight":"40","unit":"kg"}');
   });
 
   it('draws no highlight for a session with nothing logged', () => {

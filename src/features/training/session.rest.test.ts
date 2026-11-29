@@ -279,13 +279,23 @@ describe('rest follows the exercise', () => {
   });
 
   it('a past session keeps its saved length and its records when read again', () => {
-    const log = start();
-    logSet({ workoutLogId: log.id, exerciseId: 'back-extension', weightKg: 20, reps: 12 });
-    finishWorkout(log.id);
-    db.update(workoutLogs).set({ durationSeconds: 3000 }).where(eq(workoutLogs.id, log.id)).run();
+    // Two sessions set the baseline, the third lifts more, a fourth more still.
+    const [, , third] = [20, 20, 22.5, 25].map((kg, day) => {
+      const log = start();
+      db.update(workoutLogs)
+        .set({ startedAt: new Date(2026, 10, 2 + day, 18) })
+        .where(eq(workoutLogs.id, log.id))
+        .run();
+      // 15 reps: past 12 to failure no max is claimed, so the record is the weight.
+      logSet({ workoutLogId: log.id, exerciseId: 'back-extension', weightKg: kg, reps: 15 });
+      finishWorkout(log.id);
+      return log.id;
+    });
+    db.update(workoutLogs).set({ durationSeconds: 3000 }).where(eq(workoutLogs.id, third)).run();
 
-    const summary = sessionSummary(log.id);
+    // Read after the heavier fourth: only what came before decides its star.
+    const summary = sessionSummary(third);
     expect(summary.durationSeconds).toBe(3000);
-    expect(summary.exercises[0].isPr).toBe(true);
+    expect(summary.exercises[0]).toMatchObject({ isPr: true, record: { kind: 'weight' } });
   });
 });

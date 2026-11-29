@@ -1,62 +1,72 @@
 import { mondayOf } from './dates';
 import { setVolumeKg } from './load';
-import { estimate1Rm } from './progression';
-import type { ExerciseSession } from './stats.repo';
+import { BASELINE_SESSIONS, seriesRecords, type ExerciseRecord } from './records';
+import {
+  bestStrength,
+  comparable,
+  NORMAL_VARIATION,
+  recordEstimate,
+  trendEstimate,
+  type RatedSession,
+  type RatedSet,
+} from './strength';
 
 /**
- * Per-exercise series for the trend card and the Metrics "most improved" rows.
- * Pure: `stats.repo` hands in sessions (warm-ups already excluded), this folds
- * them oldest → newest into one point per session. The PR definition is the
- * one `sessionSummary` uses — a top `weight_kg` above every earlier session,
- * the first session counting — so a star here is the star the finish modal
- * showed. e1RM is Epley and refuses sets beyond 12 reps (`estimate1Rm`), so a
- * high-rep day reads null rather than inflating the line.
+ * Per-exercise series for the trend card and the Metrics trend rows. Pure: the
+ * history comes in rated (`rateSessions`, warm-ups already out), oldest first.
+ * The stars are `records.ts`'s, read over the exercise's complete history —
+ * the same star, for the same reason, as the summary and the share card. The
+ * e1RM line is the app's one estimate (`recordEstimate`: the reps in reserve
+ * count, at most 12 to failure and 3 in reserve), so a high-rep day or a set
+ * far from failure reads null rather than inflating the line.
  */
 
 const DAY_MS = 86_400_000;
 
-type SetPoint = { weightKg: number; reps: number; e1rmKg: number | null };
-
 export type ExerciseSessionPoint = {
   logId: string;
-  /** `completedAt` in epoch ms — the chart's x. */
+  /** When it finished, epoch ms — the chart's dates. */
   at: number;
   topKg: number;
   e1rmKg: number | null;
   volumeKg: number;
-  sets: SetPoint[];
-  isPr: boolean;
+  sets: RatedSet[];
+  /** The record this session set (`seriesRecords`), if any. */
+  record: ExerciseRecord | null;
+  /** One of the exercise's first sessions: its baseline, where no record can be set yet. */
+  baseline: boolean;
 };
 
+/** Oldest first by start, then id: the order records are read in. */
+const byStart = (a: RatedSession, b: RatedSession): number =>
+  a.startedAt - b.startedAt || (a.logId < b.logId ? -1 : a.logId > b.logId ? 1 : 0);
+
 export const buildExerciseSeries = (
-  sessions: readonly ExerciseSession[],
+  sessions: readonly RatedSession[],
+  opts: { loadless: boolean },
 ): ExerciseSessionPoint[] => {
-  const ordered = [...sessions].sort((a, b) => a.completedAt.getTime() - b.completedAt.getTime());
-  let best = Number.NEGATIVE_INFINITY;
-  return ordered.map((s) => {
-    const sets = s.sets.map((x) => ({
-      weightKg: x.weightKg,
-      reps: x.reps,
-      e1rmKg: estimate1Rm(x.weightKg, x.reps),
-    }));
-    const topKg = Math.max(0, ...s.sets.map((x) => x.weightKg));
-    const e1rms = sets.map((x) => x.e1rmKg).filter((v): v is number => v != null);
-    const e1rmKg = e1rms.length ? Math.max(...e1rms) : null;
-    const volumeKg = Math.round(s.sets.reduce((sum, x) => sum + setVolumeKg(x), 0));
-    const isPr = topKg > best;
-    best = Math.max(best, topKg);
-    return { logId: s.logId, at: s.completedAt.getTime(), topKg, e1rmKg, volumeKg, sets, isPr };
-  });
+  const ordered = [...sessions].sort(byStart);
+  const records = seriesRecords(ordered, opts);
+  return ordered.map((s, i) => ({
+    logId: s.logId,
+    at: s.finishedAt,
+    topKg: Math.max(0, ...s.sets.map((x) => x.weightKg)),
+    e1rmKg: bestStrength(s.sets, recordEstimate, opts.loadless)?.s ?? null,
+    volumeKg: Math.round(s.sets.reduce((sum, x) => sum + setVolumeKg(x), 0)),
+    sets: s.sets,
+    record: records[i],
+    baseline: i < BASELINE_SESSIONS,
+  }));
 };
 
 export const prEvents = (points: readonly ExerciseSessionPoint[]): ExerciseSessionPoint[] =>
-  points.filter((p) => p.isPr);
+  points.filter((p) => p.record);
 
 /** The heaviest set across every session; at equal weight the one with more reps. */
-export const bestSetOf = (points: readonly ExerciseSessionPoint[]): SetPoint | null =>
+export const bestSetOf = (points: readonly ExerciseSessionPoint[]): RatedSet | null =>
   points
     .flatMap((p) => p.sets)
-    .reduce<SetPoint | null>(
+    .reduce<RatedSet | null>(
       (best, s) =>
         !best || s.weightKg > best.weightKg || (s.weightKg === best.weightKg && s.reps > best.reps)
           ? s
@@ -74,33 +84,56 @@ export type Improvement = {
 };
 
 /**
- * Exercises whose estimated 1RM rose inside the window, best delta first. The
- * baseline is the best of the FIRST two sessions and the current the best of
- * the LAST two, so one bad day at either end does not decide the ranking;
- * sessions without an e1RM (all sets over 12 reps) do not count toward
- * `minSessions`.
+ * Exercises whose estimate rose inside the window, best delta first. The
+ * current read is the best of the LAST two sessions (`trendEstimate`) and the
+ * baseline the best of the FIRST two at comparable sets (±3 reps to failure,
+ * ±2 in reserve, rated with rated), so one bad day at either end does not
+ * decide the ranking and a rep-range change is not read as strength. Sessions
+ * without an estimate do not count toward `minSessions`; a rise under
+ * `NORMAL_VARIATION` is the day, not an improvement.
  */
 export const mostImproved = (
-  byExercise: ReadonlyMap<string, readonly ExerciseSessionPoint[]>,
-  opts: { windowDays: number; minSessions: number; now: number },
+  byExercise: ReadonlyMap<string, readonly RatedSession[]>,
+  opts: {
+    windowDays: number;
+    minSessions: number;
+    now: number;
+    loadless: (exerciseId: string) => boolean;
+  },
 ): Improvement[] => {
   const since = opts.now - opts.windowDays * DAY_MS;
   const out: Improvement[] = [];
-  for (const [exerciseId, points] of byExercise) {
-    const rated = points.filter(
-      (p): p is ExerciseSessionPoint & { e1rmKg: number } => p.at >= since && p.e1rmKg != null,
-    );
+  for (const [exerciseId, sessions] of byExercise) {
+    const loadless = opts.loadless(exerciseId);
+    const rated = [...sessions]
+      .sort(byStart)
+      .filter(
+        (s) => s.finishedAt >= since && bestStrength(s.sets, trendEstimate, loadless) != null,
+      );
     if (rated.length < opts.minSessions) continue;
-    const firstE1rmKg = Math.max(...rated.slice(0, 2).map((p) => p.e1rmKg));
-    const lastE1rmKg = Math.max(...rated.slice(-2).map((p) => p.e1rmKg));
-    const deltaKg = lastE1rmKg - firstE1rmKg;
-    if (deltaKg <= 0) continue;
+    const last = bestStrength(
+      rated.slice(-2).flatMap((s) => s.sets),
+      trendEstimate,
+      loadless,
+    );
+    if (!last) continue;
+    const first = bestStrength(
+      rated
+        .slice(0, 2)
+        .flatMap((s) => s.sets)
+        .filter((set) => comparable(set, last)),
+      trendEstimate,
+      loadless,
+    );
+    if (!first || first.s <= 0) continue;
+    const deltaKg = last.s - first.s;
+    if (last.s / first.s - 1 < NORMAL_VARIATION) continue;
     out.push({
       exerciseId,
-      firstE1rmKg,
-      lastE1rmKg,
+      firstE1rmKg: first.s,
+      lastE1rmKg: last.s,
       deltaKg,
-      deltaPct: (deltaKg / firstE1rmKg) * 100,
+      deltaPct: (deltaKg / first.s) * 100,
       sessions: rated.length,
     });
   }
@@ -111,14 +144,18 @@ export type ActiveExercise = { exerciseId: string; sessions: number; lastAt: num
 
 /** Exercises trained inside the window, most recently trained first. */
 export const activeExercises = (
-  byExercise: ReadonlyMap<string, readonly ExerciseSessionPoint[]>,
+  byExercise: ReadonlyMap<string, readonly RatedSession[]>,
   opts: { windowDays: number; now: number },
 ): ActiveExercise[] => {
   const since = opts.now - opts.windowDays * DAY_MS;
   return [...byExercise.entries()]
-    .map(([exerciseId, points]) => {
-      const recent = points.filter((p) => p.at >= since);
-      return { exerciseId, sessions: recent.length, lastAt: recent[recent.length - 1]?.at ?? 0 };
+    .map(([exerciseId, sessions]) => {
+      const recent = sessions.filter((s) => s.finishedAt >= since);
+      return {
+        exerciseId,
+        sessions: recent.length,
+        lastAt: Math.max(0, ...recent.map((s) => s.finishedAt)),
+      };
     })
     .filter((x) => x.sessions > 0)
     .sort((a, b) => b.lastAt - a.lastAt);

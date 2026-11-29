@@ -1,17 +1,4 @@
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  inArray,
-  isNotNull,
-  isNull,
-  lt,
-  lte,
-  ne,
-  sql,
-  type SQL,
-} from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, sql, type SQL } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import type { Locale } from '@/i18n';
@@ -50,8 +37,9 @@ import { presetPhaseOrders } from './programs';
 import { plannedSets } from './rest-summary';
 import { sessionBadges } from './session-badges';
 import { isReopened, recordedDurationSeconds, sessionEndAt, sessionFiling } from './session-end';
+import { progressOf } from './progress';
+import { BASELINE_SESSIONS, sessionRecord, type ExerciseRecord } from './records';
 import {
-  bestE1rmOf,
   missedSetsOf,
   pickTopExercise,
   plannedSetCount,
@@ -61,6 +49,8 @@ import {
 } from './session-report';
 import { estimate1Rm, roundToPlate, weightForReps } from './progression';
 import { DEFAULT_REST } from './slot-draft';
+import { bestStrength, isLoadless, rateSets, recordEstimate, type RatedSession } from './strength';
+import { ratedSessionsOf } from './strength.repo';
 
 /* ── Active session ──────────────────────────────────────────────────────── */
 
@@ -1198,7 +1188,14 @@ type SummaryExercise = {
   topKg: number;
   /** Reps of the top set (the heaviest; ties keep the more reps). */
   topReps: number;
+  /** It set a record (`record`): the share card's star. */
   isPr: boolean;
+  /** The record, worded by `recordReason` — the same star the exercise page shows. */
+  record: ExerciseRecord | null;
+  /** Still within its first sessions (`BASELINE_SESSIONS`): no record can be set yet. */
+  baseline: boolean;
+  /** Body-weight kit: nothing estimates a max from it. */
+  loadless: boolean;
 };
 
 export type SessionSummary = {
@@ -1217,8 +1214,12 @@ export type SessionSummary = {
   top: SessionTop | null;
 };
 
-/** Post-workout summary: volume, working sets, duration, simple PRs (a session
- * top weight beating everything logged before it) and the top exercise. */
+/**
+ * Post-workout summary: volume, working sets, duration, each exercise's
+ * record (`records.ts`: something new on the bar, read against every earlier
+ * completed session of the owner — so a past session shared later keeps its
+ * records) and the top exercise (`pickTopExercise`, on the 8-week progress).
+ */
 export const sessionSummary = (logId: string, locale: Locale = 'en'): SessionSummary => {
   const log = getWorkout(logId);
   const rows = workingSetsOf(logId);
@@ -1230,62 +1231,56 @@ export const sessionSummary = (logId: string, locale: Locale = 'en'): SessionSum
   const setsByExercise = new Map<string, SetLog[]>();
   for (const r of rows)
     setsByExercise.set(r.exerciseId, [...(setsByExercise.get(r.exerciseId) ?? []), r]);
-  // Last time on this split: what the top exercise's progress is measured against.
-  const previous = log ? previousSplitSession(log) : null;
-  const previousSets = (exerciseId: string) =>
-    previous?.sets.filter((s) => s.exerciseId === exerciseId) ?? [];
-  const names = new Map(
+  const facts = new Map(
     setsByExercise.size
       ? db
-          .select({ id: exercises.id, name: exercises.name })
+          .select({ id: exercises.id, name: exercises.name, equipment: exercises.equipment })
           .from(exercises)
           .where(inArray(exercises.id, [...setsByExercise.keys()]))
           .all()
-          .map((e) => [e.id, e.name])
+          .map((e) => [e.id, e])
       : [],
   );
   const summaryExercises: SummaryExercise[] = [];
   const candidates: TopCandidate[] = [];
   for (const [exerciseId, sets] of setsByExercise) {
     const top = topSetOf(sets)!;
-    // The best of the COMPLETED sessions before this one, so a past session
-    // shared later keeps its records; a first-ever session counts as one.
-    const [best] = db
-      .select({ weightKg: setLogs.weightKg })
-      .from(setLogs)
-      .innerJoin(workoutLogs, eq(workoutLogs.id, setLogs.workoutLogId))
-      .where(
-        and(
-          eq(setLogs.exerciseId, exerciseId),
-          eq(setLogs.isWarmup, false),
-          eq(workoutLogs.status, 'completed'),
-          ne(workoutLogs.id, logId),
-          // The lifter's own history only: sync can hold another account's rows.
-          log ? eq(workoutLogs.userId, log.userId) : undefined,
-          log ? lte(workoutLogs.startedAt, log.startedAt) : undefined,
-        ),
-      )
-      .orderBy(desc(setLogs.weightKg))
-      .limit(1)
-      .all();
+    const loadless = isLoadless(facts.get(exerciseId)?.equipment);
+    // The lifter's own completed history before this session (sync can hold
+    // another account's rows), rated as the exercise page rates it.
+    const before = log ? ratedSessionsOf(log.userId, exerciseId, { before: log }) : [];
+    const now: RatedSession = {
+      logId,
+      startedAt: log?.startedAt.getTime() ?? 0,
+      finishedAt: (log?.completedAt ?? log?.startedAt)?.getTime() ?? 0,
+      sets: rateSets(sets),
+      prior: 0,
+    };
+    const record = log ? sessionRecord(before, now, { loadless }) : null;
     const entry: SummaryExercise = {
       exerciseId,
       name: exerciseDisplayName(
-        { id: exerciseId, name: names.get(exerciseId) ?? exerciseId },
+        { id: exerciseId, name: facts.get(exerciseId)?.name ?? exerciseId },
         locale,
       ),
       topKg: top.weightKg,
       topReps: top.reps,
-      isPr: !best || top.weightKg > best.weightKg,
+      isPr: record != null,
+      record,
+      baseline: before.length < BASELINE_SESSIONS,
+      loadless,
     };
     summaryExercises.push(entry);
-    const before = previousSets(exerciseId);
     candidates.push({
-      ...entry,
+      exerciseId,
+      name: entry.name,
+      topKg: entry.topKg,
+      topReps: entry.topReps,
+      record,
       volumeKg: sets.reduce((sum, s) => sum + setVolumeKg(s), 0),
       setCount: sets.length,
-      e1rmKg: bestE1rmOf(sets),
-      previousE1rmKg: before.length ? bestE1rmOf(before) : null,
+      progress: progressOf(before, now, { loadless })?.gain ?? null,
+      strengthKg: bestStrength(now.sets, recordEstimate, loadless)?.s ?? null,
     });
   }
   const snapshot = log?.plannedSnapshot ?? [];

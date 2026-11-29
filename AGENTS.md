@@ -624,7 +624,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   longer counts the afternoon; it files the day of the END (`sessionFiling`), is a no-op on a
   session that is not open, and `closeSession('finish')` marks open rows missed first. The summary
   (`sessionReport`, owner-scoped) shows the stats, the top exercise (`pickTopExercise`: the biggest
-  e1RM gain against last time, else the heaviest record, else the most volume), the records, each
+  8-week progress, else the strongest record, else the most volume), the records, each
   exercise's sets, "vs last time" (`previousSplitSession`: the previous completed run of the
   split or of a TWIN of it in the phase, newest first — "Last training"'s rule, `planPlace`:
   comparing Foundations' Wednesday Session 2 with last week's Session 2 skipped the Monday the
@@ -677,8 +677,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **`weight_kg` is the number the lifter names; `set_logs.load` is how it was built.** A bar +
   plates total, a stack, or ONE dumbbell (per hand, per side on a unilateral exercise). Volume
   reads the DERIVED total through `setVolumeKg` (`features/training/load.ts`; in SQL,
-  `json_extract(load, '$.hands')`) — only two dumbbells double the number; PRs, e1RM, the
-  suggestion and prefill stay on `weight_kg` (a dumbbell PR is "the 30s"). Pre-upgrade dumbbell
+  `json_extract(load, '$.hands')`) — only two dumbbells double the number; records, the
+  estimate, the suggestion and prefill stay on `weight_kg` (a dumbbell PR is "the 30s"). Pre-upgrade dumbbell
   rows carry no detail and count ×1, so a lifter's weekly volume steps up the week they start
   using the sheet — accepted, no migration. **The live row's INPUT is not always the total**
   (`rowInputMode`): on a bar, or a machine the lifter marked as plate-loaded, the field takes the
@@ -807,6 +807,26 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   the session's effort mode (below) — simple reads "@ Hard" through `effortBand`, and
   `effortPhrase` (`session-a11y.ts`) speaks the same word. Failure wins over the `rir: 0` stored
   with it, and `rir: 5` is the effort sheet's open end, shown `5+`.
+- **Records, progress and suggestions read ONE estimate** (`features/training/strength.ts`):
+  `S = weight × (1 + (reps + reps in reserve)/30)`, a single to failure being the weight;
+  failure is 0 in reserve, "5+" a lower bound, an unrated set as if to failure (it can only read
+  low). Nothing else computes an e1RM; its constants (evidence in the module header) are tuned
+  there. **A record needs something new on the bar** (`records.ts`): the heaviest weight ever,
+  or more reps at a weight than ever at it or heavier with the reserve-adjusted reps at it not
+  falling; it reads "best estimated max" when it is also the strongest set ever by estimate —
+  its own estimate claimable (≤ 12 reps to failure, ≤ 3 in reserve) and above every earlier
+  set's trend reading, the unclaimable ones too (compared with claimable sets only, 60 × 11
+  with 1 left "beat" nothing after 60 × 10 with 3 left). A rating alone is never a record, an
+  exercise's first two sessions are its baseline (the summary says so and links the guide),
+  body weight and bands (`isLoadless`) record the added weight and reps but never an estimate,
+  there are no volume records, and the star is computed on read (`ratedSessionsOf`, the
+  owner's completed sessions by start then id) — the same one, with its reason in words
+  (`recordReason`), on the summary, the share card and the exercise page. **Progress**
+  (`progress.ts`: the top exercise, most improved) is the session's best estimate against the
+  MEDIAN of the comparable sessions of the 8 weeks before (≥ 3, reaching back ≥ 21 days; ±3
+  reps to failure, ±2 in reserve, rated with rated). Under 3 % is normal variation and is never
+  called progress or regress; "vs last time" shows an estimate change only between sets that
+  compare (`comparableGain`).
 - **Effort logging is per ENROLLMENT** (`user_programs.effort_mode`, synced, NULL = the
   program's default), because a preset template is not editable and the lifter must be able to
   change it on Foundations too. ONE resolver, `effortModeFor(templateId, stored)`
@@ -915,7 +935,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (owner's call, 2026-11-09: the exercise, plan and day variants are gone): ONE template
   (`components/ui/share/ShareCard`) from `sessionShareModel` (`features/share/models.ts`) inside
   `ShareSheet`, opened from the session summary and from a session in the day sheet; it carries
-  the top exercise's highlight and four stats two by two, every text `allowFontScaling={false}`. Exercise
+  the top exercise's highlight (its note: the record's reason or the 8-week progress) and four
+  stats two by two, every text `allowFontScaling={false}`. Exercise
   rows carry the FULL exercise name, clamped to one line with an ellipsis, with the result in a
   fixed right-aligned column (codes were tried and read worse). The PROGRESS card (owner's call,
   2026-11-17: photos may be shared when the lifter composes the card) — `/progress/share`,

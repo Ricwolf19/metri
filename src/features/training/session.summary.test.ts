@@ -22,7 +22,7 @@ const { fromKgHalf } = await import('./progression');
 const { getWorkout, previousSplitSession, sessionSummary } = await import('./session.repo');
 const { sessionReport } = await import('./session-report.repo');
 
-const log = (id: string, status: 'completed' | 'in_progress') =>
+const log = (id: string, status: 'completed' | 'in_progress', startedAt = Date.now()) =>
   db
     .insert(workoutLogs)
     .values({
@@ -32,6 +32,8 @@ const log = (id: string, status: 'completed' | 'in_progress') =>
       workoutDayId: 'day-a',
       weekNumber: 1,
       status,
+      startedAt: new Date(startedAt),
+      completedAt: status === 'completed' ? new Date(startedAt + 3_600_000) : null,
     })
     .run();
 const set = (
@@ -41,6 +43,7 @@ const set = (
   weightKg: number,
   reps: number,
   at: number,
+  effort: { rir?: number; isFailure?: boolean } = {},
 ) =>
   db
     .insert(setLogs)
@@ -52,6 +55,7 @@ const set = (
       weightKg,
       reps,
       createdAt: new Date(at),
+      ...effort,
     })
     .run();
 
@@ -77,38 +81,91 @@ describe('sessionSummary exercises', () => {
     expect(fromKgHalf(sessionSummary('lb').volumeKg, 'lb')).toBe(2000);
   });
 
-  it('lists every exercise with its top set in logging order and flags the records', () => {
-    log('old', 'completed');
-    set('o1', 'old', 'barbell-bench-press', 100, 5, 1_000);
-    log('live', 'in_progress');
-    set('s1', 'live', 'u1-row', 80, 8, 2_000);
-    set('s2', 'live', 'barbell-bench-press', 100, 6, 3_000);
-    set('s3', 'live', 'barbell-bench-press', 102.5, 3, 4_000);
+  /** Two finished sessions of the bench at 100 × 5, the baseline every case below reads. */
+  const baseline = () => {
+    log('old1', 'completed', 1_000);
+    set('o1', 'old1', 'barbell-bench-press', 100, 5, 1_000);
+    log('old2', 'completed', 2_000);
+    set('o2', 'old2', 'barbell-bench-press', 100, 5, 2_000);
+  };
+
+  it('lists every exercise with its top set in logging order and its record, if any', () => {
+    baseline();
+    log('live', 'in_progress', 3_000);
+    set('s1', 'live', 'u1-row', 80, 8, 3_000);
+    set('s2', 'live', 'barbell-bench-press', 100, 6, 4_000);
+    set('s3', 'live', 'barbell-bench-press', 102.5, 3, 5_000);
 
     const summary = sessionSummary('live', 'es');
     expect(summary.exercises).toEqual([
-      { exerciseId: 'u1-row', name: 'Pendlay Row', topKg: 80, topReps: 8, isPr: true },
+      // The row's first session: its baseline, never a record.
+      {
+        exerciseId: 'u1-row',
+        name: 'Pendlay Row',
+        topKg: 80,
+        topReps: 8,
+        isPr: false,
+        record: null,
+        baseline: true,
+        loadless: false,
+      },
+      // 102.5 is the heaviest ever, but 100 × 6 is the strongest set ever: that is the record.
       {
         exerciseId: 'barbell-bench-press',
         name: 'Press banca',
         topKg: 102.5,
         topReps: 3,
         isPr: true,
+        record: { kind: 'e1rm', weightKg: 100, reps: 6, e1rmKg: expect.closeTo(120, 6) },
+        baseline: false,
+        loadless: false,
       },
     ]);
-    expect(summary.prs).toEqual(['Pendlay Row', 'Press banca']);
+    // The share card counts the same stars.
+    expect(summary.prs).toEqual(['Press banca']);
     expect(summary.setCount).toBe(3);
   });
 
-  it('a top set that only ties the old best is not a record', () => {
-    log('old', 'completed');
-    set('o1', 'old', 'barbell-bench-press', 100, 5, 1_000);
-    log('live', 'in_progress');
-    set('s1', 'live', 'barbell-bench-press', 100, 8, 2_000);
+  it('the first two sessions of an exercise set its baseline, whatever they hold', () => {
+    log('first', 'completed', 1_000);
+    set('f1', 'first', 'barbell-bench-press', 60, 8, 1_000);
+    log('second', 'completed', 2_000);
+    set('f2', 'second', 'barbell-bench-press', 80, 8, 2_000);
+    expect(sessionSummary('first').exercises[0]).toMatchObject({ isPr: false, baseline: true });
+    expect(sessionSummary('second').exercises[0]).toMatchObject({ isPr: false, baseline: true });
+  });
 
-    const summary = sessionSummary('live');
-    expect(summary.exercises[0]).toMatchObject({ topKg: 100, topReps: 8, isPr: false });
-    expect(summary.prs).toEqual([]);
+  it('a tie, or a better effort rating alone, is never a record', () => {
+    baseline();
+    log('tie', 'completed', 3_000);
+    set('t1', 'tie', 'barbell-bench-press', 100, 5, 3_000);
+    expect(sessionSummary('tie').exercises[0]).toMatchObject({ isPr: false, baseline: false });
+
+    // 100 × 5 to failure, then 100 × 5 with two in reserve: nothing new on the bar.
+    log('rated', 'completed', 4_000);
+    set('r1', 'rated', 'barbell-bench-press', 100, 5, 4_000, { rir: 2 });
+    expect(sessionSummary('rated').exercises[0].record).toBeNull();
+    expect(sessionSummary('rated').prs).toEqual([]);
+  });
+
+  it("reads only the lifter's own history: another account's sets never block a record", () => {
+    baseline();
+    db.insert(workoutLogs)
+      .values({
+        id: 'theirs',
+        userId: 'u2',
+        userProgramId: 'up9',
+        workoutDayId: 'day-a',
+        weekNumber: 1,
+        status: 'completed',
+        startedAt: new Date(2_500),
+        completedAt: new Date(2_600),
+      })
+      .run();
+    set('x1', 'theirs', 'barbell-bench-press', 200, 5, 2_500);
+    log('live', 'completed', 3_000);
+    set('s1', 'live', 'barbell-bench-press', 105, 5, 3_000);
+    expect(sessionSummary('live').exercises[0].record).toMatchObject({ weightKg: 105 });
   });
 });
 
@@ -159,21 +216,42 @@ describe('sessionSummary top exercise and plan', () => {
       .run();
   });
 
-  it('the top exercise is the one whose e1RM rose most against the last run of this split', () => {
-    // Last week on split A: bench 100×5, row 80×8. On split B (another split): row 60×8.
-    run('a-week1', 'day-a', at(17));
-    set('p1', 'a-week1', 'barbell-bench-press', 100, 5, at(17, 18));
-    set('p2', 'a-week1', 'u1-row', 80, 8, at(17, 19));
-    run('b-week1', 'day-b', at(19));
-    set('p3', 'b-week1', 'u1-row', 60, 8, at(19, 18));
-    // Today on A: bench 102.5×5 (+2.5 %), row 85×8 (+6 %).
-    run('a-week2', 'day-a', at(24));
-    set('n1', 'a-week2', 'barbell-bench-press', 102.5, 5, at(24, 18));
-    set('n2', 'a-week2', 'u1-row', 85, 8, at(24, 19));
+  /** Three weekly sessions, from five weeks back: bench at `bench[i]` × 5, row at 80 × 8. */
+  const weeks = (bench: number[]) =>
+    [-11, -4, 3].forEach((day, i) => {
+      run(`w${i}`, 'day-a', at(day));
+      set(`w${i}-b`, `w${i}`, 'barbell-bench-press', bench[i], 5, at(day, 18));
+      set(`w${i}-r`, `w${i}`, 'u1-row', 80, 8, at(day, 19));
+    });
 
-    const { top } = sessionSummary('a-week2');
-    expect(top).toMatchObject({ exerciseId: 'u1-row', reason: 'progress', topKg: 85, topReps: 8 });
-    expect(top?.gain).toBeCloseTo(85 / 80 - 1);
+  it('the top exercise is the biggest progress against the median of the weeks before', () => {
+    // The median is 100: the best (110) or the last (110) would call today's 105 a drop.
+    weeks([100, 95, 110]);
+    run('today', 'day-a', at(24));
+    set('n1', 'today', 'barbell-bench-press', 105, 5, at(24, 18));
+    // +2.5 % on the row is the day, not progress.
+    set('n2', 'today', 'u1-row', 82, 8, at(24, 19));
+
+    const { top } = sessionSummary('today');
+    expect(top).toMatchObject({
+      exerciseId: 'barbell-bench-press',
+      reason: 'progress',
+      topKg: 105,
+      topReps: 5,
+      record: null,
+    });
+    expect(top?.gain).toBeCloseTo(105 / 100 - 1);
+  });
+
+  it('progress needs three comparable sessions reaching back three weeks', () => {
+    // Two weeks of history only: the learning weeks are not strength.
+    run('w0', 'day-a', at(10));
+    set('w0-b', 'w0', 'barbell-bench-press', 100, 5, at(10, 18));
+    run('w1', 'day-a', at(17));
+    set('w1-b', 'w1', 'barbell-bench-press', 100, 5, at(17, 18));
+    run('today', 'day-a', at(24));
+    set('n1', 'today', 'barbell-bench-press', 110, 5, at(24, 18));
+    expect(sessionSummary('today').top).toMatchObject({ reason: 'record' });
   });
 
   it('a one-week routine compares with the last split of the same name in the enrollment', () => {
@@ -242,13 +320,18 @@ describe('sessionSummary top exercise and plan', () => {
     expect(previousSplitSession(getWorkout('today-s2')!)?.log.id).toBe('monday-s1');
   });
 
-  it('a later run of the split is never "last time" for an earlier one', () => {
-    run('a-week1', 'day-a', at(17));
-    set('p1', 'a-week1', 'barbell-bench-press', 100, 5, at(17, 18));
-    run('a-week2', 'day-a', at(24));
-    set('n1', 'a-week2', 'barbell-bench-press', 90, 5, at(24, 18));
-    // Read back from week 1: week 2 is later, so there is nothing to compare with.
-    expect(sessionSummary('a-week1').top).toMatchObject({ reason: 'record' });
+  it('a later session never changes what an earlier one reads', () => {
+    weeks([100, 100, 100]);
+    run('mid', 'day-a', at(10));
+    set('m1', 'mid', 'barbell-bench-press', 105, 5, at(10, 18));
+    run('later', 'day-a', at(24));
+    set('l1', 'later', 'barbell-bench-press', 120, 5, at(24, 18));
+    // Read back after a heavier session: only what came before decides it.
+    expect(sessionSummary('mid').top).toMatchObject({
+      exerciseId: 'barbell-bench-press',
+      reason: 'progress',
+    });
+    expect(sessionSummary('mid').exercises[0].record).toMatchObject({ weightKg: 105 });
   });
 
   it('counts the plan without what was added today, and a skipped exercise misses only what was left', () => {
@@ -313,8 +396,11 @@ describe('sessionReport', () => {
     db.update(setLogs).set({ restBeforeSeconds: 140 }).where(eq(setLogs.id, 'n2')).run();
 
     const report = sessionReport('now', 'u1', 'es')!;
-    expect(report.summary.top).toMatchObject({ reason: 'progress' });
+    // One session before is no 8-week history and still the baseline: the volume decides.
+    expect(report.summary.top).toMatchObject({ reason: 'volume' });
     expect(report.exercises.map((e) => e.name)).toEqual(['Press banca']);
+    // Last time's 95 × 5 and today's 100 × 5 compare: the estimate rose 100 / 95.
+    expect(report.exercises[0].vsLast?.e1rmGain).toBeCloseTo(100 / 95 - 1);
     expect(report.vsLast).toMatchObject({ logId: 'before', weekNumber: 1, setsDelta: 1 });
     expect(report.timing).toMatchObject({ totalSeconds: 900, leadInSeconds: 600 });
     expect(sessionReport('missing', 'u1', 'en')).toBeNull();

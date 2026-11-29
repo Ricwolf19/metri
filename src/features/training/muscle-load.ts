@@ -1,7 +1,7 @@
 import { CATEGORY_HEADS, knownHeads, MUSCLE_HEADS, type MuscleHead } from './muscles';
-import { estimate1Rm } from './progression';
+import { isLoadless, rateSet, recordEstimate } from './strength';
 
-import type { ExerciseCategory } from '@/db/schema';
+import type { Equipment, ExerciseCategory } from '@/db/schema';
 
 /**
  * Per-muscle training load: how much work each muscle got, how recently, and
@@ -26,6 +26,8 @@ export type ExerciseMuscles = {
   primary: readonly string[] | null;
   secondary: readonly string[] | null;
   category: ExerciseCategory;
+  /** Body-weight kit has no load to estimate a max from (`isLoadless`). */
+  equipment?: Equipment | null;
 };
 
 /** exerciseId → its muscle attribution. */
@@ -188,7 +190,11 @@ export type MuscleStrength = {
   bestE1rmKg: number | null;
 };
 
-/** Recency and the heaviest estimate each muscle has produced. */
+/**
+ * Recency and the heaviest estimate each muscle has produced — the app's one
+ * estimate (`recordEstimate`: the reps in reserve count, at most 12 to failure
+ * and 3 in reserve), so a muscle's best is the best the exercise page shows.
+ */
 export const muscleStrength = (
   sets: readonly LoadedSet[],
   index: MuscleIndex,
@@ -198,7 +204,10 @@ export const muscleStrength = (
   const bestE1rm = new Map<MuscleHead, number>();
 
   for (const set of sets) {
-    const e1rm = estimate1Rm(set.weightKg, set.reps);
+    const e1rm = recordEstimate(
+      rateSet({ ...set, createdAt: new Date(set.at) }, 0),
+      isLoadless(index.get(set.exerciseId)?.equipment),
+    );
     for (const [head] of sharesFor(set, index)) {
       if (set.at > (lastAt.get(head) ?? 0)) lastAt.set(head, set.at);
       if (e1rm != null && e1rm > (bestE1rm.get(head) ?? 0)) bestE1rm.set(head, e1rm);

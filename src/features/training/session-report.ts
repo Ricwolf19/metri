@@ -1,10 +1,11 @@
 import type { PlannedSlot, SetLog, WorkoutLog } from '@/db/schema';
 
 import { setVolumeKg } from './load';
-import { estimate1Rm } from './progression';
+import type { ExerciseRecord } from './records';
 import { plannedSets } from './rest-summary';
 import { recordedDurationSeconds, sessionEndAt } from './session-end';
 import { sessionTiming, type SessionTiming } from './session-timing';
+import { bestStrength, comparableGain, rateSets, trendEstimate } from './strength';
 
 /**
  * What a finished session adds up to, as plain data: the summary screen and
@@ -22,13 +23,6 @@ export const topSetOf = <T extends WeightReps>(sets: readonly T[]): T | null =>
         : top,
     null,
   );
-
-/** The best estimated 1RM (Epley) of the sets; null when none gives one (no load, too many reps). */
-export const bestE1rmOf = (sets: readonly WeightReps[]): number | null =>
-  sets.reduce<number | null>((best, s) => {
-    const e1rm = estimate1Rm(s.weightKg, s.reps);
-    return e1rm != null && (best == null || e1rm > best) ? e1rm : best;
-  }, null);
 
 /** Planned sets missed on a slot: its skipped rows, or every row left of a skipped exercise. */
 export const missedSetsOf = (slot: PlannedSlot, done: number): number =>
@@ -54,9 +48,10 @@ export const durationText = (seconds: number): string => {
 
 /**
  * Why an exercise is the session's top one — `pickTopExercise` tries them in
- * this order: `progress` (its estimated 1RM rose the most against the previous
- * session of this split), `record` (no rise anywhere: the heaviest record of
- * the session, by estimated 1RM), `volume` (neither: the most volume moved).
+ * this order: `progress` (the biggest 8-week progress, `progressOf`: against
+ * the median of the comparable sessions before, at least 3 %), `record` (none
+ * progressed: the strongest record of the session), `volume` (neither: the
+ * most volume moved).
  */
 type TopReason = 'progress' | 'record' | 'volume';
 
@@ -67,8 +62,10 @@ export type SessionTop = {
   /** Its top set this session. */
   topKg: number;
   topReps: number;
-  /** `progress` only: the estimated 1RM against last time, as a fraction (0.04 = +4 %). */
+  /** `progress` only: the 8-week progress, as a fraction (0.04 = +4 %). */
   gain: number | null;
+  /** `record` only: the record, for its words (`recordReason`). */
+  record: ExerciseRecord | null;
   volumeKg: number;
 };
 
@@ -77,45 +74,41 @@ export type TopCandidate = {
   name: string;
   topKg: number;
   topReps: number;
-  isPr: boolean;
+  record: ExerciseRecord | null;
   volumeKg: number;
   setCount: number;
-  /** This session's best estimated 1RM. */
-  e1rmKg: number | null;
-  /** The best of the previous session of this split, when it trained the exercise. */
-  previousE1rmKg: number | null;
+  /** The 8-week progress (`progressOf`), when there is any. */
+  progress: number | null;
+  /** This session's best estimated max (`recordEstimate`). */
+  strengthKg: number | null;
 };
 
-/** Float noise below this is no gain: 100 × 6 twice is the same set. */
-const MIN_GAIN = 0.001;
-
-const asTop = (row: TopCandidate, reason: TopReason, gain: number | null): SessionTop => ({
+const asTop = (row: TopCandidate, reason: TopReason): SessionTop => ({
   exerciseId: row.exerciseId,
   name: row.name,
   reason,
   topKg: row.topKg,
   topReps: row.topReps,
-  gain,
+  gain: reason === 'progress' ? row.progress : null,
+  record: reason === 'record' ? row.record : null,
   volumeKg: row.volumeKg,
 });
 
 /** The exercise the session is remembered by (see `TopReason`); candidates in logging order. */
 export const pickTopExercise = (rows: readonly TopCandidate[]): SessionTop | null => {
-  let progress: { row: TopCandidate; gain: number } | null = null;
-  for (const row of rows) {
-    if (row.e1rmKg == null || !(row.previousE1rmKg != null && row.previousE1rmKg > 0)) continue;
-    const gain = row.e1rmKg / row.previousE1rmKg - 1;
-    if (gain > MIN_GAIN && (!progress || gain > progress.gain)) progress = { row, gain };
-  }
-  if (progress) return asTop(progress.row, 'progress', progress.gain);
-  const strength = (r: TopCandidate) => r.e1rmKg ?? r.topKg;
+  const progressed = rows.reduce<TopCandidate | null>(
+    (best, r) => (r.progress != null && (!best || r.progress > (best.progress ?? 0)) ? r : best),
+    null,
+  );
+  if (progressed) return asTop(progressed, 'progress');
+  const strength = (r: TopCandidate) => r.strengthKg ?? r.topKg;
   const record = rows
-    .filter((r) => r.isPr)
+    .filter((r) => r.record)
     .reduce<TopCandidate | null>(
       (best, r) => (!best || strength(r) > strength(best) ? r : best),
       null,
     );
-  if (record) return asTop(record, 'record', null);
+  if (record) return asTop(record, 'record');
   const most = rows.reduce<TopCandidate | null>(
     (best, r) =>
       !best ||
@@ -125,7 +118,7 @@ export const pickTopExercise = (rows: readonly TopCandidate[]): SessionTop | nul
         : best,
     null,
   );
-  return most ? asTop(most, 'volume', null) : null;
+  return most ? asTop(most, 'volume') : null;
 };
 
 /** One exercise of the session as the summary lists it. */
@@ -137,8 +130,13 @@ export type ReportExercise = {
   volumeKg: number;
   /** Planned sets it missed (skipped, or left when the session closed). */
   missed: number;
-  isPr: boolean;
-  /** Its top set the previous session of this split, and the estimated 1RM change since. */
+  /** The record it set this session (`sessionSummary`), worded by `recordReason`. */
+  record: ExerciseRecord | null;
+  /**
+   * Its top set the previous session of this split, and the estimated max's
+   * change since (`comparableGain`): null across rep ranges, reserves, or
+   * rated against unrated sets — a number is shown only when the two compare.
+   */
   vsLast: { weightKg: number; reps: number; e1rmGain: number | null } | null;
 };
 
@@ -183,9 +181,6 @@ const byExercise = (sets: readonly SetLog[]): Map<string, SetLog[]> => {
 
 const volumeOf = (sets: readonly SetLog[]): number => sets.reduce((n, s) => n + setVolumeKg(s), 0);
 
-const gainOf = (now: number | null, then: number | null): number | null =>
-  now != null && then != null && then > 0 ? now / then - 1 : null;
-
 /**
  * Everything the summary screen shows that the plain `sessionSummary` does
  * not: each exercise with its sets and what it missed, the comparison with the
@@ -196,15 +191,18 @@ export const buildSessionReport = ({
   log,
   sets,
   nameOf,
-  prIds,
+  records,
+  loadless,
   previous,
   defaultRestSeconds,
 }: {
   log: Pick<WorkoutLog, 'startedAt' | 'durationSeconds' | 'completedAt' | 'plannedSnapshot'>;
   sets: readonly SetLog[];
   nameOf: (exerciseId: string, fallback?: string) => string;
-  /** Exercises that set a record this session (`sessionSummary`). */
-  prIds: ReadonlySet<string>;
+  /** The records this session set (`sessionSummary`), by exercise. */
+  records: ReadonlyMap<string, ExerciseRecord>;
+  /** Exercises on body-weight kit: no estimate is read from them. */
+  loadless: ReadonlySet<string>;
   previous: {
     log: Pick<WorkoutLog, 'id' | 'weekNumber' | 'completedAt' | 'durationSeconds'>;
     sets: readonly SetLog[];
@@ -226,19 +224,21 @@ export const buildSessionReport = ({
   const exercises: ReportExercise[] = [...groups].map(([exerciseId, own]) => {
     const before = previousGroups.get(exerciseId);
     const thenTop = before ? topSetOf(before) : null;
+    const best = (list: readonly SetLog[]) =>
+      bestStrength(rateSets(list), trendEstimate, loadless.has(exerciseId));
     return {
       exerciseId,
       name: nameOf(exerciseId),
       sets: own,
       volumeKg: volumeOf(own),
       missed: missedByExercise.get(exerciseId) ?? 0,
-      isPr: prIds.has(exerciseId),
+      record: records.get(exerciseId) ?? null,
       vsLast:
         before && thenTop
           ? {
               weightKg: thenTop.weightKg,
               reps: thenTop.reps,
-              e1rmGain: gainOf(bestE1rmOf(own), bestE1rmOf(before)),
+              e1rmGain: comparableGain(best(own), best(before)),
             }
           : null,
     };
@@ -253,7 +253,7 @@ export const buildSessionReport = ({
       sets: [],
       volumeKg: 0,
       missed,
-      isPr: false,
+      record: null,
       vsLast: null,
     });
   }

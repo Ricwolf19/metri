@@ -193,14 +193,29 @@ describe('muscleStrength', () => {
 
   it('keeps the best estimate, not the latest', () => {
     const best = chestOf([
-      set({ weightKg: 100, reps: 5 }), // e1RM ≈ 116.7
-      set({ weightKg: 80, reps: 5 }),
+      set({ weightKg: 100, reps: 5, rir: 0 }), // 100 × (1 + 5/30) ≈ 116.7
+      set({ weightKg: 80, reps: 5, rir: 0 }),
     ]).bestE1rmKg;
     expect(best).toBeCloseTo(116.7, 1);
   });
 
-  it('ignores high-rep sets, where the Epley estimate stops being usable', () => {
-    // 20 reps would extrapolate to a wildly optimistic 1RM.
+  it('counts the reps in reserve: 100 × 5 with 2 left reads like a 7-rep max', () => {
+    expect(chestOf([set({ weightKg: 100, reps: 5, rir: 2 })]).bestE1rmKg).toBeCloseTo(123.3, 1);
+    // A single to failure is the weight itself, as the 1RM calculator reads it.
+    expect(chestOf([set({ weightKg: 140, reps: 1, isFailure: true })]).bestE1rmKg).toBe(140);
+  });
+
+  it('ignores sets too far from failure to claim a max', () => {
+    // 20 reps would extrapolate to a wildly optimistic 1RM; 4 in reserve is a guess.
     expect(chestOf([set({ weightKg: 60, reps: 20 })]).bestE1rmKg).toBeNull();
+    expect(chestOf([set({ weightKg: 100, reps: 5, rir: 4 })]).bestE1rmKg).toBeNull();
+  });
+
+  it('gives body-weight kit no estimate: the added load is not the load', () => {
+    const pullups = index({ pullup: { ...BENCH, equipment: 'bodyweight' } });
+    const chest = muscleStrength([set({ exerciseId: 'pullup', weightKg: 10 })], pullups, NOW).find(
+      (s) => s.head === 'chest',
+    )!;
+    expect(chest).toMatchObject({ daysSince: 0, bestE1rmKg: null });
   });
 });

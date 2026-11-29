@@ -6,15 +6,11 @@ import { Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { Card, EmptyState, PressableScale, SectionLabel } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
-import {
-  activeExercises,
-  buildExerciseSeries,
-  mostImproved,
-  type ExerciseSessionPoint,
-} from '@/features/training/exercise-trend';
+import { activeExercises, mostImproved } from '@/features/training/exercise-trend';
 import { exerciseDisplayName } from '@/features/training/labels';
 import { fromKgHalf } from '@/features/training/progression';
 import { exerciseSetsSinceQuery, groupByExercise } from '@/features/training/stats.repo';
+import { isLoadless, rateSessions, type RatedSession } from '@/features/training/strength';
 import { useI18n, useT } from '@/i18n';
 import { dateFromKey } from '@/features/training/dates';
 import { useEquipmentUnits } from '@/lib/useUnits';
@@ -31,8 +27,9 @@ const DAY_MS = 86_400_000;
 
 /**
  * What is moving: how many lifts were trained lately, and which ones raised
- * their estimated 1RM the most over the last three months. Every row opens the
- * exercise's own trend.
+ * their estimated max the most over the last three months — the app's one
+ * estimate, at comparable sets, a rise under normal variation left out
+ * (`mostImproved`). Every row opens the exercise's own trend.
  */
 export const ExerciseTrendsSection = ({ headerRight }: MetricsSectionProps) => {
   const router = useRouter();
@@ -53,11 +50,11 @@ export const ExerciseTrendsSection = ({ headerRight }: MetricsSectionProps) => {
     today,
   ]);
 
-  const { byExercise, names } = useMemo(() => {
+  const { byExercise, names, equipment } = useMemo(() => {
     const grouped = groupByExercise(rows);
-    const series = new Map<string, ExerciseSessionPoint[]>();
-    for (const [id, sessions] of grouped.sessions) series.set(id, buildExerciseSeries(sessions));
-    return { byExercise: series, names: grouped.names };
+    const rated = new Map<string, RatedSession[]>();
+    for (const [id, sessions] of grouped.sessions) rated.set(id, rateSessions(sessions));
+    return { byExercise: rated, names: grouped.names, equipment: grouped.equipment };
   }, [rows]);
   const now = dateFromKey(today).getTime() + DAY_MS;
   const active = activeExercises(byExercise, { windowDays: ACTIVE_DAYS, now });
@@ -65,6 +62,7 @@ export const ExerciseTrendsSection = ({ headerRight }: MetricsSectionProps) => {
     windowDays: IMPROVED_DAYS,
     minSessions: MIN_SESSIONS,
     now,
+    loadless: (id) => isLoadless(equipment.get(id)),
   }).slice(0, MAX_ROWS);
   const nameOf = (id: string) => exerciseDisplayName({ id, name: names.get(id) ?? id }, locale);
 

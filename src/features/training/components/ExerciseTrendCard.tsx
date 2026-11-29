@@ -9,6 +9,7 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { bestSetOf, prEvents, weeklyTops, type ExerciseSessionPoint } from '../exercise-trend';
 import { fromKgHalf } from '../progression';
+import { recordReason, setText } from '../summary-copy';
 
 type Metric = 'top' | 'e1rm' | 'volume';
 const METRICS: Metric[] = ['top', 'e1rm', 'volume'];
@@ -18,10 +19,12 @@ const WEEKS = 8;
 /**
  * One exercise over time: a measure per session (top set, estimated 1RM, or
  * volume) as the line, every set as a dot when the measure is the top set, and
- * a ring on each session that set a record. One measure, one axis — the control
- * swaps the measure instead of stacking three lines. Sessions are plotted by
- * ordinal, not by date: a lift trained twice a week and once a month must both
- * read as a line, and the first/last dates under the plot keep the span honest.
+ * a ring on each session that set a record (`records.ts`, with its reason in
+ * the list under it: the same star as the summary's). One measure, one axis —
+ * the control swaps the measure instead of stacking three lines. Sessions are
+ * plotted by ordinal, not by date: a lift trained twice a week and once a
+ * month must both read as a line, and the first/last dates under the plot
+ * keep the span honest.
  */
 export const ExerciseTrendCard = ({
   points,
@@ -32,7 +35,7 @@ export const ExerciseTrendCard = ({
 }) => {
   const t = useT();
   const { dayMonth } = useDateFormat();
-  const { num } = useNumberFormat();
+  const { num, style } = useNumberFormat();
   const [metric, setMetric] = useState<Metric>('top');
 
   const measure = (p: ExerciseSessionPoint): number | null =>
@@ -49,7 +52,7 @@ export const ExerciseTrendCard = ({
       : [];
   const markers = points.flatMap((p, i) => {
     const v = measure(p);
-    return p.isPr && v != null ? [{ x: i, y: shown(v) }] : [];
+    return p.record && v != null ? [{ x: i, y: shown(v) }] : [];
   });
 
   // Week by week, the glyph against the week before: the read the lifter asks
@@ -57,7 +60,10 @@ export const ExerciseTrendCard = ({
   const weeks = weeklyTops(points, { weeks: WEEKS });
   const bestSet = bestSetOf(points);
   const bestE1rm = Math.max(0, ...points.map((p) => p.e1rmKg ?? 0));
-  const records = prEvents(points).slice(-MAX_RECORDS).reverse();
+  const records = prEvents(points)
+    .slice(-MAX_RECORDS)
+    .reverse()
+    .flatMap((p) => (p.record ? [{ at: p.at, logId: p.logId, record: p.record }] : []));
   const first = points[0];
   const last = points[points.length - 1];
 
@@ -138,16 +144,16 @@ export const ExerciseTrendCard = ({
           <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
             {t('exHistory.records')}
           </Text>
+          {/* One line each, date · set · reason, wrapping rather than a third column. */}
           <View className="mt-1.5 gap-1">
             {records.map((r) => (
-              <View key={r.logId} className="flex-row items-center justify-between gap-3">
-                <Text className="shrink text-xs text-ink-400" numberOfLines={1}>
-                  {dayMonth(new Date(r.at))}
-                </Text>
-                <Text className="shrink-0 font-mono text-sm text-ink-100">
-                  {shownText(r.topKg)} {unit}
-                </Text>
-              </View>
+              <Text key={r.logId} className="text-xs leading-5 text-ink-400">
+                {dayMonth(new Date(r.at))} ·{' '}
+                <Text className="font-mono text-sm text-ink-100">
+                  {setText(r.record, unit, style)}
+                </Text>{' '}
+                · {recordReason(r.record, unit, t, style)}
+              </Text>
             ))}
           </View>
         </View>

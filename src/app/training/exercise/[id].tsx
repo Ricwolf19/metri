@@ -1,6 +1,6 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { StarIcon } from '@/components/icons';
@@ -34,6 +34,8 @@ import {
 } from '@/features/training/load';
 import { fromKgHalf } from '@/features/training/progression';
 import { exerciseHistoryQuery, groupSessions } from '@/features/training/stats.repo';
+import { isLoadless, rateSessions } from '@/features/training/strength';
+import { recordReason } from '@/features/training/summary-copy';
 import { useI18n, useT } from '@/i18n';
 import { mmss } from '@/lib/duration';
 import { numberText, type NumberStyle } from '@/lib/number-format';
@@ -108,12 +110,12 @@ const ExerciseHistory = () => {
     user?.id,
     id,
   ]);
-  const sessions = useMemo(() => groupSessions(rows), [rows]);
-  const points = useMemo(() => buildExerciseSeries(sessions), [sessions]);
-  const prLogIds = useMemo(
-    () => new Set(points.filter((p) => p.isPr).map((p) => p.logId)),
-    [points],
-  );
+  // Oldest first, rated as the summary rates them: a star here is the one it showed.
+  // (The React Compiler memoizes these on `rows` and the exercise's kit.)
+  const points = buildExerciseSeries(rateSessions(groupSessions(rows)), {
+    loadless: isLoadless(exercise?.equipment),
+  });
+  const newestFirst = [...points].reverse();
   const [setting, setSetting] = useState(() =>
     user && id ? getExerciseSetting(user.id, id) : null,
   );
@@ -274,7 +276,7 @@ const ExerciseHistory = () => {
         </FadeInUp>
       ) : null}
 
-      {sessions.length === 0 ? (
+      {points.length === 0 ? (
         <Card>
           <Text className="text-sm text-ink-400">{t('exHistory.empty')}</Text>
         </Card>
@@ -292,18 +294,28 @@ const ExerciseHistory = () => {
             </Text>
           )}
           <View className="gap-2">
-            {sessions.map((s, i) => (
+            {newestFirst.map((s, i) => (
               <FadeInUp key={s.logId} delay={Math.min(i, 6) * 40}>
                 <Card className="flex-row items-center py-3">
                   <Text className="w-16 shrink-0 text-xs text-ink-400">
-                    {dateLabel(s.completedAt)}
+                    {dateLabel(new Date(s.at))}
                   </Text>
-                  <Text className="flex-1 font-mono text-sm text-ink-100" numberOfLines={2}>
-                    {fmtSession(s.sets, unit, style)}
-                  </Text>
-                  {/* The star is the same record the finish modal announced. */}
-                  {prLogIds.has(s.logId) ? (
-                    <View className="ml-2 shrink-0" accessibilityLabel={t('exHistory.legendPr')}>
+                  <View className="min-w-0 flex-1">
+                    <Text className="font-mono text-sm text-ink-100" numberOfLines={2}>
+                      {fmtSession(s.sets, unit, style)}
+                    </Text>
+                    {/* The first two sessions set the baseline: a line under the sets, never a column. */}
+                    {s.baseline ? (
+                      <Text className="mt-0.5 text-xs text-ink-400">{t('exHistory.baseline')}</Text>
+                    ) : null}
+                  </View>
+                  {/* The star is the same record the summary announced, and says why. */}
+                  {s.record ? (
+                    <View
+                      accessible
+                      className="ml-2 shrink-0"
+                      accessibilityLabel={recordReason(s.record, unit, t, style)}
+                    >
                       <StarIcon color={brand} size={14} />
                     </View>
                   ) : null}

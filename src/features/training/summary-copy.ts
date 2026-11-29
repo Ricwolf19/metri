@@ -6,6 +6,7 @@ import type { Units } from '@/lib/storage';
 import { effortWords } from './labels';
 import { isPair } from './load';
 import { fromKgHalf } from './progression';
+import type { ExerciseRecord } from './records';
 import type { SessionTop } from './session-report';
 import { weightText } from './set-prefill';
 
@@ -29,7 +30,29 @@ export const signedPercent = (fraction: number, style: NumberStyle): string => {
 export const signedNumber = (value: number, style: NumberStyle): string =>
   numberText(value, style, { maxDecimals: 2, sign: true });
 
-/** Why the top exercise is the top one: the gain, the record, or its volume. */
+/**
+ * Why a set is a record, in words — the same reason on the summary, the share
+ * card and the exercise page: the best estimated max (with it), the heaviest
+ * weight ever, or the most reps at a weight (at body weight, for a 0 kg set).
+ */
+export const recordReason = (
+  record: ExerciseRecord,
+  unit: Units,
+  t: TFunction,
+  style: NumberStyle,
+): string => {
+  if (record.kind === 'e1rm' && record.e1rmKg != null) {
+    return t('record.e1rm', { value: weightText(record.e1rmKg, unit, style), unit });
+  }
+  if (record.kind === 'reps') {
+    return record.weightKg > 0
+      ? t('record.reps', { weight: weightText(record.weightKg, unit, style), unit })
+      : t('record.repsBodyweight');
+  }
+  return t('record.weight');
+};
+
+/** Why the top exercise is the top one: its 8-week progress, its record, or its volume. */
 export const topExerciseNote = (
   top: SessionTop,
   unit: Units,
@@ -39,7 +62,7 @@ export const topExerciseNote = (
   if (top.reason === 'progress' && top.gain != null) {
     return t('training.topProgress', { pct: signedPercent(top.gain, style) });
   }
-  if (top.reason === 'record') return t('training.topRecord');
+  if (top.reason === 'record' && top.record) return recordReason(top.record, unit, t, style);
   return t('training.topVolume', { volume: fromKgHalf(top.volumeKg, unit), unit });
 };
 

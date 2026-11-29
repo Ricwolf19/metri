@@ -12,6 +12,7 @@ import {
   Screen,
   SectionLabel,
   Stat,
+  TextLink,
 } from '@/components/ui';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
@@ -34,7 +35,7 @@ import {
   setLogsQuery,
   workoutQuery,
 } from '@/features/training/session.repo';
-import { setText, topExerciseNote } from '@/features/training/summary-copy';
+import { recordReason, setText, topExerciseNote } from '@/features/training/summary-copy';
 import { useI18n, useT } from '@/i18n';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -213,6 +214,19 @@ const SessionSummaryScreen = () => {
             {t('training.missedSets')}: {report.missedSets}
           </Text>
         ) : null}
+        {/* A record count of 0 on a first session is the rule, not a bad day: say so. */}
+        {summary.exercises.some((e) => e.baseline) ? (
+          <View className="gap-1">
+            <Text className="text-xs leading-4 text-ink-400">{t('record.baselineNote')}</Text>
+            <TextLink
+              size="sm"
+              label={t('record.howLink')}
+              onPress={() =>
+                router.push({ pathname: '/docs/[id]', params: { id: 'records-and-suggestions' } })
+              }
+            />
+          </View>
+        ) : null}
       </Card>
 
       {summary.top ? (
@@ -267,8 +281,11 @@ const SessionSummaryScreen = () => {
                   <Text numberOfLines={2} className="text-sm font-sans-medium text-ink-100">
                     {p.name}
                   </Text>
-                  <Text className="mt-0.5 text-xs text-ink-400">
-                    {setText({ weightKg: p.topKg, reps: p.topReps }, unit, style)}
+                  {/* The record set and why it is one — the reason the exercise page gives. */}
+                  <Text className="mt-0.5 text-xs leading-4 text-ink-400">
+                    {p.record
+                      ? `${setText(p.record, unit, style)} · ${recordReason(p.record, unit, t, style)}`
+                      : setText({ weightKg: p.topKg, reps: p.topReps }, unit, style)}
                   </Text>
                 </View>
               </View>

@@ -36,7 +36,10 @@ export const sessionReport = (
       sets: workingSetsOf(logId),
       nameOf: (id, fallback) =>
         names.get(id) ?? exerciseDisplayName({ id, name: fallback ?? id }, locale),
-      prIds: new Set(summary.exercises.filter((e) => e.isPr).map((e) => e.exerciseId)),
+      records: new Map(
+        summary.exercises.flatMap((e) => (e.record ? [[e.exerciseId, e.record] as const] : [])),
+      ),
+      loadless: new Set(summary.exercises.filter((e) => e.loadless).map((e) => e.exerciseId)),
       previous: previousSplitSession(log),
       // What the session screen rests a slot with none planned at.
       defaultRestSeconds: DEFAULT_REST,

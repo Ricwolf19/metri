@@ -58,13 +58,15 @@ const candidate = (over: Partial<TopCandidate> & { exerciseId: string }): TopCan
   name: over.exerciseId,
   topKg: 100,
   topReps: 5,
-  isPr: false,
+  record: null,
   volumeKg: 1000,
   setCount: 3,
-  e1rmKg: null,
-  previousE1rmKg: null,
+  progress: null,
+  strengthKg: null,
   ...over,
 });
+
+const heaviest = { kind: 'weight' as const, weightKg: 100, reps: 5, e1rmKg: 116.7 };
 
 describe('topSetOf', () => {
   it('is the heaviest set, a tie going to more reps', () => {
@@ -76,23 +78,41 @@ describe('topSetOf', () => {
 });
 
 describe('pickTopExercise', () => {
-  it('is the biggest estimated 1RM gain against last time on this split', () => {
+  it('is the biggest 8-week progress, ahead of any record', () => {
     const top = pickTopExercise([
-      candidate({ exerciseId: 'bench', e1rmKg: 105, previousE1rmKg: 100 }),
-      candidate({ exerciseId: 'squat', e1rmKg: 150, previousE1rmKg: 140, isPr: true }),
+      candidate({ exerciseId: 'bench', progress: 0.04 }),
+      candidate({ exerciseId: 'squat', progress: 0.07, record: heaviest }),
+      candidate({ exerciseId: 'deadlift', record: heaviest, strengthKg: 200 }),
       candidate({ exerciseId: 'row', volumeKg: 9000 }),
     ]);
-    expect(top).toMatchObject({ exerciseId: 'squat', reason: 'progress' });
-    expect(top?.gain).toBeCloseTo(150 / 140 - 1);
+    expect(top).toMatchObject({
+      exerciseId: 'squat',
+      reason: 'progress',
+      gain: 0.07,
+      record: null,
+    });
   });
 
-  it('with no gain anywhere, the heaviest record of the session, by estimated 1RM', () => {
+  it('with no progress anywhere, the strongest record of the session, carrying its words', () => {
+    const curl = { kind: 'reps' as const, weightKg: 40, reps: 13, e1rmKg: null };
     const top = pickTopExercise([
-      candidate({ exerciseId: 'bench', e1rmKg: 100, previousE1rmKg: 100 }),
-      candidate({ exerciseId: 'curl', isPr: true, e1rmKg: 40 }),
-      candidate({ exerciseId: 'deadlift', isPr: true, e1rmKg: 180 }),
+      candidate({ exerciseId: 'bench' }),
+      candidate({ exerciseId: 'curl', record: curl, strengthKg: 50 }),
+      candidate({ exerciseId: 'deadlift', record: heaviest, strengthKg: 180 }),
     ]);
-    expect(top).toMatchObject({ exerciseId: 'deadlift', reason: 'record', gain: null });
+    expect(top).toMatchObject({
+      exerciseId: 'deadlift',
+      reason: 'record',
+      gain: null,
+      record: heaviest,
+    });
+    // With no estimate, the record's top weight decides.
+    expect(
+      pickTopExercise([
+        candidate({ exerciseId: 'dips', record: curl, topKg: 20 }),
+        candidate({ exerciseId: 'pullups', record: curl, topKg: 10 }),
+      ]),
+    ).toMatchObject({ exerciseId: 'dips', reason: 'record' });
   });
 
   it('with neither, the most volume (a tie going to more sets)', () => {
@@ -105,10 +125,12 @@ describe('pickTopExercise', () => {
     ).toMatchObject({ exerciseId: 'b', reason: 'volume' });
   });
 
-  it('a lighter session than last time is no "progress": it falls through to volume', () => {
-    expect(
-      pickTopExercise([candidate({ exerciseId: 'bench', e1rmKg: 95, previousE1rmKg: 100 })]),
-    ).toMatchObject({ reason: 'volume' });
+  it('with no progress and no record it falls through to volume', () => {
+    expect(pickTopExercise([candidate({ exerciseId: 'bench', strengthKg: 120 })])).toMatchObject({
+      reason: 'volume',
+      gain: null,
+      record: null,
+    });
   });
 
   it('is null with nothing logged', () => {
@@ -164,14 +186,17 @@ describe('buildSessionReport', () => {
       log,
       sets,
       nameOf,
-      prIds: new Set(['row']),
+      records: new Map([['row', { kind: 'weight', weightKg: 80, reps: 8, e1rmKg: null }]]),
+      loadless: new Set(),
       previous: null,
       defaultRestSeconds: 120,
     });
-    expect(report.exercises.map((e) => [e.exerciseId, e.sets.length, e.missed, e.isPr])).toEqual([
-      ['bench', 3, 0, false],
-      ['row', 2, 1, true],
-      ['fly', 0, 3, false],
+    expect(
+      report.exercises.map((e) => [e.exerciseId, e.sets.length, e.missed, e.record?.kind ?? null]),
+    ).toEqual([
+      ['bench', 3, 0, null],
+      ['row', 2, 1, 'weight'],
+      ['fly', 0, 3, null],
     ]);
     // A missed exercise keeps its plan name when the catalog has none to give.
     expect(report.exercises[2].name).toBe('Cable fly');
@@ -196,7 +221,8 @@ describe('buildSessionReport', () => {
       log,
       sets,
       nameOf,
-      prIds: new Set(),
+      records: new Map(),
+      loadless: new Set(),
       previous,
       defaultRestSeconds: 120,
     });
@@ -214,12 +240,41 @@ describe('buildSessionReport', () => {
     expect(report.exercises.find((e) => e.exerciseId === 'fly')?.vsLast).toBeNull();
   });
 
+  it('shows an estimate change only between sets that compare', () => {
+    const previous = (prior: SetLog[]) => ({
+      log: {
+        id: 'l0',
+        weekNumber: 1,
+        completedAt: new Date(T - 7 * 24 * 60 * MIN),
+        durationSeconds: 0,
+      },
+      sets: prior,
+    });
+    const gain = (prior: SetLog[], loadless: ReadonlySet<string> = new Set()) =>
+      buildSessionReport({
+        log,
+        sets,
+        nameOf,
+        records: new Map(),
+        loadless,
+        previous: previous(prior),
+        defaultRestSeconds: 120,
+      }).exercises.find((e) => e.exerciseId === 'bench')?.vsLast?.e1rmGain;
+    // Today's bench is unrated 5s; against 12s (another rep range) nothing compares.
+    expect(gain([set('bench', 70, 12, -10000)])).toBeNull();
+    // Nor against a rated set: rated with rated, unrated with unrated.
+    expect(gain([set('bench', 95, 5, -10000, { rir: 2 })])).toBeNull();
+    // Body-weight kit has no estimate to compare.
+    expect(gain([set('bench', 95, 5, -10000)], new Set(['bench']))).toBeNull();
+  });
+
   it('leaves the length out of the comparison when last time was a session left open', () => {
     const report = buildSessionReport({
       log,
       sets,
       nameOf,
-      prIds: new Set(),
+      records: new Map(),
+      loadless: new Set(),
       previous: {
         log: {
           id: 'l0',
@@ -239,7 +294,8 @@ describe('buildSessionReport', () => {
       log,
       sets,
       nameOf,
-      prIds: new Set(),
+      records: new Map(),
+      loadless: new Set(),
       previous: null,
       defaultRestSeconds: 120,
     });
@@ -256,7 +312,8 @@ describe('buildSessionReport', () => {
         log,
         sets: [],
         nameOf,
-        prIds: new Set(),
+        records: new Map(),
+        loadless: new Set(),
         previous: null,
         defaultRestSeconds: 120,
       }).timing,

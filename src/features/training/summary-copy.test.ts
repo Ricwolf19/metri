@@ -5,6 +5,7 @@ import type { TFunction } from '@/i18n';
 import type { SessionTop } from './session-report';
 import {
   loggedSetText,
+  recordReason,
   setText,
   signedNumber,
   signedPercent,
@@ -23,6 +24,7 @@ const top = (over: Partial<SessionTop>): SessionTop => ({
   topKg: 120,
   topReps: 5,
   gain: null,
+  record: null,
   volumeKg: 1800,
   ...over,
 });
@@ -49,14 +51,41 @@ describe('signed numbers', () => {
 });
 
 describe('topExerciseNote', () => {
-  it('says why the exercise is the top one', () => {
+  it('says why the exercise is the top one: its 8-week progress, its record, its volume', () => {
     expect(topExerciseNote(top({ reason: 'progress', gain: 0.05 }), 'kg', t, CP)).toBe(
       'training.topProgress:{"pct":"+5 %"}',
     );
-    expect(topExerciseNote(top({ reason: 'record' }), 'kg', t, CP)).toBe('training.topRecord');
+    const record = { kind: 'weight' as const, weightKg: 120, reps: 5, e1rmKg: 140 };
+    expect(topExerciseNote(top({ reason: 'record', record }), 'kg', t, CP)).toBe('record.weight');
     // The volume goes in as a number: `t` writes it in the lifter's style.
     expect(topExerciseNote(top({}), 'lb', t, CP)).toBe(
       'training.topVolume:{"volume":3968.5,"unit":"lb"}',
+    );
+  });
+});
+
+describe('recordReason', () => {
+  it("words each kind of record, in the display unit and the lifter's style", () => {
+    expect(
+      recordReason({ kind: 'e1rm', weightKg: 97.5, reps: 8, e1rmKg: 123.5 }, 'kg', t, CP),
+    ).toBe('record.e1rm:{"value":"123.5","unit":"kg"}');
+    expect(
+      recordReason(
+        { kind: 'e1rm', weightKg: 97.5, reps: 8, e1rmKg: 123.5 },
+        'kg',
+        t,
+        'point-comma',
+      ),
+    ).toBe('record.e1rm:{"value":"123,5","unit":"kg"}');
+    expect(
+      recordReason({ kind: 'weight', weightKg: 102.5, reps: 1, e1rmKg: 102.5 }, 'kg', t, CP),
+    ).toBe('record.weight');
+    expect(recordReason({ kind: 'reps', weightKg: 40, reps: 13, e1rmKg: null }, 'lb', t, CP)).toBe(
+      'record.reps:{"weight":"88","unit":"lb"}',
+    );
+    // A body-weight set's reps are not "at 0 kg".
+    expect(recordReason({ kind: 'reps', weightKg: 0, reps: 11, e1rmKg: null }, 'kg', t, CP)).toBe(
+      'record.repsBodyweight',
     );
   });
 });

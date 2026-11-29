@@ -9,12 +9,13 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import type { ReportExercise } from '../session-report';
-import { loggedSetText } from '../summary-copy';
+import { loggedSetText, recordReason } from '../summary-copy';
 
 /**
  * The session summary's exercises, each with its sets as they were logged
  * (weight × reps @ effort, in the session's effort mode); a record wears a
- * star, and what was missed stays in red, in words.
+ * star that says why ("Heaviest ever"), and what was missed stays in red, in
+ * words.
  */
 export const SummaryExerciseSets = ({
   exercises,
@@ -39,8 +40,8 @@ export const SummaryExerciseSets = ({
             >
               {e.name}
             </Text>
-            {e.isPr ? (
-              <View accessible accessibilityLabel={t('training.topRecord')}>
+            {e.record ? (
+              <View accessible accessibilityLabel={recordReason(e.record, unit, t, style)}>
                 <StarIcon color={brand} size={14} />
               </View>
             ) : null}
