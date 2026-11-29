@@ -246,10 +246,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   fade must match the fill under it, so whatever PAINTS a fill declares it: `Card` (by its
   `surface`) and `Sheet` wrap their content in `<OnSurface>` (`components/ui/surface.tsx`; nothing
   declared = ink-900), a one-off box wraps its strips in `<OnSurface surface=…>`, and a
-  `ScrollRow`/`ScrollArea` placed straight on one takes `surface`. The gradient is RN's native
-  `experimental_backgroundImage` (New Architecture), never a new dependency, its colours from the
-  tokens. **A strip runs to its surface's edge** (owner's report 2026-11-24: content stopped at the
-  padding line and its fade left a band of bare background beside the edge): one that spans its
+  `ScrollRow`/`ScrollArea` placed straight on one takes `surface`. A TRANSLUCENT fill
+  (`bg-red-500/10`, `bg-ink-850/40`) is declared as `<OnSurface tint={{ token, alpha }}>`
+  beside its class, and the fade ends in that tint laid over the surface beneath it
+  (`tintedFill`: one opaque colour computed from the tokens, never raw hex — a Tailwind stock
+  colour the app tints with, like `--red-500`, gets its channels in `tokens.ts`). Owner's
+  report: fading into the card instead, the skipped set's red row ended in a dark band. The
+  gradient is RN's native `experimental_backgroundImage` (New Architecture), never a new
+  dependency, its colours from the tokens. **A strip runs to its surface's edge** (owner's
+  report 2026-11-24: content stopped at the padding line and its fade left a band of bare
+  background beside the edge): one that spans its
   container's full padded width passes `bleed` = that padding (`gutter.ts`: `SCREEN_GUTTER` px-5,
   `CARD_GUTTER` p-5, `TIGHT_GUTTER` p-4, `SHEET_GUTTER` the sheet body's 20 — rem is 14, so px-5
   is 17.5) and its content keeps the same padding inside, so nothing moves at rest. Never bleed a

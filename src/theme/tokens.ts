@@ -35,6 +35,10 @@ export const THEME_VARS: Record<string, string> = {
   '--brand': '190 248 43', // lime-400 — CTA / active
   '--brand-contrast': '8 9 13', // ink-950 — text on brand fills
   '--info': '56 189 248', // sky-400 — informational, never "active"
+  // Tailwind's own red-500, which the `red-500` classes still read: listed so
+  // what is painted with it can be computed (a tinted row's fill under an edge
+  // fade, `edge-fade.ts`; the hold button's soft leading edge).
+  '--red-500': '239 68 68',
 };
 
 const channels = (token: string): number[] => (THEME_VARS[token] ?? '0 0 0').split(' ').map(Number);

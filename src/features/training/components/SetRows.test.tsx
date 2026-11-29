@@ -1,11 +1,14 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
+import { Card } from '@/components/ui';
+import { surfaceFill, tintedFill } from '@/components/ui/edge-fade';
 import type { SetLog } from '@/db/schema';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
-import { LoggedRow } from './SetRows';
+import { LoggedRow, PendingRow, SkippedRow } from './SetRows';
 
 const logged = (patch: Partial<SetLog> = {}): SetLog => ({
   id: 'set-2',
@@ -95,5 +98,50 @@ describe('LoggedRow', () => {
       <LoggedRow label="2" logged={logged({ rir: 3 })} unit="kg" effortMode="free" />,
     );
     expect(screen.getByText(/× 8 @ RIR 3/)).toBeTruthy();
+  });
+});
+
+type Gradient = { colorStops: { color: string }[] };
+
+/** The row's line overflows, so its far edge fades: the colour that fade ends in. */
+const fadeColour = async (): Promise<string> => {
+  const [line] = screen.container.queryAll((n) => n.type === 'RCTScrollView');
+  await fireEvent(line, 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 200, height: 40 } },
+  });
+  await fireEvent(line, 'contentSizeChange', 600, 40);
+  const [fade] = screen.container.queryAll(
+    (n) => !!StyleSheet.flatten(n.props.style)?.experimental_backgroundImage,
+  );
+  const [gradient] = StyleSheet.flatten(fade.props.style)
+    .experimental_backgroundImage as Gradient[];
+  return gradient.colorStops[0].color;
+};
+
+const rgba = (fill: string) => `rgba(${fill.split(' ').join(',')},1)`;
+
+// The owner's report: the skipped row's red ended in a dark band — its line
+// faded into the card (ink-800) instead of the red laid over it.
+describe('a tinted row', () => {
+  it('fades a skipped set into its red over the card, not into the card', async () => {
+    settings.setLocale('en');
+    await renderWithProviders(
+      <Card>
+        <SkippedRow label="3" text="Skipped · counts as missed" onRestore={jest.fn()} />
+      </Card>,
+    );
+    const red = tintedFill(surfaceFill('raised'), { token: '--red-500', alpha: 0.1 });
+    expect(await fadeColour()).toBe(rgba(red));
+    expect(await fadeColour()).not.toBe(rgba(surfaceFill('raised')));
+  });
+
+  it('fades a pending set into its own dimmed fill', async () => {
+    await renderWithProviders(
+      <Card>
+        <PendingRow label="4" legend="12 reps @ RIR 2" />
+      </Card>,
+    );
+    const pending = tintedFill(surfaceFill('raised'), { token: '--ink-850', alpha: 0.4 });
+    expect(await fadeColour()).toBe(rgba(pending));
   });
 });

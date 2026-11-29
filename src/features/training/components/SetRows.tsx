@@ -1,7 +1,8 @@
 import { Pressable, Text, View, type AccessibilityActionEvent } from 'react-native';
 
 import { CheckIcon, EditIcon, SkipIcon, XIcon } from '@/components/icons';
-import { ScrollRow } from '@/components/ui';
+import { OnSurface, ScrollRow } from '@/components/ui';
+import type { Tint } from '@/components/ui/edge-fade';
 import type { EffortMode, SetLog } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -24,16 +25,37 @@ import { WeightButton } from './WeightButton';
 const ROW = 'min-h-11 flex-row items-center rounded-field';
 
 /**
- * The row's text line: fills what the label and the control leave, scrolls
- * past it. A logged row paints the card's inset fill, so its fade says so.
+ * The translucent fills of the skipped and pending rows, as their classes
+ * paint them (`bg-red-500/10`, `bg-ink-850/40`): change a class, change its
+ * tint. The line's fade ends in the fill laid over the card, not in the card —
+ * the skipped row's red used to end in a dark band.
  */
-const RowLine = ({ children, sunken }: { children: React.ReactNode; sunken?: boolean }) => (
-  <View className="min-w-0 flex-1">
-    <ScrollRow className="items-center pr-2" surface={sunken ? 'sunken' : undefined}>
-      {children}
-    </ScrollRow>
-  </View>
-);
+const SKIPPED_TINT: Tint = { token: '--red-500', alpha: 0.1 };
+const PENDING_TINT: Tint = { token: '--ink-850', alpha: 0.4 };
+
+/**
+ * The row's text line: fills what the label and the control leave, scrolls
+ * past it, and fades into whatever the row paints — the card's inset fill on a
+ * logged row (`sunken`), a tint over the card on a skipped or pending one.
+ */
+const RowLine = ({
+  children,
+  sunken,
+  tint,
+}: {
+  children: React.ReactNode;
+  sunken?: boolean;
+  tint?: Tint;
+}) => {
+  const line = (
+    <View className="min-w-0 flex-1">
+      <ScrollRow className="items-center pr-2" surface={sunken ? 'sunken' : undefined}>
+        {children}
+      </ScrollRow>
+    </View>
+  );
+  return tint ? <OnSurface tint={tint}>{line}</OnSurface> : line;
+};
 
 /**
  * A planned set the lifter skipped: it counts as missed; the X restores it —
@@ -59,7 +81,7 @@ export const SkippedRow = ({
         <SkipIcon color={MISSED} size={12} />
       </View>
       <Text className="w-7 text-xs font-sans-semibold text-red-400">{label}</Text>
-      <RowLine>
+      <RowLine tint={SKIPPED_TINT}>
         <Text numberOfLines={1} className="text-xs text-red-400">
           {text}
         </Text>
@@ -85,7 +107,7 @@ export const SkippedRow = ({
 export const PendingRow = ({ label, legend }: { label: string; legend: string | null }) => (
   <View className={`${ROW} bg-ink-850/40 px-3 py-2.5`}>
     <Text className="w-7 text-xs font-sans-semibold text-ink-500">{label}</Text>
-    <RowLine>
+    <RowLine tint={PENDING_TINT}>
       <Text numberOfLines={1} className="text-xs text-ink-500">
         {legend}
       </Text>

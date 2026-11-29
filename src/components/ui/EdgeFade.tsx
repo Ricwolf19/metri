@@ -1,8 +1,8 @@
 import { View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
-import { fadeStyle, type FadeEdge, type Surface } from './edge-fade';
-import { useSurface } from './surface';
+import { fadeStyle, surfaceFill, type FadeEdge, type Surface } from './edge-fade';
+import { useFill } from './surface';
 
 type Props = {
   edge: FadeEdge;
@@ -25,8 +25,8 @@ type Props = {
  * the keyboard), never touchable, and an empty view a screen reader passes over.
  */
 export const EdgeFade = ({ edge, surface, covered }: Props) => {
-  const declared = useSurface();
-  const style = fadeStyle(surface ?? declared, edge);
+  const declared = useFill();
+  const style = fadeStyle(surface ? surfaceFill(surface) : declared, edge);
   return covered ? (
     <RidingFade style={style} covered={covered} />
   ) : (
