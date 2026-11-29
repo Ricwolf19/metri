@@ -40,6 +40,9 @@ type WidgetCopy = {
   badge: string;
   streak: string;
   tdee: string;
+  /** The TDEE in the lifter's number style ("2,450"). Optional: a snapshot from
+   * an older build has none, and draws the bare number. */
+  tdeeValue?: string;
   monthly: string;
   empty: string;
   emptyHint: string;

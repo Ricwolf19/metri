@@ -26,7 +26,7 @@ export const resolveLocale = (): Locale => settings.getLocale() ?? deviceLocale(
 
 /** The number style outside React (the widget, notification copy): the stored format, read
  * for the locale the copy is in. Screens use `useNumberFormat`. */
-const storedNumberStyle = (locale: Locale = resolveLocale()): NumberStyle =>
+export const storedNumberStyle = (locale: Locale = resolveLocale()): NumberStyle =>
   resolveNumberStyle(settings.getNumberFormat(), locale);
 
 export const LOCALES: { value: Locale; key: TranslationKey }[] = [

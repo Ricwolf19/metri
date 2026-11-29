@@ -17,7 +17,14 @@ import { nextPendingSplit, weekdayOfDate } from '@/features/training/schedule';
 import { completedDaysQuery } from '@/features/training/session.repo';
 import { sessionState } from '@/features/training/session-state';
 import { monthlyWorkouts } from '@/features/training/stats.repo';
-import { resolveLocale, tFor, type TFunction, type TranslationKey } from '@/i18n';
+import {
+  resolveLocale,
+  storedNumberStyle,
+  tFor,
+  type TFunction,
+  type TranslationKey,
+} from '@/i18n';
+import { numberText } from '@/lib/number-format';
 import { session } from '@/lib/storage';
 
 import { currentWeekKeys, weekA11yLabel, type WeekDay, type WidgetSnapshot } from './snapshot';
@@ -75,10 +82,13 @@ export const computeWidgetSnapshot = (now = new Date()): WidgetSnapshot | null =
   if (!userId) return null;
   // The device language when none was picked — the same rule as the app.
   const locale = resolveLocale();
-  const t = tFor(locale);
+  // No provider here: the number style is the stored one, like the language.
+  const style = storedNumberStyle(locale);
+  const t = tFor(locale, style);
 
   const today = localDateKey(now);
   const [row] = db.select({ tdee: users.tdee }).from(users).where(eq(users.id, userId)).all();
+  const tdee = row?.tdee ?? null;
   const [day] = dayQuery(userId, today).all();
   const todayStatus = day?.status ?? 'none';
 
@@ -93,7 +103,7 @@ export const computeWidgetSnapshot = (now = new Date()): WidgetSnapshot | null =
   const live = liveSession(t);
 
   return {
-    tdee: row?.tdee ?? null,
+    tdee,
     today: todayStatus,
     streak,
     week,
@@ -104,6 +114,7 @@ export const computeWidgetSnapshot = (now = new Date()): WidgetSnapshot | null =
       badge: live ? t('widget.live') : t(TODAY_KEY[todayStatus]),
       streak: t(streak === 1 ? 'widget.streakOne' : 'widget.streak', { n: streak }),
       tdee: t('widget.tdee'),
+      ...(tdee != null ? { tdeeValue: numberText(Math.round(tdee), style) } : {}),
       monthly: t('widget.monthly'),
       empty: t('widget.noProgram'),
       emptyHint: t('widget.noProgramHint'),

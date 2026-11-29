@@ -256,7 +256,7 @@ export const MetriWidget = ({ snapshot, height }: MetriWidgetProps) => {
               style={{ flexDirection: 'row', alignItems: 'flex-end' }}
             >
               <TextWidget
-                text={`${Math.round(snapshot.tdee)}`}
+                text={snapshot.copy.tdeeValue ?? `${Math.round(snapshot.tdee)}`}
                 style={{ fontSize: 13, fontWeight: 'bold', color: C.text }}
               />
               <TextWidget

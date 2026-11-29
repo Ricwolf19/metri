@@ -6,6 +6,7 @@ import { Card, PressableScale, Stat } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 /**
@@ -15,6 +16,7 @@ import { useTheme } from '@/theme/theme-context';
  */
 export const EnergyCard = () => {
   const t = useT();
+  const { num } = useNumberFormat();
   const router = useRouter();
   const { user } = useAuth();
   const { brand } = useTheme();
@@ -59,8 +61,8 @@ export const EnergyCard = () => {
         </Text>
       </View>
       <View className="flex-row">
-        <Stat label={t('home.bmr')} value={String(Math.round(bmr))} unit={t('home.kcalDay')} />
-        <Stat label={t('home.tdee')} value={String(Math.round(tdee))} unit={t('home.kcalDay')} />
+        <Stat label={t('home.bmr')} value={num(Math.round(bmr))} unit={t('home.kcalDay')} />
+        <Stat label={t('home.tdee')} value={num(Math.round(tdee))} unit={t('home.kcalDay')} />
       </View>
       <Text className="mt-4 text-xs text-ink-400">
         {user.activityLevel ? t(`activity.${user.activityLevel}`) : ''} ·{' '}
