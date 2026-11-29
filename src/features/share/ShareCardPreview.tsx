@@ -2,17 +2,15 @@ import { useWindowDimensions, View } from 'react-native';
 
 import { ShareIcon } from '@/components/icons';
 import {
-  CARD_WIDTH,
-  cardRatio,
   PressableScale,
-  ScaledCard,
   SCREEN_GUTTER,
-  ShareCard,
   type SessionFormat,
   type ShareCardModel,
 } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
+
+import { ScaledShareCard } from './ScaledShareCard';
 
 /** The preview never takes more than this share of the window's height. */
 const PREVIEW_HEIGHT = 0.44;
@@ -43,15 +41,12 @@ export const ShareCardPreview = ({
       accessibilityHint={t('share.previewHint')}
       className="self-center"
     >
-      <ScaledCard
-        width={CARD_WIDTH}
-        height={CARD_WIDTH * cardRatio(model.look, format)}
+      <ScaledShareCard
+        model={model}
+        format={format}
         maxWidth={width - 2 * SCREEN_GUTTER}
         maxHeight={height * PREVIEW_HEIGHT}
-        transparent={model.look === 'sticker'}
-      >
-        <ShareCard model={model} format={format} />
-      </ScaledCard>
+      />
       <View
         pointerEvents="none"
         className="absolute bottom-3 right-3 h-11 w-11 items-center justify-center rounded-full bg-brand"

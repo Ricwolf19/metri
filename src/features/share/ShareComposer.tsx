@@ -4,12 +4,8 @@ import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { ShareIcon } from '@/components/icons';
 import {
   Button,
-  CARD_WIDTH,
-  cardRatio,
-  ScaledCard,
   ScrollArea,
   SegmentedControl,
-  ShareCard,
   SHEET_GUTTER,
   useToast,
   type SessionFormat,
@@ -23,6 +19,7 @@ import { useTheme } from '@/theme/theme-context';
 
 import { composerPreviewHeight, exportSize, settledPage } from './composer';
 import { sessionShareModel, shareLooks, type SessionShareData } from './models';
+import { ScaledShareCard } from './ScaledShareCard';
 
 const FORMATS: SessionFormat[] = ['story', 'square'];
 
@@ -91,19 +88,13 @@ export const ShareComposer = ({ data }: { data: SessionShareData }) => {
                 style={{ width: pageWidth, height: previewHeight }}
                 className="items-center justify-center"
               >
-                <ScaledCard
-                  width={CARD_WIDTH}
-                  height={CARD_WIDTH * cardRatio(l, format)}
+                <ScaledShareCard
+                  ref={l === look ? ref : undefined}
+                  model={sessionShareModel({ ...data, look: l, format, t, style })}
+                  format={format}
                   maxWidth={pageWidth - 2 * SHEET_GUTTER}
                   maxHeight={previewHeight}
-                  transparent={l === 'sticker'}
-                >
-                  <ShareCard
-                    ref={l === look ? ref : undefined}
-                    model={sessionShareModel({ ...data, look: l, format, t, style })}
-                    format={format}
-                  />
-                </ScaledCard>
+                />
               </View>
             ))}
           </ScrollView>
