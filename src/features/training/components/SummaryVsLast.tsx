@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Card } from '@/components/ui';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { fromKgHalf } from '../progression';
 import { durationText, topSetOf } from '../session-report';
@@ -34,6 +35,7 @@ const signedDuration = (seconds: number): string => {
  */
 export const SummaryVsLast = ({ report, unit }: { report: FullSessionReport; unit: Units }) => {
   const t = useT();
+  const { style } = useNumberFormat();
   const vs = report.vsLast;
   if (!vs) {
     return (
@@ -48,13 +50,13 @@ export const SummaryVsLast = ({ report, unit }: { report: FullSessionReport; uni
       <DeltaRow
         label={t('training.summaryVolume')}
         value={[
-          `${signedNumber(fromKgHalf(vs.volumeDeltaKg, unit))} ${unit}`,
-          vs.volumeGain != null ? signedPercent(vs.volumeGain) : null,
+          `${signedNumber(fromKgHalf(vs.volumeDeltaKg, unit), style)} ${unit}`,
+          vs.volumeGain != null ? signedPercent(vs.volumeGain, style) : null,
         ]
           .filter(Boolean)
           .join(' · ')}
       />
-      <DeltaRow label={t('training.summarySets')} value={signedNumber(vs.setsDelta)} />
+      <DeltaRow label={t('training.summarySets')} value={signedNumber(vs.setsDelta, style)} />
       {vs.durationDeltaSeconds != null ? (
         <DeltaRow
           label={t('training.summaryDuration')}
@@ -69,9 +71,9 @@ export const SummaryVsLast = ({ report, unit }: { report: FullSessionReport; uni
           {/* Then → now on its own line under the name; the e1RM change closes it. */}
           <Text className="mt-0.5 text-xs leading-4 text-ink-400">
             {[
-              `${setText(e.vsLast!, unit)} → ${setText(topSetOf(e.sets)!, unit)}`,
+              `${setText(e.vsLast!, unit, style)} → ${setText(topSetOf(e.sets)!, unit, style)}`,
               e.vsLast!.e1rmGain != null
-                ? t('training.summaryE1rm', { pct: signedPercent(e.vsLast!.e1rmGain) })
+                ? t('training.summaryE1rm', { pct: signedPercent(e.vsLast!.e1rmGain, style) })
                 : null,
             ]
               .filter(Boolean)

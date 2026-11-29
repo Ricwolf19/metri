@@ -10,8 +10,10 @@ import { useAuth } from '@/features/auth/auth-context';
 import { sessionShareModel, type ShareModel } from '@/features/share/models';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { useI18n, useT, type TFunction, type TranslationKey } from '@/i18n';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 import { settings, type Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
@@ -38,11 +40,11 @@ const STATUS_CHOICES: { status: TrainingDayStatus; key: TranslationKey }[] = [
   { status: 'skipped', key: 'adherence.skipped' },
 ];
 
-const fmtSet = (s: LoggedSet, unit: Units, t: TFunction): string => {
-  const base = `${fromKgHalf(s.weightKg, unit)}×${s.reps}`;
+const fmtSet = (s: LoggedSet, unit: Units, t: TFunction, style: NumberStyle): string => {
+  const base = `${numberText(fromKgHalf(s.weightKg, unit), style)}×${s.reps}`;
   if (s.isFailure) return `${base} ${t('set.failureShort')}`;
   if (s.rir != null) return `${base} ${t('intensity.rir')}${s.rir}`;
-  if (s.rpe != null) return `${base} ${t('intensity.rpe')}${s.rpe}`;
+  if (s.rpe != null) return `${base} ${t('intensity.rpe')}${numberText(s.rpe, style)}`;
   return base;
 };
 
@@ -63,9 +65,10 @@ export const DayDetailSheet = ({
   const theme = useTheme();
   const { brand, muted } = theme;
   const { dateKey } = useDateFormat();
+  const { style } = useNumberFormat();
   const today = useTodayKey();
   const unit = settings.getEquipmentUnits();
-  const setLabel = (x: LoggedSet) => fmtSet(x, unit, t);
+  const setLabel = (x: LoggedSet) => fmtSet(x, unit, t, style);
   // Deps are load-bearing: the sheet mounts closed (date null) and is reopened
   // for many dates; without them the query stayed on '' and a mark never showed.
   const { data: adherenceRows } = useLiveQuery(dayQuery(user?.id ?? '', date ?? ''), [
@@ -148,6 +151,7 @@ export const DayDetailSheet = ({
         programLine: week != null ? t('training.weekN', { n: week }) : null,
         unit,
         t,
+        style,
       }),
     );
     setSharing(true);

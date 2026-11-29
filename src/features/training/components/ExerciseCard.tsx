@@ -29,6 +29,7 @@ import { useI18n, useT } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { formatNumber, parseDecimal, parseInteger, roundHalf, snapTo } from '@/lib/numbers';
 import { settings, type Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { dumbbellRack } from '../dumbbell-rack';
@@ -198,6 +199,7 @@ export const ExerciseCard = ({
 }: CardProps) => {
   const t = useT();
   const { locale } = useI18n();
+  const nf = useNumberFormat();
   const router = useRouter();
   const toast = useToast();
   const dialog = useDialog();
@@ -565,7 +567,7 @@ export const ExerciseCard = ({
         setLoggedAnnouncement(
           {
             n: index + 1,
-            weight: weightText(read.weightKg, unit),
+            weight: weightText(read.weightKg, unit, nf.style),
             unit,
             reps: read.reps,
             twoDumbbells: isPair(read.load),
@@ -746,20 +748,26 @@ export const ExerciseCard = ({
     // (one post has no sides: its tag already says the plates go on once).
     if (perSide && !dumbbell)
       return {
-        text: perSide.sides === 2 ? t('load.perSideCaption', { value: sideOf(draft), unit }) : null,
+        text:
+          perSide.sides === 2
+            ? t('load.perSideCaption', { value: nf.field(sideOf(draft)), unit })
+            : null,
         breakdown,
       };
     // "Per side" only where the number IS one side's: a split squat's pair
     // loads its working leg with both dumbbells.
     if (facts?.unilateral && !(dumbbell && hands === 2))
-      return { text: t('load.perSideCaption', { value: draft.weight, unit }), breakdown };
+      return {
+        text: t('load.perSideCaption', { value: nf.field(draft.weight), unit }),
+        breakdown,
+      };
     return { text: null, breakdown };
   };
   /** The per-side field for `ActiveSetRow`, on plate-loaded rows only. */
   const sideInputFor = (key: DraftKey, draft: RowDraft) =>
     perSide
       ? {
-          baseLabel: formatNumber(baseInUnit, 2),
+          baseLabel: nf.num(baseInUnit, { maxDecimals: 2 }),
           sides: perSide.sides,
           value: sideOf(draft),
           onChange: (text: string) => setSide(key, text),

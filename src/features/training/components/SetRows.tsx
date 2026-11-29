@@ -6,6 +6,7 @@ import type { Tint } from '@/components/ui/edge-fade';
 import type { EffortMode, SetLog } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { MISSED } from '../adherence-colors';
@@ -146,6 +147,7 @@ export const LoggedRow = ({
 }) => {
   const t = useT();
   const { brandContrast, muted } = useTheme();
+  const { style } = useNumberFormat();
   const twoDumbbells = isPair(logged.load);
   const effort = effortWords(logged, t, effortMode);
   const actions = onWeightPress ? [{ name: 'showLoad', label: t('loadView.title') }] : undefined;
@@ -159,7 +161,7 @@ export const LoggedRow = ({
         accessibilityLabel={loggedSetLabel(
           {
             n: label,
-            weight: weightText(logged.weightKg, unit),
+            weight: weightText(logged.weightKg, unit, style),
             unit,
             reps: logged.reps,
             twoDumbbells,

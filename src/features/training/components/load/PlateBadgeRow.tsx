@@ -5,6 +5,7 @@ import { SHEET_GUTTER, ScrollRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 /**
@@ -30,6 +31,7 @@ export const PlateBadgeRow = ({
   onRemove: (plate: number) => void;
 }) => {
   const t = useT();
+  const { num } = useNumberFormat();
   const { brand } = useTheme();
   return (
     // Straight in the weight sheet's form: it scrolls out to the sheet's edges.
@@ -58,7 +60,7 @@ export const PlateBadgeRow = ({
                   on ? 'text-brand' : 'text-ink-300',
                 ].join(' ')}
               >
-                {plate} {unit}
+                {num(plate)} {unit}
                 {count > 1 ? ` ×${count}` : ''}
               </Text>
             </Pressable>

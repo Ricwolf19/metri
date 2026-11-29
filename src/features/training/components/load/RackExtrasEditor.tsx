@@ -7,6 +7,7 @@ import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { parseDecimal } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { inputCap } from '../../load';
@@ -27,6 +28,7 @@ export type RackExtras = {
  */
 export const RackExtrasEditor = ({ unit, extras }: { unit: Units; extras: RackExtras }) => {
   const t = useT();
+  const { num } = useNumberFormat();
   const { muted } = useTheme();
   const [text, setText] = useState('');
   const weight = parseDecimal(text);
@@ -80,7 +82,7 @@ export const RackExtrasEditor = ({ unit, extras }: { unit: Units; extras: RackEx
                   maxFontSizeMultiplier={CONTROL_FONT_SCALE}
                   className="text-sm font-sans-semibold tabular-nums text-ink-200"
                 >
-                  {w} {unit}
+                  {num(w)} {unit}
                 </Text>
                 <XIcon color={muted} size={14} />
               </Pressable>

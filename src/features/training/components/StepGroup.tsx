@@ -5,6 +5,7 @@ import { MinusIcon, PlusIcon } from '@/components/icons';
 import { ScrollRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 type Props = {
@@ -41,6 +42,7 @@ export const StepGroup = ({
   onBump,
 }: Props) => {
   const t = useT();
+  const { num } = useNumberFormat();
   const { brand, muted } = useTheme();
   const [picking, setPicking] = useState(false);
 
@@ -71,7 +73,7 @@ export const StepGroup = ({
                     n === step ? 'text-brand' : 'text-ink-300',
                   ].join(' ')}
                 >
-                  {n}
+                  {num(n)}
                 </Text>
               </Pressable>
             ))}
@@ -83,7 +85,7 @@ export const StepGroup = ({
             onPress={() => onBump(-step)}
             onLongPress={() => setPicking(true)}
             accessibilityRole="button"
-            accessibilityLabel={`${label} −${step}`}
+            accessibilityLabel={`${label} −${num(step)}`}
             accessibilityHint={t('training.stepHint')}
             className={BTN}
           >
@@ -101,7 +103,7 @@ export const StepGroup = ({
               maxFontSizeMultiplier={CONTROL_FONT_SCALE}
               className="text-xs font-sans-bold text-brand"
             >
-              {step}
+              {num(step)}
             </Text>
           </Pressable>
 
@@ -109,7 +111,7 @@ export const StepGroup = ({
             onPress={() => onBump(step)}
             onLongPress={() => setPicking(true)}
             accessibilityRole="button"
-            accessibilityLabel={`${label} +${step}`}
+            accessibilityLabel={`${label} +${num(step)}`}
             accessibilityHint={t('training.stepHint')}
             className={BTN}
           >

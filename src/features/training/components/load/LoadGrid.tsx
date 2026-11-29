@@ -14,6 +14,7 @@ import { ScrollArea } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import {
@@ -47,45 +48,48 @@ const GridRow = ({
   selected: number | null;
   onSelect: (index: number) => void;
   onLayout?: (e: LayoutChangeEvent) => void;
-}) => (
-  <View className="flex-row gap-2" onLayout={onLayout}>
-    {Array.from({ length: GRID_COLUMNS }, (_, column) => {
-      const load = row[column];
-      if (load == null) return <View key={column} className="flex-1" />;
-      const index = offset + column;
-      const active = selected === index;
-      const label = (
-        <Text
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          className={[
-            'text-sm font-sans-semibold tabular-nums',
-            active ? 'text-brand' : 'text-ink-300',
-          ].join(' ')}
-        >
-          {load}
-        </Text>
-      );
-      const look = [
-        PILL,
-        active ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',
-      ].join(' ');
-      return (
-        <Pressable
-          key={column}
-          onPress={() => onSelect(index)}
-          accessibilityRole="button"
-          accessibilityState={{ selected: active }}
-          accessibilityLabel={`${load} ${unit}`}
-          className={look}
-        >
-          {label}
-        </Pressable>
-      );
-    })}
-  </View>
-);
+}) => {
+  const { num } = useNumberFormat();
+  return (
+    <View className="flex-row gap-2" onLayout={onLayout}>
+      {Array.from({ length: GRID_COLUMNS }, (_, column) => {
+        const load = row[column];
+        if (load == null) return <View key={column} className="flex-1" />;
+        const index = offset + column;
+        const active = selected === index;
+        const label = (
+          <Text
+            maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            className={[
+              'text-sm font-sans-semibold tabular-nums',
+              active ? 'text-brand' : 'text-ink-300',
+            ].join(' ')}
+          >
+            {num(load)}
+          </Text>
+        );
+        const look = [
+          PILL,
+          active ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',
+        ].join(' ');
+        return (
+          <Pressable
+            key={column}
+            onPress={() => onSelect(index)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={`${num(load)} ${unit}`}
+            className={look}
+          >
+            {label}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+};
 
 /**
  * The loads a picker offers — a stack's pins, a rack's dumbbells — one pill

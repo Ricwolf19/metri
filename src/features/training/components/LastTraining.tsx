@@ -6,6 +6,7 @@ import type { EffortMode, SetLog } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { effortMark, routineDisplayName } from '../labels';
@@ -40,6 +41,7 @@ export const LastTraining = ({
   const t = useT();
   const { danger } = useTheme();
   const { dayMonth } = useDateFormat();
+  const { style } = useNumberFormat();
   const withLoad = previous.sets.find((s) => s.load && s.load.kind !== 'dumbbell');
   const caption = [
     t('training.lastTraining'),
@@ -66,7 +68,7 @@ export const LastTraining = ({
                 accessibilityLabel={loggedSetLabel(
                   {
                     n: i + 1,
-                    weight: weightText(s.weightKg, unit),
+                    weight: weightText(s.weightKg, unit, style),
                     unit,
                     reps: s.reps,
                     twoDumbbells,
@@ -95,7 +97,9 @@ export const LastTraining = ({
         </ScrollRow>
       </View>
       {withLoad?.load ? (
-        <Text className="mt-1 text-xs text-ink-500">{describeLoad(withLoad.load, unit).parts}</Text>
+        <Text className="mt-1 text-xs text-ink-500">
+          {describeLoad(withLoad.load, unit, style).parts}
+        </Text>
       ) : null}
     </View>
   );

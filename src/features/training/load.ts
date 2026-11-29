@@ -1,5 +1,6 @@
 import type { Equipment, LoadDetail, SetLog } from '@/db/schema';
 import { kgToLb, lbToKg } from '@/features/bmr/calc';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 import { formatNumber, trimFloat as trim } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
 
@@ -279,26 +280,37 @@ export const snapPlate = (kg: number, unit: Units): number => {
   return Math.abs(nearest - shown) <= shown * 0.02 ? nearest : shown;
 };
 
-/** Short arithmetic for captions: "20 + 2×(20, 10)", "10 + 6×5", "2 × 30". */
-export const describeLoad = (load: LoadDetail, unit: Units): { total: number; parts: string } => {
+/**
+ * Short arithmetic for captions, in the lifter's number style: "20 + 2×(20 + 10)",
+ * "10 + 6×5", "2 × 30". A side's plates are summed with "+", never listed with
+ * commas: with a decimal comma "2×(20, 2,5)" read as three plates.
+ */
+export const describeLoad = (
+  load: LoadDetail,
+  unit: Units,
+  style: NumberStyle,
+): { total: number; parts: string } => {
   const total = kgToUnit(loadTotalKg(load), unit);
+  const num = (value: number) => numberText(value, style);
   switch (load.kind) {
     case 'barbell': {
-      const bar = load.barKg > 0 ? String(kgToUnit(load.barKg, unit)) : '';
+      const bar = load.barKg > 0 ? num(kgToUnit(load.barKg, unit)) : '';
       const side = load.platesKg.length
         ? `${load.sides ?? 2}×(${stackPlates(load.platesKg.map((p) => snapPlate(p, unit)))
-            .map(({ plate, count }) => (count > 1 ? `${plate}×${count}` : String(plate)))
-            .join(', ')})`
+            .map(({ plate, count }) => (count > 1 ? `${num(plate)}×${count}` : num(plate)))
+            .join(' + ')})`
         : '';
       return { total, parts: [bar, side].filter(Boolean).join(' + ') };
     }
     case 'machine': {
-      const base = load.baseKg > 0 ? String(kgToUnit(load.baseKg, unit)) : '';
-      const runs = stackRuns(load).map(({ count, stepKg }) => `${count}×${kgToUnit(stepKg, unit)}`);
+      const base = load.baseKg > 0 ? num(kgToUnit(load.baseKg, unit)) : '';
+      const runs = stackRuns(load).map(
+        ({ count, stepKg }) => `${count}×${num(kgToUnit(stepKg, unit))}`,
+      );
       return { total, parts: [base, ...runs].filter(Boolean).join(' + ') || '0' };
     }
     case 'dumbbell':
-      return { total, parts: `${load.hands} × ${kgToUnit(load.perHandKg, unit)}` };
+      return { total, parts: `${load.hands} × ${num(kgToUnit(load.perHandKg, unit))}` };
   }
 };
 

@@ -36,17 +36,27 @@ import { fromKgHalf } from '@/features/training/progression';
 import { exerciseHistoryQuery, groupSessions } from '@/features/training/stats.repo';
 import { useI18n, useT } from '@/i18n';
 import { mmss } from '@/lib/duration';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 import { settings, type Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
-/** "100×6,6,5" when the weight holds, "100×6 · 95×8" when it varies. */
-const fmtSession = (sets: { weightKg: number; reps: number }[], unit: Units): string => {
+/**
+ * "100kg × 6/6/5" when the weight holds, "100×6 · 95×8" when it varies. The reps
+ * are split by "/", never a comma: with a decimal comma "6,6,5" read as 6.6 and 5.
+ */
+const fmtSession = (
+  sets: { weightKg: number; reps: number }[],
+  unit: Units,
+  style: NumberStyle,
+): string => {
   const first = sets[0]?.weightKg ?? 0;
+  const weight = (kg: number) => numberText(fromKgHalf(kg, unit), style);
   if (sets.every((s) => s.weightKg === first)) {
-    return `${fromKgHalf(first, unit)}${unit} × ${sets.map((s) => s.reps).join(',')}`;
+    return `${weight(first)}${unit} × ${sets.map((s) => s.reps).join('/')}`;
   }
-  return sets.map((s) => `${fromKgHalf(s.weightKg, unit)}×${s.reps}`).join(' · ');
+  return sets.map((s) => `${weight(s.weightKg)}×${s.reps}`).join(' · ');
 };
 
 /**
@@ -87,6 +97,7 @@ const ExerciseHistory = () => {
   const t = useT();
   const { locale } = useI18n();
   const { dayMonth } = useDateFormat();
+  const { style } = useNumberFormat();
   const { brand } = useTheme();
   const unit = settings.getEquipmentUnits();
 
@@ -288,7 +299,7 @@ const ExerciseHistory = () => {
                     {dateLabel(s.completedAt)}
                   </Text>
                   <Text className="flex-1 font-mono text-sm text-ink-100" numberOfLines={2}>
-                    {fmtSession(s.sets, unit)}
+                    {fmtSession(s.sets, unit, style)}
                   </Text>
                   {/* The star is the same record the finish modal announced. */}
                   {prLogIds.has(s.logId) ? (

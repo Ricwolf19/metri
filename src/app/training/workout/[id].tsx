@@ -90,6 +90,7 @@ import { haptic } from '@/lib/haptics';
 import { playSound } from '@/lib/sounds';
 import type { Units } from '@/lib/storage';
 import { useBlockingTask } from '@/lib/useBlockingTask';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { UNIT_SEGMENTS, useEquipmentUnits } from '@/lib/useUnits';
 import { useTheme } from '@/theme/theme-context';
 
@@ -147,6 +148,7 @@ const WorkoutSession = () => {
   }, [id]);
 
   const { units: unit, setUnits } = useEquipmentUnits();
+  const { style } = useNumberFormat();
   // The chip a hold picked up: arrows appear beside the strip to move it,
   // until a tap on the strip puts it down.
   const [lifted, setLifted] = useState<string | null>(null);
@@ -309,7 +311,7 @@ const WorkoutSession = () => {
       targetLabel: row ? targetLine(row, t) : '',
       // Prefill off, the row opens empty: the card must not name a load it won't show.
       weightLabel:
-        prefill && fill.weightKg != null ? `${weightText(fill.weightKg, unit)} ${unit}` : '',
+        prefill && fill.weightKg != null ? `${weightText(fill.weightKg, unit, style)} ${unit}` : '',
     };
   };
 
@@ -353,6 +355,7 @@ const WorkoutSession = () => {
     log?.plannedSnapshot,
     sets.filter((s) => !s.isWarmup).map((s) => [s.id, s.weightKg, s.reps]),
     unit,
+    style,
     prefill,
   ]);
   useEffect(() => {

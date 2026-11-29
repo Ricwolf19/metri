@@ -98,7 +98,7 @@ describe('a stack whose plates change weight', () => {
       { count: 10, stepKg: 5 },
       { count: 2, stepKg: 10 },
     ]);
-    expect(describeLoad(jumped, 'kg')).toEqual({ total: 70, parts: '10×5 + 2×10' });
+    expect(describeLoad(jumped, 'kg', 'comma-point')).toEqual({ total: 70, parts: '10×5 + 2×10' });
   });
 
   it('lands a total on its pin past the change, and none between pins', () => {
@@ -184,13 +184,27 @@ describe('units', () => {
   });
 
   it('describes a load in the display unit', () => {
-    expect(describeLoad(barbell, 'kg')).toEqual({ total: 85, parts: '20 + 2×(20, 10, 2.5)' });
-    expect(describeLoad({ kind: 'barbell', barKg: 20, platesKg: [20, 20] }, 'kg').parts).toBe(
-      '20 + 2×(20×2)',
-    );
-    expect(describeLoad(machine, 'kg')).toEqual({ total: 40, parts: '10 + 6×5' });
-    expect(describeLoad(dumbbells, 'kg')).toEqual({ total: 60, parts: '2 × 30' });
-    expect(describeLoad(dumbbells, 'lb').total).toBe(132.28);
+    expect(describeLoad(barbell, 'kg', 'comma-point')).toEqual({
+      total: 85,
+      parts: '20 + 2×(20 + 10 + 2.5)',
+    });
+    expect(
+      describeLoad({ kind: 'barbell', barKg: 20, platesKg: [20, 20] }, 'kg', 'comma-point').parts,
+    ).toBe('20 + 2×(20×2)');
+    expect(describeLoad(machine, 'kg', 'comma-point')).toEqual({ total: 40, parts: '10 + 6×5' });
+    expect(describeLoad(dumbbells, 'kg', 'comma-point')).toEqual({ total: 60, parts: '2 × 30' });
+    expect(describeLoad(dumbbells, 'lb', 'comma-point').total).toBe(132.28);
+  });
+
+  it('sums a side with "+", so a decimal comma never reads as another plate', () => {
+    // Listed with commas, "2×(20, 10, 2,5)" read as four plates in a comma style.
+    expect(describeLoad(barbell, 'kg', 'point-comma').parts).toBe('20 + 2×(20 + 10 + 2,5)');
+    expect(describeLoad(barbell, 'kg', 'space-comma').parts).toBe('20 + 2×(20 + 10 + 2,5)');
+    const stack = { kind: 'machine' as const, baseKg: 2.5, incrementKg: 2.5, steps: 4 };
+    expect(describeLoad(stack, 'kg', 'point-comma').parts).toBe('2,5 + 4×2,5');
+    expect(
+      describeLoad({ kind: 'dumbbell', perHandKg: 12.5, hands: 2 }, 'kg', 'point-comma').parts,
+    ).toBe('2 × 12,5');
   });
 });
 
@@ -434,11 +448,12 @@ describe('loadFromSide / deriveLoad', () => {
   });
 
   it('describes a plate-loaded machine without a bar, and a single post as 1×', () => {
-    expect(describeLoad({ kind: 'barbell', barKg: 0, platesKg: [20, 20] }, 'kg').parts).toBe(
-      '2×(20×2)',
-    );
     expect(
-      describeLoad({ kind: 'barbell', barKg: 0, platesKg: [20, 20], sides: 1 }, 'kg').parts,
+      describeLoad({ kind: 'barbell', barKg: 0, platesKg: [20, 20] }, 'kg', 'comma-point').parts,
+    ).toBe('2×(20×2)');
+    expect(
+      describeLoad({ kind: 'barbell', barKg: 0, platesKg: [20, 20], sides: 1 }, 'kg', 'comma-point')
+        .parts,
     ).toBe('1×(20×2)');
   });
 

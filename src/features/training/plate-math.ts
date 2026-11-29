@@ -1,4 +1,5 @@
 import { kgToLb, lbToKg } from '@/features/bmr/calc';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 import { trimFloat as trim } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
 
@@ -105,8 +106,9 @@ export const sideFieldFromTotal = (totalText: string, bar: number, sides: 1 | 2 
 export const equivalentIn = (displayValue: number, unit: Units): number =>
   Math.round((unit === 'kg' ? kgToLb(displayValue) : lbToKg(displayValue)) * 10) / 10;
 
-/** Bar chip label in the active unit. */
-export const barLabel = (bar: Bar, unit: Units): string => String(barInUnit(bar, unit));
+/** Bar chip label in the active unit, in the lifter's number style. */
+export const barLabel = (bar: Bar, unit: Units, style: NumberStyle): string =>
+  numberText(barInUnit(bar, unit), style);
 
 /** Plate denominations in the active unit, largest first. */
 export const plateOptions = (unit: Units): number[] => PLATES[unit];

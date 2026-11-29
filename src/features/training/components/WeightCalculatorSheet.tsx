@@ -8,6 +8,7 @@ import type { Equipment } from '@/db/schema';
 import { useT } from '@/i18n';
 import { formatNumber, parseDecimal } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { addRackExtra, dumbbellRack, removeRackExtra, saveRackLadder } from '../dumbbell-rack';
 import { rungOf } from '../ladder';
@@ -119,6 +120,7 @@ const LoadSheetForm = ({
   onApply,
 }: Omit<Props, 'visible'>) => {
   const t = useT();
+  const nf = useNumberFormat();
   const [savedRack] = useState(() => dumbbellRack(unit));
   // The odd dumbbells are written the moment they are added or removed (the
   // gym's fact, kept even if the sheet is cancelled); this is the open sheet's copy.
@@ -181,9 +183,9 @@ const LoadSheetForm = ({
     () =>
       barsFor(unit).map((b) => ({
         value: b.id,
-        label: b.kg === 0 ? t('training.barNone') : `${barLabel(b, unit)} ${unit}`,
+        label: b.kg === 0 ? t('training.barNone') : `${barLabel(b, unit, nf.style)} ${unit}`,
       })),
-    [t, unit],
+    [t, unit, nf.style],
   );
   // From the live value, not the render's: two quick taps must both land.
   const onAddPlate = (p: number) => {
@@ -446,7 +448,7 @@ const LoadSheetForm = ({
                 : t('load.perHand')}
           </Text>
           <Text className="shrink-0 text-2xl font-sans-bold tabular-nums text-ink-50">
-            {total} {unit}
+            {nf.num(total)} {unit}
           </Text>
         </View>
         <Text className="mt-0.5 text-right text-xs text-ink-500">

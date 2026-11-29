@@ -6,6 +6,7 @@ import { Button, ScrollArea, Sheet } from '@/components/ui';
 import type { EffortMode, Equipment } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import { effortWords } from '../labels';
@@ -19,7 +20,7 @@ import {
   type LoadDetail,
 } from '../load';
 import { equivalentIn } from '../plate-math';
-import { weightText } from '../set-prefill';
+import { weightText, weightValue } from '../set-prefill';
 
 /** The set on view: what was logged, how it was built when that was saved, and how hard it was. */
 export type PreviewSet = {
@@ -73,9 +74,10 @@ const Line = ({ label, value }: { label: string; value: string }) => (
 export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: Props) => {
   const t = useT();
   const { info } = useTheme();
+  const { num, style } = useNumberFormat();
   const other: Units = unit === 'kg' ? 'lb' : 'kg';
   const load = set ? pictureOf(set, equipment, unit) : null;
-  const total = set ? weightText(set.weightKg, unit) : '';
+  const total = set ? weightText(set.weightKg, unit, style) : '';
   const effort = set ? effortWords(set, t, effortMode) : null;
   // One side's plates on this unit's rack: the drawing and the line under it.
   const sidePlates =
@@ -99,7 +101,7 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
           </Text>
           <Text className="ml-3 shrink-0 text-xs text-ink-500">
             {t('training.totalEquivalent', {
-              value: equivalentIn(Number(total), unit),
+              value: set ? equivalentIn(weightValue(set.weightKg, unit), unit) : 0,
               unit: other,
             })}
           </Text>
@@ -112,7 +114,7 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
               {load.barKg > 0 ? (
                 <Line
                   label={t(equipment === 'machine' ? 'loadView.base' : 'loadView.bar')}
-                  value={`${kgToUnit(load.barKg, unit)} ${unit}`}
+                  value={`${num(kgToUnit(load.barKg, unit))} ${unit}`}
                 />
               ) : null}
               <Line
@@ -120,7 +122,9 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
                 value={
                   sidePlates.length
                     ? sidePlates
-                        .map(({ plate, count }) => (count > 1 ? `${plate} × ${count}` : `${plate}`))
+                        .map(({ plate, count }) =>
+                          count > 1 ? `${num(plate)} × ${count}` : num(plate),
+                        )
                         .join(' + ')
                     : '—'
                 }
@@ -134,13 +138,18 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
 
         {load?.kind === 'machine' ? (
           <View className="mt-4">
-            <Line label={t('loadView.base')} value={`${kgToUnit(load.baseKg, unit)} ${unit}`} />
+            <Line
+              label={t('loadView.base')}
+              value={`${num(kgToUnit(load.baseKg, unit))} ${unit}`}
+            />
             <Line
               label={t('loadView.pin')}
               value={
                 load.steps > 0
                   ? stackRuns(load)
-                      .map(({ count, stepKg }) => `${count} × ${kgToUnit(stepKg, unit)} ${unit}`)
+                      .map(
+                        ({ count, stepKg }) => `${count} × ${num(kgToUnit(stepKg, unit))} ${unit}`,
+                      )
                       .join(' + ')
                   : '—'
               }
@@ -155,7 +164,7 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
                 <View key={i} className="items-center">
                   <DumbbellIcon color={info} size={32} />
                   <Text className="mt-1 text-sm font-sans-semibold tabular-nums text-ink-100">
-                    {kgToUnit(load.perHandKg, unit)} {unit}
+                    {num(kgToUnit(load.perHandKg, unit))} {unit}
                   </Text>
                 </View>
               ))}

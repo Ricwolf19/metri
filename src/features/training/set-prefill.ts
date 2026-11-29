@@ -1,5 +1,6 @@
 import type { LoadDetail } from '@/db/schema';
 import { kgToLb } from '@/features/bmr/calc';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 import { formatNumber, roundHalf, snapTo, trimFloat } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
 
@@ -30,14 +31,19 @@ const TYPED_EPS = 1e-9;
  * in kg, because a side snaps to 0.25 kg and a one-post machine with a 1.25
  * plate totals 21.25, not 21.5.
  */
-const weightValue = (kg: number, unit: Units): number => {
+export const weightValue = (kg: number, unit: Units): number => {
   const shown = unit === 'lb' ? kgToLb(kg) : kg;
   const typed = trimFloat(shown, 2);
   if (Math.abs(shown - typed) < TYPED_EPS) return typed;
   return unit === 'lb' ? roundHalf(shown) : snapTo(shown, 0.25);
 };
 
-export const weightText = (kg: number, unit: Units): string =>
+/** `weightValue` as the screen writes it, in the lifter's number style ("1,102.5"). */
+export const weightText = (kg: number, unit: Units, style: NumberStyle): string =>
+  numberText(weightValue(kg, unit), style, { maxDecimals: 2 });
+
+/** `weightValue` as a row's draft holds it: machine text, never grouped ("1102.5"). */
+export const weightDraft = (kg: number, unit: Units): string =>
   formatNumber(weightValue(kg, unit), 2);
 
 export type PriorSet = { weightKg: number; reps: number; load?: LoadDetail | null };

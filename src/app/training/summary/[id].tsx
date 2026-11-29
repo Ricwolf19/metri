@@ -38,6 +38,7 @@ import { setText, topExerciseNote } from '@/features/training/summary-copy';
 import { useI18n, useT } from '@/i18n';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useEquipmentUnits } from '@/lib/useUnits';
 import { useTheme } from '@/theme/theme-context';
 
@@ -57,6 +58,7 @@ const SessionSummaryScreen = () => {
   const userId = user?.id ?? '';
   const { brand, brandContrast } = useTheme();
   const { date } = useDateFormat();
+  const { num, style } = useNumberFormat();
   const { units: unit } = useEquipmentUnits();
   const blocking = useBlockingTask<'reopening'>();
   const [sharing, setSharing] = useState(false);
@@ -191,7 +193,7 @@ const SessionSummaryScreen = () => {
           />
           <Stat
             label={t('training.summaryVolume')}
-            value={String(fromKgHalf(report.volumeKg, unit))}
+            value={num(fromKgHalf(report.volumeKg, unit))}
             unit={unit}
           />
         </View>
@@ -225,10 +227,10 @@ const SessionSummaryScreen = () => {
             {summary.top.name}
           </Text>
           <Text className="mt-0.5 text-sm text-ink-200">
-            {setText({ weightKg: summary.top.topKg, reps: summary.top.topReps }, unit)}
+            {setText({ weightKg: summary.top.topKg, reps: summary.top.topReps }, unit, style)}
           </Text>
           <Text className="mt-1 text-sm font-sans-medium text-accent">
-            {topExerciseNote(summary.top, unit, t)}
+            {topExerciseNote(summary.top, unit, t, style)}
           </Text>
         </View>
       ) : null}
@@ -266,7 +268,7 @@ const SessionSummaryScreen = () => {
                     {p.name}
                   </Text>
                   <Text className="mt-0.5 text-xs text-ink-400">
-                    {setText({ weightKg: p.topKg, reps: p.topReps }, unit)}
+                    {setText({ weightKg: p.topKg, reps: p.topReps }, unit, style)}
                   </Text>
                 </View>
               </View>
@@ -311,7 +313,7 @@ const SessionSummaryScreen = () => {
       <ShareSheet
         visible={sharing}
         onClose={() => setSharing(false)}
-        model={sessionShareModel({ summary, splitName, programLine: weekLine, unit, t })}
+        model={sessionShareModel({ summary, splitName, programLine: weekLine, unit, t, style })}
       />
       <BlockingOverlay
         visible={blocking.busy !== null}

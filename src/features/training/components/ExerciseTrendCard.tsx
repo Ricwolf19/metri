@@ -5,6 +5,7 @@ import { Card, CARD_GUTTER, ScrollRow, SegmentedControl, Stat, TrendChart } from
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { bestSetOf, prEvents, weeklyTops, type ExerciseSessionPoint } from '../exercise-trend';
 import { fromKgHalf } from '../progression';
@@ -31,11 +32,13 @@ export const ExerciseTrendCard = ({
 }) => {
   const t = useT();
   const { dayMonth } = useDateFormat();
+  const { num } = useNumberFormat();
   const [metric, setMetric] = useState<Metric>('top');
 
   const measure = (p: ExerciseSessionPoint): number | null =>
     metric === 'top' ? p.topKg : metric === 'e1rm' ? p.e1rmKg : p.volumeKg;
   const shown = (kg: number) => fromKgHalf(kg, unit);
+  const shownText = (kg: number) => num(shown(kg));
   const line = points.flatMap((p, i) => {
     const v = measure(p);
     return v == null ? [] : [{ x: i, y: shown(v) }];
@@ -103,7 +106,7 @@ export const ExerciseTrendCard = ({
                   className="shrink-0 flex-row items-center gap-1.5 rounded-field bg-ink-850 px-2 py-1"
                 >
                   <Text className="text-xs text-ink-400">{dayMonth(new Date(w.weekStart))}</Text>
-                  <Text className="font-mono text-sm text-ink-100">{shown(w.topKg)}</Text>
+                  <Text className="font-mono text-sm text-ink-100">{shownText(w.topKg)}</Text>
                 </View>
               ))}
             </ScrollRow>
@@ -117,17 +120,17 @@ export const ExerciseTrendCard = ({
         <View className="flex-row">
           <Stat
             label={t('exHistory.bestSet')}
-            value={bestSet ? `${shown(bestSet.weightKg)}×${bestSet.reps}` : '—'}
+            value={bestSet ? `${shownText(bestSet.weightKg)}×${bestSet.reps}` : '—'}
           />
           <Stat
             label={t('exHistory.bestE1rm')}
-            value={bestE1rm ? String(shown(bestE1rm)) : '—'}
+            value={bestE1rm ? shownText(bestE1rm) : '—'}
             unit={bestE1rm ? unit : undefined}
           />
         </View>
         <View className="flex-row">
-          <Stat label={t('exHistory.prCount')} value={String(prEvents(points).length)} />
-          <Stat label={t('exHistory.sessionsCount')} value={String(points.length)} />
+          <Stat label={t('exHistory.prCount')} value={num(prEvents(points).length)} />
+          <Stat label={t('exHistory.sessionsCount')} value={num(points.length)} />
         </View>
       </View>
       {records.length ? (
@@ -142,7 +145,7 @@ export const ExerciseTrendCard = ({
                   {dayMonth(new Date(r.at))}
                 </Text>
                 <Text className="shrink-0 font-mono text-sm text-ink-100">
-                  {shown(r.topKg)} {unit}
+                  {shownText(r.topKg)} {unit}
                 </Text>
               </View>
             ))}

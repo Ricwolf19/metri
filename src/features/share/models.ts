@@ -1,5 +1,6 @@
 import type { ShareCardProps } from '@/components/ui';
 import type { TFunction } from '@/i18n';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
 
 import { fromKgHalf } from '../training/progression';
@@ -26,11 +27,13 @@ export const sessionShareModel = (input: {
   programLine: string | null;
   unit: Units;
   t: TFunction;
+  /** The lifter's number style: the card writes numbers as the app does. */
+  style: NumberStyle;
 }): ShareModel => {
-  const { summary, splitName, programLine, unit, t } = input;
+  const { summary, splitName, programLine, unit, t, style } = input;
   // The weight as the session screen and the summary write it (a 21.25 kg
   // one-post set stays 21.25, never rounded to the half).
-  const setDetail = (kg: number, reps: number) => `${weightText(kg, unit)}×${reps} ${unit}`;
+  const setDetail = (kg: number, reps: number) => `${weightText(kg, unit, style)}×${reps} ${unit}`;
   const rows = summary.exercises.slice(0, MAX_ROWS).map((e) => ({
     name: e.name,
     detail: setDetail(e.topKg, e.topReps),
@@ -48,12 +51,15 @@ export const sessionShareModel = (input: {
           label: t('share.top'),
           title: top.name,
           detail: setDetail(top.topKg, top.topReps),
-          note: topExerciseNote(top, unit, t),
+          note: topExerciseNote(top, unit, t, style),
         }
       : undefined,
     metrics: [
       { label: t('share.duration'), value: durationText(summary.durationSeconds) },
-      { label: t('share.volume'), value: `${fromKgHalf(summary.volumeKg, unit)} ${unit}` },
+      {
+        label: t('share.volume'),
+        value: `${numberText(fromKgHalf(summary.volumeKg, unit), style)} ${unit}`,
+      },
       { label: t('share.sets'), value: `${summary.setCount}` },
       { label: t('share.prs'), value: `${summary.exercises.filter((e) => e.isPr).length}` },
     ],

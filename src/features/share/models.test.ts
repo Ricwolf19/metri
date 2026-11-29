@@ -46,6 +46,7 @@ describe('sessionShareModel', () => {
       programLine: 'Foundations · Week 3',
       unit: 'kg',
       t,
+      style: 'comma-point',
     });
     expect(model.title).toBe('Side A');
     expect(model.subtitle).toBe('Foundations · Week 3');
@@ -72,13 +73,30 @@ describe('sessionShareModel', () => {
       programLine: null,
       unit: 'kg',
       t,
+      style: 'comma-point',
     });
     expect(model.metrics).toEqual([
       { label: 'share.duration', value: '1h 01m' },
-      { label: 'share.volume', value: '5400 kg' },
+      { label: 'share.volume', value: '5,400 kg' },
       { label: 'share.sets', value: '18' },
       { label: 'share.prs', value: '2' },
     ]);
+  });
+
+  it("writes its numbers in the lifter's style, as the app does", () => {
+    const model = sessionShareModel({
+      summary: summary({
+        volumeKg: 5400,
+        exercises: [exercise('a', 'A', 62.5, 8)],
+      }),
+      splitName: 'Side A',
+      programLine: null,
+      unit: 'kg',
+      t,
+      style: 'point-comma',
+    });
+    expect(model.rows?.[0]?.detail).toBe('62,5×8 kg');
+    expect(model.metrics?.[1]).toEqual({ label: 'share.volume', value: '5.400 kg' });
   });
 
   it('heads the card with the top exercise and why it is the top one', () => {
@@ -99,6 +117,7 @@ describe('sessionShareModel', () => {
       programLine: null,
       unit: 'kg',
       t,
+      style: 'comma-point',
     });
     expect(model.highlight).toEqual({
       label: 'share.top',
@@ -115,6 +134,7 @@ describe('sessionShareModel', () => {
       programLine: null,
       unit: 'kg',
       t,
+      style: 'comma-point',
     });
     expect(model.highlight).toBeUndefined();
   });
@@ -127,6 +147,7 @@ describe('sessionShareModel', () => {
       programLine: null,
       unit: 'lb',
       t,
+      style: 'comma-point',
     });
     expect(model.rows).toHaveLength(8);
     expect(model.lines).toEqual(['share.more:{"n":3}']);

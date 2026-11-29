@@ -5,6 +5,7 @@ import { Card } from '@/components/ui';
 import type { EffortMode } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 import type { ReportExercise } from '../session-report';
@@ -26,6 +27,7 @@ export const SummaryExerciseSets = ({
 }) => {
   const t = useT();
   const { brand } = useTheme();
+  const { style } = useNumberFormat();
   return (
     <Card className="gap-4">
       {exercises.map((e, i) => (
@@ -49,7 +51,7 @@ export const SummaryExerciseSets = ({
                 <View key={s.id} className="flex-row items-baseline gap-3">
                   <Text className="w-5 font-mono text-xs text-ink-500">{n + 1}</Text>
                   <Text className="min-w-0 flex-1 text-sm text-ink-200">
-                    {loggedSetText(s, unit, t, mode)}
+                    {loggedSetText(s, unit, t, mode, style)}
                   </Text>
                 </View>
               ))}

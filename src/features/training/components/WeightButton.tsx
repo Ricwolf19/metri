@@ -2,6 +2,7 @@ import { Pressable, Text } from 'react-native';
 
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { weightText } from '../set-prefill';
 
@@ -14,16 +15,19 @@ export const WeightText = ({
   kg: number;
   unit: Units;
   tappable: boolean;
-}) => (
-  <Text
-    className={[
-      'text-sm font-sans-medium text-ink-100',
-      tappable ? 'underline decoration-dotted' : '',
-    ].join(' ')}
-  >
-    {`${weightText(kg, unit)} ${unit}`}
-  </Text>
-);
+}) => {
+  const { style } = useNumberFormat();
+  return (
+    <Text
+      className={[
+        'text-sm font-sans-medium text-ink-100',
+        tappable ? 'underline decoration-dotted' : '',
+      ].join(' ')}
+    >
+      {`${weightText(kg, unit, style)} ${unit}`}
+    </Text>
+  );
+};
 
 /** 40 dp tall plus the slop: a 44 dp target that still fits a 44 dp row. */
 const SLOP = { top: 2, bottom: 2, left: 6, right: 6 };
@@ -47,6 +51,7 @@ export const WeightButton = ({
   accessible?: boolean;
 }) => {
   const t = useT();
+  const { style } = useNumberFormat();
   const announce = accessible && !!onPress;
   return (
     <Pressable
@@ -56,7 +61,7 @@ export const WeightButton = ({
       accessible={accessible}
       importantForAccessibility={accessible ? 'auto' : 'no-hide-descendants'}
       accessibilityRole={announce ? 'button' : undefined}
-      accessibilityLabel={accessible ? `${weightText(kg, unit)} ${unit}` : undefined}
+      accessibilityLabel={accessible ? `${weightText(kg, unit, style)} ${unit}` : undefined}
       accessibilityHint={announce ? t('training.tapToSeeLoad') : undefined}
       className="min-h-10 justify-center"
     >

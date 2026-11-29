@@ -3,7 +3,7 @@ import type { Units } from '@/lib/storage';
 
 import { deriveLoad, kgToUnit, seedFromPlates, type LoadDetail, type RowInputMode } from './load';
 import { sideFieldFromTotal } from './plate-math';
-import { weightText } from './set-prefill';
+import { weightDraft } from './set-prefill';
 import type { RowDraft } from './workout-drafts';
 
 /** What `nextSetPrefill` hands the row: the number, the reps and how it was built. */
@@ -35,7 +35,7 @@ export const seedRow = (input: {
   // on a rounded total that no longer matches the detail.
   const plates = perSide ? seedFromPlates(fill.load, perSide.baseKg, perSide.sides, unit) : null;
   if (plates) return { ...plates, reps, effort: null };
-  const weight = fill.weightKg != null ? weightText(fill.weightKg, unit) : '';
+  const weight = fill.weightKg != null ? weightDraft(fill.weightKg, unit) : '';
   const value = perSide
     ? sideFieldFromTotal(weight, kgToUnit(perSide.baseKg, unit), perSide.sides)
     : weight;

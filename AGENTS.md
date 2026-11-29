@@ -388,7 +388,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   "1.234,5" / "1 234,5" (a no-break space), where 'system' writes "1,234.5" in both languages
   (Mexico's convention, like the es-MX dates: "23.000" reads as 23 there). Rounding stays the
   caller's; a change is signed `+` / `−` and a zero carries no sign. A pure helper that writes a
-  number takes the style as a REQUIRED argument (as `effortWords` takes the mode), and a number
+  number takes the style as a REQUIRED argument (`weightText(kg, unit, style)`, `describeLoad`,
+  `setText` — as `effortWords` takes the mode), and a number
   handed to `t` is written by the same rules (`interpolate`) — a year or an id goes in as a string.
   A text field never groups: a draft stays machine text, and a `decimal-pad` field (`Input`,
   `SetInput`, the picker field) writes the style's decimal separator over whatever it holds
@@ -695,8 +696,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   that takes every plate once, a `machine` detail = stack; `LoadDetail.sides` is additive wire
   format, absent = 2). The card asks in two steps (`MachineLoadChooser`: plates or stack, then per side or one
   post). Inputs stop at `MAX_INPUT` per mode (250 kg a side, 100 kg a dumbbell,
-  500 kg a total) and the breakdown under the row is TEXT only ("20 + 2×(20, 2.5)") — plate
-  swatches were tried and removed. `load` is written
+  500 kg a total) and the breakdown under the row is TEXT only ("20 + 2×(20 + 2.5)": a side's
+  plates are summed, never comma-listed, since a decimal comma made "2×(20, 2,5)" read as three
+  plates) — plate swatches were tried and removed. `load` is written
   by the sheet's Apply and by that chooser only — never a slot field, never propagates — and
   `reconcileLoad` still drops a detail that no longer adds up to the row. **Plates, pins and
   rack dumbbells are PICKED in the row, and the sheet also takes an EXACT weight** (owner's

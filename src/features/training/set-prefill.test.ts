@@ -7,8 +7,11 @@ import {
   nextSetPrefill,
   prefillEnabled,
   previousSetFor,
+  weightDraft,
   weightText,
 } from './set-prefill';
+
+const CP = 'comma-point';
 
 describe('bumpValue', () => {
   it('adds the step without rounding to a plate increment', () => {
@@ -32,35 +35,44 @@ describe('bumpValue', () => {
 
 describe('weightText', () => {
   it('keeps kg as-is with decimals', () => {
-    expect(weightText(62.5, 'kg')).toBe('62.5');
+    expect(weightText(62.5, 'kg', CP)).toBe('62.5');
   });
 
   it('converts to lb at the nearest half: the number that goes on the bar', () => {
     // 60 kg = 132.28 lb → 132.5.
-    expect(weightText(60, 'lb')).toBe('132.5');
+    expect(weightText(60, 'lb', CP)).toBe('132.5');
   });
 
   it('keeps a kg quarter: a side snaps to 0.25 and one post carries a 1.25 plate', () => {
-    expect(weightText(22.75, 'kg')).toBe('22.75');
-    expect(weightText(21.25, 'kg')).toBe('21.25');
+    expect(weightText(22.75, 'kg', CP)).toBe('22.75');
+    expect(weightText(21.25, 'kg', CP)).toBe('21.25');
   });
 
   it('keeps a typed two-decimal weight exactly as typed, in either unit', () => {
     // The sheet's exact 13.37 kg read 13.25 (the quarter), and the next set
     // prefilled 13.25. A 22.8 typed in kg is the lifter's number too: it used to
     // read 22.75.
-    expect(weightText(13.37, 'kg')).toBe('13.37');
-    expect(weightText(22.8, 'kg')).toBe('22.8');
+    expect(weightText(13.37, 'kg', CP)).toBe('13.37');
+    expect(weightText(22.8, 'kg', CP)).toBe('22.8');
     // Typed in lb, stored in kg: it reads back as typed, never at the half.
-    expect(weightText(lbToKg(30), 'lb')).toBe('30');
-    expect(weightText(lbToKg(13.37), 'lb')).toBe('13.37');
+    expect(weightText(lbToKg(30), 'lb', CP)).toBe('30');
+    expect(weightText(lbToKg(13.37), 'lb', CP)).toBe('13.37');
   });
 
   it('rounds only a value converted from the other unit, or past two decimals', () => {
     // 50 lb read in kg is 22.68 → the quarter.
-    expect(weightText(lbToKg(50), 'kg')).toBe('22.75');
+    expect(weightText(lbToKg(50), 'kg', CP)).toBe('22.75');
     // A three-decimal kg total (a lb bar and plates, summed in kg) → the quarter.
-    expect(weightText(61.235, 'kg')).toBe('61.25');
+    expect(weightText(61.235, 'kg', CP)).toBe('61.25');
+  });
+
+  it("writes the lifter's number style; the draft stays machine text", () => {
+    // 500 kg = 1102.31 lb → 1102.5.
+    expect(weightText(500, 'lb', CP)).toBe('1,102.5');
+    expect(weightText(500, 'lb', 'point-comma')).toBe('1.102,5');
+    expect(weightText(13.37, 'kg', 'space-comma')).toBe('13,37');
+    expect(weightDraft(500, 'lb')).toBe('1102.5');
+    expect(weightDraft(13.37, 'kg')).toBe('13.37');
   });
 });
 

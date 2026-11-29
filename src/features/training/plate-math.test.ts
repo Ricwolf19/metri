@@ -94,9 +94,10 @@ describe('unit display', () => {
   });
 
   it('barLabel renders the bar in the active unit', () => {
-    expect(barLabel(bar(20), 'kg')).toBe('20');
-    expect(barLabel(bar(20), 'lb')).toBe('44.09');
-    expect(barLabel(bar(0), 'lb')).toBe('0');
+    expect(barLabel(bar(20), 'kg', 'comma-point')).toBe('20');
+    expect(barLabel(bar(20), 'lb', 'comma-point')).toBe('44.09');
+    expect(barLabel(bar(20), 'lb', 'point-comma')).toBe('44,09');
+    expect(barLabel(bar(0), 'lb', 'comma-point')).toBe('0');
   });
 });
 
