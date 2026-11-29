@@ -1,14 +1,8 @@
 import { View, type ViewStyle } from 'react-native';
 
-import { BrandMark } from '../BrandMark';
-import {
-  cardRatio,
-  type RecordsCardModel,
-  type SessionFormat,
-  type ShareCardModel,
-  type SummaryCardModel,
-} from './card-model';
+import { cardRatio, type SessionFormat, type ShareCardModel } from './card-model';
 import { CARD_SIZES } from './card-sizes';
+import { CardHead } from './CardHead';
 import { CardText } from './CardText';
 import { CARD_WIDTH } from './formats';
 import { SHARE } from './palette';
@@ -32,87 +26,6 @@ const glow = (size: number, color: string, at: ViewStyle): ViewStyle => ({
   backgroundColor: color,
   ...at,
 });
-
-const Head = ({
-  model,
-  format,
-}: {
-  model: SummaryCardModel | RecordsCardModel;
-  format: SessionFormat;
-}) => {
-  const s = CARD_SIZES[format];
-  const square = format === 'square';
-  const brand = (
-    <View className="flex-row items-center gap-2">
-      <BrandMark size={s.frame.mark} />
-      <CardText style={[s.wordmark, { color: SHARE.ink }]} className="font-sans-bold tracking-wide">
-        Metri
-      </CardText>
-    </View>
-  );
-  const eyebrow = (
-    <CardText
-      numberOfLines={1}
-      style={[s.eyebrow, { color: SHARE.brand }]}
-      className={`font-mono-medium uppercase ${square ? 'tracking-[2px]' : 'tracking-[3px]'}`}
-    >
-      {model.eyebrow}
-    </CardText>
-  );
-
-  // A square has no room to spare: the eyebrow shares the mark's line, the
-  // week the title's.
-  if (square) {
-    return (
-      <View>
-        <View className="flex-row items-center justify-between gap-3">
-          {brand}
-          <View className="min-w-0 shrink">{eyebrow}</View>
-        </View>
-        <View className="mt-2.5 flex-row items-baseline gap-2">
-          <CardText
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.7}
-            style={[s.title, { color: SHARE.ink }]}
-            className="min-w-0 shrink font-sans-bold"
-          >
-            {model.title}
-          </CardText>
-          {model.subtitle ? (
-            <CardText
-              numberOfLines={1}
-              style={[s.subtitle, { color: SHARE.muted }]}
-              className="shrink-0"
-            >
-              {model.subtitle}
-            </CardText>
-          ) : null}
-        </View>
-      </View>
-    );
-  }
-  return (
-    <View>
-      {brand}
-      <View className="mt-6">{eyebrow}</View>
-      <CardText
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.6}
-        style={[s.title, { color: SHARE.ink, marginTop: 6 }]}
-        className="font-sans-bold"
-      >
-        {model.title}
-      </CardText>
-      {model.subtitle ? (
-        <CardText numberOfLines={1} style={[s.subtitle, { color: SHARE.muted, marginTop: 4 }]}>
-          {model.subtitle}
-        </CardText>
-      ) : null}
-    </View>
-  );
-};
 
 /**
  * The session share card (twin of metri.info's OG card): a fixed-size image,
@@ -155,7 +68,7 @@ export const ShareCard = ({ model, format, ref }: Props) => {
         />
       ) : null}
 
-      <Head model={model} format={format} />
+      <CardHead model={model} format={format} />
       <View style={{ flexGrow: 1, minHeight: s.frame.gap }} />
       <View style={{ flexShrink: 1 }} className="overflow-hidden">
         {model.look === 'summary' ? (

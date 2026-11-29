@@ -1,61 +1,12 @@
 import { View } from 'react-native';
 
-import {
-  tileRows,
-  type SessionFormat,
-  type ShareMetric,
-  type SummaryCardModel,
-} from './card-model';
+import type { SessionFormat, SummaryCardModel } from './card-model';
 import { CARD_SIZES } from './card-sizes';
 import { CardText } from './CardText';
+import { MetricTiles } from './MetricTiles';
 import { SHARE } from './palette';
 
 type Props = { model: SummaryCardModel; format: SessionFormat };
-
-const Tiles = ({ metrics, format }: { metrics: ShareMetric[]; format: SessionFormat }) => {
-  const { tile } = CARD_SIZES[format];
-  return (
-    <View style={{ gap: tile.gap }}>
-      {tileRows(metrics).map((row) => (
-        <View
-          key={row.map((m) => m.label).join('|')}
-          style={{ gap: tile.gap }}
-          className="flex-row"
-        >
-          {row.map((m) => (
-            <View
-              key={m.label}
-              style={{
-                backgroundColor: SHARE.tile,
-                borderColor: SHARE.tileBorder,
-                paddingHorizontal: tile.paddingHorizontal,
-                paddingVertical: tile.paddingVertical,
-              }}
-              className="min-w-0 flex-1 rounded-field border"
-            >
-              <CardText
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                minimumFontScale={0.6}
-                style={[tile.number, { color: SHARE.ink }]}
-                className="font-sans-bold"
-              >
-                {m.value}
-              </CardText>
-              <CardText
-                numberOfLines={1}
-                style={[tile.label, { color: SHARE.dim }]}
-                className="mt-0.5 font-mono-medium uppercase tracking-wider"
-              >
-                {m.label}
-              </CardText>
-            </View>
-          ))}
-        </View>
-      ))}
-    </View>
-  );
-};
 
 /**
  * The summary style's body: the hero number — the top exercise's top set with
@@ -165,7 +116,7 @@ export const SummaryBody = ({ model, format }: Props) => {
       ) : null}
 
       <View style={{ marginTop: s.sectionGap }}>
-        <Tiles metrics={model.metrics} format={format} />
+        <MetricTiles metrics={model.metrics} format={format} />
       </View>
     </View>
   );
