@@ -337,11 +337,18 @@ describe('planFoodImport', () => {
 
 describe('rowSpans / dateSpan', () => {
   it('joins runs of rows, and counts the rows past the spans it lists', () => {
-    expect(rowSpans([9, 4, 10, 11, 17])).toEqual({ text: '4, 9–11, 17', more: 0 });
-    expect(rowSpans([1, 3, 5, 7, 9, 11, 13, 14, 15])).toEqual({
+    expect(rowSpans([9, 4, 10, 11, 17], 'comma-point')).toEqual({ text: '4, 9–11, 17', more: 0 });
+    expect(rowSpans([1, 3, 5, 7, 9, 11, 13, 14, 15], 'comma-point')).toEqual({
       text: '1, 3, 5, 7, 9, 11',
       more: 3,
     });
+  });
+
+  // With a decimal comma "4, 9" reads as four point nine: the rows are listed
+  // with a semicolon there, and a row keeps the spreadsheet's own number.
+  it('never comma-joins the rows where the decimal is a comma', () => {
+    expect(rowSpans([9, 4, 10, 11, 17], 'point-comma').text).toBe('4; 9–11; 17');
+    expect(rowSpans([1204, 1205, 1300], 'space-comma').text).toBe('1204–1205; 1300');
   });
 
   it('spans the first and last day', () => {

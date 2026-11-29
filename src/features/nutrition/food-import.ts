@@ -1,5 +1,6 @@
 import type { CustomFood, Meal } from '@/db/schema';
 import { validateImport } from '@/features/plan/validate-import';
+import { listSeparator, type NumberStyle } from '@/lib/number-format';
 import { fold } from '@/lib/text';
 
 import { columnOf, readCsv, REQUIRED_COLUMNS, type FoodCsvColumn } from './food-csv';
@@ -362,8 +363,14 @@ export const dateSpan = (
 };
 
 /** "4, 9–12, 17": the unreadable rows as the confirm names them, a run of rows as one span.
- * Past `max` spans the rest is a count, so a broken file never floods the dialog. */
-export const rowSpans = (rows: readonly number[], max = 6): { text: string; more: number } => {
+ * Past `max` spans the rest is a count, so a broken file never floods the dialog. The spans
+ * are split by the style's `listSeparator` ("4; 9–12; 17" where the decimal is a comma), and
+ * a row stays as the spreadsheet numbers it, never grouped. */
+export const rowSpans = (
+  rows: readonly number[],
+  style: NumberStyle,
+  max = 6,
+): { text: string; more: number } => {
   const spans: [number, number][] = [];
   for (const r of [...rows].sort((a, b) => a - b)) {
     const last = spans[spans.length - 1];
@@ -374,6 +381,6 @@ export const rowSpans = (rows: readonly number[], max = 6): { text: string; more
   const text = spans
     .slice(0, max)
     .map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`))
-    .join(', ');
+    .join(listSeparator(style));
   return { text, more };
 };

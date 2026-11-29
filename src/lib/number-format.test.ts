@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   compactNumberText,
   fieldText,
+  listSeparator,
   NUMBER_FORMATS,
   numberText,
   parseNumberFormat,
@@ -75,6 +76,15 @@ describe('compactNumberText', () => {
   it('writes anything under a thousand in full', () => {
     expect(compactNumberText(999, 'comma-point')).toBe('999');
     expect(compactNumberText(132.5, 'point-comma')).toBe('132,5');
+  });
+});
+
+describe('listSeparator', () => {
+  // A comma between numbers only where it cannot be read as their decimal.
+  it('lists with a comma where the decimal is a point, a semicolon where it is a comma', () => {
+    expect(listSeparator('comma-point')).toBe(', ');
+    expect(listSeparator('point-comma')).toBe('; ');
+    expect(listSeparator('space-comma')).toBe('; ');
   });
 });
 

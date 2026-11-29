@@ -392,7 +392,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `setText` — as `effortWords` takes the mode), and a number handed to `t` is written by the same
   rules (`interpolate`) — a year or an id goes in as a string. Numbers listed together are never
   comma-joined, since a decimal comma reads as one: a side's plates are summed ("2×(20 + 2.5)",
-  `describeLoad`) and a session's reps split by "/" ("6/6/5"). The compact "23.4k" (`compact`) is
+  `describeLoad`), a session's reps split by "/" ("6/6/5"), and a plain list of whole numbers (an
+  import's unreadable rows) takes `listSeparator` — ", " where the decimal is a point, "; " where
+  it is a comma. The compact "23.4k" (`compact`) is
   only for a tight spot — a Metrics tile (the week's volume, today's steps) and a chart's axis; a
   readout, a sentence or a list line writes the whole number. A text field never groups: a draft
   stays machine text, and a `decimal-pad` field (`Input`, `SetInput`, the picker field) writes the

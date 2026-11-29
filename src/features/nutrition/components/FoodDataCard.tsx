@@ -8,6 +8,7 @@ import { useT, type TranslationKey } from '@/i18n';
 import { captureError } from '@/lib/telemetry';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { diaryCsv, foodCsvTemplate } from '../food-csv';
 import { diaryRows, importFoodFile, previewFoodImport } from '../food-data.repo';
@@ -45,6 +46,7 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
   const toast = useToast();
   const dialog = useDialog();
   const { dateKey } = useDateFormat();
+  const { style } = useNumberFormat();
   const blocking = useBlockingTask<'exporting' | 'importing'>();
   const shareExport = useShareExport();
 
@@ -102,7 +104,7 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
     if (plan.skipped) lines.push(t('foodData.confirmSkipped', { n: plan.skipped }));
     if (plan.foods.length) lines.push(t('foodData.confirmFoods', { n: plan.foods.length }));
     if (file.invalidRows.length) {
-      const { text, more } = rowSpans(file.invalidRows);
+      const { text, more } = rowSpans(file.invalidRows, style);
       const rows = more ? t('foodData.moreRows', { rows: text, n: more }) : text;
       lines.push(t('foodData.confirmBad', { rows }), '', t('foodData.badRowsHint'));
     }

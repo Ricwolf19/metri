@@ -75,6 +75,15 @@ export const numberText = (n: number, style: NumberStyle, options: NumberOptions
 };
 
 /**
+ * Between whole numbers written as a list (an import's unreadable rows, "4, 9–12, 17"): a comma
+ * only where the decimal is a point. Where the decimal is a comma, "4, 9" reads as four point
+ * nine, so the list takes a semicolon ("4; 9–12; 17"), as those styles' spreadsheets do. Numbers
+ * that add up are summed instead ("2×(20 + 2.5)", `describeLoad`).
+ */
+export const listSeparator = (style: NumberStyle): string =>
+  SEPARATORS[style].decimal === ',' ? '; ' : ', ';
+
+/**
  * Where width is tight — a Metrics tile, a chart's axis — four digits become "23.4k", with the
  * style's decimal ("23,4k"); anything smaller reads in full.
  */
