@@ -63,7 +63,8 @@ export const TRAINING_TABLES: readonly ImportTable[] = [
 /** The Nutrition tab's share: the lifter's own foods and the diary (@see nutrition/food-import.ts). */
 export const FOOD_TABLES: readonly ImportTable[] = ['customFoods', 'foodLogs'];
 
-type FieldSpec = Record<string, 'string' | 'number' | 'array' | readonly string[]>;
+/** `object` is a JSON object, never an array or null (a json column like `inputs`). */
+type FieldSpec = Record<string, 'string' | 'number' | 'array' | 'object' | readonly string[]>;
 
 // Required fields per table (beyond `id`); arrays are enum whitelists. Every NOT NULL column
 // without a default belongs here: missing, the row passed and then threw a raw SQLite error
@@ -118,7 +119,7 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   },
   exerciseNotes: { exerciseId: 'string', note: 'string' },
   exerciseSettings: { exerciseId: 'string' },
-  calculationHistory: { calcId: 'string', primaryValue: 'string' },
+  calculationHistory: { calcId: 'string', inputs: 'object', primaryValue: 'string' },
   warmupRoutines: { kind: ['warmup', 'mobility'], name: 'string', steps: 'array' },
 };
 
@@ -133,7 +134,9 @@ const rowIssues = (table: ImportTable, row: unknown, index: number): ImportIssue
       ? typeof v !== 'string' || !spec.includes(v)
       : spec === 'array'
         ? !Array.isArray(v)
-        : typeof v !== spec;
+        : spec === 'object'
+          ? typeof v !== 'object' || v === null || Array.isArray(v)
+          : typeof v !== spec;
     if (bad) issues.push({ table, index, field });
   }
   return issues;

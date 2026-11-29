@@ -243,6 +243,35 @@ describe('validateImport — training rows the table cannot store without', () =
   });
 });
 
+describe('validateImport — a kept calculator run', () => {
+  const run = (over: Record<string, unknown> = {}) => ({
+    id: 'c1',
+    calcId: 'tdee',
+    inputs: { weight: 80, height: 180 },
+    primaryValue: '2450 kcal',
+    ...over,
+  });
+
+  it('accepts a run with its inputs', () => {
+    expect(validateImport(doc({ calculationHistory: [run()] }, { exportVersion: 5 }))).toEqual({
+      ok: true,
+    });
+  });
+
+  // `inputs` is NOT NULL with no default: without it the row passed here and the whole
+  // import then failed on a raw SQLite error.
+  it.each<[string, unknown]>([
+    ['missing', undefined],
+    ['null', null],
+    ['a list', [80, 180]],
+    ['text', 'weight=80'],
+  ])('flags inputs that are %s', (_, inputs) => {
+    const result = validateImport(doc({ calculationHistory: [run({ inputs })] }));
+    if (result.ok) throw new Error('expected failure');
+    expect(result.issues?.map((i) => i.field)).toEqual(['inputs']);
+  });
+});
+
 describe('validateImport — v8 warm-up routines', () => {
   const routine = (over: Record<string, unknown> = {}) => ({
     id: 'w1',

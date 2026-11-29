@@ -482,6 +482,16 @@ describe('importUserData — local-only tables (v5)', () => {
     expect(calc).toMatchObject({ calcId: 'tdee', primaryValue: '2450 kcal' });
   });
 
+  // Its NOT NULL `inputs` missing, the run passed validation and threw inside the transaction:
+  // "the import failed" and a telemetry report, for a file that is simply wrong.
+  it('names a calculator run without its inputs as a bad file, writing nothing', () => {
+    const doc = JSON.parse(JSON.stringify(buildExport(U1)));
+    delete doc.data.calculationHistory[0].inputs;
+
+    expect(importJsonText(U2, JSON.stringify(doc))).toEqual({ ok: false, reason: 'invalid' });
+    expect(db.select().from(programs).where(eq(programs.userId, U2)).all()).toEqual([]);
+  });
+
   it('keeps the note already on the device for the same exercise', () => {
     db.insert(exerciseNotes)
       .values({ id: 'own', userId: U2, exerciseId: 'barbell-back-squat', note: 'mine' })
