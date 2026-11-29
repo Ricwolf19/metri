@@ -33,8 +33,8 @@ import {
   type IconProps,
 } from '@/components/icons';
 import { useT } from '@/i18n';
-import { HEADER_PILL_BOTTOM } from './Screen';
 import { PAN_SLOP, swipeDismisses } from './toast-swipe';
+import { useTopBarHeight } from './top-bar-anchor';
 import { useTheme } from '@/theme/theme-context';
 
 type ToastType = 'success' | 'error' | 'info';
@@ -64,10 +64,12 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 // Notification-like: long enough to read and act on; swipe dismisses sooner.
 const DURATION_MS = 7_500;
 
-/** Far enough above its slot to leave past the header pill on any phone. */
+/** Far enough above its slot to leave past the top bar and the status bar on any phone. */
 const OFFSCREEN_Y = -220;
 /** A downward drag only gives a little: the toast has nowhere to go but up. */
 const DOWN_RESISTANCE = 0.2;
+/** The slot follows a change of screen (a bar coming or going) instead of jumping. */
+const ANCHOR_GLIDE = { duration: 200, easing: Easing.out(Easing.cubic) };
 
 const SURFACE: Record<ToastType, string> = {
   success: 'border-brand/40 bg-ink-800',
@@ -289,6 +291,17 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   const nextId = useRef(1);
   const insets = useSafeAreaInsets();
 
+  // ONE rule for every screen: right under the top chrome of the screen in
+  // focus — its top bar on a nested screen, the status bar alone on a tab
+  // (`top-bar-anchor.ts`). The shared value starts AT the anchor, so a toast's
+  // resting place never waits on the glide; the glide only follows a change.
+  const anchor = insets.top + useTopBarHeight();
+  const slot = useSharedValue(anchor);
+  useEffect(() => {
+    slot.value = withTiming(anchor, ANCHOR_GLIDE);
+  }, [anchor, slot]);
+  const slotAnim = useAnimatedStyle(() => ({ transform: [{ translateY: slot.value }] }));
+
   const remove = useCallback((id: number) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
@@ -319,16 +332,15 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {/* Right under the floating header pill (its bottom edge = top + 60). */}
-      <View
+      <Animated.View
         pointerEvents="box-none"
-        style={{ top: insets.top + HEADER_PILL_BOTTOM }}
-        className="absolute left-0 right-0 z-50 px-4"
+        style={slotAnim}
+        className="absolute left-0 right-0 top-0 z-50 px-4"
       >
         {toasts.map((t) => (
           <ToastView key={t.id} toast={t} onDone={remove} />
         ))}
-      </View>
+      </Animated.View>
     </ToastContext.Provider>
   );
 };

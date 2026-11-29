@@ -23,3 +23,13 @@ export const SHEET_GUTTER = 20;
 
 /** The room under the last row of a sheet's scroll body (`ScrollArea inSheet`, `ExerciseList inSheet`). */
 export const SHEET_END = 20;
+
+/**
+ * `pt-2`: the room between a nested screen's top bar and its first block, at
+ * rest. It scrolls away with the content: a scroll `Screen` puts it at the top
+ * of its scroll view, and a list that scrolls itself on a static one (a
+ * FlashList, a reorderable list) puts it in its own content — a fixed band
+ * there would cut the list off short of the bar, with nothing to mark the cut.
+ * Only content pinned under the bar (a search above its list) keeps it fixed.
+ */
+export const TOP_BAR_GAP = 7;

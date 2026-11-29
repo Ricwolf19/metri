@@ -13,7 +13,14 @@ export { DialogProvider, useDialog } from './Dialog';
 export { EmptyState } from './EmptyState';
 export { FadeInUp } from './FadeInUp';
 export { GridTile, type Tile } from './GridTile';
-export { CARD_GUTTER, SCREEN_GUTTER, SHEET_END, SHEET_GUTTER, TIGHT_GUTTER } from './gutter';
+export {
+  CARD_GUTTER,
+  SCREEN_GUTTER,
+  SHEET_END,
+  SHEET_GUTTER,
+  TIGHT_GUTTER,
+  TOP_BAR_GAP,
+} from './gutter';
 export { Deferred } from './Deferred';
 export { HoldButton } from './HoldButton';
 export { IconButton } from './IconButton';
@@ -30,6 +37,7 @@ export { SegmentedControl, type Segment } from './SegmentedControl';
 export { OptionSheet } from './OptionSheet';
 export { Select, type SelectItem } from './Select';
 export { ShareCard, type ShareCardProps } from './share/ShareCard';
+export { useReorderableScrollEdge, useScrollEdge } from './scroll-edge';
 export { ScrollRow } from './ScrollRow';
 export { PICKER_STOPS, Sheet } from './Sheet';
 export { useSheetBleed } from './sheet-bottom';

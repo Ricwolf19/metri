@@ -17,6 +17,9 @@ import {
   moveActions,
   Screen,
   SectionLabel,
+  TOP_BAR_GAP,
+  useReorderableScrollEdge,
+  useScrollEdge,
   useUnsavedGuard,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
@@ -97,6 +100,9 @@ const EditDay = () => {
     if (save()) guard.leave(() => router.back());
   };
   const [adding, addThen] = useBusyThen();
+  // The list scrolls itself: it tells the bar when rows pass under it.
+  const edge = useScrollEdge();
+  const onListScroll = useReorderableScrollEdge(edge);
 
   if (!user || !day || !dayId) return <Redirect href="/training" />;
 
@@ -202,6 +208,7 @@ const EditDay = () => {
       footer={
         <Button variant="brand" label={t('editor.save')} disabled={!dirty} onPress={saveAndClose} />
       }
+      scrollEdge={edge}
     >
       <ReorderableList
         data={items}
@@ -221,7 +228,12 @@ const EditDay = () => {
         onReorder={({ from, to }) => move(from, to)}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+        onScroll={onListScroll}
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: TOP_BAR_GAP,
+          paddingBottom: 40,
+        }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         // The header's muscle strip scrolls sideways: Android 12+'s stretch

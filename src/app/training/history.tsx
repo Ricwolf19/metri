@@ -5,7 +5,15 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Card, EmptyState, PressableScale, Screen, SectionLabel } from '@/components/ui';
+import {
+  Card,
+  EmptyState,
+  PressableScale,
+  Screen,
+  SectionLabel,
+  TOP_BAR_GAP,
+  useScrollEdge,
+} from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { DayDetailSheet } from '@/features/training/components/DayDetailSheet';
 import { DeleteSessionButton } from '@/features/training/components/DeleteSessionButton';
@@ -37,6 +45,8 @@ const History = () => {
   const enrollmentId = enrollment?.id ?? '';
   const { data: sessions } = useLiveQuery(programSessionsQuery(enrollmentId), [enrollmentId]);
   const [openDay, setOpenDay] = useState<string | null>(null);
+  // The list scrolls itself: it tells the bar when rows pass under it.
+  const edge = useScrollEdge();
 
   if (!user) return <Redirect href="/" />;
 
@@ -75,6 +85,7 @@ const History = () => {
           subtitle={programName ?? t('training.sessionsSub')}
         />
       }
+      scrollEdge={edge}
     >
       <FlashList
         data={items}
@@ -82,7 +93,9 @@ const History = () => {
         getItemType={(item) => item.kind}
         showsVerticalScrollIndicator={false}
         overScrollMode="never"
-        contentContainerStyle={{ paddingBottom: 40 }}
+        onScroll={edge.onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingTop: TOP_BAR_GAP, paddingBottom: 40 }}
         ListHeaderComponent={
           <Card className="mb-2 border-brand/25 bg-brand/5">
             <Text className="text-sm leading-6 text-ink-200">{t('training.sessionsHint')}</Text>

@@ -72,10 +72,11 @@ const ExercisePicker = () => {
 
   return (
     // The list scrolls itself (a virtualized FlashList); only the form needs the screen's scroll.
+    // The search stays put under the bar, so the room above it does too (`pt-2`: TOP_BAR_GAP).
     <Screen
       scroll={creating}
       edges={['top']}
-      contentClassName={creating ? 'px-5 pb-10' : 'px-5'}
+      contentClassName={creating ? 'px-5 pb-10' : 'px-5 pt-2'}
       header={
         <TopBar
           showBack

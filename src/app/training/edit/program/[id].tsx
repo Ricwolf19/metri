@@ -16,7 +16,10 @@ import {
   moveActions,
   Screen,
   SectionLabel,
+  TOP_BAR_GAP,
   useDialog,
+  useReorderableScrollEdge,
+  useScrollEdge,
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
@@ -71,6 +74,9 @@ const EditProgram = () => {
     if (draft.saveNow()) guard.leave(() => router.back());
   };
   const [adding, addThen] = useBusyThen();
+  // The list scrolls itself: it tells the bar when rows pass under it.
+  const edge = useScrollEdge();
+  const onListScroll = useReorderableScrollEdge(edge);
 
   if (!user || !program || !programId) return <Redirect href="/training" />;
 
@@ -166,6 +172,7 @@ const EditProgram = () => {
           onPress={saveAndClose}
         />
       }
+      scrollEdge={edge}
     >
       <ReorderableList
         data={items}
@@ -184,7 +191,12 @@ const EditProgram = () => {
         onReorder={({ from, to }) => move(from, to)}
         ListHeaderComponent={header}
         ListFooterComponent={footer}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+        onScroll={onListScroll}
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: TOP_BAR_GAP,
+          paddingBottom: 40,
+        }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         overScrollMode="never"

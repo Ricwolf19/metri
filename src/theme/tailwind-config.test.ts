@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import resolveConfig from 'tailwindcss/resolveConfig';
 import { describe, expect, it } from 'vitest';
 
-import { CARD_GUTTER, SCREEN_GUTTER, TIGHT_GUTTER } from '@/components/ui/gutter';
+import { CARD_GUTTER, SCREEN_GUTTER, TIGHT_GUTTER, TOP_BAR_GAP } from '@/components/ui/gutter';
 
 const load = createRequire(import.meta.url);
 
@@ -59,5 +59,12 @@ describe('tailwind spacing', () => {
     expect(dp('5')).toBe(SCREEN_GUTTER); // px-5
     expect(dp('5')).toBe(CARD_GUTTER); // Card's p-5
     expect(dp('4')).toBe(TIGHT_GUTTER); // p-4 / px-4
+  });
+
+  // The room under the top bar is a style on a list and a class on a pinned
+  // search: both must leave the same gap, or the first block moves screen to screen.
+  it('keeps the top bar gap equal to the padding class it names', () => {
+    const dp = (step: string) => parseFloat(theme.padding[step] as string) * REM;
+    expect(dp('2')).toBe(TOP_BAR_GAP); // pt-2
   });
 });

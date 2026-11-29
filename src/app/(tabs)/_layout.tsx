@@ -5,7 +5,6 @@ import { useEffect, useRef } from 'react';
 import { AppleIcon, CompassIcon, DumbbellIcon, HomeIcon, MetriIcon } from '@/components/icons';
 import { TabBar, TabBarIcon } from '@/components/TabBar';
 import { useDialog } from '@/components/ui';
-import { ScrollVisibilityProvider } from '@/components/ui/scroll-visibility';
 import { useAuth } from '@/features/auth/auth-context';
 import { useCalendarSync } from '@/features/calendar/useCalendarSync';
 import { useQuickActions } from '@/features/quick-actions/useQuickActions';
@@ -94,76 +93,74 @@ const TabsLayout = () => {
   }
 
   return (
-    <ScrollVisibilityProvider>
-      <SpotlightProvider>
-        <Tabs
-          // Docked, in the layout under the screens (`TabBar`): never hides.
-          tabBar={(props) => <TabBar {...props} />}
-          screenOptions={{
-            headerShown: false,
-            animation: 'shift',
-            // Lazy mounting made the user watch each section's first render — the
-            // entrance animation plus live queries landing a frame late read as a
-            // layout jump. Queries are local SQLite, so mounting all five up
-            // front is cheap and every tab opens already settled.
-            lazy: false,
-            // Inactive tabs stop re-rendering (react-native-screens suspends
-            // them) so a tab switch commits one tree, not five. Tried with the
-            // global `enableFreeze(true)` on 2026-10-17 and reverted: a cold
-            // launch painted nothing after the splash — the cause was every
-            // section sitting in an effect-started fade (`FadeInUp`), which is
-            // native now. Per-screen only; no `enableFreeze` at the root.
-            freezeOnBlur: true,
+    <SpotlightProvider>
+      <Tabs
+        // Docked, in the layout under the screens (`TabBar`): never hides.
+        tabBar={(props) => <TabBar {...props} />}
+        screenOptions={{
+          headerShown: false,
+          animation: 'shift',
+          // Lazy mounting made the user watch each section's first render — the
+          // entrance animation plus live queries landing a frame late read as a
+          // layout jump. Queries are local SQLite, so mounting all five up
+          // front is cheap and every tab opens already settled.
+          lazy: false,
+          // Inactive tabs stop re-rendering (react-native-screens suspends
+          // them) so a tab switch commits one tree, not five. Tried with the
+          // global `enableFreeze(true)` on 2026-10-17 and reverted: a cold
+          // launch painted nothing after the splash — the cause was every
+          // section sitting in an effect-started fade (`FadeInUp`), which is
+          // native now. Per-screen only; no `enableFreeze` at the root.
+          freezeOnBlur: true,
+        }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: t('tab.home'),
+            tabBarIcon: (p) => (
+              <TabBarIcon Icon={HomeIcon} color={p.color as string} focused={p.focused} />
+            ),
           }}
-        >
-          <Tabs.Screen
-            name="index"
-            options={{
-              title: t('tab.home'),
-              tabBarIcon: (p) => (
-                <TabBarIcon Icon={HomeIcon} color={p.color as string} focused={p.focused} />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name="training"
-            options={{
-              title: t('tab.train'),
-              tabBarIcon: (p) => (
-                <TabBarIcon Icon={DumbbellIcon} color={p.color as string} focused={p.focused} />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name="metrics"
-            options={{
-              title: t('tab.metrics'),
-              tabBarIcon: (p) => (
-                <TabBarIcon Icon={MetriIcon} color={p.color as string} focused={p.focused} />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name="nutrition"
-            options={{
-              title: t('tab.nutrition'),
-              tabBarIcon: (p) => (
-                <TabBarIcon Icon={AppleIcon} color={p.color as string} focused={p.focused} />
-              ),
-            }}
-          />
-          <Tabs.Screen
-            name="explore"
-            options={{
-              title: t('tab.explore'),
-              tabBarIcon: (p) => (
-                <TabBarIcon Icon={CompassIcon} color={p.color as string} focused={p.focused} />
-              ),
-            }}
-          />
-        </Tabs>
-      </SpotlightProvider>
-    </ScrollVisibilityProvider>
+        />
+        <Tabs.Screen
+          name="training"
+          options={{
+            title: t('tab.train'),
+            tabBarIcon: (p) => (
+              <TabBarIcon Icon={DumbbellIcon} color={p.color as string} focused={p.focused} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="metrics"
+          options={{
+            title: t('tab.metrics'),
+            tabBarIcon: (p) => (
+              <TabBarIcon Icon={MetriIcon} color={p.color as string} focused={p.focused} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="nutrition"
+          options={{
+            title: t('tab.nutrition'),
+            tabBarIcon: (p) => (
+              <TabBarIcon Icon={AppleIcon} color={p.color as string} focused={p.focused} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="explore"
+          options={{
+            title: t('tab.explore'),
+            tabBarIcon: (p) => (
+              <TabBarIcon Icon={CompassIcon} color={p.color as string} focused={p.focused} />
+            ),
+          }}
+        />
+      </Tabs>
+    </SpotlightProvider>
   );
 };
 

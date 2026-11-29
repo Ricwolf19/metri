@@ -6,12 +6,14 @@ import {
   KeyboardAwareScrollView,
   KeyboardStickyView,
 } from 'react-native-keyboard-controller';
-import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
+import { TOP_BAR_GAP } from './gutter';
 import { KEYBOARD_CLEARANCE, liftedFooterHeight } from './keyboard-room';
 import { makePullHoldController } from './pull-hold-controller';
-import { useLocalScrollVisibility, useScrollVisibility } from './scroll-visibility';
+import { useScrollEdge, type ScrollEdge } from './scroll-edge';
+import { TopBarFrame } from './TopBarFrame';
 import { useSheetOwnsKeyboard } from './useSheetOwnsKeyboard';
 
 // NativeWind only maps `contentContainerClassName` on RN's own scroll views; on
@@ -21,26 +23,22 @@ remapProps(KeyboardAwareScrollView, {
   contentContainerClassName: 'contentContainerStyle',
 });
 
-/** Content clearance under the floating pill: offset 2 + pill 52–58 + gap; pill bottom = insets.top + HEADER_PILL_BOTTOM.
- * Scroll screens keep it tight so content slides under the pill; static screens (list editors,
- * own scroll views) cannot, so they get the full gap. */
-const HEADER_CLEARANCE = 66;
-const HEADER_CLEARANCE_STATIC = HEADER_CLEARANCE + 12;
-/** Bottom edge of the floating pill (toasts anchor to it). */
-export const HEADER_PILL_BOTTOM = 60;
-
 type Props = ViewProps & {
   scroll?: boolean;
   edges?: readonly Edge[];
   contentClassName?: string;
-  /** Navbar. On tab screens (inside the scroll-visibility provider) it renders
-   * as a floating pill that hides on scroll-down; elsewhere it stays fixed. */
+  /** A nested screen's top bar (`<TopBar>`), held FIXED above the content
+   * (`TopBarFrame`). A tab screen passes none: its navigation is the docked bar
+   * at the bottom, and its title row (`<TabHeader>`) is the first block of content. */
   header?: React.ReactNode;
   /** Sticky bottom slot (e.g. a Continue button) rendered outside the scroll. It
    * rides the keyboard, so a form's Save stays in reach while a field is typed in. */
   footer?: React.ReactNode;
   /** Scroll screens only: fires after a drag held at the very top for `HOLD_MS`. @see AGENTS.md "Spotlight" */
   onPullHold?: () => void;
+  /** Static screens whose own list scrolls right under the top bar: the edge
+   * that list reports to (`useScrollEdge`), so the bar's divider follows it. */
+  scrollEdge?: ScrollEdge;
 };
 
 /**
@@ -53,8 +51,9 @@ type Props = ViewProps & {
  * hint, then the next field or the Save); fixed screens pad instead. The
  * footer rides the keyboard and both modes keep the field clear of it too.
  *
- * Pass the navbar via `header` (fixed or floating) and the page title as a
- * `<ScreenTitle>` inside the content — the large-title pattern.
+ * Nothing here moves on scroll: the top bar stays where it is (the hide-on-scroll
+ * pill made every control in it a moving target), and only its divider follows
+ * the content (`scroll-edge.ts`).
  */
 export const Screen = ({
   scroll = false,
@@ -64,23 +63,22 @@ export const Screen = ({
   header,
   footer,
   onPullHold,
+  scrollEdge,
   children,
   ...rest
 }: Props) => {
-  // Every header floats and hides on scroll: tab screens share the shell's
-  // controller (header + tab bar move together); stack screens get a local one.
-  const shared = useScrollVisibility();
-  const local = useLocalScrollVisibility();
-  const vis = shared ?? local;
   const insets = useSafeAreaInsets();
-  const shown = vis.shown;
-  const floating = !!header;
+
+  // The bar's divider: shown while content sits under the bar. A scroll screen
+  // feeds it from its own scroll view; a static one, from the list it was given to.
+  const own = useScrollEdge();
+  const edge = scrollEdge ?? own;
 
   // Hold-at-top: the controller (and its stable scroll handlers) is built once;
   // the fire handler is re-pointed in an effect, so a re-render changes nothing
   // the native scroll view is given.
   const pullProgress = useSharedValue(0);
-  const [pull] = useState(() => makePullHoldController(pullProgress, vis.onScroll));
+  const [pull] = useState(() => makePullHoldController(pullProgress, edge.onScroll));
   useEffect(() => {
     pull.configure(onPullHold);
   }, [pull, onPullHold]);
@@ -88,18 +86,6 @@ export const Screen = ({
     opacity: pullProgress.value > 0 ? 1 : 0,
     transform: [{ scaleX: pullProgress.value }],
   }));
-
-  const headerAnim = useAnimatedStyle(() => {
-    const v = shown.value;
-    return {
-      opacity: v,
-      transform: [{ translateY: interpolate(v, [0, 1], [-(insets.top + 80), 0]) }],
-    };
-  }, [shown, insets.top]);
-
-  const clearance = floating ? (
-    <View style={{ height: scroll ? HEADER_CLEARANCE : HEADER_CLEARANCE_STATIC }} />
-  ) : null;
 
   // The footer's height over the keyboard once it has ridden up: a focused
   // field has to clear it as well as the keyboard.
@@ -130,7 +116,8 @@ export const Screen = ({
       onScrollEndDrag={pull.onScrollEndDrag}
       scrollEventThrottle={16}
     >
-      {clearance}
+      {/* Under the bar, the room before the first block; it scrolls away. */}
+      {header ? <View style={{ height: TOP_BAR_GAP }} /> : null}
       {children}
     </KeyboardAwareScrollView>
   ) : (
@@ -141,7 +128,6 @@ export const Screen = ({
       keyboardVerticalOffset={footerLift}
       className="flex-1"
     >
-      {clearance}
       <View className={['flex-1', contentClassName ?? ''].join(' ')}>{children}</View>
     </KeyboardAvoidingView>
   );
@@ -161,54 +147,25 @@ export const Screen = ({
     </KeyboardStickyView>
   ) : null;
 
-  if (floating) {
-    return (
-      <View className={['flex-1 bg-ink-900', className ?? ''].join(' ')} {...rest}>
-        <SafeAreaView edges={edges} className="flex-1">
-          {body}
-          {footerNode}
-        </SafeAreaView>
-        <Animated.View
-          pointerEvents="box-none"
-          style={[
-            {
-              position: 'absolute',
-              left: 16,
-              right: 16,
-              top: insets.top + 2,
-              shadowColor: '#000',
-              shadowOpacity: 0.3,
-              shadowRadius: 14,
-              shadowOffset: { width: 0, height: 6 },
-              elevation: 12,
-            },
-            headerAnim,
-          ]}
-        >
-          <View className="overflow-hidden rounded-full border border-ink-700/60 bg-ink-850/95">
-            {header}
-          </View>
-          {/* The hold's progress, a hairline under the pill: fills over HOLD_MS, nothing at rest. */}
-          {onPullHold ? (
-            <Animated.View
-              pointerEvents="none"
-              className="mt-1 h-0.5 rounded-full bg-brand"
-              style={pullBarAnim}
-            />
-          ) : null}
-        </Animated.View>
-      </View>
-    );
-  }
-
   return (
     <SafeAreaView
       edges={edges}
       className={['flex-1 bg-ink-900', className ?? ''].join(' ')}
       {...rest}
     >
-      {header}
-      {body}
+      {header ? <TopBarFrame under={edge.under}>{header}</TopBarFrame> : null}
+      <View className="flex-1">
+        {body}
+        {/* The hold's progress, a hairline along the top of the content (a tab
+            has no bar above it): it fills over HOLD_MS, nothing at rest. */}
+        {onPullHold ? (
+          <Animated.View
+            pointerEvents="none"
+            className="absolute left-5 right-5 top-1 h-0.5 rounded-full bg-brand"
+            style={pullBarAnim}
+          />
+        ) : null}
+      </View>
       {footerNode}
     </SafeAreaView>
   );

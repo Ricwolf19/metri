@@ -1,20 +1,39 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useKeyboardState } from 'react-native-keyboard-controller';
 
 import { renderWithProviders } from '@/test/render';
 
+import { TOP_BAR_GAP } from './gutter';
 import { KEYBOARD_CLEARANCE } from './keyboard-room';
 import { Screen } from './Screen';
+import { useScrollEdge } from './scroll-edge';
 import { holdSheetOpen } from './sheet-open';
+import { topBarHeight } from './top-bar-anchor';
 
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
 );
 
+// A screen rendered here is the one in focus: its focus effect runs as a plain effect.
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  return {
+    ...jest.requireActual<object>('expo-router'),
+    useFocusEffect: (effect: () => void | (() => void)) => useEffect(effect, [effect]),
+  };
+});
+
 type Node = { props: Record<string, unknown>; children?: (Node | string)[] | null };
+
+const flat = (style: unknown) =>
+  (StyleSheet.flatten(style as never) ?? {}) as Record<string, unknown>;
+
+/** Every host view whose flattened style matches. */
+const hostsWhere = (test: (style: Record<string, unknown>) => boolean) =>
+  screen.container.queryAll((n) => typeof n.type === 'string' && test(flat(n.props.style)));
 
 // keyboard-controller's own Jest mock renders its views as plain RN ones, so
 // the props Screen hands them reach the host tree and can be read back.
@@ -125,5 +144,113 @@ describe('Screen keyboard room', () => {
     );
     await footerLayout(76);
     expect(hostWith('keyboardVerticalOffset').keyboardVerticalOffset).toBe(76);
+  });
+});
+
+/** The one host view `test` picks out. */
+const onlyHost = (test: (props: Record<string, unknown>) => boolean) => {
+  const hits = screen.container.queryAll((n) => typeof n.type === 'string' && test(n.props));
+  if (hits.length !== 1) throw new Error(`expected one host view, found ${hits.length}`);
+  return hits[0];
+};
+
+/** The bar's divider: the hairline at the bottom of its frame. */
+const dividerOpacity = () =>
+  flat(onlyHost((p) => String(p.className ?? '').includes('h-px')).props.style).opacity;
+
+const scrollTo = (y: number) =>
+  fireEvent.scroll(
+    onlyHost((p) => 'bottomOffset' in p),
+    { nativeEvent: { contentOffset: { y } } },
+  );
+
+describe('Screen top bar', () => {
+  // The floating pill slid over the content and hid on scroll: every control in
+  // it was a moving target, and every screen paid a spacer guessed for its height.
+  it('holds a nested screen’s bar in the layout above its content, never over it', async () => {
+    await renderWithProviders(
+      <Screen scroll header={<Text>Bar</Text>}>
+        <Text>Body</Text>
+      </Screen>,
+    );
+    for (let node = screen.getByText('Bar').parent; node; node = node.parent) {
+      expect(flat(node.props.style).position).not.toBe('absolute');
+    }
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('"Bar"')).toBeLessThan(tree.indexOf('"Body"'));
+  });
+
+  it('starts the content just under the bar, with a gap that scrolls away', async () => {
+    await renderWithProviders(
+      <Screen scroll header={<Text>Bar</Text>}>
+        <Text>Body</Text>
+      </Screen>,
+    );
+    const [gap] = hostsWhere((s) => s.height === TOP_BAR_GAP);
+    expect(gap).toBeDefined();
+    let inScroll = false;
+    for (let node = gap.parent; node; node = node.parent) inScroll ||= 'bottomOffset' in node.props;
+    expect(inScroll).toBe(true);
+  });
+
+  it('gives a tab screen no bar and no room for one: its title row is its content', async () => {
+    await renderWithProviders(
+      <Screen scroll>
+        <Text>Body</Text>
+      </Screen>,
+    );
+    expect(hostsWhere((s) => typeof s.height === 'number' && s.height > 0)).toHaveLength(0);
+    expect(topBarHeight()).toBe(0);
+  });
+
+  // Toasts drop in under the bar of the screen in focus, and under the status
+  // bar alone where there is none (`top-bar-anchor.ts`).
+  it('anchors toasts under its bar while in focus, and lets go when it leaves', async () => {
+    const { unmount } = await renderWithProviders(
+      <Screen header={<Text>Bar</Text>}>
+        <View />
+      </Screen>,
+    );
+    const frame = screen.getByText('Bar').parent;
+    if (!frame) throw new Error('the bar has no frame');
+    await fireEvent(frame, 'layout', { nativeEvent: { layout: { height: 49 } } });
+    expect(topBarHeight()).toBe(49);
+    await unmount();
+    expect(topBarHeight()).toBe(0);
+  });
+
+  it('draws the divider only while content sits under the bar', async () => {
+    const page = () => (
+      <Screen scroll header={<Text>Bar</Text>}>
+        <Text>Body</Text>
+      </Screen>
+    );
+    const { rerender } = await renderWithProviders(page());
+    expect(dividerOpacity()).toBe(0);
+    await scrollTo(40);
+    await rerender(page());
+    expect(dividerOpacity()).toBe(1);
+    await scrollTo(0);
+    await rerender(page());
+    expect(dividerOpacity()).toBe(0);
+  });
+
+  // A static screen's list scrolls itself: the bar only knows through the edge it was given.
+  it('lets a static screen’s own list drive the divider', async () => {
+    const Page = () => {
+      const edge = useScrollEdge();
+      return (
+        <Screen header={<Text>Bar</Text>} scrollEdge={edge}>
+          <ScrollView accessibilityLabel="list" onScroll={edge.onScroll} />
+        </Screen>
+      );
+    };
+    const { rerender } = await renderWithProviders(<Page />);
+    expect(dividerOpacity()).toBe(0);
+    await fireEvent.scroll(screen.getByLabelText('list'), {
+      nativeEvent: { contentOffset: { y: 120 } },
+    });
+    await rerender(<Page />);
+    expect(dividerOpacity()).toBe(1);
   });
 });
