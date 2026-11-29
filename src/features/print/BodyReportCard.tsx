@@ -6,6 +6,7 @@ import { useBodyLog } from '@/features/body/useBodyLog';
 import { useI18n, useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { bodyReportHtml } from './body-report';
 import { bodyReportInput } from './body-report-data';
@@ -20,6 +21,7 @@ export const BodyReportCard = ({ userId, sex }: { userId: string; sex: Sex | nul
   const t = useT();
   const { locale } = useI18n();
   const { date, dateKey } = useDateFormat();
+  const { style: numberStyle } = useNumberFormat();
   const log = useBodyLog(userId, sex);
   const pdf = usePdfActions();
 
@@ -33,6 +35,7 @@ export const BodyReportCard = ({ userId, sex }: { userId: string; sex: Sex | nul
           log,
           units: settings.getUnits(),
           locale,
+          numberStyle,
           t,
           printedOn: t('print.printedOn', { date: date(new Date()) }),
           dateKey,

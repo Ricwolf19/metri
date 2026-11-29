@@ -1,6 +1,7 @@
 import { regionFills } from '@/features/training/body-regions';
 import type { BalanceStatus, MuscleBalance } from '@/features/training/muscle-load';
 import type { TFunction, TranslationKey } from '@/i18n';
+import { numberText, type NumberStyle } from '@/lib/number-format';
 
 import { figureSvg } from './figure';
 import { documentHtml, esc, note, section, statTiles } from './html';
@@ -11,11 +12,14 @@ import { PRINT } from './palette';
  * print: the week's average, how it moved, the key tape site and body fat as
  * tiles; the weight trend (daily dots, weekly line); the tape; and the muscle
  * map over the last 30 days. Every number arrives computed and in the
- * lifter's units (`body-report-data.ts`); this only lays them out.
+ * lifter's units (`body-report-data.ts`); this only lays them out, in the
+ * lifter's number style. The drawing's coordinates stay machine numbers.
  */
 
 export type BodyReportInput = {
   lang: string;
+  /** How the paper writes numbers: the lifter's style, as on screen. */
+  numberStyle: NumberStyle;
   printedOn: string;
   weightUnit: string;
   lengthUnit: string;
@@ -50,7 +54,7 @@ export type BodyReportInput = {
   };
 };
 
-const signed = (n: number): string => (n > 0 ? `+${n}` : String(n));
+const signed = (n: number, style: NumberStyle): string => numberText(n, style, { sign: true });
 
 export const BALANCE_PRINT_FILL: Record<BalanceStatus, string> = {
   untrained: PRINT.untrained,
@@ -80,6 +84,7 @@ const PAD_Y = 14;
 export const weightChartHtml = (
   weight: NonNullable<BodyReportInput['weight']>,
   readings: string,
+  numberStyle: NumberStyle,
 ): string => {
   const values = [...weight.points, ...weight.weekly].map((p) => p.value);
   const lo = Math.min(...values);
@@ -111,7 +116,7 @@ export const weightChartHtml = (
     .map(
       (v, i) =>
         // Above its guide, except the top one: there is no room left above it.
-        `<span class="mono" style="position:absolute;right:6px;top:${((y(v) / H) * 100).toFixed(1)}%;font-size:9px;color:${PRINT.faint};${i === 2 ? 'padding-top:1px' : 'transform:translateY(-100%);padding-bottom:1px'}">${v.toFixed(1)}</span>`,
+        `<span class="mono" style="position:absolute;right:6px;top:${((y(v) / H) * 100).toFixed(1)}%;font-size:9px;color:${PRINT.faint};${i === 2 ? 'padding-top:1px' : 'transform:translateY(-100%);padding-bottom:1px'}">${numberText(v, numberStyle, { decimals: 1 })}</span>`,
     )
     .join('');
   return `<div style="position:relative">${svg}${labels}</div><div class="axis"><span>${esc(
@@ -122,6 +127,7 @@ export const weightChartHtml = (
 const tapeHtml = (input: BodyReportInput, t: TFunction): string => {
   if (!input.tape.length) return note(t('print.noTape'));
   const unit = input.lengthUnit;
+  const style = input.numberStyle;
   return `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${input.tape
     .map(
       (row) =>
@@ -133,11 +139,11 @@ const tapeHtml = (input: BodyReportInput, t: TFunction): string => {
             : ''
         }</div><div class="mono" style="font-size:9px;color:${PRINT.muted}">${esc(row.when)}${
           row.previous != null
-            ? ` · ${esc(t('print.previous', { value: `${row.previous} ${unit}` }))}`
+            ? ` · ${esc(t('print.previous', { value: `${numberText(row.previous, style)} ${unit}` }))}`
             : ''
-        }</div></div><div style="text-align:right"><div class="mono" style="font-size:15px;font-weight:700">${row.value}<span class="unit">${esc(unit)}</span></div>${
+        }</div></div><div style="text-align:right"><div class="mono" style="font-size:15px;font-weight:700">${esc(numberText(row.value, style))}<span class="unit">${esc(unit)}</span></div>${
           row.delta != null
-            ? `<div class="mono" style="font-size:9px;color:${PRINT.muted}">${esc(signed(row.delta))} ${esc(unit)}</div>`
+            ? `<div class="mono" style="font-size:9px;color:${PRINT.muted}">${esc(signed(row.delta, style))} ${esc(unit)}</div>`
             : ''
         }</div></div>`,
     )
@@ -177,7 +183,7 @@ const mapHtml = (input: BodyReportInput, t: TFunction): string => {
             // The status is said in words too: colour alone is not a signal.
             `<tr><td><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${BALANCE_PRINT_FILL[b.status]}"></i>${esc(
               map.headName(b.head),
-            )}</td><td class="mono">${b.sets}</td><td>${esc(t(STATUS_KEY[b.status]))}</td></tr>`,
+            )}</td><td class="mono">${esc(numberText(b.sets, input.numberStyle))}</td><td>${esc(t(STATUS_KEY[b.status]))}</td></tr>`,
         )
         .join('')}</tbody></table>`
     : note(t('print.noSets'));
@@ -190,31 +196,31 @@ const mapHtml = (input: BodyReportInput, t: TFunction): string => {
     'front',
     t('stats.front'),
   )}${figure('back', t('stats.back'))}</div><div style="flex:1;min-width:0">${statTiles([
-    { label: t('print.workingSets'), value: String(map.sets) },
+    { label: t('print.workingSets'), value: numberText(map.sets, input.numberStyle) },
   ])}<div style="margin-top:10px">${table}</div>${rest}</div></div>${legend}</div>`;
 };
 
 export const bodyReportHtml = (input: BodyReportInput, t: TFunction): string => {
-  const { weightUnit: wu, lengthUnit: lu } = input;
+  const { weightUnit: wu, lengthUnit: lu, numberStyle: style } = input;
   const tiles = statTiles([
     {
       label: t('body.weekAverage'),
-      value: input.weekAverage != null ? String(input.weekAverage) : '—',
+      value: input.weekAverage != null ? numberText(input.weekAverage, style) : '—',
       unit: input.weekAverage != null ? wu : undefined,
     },
     {
       label: t('body.vsLastWeek'),
-      value: input.weekDelta != null ? signed(input.weekDelta) : '—',
+      value: input.weekDelta != null ? signed(input.weekDelta, style) : '—',
       unit: input.weekDelta != null ? wu : undefined,
     },
     {
       label: input.keySite.label,
-      value: input.keySite.delta != null ? signed(input.keySite.delta) : '—',
+      value: input.keySite.delta != null ? signed(input.keySite.delta, style) : '—',
       unit: input.keySite.delta != null ? lu : undefined,
     },
     {
       label: t('print.bodyFat'),
-      value: input.bodyFatPct != null ? input.bodyFatPct.toFixed(1) : '—',
+      value: input.bodyFatPct != null ? numberText(input.bodyFatPct, style, { decimals: 1 }) : '—',
       unit: input.bodyFatPct != null ? '%' : undefined,
     },
   ]);
@@ -222,6 +228,7 @@ export const bodyReportHtml = (input: BodyReportInput, t: TFunction): string => 
     ? `<div class="card">${weightChartHtml(
         input.weight,
         t('print.readings', { n: input.weight.points.length }),
+        style,
       )}${input.needMore > 0 ? note(t('body.needMore', { n: input.needMore })) : ''}</div>`
     : note(t('print.noWeight'));
   return documentHtml({

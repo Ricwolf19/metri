@@ -12,6 +12,7 @@ import { fromKg } from '@/features/training/progression';
 import { loadedSets, muscleIndex } from '@/features/training/stats.repo';
 import type { Locale, TFunction } from '@/i18n';
 import { dayStartMs } from '@/lib/date';
+import type { NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
 
 import type { BodyReportInput } from './body-report';
@@ -45,6 +46,8 @@ export const bodyReportInput = (args: {
   log: BodyLog;
   units: Units;
   locale: Locale;
+  /** The lifter's number style (`useNumberFormat`). */
+  numberStyle: NumberStyle;
   t: TFunction;
   printedOn: string;
   /** Formats a 'YYYY-MM-DD' key with the lifter's date preset. */
@@ -60,6 +63,7 @@ export const bodyReportInput = (args: {
 
   return {
     lang: args.locale,
+    numberStyle: args.numberStyle,
     printedOn: args.printedOn,
     weightUnit: units,
     lengthUnit: lengthUnitFor(units),

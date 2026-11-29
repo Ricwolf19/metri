@@ -34,6 +34,7 @@ const balance = (over: Partial<Record<MuscleBalance['head'], MuscleBalance['stat
 
 const report = (over: Partial<BodyReportInput> = {}): BodyReportInput => ({
   lang: 'en',
+  numberStyle: 'comma-point',
   printedOn: 'Printed on 17 Nov 2026',
   weightUnit: 'kg',
   lengthUnit: 'cm',
@@ -86,7 +87,8 @@ describe('bodyReportHtml', () => {
     // Four tiles; body fat unknown reads as a dash, the deltas carry their sign.
     expect(html.match(/class="tile"/g)).toHaveLength(4 + 1); // + the map's working-sets tile
     expect(html).toContain('—');
-    expect(html).toContain('-0.4');
+    // The typographic minus, as every signed change in the app writes it.
+    expect(html).toContain('−0.4');
     expect(html).toContain('print.keySite');
     expect(html).toContain('print.sectionMapHint(30)');
     // The status is said in words, not only in colour.
@@ -107,17 +109,31 @@ describe('bodyReportHtml', () => {
   it('asks for more weigh-ins when the week is thin', () => {
     expect(bodyReportHtml(report({ needMore: 2 }), t)).toContain('body.needMore(2)');
   });
+
+  it("prints its numbers in the lifter's style, as the screen does", () => {
+    const html = bodyReportHtml(report({ numberStyle: 'point-comma', bodyFatPct: 18 }), t);
+    expect(html).toContain('82,4');
+    expect(html).toContain('−0,4');
+    expect(html).toContain('18,0');
+    expect(html).toContain('print.previous(85,2 cm)');
+  });
 });
 
 describe('weightChartHtml', () => {
   // SVG text scales with the drawing; the guide values must be HTML.
   it('draws dots and the weekly line, with the guides as HTML text', () => {
-    const html = weightChartHtml(report().weight!, '3 readings');
+    const html = weightChartHtml(report().weight!, '3 readings', 'comma-point');
     expect(html.match(/<circle/g)).toHaveLength(3);
     expect(html).toMatch(/<path d="M[\d.]+,[\d.]+ L[\d.]+,[\d.]+"/);
     expect(html).not.toContain('<text');
     expect(html).toContain('>82.1</span>');
     expect(html).toContain('>83.0</span>');
+  });
+
+  it('writes the guides in the style, the drawing in machine numbers', () => {
+    const html = weightChartHtml(report().weight!, '3 readings', 'point-comma');
+    expect(html).toContain('>83,0</span>');
+    expect(html).toMatch(/<path d="M[\d.]+,[\d.]+ L[\d.]+,[\d.]+"/);
   });
 });
 
