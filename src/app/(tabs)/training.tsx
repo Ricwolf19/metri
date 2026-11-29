@@ -27,7 +27,7 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
-import { buildImportPrompt } from '@/features/plan/import-prompt';
+import { buildTrainingPrompt } from '@/features/plan/import-prompt';
 import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
 import { isRmTestWeek } from '@/features/training/progression';
 import { ProgramCard } from '@/features/training/components/ProgramCard';
@@ -377,7 +377,7 @@ const Training = () => {
       <SectionLabel label={t('trainingData.title')} className="mt-6" />
       <View className="gap-3">
         <TrainingDataCard userId={user.id} />
-        <AiPromptCard body={t('trainingData.aiPromptBody')} prompt={buildImportPrompt} />
+        <AiPromptCard body={t('trainingData.aiPromptBody')} prompt={buildTrainingPrompt} />
       </View>
       <SplitPreviewSheet
         split={

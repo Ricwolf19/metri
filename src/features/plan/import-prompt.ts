@@ -93,7 +93,7 @@ const RULES_ES = `Reglas:
 - "category" es uno de chest, back, legs, shoulders, arms, core, full_body, cardio; "equipment" uno de barbell, dumbbell, machine, cable, bodyweight, kettlebell, band, other.
 - Pesos en kg. Los arrays pueden ir vacíos; omite lo que no tenga. Nunca inventes historial que no te haya descrito.`;
 
-export const buildImportPrompt = (locale: Locale): string => {
+export const buildTrainingPrompt = (locale: Locale): string => {
   const example = JSON.stringify(TRAINING_EXAMPLE, null, 2);
   return locale === 'es'
     ? `Eres un asistente que genera un archivo de entrenamiento para metri (una app de entrenamiento). Entrevístame sobre mi historial: mis programas y sus fases, ejercicios, las sesiones que hice con sus pesos y repeticiones, y los días que entrené. Cuando tengas suficiente información, genera el JSON siguiendo exactamente estas reglas y este ejemplo.\n\n${RULES_ES}\n\nEjemplo:\n${example}`
