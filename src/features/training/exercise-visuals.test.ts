@@ -10,9 +10,49 @@ describe('visualIdFor', () => {
   it('returns null for catalog ids that ship without frames', () => {
     expect(visualIdFor({ id: 'pullover', name: 'Pullover' })).toBeNull();
     expect(visualIdFor({ id: 'french-press', name: 'French Press' })).toBeNull();
-    // The source's skull crusher draws a bar: it belongs to the barbell variant only.
-    expect(visualIdFor({ id: 'skullcrusher', name: 'Lying Dumbbell French Press' })).toBeNull();
     expect(visualIdFor({ id: 'barbell-skullcrusher', name: 'x' })).toBe('barbell-skullcrusher');
+  });
+
+  // The library draws these too: its "Two Dumbbell Skullcrusher" holds a dumbbell
+  // in each hand, the lying press exactly (its plain skull crusher is the bar).
+  it.each(['pull-up', 'goblet-squat', 'dumbbell-romanian-deadlift', 'skullcrusher'])(
+    '%s shows its own frames',
+    (id) => {
+      expect(visualIdFor({ id, name: 'whatever' })).toBe(id);
+    },
+  );
+
+  it.each([
+    'push-up',
+    'decline-push-up',
+    'chin-up',
+    'negative-pull-up',
+    'band-lat-pulldown',
+    'band-row',
+    'band-face-pull',
+    'band-pull-apart',
+    'split-squat',
+    'front-foot-elevated-split-squat',
+    'step-up',
+    'single-leg-romanian-deadlift',
+    'nordic-hamstring-curl',
+    'sissy-squat',
+    'kettlebell-swing',
+    'hanging-knee-raise',
+  ])('the home exercise %s shows its own frames', (id) => {
+    expect(visualIdFor({ id, name: 'whatever' })).toBe(id);
+  });
+
+  // No drawing of the movement in the library: none, never a sibling's.
+  it.each([
+    ['deficit-push-up', 'Deficit Push-Up'],
+    ['close-grip-push-up', 'Close-Grip Push-Up'],
+    ['dumbbell-floor-press', 'Dumbbell Floor Press'],
+    ['band-assisted-pull-up', 'Band-Assisted Pull-Up'],
+    ['sliding-leg-curl', 'Sliding Leg Curl'],
+    ['kettlebell-goblet-squat', 'Kettlebell Goblet Squat'],
+  ])('the home exercise %s shows none', (id, name) => {
+    expect(visualIdFor({ id, name })).toBeNull();
   });
 
   // A catalog variant must never borrow a sibling's art by name: the standing
@@ -23,7 +63,6 @@ describe('visualIdFor', () => {
     ['smith-machine-bench-press', 'Smith Machine Bench Press'],
     ['machine-lateral-raise', 'Machine Lateral Raise'],
     ['chest-supported-row', 'Chest-Supported Dumbbell Row'],
-    ['dumbbell-romanian-deadlift', 'Dumbbell Romanian Deadlift'],
     ['seated-calf-raise', 'Seated Calf Raise'],
     ['single-leg-calf-raise', 'Single-Leg Calf Raise'],
     ['machine-preacher-curl', 'Machine Preacher Curl'],

@@ -20,6 +20,14 @@ import type { WarmupVisualId } from '../warmup-visuals';
 type Frames = readonly [ImageSourcePropType, ImageSourcePropType, ImageSourcePropType];
 
 // Bundled statically: Metro only ships assets reachable through literal requires.
+
+/** A warm-up step and a catalog exercise (seed v19) at once: one set of files for both. */
+const BAND_PULL_APART: Frames = [
+  require('@/assets/exercises/band-pull-apart-1.png'),
+  require('@/assets/exercises/band-pull-apart-2.png'),
+  require('@/assets/exercises/band-pull-apart-3.png'),
+];
+
 const EXERCISE_FRAMES = {
   'barbell-back-squat': [
     require('@/assets/exercises/barbell-back-squat-1.png'),
@@ -221,6 +229,103 @@ const EXERCISE_FRAMES = {
     require('@/assets/exercises/dumbbell-kickback-2.png'),
     require('@/assets/exercises/dumbbell-kickback-3.png'),
   ],
+  'pull-up': [
+    require('@/assets/exercises/pull-up-1.png'),
+    require('@/assets/exercises/pull-up-2.png'),
+    require('@/assets/exercises/pull-up-3.png'),
+  ],
+  'goblet-squat': [
+    require('@/assets/exercises/goblet-squat-1.png'),
+    require('@/assets/exercises/goblet-squat-2.png'),
+    require('@/assets/exercises/goblet-squat-3.png'),
+  ],
+  'dumbbell-romanian-deadlift': [
+    require('@/assets/exercises/dumbbell-romanian-deadlift-1.png'),
+    require('@/assets/exercises/dumbbell-romanian-deadlift-2.png'),
+    require('@/assets/exercises/dumbbell-romanian-deadlift-3.png'),
+  ],
+  skullcrusher: [
+    require('@/assets/exercises/skullcrusher-1.png'),
+    require('@/assets/exercises/skullcrusher-2.png'),
+    require('@/assets/exercises/skullcrusher-3.png'),
+  ],
+  // Home training (seed v19).
+  'push-up': [
+    require('@/assets/exercises/push-up-1.png'),
+    require('@/assets/exercises/push-up-2.png'),
+    require('@/assets/exercises/push-up-3.png'),
+  ],
+  'decline-push-up': [
+    require('@/assets/exercises/decline-push-up-1.png'),
+    require('@/assets/exercises/decline-push-up-2.png'),
+    require('@/assets/exercises/decline-push-up-3.png'),
+  ],
+  'chin-up': [
+    require('@/assets/exercises/chin-up-1.png'),
+    require('@/assets/exercises/chin-up-2.png'),
+    require('@/assets/exercises/chin-up-3.png'),
+  ],
+  'negative-pull-up': [
+    require('@/assets/exercises/negative-pull-up-1.png'),
+    require('@/assets/exercises/negative-pull-up-2.png'),
+    require('@/assets/exercises/negative-pull-up-3.png'),
+  ],
+  'band-lat-pulldown': [
+    require('@/assets/exercises/band-lat-pulldown-1.png'),
+    require('@/assets/exercises/band-lat-pulldown-2.png'),
+    require('@/assets/exercises/band-lat-pulldown-3.png'),
+  ],
+  'band-row': [
+    require('@/assets/exercises/band-row-1.png'),
+    require('@/assets/exercises/band-row-2.png'),
+    require('@/assets/exercises/band-row-3.png'),
+  ],
+  'band-face-pull': [
+    require('@/assets/exercises/band-face-pull-1.png'),
+    require('@/assets/exercises/band-face-pull-2.png'),
+    require('@/assets/exercises/band-face-pull-3.png'),
+  ],
+  'band-pull-apart': BAND_PULL_APART,
+  'split-squat': [
+    require('@/assets/exercises/split-squat-1.png'),
+    require('@/assets/exercises/split-squat-2.png'),
+    require('@/assets/exercises/split-squat-3.png'),
+  ],
+  'front-foot-elevated-split-squat': [
+    require('@/assets/exercises/front-foot-elevated-split-squat-1.png'),
+    require('@/assets/exercises/front-foot-elevated-split-squat-2.png'),
+    require('@/assets/exercises/front-foot-elevated-split-squat-3.png'),
+  ],
+  'step-up': [
+    require('@/assets/exercises/step-up-1.png'),
+    require('@/assets/exercises/step-up-2.png'),
+    require('@/assets/exercises/step-up-3.png'),
+  ],
+  'single-leg-romanian-deadlift': [
+    require('@/assets/exercises/single-leg-romanian-deadlift-1.png'),
+    require('@/assets/exercises/single-leg-romanian-deadlift-2.png'),
+    require('@/assets/exercises/single-leg-romanian-deadlift-3.png'),
+  ],
+  'nordic-hamstring-curl': [
+    require('@/assets/exercises/nordic-hamstring-curl-1.png'),
+    require('@/assets/exercises/nordic-hamstring-curl-2.png'),
+    require('@/assets/exercises/nordic-hamstring-curl-3.png'),
+  ],
+  'sissy-squat': [
+    require('@/assets/exercises/sissy-squat-1.png'),
+    require('@/assets/exercises/sissy-squat-2.png'),
+    require('@/assets/exercises/sissy-squat-3.png'),
+  ],
+  'kettlebell-swing': [
+    require('@/assets/exercises/kettlebell-swing-1.png'),
+    require('@/assets/exercises/kettlebell-swing-2.png'),
+    require('@/assets/exercises/kettlebell-swing-3.png'),
+  ],
+  'hanging-knee-raise': [
+    require('@/assets/exercises/hanging-knee-raise-1.png'),
+    require('@/assets/exercises/hanging-knee-raise-2.png'),
+    require('@/assets/exercises/hanging-knee-raise-3.png'),
+  ],
 } satisfies Record<VisualId, Frames>;
 
 /** Warm-up step demos — same library and licence as the exercise frames. */
@@ -230,11 +335,7 @@ const WARMUP_FRAMES = {
     require('@/assets/exercises/cycling-2.png'),
     require('@/assets/exercises/cycling-3.png'),
   ],
-  'band-pull-apart': [
-    require('@/assets/exercises/band-pull-apart-1.png'),
-    require('@/assets/exercises/band-pull-apart-2.png'),
-    require('@/assets/exercises/band-pull-apart-3.png'),
-  ],
+  'band-pull-apart': BAND_PULL_APART,
   'glute-bridge': [
     require('@/assets/exercises/glute-bridge-1.png'),
     require('@/assets/exercises/glute-bridge-2.png'),

@@ -6,12 +6,16 @@ import { EXERCISE_SEEDS } from './exercises.seed';
 /**
  * Catalog exercises with bundled illustration frames
  * (`assets/exercises/<id>-{1..3}.png` — provenance in ATTRIBUTION.md there).
- * `pullover`, `french-press` and the two-dumbbell `skullcrusher` ship without
- * frames: the source library has no matching movement (its skull crusher is
- * the barbell one), and a wrong-movement visual teaches worse than none.
+ * `pullover` and `french-press` ship without frames: the source library has no
+ * matching movement, and a wrong-movement visual teaches worse than none. The
+ * two-dumbbell `skullcrusher` has its own: the library's `skull-crusher` draws
+ * a bar (the barbell variant's), its `dumbbell-skull-crusher` two dumbbells.
  * The same rule covers every catalog VARIANT without its own art: a standing
  * leg curl borrowed the lying curl's frames by name and taught the wrong
- * movement in the gym, so a catalog id either has its own frames or none.
+ * movement in the gym, so a catalog id either has its own frames or none —
+ * the home exercises the library does not draw (the deficit and close-grip
+ * push-ups, the floor press, the band-assisted pull-up, the sliding curl, the
+ * kettlebell goblet squat) show none.
  */
 const VISUAL_IDS = [
   'barbell-back-squat',
@@ -54,6 +58,27 @@ const VISUAL_IDS = [
   'overhead-tricep-extension',
   'cable-overhead-extension',
   'dumbbell-kickback',
+  'pull-up',
+  'goblet-squat',
+  'dumbbell-romanian-deadlift',
+  'skullcrusher',
+  // Home training (seed v19).
+  'push-up',
+  'decline-push-up',
+  'chin-up',
+  'negative-pull-up',
+  'band-lat-pulldown',
+  'band-row',
+  'band-face-pull',
+  'band-pull-apart',
+  'split-squat',
+  'front-foot-elevated-split-squat',
+  'step-up',
+  'single-leg-romanian-deadlift',
+  'nordic-hamstring-curl',
+  'sissy-squat',
+  'kettlebell-swing',
+  'hanging-knee-raise',
 ] as const;
 
 export type VisualId = (typeof VISUAL_IDS)[number];
