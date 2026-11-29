@@ -6,7 +6,8 @@ import type { PlannedSlot, SetLog } from '@/db/schema';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
-import { clearSessionDrafts } from '../workout-drafts';
+import { NO_EFFORT } from '../effort-mode';
+import { clearSessionDrafts, type Effort } from '../workout-drafts';
 import { ExerciseCard } from './ExerciseCard';
 
 jest.mock('expo-router', () => ({
@@ -89,29 +90,30 @@ const PLANNED: PlannedSlot = {
 
 type Props = ComponentProps<typeof ExerciseCard>;
 
-const card = async (props: Partial<Props> = {}) =>
-  renderWithProviders(
-    <ExerciseCard
-      workoutLogId={LOG}
-      planned={PLANNED}
-      sets={[set('s1', 1, 20), set('s2', 2, 22.5)]}
-      unit="kg"
-      previous={null}
-      suggestedKg={null}
-      prefill
-      effortMode="rir"
-      facts={{ equipment: 'dumbbell', unilateral: false }}
-      loadSetting={null}
-      userId="u1"
-      hasNote={false}
-      sessionExerciseIds={new Set(['test-press'])}
-      guardOrder={(proceed) => proceed()}
-      requestEffort={async () => null}
-      onSkipped={jest.fn()}
-      onLogged={jest.fn()}
-      {...props}
-    />,
-  );
+const element = (props: Partial<Props> = {}) => (
+  <ExerciseCard
+    workoutLogId={LOG}
+    planned={PLANNED}
+    sets={[set('s1', 1, 20), set('s2', 2, 22.5)]}
+    unit="kg"
+    previous={null}
+    suggestedKg={null}
+    prefill
+    effortMode="rir"
+    facts={{ equipment: 'dumbbell', unilateral: false }}
+    loadSetting={null}
+    userId="u1"
+    hasNote={false}
+    sessionExerciseIds={new Set(['test-press'])}
+    guardOrder={(proceed) => proceed()}
+    requestEffort={async () => null}
+    onSkipped={jest.fn()}
+    onLogged={jest.fn()}
+    {...props}
+  />
+);
+
+const card = async (props: Partial<Props> = {}) => renderWithProviders(element(props));
 
 describe('ExerciseCard', () => {
   beforeEach(() => {
@@ -220,6 +222,40 @@ describe('ExerciseCard', () => {
       await correctSet1();
       expect(disabled(screen.getByRole('button', { name: 'Extra set' }))).toBe(true);
       expect(disabled(screen.getByRole('button', { name: 'Restore set 4' }))).toBe(true);
+    });
+  });
+
+  describe('effort', () => {
+    // Free mode's "No effort" was dropped to null on the pick: the chip read
+    // "not picked" right after the lifter chose none.
+    it('keeps a deliberate "No effort" on the chip and logs the set with none', async () => {
+      const requestEffort = jest.fn(async (): Promise<Effort | null> => NO_EFFORT);
+      await card({ effortMode: 'free', requestEffort });
+      await fireEvent.press(screen.getByRole('button', { name: 'Effort: not set' }));
+      expect(screen.getByRole('button', { name: 'Effort: none for this set' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      expect(mockLogSet).toHaveBeenCalledWith(
+        expect.objectContaining({ rir: null, isFailure: false }),
+      );
+      expect(requestEffort).toHaveBeenCalledTimes(1);
+    });
+
+    // The program screen changes the mode live: a "No effort" picked in free
+    // mode is no reading once the session asks for one.
+    it('never takes "No effort" for the reading a prescription asks for', async () => {
+      const planned = { ...PLANNED, setGroups: [{ sets: 3, reps: 8, rirMin: 1, rirMax: 2 }] };
+      const requestEffort = jest.fn(async (): Promise<Effort | null> => NO_EFFORT);
+      const view = await card({ effortMode: 'free', planned, requestEffort });
+      await fireEvent.press(screen.getByRole('button', { name: 'Effort: not set' }));
+      expect(screen.getByRole('button', { name: 'Effort: none for this set' })).toBeTruthy();
+
+      requestEffort.mockImplementation(async () => null);
+      await view.rerender(element({ effortMode: 'rir', planned, requestEffort }));
+      expect(screen.getByRole('button', { name: 'Effort: not set' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      // The check asks for the effort; closing the sheet logs nothing.
+      expect(requestEffort).toHaveBeenCalledTimes(2);
+      expect(mockLogSet).not.toHaveBeenCalled();
     });
   });
 });

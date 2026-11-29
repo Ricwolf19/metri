@@ -6,7 +6,7 @@ import type { EffortMode } from '@/db/schema';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
-import { BAND_EFFORT, EFFORT_BANDS, RIR_OPEN_END, rirText } from '../effort-mode';
+import { BAND_EFFORT, EFFORT_BANDS, NO_EFFORT, RIR_OPEN_END, rirText } from '../effort-mode';
 import { EFFORT_BAND_COPY } from '../labels';
 import type { Effort } from '../workout-drafts';
 
@@ -14,7 +14,7 @@ type Props = {
   visible: boolean;
   /** The session's effort logging (`effortModeFor`): which scale the sheet offers. */
   mode: EffortMode;
-  /** A pick; `{ rir: null, failure: false }` is "no effort" (free mode only). */
+  /** A pick; `NO_EFFORT` is the deliberate "no effort" (free mode only). */
   onPick: (effort: Effort) => void;
   onClose: () => void;
 };
@@ -130,7 +130,7 @@ export const EffortSheet = ({ visible, mode, onPick, onClose }: Props) => {
             {mode === 'simple' ? <BandOptions onPick={onPick} /> : <RirOptions onPick={onPick} />}
             {mode === 'free' ? (
               <Pressable
-                onPress={() => onPick({ rir: null, failure: false })}
+                onPress={() => onPick(NO_EFFORT)}
                 accessibilityRole="button"
                 className="min-h-11 items-center justify-center rounded-field px-4 py-3 active:bg-ink-800"
               >

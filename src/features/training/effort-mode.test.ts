@@ -7,6 +7,8 @@ import {
   effortBand,
   effortModeFor,
   effortRequired,
+  isNoEffort,
+  NO_EFFORT,
   rirText,
 } from './effort-mode';
 
@@ -51,6 +53,17 @@ describe('effortRequired', () => {
 
   it('a prescription that names no effort never requires it', () => {
     for (const mode of EFFORT_MODES) expect(effortRequired(mode, false)).toBe(false);
+  });
+});
+
+describe('isNoEffort', () => {
+  // Stored like no pick at all; only the draft tells "none, by choice" apart.
+  it('is free mode\'s deliberate "No effort", never a reading or an empty pick', () => {
+    expect(isNoEffort(NO_EFFORT)).toBe(true);
+    expect(isNoEffort(null)).toBe(false);
+    expect(isNoEffort(undefined)).toBe(false);
+    expect(isNoEffort({ rir: 0, failure: false })).toBe(false);
+    expect(isNoEffort(BAND_EFFORT.failure)).toBe(false);
   });
 });
 

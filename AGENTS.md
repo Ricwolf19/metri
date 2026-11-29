@@ -744,7 +744,15 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   band (`effortBand`: ≤ 2 hard, 3–4 moderate, ≥ 5 easy — one mapping, so a set logged on the
   professional scale reads too); the day sheet and history keep the numbers. `free` never
   requires one (`effortRequired`) and adds "No effort" to the professional sheet
-  (`EffortSheet`). Edited on the program screen while the program is enrolled (a
+  (`EffortSheet`); picked, it stays in the row's draft as `NO_EFFORT` (`isNoEffort`) — stored
+  exactly like no pick, but the chip shows ⊘ ("none, by choice") instead of the dash, and it
+  never counts as the reading a prescription asks for once the mode changes. The control bar's
+  `EffortChip` is ONE width in every mode and language (`EFFORT_CHIP_WIDTH`), so the ± pairs
+  never move: a tiny legend (RIR; EFFORT/ESFUERZO in simple, shrinking to fit) over the value —
+  the number (1–4, 5+), the flame alone for failure, simple's bars (easy one, moderate two, hard
+  three), a dash while nothing is picked — and its label speaks the phrase (`effortChipLabel`).
+  Sized by its words ("Moderada", "Al fallo") it squeezed the ± buttons on every pick (owner's
+  report). Edited on the program screen while the program is enrolled (a
   `ChoiceCarousel`, saved on the pick through `setEffortMode`, owner-scoped, `updatedAt`
   stamped); the workout screen reads it LIVE from the log's `user_program_id`, so a change
   reaches a session already open. Export/import carry the column as-is (no version bump).

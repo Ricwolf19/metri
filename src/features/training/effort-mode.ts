@@ -40,6 +40,18 @@ export const effortRequired = (mode: EffortMode, prescribed: boolean): boolean =
   prescribed && mode !== 'free';
 
 /**
+ * Free mode's "No effort", picked on purpose (`EffortSheet`). It is stored
+ * exactly like no pick at all (`rir` null, not to failure): the difference
+ * lives in the row's draft only, so the effort chip can say "none, by choice"
+ * rather than "not picked yet".
+ */
+export const NO_EFFORT: Effort = { rir: null, failure: false };
+
+/** The effort is free mode's deliberate "No effort" (`NO_EFFORT`), not a reading. */
+export const isNoEffort = (effort: Effort | null | undefined): boolean =>
+  !!effort && !effort.failure && effort.rir == null;
+
+/**
  * The open end of the professional scale: 1–4 in reserve, then "5+", anything
  * easier than four. The sheet stores it as 5; a larger stored value (an older
  * build, an import) reads as the same "5+".
