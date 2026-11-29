@@ -580,8 +580,15 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (whole kg first read a lb gym's 100 × 20 as "1999.5 lb").
 - **Session history is append-only; deletion is the one undo** — except a logged SET, which the
   lifter reopens in place from the pencil at its row's end (`updateSet`: same ordinal, no rest,
-  no advance; the draft lives under `editDraftKey`). The correction is where a set is deleted (a
-  `ghost` HoldButton in the Skip-set slot); the row itself and its check disc are not buttons.
+  no advance; the draft lives under `editDraftKey`). An open correction is the ONLY thing on its
+  exercise that takes input until Save or Cancel (`correcting` in `ExerciseCard`): the live row,
+  the other pencils, a skipped set's restore, Extra set, skip and swap stay in view, dimmed and
+  disabled, while the ± bar, the effort pick and the load sheet drive the correction — owner's
+  report: interaction on every set at once was confusing, the live row's load picker opened the
+  sheet on the correction, and a second pencil dropped the first correction's draft. The load
+  sheet seeds from and applies to the row that opened it, never "whichever row has focus". The
+  correction is where a set is deleted (a `ghost` HoldButton in the Skip-set slot); the row
+  itself and its check disc are not buttons.
   Deleting the set the live row steps back onto hands it the correction's values, effort cleared
   (`liveAfterDelete`). The live draft is keyed per slot (`liveDraftKey`), never by ordinal — an
   ordinal key re-seeded the row from the prefill after a delete or a restored skip and orphaned

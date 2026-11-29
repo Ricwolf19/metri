@@ -14,6 +14,8 @@ type Props = {
   accessibilityLabel: string;
   /** Leaving the field: the row snaps the typed number onto the rack here. */
   onBlur?: () => void;
+  /** Shown but not editable (another set of the exercise is being corrected). */
+  disabled?: boolean;
 };
 
 /**
@@ -31,6 +33,7 @@ export const SetInput = ({
   maxLength,
   accessibilityLabel,
   onBlur,
+  disabled = false,
 }: Props) => {
   const { textSelection } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -46,8 +49,10 @@ export const SetInput = ({
         onChangeText={onChangeText}
         keyboardType={keyboardType}
         maxLength={maxLength}
+        editable={!disabled}
         {...textSelection}
         accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ disabled }}
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
         onFocus={() => setFocused(true)}
         onBlur={() => {

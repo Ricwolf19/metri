@@ -71,6 +71,12 @@ type Props = {
    * calculator button goes (the field IS the button).
    */
   picker?: boolean;
+  /**
+   * Another set of the exercise is open for a correction: this row stays in
+   * view, dimmed, and none of its controls take input until that correction
+   * is saved or cancelled.
+   */
+  locked?: boolean;
 };
 
 /**
@@ -109,6 +115,7 @@ export const ActiveSetRow = ({
   kindTag,
   onChangeKind,
   picker = false,
+  locked = false,
 }: Props) => {
   const t = useT();
   const { brandContrast, muted, info, danger } = useTheme();
@@ -117,7 +124,15 @@ export const ActiveSetRow = ({
     : (kindTag ?? null);
 
   return (
-    <View className="rounded-field border border-brand/40 bg-ink-850 px-3 py-2">
+    // Dims as a whole while locked, so it stays a view of its own (AGENTS.md:
+    // a dimming view that Fabric re-hosts can crash the mount).
+    <View
+      collapsable={false}
+      className={[
+        'rounded-field border border-brand/40 bg-ink-850 px-3 py-2',
+        locked ? 'opacity-40' : '',
+      ].join(' ')}
+    >
       <View className="mb-2 flex-row items-center gap-2">
         <View className="min-w-0 flex-1">
           <ScrollRow className="items-center pr-2" surface="sunken">
@@ -136,6 +151,7 @@ export const ActiveSetRow = ({
         {onRemove ? (
           <Pressable
             onPress={onRemove}
+            disabled={locked}
             hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel={removeLabel ?? t('training.removeSet')}
@@ -148,12 +164,18 @@ export const ActiveSetRow = ({
       <View className="flex-row items-center gap-2">
         <View className="flex-1">
           {picker && onOpenCalculator ? (
-            <LoadPickerField value={draft.weight} unitLabel={unit} onPress={onOpenCalculator} />
+            <LoadPickerField
+              value={draft.weight}
+              unitLabel={unit}
+              onPress={onOpenCalculator}
+              disabled={locked}
+            />
           ) : (
             <SetInput
               value={side ? side.value : draft.weight}
               onChangeText={side ? side.onChange : (weight) => onChange({ weight })}
               onBlur={onBlurWeight}
+              disabled={locked}
               unitLabel={unit}
               keyboardType="decimal-pad"
               maxLength={6}
@@ -169,6 +191,7 @@ export const ActiveSetRow = ({
           <SetInput
             value={draft.reps}
             onChangeText={(reps) => onChange({ reps })}
+            disabled={locked}
             unitLabel={t('training.repsShort')}
             keyboardType="number-pad"
             maxLength={3}
@@ -183,7 +206,7 @@ export const ActiveSetRow = ({
               {tag ? (
                 <Pressable
                   onPress={onChangeKind}
-                  disabled={!onChangeKind}
+                  disabled={!onChangeKind || locked}
                   accessibilityRole={onChangeKind ? 'button' : undefined}
                   accessibilityHint={onChangeKind ? t('training.loadKindHint') : undefined}
                   className="min-h-11 flex-row items-center gap-0.5"
@@ -217,6 +240,7 @@ export const ActiveSetRow = ({
         {onSkip ? (
           <Pressable
             onPress={onSkip}
+            disabled={locked}
             accessibilityRole="button"
             accessibilityLabel={t('training.skipSet')}
             className="min-h-11 shrink-0 items-center justify-center gap-0.5 rounded-field px-2"
@@ -235,12 +259,14 @@ export const ActiveSetRow = ({
             ghost
             icon={<TrashIcon color={danger} size={16} />}
             accessibilityLabel={deleteLabel}
+            disabled={locked}
             onComplete={onDelete}
           />
         ) : null}
         {onOpenCalculator && !picker ? (
           <Pressable
             onPress={onOpenCalculator}
+            disabled={locked}
             accessibilityRole="button"
             accessibilityLabel={t('training.calculatorTitle')}
             className={[
@@ -253,6 +279,7 @@ export const ActiveSetRow = ({
         ) : null}
         <Pressable
           onPress={onConfirm}
+          disabled={locked}
           accessibilityRole="button"
           accessibilityLabel={t('training.addSet')}
           className="h-11 w-12 shrink-0 items-center justify-center rounded-field bg-brand"

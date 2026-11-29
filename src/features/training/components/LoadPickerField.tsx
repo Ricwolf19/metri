@@ -11,6 +11,8 @@ type Props = {
   value: string;
   unitLabel: string;
   onPress: () => void;
+  /** Shown but not pressable (another set of the exercise is being corrected). */
+  disabled?: boolean;
 };
 
 /**
@@ -20,13 +22,14 @@ type Props = {
  * never a typed total the bar cannot hold. Same box as `SetInput` (the reps
  * field sits beside it), with the dumbbell glyph saying where a tap leads.
  */
-export const LoadPickerField = ({ value, unitLabel, onPress }: Props) => {
+export const LoadPickerField = ({ value, unitLabel, onPress, disabled = false }: Props) => {
   const t = useT();
   const { info, muted } = useTheme();
   const empty = value === '';
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={`${t('training.weight')}: ${empty ? t('training.pickLoad') : `${value} ${unitLabel}`}`}
       accessibilityHint={t('training.pickLoadHint')}

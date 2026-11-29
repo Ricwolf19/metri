@@ -35,15 +35,21 @@ const RowLine = ({ children, sunken }: { children: React.ReactNode; sunken?: boo
   </View>
 );
 
-/** A planned set the lifter skipped: it counts as missed; the X restores it. */
+/**
+ * A planned set the lifter skipped: it counts as missed; the X restores it —
+ * except while another set is open for a correction (`locked`), when the
+ * restore waits, dimmed.
+ */
 export const SkippedRow = ({
   label,
   text,
   onRestore,
+  locked = false,
 }: {
   label: string;
   text: string;
   onRestore: () => void;
+  locked?: boolean;
 }) => {
   const t = useT();
   const { muted } = useTheme();
@@ -61,9 +67,13 @@ export const SkippedRow = ({
       {/* Restoring is the undo of a skip, so one tap is enough. */}
       <Pressable
         onPress={onRestore}
+        disabled={locked}
         accessibilityRole="button"
         accessibilityLabel={t('training.restoreSet', { n: label })}
-        className="h-10 w-10 items-center justify-center rounded-full active:bg-red-500/20"
+        className={[
+          'h-10 w-10 items-center justify-center rounded-full active:bg-red-500/20',
+          locked ? 'opacity-40' : '',
+        ].join(' ')}
       >
         <XIcon color={muted} size={15} />
       </Pressable>
@@ -90,7 +100,9 @@ export const PendingRow = ({ label, legend }: { label: string; legend: string | 
  * deleted (a hold). A delete one hold away on every logged row was a shortcut
  * nobody needed mid-workout. For a screen reader the row is two elements: the
  * set read whole ("Set 2: 60 kg, 8 reps, 2 in reserve"), offering the picture
- * as an action, then the pencil.
+ * as an action, then the pencil. While another set is open for a correction
+ * the pencil waits, dimmed (`locked`): one correction at a time, and opening a
+ * second one dropped what the first held.
  */
 export const LoggedRow = ({
   label,
@@ -99,6 +111,7 @@ export const LoggedRow = ({
   effortMode,
   onEdit,
   onWeightPress,
+  locked = false,
 }: {
   label: string;
   logged: SetLog;
@@ -107,6 +120,7 @@ export const LoggedRow = ({
   effortMode: EffortMode;
   onEdit?: () => void;
   onWeightPress?: () => void;
+  locked?: boolean;
 }) => {
   const t = useT();
   const { brandContrast, muted } = useTheme();
@@ -167,10 +181,14 @@ export const LoggedRow = ({
       {onEdit ? (
         <Pressable
           onPress={onEdit}
+          disabled={locked}
           hitSlop={2}
           accessibilityRole="button"
           accessibilityLabel={t('training.editSet', { n: label })}
-          className="h-10 w-10 items-center justify-center active:opacity-50"
+          className={[
+            'h-10 w-10 items-center justify-center active:opacity-50',
+            locked ? 'opacity-40' : '',
+          ].join(' ')}
         >
           <EditIcon color={muted} size={16} />
         </Pressable>
