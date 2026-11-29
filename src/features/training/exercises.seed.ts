@@ -712,7 +712,10 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     category: 'back',
     primaryMuscles: ['lats'],
     secondaryMuscles: ['biceps', 'rear_delts'],
-    equipment: 'band',
+    // Body weight, not `band`: the band ASSISTS, so its rating logged as the
+    // weight read a heavier (more helping) band as "Heaviest ever". The weight
+    // stays empty, as the guide says; the band goes in the exercise's notes.
+    equipment: 'bodyweight',
   },
   {
     id: 'band-lat-pulldown',

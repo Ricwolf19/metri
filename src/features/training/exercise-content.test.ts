@@ -28,6 +28,16 @@ describe('exercise catalog', () => {
     }
   });
 
+  // A band that ASSISTS is no load: typed as a band, its rating logged as the
+  // weight read a heavier band, which helps MORE, as "Heaviest ever". The
+  // assisted pull-up is body weight (its guide says to leave the weight
+  // empty); a band that resists keeps its rating as the weight.
+  it('types the band-assisted pull-up as body weight, never by its band', () => {
+    const kit = (id: string) => EXERCISE_SEEDS.find((e) => e.id === id)?.equipment;
+    expect(kit('band-assisted-pull-up')).toBe('bodyweight');
+    expect(kit('band-lat-pulldown')).toBe('band');
+  });
+
   // Seeds author their own category (both deadlifts sit under `back` even
   // though sumo leads with glutes); only customs derive it. It still has to
   // agree with something the movement actually trains.
