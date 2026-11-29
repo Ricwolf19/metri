@@ -2,12 +2,12 @@ import { Text, View } from 'react-native';
 
 import { BlockingOverlay, Button, Card, useToast } from '@/components/ui';
 import { useT } from '@/i18n';
-import { captureError } from '@/lib/telemetry';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
 import { writeExportFile } from './export';
-import { pickFileText, useShareExport } from './file-transfer';
-import { importJsonText, type JsonImportOutcome } from './import';
+import { useShareExport } from './file-transfer';
+import { useJsonImport } from './useJsonImport';
+import { IMPORT_TABLES } from './validate-import';
 
 /**
  * The full backup: the lifter's data in and out of the device as ONE .json file,
@@ -22,6 +22,9 @@ export const DataCard = ({ userId }: { userId: string }) => {
   const toast = useToast();
   const blocking = useBlockingTask<'exporting' | 'importing'>();
   const shareExport = useShareExport();
+  const onImport = useJsonImport(userId, IMPORT_TABLES, (work) =>
+    blocking.start('importing', work),
+  );
 
   const onExport = () => {
     if (!userId) return;
@@ -34,38 +37,6 @@ export const DataCard = ({ userId }: { userId: string }) => {
         () => toast.success(t('premium.exportedToast')),
       ),
     );
-  };
-
-  const runImport = (text: string) => {
-    let outcome: JsonImportOutcome;
-    try {
-      outcome = importJsonText(userId, text);
-    } catch (e) {
-      captureError(e);
-      toast.error(t('plan.importErrFailed'));
-      return;
-    }
-    if (outcome.ok || outcome.reason === 'empty') {
-      toast.success(t('plan.importSuccess', { n: outcome.ok ? outcome.rows : 0 }));
-      return;
-    }
-    toast.error(
-      t(outcome.reason === 'version' ? 'plan.importErrVersion' : 'plan.importErrInvalid'),
-    );
-  };
-
-  const onImport = async () => {
-    if (!userId) return;
-    let text: string | null;
-    try {
-      text = await pickFileText('application/json');
-    } catch (e) {
-      // A cancelled picker returns null; a file the device could not read is a surprise.
-      captureError(e);
-      toast.error(t('plan.importErrInvalid'));
-      return;
-    }
-    if (text !== null) blocking.start('importing', () => runImport(text));
   };
 
   return (

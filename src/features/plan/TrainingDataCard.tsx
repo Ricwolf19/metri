@@ -1,13 +1,12 @@
 import { Text, View } from 'react-native';
 
-import { BlockingOverlay, Button, Card, useToast } from '@/components/ui';
+import { BlockingOverlay, Button, Card } from '@/components/ui';
 import { useT } from '@/i18n';
-import { captureError } from '@/lib/telemetry';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
 import { writeExportFile } from './export';
-import { pickFileText, useShareExport } from './file-transfer';
-import { importJsonText, type JsonImportOutcome } from './import';
+import { useShareExport } from './file-transfer';
+import { useJsonImport } from './useJsonImport';
 import { TRAINING_TABLES } from './validate-import';
 
 /**
@@ -19,46 +18,20 @@ import { TRAINING_TABLES } from './validate-import';
  */
 export const TrainingDataCard = ({ userId }: { userId: string }) => {
   const t = useT();
-  const toast = useToast();
   const blocking = useBlockingTask<'exporting' | 'importing'>();
   const shareExport = useShareExport();
+  const onImport = useJsonImport(
+    userId,
+    TRAINING_TABLES,
+    (work) => blocking.start('importing', work),
+    'trainingData.importEmpty',
+  );
 
   const onExport = () =>
     blocking.start(
       'exporting',
       shareExport(() => writeExportFile(userId, 'training'), 'json', t('trainingData.export')),
     );
-
-  const runImport = (text: string) => {
-    let outcome: JsonImportOutcome;
-    try {
-      outcome = importJsonText(userId, text, TRAINING_TABLES);
-    } catch (e) {
-      captureError(e);
-      toast.error(t('plan.importErrFailed'));
-      return;
-    }
-    if (outcome.ok) toast.success(t('plan.importSuccess', { n: outcome.rows }));
-    else if (outcome.reason === 'empty') toast.info(t('trainingData.importEmpty'));
-    else {
-      toast.error(
-        t(outcome.reason === 'version' ? 'plan.importErrVersion' : 'plan.importErrInvalid'),
-      );
-    }
-  };
-
-  const onImport = async () => {
-    let text: string | null;
-    try {
-      text = await pickFileText('application/json');
-    } catch (e) {
-      // A cancelled picker returns null; a file the device could not read is a surprise.
-      captureError(e);
-      toast.error(t('plan.importErrInvalid'));
-      return;
-    }
-    if (text !== null) blocking.start('importing', () => runImport(text));
-  };
 
   return (
     <Card>
