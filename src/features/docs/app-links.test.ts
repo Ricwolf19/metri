@@ -1,0 +1,92 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it, vi } from 'vitest';
+
+import { en } from './content/en';
+import { es } from './content/es';
+
+// The calculator registry and the Home catalogue name their glyphs beside the
+// doc ids; the glyphs draw on React Native, which this runner does not load.
+vi.mock('@/components/icons', () => ({
+  ActivityIcon: null,
+  BookIcon: null,
+  CameraIcon: null,
+  DumbbellIcon: null,
+  FlameIcon: null,
+}));
+
+const { CALC_DOC } = await import('@/features/calculators/registry');
+const { DEFAULT_PINNED } = await import('@/features/home/quick-actions');
+
+/** `src/`, from this file. */
+const SRC = fileURLToPath(new URL('../../', import.meta.url));
+/** The knowledge base's own links are `docs.test.ts`'s. */
+const CONTENT = join(SRC, 'features', 'docs', 'content');
+
+const appFiles = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return path === CONTENT ? [] : appFiles(path);
+    return /\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name) ? [path] : [];
+  });
+
+/** Every shape app code writes a doc link in, the id captured as `id`. */
+const LINK_SHAPES = [
+  // router.push({ pathname: '/docs/[id]', params: { id: 'app-faq' } })
+  /pathname:\s*'\/docs\/\[id\]',\s*params:\s*\{\s*id:\s*'(?<id>[^']+)'/g,
+  // router.push('/docs/reading-your-numbers'), href="/docs/…" (never the route's own `[id]`)
+  /(?<q>['"])\/docs\/(?!\[id\])(?<id>[^'"/\s]+)\k<q>/g,
+  // A markdown link in copy outside the knowledge base: [the guide](/docs/…)
+  /\]\((?:\/es)?\/docs\/(?<id>[^)\s]+)\)/g,
+  // <TopBar docId="…" />, { docId: '…' }
+  /docId(?:=\{?|:\s*)['"](?<id>[^'"]+)['"]/g,
+];
+
+/** Each hard-coded link, as `file -> id`. */
+const hardCodedLinks = (): { at: string; id: string }[] =>
+  appFiles(SRC).flatMap((file) => {
+    const text = readFileSync(file, 'utf8');
+    return LINK_SHAPES.flatMap((shape) =>
+      [...text.matchAll(shape)].map((m) => ({ at: relative(SRC, file), id: m.groups?.id ?? '' })),
+    );
+  });
+
+const ids = (docs: typeof en) => new Set(docs.map((d) => d.id));
+
+describe('doc links in app code', () => {
+  // A screen's "Read the guide" to a doc that is not there opens an empty page.
+  it('open docs that exist, in both languages', () => {
+    const [enIds, esIds] = [ids(en), ids(es)];
+    const links = [
+      ...hardCodedLinks(),
+      // A calculator's guide (its top bar's book and the "Read the guide" link).
+      ...Object.values(CALC_DOC).map((id) => ({ at: 'CALC_DOC', id })),
+      // Home's starter guides (`doc-<id>` quick actions).
+      ...DEFAULT_PINNED.filter((p) => p.startsWith('doc-')).map((p) => ({
+        at: 'DEFAULT_PINNED',
+        id: p.slice('doc-'.length),
+      })),
+    ];
+    for (const { at, id } of links) {
+      expect(enIds.has(id), `${at} -> /docs/${id}`).toBe(true);
+      expect(esIds.has(id), `${at} -> /docs/${id} (es)`).toBe(true);
+    }
+  });
+
+  // Proves the shapes above still find the links: a refactor that moved them
+  // out of every pattern would leave the guard above checking nothing.
+  it('finds the links the screens hard-code', () => {
+    expect(hardCodedLinks().map((l) => l.id)).toEqual(
+      expect.arrayContaining([
+        'app-faq',
+        'records-and-suggestions',
+        'training-at-home',
+        'when-to-test-rm',
+        'reading-your-numbers',
+      ]),
+    );
+    expect(Object.keys(CALC_DOC).length).toBeGreaterThan(0);
+  });
+});
