@@ -16,9 +16,6 @@ type Props = {
   showBack?: boolean;
   /** Replaces `router.back()` for a screen whose way out is not the stack (e.g. an onboarding step). */
   onBack?: () => void;
-  /** @deprecated Ignored: the bar never draws the avatar, a tab's `TabHeader` does. Only the
-   * session summary still passes it; delete this once that screen stops. */
-  showAvatar?: boolean;
   /** The page's title: up to two lines, then an ellipsis. */
   title?: string;
   /** One line under the title (a split's week, the meal, the day). A sentence

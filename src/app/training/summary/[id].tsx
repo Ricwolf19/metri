@@ -155,7 +155,6 @@ const SessionSummaryScreen = () => {
         <TopBar
           showBack
           onBack={leave}
-          showAvatar={false}
           title={t('training.summaryScreen')}
           subtitle={splitName}
           right={canReopen ? <ReopenSessionButton onPress={reopen} /> : undefined}

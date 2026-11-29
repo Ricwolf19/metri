@@ -65,10 +65,10 @@ describe('TopBar', () => {
     expect(finish).toHaveBeenCalledTimes(1);
   });
 
-  // The avatar and its sync ring live in a tab's title row now; a nested bar
-  // keeps back, title and actions only, whatever an older call site passes.
-  it('never draws the avatar, even where a call site still asks for it', async () => {
-    await renderWithProviders(<TopBar showBack showAvatar title="History" />);
+  // The avatar and its sync ring live in a tab's title row (`TabHeader`); a
+  // nested bar keeps back, title and actions only.
+  it('never draws the avatar', async () => {
+    await renderWithProviders(<TopBar showBack title="History" />);
     expect(screen.queryByRole('button', { name: /sync/i })).toBeNull();
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });

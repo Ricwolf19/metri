@@ -205,8 +205,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   makes a `useScrollEdge()`, hands it over as `scrollEdge` and gives the list its `onScroll`
   (`useReorderableScrollEdge` for a `ReorderableList`), with `TOP_BAR_GAP` in the list's content;
   content pinned under the bar (a search above its list) keeps a fixed `pt-2` instead.
-  `ScreenTitle` is left to the account forms' headings, and `showAvatar` is deprecated (ignored:
-  the avatar lives in `TabHeader`). The `footer` rides the keyboard (`KeyboardStickyView`);
+  `ScreenTitle` is left to the account forms' headings, and the bar has no avatar (it lives in
+  `TabHeader`). The `footer` rides the keyboard (`KeyboardStickyView`);
   a scroll `Screen` keeps `KEYBOARD_CLEARANCE` (`components/ui/keyboard-room.ts`: a hint, then the
   next field or the Save) plus the lifted footer between a focused field and the keyboard, and a
   static one pads to the footer's top. A screen with its own `KeyboardAwareScrollView` uses the
