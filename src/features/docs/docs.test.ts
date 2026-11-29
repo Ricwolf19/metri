@@ -40,6 +40,15 @@ describe('knowledge base parity', () => {
     for (const d of [...en, ...es]) expect(d.body, d.id).not.toMatch(/Appearance|Apariencia/);
   });
 
+  // Starting a program asks for training days only since 2026-11-16 (the hour is the
+  // lifter's, the reminder's time is set in Notifications); the guides went on promising one.
+  it('never promises a time per split', () => {
+    for (const d of [...en, ...es])
+      expect(d.body, d.id).not.toMatch(
+        /weekday\s+(and|or)\s+time|time per split|una hora por split|el día [yo]\s+la hora/,
+      );
+  });
+
   // A `/nearby/<place>` link opens a Maps search; an unknown place opens nothing
   // (there is no web page to fall back to), and the two languages point to the
   // same places, as the web's guides do.

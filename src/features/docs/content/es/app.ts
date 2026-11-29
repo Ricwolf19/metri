@@ -37,9 +37,9 @@ ejercicios. Los cambios de estructura (añadir, borrar, reordenar) se guardan al
 textos y números se guardan al tocar Guardar.
 
 Toca **Empezar** en un programa y la app lo valida primero (cada fase necesita splits, cada
-split necesita ejercicios). Después te pide **un día de la semana y una hora por split**;
-las fases siguientes copian la primera hasta que las cambies. Ese horario mueve tus
-recordatorios y tu calendario de constancia. Solo hay un programa activo a la vez; cambiar
+split necesita ejercicios). Después te pide **los días que entrenas**: cada fase con el mismo
+número de splits entrena esos días, en el orden de sus splits, y la hora la decides tú. Ese
+horario mueve tus recordatorios y tu calendario de constancia. Solo hay un programa activo a la vez; cambiar
 lo reemplaza y abandonar conserva todos los entrenamientos que registraste.
 
 Al final de Entrenar, **Tus datos de entrenamiento** exporta tus programas, sesiones,
@@ -103,8 +103,9 @@ Toca tu avatar. Aquí defines:
   pierde por accidente.
 - **El widget de Android** muestra tu racha y la siguiente sesión en la pantalla de inicio.
   Mantén pulsada la pantalla de inicio, abre Widgets y añade metri.
-- **Los recordatorios siguen el horario** que fijaste al empezar el programa. Cambia el día o
-  la hora en el editor del programa y los recordatorios se mueven con él.
+- **Los recordatorios siguen el horario** que fijaste al empezar el programa, a la hora de
+  entrenamiento que elijas en Notificaciones. Cambia el día de un split en el editor del
+  programa y los recordatorios se mueven con él.
 - **¿Dejaste una sesión abierta?** La próxima vez que vuelvas, la app te pregunta si la
   guardas como completada o la descartas.
 

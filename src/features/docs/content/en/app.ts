@@ -36,9 +36,9 @@ Structure changes (add, delete, reorder) are saved right away; text and numbers 
 when you tap Save.
 
 Tap **Start** on a program and the app validates it first (every phase needs splits, every
-split needs exercises). Then it asks for a **weekday and time per split**; later phases copy
-the first one until you change them. This schedule drives your reminders and your
-consistency calendar. Only one program is active at a time; switching replaces it, and
+split needs exercises). Then it asks for the **days you train**: every phase with the same
+number of splits trains on those days, in split order, and the hour is up to you. This
+schedule drives your reminders and your consistency calendar. Only one program is active at a time; switching replaces it, and
 abandoning keeps every workout you logged.
 
 At the end of Train, **Your training data** exports your programs, sessions, sets,
@@ -99,8 +99,9 @@ Tap your avatar. Here you set:
   by accident.
 - **The Android widget** shows your streak and next session on the home screen. Long-press
   the home screen, open Widgets and add metri.
-- **Reminders follow the schedule** you set when you started the program. Change the
-  weekday or time in the program editor and the reminders move with it.
+- **Reminders follow the schedule** you set when you started the program, at the training
+  time you choose in Notifications. Change a split's weekday in the program editor and the
+  reminders move with it.
 - **Left a session open?** The app asks whether to save it as completed or discard it the
   next time you return.
 

@@ -359,8 +359,8 @@ lista entera.
   defecto).
 - Cada fase tiene **splits** (sesiones); cada split lista ejercicios con una
   prescripción por semana (series, reps o rango de reps, RIR, descanso).
-- **Iniciar** un programa te inscribe en una copia y te pide un horario: el día y
-  la hora en que va cada split.
+- **Iniciar** un programa te inscribe en una copia y te pide un horario: los días
+  que entrenas, que los splits toman en orden. La hora la decides tú cada día.
 - La pantalla de entreno recorre los ejercicios en orden, registra cada serie y
   corre el temporizador con el descanso que fijes por ejercicio.
 

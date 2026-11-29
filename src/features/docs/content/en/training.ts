@@ -335,8 +335,8 @@ progressing; change **a few exercises every 4–6 months**, never the whole list
 - A **program** holds one or more **phases** (blocks of N weeks, 4 by default).
 - Each phase has **splits** (sessions); each split lists exercises with a
   prescription per week (sets, reps or a rep range, RIR, rest).
-- **Starting** a program enrolls you in a copy and asks for a schedule: the weekday
-  and time each split runs.
+- **Starting** a program enrolls you in a copy and asks for a schedule: the days you
+  train, which the splits take in order. The hour is up to you each day.
 - The workout screen walks the exercises in order, logs every set and runs the
   rest timer with the rest you set per exercise.
 
