@@ -1907,6 +1907,8 @@ export const en = {
   'quiz.cardTitle': 'Knowledge check',
   'quiz.cardBody': 'Find your level in nutrition, training, body composition and the fundamentals.',
   'quiz.cardWeb': 'Opens on metri.info',
+  'quiz.roadmapTitle': 'Your roadmap',
+  'quiz.roadmapBody': 'Ten questions for your phase, your pace and the steps to take, in order.',
   'share.volume': 'Volume',
   'share.sets': 'Sets',
   'share.duration': 'Duration',

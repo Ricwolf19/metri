@@ -1932,6 +1932,8 @@ export const es: Record<TranslationKey, string> = {
   'quiz.cardBody':
     'Descubre tu nivel en nutrición, entrenamiento, composición corporal y fundamentos.',
   'quiz.cardWeb': 'Se abre en metri.info',
+  'quiz.roadmapTitle': 'Tu ruta',
+  'quiz.roadmapBody': 'Diez preguntas para tu fase, tu ritmo y los pasos a seguir, en orden.',
   'share.volume': 'Volumen',
   'share.sets': 'Series',
   'share.duration': 'Duración',

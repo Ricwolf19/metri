@@ -66,6 +66,8 @@ import {
   MapPin,
   Undo,
   List,
+  // Aliased: a bare `Map` import would shadow the global constructor here.
+  Map as MapGlyph,
   CheckCircle,
 } from 'iconoir-react-native';
 
@@ -157,5 +159,7 @@ export const MapPinIcon = sized(MapPin, 'MapPinIcon');
 export const UndoIcon = sized(Undo, 'UndoIcon');
 /** The guides' topic browser and "On this page": a list of sections. */
 export const ListIcon = sized(List, 'ListIcon');
+/** The roadmap on metri.info. */
+export const MapIcon = sized(MapGlyph, 'MapIcon');
 /** A guide read to its end. */
 export const CheckCircleIcon = sized(CheckCircle, 'CheckCircleIcon');
