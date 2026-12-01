@@ -5,6 +5,7 @@ import { isNearbyPlace } from '@/features/nearby/nearby';
 import { fold } from '@/lib/text';
 
 import { docNeighbours } from './catalog';
+import { docOutline, findHeading } from './doc-sections';
 import { en } from './content/en';
 import { appGlossaryTerms as enAppTerms, appOnly as enAppOnly } from './content/en/app-only';
 import { glossaryTerms as enWebTerms } from './content/en/glossary';
@@ -60,12 +61,16 @@ describe('knowledge base parity', () => {
     expect(docNeighbours(en, last?.id ?? '').next).toBeNull();
   });
 
-  it('only links to docs that exist', () => {
-    const ids = new Set(en.map((d) => d.id));
+  // A `#section` too: the guide opens there, and a section it lacks opens at the top.
+  it('only links to docs that exist, and to sections they have', () => {
     for (const docs of [en, es]) {
+      const byId = new Map(docs.map((d) => [d.id, d]));
       for (const d of docs) {
-        for (const m of d.body.matchAll(/\]\((?:\/es)?\/docs\/([a-z0-9-]+)\)/g)) {
-          expect(ids.has(m[1]), `${d.id} -> ${m[1]}`).toBe(true);
+        for (const m of d.body.matchAll(/\]\((?:\/es)?\/docs\/([a-z0-9-]+)(?:#([^)\s]+))?\)/g)) {
+          const target = byId.get(m[1]);
+          expect(target, `${d.id} -> ${m[1]}`).toBeDefined();
+          if (m[2] && target)
+            expect(findHeading(docOutline(target.body), m[2]), `${d.id} -> ${m[0]}`).toBeDefined();
         }
       }
     }

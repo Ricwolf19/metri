@@ -41,6 +41,29 @@ export const headingSlug = (title: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+/** A `#fragment` as written, `%`-escapes read back (a malformed one stays as it is). */
+const decoded = (fragment: string): string => {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
+};
+
+/**
+ * The section a link or the browser names. The app's slugs fold accents and
+ * collapse punctuation; metri.info's (github-slugger) keep the accents and
+ * drop the punctuation ("qué-es-el-tdee", "sets--reps"), so a fragment written
+ * on the web is slugged the same way before it is looked up.
+ */
+export const findHeading = (
+  outline: readonly DocHeading[],
+  section: string,
+): DocHeading | undefined => {
+  const slug = headingSlug(decoded(section));
+  return slug ? outline.find((heading) => heading.slug === slug) : undefined;
+};
+
 /** The guide's `## ` sections in order; a repeated title gets `-1`, `-2`… */
 export const docOutline = (body: string): DocHeading[] => {
   const seen = new Map<string, number>();

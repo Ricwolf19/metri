@@ -25,7 +25,7 @@ import { getDocById, getDocs, type DocSection } from '@/features/docs';
 import { docNeighbours } from '@/features/docs/catalog';
 import { DocMarkdown } from '@/features/docs/DocMarkdown';
 import { DocPager } from '@/features/docs/DocPager';
-import { docOutline, docSections } from '@/features/docs/doc-sections';
+import { docOutline, docSections, findHeading } from '@/features/docs/doc-sections';
 import { OnThisPageButton, OnThisPageSheet } from '@/features/docs/OnThisPage';
 import { openContentLink } from '@/features/docs/openContentLink';
 import { markDocRead } from '@/features/docs/read-marks';
@@ -82,7 +82,7 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
   const view = useRef({ offset: 0, height: 0 });
   // A jump waits for its piece and every piece above it to be laid out.
   const pending = useRef<number | null>(
-    outline.find((heading) => heading.slug === section)?.index ?? null,
+    section ? (findHeading(outline, section)?.index ?? null) : null,
   );
 
   const laidOutThrough = (index: number) =>
@@ -114,7 +114,7 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
       scrollRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
-    const heading = outline.find((h) => h.slug === slug);
+    const heading = findHeading(outline, slug);
     if (!heading) return;
     if (laidOutThrough(heading.index)) scrollToPiece(heading.index, true);
     else pending.current = heading.index;

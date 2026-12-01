@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { docOutline, docSections, headingSlug } from './doc-sections';
+import { docOutline, docSections, findHeading, headingSlug } from './doc-sections';
 import { en } from './content/en';
 import { es } from './content/es';
 
@@ -43,6 +43,19 @@ describe('docOutline', () => {
 
   it('folds accents and punctuation out of a slug', () => {
     expect(headingSlug('¿Qué es el TDEE?')).toBe('que-es-el-tdee');
+  });
+
+  // metri.info writes a guide's anchors with github-slugger, which keeps accents and
+  // drops punctuation: a `#` link from a web guide must still land on its section.
+  it("finds a section by the app's slug or the web's", () => {
+    const outline = docOutline('## ¿Qué es el TDEE?\nA\n## Sets × reps\nB\n## Sets × reps\nC');
+    expect(findHeading(outline, 'que-es-el-tdee')?.index).toBe(0);
+    expect(findHeading(outline, 'qué-es-el-tdee')?.index).toBe(0);
+    expect(findHeading(outline, 'qu%C3%A9-es-el-tdee')?.index).toBe(0);
+    expect(findHeading(outline, 'sets--reps')?.index).toBe(1);
+    expect(findHeading(outline, 'sets--reps-1')?.index).toBe(2);
+    expect(findHeading(outline, 'nowhere')).toBeUndefined();
+    expect(findHeading(outline, '%')).toBeUndefined();
   });
 
   // The topic browser and "On this page" jump by slug; two alike in one guide
