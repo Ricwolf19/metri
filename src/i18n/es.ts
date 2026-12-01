@@ -981,6 +981,14 @@ export const es: Record<TranslationKey, string> = {
   'explore.groupEnergy': 'Energía y nutrición',
   'explore.groupBody': 'Cuerpo',
   'explore.groupTraining': 'Entrenamiento',
+  'explore.groupEnergyBody':
+    'Tus calorías del día, los macros y la proteína que te tocan, el agua que debes tomar y lo que quema un entrenamiento.',
+  'explore.groupBodyBody':
+    'Cómo está tu cuerpo: grasa corporal, IMC, un peso saludable, músculo para tu estatura y tu cintura.',
+  'explore.groupTrainingBody':
+    'Tu máximo, los discos que vas a cargar, puntuaciones de fuerza, zonas de frecuencia cardiaca y libras a kilos.',
+  'explore.libraryBody':
+    'Todos los ejercicios de la app: los músculos que trabajan y cómo hacerlos.',
   'docs.browse': 'Explorar guías',
   'docs.browseTitle': 'Todas las guías',
   'docs.onThisPage': 'En esta página',

@@ -26,17 +26,28 @@ export const CATEGORY_LABEL: Record<DocCategory, TranslationKey> = {
  * its `lib/calculators/groups.ts`). Every calculator sits in exactly one
  * (`topics.test.ts`).
  */
-export const TOOL_GROUPS: { key: TranslationKey; calcs: CalcId[] }[] = [
+export const TOOL_GROUPS: {
+  key: TranslationKey;
+  /** The group in a line, under its name. */
+  hint: TranslationKey;
+  calcs: CalcId[];
+  /** The exercise library opens it: consultable knowledge for the training. */
+  library?: true;
+}[] = [
   {
     key: 'explore.groupEnergy',
+    hint: 'explore.groupEnergyBody',
     calcs: ['tdee', 'macros', 'deficit', 'protein', 'water', 'calsburned'],
   },
   {
     key: 'explore.groupBody',
+    hint: 'explore.groupBodyBody',
     calcs: ['bodyfat', 'bmi', 'idealweight', 'ffmi', 'leanmass', 'whtr'],
   },
   {
     key: 'explore.groupTraining',
+    hint: 'explore.groupTrainingBody',
     calcs: ['onerm', 'plates', 'wilks', 'heartrate', 'lbkg'],
+    library: true,
   },
 ];

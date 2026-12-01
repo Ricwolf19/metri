@@ -3,19 +3,11 @@ import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { BookIcon, DumbbellIcon, HelpIcon, ListIcon } from '@/components/icons';
+import { BookIcon, HelpIcon, ListIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import {
-  GridTile,
-  IconButton,
-  Input,
-  Screen,
-  SectionLabel,
-  SegmentedControl,
-  type Tile,
-} from '@/components/ui';
+import { IconButton, Input, Screen, SectionLabel, SegmentedControl } from '@/components/ui';
 import { CALC_CONTENT } from '@/features/calculators/content';
-import { CALC_META, calcShortTitle } from '@/features/calculators/registry';
+import { CALC_META } from '@/features/calculators/registry';
 import type { CalcId } from '@/features/calculators/types';
 import { getDocs, searchDocs, type DocSection } from '@/features/docs';
 import { docsByCategory } from '@/features/docs/catalog';
@@ -24,6 +16,7 @@ import { useReadDocs } from '@/features/docs/read-marks';
 import { TopicBrowser } from '@/features/docs/TopicBrowser';
 import { KnowledgeCheckCard } from '@/features/explore/KnowledgeCheckCard';
 import { QuickAnswersCard } from '@/features/explore/QuickAnswersCard';
+import { ToolCard, type Tool } from '@/features/explore/ToolCard';
 import { CATEGORY_LABEL, TOOL_GROUPS } from '@/features/explore/topics';
 import { useI18n, useT } from '@/i18n';
 import { fold } from '@/lib/text';
@@ -37,18 +30,14 @@ type Shelf = 'guides' | 'tools';
 /** One line of the virtualized page: whatever sits between two others. */
 type Row =
   | { kind: 'intro'; key: string }
-  | { kind: 'label'; key: string; label: string; first: boolean }
+  | { kind: 'label'; key: string; label: string; first: boolean; hint?: string }
   | { kind: 'doc'; key: string; doc: DocSection; index: number; count: number }
-  | { kind: 'tiles'; key: string; tiles: Tile[] }
+  | { kind: 'tool'; key: string; tool: Tool }
   | { kind: 'empty'; key: string };
 
-/** Tiles two to a line, as the grid drew them. */
-const tileRows = (key: string, tiles: Tile[]): Row[] =>
-  Array.from({ length: Math.ceil(tiles.length / 2) }, (_, i) => ({
-    kind: 'tiles' as const,
-    key: `${key}-${i}`,
-    tiles: tiles.slice(i * 2, i * 2 + 2),
-  }));
+/** Tools a card a line: a name and what it works out wrap at any size. */
+const toolRows = (key: string, tools: Tool[]): Row[] =>
+  tools.map((tool) => ({ kind: 'tool' as const, key: `${key}-${tool.id}`, tool }));
 
 /** A section of guides: its label, then its guides as slices of one card. */
 const docRows = (key: string, label: string, first: boolean, docs: DocSection[]): Row[] => [
@@ -89,35 +78,43 @@ const Explore = () => {
 
   const docs = useMemo(() => getDocs(locale), [locale]);
 
-  // Tiles keep their identity across renders (the search re-renders this
-  // screen per keystroke), so the memoised `GridTile` actually skips.
-  const { calcTile, libraryTile, answersTile } = useMemo(() => {
-    const iconOf = new Map(CALC_META.map((m) => [m.id, m.icon]));
-    const calcTiles = new Map<CalcId, Tile>(
+  // Tools keep their identity across renders (the search re-renders this
+  // screen per keystroke), so the memoised `ToolCard` actually skips. A
+  // calculator reads as on metri.info's tools index: its name and its tagline.
+  const { calcTool, libraryTool, answersTool } = useMemo(() => {
+    const calcTools = new Map<CalcId, Tool>(
       CALC_META.map((m) => [
         m.id,
         {
           id: `calc-${m.id}`,
-          title: calcShortTitle(m.id, locale),
+          title: CALC_CONTENT[m.id][locale].h1,
+          body: CALC_CONTENT[m.id][locale].tagline,
           href: { pathname: '/calculators/[id]', params: { id: m.id } },
-          icon: iconOf.get(m.id) ?? BookIcon,
+          icon: m.icon,
         },
       ]),
     );
     // The exercise library is consultable knowledge, so it lives here too.
-    const library: Tile = {
+    const library: Tool = {
       id: 'exercise-library',
       title: t('exercise.library'),
+      body: t('explore.libraryBody'),
       href: '/training/exercises',
-      icon: DumbbellIcon,
+      icon: BookIcon,
     };
-    // The quick answers' own card heads the guides; a search finds them as a tile.
-    const answers: Tile = { id: 'faq', title: t('faq.title'), href: '/faq', icon: HelpIcon };
+    // The quick answers' own card heads the guides; a search finds them as a tool.
+    const answers: Tool = {
+      id: 'faq',
+      title: t('faq.title'),
+      body: t('explore.faqBody'),
+      href: '/faq',
+      icon: HelpIcon,
+    };
     return {
       // Every id passed in is a CALC_META id; the fallback only keeps the type honest.
-      calcTile: (id: CalcId): Tile => calcTiles.get(id) ?? library,
-      libraryTile: library,
-      answersTile: answers,
+      calcTool: (id: CalcId): Tool => calcTools.get(id) ?? library,
+      libraryTool: library,
+      answersTool: answers,
     };
   }, [locale, t]);
 
@@ -127,12 +124,10 @@ const Explore = () => {
   const rows = useMemo<Row[]>(() => {
     if (needle) {
       const guides = searchDocs(docs, needle);
-      const tools = [
-        ...[answersTile, libraryTile].filter((tile) => fold(tile.title).includes(needle)),
-        ...CALC_META.filter((m) => fold(CALC_CONTENT[m.id][locale].h1).includes(needle)).map((m) =>
-          calcTile(m.id),
-        ),
-      ];
+      // A tool is found by its name or by what it works out, accents aside.
+      const tools = [answersTool, libraryTool, ...CALC_META.map((m) => calcTool(m.id))].filter(
+        (tool) => fold(`${tool.title} ${tool.body}`).includes(needle),
+      );
       if (!guides.length && !tools.length) return [{ kind: 'empty', key: 'empty' }];
       return [
         ...(guides.length ? docRows('results', t('explore.tabGuides'), true, guides) : []),
@@ -144,17 +139,25 @@ const Explore = () => {
                 label: t('explore.tabTools'),
                 first: !guides.length,
               },
-              ...tileRows('tools', tools),
+              ...toolRows('tools', tools),
             ]
           : []),
       ];
     }
+    // The web's three groups, each named and said in a line, its tools a card each;
+    // the exercise library opens Training.
     if (shelf === 'tools') {
       return TOOL_GROUPS.flatMap((group, i) => [
-        { kind: 'label' as const, key: `label-${group.key}`, label: t(group.key), first: i === 0 },
-        ...tileRows(group.key, [
-          ...(group.key === 'explore.groupTraining' ? [libraryTile] : []),
-          ...group.calcs.map(calcTile),
+        {
+          kind: 'label' as const,
+          key: `label-${group.key}`,
+          label: t(group.key),
+          hint: t(group.hint),
+          first: i === 0,
+        },
+        ...toolRows(group.key, [
+          ...(group.library ? [libraryTool] : []),
+          ...group.calcs.map(calcTool),
         ]),
       ]);
     }
@@ -164,7 +167,7 @@ const Explore = () => {
         docRows(category, t(CATEGORY_LABEL[category]), false, guides),
       ),
     ];
-  }, [needle, shelf, docs, locale, t, calcTile, libraryTile, answersTile]);
+  }, [needle, shelf, docs, t, calcTool, libraryTool, answersTool]);
 
   const renderRow = ({ item }: { item: Row }) => {
     switch (item.kind) {
@@ -176,7 +179,13 @@ const Explore = () => {
           </View>
         );
       case 'label':
-        return <SectionLabel label={item.label} className={item.first ? 'mt-5' : 'mt-7'} />;
+        return (
+          <SectionLabel
+            label={item.label}
+            hint={item.hint}
+            className={item.first ? 'mt-5' : 'mt-7'}
+          />
+        );
       case 'doc':
         return (
           <DocRow
@@ -186,14 +195,8 @@ const Explore = () => {
             read={read.has(item.doc.id)}
           />
         );
-      case 'tiles':
-        return (
-          <View className="mb-3 flex-row justify-between">
-            {item.tiles.map((tile) => (
-              <GridTile key={tile.id} tile={tile} />
-            ))}
-          </View>
-        );
+      case 'tool':
+        return <ToolCard tool={item.tool} />;
       case 'empty':
         return (
           <Text className="mt-10 text-center text-sm text-ink-400">{t('explore.noResults')}</Text>

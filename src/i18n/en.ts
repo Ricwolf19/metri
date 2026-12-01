@@ -966,6 +966,13 @@ export const en = {
   'explore.groupEnergy': 'Energy & nutrition',
   'explore.groupBody': 'Body',
   'explore.groupTraining': 'Training',
+  'explore.groupEnergyBody':
+    'Your daily calories, the macros and protein to eat, the water to drink and what a workout burns.',
+  'explore.groupBodyBody':
+    'Where your body stands: body fat, BMI, a healthy weight, muscle for your height and your waist.',
+  'explore.groupTrainingBody':
+    'Your max, the plates to load, strength scores, heart-rate zones and pounds to kilos.',
+  'explore.libraryBody': 'Every exercise in the app: the muscles it works and how to do it.',
   'docs.browse': 'Browse guides',
   'docs.browseTitle': 'All guides',
   'docs.onThisPage': 'On this page',

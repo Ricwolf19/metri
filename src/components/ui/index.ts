@@ -13,7 +13,6 @@ export { DatePicker } from './DatePicker';
 export { DialogProvider, useDialog } from './Dialog';
 export { EmptyState } from './EmptyState';
 export { FadeInUp } from './FadeInUp';
-export { GridTile, type Tile } from './GridTile';
 export {
   CARD_GUTTER,
   SCREEN_GUTTER,

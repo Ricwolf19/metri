@@ -11,10 +11,23 @@ import { es } from './content/es';
 // on React Native, which this runner does not load.
 vi.mock('@/components/icons', () => ({
   ActivityIcon: null,
+  AppleIcon: null,
   BookIcon: null,
+  CalculatorIcon: null,
   CameraIcon: null,
+  DropletIcon: null,
   DumbbellIcon: null,
+  EggIcon: null,
   FlameIcon: null,
+  HeartIcon: null,
+  PercentIcon: null,
+  RulerIcon: null,
+  ScaleIcon: null,
+  SwapIcon: null,
+  TapeIcon: null,
+  TrendingDownIcon: null,
+  TrophyIcon: null,
+  ZapIcon: null,
 }));
 
 const { CALC_DOC } = await import('@/features/calculators/registry');

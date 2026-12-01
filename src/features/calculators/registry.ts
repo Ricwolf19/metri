@@ -1,6 +1,24 @@
 import type { ComponentType } from 'react';
 
-import { ActivityIcon, DumbbellIcon, FlameIcon, type IconProps } from '@/components/icons';
+import {
+  ActivityIcon,
+  AppleIcon,
+  CalculatorIcon,
+  DropletIcon,
+  DumbbellIcon,
+  EggIcon,
+  FlameIcon,
+  HeartIcon,
+  type IconProps,
+  PercentIcon,
+  RulerIcon,
+  ScaleIcon,
+  SwapIcon,
+  TapeIcon,
+  TrendingDownIcon,
+  TrophyIcon,
+  ZapIcon,
+} from '@/components/icons';
 
 import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './configs/body';
 import { heartrate, water } from './configs/cardio';
@@ -30,8 +48,13 @@ export const CALCULATORS: Record<CalcId, CalcConfig> = {
   lbkg: lbkgConfig,
 };
 
-/** Display metadata for the calculator list (icon per calc; title/subtitle come
- * from CALC_CONTENT[id][locale].h1 / .tagline). Ordered popular-first. */
+/**
+ * Display metadata for the calculator list (icon per calc; title/subtitle come
+ * from CALC_CONTENT[id][locale].h1 / .tagline). Ordered popular-first. The icons
+ * are metri.info's (`calcIcons.ts`) except where the web repeats one inside a
+ * group: body fat reads as a percentage, the waist as a tape, protein as an egg,
+ * a deficit as a trend down and the converter as a two-way swap.
+ */
 export type CalcMeta = { id: CalcId; icon: ComponentType<IconProps> };
 
 /**
@@ -59,22 +82,22 @@ export const CALC_DOC: Partial<Record<CalcId, string>> = {
 
 export const CALC_META: CalcMeta[] = [
   { id: 'tdee', icon: FlameIcon },
-  { id: 'macros', icon: FlameIcon },
-  { id: 'bmi', icon: ActivityIcon },
-  { id: 'bodyfat', icon: ActivityIcon },
+  { id: 'macros', icon: AppleIcon },
+  { id: 'bmi', icon: RulerIcon },
+  { id: 'bodyfat', icon: PercentIcon },
   { id: 'onerm', icon: DumbbellIcon },
-  { id: 'idealweight', icon: ActivityIcon },
+  { id: 'idealweight', icon: ScaleIcon },
   { id: 'ffmi', icon: ActivityIcon },
-  { id: 'leanmass', icon: ActivityIcon },
-  { id: 'whtr', icon: ActivityIcon },
-  { id: 'water', icon: ActivityIcon },
-  { id: 'protein', icon: FlameIcon },
-  { id: 'deficit', icon: FlameIcon },
-  { id: 'calsburned', icon: FlameIcon },
-  { id: 'heartrate', icon: ActivityIcon },
-  { id: 'plates', icon: DumbbellIcon },
-  { id: 'wilks', icon: DumbbellIcon },
-  { id: 'lbkg', icon: DumbbellIcon },
+  { id: 'leanmass', icon: DumbbellIcon },
+  { id: 'whtr', icon: TapeIcon },
+  { id: 'water', icon: DropletIcon },
+  { id: 'protein', icon: EggIcon },
+  { id: 'deficit', icon: TrendingDownIcon },
+  { id: 'calsburned', icon: ZapIcon },
+  { id: 'heartrate', icon: HeartIcon },
+  { id: 'plates', icon: CalculatorIcon },
+  { id: 'wilks', icon: TrophyIcon },
+  { id: 'lbkg', icon: SwapIcon },
 ];
 
 /** Short display name: drops the "X calculator" boilerplate the H1s carry. */

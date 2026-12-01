@@ -71,6 +71,17 @@ import {
   // Aliased: a bare `Map` import would shadow the global constructor here.
   Map as MapGlyph,
   CheckCircle,
+  // The calculators' glyphs, as metri.info's tools draw them (its `calcIcons.ts`).
+  Calculator,
+  Egg,
+  Flash,
+  GraphDown,
+  Heart,
+  PercentageCircle,
+  Ruler,
+  RulerArrows,
+  Trophy,
+  Weight,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -167,3 +178,14 @@ export const ListIcon = sized(List, 'ListIcon');
 export const MapIcon = sized(MapGlyph, 'MapIcon');
 /** A guide read to its end. */
 export const CheckCircleIcon = sized(CheckCircle, 'CheckCircleIcon');
+/** The tools: one glyph per calculator (`CALC_META`), the web's where it is distinct. */
+export const CalculatorIcon = sized(Calculator, 'CalculatorIcon');
+export const EggIcon = sized(Egg, 'EggIcon');
+export const ZapIcon = sized(Flash, 'ZapIcon');
+export const TrendingDownIcon = sized(GraphDown, 'TrendingDownIcon');
+export const HeartIcon = sized(Heart, 'HeartIcon');
+export const PercentIcon = sized(PercentageCircle, 'PercentIcon');
+export const RulerIcon = sized(Ruler, 'RulerIcon');
+export const TapeIcon = sized(RulerArrows, 'TapeIcon');
+export const TrophyIcon = sized(Trophy, 'TrophyIcon');
+export const ScaleIcon = sized(Weight, 'ScaleIcon');
