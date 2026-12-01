@@ -25,6 +25,7 @@ import {
   Search,
   ShareAndroid,
   FireFlame,
+  Droplet,
   LogOut,
   Gym,
   ShieldCheck,
@@ -114,6 +115,7 @@ export const SwapIcon = sized(DataTransferBoth, 'SwapIcon');
 export const SkipIcon = sized(FastArrowRight, 'SkipIcon');
 export const ShareIcon = sized(ShareAndroid, 'ShareIcon');
 export const FlameIcon = sized(FireFlame, 'FlameIcon');
+export const DropletIcon = sized(Droplet, 'DropletIcon');
 export const LogOutIcon = sized(LogOut, 'LogOutIcon');
 export const DumbbellIcon = sized(Gym, 'DumbbellIcon');
 export const PlusIcon = sized(Plus, 'PlusIcon');

@@ -42,6 +42,18 @@ export const THEME_VARS: Record<string, string> = {
   // Tailwind's own red-400, the `text-red-400` of an error or a sign-out: listed
   // so a glyph beside that text (an icon's `color`) is the same red.
   '--red-400': '248 113 113',
+  // Nutrition's data colours (2026-12-01), Tailwind stock tones that clear 3:1 on the
+  // card: each names a SERIES (a meal, a macro, water), never a state, so none is lime
+  // (active), sky (info) or red (no red on food). Mapped in `nutrition/colors.ts`.
+  '--meal-breakfast': '253 186 116', // orange-300
+  '--meal-lunch': '125 211 252', // sky-300
+  '--meal-dinner': '165 180 252', // indigo-300
+  '--meal-snack': '249 168 212', // pink-300
+  '--meal-other': '161 161 170', // zinc-400: the catch-all reads neutral
+  '--macro-protein': '45 212 191', // teal-400
+  '--macro-carbs': '251 191 36', // amber-400
+  '--macro-fat': '192 132 252', // purple-400
+  '--water': '96 165 250', // blue-400
 };
 
 const channels = (token: string): number[] => (THEME_VARS[token] ?? '0 0 0').split(' ').map(Number);

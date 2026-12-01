@@ -36,6 +36,7 @@ const CHANGE_TS: Record<SyncTable, string> = {
   food_logs: 'COALESCE(updated_at, created_at)',
   exercise_settings: 'COALESCE(updated_at, created_at)',
   warmup_routines: 'COALESCE(updated_at, created_at)',
+  water_logs: 'COALESCE(updated_at, created_at)',
 };
 
 const idsOf = (rows: Row[]): string[] => rows.map((r) => r.id as string);
@@ -113,6 +114,7 @@ const ownedIds = (userId: string): Record<SyncTable, string[]> => {
     exercise_settings: idsOf(all('select id from exercise_settings where user_id = ?', [userId])),
     // Shipped routines have a null user_id and never sync.
     warmup_routines: idsOf(all('select id from warmup_routines where is_custom = 1')),
+    water_logs: idsOf(all('select id from water_logs where user_id = ?', [userId])),
   };
 };
 

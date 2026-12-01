@@ -23,6 +23,9 @@ export const SYNC_TABLES = [
   'food_logs',
   'exercise_settings',
   'warmup_routines',
+  // Shipped while sync is paused (2026-12-01): the web's SYNC_TABLES must carry it before
+  // sync runs again, or the server rejects every push that holds a water row.
+  'water_logs',
 ] as const;
 
 export type SyncTable = (typeof SYNC_TABLES)[number];

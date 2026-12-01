@@ -757,6 +757,29 @@ export const foodLogs = sqliteTable(
 export type FoodLog = typeof foodLogs.$inferSelect;
 
 /**
+ * One drink of water, in millilitres: a row per add (+250 ml, a bottle), so an add is undone by
+ * deleting its row and two devices adding on the same day both count under sync, where a
+ * per-day total would let the last write win. Its own table rather than a `food_logs` kind:
+ * water has no meal, no name and no energy, and every food reader (the day's totals, the weekly
+ * average over LOGGED days, the meals, the import's duplicate key) would otherwise have to skip
+ * it — a water-only day read as a logged day of 0 kcal. `date` is the device-local day.
+ */
+export const waterLogs = sqliteTable(
+  'water_logs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    date: text('date').notNull(),
+    ml: real('ml').notNull(),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [index('idx_water_logs_user_date').on(t.userId, t.date)],
+);
+
+export type WaterLog = typeof waterLogs.$inferSelect;
+
+/**
  * Per-user defaults for an exercise, applied whenever it is added to a split
  * (rest, badges, alternatives) — "configure once, reuse in every plan". One
  * row per (user, exercise); a per-program override remains the open path.

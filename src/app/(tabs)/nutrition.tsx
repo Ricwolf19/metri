@@ -22,6 +22,7 @@ import { addDays } from '@/features/body/weekly';
 import { DayTotalsCard } from '@/features/nutrition/components/DayTotalsCard';
 import { FoodDataCard } from '@/features/nutrition/components/FoodDataCard';
 import { MealBlock } from '@/features/nutrition/components/MealBlock';
+import { WaterQuickAdd } from '@/features/nutrition/components/WaterQuickAdd';
 import { MEALS } from '@/features/nutrition/diary';
 import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { useDiary } from '@/features/nutrition/useDiary';
@@ -93,6 +94,13 @@ const Nutrition = () => {
           </Pressable>
         </View>
         <DayTotalsCard totals={diary.totals} targets={targets} />
+        <View className="mt-3">
+          <WaterQuickAdd
+            userId={user.id}
+            date={date}
+            weightKg={bodyweightNow(log, user.weightKg)}
+          />
+        </View>
       </FadeInUp>
 
       <FadeInUp delay={60}>

@@ -255,13 +255,14 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
     id,
   ]);
 
-  // A couple of calculators feed the user profile (Home energy card, Katch/FFMI
-  // prefills). Offer to persist their result.
+  // A few calculators feed the rest of the app (the energy card, Katch/FFMI prefills,
+  // the water target on Nutrition). Offer to persist their result.
   const num = (k: string) => Number(values[k]) || 0;
   const str = (k: string) => String(values[k] ?? '');
-  const savable = !!user && (id === 'tdee' || id === 'bodyfat');
+  const savable = !!user && (id === 'tdee' || id === 'bodyfat' || id === 'water');
   const onSave = () => {
     if (!user || !result) return;
+    // A water run needs nothing more: the kept run IS the target, re-read from its inputs.
     if (id === 'tdee') {
       const snap = energySnapshot({
         formula: str('formula') as BmrFormula,
@@ -275,7 +276,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       if (!snap) return;
       storeEnergySnapshot(user.id, snap);
       reload();
-    } else {
+    } else if (id === 'bodyfat') {
       const bf = bodyFatNavy({
         sex: str('sex') as Sex,
         heightCm: num('height'),
@@ -292,7 +293,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       { ...values },
       keptValue(result.primaryValue, result.primaryUnit),
     );
-    toast.success(t('calc.savedToast'));
+    toast.success(t(id === 'water' ? 'calc.savedWaterToast' : 'calc.savedToast'));
     router.back();
   };
 
@@ -312,7 +313,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       {savable ? (
         <View className="mb-5 flex-row">
           <Button
-            label={t('calc.saveProfile')}
+            label={t(id === 'water' ? 'calc.saveWaterTarget' : 'calc.saveProfile')}
             variant="brandSoft"
             size="sm"
             fullWidth={false}
