@@ -6,6 +6,7 @@ import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './c
 import { heartrate, water } from './configs/cardio';
 import { calsburned, deficit, macrosConfig, protein, tdeeConfig } from './configs/energy';
 import { onerm, plates, wilks } from './configs/strength';
+import { lbkgConfig } from './configs/units';
 import { CALC_CONTENT } from './content';
 import type { CalcConfig, CalcId } from './types';
 
@@ -26,6 +27,7 @@ export const CALCULATORS: Record<CalcId, CalcConfig> = {
   whtr,
   wilks,
   calsburned,
+  lbkg: lbkgConfig,
 };
 
 /** Display metadata for the calculator list (icon per calc; title/subtitle come
@@ -52,6 +54,7 @@ export const CALC_DOC: Partial<Record<CalcId, string>> = {
   onerm: 'one-rep-max-guide',
   wilks: 'one-rep-max-guide',
   water: 'hydration-calculator-guide',
+  lbkg: 'lb-kg-conversion',
 };
 
 export const CALC_META: CalcMeta[] = [
@@ -71,6 +74,7 @@ export const CALC_META: CalcMeta[] = [
   { id: 'heartrate', icon: ActivityIcon },
   { id: 'plates', icon: DumbbellIcon },
   { id: 'wilks', icon: DumbbellIcon },
+  { id: 'lbkg', icon: DumbbellIcon },
 ];
 
 /** Short display name: drops the "X calculator" boilerplate the H1s carry. */

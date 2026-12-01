@@ -5,6 +5,7 @@ import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './c
 import { heartrate, water } from './configs/cardio';
 import { calsburned, deficit, macrosConfig, protein, tdeeConfig } from './configs/energy';
 import { onerm, plates, wilks } from './configs/strength';
+import { lbkgConfig } from './configs/units';
 import { bodyFatNavy } from './math';
 import { applyFactsToValues, type CalcFacts, initialCalcValues, PREFILL } from './prefill';
 import type { CalcConfig, CalcId } from './types';
@@ -27,6 +28,7 @@ const CALCULATORS: Record<CalcId, CalcConfig> = {
   whtr,
   wilks,
   calsburned,
+  lbkg: lbkgConfig,
 };
 
 const NONE: CalcFacts = {

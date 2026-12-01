@@ -293,7 +293,7 @@ you're picking a warm-up, round to whatever your rack actually has.
 ## Try it
 
 Convert any amount in the
-[lb ↔ kg converter](/tools/lb-to-kg-converter), then use the
+[lb ↔ kg converter](/calculators/lbkg), then use the
 [plate calculator](/calculators/plates) to load the bar.`,
   },
 ];

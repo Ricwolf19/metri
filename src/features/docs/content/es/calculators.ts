@@ -310,7 +310,7 @@ exacto. Si eliges un calentamiento, redondea a lo que realmente tenga tu rack.
 ## Pruébalo
 
 Convierte cualquier cantidad en el
-[conversor lb ↔ kg](/es/herramientas/conversor-libras-kilos), y luego usa la
+[conversor lb ↔ kg](/calculators/lbkg), y luego usa la
 [calculadora de discos](/calculators/plates) para cargar la
 barra.`,
   },

@@ -2,9 +2,9 @@ import type { TranslationKey } from '@/i18n/en';
 import type { NumberOptions } from '@/lib/number-format';
 
 /**
- * Every calculator the app has. The ids are metri.info's own (its `CALC_IDS`),
- * so `scripts/sync-docs.ts` can turn a guide's link to a web calculator into
- * the in-app one; the web's lb↔kg converter has no app twin and stays a link out.
+ * Every calculator the app has: all seventeen of metri.info's, by its own ids
+ * (its `CALC_IDS`), so `scripts/sync-docs.ts` turns every guide's link to a web
+ * calculator into the in-app one.
  */
 export const CALC_IDS = [
   'onerm',
@@ -23,6 +23,7 @@ export const CALC_IDS = [
   'whtr',
   'wilks',
   'calsburned',
+  'lbkg',
 ] as const;
 
 export type CalcId = (typeof CALC_IDS)[number];

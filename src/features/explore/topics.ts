@@ -23,8 +23,8 @@ export const CATEGORY_LABEL: Record<DocCategory, TranslationKey> = {
 
 /**
  * The calculators in metri.info's three groups and order (`CALC_GROUPS` in
- * its `lib/calculators/groups.ts`), less the lb↔kg converter the app lacks.
- * Every calculator sits in exactly one (`topics.test.ts`).
+ * its `lib/calculators/groups.ts`). Every calculator sits in exactly one
+ * (`topics.test.ts`).
  */
 export const TOOL_GROUPS: { key: TranslationKey; calcs: CalcId[] }[] = [
   {
@@ -37,6 +37,6 @@ export const TOOL_GROUPS: { key: TranslationKey; calcs: CalcId[] }[] = [
   },
   {
     key: 'explore.groupTraining',
-    calcs: ['onerm', 'plates', 'wilks', 'heartrate'],
+    calcs: ['onerm', 'plates', 'wilks', 'heartrate', 'lbkg'],
   },
 ];

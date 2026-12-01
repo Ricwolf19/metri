@@ -18,9 +18,10 @@ type Router = ReturnType<typeof useRouter>;
  * `/nearby/<place>` a Google Maps search; anything else opens the website page
  * in the browser. `scripts/sync-docs.ts` writes a web guide's calculator links
  * as `/calculators/<id>` from the web's own routes, so no slug table lives
- * here; a web calculator the app lacks (the lb↔kg converter) stays a web link
- * and opens the site. Never throws. The translator is a parameter, not an
- * import, so this module stays free of the i18n provider's React Native imports.
+ * here; a web calculator the app lacked would stay a web link and open the
+ * site (the app has all seventeen since the lb↔kg converter, 2026-12-01).
+ * Never throws. The translator is a parameter, not an import, so this module
+ * stays free of the i18n provider's React Native imports.
  */
 export const openContentLink = (href: string, router: Router, t: TFunction): void => {
   if (/^https?:\/\//.test(href) || !href.startsWith('/')) {

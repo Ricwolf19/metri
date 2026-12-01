@@ -74,7 +74,7 @@ describe('calculators', () => {
 
   // The site has no /calculators page: an unknown id must not fall back to it.
   it('opens nothing for a calculator the app does not have', () => {
-    openContentLink('/calculators/lbkg', router, t);
+    openContentLink('/calculators/vo2max', router, t);
     openContentLink('/calculators', router, t);
     expect(push).not.toHaveBeenCalled();
     expect(openURL).not.toHaveBeenCalled();
