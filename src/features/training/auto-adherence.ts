@@ -5,6 +5,9 @@ import { dateFromKey, localDateKey, weekdayOf } from './dates';
 /** How many days after a missed planned day a session on an unplanned day still makes it up. */
 const MOVED_GRACE_DAYS = 2;
 
+/** How far back the first automatic run judges empty days: a month closes a holiday. */
+export const CATCHUP_DAYS_BACK = 30;
+
 /** What a day already carries, as far as the automatic marks care. */
 export type DayMark = {
   status: TrainingDayStatus;
@@ -16,8 +19,8 @@ export type DayMark = {
 type AutoMark = { date: string; kind: 'missed' | 'moved' };
 
 /**
- * A miss written by `planAutoMarks` (or the catch-up's "all missed"): a planned
- * day nobody gave a reason for. Only these may still become "moved"; a reason
+ * A miss written by `planAutoMarks` (or an older build's catch-up "all missed"):
+ * a planned day nobody gave a reason for. Only these may still become "moved"; a reason
  * the lifter chose is their word on the day.
  */
 export const isAutoMissed = (mark: DayMark | undefined): boolean =>
@@ -35,8 +38,8 @@ export const shiftDateKey = (key: string, days: number): string => {
  * with nothing marked is missed, and a session finished on an unplanned day
  * within `MOVED_GRACE_DAYS` makes up the nearest open planned day before it —
  * that day becomes "moved" (a rest day, so the streak holds). Each session
- * makes up one day. Today is never marked: it is still being trained, and the
- * check-in asks about it. Unplanned days stay neutral. Pure; the writer is
+ * makes up one day. Today is never marked: it is still being trained.
+ * Unplanned days stay neutral. Pure; the writer is
  * `reconcileAutoAdherence`.
  */
 export const planAutoMarks = (input: {

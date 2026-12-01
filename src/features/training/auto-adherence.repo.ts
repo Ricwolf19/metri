@@ -4,8 +4,7 @@ import { db } from '@/db/client';
 import { appMeta } from '@/db/schema';
 
 import { dateFromKey, localDateKey, markTrainingDay, rangeDaysQuery } from './adherence.repo';
-import { planAutoMarks, shiftDateKey } from './auto-adherence';
-import { CATCHUP_DAYS_BACK } from './catchup-gaps';
+import { CATCHUP_DAYS_BACK, planAutoMarks, shiftDateKey } from './auto-adherence';
 import { activeEnrollmentQuery } from './enroll';
 import { skipPlannedDay } from './skip-split';
 

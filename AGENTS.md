@@ -691,14 +691,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Adherence colours** come from `features/training/adherence-colors.ts` (brand = trained, red-500 +
   near-black = missed, gray = rest) for the calendar, the week strip and the day sheet — never inline.
 - **Adherence follows the schedule.** Only PLANNED weekdays (`training_weekdays`, re-derived by
-  `refreshTrainingWeekdays` from the current phase) can break a streak or raise the catch-up banner;
+  `refreshTrainingWeekdays` from the current phase) can break a streak or be marked missed;
   unlogged unplanned days are neutral, and with no schedule every unlogged day breaks. **The calendar fills itself** (`planAutoMarks` / `reconcileAutoAdherence`, run by `useAutoAdherence` on mount and foreground and by `closeSession` on finish): a planned day of the active enrollment that has PASSED with nothing marked is written missed with no reason (`skipPlannedDay`), never today and nothing before the enrollment started; a session finished on an unplanned day within `MOVED_GRACE_DAYS` (2) makes up the nearest open planned day before it, which becomes `rest` + reason `moved`, so the streak holds; each session makes up one day. Only empty days and automatic misses (`isAutoMissed`: skipped, no reason, no legacy log) are ever written: a reason the lifter chose is their word. An empty day is judged ONCE (an `app_meta` bookmark; the first run looks back at most `CATCHUP_DAYS_BACK`), so a schedule change never rewrites settled weeks, and every automatic mark is stamped at the START of its own day (`stampedAt`): sync never pushes it and any real answer, from any device, wins under last-write-wins. A red day changes only with a reason (the day sheet asks), and `skip_reason` may ride any status. The schedule read is the CURRENT phase's weekdays. Finishing a
   workout marks the day; manual marking in the Day Detail sheet is the fallback for any past date.
-  The Home catch-up asks about unresolved planned days up to 30 back (trained / rest / missed, plus
-  a bulk "all missed"), and about TODAY only once its training time plus the check-in delay has
-  passed — otherwise the check-in notification would ask a question the app offers nowhere to answer.
+  Nothing ASKS about a day (owner's call, 2026-12-01: asking was inconsistent beside a calendar that
+  marks itself): the Home catch-up banner and the session check-in notification are gone.
   **Marking a day missed is an adherence mark only** (`skipPlannedDay`, the one writer, from the
-  day sheet and the catch-up banner): the planned split is NOT resolved. **Splits unlock in
+  day sheet and the automatic marks): the planned split is NOT resolved. **Splits unlock in
   order** — the Train tab offers one Start (and Home the same one, through `useStartSplit`), the
   first split by `orderIndex` without a session this week (`nextPendingSplit`), whatever the
   weekday says; a split whose day passed is "carried

@@ -59,8 +59,3 @@ export const sessionState = {
     storage.remove(SettingKeys.activeSession);
   },
 };
-
-export const isSessionInProgress = (now = Date.now()): boolean => {
-  const session = sessionState.get();
-  return session !== null && now - session.startedAt < SESSION_STALE_MS;
-};

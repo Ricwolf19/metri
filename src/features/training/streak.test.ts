@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findGaps, streakFromEntries } from './streak';
+import { streakFromEntries } from './streak';
 
 // 2026-09-16 is a Wednesday (expo weekday 4).
 const TODAY = '2026-09-16';
@@ -86,23 +86,5 @@ describe('streakFromEntries', () => {
   it('today may be blank without breaking the carry', () => {
     const byDate = entries([['2026-09-15', 'trained']]);
     expect(streakFromEntries(byDate as Map<string, never>, null, TODAY)).toBe(1);
-  });
-});
-
-describe('findGaps', () => {
-  it('returns unresolved planned days oldest-first, never today', () => {
-    // Window 09-09..09-15: planned = Mon 14, Fri 11, Wed 09. Only 09-11 logged.
-    const gaps = findGaps(new Set(['2026-09-11']), MON_WED_FRI, TODAY);
-    expect(gaps).toEqual(['2026-09-09', '2026-09-14']);
-  });
-
-  it('no schedule → no gaps to ask about', () => {
-    expect(findGaps(new Set(), null, TODAY)).toEqual([]);
-    expect(findGaps(new Set(), [], TODAY)).toEqual([]);
-  });
-
-  it('fully logged window → empty', () => {
-    const gaps = findGaps(new Set(['2026-09-09', '2026-09-11', '2026-09-14']), MON_WED_FRI, TODAY);
-    expect(gaps).toEqual([]);
   });
 });

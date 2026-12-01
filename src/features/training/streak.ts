@@ -28,24 +28,3 @@ export const streakFromEntries = (
   }
   return streak;
 };
-
-/**
- * Unresolved PLANNED days in the recent past, oldest first (yesterday
- * backwards, never today — finishing a session closes today by itself).
- */
-export const findGaps = (
-  logged: ReadonlySet<string>,
-  plannedWeekdays: number[] | null,
-  today: string,
-  daysBack = 7,
-): string[] => {
-  if (!plannedWeekdays?.length) return [];
-  const cursor = dateFromKey(today);
-  const gaps: string[] = [];
-  for (let i = 0; i < daysBack; i++) {
-    cursor.setDate(cursor.getDate() - 1);
-    const key = localDateKey(cursor);
-    if (plannedWeekdays.includes(weekdayOf(cursor)) && !logged.has(key)) gaps.push(key);
-  }
-  return gaps.reverse();
-};

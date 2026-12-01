@@ -8,7 +8,7 @@ import { plannedSplitForDate } from './schedule';
 import { deleteWorkout, getWorkout } from './session.repo';
 
 /**
- * Marking a calendar day missed, from the day sheet and the catch-up banner.
+ * Marking a calendar day missed, from the day sheet and the automatic marks.
  * It is an ADHERENCE mark only: the planned split is not resolved and stays the
  * next split to train — the Train tab offers splits in order, so a missed
  * Monday split is simply trained on the next session. The mark carries which
