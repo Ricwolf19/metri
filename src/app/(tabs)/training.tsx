@@ -34,7 +34,7 @@ import { ProgramSection } from '@/features/training/components/ProgramSection';
 import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { SplitRow } from '@/features/training/components/SplitRow';
-import { abandonEnrollment, setEnrollmentPosition } from '@/features/training/enroll';
+import { abandonEnrollment } from '@/features/training/enroll';
 import {
   WEEKDAY_KEY,
   dayDisplayName,
@@ -43,12 +43,9 @@ import {
 } from '@/features/training/labels';
 import { ownProgramsQuery, recommendedProgramsQuery } from '@/features/training/programs.repo';
 import { nextPendingSplit, weekdayOfDate, type ScheduledDay } from '@/features/training/schedule';
-import {
-  activeWorkoutQuery,
-  completedDaysQuery,
-  startWorkout,
-} from '@/features/training/session.repo';
+import { activeWorkoutQuery, completedDaysQuery } from '@/features/training/session.repo';
 import { useEnrollment } from '@/features/training/useEnrollment';
+import { useStartSplit } from '@/features/training/useStartSplit';
 import { useI18n, useT } from '@/i18n';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 import { useTheme } from '@/theme/theme-context';
@@ -89,7 +86,9 @@ const Training = () => {
 
   if (!settled && loaded) setSettled(true);
 
-  const blocking = useBlockingTask<'starting' | 'abandoning'>();
+  // Starting runs Home's flow too (`useStartSplit`); abandoning is this tab's alone.
+  const starter = useStartSplit(userId);
+  const blocking = useBlockingTask<'abandoning'>();
   // A split opened to read (the ones not up yet, and the ones already done).
   const [preview, setPreview] = useState<ScheduledDay | null>(null);
   // The plan as a card: built when asked for, from the current phase's splits.
@@ -129,16 +128,7 @@ const Training = () => {
   // the tap never looks ignored.
   const begin = (dayId: string) => {
     const routine = structure?.currentRoutine;
-    if (!enrollment || !routine) return;
-    // Read through the captured row, not the live one: by the time the overlay
-    // is up the query may have produced a different object.
-    blocking.start('starting', () => {
-      if (enrollment.currentRoutineId !== routine.id) {
-        setEnrollmentPosition(enrollment.id, routine.id, enrollment.currentWeek);
-      }
-      const workout = startWorkout(user.id, enrollment.id, dayId, enrollment.currentWeek, locale);
-      router.push({ pathname: '/training/workout/[id]', params: { id: workout.id } });
-    });
+    if (enrollment && routine) starter.start(enrollment, routine, dayId);
   };
 
   const abandon = () => {
@@ -366,13 +356,17 @@ const Training = () => {
         onClose={() => setPreview(null)}
       />
       <BlockingOverlay
-        visible={blocking.busy !== null || !settled}
-        onShow={blocking.onShow}
+        visible={starter.starting || blocking.busy !== null || !settled}
+        // One overlay for both tasks: each runs only the job it was handed.
+        onShow={() => {
+          starter.onShow();
+          blocking.onShow();
+        }}
         label={
-          blocking.busy === 'abandoning'
-            ? t('training.abandoning')
-            : blocking.busy === 'starting'
-              ? t('training.startingWorkout')
+          starter.starting
+            ? t('training.startingWorkout')
+            : blocking.busy === 'abandoning'
+              ? t('training.abandoning')
               : t('training.finishing')
         }
       />
