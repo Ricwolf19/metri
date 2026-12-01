@@ -39,11 +39,18 @@ export const sumTotals = (entries: readonly Totals[]): Totals =>
     ZERO,
   );
 
+/**
+ * The meal a stored row is filed under. `meal` is stored text: one this build does not know (a
+ * newer device's, through sync) was still eaten, so it reads as Other. Checked against `MEALS`,
+ * never by indexing an object — a row naming `constructor` found Object's own and broke the day.
+ */
+export const mealOf = (meal: string): Meal =>
+  (MEALS as readonly string[]).includes(meal) ? (meal as Meal) : 'other';
+
 /** Entries grouped per meal, every meal present so the screen never reflows. */
 export const byMeal = <T extends { meal: Meal }>(entries: readonly T[]): Record<Meal, T[]> => {
   const out = Object.fromEntries(MEALS.map((m) => [m, [] as T[]])) as Record<Meal, T[]>;
-  // A meal this build does not know (a newer device's, through sync) is still eaten: Other.
-  for (const e of entries) (out[e.meal] ?? out.other).push(e);
+  for (const e of entries) out[mealOf(e.meal)].push(e);
   return out;
 };
 

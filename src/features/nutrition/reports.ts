@@ -2,7 +2,7 @@ import type { Meal } from '@/db/schema';
 import { addDays } from '@/features/body/weekly';
 import { dateFromKey } from '@/features/training/dates';
 
-import { MEALS, sumTotals, type Totals } from './diary';
+import { mealOf, MEALS, sumTotals, type Totals } from './diary';
 
 /**
  * The Nutrition tab's reports, a calendar week at a time (Monday first, the app's week): the
@@ -89,11 +89,8 @@ export const weekReport = (entries: readonly Eaten[], start: string): WeekReport
   const days = weekDays(start).map((date): DayReport => {
     const eaten = entries.filter((e) => e.date === date);
     const meals = noMeals();
-    for (const e of eaten) {
-      // A meal this build does not know was still eaten: Other, as the diary files it.
-      const meal = e.meal in meals ? e.meal : 'other';
-      meals[meal] += e.kcal;
-    }
+    // A meal this build does not know was still eaten: Other, as the diary files it.
+    for (const e of eaten) meals[mealOf(e.meal)] += e.kcal;
     return { date, logged: eaten.length > 0, totals: sumTotals(eaten), meals };
   });
   const logged = days.filter((d) => d.logged);

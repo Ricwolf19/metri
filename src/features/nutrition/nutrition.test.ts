@@ -60,6 +60,15 @@ describe('sumTotals / byMeal', () => {
     const grouped = byMeal([{ meal: 'brunch' as unknown as 'other', id: 1 }]);
     expect(grouped.other).toHaveLength(1);
   });
+
+  // `out[meal] ?? out.other` found Object's own `constructor` and threw on its push.
+  it("files a meal named like an object's own key under Other too", () => {
+    const grouped = byMeal([
+      { meal: 'constructor' as unknown as 'other', id: 1 },
+      { meal: 'toString' as unknown as 'other', id: 2 },
+    ]);
+    expect(grouped.other.map((e) => e.id)).toEqual([1, 2]);
+  });
 });
 
 describe('progress', () => {

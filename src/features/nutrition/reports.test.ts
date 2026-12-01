@@ -96,6 +96,18 @@ describe('weekReport', () => {
     expect(meals.find((m) => m.meal === 'lunch')?.percent).toBe(36);
   });
 
+  // Stored text: a newer build's meal — or one named like an object's own key — was still eaten.
+  it('counts a meal it does not know under Other', () => {
+    const odd = [
+      eaten(MONDAY, 'brunch' as Meal, 300),
+      eaten(MONDAY, 'constructor' as Meal, 200),
+      eaten(MONDAY, 'lunch', 500),
+    ];
+    const { meals } = weekReport(odd, MONDAY);
+    expect(meals.find((m) => m.meal === 'other')?.avgKcal).toBe(500);
+    expect(meals.map((m) => m.percent)).toEqual([0, 50, 0, 0, 50]);
+  });
+
   it('reports an empty week as nothing logged, with no average', () => {
     const report = weekReport([], MONDAY);
     expect(report.daysLogged).toBe(0);
