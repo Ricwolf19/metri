@@ -876,13 +876,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   empty under its existing rules — Apply waits for a dumbbell (or an exact weight), a described
   stack with no pin saves the machine and leaves the row ("Save machine", below). What must stay
   chosen stays: the bar (with "No bar" as its own chip), the mode, per side / one post. **The
-  plates are one row of same-size badges** (`PlateBadgeRow`; owner's call, 2026-12-01: "keep only
-  the −"): a tap on the number loads one, a loaded badge shows its count ("20 ×2") and a − —
-  never a +, the number adds. Every badge is `PLATE_BADGE_WIDTH` wide, loaded or not (the widest
-  denomination loaded at `CONTROL_FONT_SCALE`; a count past 9 shrinks to fit), the − sits in a
-  slot kept empty and inert until a plate goes on, so nothing resizes and the − never lands where
-  the thumb was adding, it reaches 44 dp through its `hitSlop`, the add speaks the count as its
-  value, and the unit is said once, in the section label.
+  plates are one row of round tokens, each as wide as its number** (`PlateBadgeRow`; owner's
+  calls, 2026-12-01: "keep only the −", then the fixed 100 dp badges were "too big compared to
+  the number size" — the plate-calculator convention instead): a tap on the number loads one
+  (the token hugs it, 44 dp at least either way); a loaded token turns brand with its count in a
+  bubble on its corner (drawn over it, out of the layout, from the first plate: state is never
+  the fill alone) and a − UNDER it — never a +, the number adds. The −'s place under every token
+  is kept empty and inert until a plate goes on, so nothing resizes and the − never lands where
+  the thumb was adding; it reaches 44 dp through its `hitSlop` (`MINUS_HIT_SLOP`, clear of the
+  token above), the add speaks the count as its value, and the unit is said once, in the section
+  label.
   Choosing "stack" saves the seed at
   once, and the sheet's Apply saves a described stack with no pin picked yet ("Save machine"):
   the plate weight typed on the first open used to be lost with it. A logged weight (the set rows, "Last

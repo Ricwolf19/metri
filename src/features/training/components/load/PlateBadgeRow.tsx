@@ -9,29 +9,24 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 /**
- * Every badge's ONE width, loaded or not: the widest denomination loaded
- * ("1.25 ×9", or "1,25 ×9" — tabular figures, about 58 dp at
- * `CONTROL_FONT_SCALE`) beside the − slot. A count past 9 shrinks to fit
- * rather than widen its badge.
+ * Around the − (a 28 dp disc, `h-8`): 44 dp to aim at. The disc sits 8.75 dp
+ * (`mt-2.5`) under its plate and the row keeps as much under it (`pb-2.5`),
+ * so the slop never reaches into the plate that adds, nor past the row's edge.
  */
-export const PLATE_BADGE_WIDTH = 100;
+export const MINUS_HIT_SLOP = 8;
 
 /**
- * Around the − (a 24.5 dp disc, `h-7`): 44.5 dp to aim at, reaching into the
- * number only a few dp and into the gap after the badge.
- */
-const MINUS_HIT_SLOP = 10;
-
-/**
- * The rack as ONE row of badges, one per denomination: a tap on the number
- * loads a plate on the side; a loaded badge turns brand, shows its count
- * ("20 ×2") and a − in a slot kept for it (owner's call, 2026-12-01: the +
- * beside it was redundant, the number adds). Every badge is
- * `PLATE_BADGE_WIDTH` wide and the − slot stays empty, and inert, until a
- * plate goes on: nothing resizes, and the − never lands where the thumb was
- * adding. The unit is the section label's, not repeated on every badge.
- * Nothing appears below the row — a second "loaded" strip used to pop in and
- * push every control down the moment the first plate went on.
+ * The rack as ONE row of plates, each a round token as wide as its own number
+ * (44 dp at least): a tap on the number loads one plate on the side. A loaded
+ * plate turns brand and carries its count in a bubble on its corner — the
+ * plate-calculator convention, like a badge on an app icon — and a − under it
+ * takes one off (owner's call, 2026-12-01: the 100 dp badges with a − slot
+ * kept beside every number were "too big compared to the number size"). The
+ * bubble floats over the corner and the −'s place under every plate is kept
+ * empty, and inert, until a plate goes on, so nothing resizes or moves when
+ * the first one does, and the − is never where the thumb was adding. The unit
+ * is the section label's, not repeated on every plate. Nothing appears below
+ * the row — a second "loaded" strip used to pop in and push every control down.
  */
 export const PlateBadgeRow = ({
   options,
@@ -53,48 +48,58 @@ export const PlateBadgeRow = ({
   const { brand } = useTheme();
   return (
     // Straight in the weight sheet's form: it scrolls out to the sheet's edges.
-    <ScrollRow bleed={SHEET_GUTTER}>
+    // The top padding is the count bubble's room, the bottom the −'s slop.
+    <ScrollRow bleed={SHEET_GUTTER} className="gap-2 pb-2.5 pt-2">
       {options.map((plate) => {
         const count = counts.get(plate) ?? 0;
         const on = count > 0;
         return (
-          <View
-            key={plate}
-            testID={`plate-badge-${plate}`}
-            style={{ width: PLATE_BADGE_WIDTH }}
-            className={[
-              'min-h-11 flex-row items-stretch rounded-full border',
-              on ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',
-            ].join(' ')}
-          >
+          <View key={plate} testID={`plate-badge-${plate}`} className="items-center">
             <Pressable
               onPress={() => onAdd(plate)}
               accessibilityRole="button"
               accessibilityLabel={t('load.stackAdd', { plate, unit })}
               accessibilityValue={on ? { text: t('load.platesLoaded', { n: count }) } : undefined}
-              className="min-w-0 flex-1 items-center justify-center pl-2"
+              className={[
+                'h-11 min-w-11 items-center justify-center rounded-full border px-3',
+                on ? 'border-brand/50 bg-brand/15' : 'border-ink-700 bg-ink-800',
+              ].join(' ')}
             >
               <Text
                 numberOfLines={1}
-                adjustsFontSizeToFit
                 maxFontSizeMultiplier={CONTROL_FONT_SCALE}
                 className={[
                   'text-sm font-sans-semibold tabular-nums',
-                  on ? 'text-brand' : 'text-ink-300',
+                  on ? 'text-brand' : 'text-ink-200',
                 ].join(' ')}
               >
                 {num(plate)}
-                {count > 1 ? ` ×${num(count)}` : ''}
               </Text>
             </Pressable>
-            <View className="w-9 items-center justify-center">
+            {on ? (
+              // Drawn over the corner, outside the layout: the plate keeps its size.
+              <View
+                pointerEvents="none"
+                importantForAccessibility="no-hide-descendants"
+                accessibilityElementsHidden
+                className="absolute -right-1.5 -top-1.5 h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1"
+              >
+                <Text
+                  maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                  className="text-[11px] font-sans-bold tabular-nums text-brandContrast"
+                >
+                  {num(count)}
+                </Text>
+              </View>
+            ) : null}
+            <View className="mt-2.5 h-8 w-8 items-center justify-center">
               {on ? (
                 <Pressable
                   onPress={() => onRemove(plate)}
                   hitSlop={MINUS_HIT_SLOP}
                   accessibilityRole="button"
                   accessibilityLabel={t('load.stackRemove', { plate, unit })}
-                  className="h-7 w-7 items-center justify-center rounded-full bg-ink-900/60"
+                  className="h-8 w-8 items-center justify-center rounded-full border border-brand/40 bg-ink-900 active:bg-ink-800"
                 >
                   <MinusIcon color={brand} size={14} />
                 </Pressable>
