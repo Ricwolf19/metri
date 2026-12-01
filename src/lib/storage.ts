@@ -51,8 +51,8 @@ export const SettingKeys = {
   // program ids, custom programs only; absent = off everywhere (see training/
   // set-suggestion `suggestionEnabled`). Read through `useSuggestionSetting`.
   setSuggestion: 'training.setSuggestion',
-  // Section order + hidden sections on the Metrics tab (see features/metrics).
-  metricsLayout: 'metrics.layout',
+  // `metrics.layout` is retired (the Metrics tab has one fixed order since 2026-12-01): never
+  // reuse the id.
   // `settings.showExerciseArt` is retired (illustrations live on the exercise screen only).
   widgetPromoSnoozedUntil: 'widget.promoSnoozedUntil',
   docsPromoSnoozedUntil: 'docs.promoSnoozedUntil',

@@ -64,7 +64,6 @@ import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
 import { useWeeklyVolume } from '../MetricsData';
-import type { MetricsSectionProps } from '../sections';
 
 type Window = '7' | '30' | '90';
 
@@ -81,7 +80,7 @@ const BUSY_DELAY_MS = 120;
  * fresh install shows empty states naming what unlocks each number, rather than
  * a blank page that looks broken.
  */
-export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
+export const AnalyticsSection = () => {
   const t = useT();
   const theme = useTheme();
   const { user } = useAuth();
@@ -262,7 +261,7 @@ export const AnalyticsSection = ({ headerRight }: MetricsSectionProps) => {
 
   return (
     <>
-      <SectionLabel label={t('stats.bodyMap')} right={headerRight} className="mt-0" />
+      <SectionLabel label={t('stats.bodyMap')} className="mt-0" />
       <Card>
         <ChoiceCarousel items={viewCards} value={view} onChange={setView} bleed={CARD_GUTTER} />
         {/* What the chosen view reads, right under the choice. */}

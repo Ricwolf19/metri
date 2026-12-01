@@ -6,17 +6,14 @@ import { Card, PressableScale } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
-import type { MetricsSectionProps } from '../sections';
-
 /** Entry to the photo timeline — the one metric a number cannot carry. */
-export const PhotosSection = ({ headerRight }: MetricsSectionProps) => {
+export const PhotosSection = () => {
   const router = useRouter();
   const t = useT();
   const { brand, muted } = useTheme();
 
   return (
     <>
-      {headerRight ? <View className="mb-2 flex-row justify-end">{headerRight}</View> : null}
       <PressableScale onPress={() => router.push('/progress')}>
         <Card className="flex-row items-center">
           <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">

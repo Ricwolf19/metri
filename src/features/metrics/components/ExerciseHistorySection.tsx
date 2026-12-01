@@ -11,12 +11,10 @@ import { useI18n, useT } from '@/i18n';
 import { useFocusRead } from '@/lib/useFocusRead';
 import { useTheme } from '@/theme/theme-context';
 
-import type { MetricsSectionProps } from '../sections';
-
 const MAX_ROWS = 6;
 
 /** Most recently trained movements, each opening its own history. */
-export const ExerciseHistorySection = ({ headerRight }: MetricsSectionProps) => {
+export const ExerciseHistorySection = () => {
   const router = useRouter();
   const t = useT();
   const { locale } = useI18n();
@@ -30,7 +28,7 @@ export const ExerciseHistorySection = ({ headerRight }: MetricsSectionProps) => 
 
   return (
     <>
-      <SectionLabel label={t('metrics.exHistory')} right={headerRight} className="mt-0" />
+      <SectionLabel label={t('metrics.exHistory')} className="mt-0" />
       {rows.length ? (
         <Card className="gap-0 py-1">
           {rows.map((e, i) => (

@@ -43,7 +43,7 @@ accepts 2–8. Cloud sync is Premium-only and automatic. `README.md` is the pres
 ```
 src/app/         Expo Router screens: (auth), (tabs) (Home, Train, Metrics, Nutrition),
                  training/{program,start,edit,workout,history}, explore (the knowledge base),
-                 faq, metrics-customize, plan, profile…
+                 faq, plan, profile…
 src/components/  ui/ (shared primitives — import from the barrel; share/ holds the card template),
                  icons/ (Iconoir barrel), TopBar (nested screens), TabBar + TabHeader (tabs)
 src/db/          schema.ts, client.ts, migrations/ (generated)
@@ -1133,13 +1133,12 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   tab lists them in their own "Train at home" section after "Recommended", and their program
   screen links the `training-at-home` guide and a gym near you under the description — the
   description says plainly what dumbbells cannot build.
-- **The Metrics tab owns no content.** It ships with the sections you write to first (body, then
-  photos — a weigh-in never sits below the fold) and renders the registry in
-  `features/metrics/sections.ts`,
-  ordered by the user's saved layout (`useMetricsLayout`, MMKV, edited on `/metrics-customize`).
-  Adding a section = one entry there; ids are persisted, so never rename or reuse one, and a
-  section shipped after a layout was saved joins the end rather than disappearing. Energy
-  expenditure lives at the top of Home, not here. **Synchronous reads a tab refreshes on return
+- **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
+  (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
+  simpler tab that reads the same on every phone). The customize screen, `useMetricsLayout` and
+  its MMKV key are gone — `metrics.layout` is retired, never reuse it — so a section is added by
+  one entry in its place, and its id is only a React key. Energy expenditure lives at the top of
+  Home, not here. **Synchronous reads a tab refreshes on return
   go through `useFocusRead`** (`lib/useFocusRead.ts`: once at mount, again after each focus
   transition has FINISHED) — reading them in the focus event, or on every render, re-ran the
   muscle model and three queries while the tab animation was still drawing. A CHANGED `read`

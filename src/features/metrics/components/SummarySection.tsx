@@ -1,7 +1,5 @@
 import { useCallback } from 'react';
 
-import { View } from 'react-native';
-
 import { Card, Stat } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { computeStreak, getActiveTrainingWeekdays } from '@/features/training/adherence.repo';
@@ -12,10 +10,9 @@ import { useFocusRead } from '@/lib/useFocusRead';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { useWeeklyVolume } from '../MetricsData';
-import type { MetricsSectionProps } from '../sections';
 
 /** The two numbers that answer "how am I doing" without scrolling: streak and this week's volume. */
-export const SummarySection = ({ headerRight }: MetricsSectionProps) => {
+export const SummarySection = () => {
   const t = useT();
   const { num, compact } = useNumberFormat();
   const { user } = useAuth();
@@ -33,7 +30,6 @@ export const SummarySection = ({ headerRight }: MetricsSectionProps) => {
 
   return (
     <>
-      {headerRight ? <View className="mb-2 flex-row justify-end">{headerRight}</View> : null}
       <Card className="flex-row">
         <Stat label={t('metrics.streak')} value={num(streak)} unit={t('metrics.days')} />
         <Stat

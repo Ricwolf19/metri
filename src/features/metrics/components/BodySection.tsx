@@ -24,8 +24,6 @@ import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
-import type { MetricsSectionProps } from '../sections';
-
 const TONE_CLASS = { good: 'text-brand', info: 'text-ink-300', warn: 'text-amber-500' } as const;
 
 /**
@@ -33,7 +31,7 @@ const TONE_CLASS = { good: 'text-brand', info: 'text-ink-300', warn: 'text-amber
  * and the tape site that tells the truth about it — always together. Weight is
  * never shown alone, because alone it says almost nothing.
  */
-export const BodySection = ({ headerRight }: MetricsSectionProps) => {
+export const BodySection = () => {
   const t = useT();
   const router = useRouter();
   const { user } = useAuth();
@@ -71,7 +69,7 @@ export const BodySection = ({ headerRight }: MetricsSectionProps) => {
 
   return (
     <>
-      <SectionLabel label={t('metrics.sectionBody')} right={headerRight} className="mt-0" />
+      <SectionLabel label={t('metrics.sectionBody')} className="mt-0" />
       <Card>
         <View className="flex-row">
           <Stat

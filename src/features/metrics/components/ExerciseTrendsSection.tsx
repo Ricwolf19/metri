@@ -18,8 +18,6 @@ import { useEquipmentUnits } from '@/lib/useUnits';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
-import type { MetricsSectionProps } from '../sections';
-
 const ACTIVE_DAYS = 30;
 const IMPROVED_DAYS = 90;
 const MIN_SESSIONS = 4;
@@ -31,7 +29,7 @@ const MAX_ROWS = 3;
  * estimate, at comparable sets, a rise under normal variation left out
  * (`mostImproved`). Every row opens the exercise's own trend.
  */
-export const ExerciseTrendsSection = ({ headerRight }: MetricsSectionProps) => {
+export const ExerciseTrendsSection = () => {
   const router = useRouter();
   const t = useT();
   const { locale } = useI18n();
@@ -68,7 +66,7 @@ export const ExerciseTrendsSection = ({ headerRight }: MetricsSectionProps) => {
 
   return (
     <>
-      <SectionLabel label={t('metrics.trends')} right={headerRight} className="mt-0" />
+      <SectionLabel label={t('metrics.trends')} className="mt-0" />
       {active.length ? (
         <Card className="gap-0 py-1">
           <Text className="py-3 text-sm text-ink-200">

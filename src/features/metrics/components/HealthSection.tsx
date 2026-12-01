@@ -8,8 +8,6 @@ import { useHealthData } from '@/features/health/useHealthData';
 import { useT, type TranslationKey } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
-import type { MetricsSectionProps } from '../sections';
-
 const METRIC_NAME: Record<HealthMetric, TranslationKey> = {
   steps: 'health.metricSteps',
   activeEnergy: 'health.metricActiveEnergy',
@@ -27,7 +25,7 @@ const sleepText = (minutes: number): string => {
  * and asks. Weight and body fat are never imported: the card points to the
  * check-in, where metri's own readings come from.
  */
-export const HealthSection = ({ headerRight }: MetricsSectionProps) => {
+export const HealthSection = () => {
   const t = useT();
   const { num, compact } = useNumberFormat();
   const router = useRouter();
@@ -119,7 +117,7 @@ export const HealthSection = ({ headerRight }: MetricsSectionProps) => {
 
   return (
     <>
-      <SectionLabel label={t('metrics.sectionHealth')} right={headerRight} className="mt-0" />
+      <SectionLabel label={t('metrics.sectionHealth')} className="mt-0" />
       <Card>
         {body}
         <View className="mt-4 border-t border-ink-700 pt-3">
