@@ -9,8 +9,13 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 type Props = {
-  /** What this pair changes, for screen readers only, e.g. "Weight (kg)". */
+  /** What this pair changes, for screen readers, e.g. "Weight (kg)". */
   accessibilityLabel: string;
+  /**
+   * What it changes, in a word under the step ("kg", "reps"): the docked bar
+   * sits away from the fields it drives, so the pair names its own number.
+   */
+  legend?: string;
   step: number;
   /** The sizes the long-press picker offers; whole numbers 1–10 by default. */
   steps?: readonly number[];
@@ -28,14 +33,14 @@ const BTN =
   'min-h-11 flex-1 items-center justify-center rounded-field border border-ink-700 bg-ink-800';
 
 /**
- * A −/+ pair showing its own step between the buttons. No visible caption:
- * each pair sits under the field it drives, which already names the unit.
- * Holding either button unlocks the step: the row becomes a strip of
+ * A −/+ pair showing its own step between the buttons, its legend under the
+ * step. Holding either button unlocks the step: the row becomes a strip of
  * sizes, and picking one locks it back in. The step is remembered, because a
  * lifter's plate jump does not change between sets.
  */
 export const StepGroup = ({
   accessibilityLabel: label,
+  legend,
   step,
   steps = STEPS,
   onStepChange,
@@ -105,6 +110,15 @@ export const StepGroup = ({
             >
               {num(step)}
             </Text>
+            {legend ? (
+              <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                className="font-mono-medium text-[9px] uppercase leading-3 tracking-wider text-ink-400"
+              >
+                {legend}
+              </Text>
+            ) : null}
           </Pressable>
 
           <Pressable

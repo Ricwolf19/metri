@@ -11,7 +11,7 @@ import { effortChipLabel } from '../session-a11y';
 import type { Effort } from '../workout-drafts';
 
 type Props = {
-  /** The effort on the row the control bar drives (the live row or a correction). */
+  /** The effort on the row the docked bar drives (the live row or a correction). */
   effort: Effort | null;
   /** That row's prescription measures effort: the empty chip is tinted to say so. */
   wantsEffort: boolean;
@@ -87,8 +87,8 @@ const EffortValue = ({ effort, mode }: { effort: Effort | null; mode: EffortMode
 };
 
 /**
- * The effort pick in the session card's control bar, beside the ± pairs, on
- * two lines at a fixed width (`EFFORT_CHIP_WIDTH`): a tiny legend naming the
+ * The effort pick in the session's docked bar (`SessionControlBar`), beside
+ * the ± pairs, on two lines at a fixed width (`EFFORT_CHIP_WIDTH`): a tiny legend naming the
  * scale (RIR; EFFORT in simple mode, shrinking to fit in Spanish) over the
  * value. As tall as the ± pairs; named with the whole phrase it holds
  * ("Effort: 2 in reserve", `effortChipLabel`).

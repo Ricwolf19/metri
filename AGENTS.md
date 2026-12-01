@@ -229,8 +229,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   a scroll `Screen` keeps `KEYBOARD_CLEARANCE` (`components/ui/keyboard-room.ts`: a hint, then the
   next field or the Save) plus the lifted footer between a focused field and the keyboard, and a
   static one pads to the footer's top. A screen with its own `KeyboardAwareScrollView` uses the
-  same constant (the workout screen adds the rest bar's measured height) — at 24 every action
-  under a field sat behind the keyboard.
+  same constant (the workout screen adds its docked unit's measured height — the rest timer, the
+  set's ± bar or Finish — which rides the keyboard in the static `Screen`'s padding) — at 24 every
+  action under a field sat behind the keyboard.
 - **Editors** buffer a draft + `dirty`, persist structure (add/delete/reorder) immediately, and
   guard leaving with `useUnsavedGuard` (Save & leave / Discard / Cancel). Every irreversible action
   is a `<HoldButton>` (press-and-hold) — inline and inside dialogs (`style: 'destructive'` renders
@@ -695,7 +696,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   no advance; the draft lives under `editDraftKey`). An open correction is the ONLY thing on its
   exercise that takes input until Save or Cancel (`correcting` in `ExerciseCard`): the live row,
   the other pencils, a skipped set's restore, Extra set, skip and swap stay in view, dimmed and
-  disabled, while the ± bar, the effort pick and the load sheet drive the correction — owner's
+  disabled, while the docked bar (± and the effort pick, captioned "SET 1 · EDITING") and the
+  load sheet drive the correction — owner's
   report: interaction on every set at once was confusing, the live row's load picker opened the
   sheet on the correction, and a second pencil dropped the first correction's draft. The load
   sheet seeds from and applies to the row that opened it, never "whichever row has focus". The
@@ -933,7 +935,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   requires one (`effortRequired`) and adds "No effort" to the professional sheet
   (`EffortSheet`); picked, it stays in the row's draft as `NO_EFFORT` (`isNoEffort`) — stored
   exactly like no pick, but the chip shows ⊘ ("none, by choice") instead of the dash, and it
-  never counts as the reading a prescription asks for once the mode changes. The control bar's
+  never counts as the reading a prescription asks for once the mode changes. The docked bar's
   `EffortChip` is ONE width in every mode and language (`EFFORT_CHIP_WIDTH`), so the ± pairs
   never move: a tiny legend (RIR; EFFORT/ESFUERZO in simple, shrinking to fit) over the value —
   the number (1–4, 5+), the flame alone for failure, simple's bars (easy one, moderate two, hard
@@ -946,10 +948,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   RPE or %1RM week reaches the session as the snapshot's `rpe` / `percent1Rm` (additive JSON,
   `expandPrescription`): shown in the target, read by the suggestion; effort is still required
   only where the plan names RIR or failure.
-- **The session has ONE view** (the page is `ExerciseCard`, `features/training/components/ExerciseCard.tsx`,
-  its control bar's effort pick `EffortChip`; `app/training/workout/[id].tsx` holds only the screen —
-  the chip strip, paging and order guards, the rest bar, the effort sheet, finish/abandon and the
-  notification face): one exercise per page, `SessionChipStrip` as the navigation
+- **The session has ONE view** (the page is `ExerciseCard`, `features/training/components/ExerciseCard.tsx`;
+  `app/training/workout/[id].tsx` holds only the screen — the chip strip, paging and order guards,
+  the docked unit (`RestTimer`, `SessionControlBar` with its effort pick `EffortChip`, Finish), the
+  effort sheet, finish/abandon and the notification face): one exercise per page, `SessionChipStrip` as the navigation
   (its own component — `ChipRow` no longer carries session states), the strip scrolls (its
   edges fade where chips sit off screen) and a tap opens an exercise; Prev/Next arrows flank it
   only while a chip is lifted. A chip's FILL is its state (`slotState`, `session-order.ts`): brand = every set
@@ -974,8 +976,26 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   where it used to stop at the week and come back the next Monday); the
   modal with the drag list is gone. The screen reopens on the page the lifter left
   (`writeFocusSlot`/`readFocusSlot` in the drafts store; a notification's `?slot=` wins).
-  `settings.workoutLayout` is retired — never reuse the id. The ± groups carry no visible
-  caption (the field above them says the unit). The active row is four lines (three with the suggestion off): ONE uppercase
+  `settings.workoutLayout` is retired — never reuse the id. **The ± and effort controls are ONE
+  docked bar** (owner's call, 2026-12-01: inside the card they scrolled away, and a correction's
+  ± read as the live row's): `SessionControlBar`, at the bottom of the workout screen outside the
+  scroll, solid ink-900 under a hairline like the tab bar, above the bottom safe area — ONE row at
+  the 44 dp floor (± weight, ± reps, `EffortChip`) under a one-line mono caption naming the row
+  it drives ("SET 3"; "SET 1 · EDITING" beside a pencil for a correction). Each pair's legend
+  under its step says what it moves (the unit, REPS), since the bar sits away from the fields,
+  and a hold on either ± still opens its step picker. The card in view owns the row: it
+  publishes what the bar shows (`onFocusRow`: set number, correction or not, effort, whether the
+  prescription wants one — primitives, from a layout effect keyed on them, so a keystroke never
+  re-renders the screen) and hands over its handlers (`controlsRef`, `useImperativeHandle`, fresh
+  every render); one card is mounted at a time and paging clears the row before the next card
+  publishes. No row to drive (a skipped exercise, nothing left open), no bar. The rest timer
+  (`RestTimer`) sits ON it while a rest runs, as one unit: its progress line (what is left,
+  `restLeft`) is the unit's top edge, then one line — the countdown, the shortcut strip opening
+  on −30 s | +30 s, Skip (Ready once over). Under it ONE action row: the bar, or with every
+  planned set settled, Finish — a correction or an extra set in a reopened session takes the row
+  until it is saved or dropped (the header's check still finishes). The unit rides the keyboard
+  in the screen's padding and is measured as one, so a focused field clears it (`bottomOffset`)
+  and the scroll ends at its top. The active row is four lines (three with the suggestion off): ONE uppercase
   mono header ("SET 1 | 12 REPS @ FAILURE") that scrolls sideways, never wraps or clips (the
   logged, skipped and pending rows' text is one scrolling line too: wrapped, a Spanish
   "AL FALLO" grew the row and shoved the list), the suggestion line (`SetSuggestionLine`,

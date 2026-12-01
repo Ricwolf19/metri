@@ -38,6 +38,17 @@ export const shiftRestEnd = (endsAt: number, now: number, seconds: number): numb
   return next > now ? next : null;
 };
 
+/**
+ * What is left of the rest, 0–1, for the docked timer's progress line: the
+ * seconds remaining over the rest's whole length — `startedAt` to `endsAt`, so
+ * a shortcut that moves the end re-reads the line against the new length.
+ */
+export const restLeft = (startedAt: number, endsAt: number, remaining: number): number => {
+  const length = (endsAt - startedAt) / 1000;
+  if (length <= 0 || remaining <= 0) return 0;
+  return Math.min(1, remaining / length);
+};
+
 const parse = (raw: string | undefined): ActiveRest | null =>
   parseJson<ActiveRest | null>(raw, null);
 

@@ -36,6 +36,11 @@ import { EffortSheet } from '@/features/training/components/EffortSheet';
 import { ExerciseCard, type RequestEffort } from '@/features/training/components/ExerciseCard';
 import { RestTimer } from '@/features/training/components/RestTimer';
 import {
+  SessionControlBar,
+  type FocusedRow,
+  type RowControls,
+} from '@/features/training/components/SessionControlBar';
+import {
   SessionChipStrip,
   type SessionChip,
 } from '@/features/training/components/SessionChipStrip';
@@ -192,10 +197,12 @@ const WorkoutSession = () => {
   }, [logId, focusedSlotId]);
   const activeRest = useActiveRest();
   const rest = activeRest?.workoutId === log?.id ? activeRest : null;
-  // The rest bar sits under the scroll view; a focused field must clear it.
-  const [restBarHeight, setRestBarHeight] = useState(0);
-  // So does the finish bar, shown once every planned set is settled.
-  const [finishBarHeight, setFinishBarHeight] = useState(0);
+  // The docked bar's row: the card in view publishes it and fills the handle
+  // its buttons call (`SessionControlBar`); null while no row is open.
+  const [focusRow, setFocusRow] = useState<FocusedRow | null>(null);
+  const rowControls = useRef<RowControls>(null);
+  // The docked unit sits under the scroll view; a focused field must clear it.
+  const [dockHeight, setDockHeight] = useState(0);
   const blocking = useBlockingTask<'finishing' | 'discarding'>();
   // One finish per session: the last check and a tap on the bar can land together.
   const finishing = useRef(false);
@@ -774,10 +781,15 @@ const WorkoutSession = () => {
       </View>
     ) : null;
 
-  // A focused field clears the keyboard by the app-wide room plus whatever
-  // rides on it under the scroll view: the rest bar, the finish bar.
-  const scrollBottomOffset =
-    KEYBOARD_CLEARANCE + (rest ? restBarHeight : 0) + (settled ? finishBarHeight : 0);
+  // The docked unit: the rest while one runs, then ONE action row — the bar
+  // driving the focused set, else (every planned set settled) Finish. A
+  // correction or an extra set in a reopened session takes the row from
+  // Finish until it is saved or dropped; the header's check still finishes.
+  const showFinish = settled && !focusRow;
+  const docked = !!rest || !!focusRow || showFinish;
+  // A focused field clears the keyboard by the app-wide room plus the docked
+  // unit riding on it under the scroll view, as measured.
+  const scrollBottomOffset = KEYBOARD_CLEARANCE + (docked ? dockHeight : 0);
 
   return (
     <Screen
@@ -861,10 +873,10 @@ const WorkoutSession = () => {
       </View>
 
       {/* The screen's padding lifts everything under the scroll view above the
-       * keyboard — the rest bar too — so a focused field keeps the app-wide
+       * keyboard — the docked unit too — so a focused field keeps the app-wide
        * clearance for the actions under it (the set row's check, the note's
-       * Save) plus that bar while a rest shows: with only its own 24 dp, it
-       * landed behind the timer and its buttons under the keyboard. */}
+       * Save) plus that unit: with only its own 24 dp, it landed behind the
+       * timer and its buttons under the keyboard. */}
       <SessionScroll
         className="flex-1"
         contentContainerClassName="grow px-5 pb-2"
@@ -956,44 +968,58 @@ const WorkoutSession = () => {
               requestEffort={requestEffort}
               onSkipped={onSkipped}
               onLogged={onLogged}
+              controlsRef={rowControls}
+              onFocusRow={setFocusRow}
             />
           </>
         ) : null}
       </SessionScroll>
 
-      {rest ? (
+      {/* ONE docked unit under the scroll view (owner's call, 2026-12-01),
+       * solid like the tab bar, above the bottom safe area and riding the
+       * keyboard with the screen's padding: the rest on top while one runs (its
+       * progress line is then the unit's top edge), then the bar driving the
+       * focused set — always in reach, and plainly the correction's while one
+       * is open — or, with every planned set settled (in practice a session
+       * reopened from its summary: the last check finishes a session on its
+       * own), Finish, which closes it again and lands on the summary. */}
+      {docked ? (
         <View
-          onLayout={(e) => setRestBarHeight(e.nativeEvent.layout.height)}
-          className="gap-3 px-5 pb-2 pt-3"
+          onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
+          className={['bg-ink-900', rest ? '' : 'border-t border-ink-700'].join(' ')}
         >
-          <RestTimer
-            key={rest.startedAt}
-            endsAt={rest.endsAt}
-            onExtend={(seconds) => void extendRest(seconds)}
-            onDone={() => void endRest()}
-          />
-        </View>
-      ) : null}
-
-      {/* Every planned set is settled — in practice a session reopened from its
-       * summary (the last check finishes a session on its own): one tap closes
-       * it again and lands on the summary. It rides the keyboard under the
-       * scroll view, like the rest bar. */}
-      {settled ? (
-        <View
-          onLayout={(e) => setFinishBarHeight(e.nativeEvent.layout.height)}
-          className="gap-2 border-t border-ink-800 px-5 pb-2 pt-3"
-        >
-          {reopened ? (
-            <Text className="text-xs leading-4 text-ink-400">{t('training.reopenedHint')}</Text>
+          {rest ? (
+            <RestTimer
+              key={rest.startedAt}
+              startedAt={rest.startedAt}
+              endsAt={rest.endsAt}
+              onExtend={(seconds) => void extendRest(seconds)}
+              onDone={() => void endRest()}
+            />
           ) : null}
-          <Button
-            variant="brand"
-            size="lg"
-            label={t('training.finish')}
-            leftIcon={<CheckIcon color={brandContrast} size={18} />}
-            onPress={requestFinish}
-          />
+          {rest && (focusRow || showFinish) ? <View className="mx-4 h-px bg-ink-800" /> : null}
+          {focusRow ? (
+            <SessionControlBar
+              row={focusRow}
+              controlsRef={rowControls}
+              unit={unit}
+              effortMode={effortMode}
+            />
+          ) : null}
+          {showFinish ? (
+            <View className="gap-2 px-4 pb-2 pt-3">
+              {reopened ? (
+                <Text className="text-xs leading-4 text-ink-400">{t('training.reopenedHint')}</Text>
+              ) : null}
+              <Button
+                variant="brand"
+                size="lg"
+                label={t('training.finish')}
+                leftIcon={<CheckIcon color={brandContrast} size={18} />}
+                onPress={requestFinish}
+              />
+            </View>
+          ) : null}
         </View>
       ) : null}
 

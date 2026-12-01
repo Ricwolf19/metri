@@ -2,14 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Pressable, Text, View } from 'react-native';
 
 import { CheckIcon, TimerIcon, XIcon } from '@/components/icons';
-import { ScrollRow, TIGHT_GUTTER } from '@/components/ui';
+import { ScrollRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT, type TFunction } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { mmss } from '@/lib/duration';
 import { useTheme } from '@/theme/theme-context';
 
+import { restLeft } from '../rest-state';
+
 type Props = {
+  /** When the rest began (epoch ms): the progress line reads what is left of it. */
+  startedAt: number;
   /** Wall-clock target (epoch ms) from the persisted rest state. */
   endsAt: number;
   /** Positive extends, negative shortens; the owner ends the rest when it hits zero. */
@@ -51,7 +55,7 @@ const ShiftPill = ({
     accessibilityRole="button"
     accessibilityLabel={shiftLabel(t, seconds)}
     className={[
-      'min-h-12 items-center justify-center rounded-field border px-4',
+      'min-h-11 items-center justify-center rounded-field border px-3',
       seconds > 0 ? 'border-brand/30 bg-brand/10' : 'border-ink-700 bg-ink-800',
     ].join(' ')}
   >
@@ -68,13 +72,16 @@ const ShiftPill = ({
 );
 
 /**
- * Rest countdown banner, sized for a glance from the bench: the countdown is
- * the largest text on screen and every target is at least 48dp. Derives the
- * remaining time from `endsAt` (never decrements), so it stays exact across
- * background/foreground; the matching
+ * The rest, as the top of the session's docked bar (owner's call, 2026-12-01):
+ * shown while a rest runs, on one line under a progress line along its top
+ * edge — what is left of the rest, shrinking as it runs out. The countdown
+ * opens the line, the shortcuts sit in the middle (−30 s | +30 s at the seam,
+ * where the strip opens) and Skip, or Ready once it is over, closes it; every
+ * target at the 44 dp floor. Derives the remaining time from `endsAt` (never
+ * decrements), so it stays exact across background/foreground; the matching
  * lock-screen notification is owned by `features/notifications/rest-notification`.
  */
-export const RestTimer = ({ endsAt, onExtend, onDone }: Props) => {
+export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
   const t = useT();
   const { brand, brandContrast } = useTheme();
   const [remaining, setRemaining] = useState(() => Math.ceil((endsAt - Date.now()) / 1000));
@@ -110,71 +117,73 @@ export const RestTimer = ({ endsAt, onExtend, onDone }: Props) => {
     };
   }, [endsAt, t]);
 
+  // A shortened or extended rest keeps its start: the line reads against the new length.
+  const left = restLeft(startedAt, endsAt, remaining);
+
   return (
-    <View
-      className={[
-        'rounded-card border bg-ink-800 px-4 py-4',
-        over ? 'border-brand' : 'border-brand/30',
-      ].join(' ')}
-    >
-      <View className="flex-row items-center justify-between">
-        <View className="min-w-0 shrink flex-row items-center pr-2">
-          <TimerIcon color={brand} size={24} />
-          <Text
-            maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="ml-2 shrink text-base font-sans-semibold text-brand"
-          >
-            {over ? t('training.restOver') : t('training.rest')}
-          </Text>
+    <View>
+      <View testID="rest-progress" className="h-1 bg-ink-700">
+        <View className="h-full bg-brand" style={{ width: `${left * 100}%` }} />
+      </View>
+      <View className="flex-row items-center gap-2 px-4 py-1">
+        <View
+          className={['flex-row items-center gap-1.5', over ? 'min-w-0 shrink' : 'shrink-0'].join(
+            ' ',
+          )}
+        >
+          <TimerIcon color={brand} size={18} />
+          {over ? (
+            <Text
+              numberOfLines={2}
+              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+              className="min-w-0 shrink text-sm font-sans-semibold leading-4 text-brand"
+            >
+              {t('training.restOver')}
+            </Text>
+          ) : (
+            <Text
+              accessibilityLabel={`${t('training.rest')}: ${mmss(Math.max(0, remaining))}`}
+              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+              className="text-3xl font-sans-bold tabular-nums text-brand"
+            >
+              {mmss(Math.max(0, remaining))}
+            </Text>
+          )}
         </View>
-        {over ? null : (
-          <Text
-            maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="text-4xl font-sans-bold tabular-nums text-brand"
-          >
-            {mmss(Math.max(0, remaining))}
-          </Text>
-        )}
+        {/* Shares its line, so it never bleeds; the dock paints ink-900, the fade's default. */}
+        <View className="min-w-0 flex-1">
+          <ScrollRow className="items-center gap-1.5" centerX={seamX}>
+            {REDUCE_SECONDS.map((s) => (
+              <ShiftPill key={s} seconds={s} onPress={onExtend} t={t} />
+            ))}
+            <View
+              className="mx-0.5 h-7 w-px bg-ink-600"
+              onLayout={(e) => setSeamX(e.nativeEvent.layout.x + e.nativeEvent.layout.width / 2)}
+            />
+            {EXTEND_SECONDS.map((s) => (
+              <ShiftPill key={s} seconds={s} onPress={onExtend} t={t} />
+            ))}
+          </ScrollRow>
+        </View>
         <Pressable
-          hitSlop={8}
           onPress={onDone}
           accessibilityRole="button"
           className={[
-            'min-h-12 flex-row items-center rounded-full px-4',
+            'min-h-11 shrink-0 flex-row items-center rounded-full px-3',
             over ? 'bg-brand' : 'bg-brand/15',
           ].join(' ')}
         >
           <Text
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
             className={[
-              'mr-1.5 text-sm font-sans-semibold',
+              'mr-1 text-sm font-sans-semibold',
               over ? 'text-brandContrast' : 'text-brand',
             ].join(' ')}
           >
             {over ? t('training.restReady') : t('training.skip')}
           </Text>
-          {over ? <CheckIcon color={brandContrast} size={18} /> : <XIcon color={brand} size={18} />}
+          {over ? <CheckIcon color={brandContrast} size={16} /> : <XIcon color={brand} size={16} />}
         </Pressable>
-      </View>
-      <View className="mt-3">
-        {/* Through the timer box's own px-4, to its border. */}
-        <ScrollRow
-          className="items-center gap-2"
-          centerX={seamX}
-          surface="raised"
-          bleed={TIGHT_GUTTER}
-        >
-          {REDUCE_SECONDS.map((s) => (
-            <ShiftPill key={s} seconds={s} onPress={onExtend} t={t} />
-          ))}
-          <View
-            className="mx-1 h-8 w-px bg-ink-600"
-            onLayout={(e) => setSeamX(e.nativeEvent.layout.x + e.nativeEvent.layout.width / 2)}
-          />
-          {EXTEND_SECONDS.map((s) => (
-            <ShiftPill key={s} seconds={s} onPress={onExtend} t={t} />
-          ))}
-        </ScrollRow>
       </View>
     </View>
   );

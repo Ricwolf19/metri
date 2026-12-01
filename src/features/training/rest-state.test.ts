@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { shiftRestEnd } from './rest-state';
+import { restLeft, shiftRestEnd } from './rest-state';
 
 // The module also exports the MMKV hook, which pulls in react-native.
 vi.mock('react-native-mmkv', () => ({ useMMKVString: () => [undefined] }));
@@ -31,5 +31,26 @@ describe('shiftRestEnd', () => {
 
   it('keeps the end untouched on a zero shift', () => {
     expect(shiftRestEnd(NOW + 10_000, NOW, 0)).toBe(NOW + 10_000);
+  });
+});
+
+describe('restLeft', () => {
+  it('reads the seconds left over the whole rest', () => {
+    expect(restLeft(NOW, NOW + 90_000, 90)).toBe(1);
+    expect(restLeft(NOW, NOW + 90_000, 45)).toBe(0.5);
+  });
+
+  // A shortcut moves the end, never the start: the line re-reads against the new length.
+  it('follows a rest that was extended or shortened', () => {
+    expect(restLeft(NOW, NOW + 120_000, 60)).toBe(0.5);
+    expect(restLeft(NOW, NOW + 60_000, 30)).toBe(0.5);
+  });
+
+  it('is empty once the rest is over, and never past full', () => {
+    expect(restLeft(NOW, NOW + 90_000, 0)).toBe(0);
+    expect(restLeft(NOW, NOW + 90_000, -5)).toBe(0);
+    // The first tick can round up past the length.
+    expect(restLeft(NOW, NOW + 90_000, 91)).toBe(1);
+    expect(restLeft(NOW, NOW, 10)).toBe(0);
   });
 });

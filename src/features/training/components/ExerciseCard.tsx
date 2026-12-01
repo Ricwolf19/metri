@@ -1,5 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type Ref,
+} from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { EditIcon, PlusIcon, SkipIcon, SwapIcon } from '@/components/icons';
@@ -29,7 +36,7 @@ import { useI18n, useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { formatNumber, parseDecimal, parseInteger, roundHalf, snapTo } from '@/lib/numbers';
-import { settings, type Units } from '@/lib/storage';
+import type { Units } from '@/lib/storage';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
@@ -102,15 +109,14 @@ import {
   type RowDraft,
 } from '../workout-drafts';
 import { ActiveSetRow } from './ActiveSetRow';
-import { EffortChip } from './EffortChip';
 import { ExerciseDocButton } from './ExerciseDocButton';
 import { ExerciseFrames } from './ExerciseFrames';
 import { LastTraining } from './LastTraining';
 import { LoadPreviewSheet, type PreviewSet } from './LoadPreviewSheet';
 import { MachineLoadChooser } from './MachineLoadChooser';
+import type { FocusedRow, RowControls } from './SessionControlBar';
 import { SessionNotes } from './SessionNotes';
 import { LoggedRow, PendingRow, SkippedRow } from './SetRows';
-import { StepGroup } from './StepGroup';
 import { SwapScopeSheet } from './SwapScopeSheet';
 import { SwapSheet, type SwapOption } from './SwapSheet';
 import { WeekObjectiveLine } from './WeekObjectiveLine';
@@ -118,10 +124,6 @@ import { WeightCalculatorSheet } from './WeightCalculatorSheet';
 
 /** How long the "change it on the exercise page" hint stays after a load kind is chosen. */
 const LOAD_HINT_MS = 12_000;
-
-/** The ± jumps on offer: plate-sized for the weight, small for the reps. */
-const WEIGHT_STEPS = [0.5, 1, 1.25, 2.5, 5, 10];
-const REPS_STEPS = [1, 2, 3, 4, 5];
 
 /** A glyph button in the card header (note, swap, skip): a real 40 dp box, no slop. */
 const HEADER_BTN = 'h-10 w-10 items-center justify-center rounded-full active:bg-ink-700';
@@ -194,12 +196,21 @@ type CardProps = {
     /** Keep the page: an extra set, or an exercise added today, may have more coming. */
     stay: boolean;
   }) => void;
+  /**
+   * The screen's docked bar (`SessionControlBar`) drives the focused row
+   * through this handle: ± weight, ± reps, the effort pick.
+   */
+  controlsRef: Ref<RowControls>;
+  /** What that bar shows of the focused row; null while there is none to drive. */
+  onFocusRow: (row: FocusedRow | null) => void;
 };
 
 /**
  * One exercise's page in the live session: its sets (logged, skipped, the live
- * row and a correction), the ± control bar, swap and skip, and the load sheets.
- * The workout screen mounts one at a time, keyed by slot.
+ * row and a correction), swap and skip, and the load sheets. The ± and effort
+ * controls are the screen's docked bar, driving the row this card focuses
+ * (`controlsRef`, `onFocusRow`). The workout screen mounts one at a time,
+ * keyed by slot, so the card in view is the only one driving the bar.
  */
 export const ExerciseCard = ({
   workoutLogId,
@@ -223,6 +234,8 @@ export const ExerciseCard = ({
   requestEffort,
   onSkipped,
   onLogged,
+  controlsRef,
+  onFocusRow,
 }: CardProps) => {
   const t = useT();
   const { locale } = useI18n();
@@ -242,15 +255,13 @@ export const ExerciseCard = ({
   const [swapOpen, setSwapOpen] = useState(false);
   // A variant picked but not yet scoped: the scope sheet asks why and for how long.
   const [pendingVariant, setPendingVariant] = useState<string | null>(null);
-  const [weightStep, setWeightStep] = useState(() => settings.getWeightStep());
-  const [repsStep, setRepsStep] = useState(() => settings.getRepsStep());
   // Drafts live in a module store keyed by workoutLogId: paging to another
   // exercise (or leaving training mode) unmounts this card, and the typed
   // values must survive that.
   const drafts = useSessionDrafts(workoutLogId);
   const { extra: extraRows } = useSlotCounts(workoutLogId, planned.slotId);
   // The load sheet and the row that opened it: it seeds from that row's draft
-  // and applies there, never to whichever row the control bar drives. The
+  // and applies there, never to whichever row the docked bar drives. The
   // target stays while the sheet plays its fall (`open` false); null = no row
   // to fill (the machine chooser above a finished exercise saves the setup only).
   const [calc, setCalc] = useState<{ key: DraftKey | null; open: boolean }>({
@@ -356,7 +367,7 @@ export const ExerciseCard = ({
   const editing = editingId ? (working.find((s) => s.id === editingId) ?? null) : null;
   const editKey: DraftKey | null = editing ? editDraftKey(planned.slotId, editing.id) : null;
   const editIndex = editing ? model.findIndex((r) => r.logged?.id === editing.id) : -1;
-  /** The row the control bar drives: the correction in progress, else the live row. */
+  /** The row the docked bar drives: the correction in progress, else the live row. */
   const focusKey = editKey ?? liveKey;
   /**
    * A logged set is open for a correction: until it is saved or cancelled it is
@@ -560,7 +571,7 @@ export const ExerciseCard = ({
       return null;
     }
     // A prescription that measures effort is not logged without it (free mode
-    // never asks): the effort chip in the action bar picks it ahead, else the
+    // never asks): the docked bar's effort chip picks it ahead, else the
     // check opens the picker. Free mode's "no effort" is no reading either.
     const effort = draft.effort;
     if (wantsEffort && (!effort || isNoEffort(effort))) return 'effort' as const;
@@ -783,6 +794,43 @@ export const ExerciseCard = ({
     : liveIndex != null
       ? wantsEffortAt(liveIndex)
       : false;
+
+  // The docked bar (`SessionControlBar`) drives the focused row from outside
+  // the scroll: this card hands the screen its handlers, fresh every render,
+  // and publishes what the bar shows of the row as primitives, so the screen
+  // re-renders when the set, its effort or its prescription changes, never on
+  // a keystroke. A skipped exercise, or one with nothing left open, has no row
+  // to drive: the bar hides. Paging unmounts the card and clears it first.
+  const focusShown = focusKey != null && !planned.skipped;
+  const focusSet = (editing ? editIndex : (liveIndex ?? 0)) + 1;
+  const focusEffort = focusDraft?.effort ?? null;
+  const effortPicked = focusEffort != null;
+  const effortRir = focusEffort?.rir ?? null;
+  const effortFailure = focusEffort?.failure ?? false;
+  useLayoutEffect(() => {
+    onFocusRow(
+      focusShown
+        ? {
+            setNumber: focusSet,
+            editing: correcting,
+            effort: effortPicked ? { rir: effortRir, failure: effortFailure } : null,
+            wantsEffort: focusWantsEffort,
+          }
+        : null,
+    );
+    return () => onFocusRow(null);
+  }, [
+    onFocusRow,
+    focusShown,
+    focusSet,
+    correcting,
+    effortPicked,
+    effortRir,
+    effortFailure,
+    focusWantsEffort,
+  ]);
+  useImperativeHandle(controlsRef, () => ({ bump, pickEffort: () => void pickEffort() }));
+
   const detailActive = hasLoadDetail(loadSetting);
   /** What the number in the row means when it is not simply the total, and how it is built. */
   const rowCaption = (draft: RowDraft): { text: string | null; breakdown: LoadDetail | null } => {
@@ -1125,40 +1173,6 @@ export const ExerciseCard = ({
           );
         })}
       </View>
-
-      {/* One control bar per card, always in the same place, driving the live row. */}
-      {focusKey && focusDraft && !planned.skipped ? (
-        <View className="mt-2.5 flex-row items-end gap-2 border-t border-ink-800 pt-2.5">
-          <StepGroup
-            accessibilityLabel={`${t('training.weight')} (${unit})`}
-            steps={WEIGHT_STEPS}
-            step={weightStep}
-            onStepChange={(n) => {
-              settings.setWeightStep(n);
-              setWeightStep(n);
-            }}
-            onBump={(d) => bump('weight', d)}
-          />
-          <View className="w-px self-stretch bg-ink-800" />
-          <StepGroup
-            accessibilityLabel={t('training.reps')}
-            steps={REPS_STEPS}
-            step={repsStep}
-            onStepChange={(n) => {
-              settings.setRepsStep(n);
-              setRepsStep(n);
-            }}
-            onBump={(d) => bump('reps', d)}
-          />
-          <View className="w-px self-stretch bg-ink-800" />
-          <EffortChip
-            effort={focusDraft.effort}
-            wantsEffort={focusWantsEffort}
-            effortMode={effortMode}
-            onPress={() => void pickEffort()}
-          />
-        </View>
-      ) : null}
 
       <View className="mt-2 flex-row items-center justify-center gap-4">
         {/* Extra sets only unlock once the plan is done — sets have an order. */}

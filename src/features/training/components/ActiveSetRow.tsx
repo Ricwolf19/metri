@@ -103,8 +103,8 @@ type Props = {
  * middle (a correction holds its delete there instead), the calculator and
  * the check on the right. No placeholders: the header names the target, and a
  * grey number in an empty field read as one already typed. One line for everything
- * clipped "132.5" behind a base prefix and an arrow on a phone. The ± / RIR
- * controls live once at the bottom of the card and drive this row.
+ * clipped "132.5" behind a base prefix and an arrow on a phone. The ± / effort
+ * controls are the session's docked bar (`SessionControlBar`), driving this row.
  */
 export const ActiveSetRow = ({
   label,

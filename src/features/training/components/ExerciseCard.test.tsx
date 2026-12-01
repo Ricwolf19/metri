@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react-native';
-import type { ComponentProps } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 import type { LoadDetail, PlannedSlot, SetLog } from '@/db/schema';
@@ -12,6 +12,7 @@ import type { SuggestionHistory } from '../set-suggestion';
 import { useSuggestionSetting } from '../useSuggestionSetting';
 import { clearSessionDrafts, type Effort } from '../workout-drafts';
 import { ExerciseCard } from './ExerciseCard';
+import { SessionControlBar, type FocusedRow, type RowControls } from './SessionControlBar';
 
 jest.mock('expo-router', () => ({
   ...jest.requireActual<object>('expo-router'),
@@ -102,10 +103,29 @@ const PLANNED: PlannedSlot = {
   alternativeExerciseIds: [],
 };
 
-type Props = ComponentProps<typeof ExerciseCard>;
+type Props = Omit<ComponentProps<typeof ExerciseCard>, 'controlsRef' | 'onFocusRow'>;
+
+/** The card and the screen's docked bar, wired as the workout screen wires them. */
+const Session = (props: Props) => {
+  const controls = useRef<RowControls>(null);
+  const [row, setRow] = useState<FocusedRow | null>(null);
+  return (
+    <>
+      <ExerciseCard {...props} controlsRef={controls} onFocusRow={setRow} />
+      {row ? (
+        <SessionControlBar
+          row={row}
+          controlsRef={controls}
+          unit={props.unit}
+          effortMode={props.effortMode}
+        />
+      ) : null}
+    </>
+  );
+};
 
 const element = (props: Partial<Props> = {}) => (
-  <ExerciseCard
+  <Session
     workoutLogId={LOG}
     planned={PLANNED}
     sets={[set('s1', 1, 20), set('s2', 2, 22.5)]}
@@ -198,11 +218,52 @@ describe('ExerciseCard', () => {
     });
   });
 
+  describe('the docked bar', () => {
+    const bar = () => screen.queryByRole('button', { name: 'Weight (kg) +5' });
+
+    it('names the live set it drives', async () => {
+      settings.setWeightStep(5);
+      await card();
+      expect(screen.getByText('Set 3')).toBeTruthy();
+      expect(bar()).toBeTruthy();
+    });
+
+    // The ± under the card drove the correction with nothing saying so.
+    it('says when it drives a correction, and returns to the live set after', async () => {
+      settings.setWeightStep(5);
+      await card({ sets: [{ ...set('s1', 1, 20), rir: 2 }, set('s2', 2, 22.5)] });
+      expect(screen.getByRole('button', { name: 'Effort: not set' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
+      // The caption is the correction's, and so is the effort the chip shows.
+      expect(screen.getAllByText('Set 1 · editing')).toHaveLength(1);
+      expect(screen.queryByText('Set 3')).toBeNull();
+      expect(screen.getByRole('button', { name: /^Effort: 2 / })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Stop editing this set' }));
+      expect(screen.getByText('Set 3')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Effort: not set' })).toBeTruthy();
+    });
+
+    it('hides on a skipped exercise', async () => {
+      await card({ planned: { ...PLANNED, skipped: { at: 0 } } });
+      expect(bar()).toBeNull();
+    });
+
+    it('hides once every set is settled, and comes back for an extra one', async () => {
+      settings.setWeightStep(5);
+      await card({ sets: [set('s1', 1, 20), set('s2', 2, 22.5), set('s3', 3, 22.5)] });
+      expect(bar()).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Extra set' }));
+      // An extra set has no target: its header and the bar's caption both read "Set 4".
+      expect(screen.getAllByText('Set 4')).toHaveLength(2);
+      expect(bar()).toBeTruthy();
+    });
+  });
+
   describe('a correction', () => {
     /** Set 1 reopened: its row reads "Set 1 · editing" above the live set 3. */
     const correctSet1 = async () => {
       await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
-      expect(screen.getByText(/Set 1 · editing/)).toBeTruthy();
+      expect(screen.getByText(/^Set 1 · editing \|/)).toBeTruthy();
     };
     const disabled = (el: { props: { accessibilityState?: { disabled?: boolean } } }) =>
       !!el.props.accessibilityState?.disabled;
@@ -256,7 +317,7 @@ describe('ExerciseCard', () => {
       const [editReps] = screen.getAllByLabelText('Reps');
       await fireEvent.changeText(editReps, '12');
       await fireEvent.press(screen.getByRole('button', { name: 'Edit set 2' }));
-      expect(screen.getByText(/Set 1 · editing/)).toBeTruthy();
+      expect(screen.getByText(/^Set 1 · editing \|/)).toBeTruthy();
       expect(screen.getAllByLabelText('Reps')[0].props.value).toBe('12');
     });
 
