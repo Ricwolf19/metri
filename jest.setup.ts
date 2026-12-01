@@ -2,12 +2,16 @@
 // modules; what is left has no native side under Jest:
 // - MMKV switches to its own in-memory mock in a test run, but imports Nitro
 //   at module scope first, and Nitro's TurboModule is not registered here.
-// - the worklet runtime and reanimated run on their shipped mocks.
+// - the worklet runtime and reanimated run on their shipped mocks; reanimated's
+//   lacks `useReducedMotion` (its "ADD ME IF NEEDED"), which `Switch` reads.
 import { jest } from '@jest/globals';
 
 jest.mock('react-native-nitro-modules', () => ({ NitroModules: {} }));
 jest.mock('react-native-worklets', () => jest.requireActual('react-native-worklets/src/mock'));
-jest.mock('react-native-reanimated', () => jest.requireActual('react-native-reanimated/mock'));
+jest.mock('react-native-reanimated', () => ({
+  ...jest.requireActual<object>('react-native-reanimated/mock'),
+  useReducedMotion: () => false,
+}));
 jest.mock('react-native-keyboard-controller', () =>
   jest.requireActual('react-native-keyboard-controller/jest'),
 );
