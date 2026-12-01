@@ -8,7 +8,13 @@ import { SessionControlBar, type FocusedRow, type RowControls } from './SessionC
 
 jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
 
-const LIVE: FocusedRow = { setNumber: 3, editing: false, effort: null, wantsEffort: true };
+const LIVE: FocusedRow = {
+  slotId: 'bench',
+  setNumber: 3,
+  editing: false,
+  effort: null,
+  wantsEffort: true,
+};
 
 const bar = (row: FocusedRow, controls: RowControls) => (
   <SessionControlBar row={row} controlsRef={{ current: controls }} unit="kg" effortMode="rir" />
@@ -99,6 +105,16 @@ describe('SessionControlBar', () => {
     const { controls, view } = await mount();
     await fireEvent(button('Weight (kg) +2.5'), 'longPress');
     await view.rerender(bar({ ...LIVE, setNumber: 4 }, controls));
+    expect(button('Weight (kg) +2.5')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Close the steps' })).toBeNull();
+  });
+
+  // Paging lands on set 1 of the next exercise as often as not: the same set
+  // number on another exercise is another row, and the strip must not follow.
+  it('folds the strip away when paging to another exercise at the same set', async () => {
+    const { controls, view } = await mount({ ...LIVE, setNumber: 1 });
+    await fireEvent(button('Weight (kg) +2.5'), 'longPress');
+    await view.rerender(bar({ ...LIVE, slotId: 'row', setNumber: 1 }, controls));
     expect(button('Weight (kg) +2.5')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Close the steps' })).toBeNull();
   });

@@ -834,6 +834,7 @@ export const ExerciseCard = ({
     onFocusRow(
       focusShown
         ? {
+            slotId: planned.slotId,
             setNumber: focusSet,
             editing: correcting,
             effort: effortPicked ? { rir: effortRir, failure: effortFailure } : null,
@@ -845,6 +846,7 @@ export const ExerciseCard = ({
   }, [
     onFocusRow,
     focusShown,
+    planned.slotId,
     focusSet,
     correcting,
     effortPicked,

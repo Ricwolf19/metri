@@ -18,6 +18,8 @@ import { useStepPreset } from './useStepPreset';
  * (`ExerciseCard`'s `onFocusRow`): the live row, or the set under correction.
  */
 export type FocusedRow = {
+  /** The exercise in view (its snapshot slot): set 1 of the next one is another row. */
+  slotId: string;
   /** The set's ordinal on the exercise, 1-based, as its row header reads it. */
   setNumber: number;
   /** A logged set reopened for a correction, not the live row. */
@@ -68,8 +70,10 @@ export const SessionControlBar = ({ row, controlsRef, unit, effortMode }: Props)
     num,
   );
   // A strip belongs to the row it was opened on: focus moving to another set
-  // (logged, paged, a correction opened or closed) folds it away, read in render.
-  const rowKey = `${row.editing ? 'edit' : 'live'}:${row.setNumber}`;
+  // (logged, paged to another exercise, a correction opened or closed) folds it
+  // away, read in render. The slot is part of it: paging lands on set 1 of the
+  // next exercise as often as not, which the set number alone took for the same row.
+  const rowKey = `${row.slotId}:${row.editing ? 'edit' : 'live'}:${row.setNumber}`;
   const [strip, setStrip] = useState<OpenStrip | null>(null);
   const open = strip?.row === rowKey ? strip : null;
 
