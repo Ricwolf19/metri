@@ -33,7 +33,8 @@ export const SettingKeys = {
   dateFormat: 'settings.dateFormat',
   // Held by the i18n provider (`t` writes numbers too); read through `useNumberFormat`.
   numberFormat: 'settings.numberFormat',
-  pinnedActions: 'settings.pinnedActions',
+  // `settings.pinnedActions` is retired (Home's quick actions are gone since 2026-12-01):
+  // never reuse the id.
   // Optional tape sites the user switched on (see features/body/sites).
   proSites: 'body.proSites',
   onboarded: 'settings.onboarded',
@@ -130,21 +131,21 @@ export const settings = {
   markBodyMetricsBackfilled() {
     storage.set(SettingKeys.bodyMetricsBackfilled, true);
   },
-  // Local-mode banner snooze deadline (epoch ms).
+  // Local-mode card snooze deadline (epoch ms) — Home's carousel; the id is the banner's.
   getLocalBannerSnoozedUntil(): number {
     return storage.getNumber(SettingKeys.localBannerSnoozedUntil) ?? 0;
   },
   snoozeLocalBanner(days = 14) {
     storage.set(SettingKeys.localBannerSnoozedUntil, Date.now() + days * DAY_MS);
   },
-  // Home widget promo snooze deadline (epoch ms).
+  // Widget card snooze deadline (epoch ms) — Home's carousel.
   getWidgetPromoSnoozedUntil(): number {
     return storage.getNumber(SettingKeys.widgetPromoSnoozedUntil) ?? 0;
   },
   snoozeWidgetPromo(days = 14) {
     storage.set(SettingKeys.widgetPromoSnoozedUntil, Date.now() + days * DAY_MS);
   },
-  // "Read the guides" banner snooze deadline (epoch ms).
+  // "Learn before you lift" card snooze deadline (epoch ms) — Home's carousel.
   getDocsPromoSnoozedUntil(): number {
     return storage.getNumber(SettingKeys.docsPromoSnoozedUntil) ?? 0;
   },
@@ -184,20 +185,6 @@ export const settings = {
   },
   setNumberFormat(format: NumberFormat) {
     storage.set(SettingKeys.numberFormat, format);
-  },
-  /** Ids of the quick actions pinned to Home, or null if never customized. */
-  getPinnedActions(): string[] | null {
-    const raw = storage.getString(SettingKeys.pinnedActions);
-    if (!raw) return null;
-    try {
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? (parsed as string[]) : null;
-    } catch {
-      return null;
-    }
-  },
-  setPinnedActions(ids: string[]) {
-    storage.set(SettingKeys.pinnedActions, JSON.stringify(ids));
   },
   getEnabledProSites(): string[] {
     return parseJsonArray<string>(storage.getString(SettingKeys.proSites), []);

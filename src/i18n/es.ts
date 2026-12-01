@@ -310,7 +310,6 @@ export const es: Record<TranslationKey, string> = {
   'training.restPlus1': '+1 min',
   'training.restSeconds': '{n} s',
   'training.restMinutes': '{n} min',
-  'home.customizeMore': 'Más',
   'dayDetail.tdee': 'TDEE calculado',
   'dayDetail.empty': 'Nada registrado este día.',
   'dayDetail.skippedSplit': 'Saltado · {split}',
@@ -874,8 +873,6 @@ export const es: Record<TranslationKey, string> = {
   'plan.aiPromptCopied': 'Prompt copiado — pégalo en la IA que prefieras.',
   'menu.premium': 'Plan',
   'menu.legal': 'Términos y privacidad',
-  'home.quickEmptyTitle': 'Fija tus accesos',
-  'home.quickEmptyBody': 'Agrega acceso rápido a las herramientas que más usas.',
   'home.widgetPromoTitle': 'Prueba el widget de pantalla de inicio',
   'home.widgetPromoBody': 'Tu racha y tu próxima sesión, en tu pantalla de inicio.',
   'home.widgetPromoAdd': 'Agregar el widget',
@@ -925,10 +922,6 @@ export const es: Record<TranslationKey, string> = {
   'home.noMetrics': 'Aún sin métricas',
   'home.noMetricsBody': 'Calcula tu tasa metabólica basal para llenar tu panel.',
   'home.openBmr': 'Abrir la calculadora de TMB',
-  'home.quickActions': 'Acciones rápidas',
-  'home.customize': 'Personalizar',
-  'home.customizeTitle': 'Acciones rápidas',
-  'home.customizeSub': 'Fija en tu inicio las funciones que más usas.',
 
   // Tools
 

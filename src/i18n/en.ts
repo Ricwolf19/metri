@@ -310,7 +310,6 @@ export const en = {
   'training.restPlus1': '+1 min',
   'training.restSeconds': '{n} s',
   'training.restMinutes': '{n} min',
-  'home.customizeMore': 'More',
   'dayDetail.tdee': 'TDEE calculated',
   'dayDetail.empty': 'Nothing recorded this day.',
   'dayDetail.skippedSplit': 'Skipped · {split}',
@@ -859,8 +858,6 @@ export const en = {
   'plan.aiPromptCopied': 'Prompt copied — paste it into your AI of choice.',
   'menu.premium': 'Plan',
   'menu.legal': 'Terms & Privacy',
-  'home.quickEmptyTitle': 'Pin your shortcuts',
-  'home.quickEmptyBody': 'Add quick access to the tools you use most.',
   'home.widgetPromoTitle': 'Try the home screen widget',
   'home.widgetPromoBody': 'Your streak and next session, on your home screen.',
   'home.widgetPromoAdd': 'Add the widget',
@@ -909,10 +906,6 @@ export const en = {
   'home.noMetrics': 'No metrics yet',
   'home.noMetricsBody': 'Calculate your basal metabolic rate to populate your dashboard.',
   'home.openBmr': 'Open the BMR calculator',
-  'home.quickActions': 'Quick actions',
-  'home.customize': 'Customize',
-  'home.customizeTitle': 'Quick actions',
-  'home.customizeSub': 'Pin the features you use most to your home screen.',
 
   // Tools
 

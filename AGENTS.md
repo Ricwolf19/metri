@@ -1538,9 +1538,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `TabHeader`). It opens on the quick answers (`QuickAnswersCard` → `/faq`) and the knowledge
   check, then the topics; its search finds the quick answers and the exercise library by name.
   Keep the route at `/explore`: doc tags, the missing-doc and missing-calculator redirects, the
-  Home banner and any deep link name it. Home pins `DEFAULT_PINNED`
-  (`features/home/quick-actions.ts`: four starter guides, the exercise library and the knowledge
-  base itself, `explore`) until the user customizes.
+  Home carousel's "Learn before you lift" card and any deep link name it. Home suggests guides
+  by the running phase (`PHASE_GUIDES`, `features/home/guides.ts`, held to both languages by
+  `app-links.test.ts`).
 - **Seed ids are a contract.** Catalog exercise ids and preset template ids (`metri-foundations`,
   `metri-progression`, `metri-home-3`/`-4`/`-5`) are referenced by user history and enrolled copies. `seedTraining` is
   versioned in `app_meta` (v9 flips `unilateral` through the upsert; v11 drops the "O similar" cue —

@@ -26,7 +26,6 @@ export { HoldButton } from './HoldButton';
 export { IconButton } from './IconButton';
 export { Input } from './Input';
 export { PressableScale } from './PressableScale';
-export { PromoBanner } from './PromoBanner';
 export { moveActions, ReorderRow } from './ReorderRow';
 export { Scrim } from './Scrim';
 export { Screen } from './Screen';

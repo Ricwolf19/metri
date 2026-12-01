@@ -7,8 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { en } from './content/en';
 import { es } from './content/es';
 
-// The calculator registry and the Home catalogue name their glyphs beside the
-// doc ids; the glyphs draw on React Native, which this runner does not load.
+// The calculator registry names its glyphs beside the doc ids; the glyphs draw
+// on React Native, which this runner does not load.
 vi.mock('@/components/icons', () => ({
   ActivityIcon: null,
   BookIcon: null,
@@ -18,7 +18,7 @@ vi.mock('@/components/icons', () => ({
 }));
 
 const { CALC_DOC } = await import('@/features/calculators/registry');
-const { DEFAULT_PINNED } = await import('@/features/home/quick-actions');
+const { PHASE_GUIDES } = await import('@/features/home/guides');
 
 /** `src/`, from this file. */
 const SRC = fileURLToPath(new URL('../../', import.meta.url));
@@ -63,11 +63,10 @@ describe('doc links in app code', () => {
       ...hardCodedLinks(),
       // A calculator's guide (its top bar's book and the "Read the guide" link).
       ...Object.values(CALC_DOC).map((id) => ({ at: 'CALC_DOC', id })),
-      // Home's starter guides (`doc-<id>` quick actions).
-      ...DEFAULT_PINNED.filter((p) => p.startsWith('doc-')).map((p) => ({
-        at: 'DEFAULT_PINNED',
-        id: p.slice('doc-'.length),
-      })),
+      // The guides Home's carousel suggests for each phase.
+      ...Object.entries(PHASE_GUIDES).flatMap(([phase, ids]) =>
+        ids.map((id) => ({ at: `PHASE_GUIDES.${phase}`, id })),
+      ),
     ];
     for (const { at, id } of links) {
       expect(enIds.has(id), `${at} -> /docs/${id}`).toBe(true);
