@@ -33,7 +33,7 @@ If you create a free account, it mirrors your **profile** so a reinstall can res
 
 ${SYNC_EN}
 
-What syncs: exercises, programs, routines, workouts and set logs, training days, your per-exercise defaults and custom warm-ups, your body log — weigh-ins, tape measurements and nutrition phases with their calorie and macro targets — and your food diary with the foods you created. What does **not**: your progress photos and clips, your reminders, and your account password — those stay on this device (or, for the password, only ever with our authentication provider). To stop syncing, cancel Premium.
+What syncs: exercises, programs, routines, workouts and set logs, training days, your per-exercise defaults and custom warm-ups, your body log — weigh-ins, tape measurements and nutrition phases with their calorie and macro targets — and your food diary with its water and the foods you created. What does **not**: your progress photos and clips, your reminders, and your account password — those stay on this device (or, for the password, only ever with our authentication provider). To stop syncing, cancel Premium.
 
 ### Error reports
 
@@ -76,7 +76,7 @@ Si creas una cuenta gratuita, esta refleja tu **perfil** para poder restaurarlo 
 
 ${SYNC_ES}
 
-Qué se sincroniza: ejercicios, programas, rutinas, entrenamientos y series registradas, días de entrenamiento, tus ajustes por ejercicio y calentamientos propios, tu registro corporal — pesajes, medidas con cinta y fases de nutrición con sus objetivos de calorías y macros — y tu diario de comidas con los alimentos que creaste. Qué **no**: tus fotos y clips de progreso, tus recordatorios y tu contraseña — eso se queda en este dispositivo (o, en el caso de la contraseña, solo con nuestro proveedor de autenticación). Para dejar de sincronizar, cancela Premium.
+Qué se sincroniza: ejercicios, programas, rutinas, entrenamientos y series registradas, días de entrenamiento, tus ajustes por ejercicio y calentamientos propios, tu registro corporal — pesajes, medidas con cinta y fases de nutrición con sus objetivos de calorías y macros — y tu diario de comidas con el agua que registras y los alimentos que creaste. Qué **no**: tus fotos y clips de progreso, tus recordatorios y tu contraseña — eso se queda en este dispositivo (o, en el caso de la contraseña, solo con nuestro proveedor de autenticación). Para dejar de sincronizar, cancela Premium.
 
 ### Reportes de errores
 
