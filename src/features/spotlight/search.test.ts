@@ -7,7 +7,9 @@ import { spotlightSearch, type SpotlightSources } from './search';
 const doc = (id: string, title: string, tags: string[] = []): DocSection => ({
   id,
   category: 'training',
+  order: 1,
   title,
+  description: `What ${title} covers.`,
   tags,
   body: `${title} body text long enough to count as a real section of the knowledge base.`,
 });

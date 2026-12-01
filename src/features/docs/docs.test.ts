@@ -1,38 +1,71 @@
 import { describe, expect, it } from 'vitest';
 
+import { isCalcId } from '@/features/calculators/types';
 import { isNearbyPlace } from '@/features/nearby/nearby';
 import { fold } from '@/lib/text';
 
 import { en } from './content/en';
+import { appGlossaryTerms as enAppTerms, appOnly as enAppOnly } from './content/en/app-only';
+import { glossaryTerms as enWebTerms } from './content/en/glossary';
 import { es } from './content/es';
+import { appGlossaryTerms as esAppTerms, appOnly as esAppOnly } from './content/es/app-only';
+import { glossaryTerms as esWebTerms } from './content/es/glossary';
 import { searchDocs } from './index';
+import { DOC_CATEGORIES } from './types';
 
 describe('knowledge base parity', () => {
   it('keeps the same id sequence in both languages', () => {
     expect(es.map((d) => d.id)).toEqual(en.map((d) => d.id));
   });
 
-  it('has unique ids, non-empty bodies and lowercase tags', () => {
+  it('has unique ids, non-empty bodies and descriptions, and lowercase tags', () => {
     for (const docs of [en, es]) {
       const ids = docs.map((d) => d.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const d of docs) {
         expect(d.body.trim().length, d.id).toBeGreaterThan(40);
+        expect(d.description.trim().length, d.id).toBeGreaterThan(10);
         expect(d.tags.length, d.id).toBeGreaterThan(0);
         for (const tag of d.tags) expect(tag, d.id).toBe(tag.toLowerCase());
       }
     }
   });
 
-  it('only links to docs that exist', () => {
-    const ids = new Set(en.map((d) => d.id));
+  // metri.info's sections, in its order: the app adds none of its own.
+  it("reads in the web's sections, each guide in its place", () => {
+    for (const docs of [en, es]) {
+      const sections = docs.map((d) => DOC_CATEGORIES.indexOf(d.category));
+      expect(sections.every((i) => i >= 0)).toBe(true);
+      expect(sections).toEqual([...sections].sort((a, b) => a - b));
+    }
+    expect([...new Set(en.map((d) => d.category))]).toEqual([...DOC_CATEGORIES]);
+  });
+
+  it('carries both new getting-started guides from the web', () => {
+    const ids = en.filter((d) => d.category === 'getting-started').map((d) => d.id);
+    expect(ids.slice(0, 3)).toEqual(['welcome', 'metri-info', 'metri-app']);
+  });
+
+  it("keeps the app's own guides after the web's in their section", () => {
+    for (const d of [...enAppOnly, ...esAppOnly]) expect(d.order, d.id).toBeGreaterThanOrEqual(100);
+    expect(esAppOnly.map((d) => d.id)).toEqual(enAppOnly.map((d) => d.id));
+  });
+
+  // sync-docs writes a web guide's calculator links as the app's routes; a
+  // hand-written guide must too, or the link leaves the app for the site.
+  it("links calculators only by the app's own route, to ones it has", () => {
     for (const docs of [en, es]) {
       for (const d of docs) {
-        for (const m of d.body.matchAll(/\]\((?:\/es)?\/docs\/([a-z0-9-]+)\)/g)) {
-          expect(ids.has(m[1]), `${d.id} -> ${m[1]}`).toBe(true);
-        }
+        for (const m of d.body.matchAll(/\]\(\/calculators\/([^)\s]*)\)/g))
+          expect(isCalcId(m[1]), `${d.id} -> ${m[1]}`).toBe(true);
       }
     }
+    for (const d of [...enAppOnly, ...esAppOnly])
+      expect(d.body, d.id).not.toMatch(/\]\((?:\/es)?\/(?:tools|herramientas)\//);
+  });
+
+  it('leaves no web component in a body', () => {
+    for (const d of [...en, ...es]) expect(d.body, d.id).not.toMatch(/<\/?[A-Z][A-Za-z]*[\s>/]/);
   });
 
   // The light/dark picker was removed on 2026-10-20; the app guide went on offering it.
@@ -103,6 +136,17 @@ describe('glossary', () => {
     for (const docs of [en, es]) {
       const folded = terms(docs).map(fold);
       expect(folded).toEqual([...folded].sort());
+    }
+  });
+
+  // A term the web defines is the web's: the app adds only the ones it lacks.
+  it('never defines a web term twice', () => {
+    for (const [web, app] of [
+      [enWebTerms, enAppTerms],
+      [esWebTerms, esAppTerms],
+    ] as const) {
+      const webTerms = new Set(web.map((t) => fold(t.term)));
+      for (const t of app) expect(webTerms.has(fold(t.term)), t.term).toBe(false);
     }
   });
 

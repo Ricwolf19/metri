@@ -1,23 +1,36 @@
 import type { TranslationKey } from '@/i18n/en';
 import type { NumberOptions } from '@/lib/number-format';
 
-export type CalcId =
-  | 'onerm'
-  | 'tdee'
-  | 'macros'
-  | 'bodyfat'
-  | 'bmi'
-  | 'ffmi'
-  | 'water'
-  | 'plates'
-  | 'idealweight'
-  | 'deficit'
-  | 'protein'
-  | 'leanmass'
-  | 'heartrate'
-  | 'whtr'
-  | 'wilks'
-  | 'calsburned';
+/**
+ * Every calculator the app has. The ids are metri.info's own (its `CALC_IDS`),
+ * so `scripts/sync-docs.ts` can turn a guide's link to a web calculator into
+ * the in-app one; the web's lb↔kg converter has no app twin and stays a link out.
+ */
+export const CALC_IDS = [
+  'onerm',
+  'tdee',
+  'macros',
+  'bodyfat',
+  'bmi',
+  'ffmi',
+  'water',
+  'plates',
+  'idealweight',
+  'deficit',
+  'protein',
+  'leanmass',
+  'heartrate',
+  'whtr',
+  'wilks',
+  'calsburned',
+] as const;
+
+export type CalcId = (typeof CALC_IDS)[number];
+
+const IDS: readonly string[] = CALC_IDS;
+
+export const isCalcId = (value: unknown): value is CalcId =>
+  typeof value === 'string' && IDS.includes(value);
 
 /** `labelVars` fill the label's slots; numbers there are written in the lifter's style. */
 export type SelectOption = {

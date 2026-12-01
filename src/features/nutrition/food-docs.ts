@@ -83,6 +83,12 @@ const TAGS: Record<FoodCategory, string[]> = {
   other: ['food', 'condiments'],
 };
 
+/** The index line: what the page gives for each food. */
+const DESCRIPTION: Record<LocaleCode, string> = {
+  en: 'Calories, protein, carbs and fat per 100 g, with a card for any portion.',
+  es: 'Calorías, proteína, carbohidratos y grasa por 100 g, con una ficha para cualquier porción.',
+};
+
 const docFor = (category: FoodCategory, locale: LocaleCode): DocSection => {
   const rows = FOODS.filter((f) => f.category === category)
     .map((f) => fromCatalog(f, locale))
@@ -95,7 +101,10 @@ const docFor = (category: FoodCategory, locale: LocaleCode): DocSection => {
   return {
     id: `foods-${category}`,
     category: 'nutrition',
+    // After the web's nutrition guides (the app's own start at 100).
+    order: 200 + FOOD_CATEGORIES.indexOf(category),
     title: TITLES[category][locale],
+    description: DESCRIPTION[locale],
     tags: TAGS[category],
     body: [
       LEAD[category][locale],

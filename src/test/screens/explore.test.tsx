@@ -54,7 +54,7 @@ describe('the knowledge base', () => {
     const answers = texts.indexOf('Quick answers');
     expect(answers).toBeGreaterThanOrEqual(0);
     expect(answers).toBeLessThan(texts.indexOf('Knowledge check'));
-    expect(answers).toBeLessThan(texts.indexOf('Training'));
+    expect(answers).toBeLessThan(texts.indexOf('Getting started'));
     await fireEvent.press(screen.getByText('Quick answers'));
     expect(mockPush).toHaveBeenCalledWith('/faq');
   });

@@ -139,7 +139,7 @@ const Explore = () => {
             </View>
             {TOPICS.map((topic, i) => {
               const tiles: Tile[] = [
-                ...(topic.key === 'explore.topicTraining' ? [libraryTile] : []),
+                ...(topic.key === 'explore.groupTraining' ? [libraryTile] : []),
                 ...topic.calcs.map(calcTile),
                 ...topic.docCategories.flatMap((cat) =>
                   docs.filter((d) => d.category === cat).map(docTile),

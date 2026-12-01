@@ -1,32 +1,28 @@
 import { foodDocs } from '@/features/nutrition/food-docs';
 
+import { glossaryDoc, orderDocs } from '../catalog';
 import type { DocSection } from '../types';
 
-import { gettingStarted } from './es/getting-started';
-import { app } from './es/app';
+import { appGlossaryTerms, appOnly } from './es/app-only';
 import { calculators } from './es/calculators';
+import { gettingStarted } from './es/getting-started';
+import { glossaryMeta, glossaryTerms } from './es/glossary';
 import { nutrition } from './es/nutrition';
-import { training } from './es/training';
-import { cardio } from './es/cardio';
+import { progress } from './es/progress';
 import { recovery } from './es/recovery';
 import { supplements } from './es/supplements';
-import { progress } from './es/progress';
-import { glossary } from './es/glossary';
+import { training } from './es/training';
 
-/**
- * Spanish knowledge base — mirrors the ids/order in `en.ts` (enforced by docs.test.ts).
- */
-export const es: DocSection[] = [
+/** The Spanish knowledge base, built exactly like `en.ts` (same ids, same order). */
+export const es: DocSection[] = orderDocs([
   ...gettingStarted,
-  ...app,
   ...calculators,
   ...nutrition,
-  // Generated from the food catalogue — see features/nutrition/food-docs.
-  ...foodDocs('es'),
   ...training,
-  ...cardio,
   ...recovery,
   ...supplements,
   ...progress,
-  ...glossary,
-];
+  glossaryDoc(glossaryMeta, [...glossaryTerms, ...appGlossaryTerms], 'es'),
+  ...appOnly,
+  ...foodDocs('es'),
+]);

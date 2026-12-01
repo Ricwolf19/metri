@@ -6,6 +6,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    // The docs generator's converter is tested too (`scripts/sync-docs`).
+    include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
   },
 });

@@ -58,11 +58,6 @@ describe('the locale prefix', () => {
     });
   });
 
-  it('strips /es/ before resolving a tool link', () => {
-    openContentLink('/es/herramientas/calculadora-1rm', router, t);
-    expect(push).toHaveBeenCalledWith({ pathname: '/calculators/[id]', params: { id: 'onerm' } });
-  });
-
   it('does not strip a path that merely starts with the letters es', () => {
     openContentLink('/estimator/x', router, t);
     expect(push).not.toHaveBeenCalled();
@@ -70,57 +65,37 @@ describe('the locale prefix', () => {
   });
 });
 
-describe('tool slugs resolve to the same calculator in both locales', () => {
-  // The contract that keeps growing: every EN slug the web publishes and its ES
-  // counterpart must land on one in-app calculator id.
-  const pairs: readonly (readonly [en: string, es: string, calcId: string])[] = [
-    ['1rm-calculator', 'calculadora-1rm', 'onerm'],
-    ['tdee-calculator', 'calculadora-tdee', 'tdee'],
-    ['macro-calculator', 'calculadora-macros', 'macros'],
-    ['body-fat-calculator', 'calculadora-grasa-corporal', 'bodyfat'],
-    ['ffmi-calculator', 'calculadora-ffmi', 'ffmi'],
-    ['water-intake-calculator', 'calculadora-agua', 'water'],
-    ['ideal-weight-calculator', 'calculadora-peso-ideal', 'idealweight'],
-    ['protein-calculator', 'calculadora-proteina', 'protein'],
-    ['calorie-deficit-calculator', 'calculadora-deficit-calorico', 'deficit'],
-    ['bmi-calculator', 'calculadora-imc', 'bmi'],
-    ['lean-body-mass-calculator', 'calculadora-masa-magra', 'leanmass'],
-    ['plate-calculator', 'calculadora-discos', 'plates'],
-    ['wilks-dots-calculator', 'calculadora-wilks-dots', 'wilks'],
-    ['heart-rate-zone-calculator', 'calculadora-zonas-frecuencia-cardiaca', 'heartrate'],
-    ['calories-burned-calculator', 'calculadora-calorias-quemadas', 'calsburned'],
-    ['waist-to-height-ratio-calculator', 'calculadora-cintura-altura', 'whtr'],
-  ];
-
-  it.each(pairs)('%s and %s both open %s', (en, es, calcId) => {
-    openContentLink(`/tools/${en}`, router, t);
-    openContentLink(`/es/herramientas/${es}`, router, t);
-    expect(push).toHaveBeenCalledTimes(2);
-    expect(push.mock.calls.map(([arg]) => arg)).toEqual([
-      { pathname: '/calculators/[id]', params: { id: calcId } },
-      { pathname: '/calculators/[id]', params: { id: calcId } },
-    ]);
+describe('calculators', () => {
+  it('opens the in-app calculator for a /calculators/<id> link', () => {
+    openContentLink('/calculators/onerm', router, t);
+    expect(push).toHaveBeenCalledWith({ pathname: '/calculators/[id]', params: { id: 'onerm' } });
     expect(openURL).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['lean-mass-calculator', 'leanmass'],
-    ['plates-calculator', 'plates'],
-    ['wilks-calculator', 'wilks'],
-    ['heart-rate-calculator', 'heartrate'],
-    ['calculadora-wilks', 'wilks'],
-    ['calculadora-frecuencia-cardiaca', 'heartrate'],
-    ['hydration-calculator', 'water'],
-    ['macros-calculator', 'macros'],
-  ])('accepts the alias %s', (slug, calcId) => {
-    openContentLink(`/tools/${slug}`, router, t);
-    expect(push).toHaveBeenCalledWith({ pathname: '/calculators/[id]', params: { id: calcId } });
+  // The site has no /calculators page: an unknown id must not fall back to it.
+  it('opens nothing for a calculator the app does not have', () => {
+    openContentLink('/calculators/lbkg', router, t);
+    openContentLink('/calculators', router, t);
+    expect(push).not.toHaveBeenCalled();
+    expect(openURL).not.toHaveBeenCalled();
   });
 
-  it('only treats /tools and /herramientas as calculator sections', () => {
-    openContentLink('/blog/1rm-calculator', router, t);
+  // sync-docs writes every calculator the app has as /calculators/<id>; a web
+  // tool link left in a body is one the app lacks, and the site has it.
+  it('opens a web calculator link on the site', () => {
+    openContentLink('/es/herramientas/conversor-libras-kilos', router, t);
     expect(push).not.toHaveBeenCalled();
-    expect(openURL).toHaveBeenCalledWith(`${WEB_URL}/blog/1rm-calculator`);
+    expect(openURL).toHaveBeenCalledWith(`${WEB_URL}/es/herramientas/conversor-libras-kilos`);
+  });
+});
+
+describe('sections', () => {
+  it('opens a guide at the section a #fragment names', () => {
+    openContentLink('/docs/tdee#from-bmr-to-tdee', router, t);
+    expect(push).toHaveBeenCalledWith({
+      pathname: '/docs/[id]',
+      params: { id: 'tdee', section: 'from-bmr-to-tdee' },
+    });
   });
 });
 
@@ -148,7 +123,7 @@ describe('near you', () => {
 });
 
 describe('fallbacks', () => {
-  it('sends an unknown tool slug to the website instead of throwing', () => {
+  it('sends a web tool link to the website instead of throwing', () => {
     expect(() => openContentLink('/tools/not-a-calculator', router, t)).not.toThrow();
     expect(push).not.toHaveBeenCalled();
     expect(openURL).toHaveBeenCalledWith(`${WEB_URL}/tools/not-a-calculator`);
@@ -191,8 +166,9 @@ describe('the return value', () => {
       'mailto:hola@metri.info',
       '/docs/progressive-overload',
       '/food/oats',
-      '/tools/1rm-calculator',
-      '/es/herramientas/calculadora-tdee',
+      '/calculators/onerm',
+      '/calculators/lbkg',
+      '/docs/tdee#from-bmr-to-tdee',
       '/tools/not-a-calculator',
       '/nearby/gym',
       '/nearby/castle',

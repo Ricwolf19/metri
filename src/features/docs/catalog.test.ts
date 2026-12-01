@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+
+import { glossaryDoc, orderDocs } from './catalog';
+import type { DocCategory, DocSection } from './types';
+
+const doc = (id: string, category: DocCategory, order: number): DocSection => ({
+  id,
+  category,
+  order,
+  title: id,
+  description: `About ${id}.`,
+  tags: [id],
+  body: `${id} body.`,
+});
+
+describe('orderDocs', () => {
+  // The web's sections in its order, the web's guides by their order, then the app's own.
+  it("reads in the web's section order, then each guide's order", () => {
+    const docs = [
+      doc('glossary', 'glossary', 1),
+      doc('app-faq', 'getting-started', 103),
+      doc('tdee', 'nutrition', 2),
+      doc('welcome', 'getting-started', 1),
+      doc('macros', 'nutrition', 1),
+    ];
+    expect(orderDocs(docs).map((d) => d.id)).toEqual([
+      'welcome',
+      'app-faq',
+      'macros',
+      'tdee',
+      'glossary',
+    ]);
+  });
+});
+
+describe('glossaryDoc', () => {
+  const meta = {
+    id: 'glossary',
+    category: 'glossary' as const,
+    order: 1,
+    title: 'Glossary',
+    description: 'Terms.',
+    tags: ['glossary'],
+  };
+
+  it('sorts the web terms and the app terms into one table, accents ignored', () => {
+    const body = glossaryDoc(
+      meta,
+      [
+        { term: 'TDEE', meaning: 'All you burn.' },
+        { term: 'Énfasis', meaning: 'A stress.' },
+        { term: '1RM', meaning: 'One rep.' },
+        { term: 'Per hand', meaning: 'One dumbbell.' },
+      ],
+      'es',
+    ).body;
+    expect(body.split('\n')).toEqual([
+      '| Término | Significado |',
+      '| --- | --- |',
+      '| **1RM** | One rep. |',
+      '| **Énfasis** | A stress. |',
+      '| **Per hand** | One dumbbell. |',
+      '| **TDEE** | All you burn. |',
+    ]);
+  });
+
+  it('keeps a pipe in a definition from splitting its cell', () => {
+    const body = glossaryDoc(meta, [{ term: 'A|B', meaning: 'x | y' }], 'en').body;
+    expect(body).toContain('| **A\\|B** | x \\| y |');
+  });
+});
