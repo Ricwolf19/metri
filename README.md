@@ -46,7 +46,7 @@ sign-up at all.
 - **Built for lifters** — 16 calculators, an evidence-based knowledge base, and a training
   tracker: programs with phases and splits scheduled by weekday and time, drag-and-drop editing,
   session logging with warm-ups, ordered sets and list/cards layouts, per-exercise defaults,
-  adherence and per-split reminders. Two ready-made programs (Metri Foundations and Metri
+  and an adherence calendar that marks itself. Two ready-made programs (Metri Foundations and Metri
   Progression), a searchable exercise library with technique guides and animated movement
   illustrations, and warm-up and mobility routines you can edit ship built in.
 - **Analytics that follow the plan** — an interactive body map (volume balance, estimated fatigue,

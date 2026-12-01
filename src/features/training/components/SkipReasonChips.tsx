@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SKIP_REASONS, type SkipReason } from '@/db/schema';
 import { useT, type TranslationKey } from '@/i18n';
 
-/** The "why was it missed?" chip row shared by the day sheet and the catch-up banner. */
+/** The "why was it missed?" chip row of the day sheet. */
 export const SkipReasonChips = ({ onPick }: { onPick: (reason: SkipReason) => void }) => {
   const t = useT();
   return (

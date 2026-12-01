@@ -1790,8 +1790,8 @@ export const en = {
   'start.daysPerWeek': '{count} training days a week',
   'start.everyPhase': 'Every phase',
   'start.daysPicked': '{n} of {total} days chosen',
-  'start.timeHint':
-    'Want a reminder? Set a training time under Notifications, in the menu: one reminder on each of these days.',
+  'start.calendarHint':
+    'Want these days in your phone\'s calendar? Turn on "Training days in my calendar" under Notifications, in the menu.',
   'start.starting': 'Setting up your program…',
   'start.confirm': 'Start program',
   'editor.unsavedTitle': 'Unsaved changes',

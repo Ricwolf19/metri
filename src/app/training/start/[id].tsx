@@ -235,7 +235,7 @@ const StartProgram = () => {
           </Card>
         );
       })}
-      <Text className="mt-1 text-xs leading-5 text-ink-500">{t('start.timeHint')}</Text>
+      <Text className="mt-1 text-xs leading-5 text-ink-500">{t('start.calendarHint')}</Text>
       <BlockingOverlay
         visible={blocking.busy !== null}
         onShow={blocking.onShow}

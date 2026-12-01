@@ -391,7 +391,7 @@ export const userPrograms = sqliteTable(
     currentRoutineId: text('current_routine_id'),
     currentWeek: integer('current_week').notNull().default(1),
     // The user's chosen training days (1=Sun…7=Sat) — drives "today's session"
-    // and the automatic training-time notifications.
+    // and the calendar's automatic adherence marks.
     trainingWeekdays: text('training_weekdays', { mode: 'json' }).$type<number[]>(),
     /** The lifter's effort logging for this enrollment; NULL = the program's default
      * (`effortModeFor`). Synced column: add, never rename. */

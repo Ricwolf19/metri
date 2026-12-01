@@ -1812,8 +1812,8 @@ export const es: Record<TranslationKey, string> = {
   'start.daysPerWeek': '{count} días de entrenamiento a la semana',
   'start.everyPhase': 'Todas las fases',
   'start.daysPicked': '{n} de {total} días elegidos',
-  'start.timeHint':
-    '¿Quieres un aviso? Elige una hora de entrenamiento en Notificaciones, en el menú: un recordatorio en cada uno de estos días.',
+  'start.calendarHint':
+    '¿Quieres estos días en el calendario del teléfono? Activa «Días de entreno en mi calendario» en Notificaciones, en el menú.',
   'start.starting': 'Preparando tu programa…',
   'start.confirm': 'Iniciar programa',
   'editor.unsavedTitle': 'Cambios sin guardar',
