@@ -66,6 +66,17 @@ describe('WaterQuickAdd', () => {
     expect(screen.getByText(/Eight glasses/)).toBeTruthy();
   });
 
+  // 3 ml short of 2 L wrote "0 L to go" beside a full bar.
+  it('calls the target reached once what is left rounds to nothing', async () => {
+    mockDrinks = [
+      { id: 'd2', ml: 1000 },
+      { id: 'd1', ml: 997 },
+    ];
+    await render();
+    expect(screen.getByText('Target reached')).toBeTruthy();
+    expect(screen.queryByText(/to go/)).toBeNull();
+  });
+
   it('reads the target from a kept hydration run', async () => {
     mockKept = [{ inputs: { weight: 80, activity: 'moderate' } }];
     await render();

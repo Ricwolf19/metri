@@ -20,7 +20,7 @@ import { WaterAmountSheet } from './WaterAmountSheet';
 
 type Props = {
   userId: string;
-  /** 'YYYY-MM-DD' the drinks land on: the day the Nutrition tab stepped to, or today on Home. */
+  /** 'YYYY-MM-DD' the drinks land on: the day the Nutrition tab stepped to. */
   date: string;
   /** The weight the estimate reads (the week's average where the host has the body log); the
    * profile's when left out. */
@@ -53,7 +53,8 @@ export const WaterQuickAdd = ({ userId, date, weightKg }: Props) => {
   );
   const [custom, setCustom] = useState(false);
   const color = waterColor();
-  const left = water.target.ml - water.totalMl;
+  // In litres as the card writes them: a few ml short read "0 L to go" under a full bar.
+  const left = litres(Math.max(0, water.target.ml - water.totalMl));
   const last = water.drinks[0];
 
   const add = (ml: number) => {
@@ -78,7 +79,7 @@ export const WaterQuickAdd = ({ userId, date, weightKg }: Props) => {
           {t('water.title')}
         </Text>
         <Text className="ml-3 shrink text-right text-xs text-ink-400">
-          {left > 0 ? t('water.toGo', { n: litres(left) }) : t('water.reached')}
+          {left > 0 ? t('water.toGo', { n: left }) : t('water.reached')}
         </Text>
       </View>
       <View className="mt-3 flex-row flex-wrap items-baseline">
