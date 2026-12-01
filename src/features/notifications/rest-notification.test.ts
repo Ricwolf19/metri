@@ -7,6 +7,7 @@ import {
   registerRestBackgroundHandler,
   registerRestForegroundService,
   showSession,
+  startRest,
 } from './rest-notification';
 
 /**
@@ -183,5 +184,41 @@ describe('the rest the lifter took', () => {
   it('ending with no rest running records nothing', async () => {
     await endRest();
     expect(h.store.has('training.restTaken')).toBe(false);
+  });
+});
+
+describe('the rest cap', () => {
+  beforeEach(() => h.store.clear());
+
+  const storedEnd = () =>
+    (JSON.parse(h.store.get('training.activeRest')!) as { endsAt: number }).endsAt;
+
+  it("starts a plan's 6-minute rest at 5:00", async () => {
+    recordSession();
+    await startRest({
+      workoutId: 'w1',
+      slotId: 's',
+      startedAt: 0,
+      endsAt: 360_000,
+      copy: {} as never,
+    });
+    expect(storedEnd()).toBe(300_000);
+  });
+
+  it("the shade's +1 min never takes the countdown past 5:00", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(10_000);
+    recordSession();
+    h.store.set(
+      'training.activeRest',
+      JSON.stringify({ workoutId: 'w1', slotId: 's', startedAt: 0, endsAt: 280_000, copy: {} }),
+    );
+    registerRestBackgroundHandler();
+    await h.background?.({
+      type: 'action',
+      detail: { notification: { id: 'session' }, pressAction: { id: 'rest-plus-60' } },
+    });
+    expect(storedEnd()).toBe(310_000);
+    vi.useRealTimers();
   });
 });

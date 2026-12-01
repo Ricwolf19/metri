@@ -12,7 +12,12 @@ import notifee, {
 
 import { dayQuery } from '@/features/training/adherence.repo';
 import { localDateKey } from '@/features/training/dates';
-import { restState, shiftRestEnd, type ActiveRest } from '@/features/training/rest-state';
+import {
+  cappedRestEnd,
+  restState,
+  shiftRestEnd,
+  type ActiveRest,
+} from '@/features/training/rest-state';
 import { restTaken } from '@/features/training/rest-taken';
 import { sessionState, type ActiveSession } from '@/features/training/session-state';
 import { startAlarm, stopAlarm } from '@/lib/sounds';
@@ -250,15 +255,19 @@ export const registerRestForegroundService = (): void => {
  */
 export const startRest = async (rest: ActiveRest): Promise<void> => {
   stopAlarm();
-  restState.set(rest);
+  // A plan's longer rest starts at the cap (`MAX_REST_SECONDS`).
+  const capped = { ...rest, endsAt: cappedRestEnd(rest.startedAt, rest.endsAt) };
+  restState.set(capped);
   await draw();
-  await scheduleRestOver(rest).catch(() => {});
+  await scheduleRestOver(capped).catch(() => {});
 };
 
 /**
  * Shift `endsAt` by `seconds` (negative shortens); a rest that already ended
- * restarts from now. Shortening past zero ENDS the rest instead of ringing: the
- * reduce controls exist only on screen, so the lifter is holding the phone.
+ * restarts from now, and none runs past the cap (`shiftRestEnd`) — the shade's
+ * "+30 s" / "+1 min" included. Shortening past zero ENDS the rest instead of
+ * ringing: the reduce controls exist only on screen, so the lifter is holding
+ * the phone.
  */
 export const extendRest = async (seconds: number): Promise<void> => {
   const current = restState.get();

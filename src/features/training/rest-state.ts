@@ -28,13 +28,31 @@ export type ActiveRest = {
 };
 
 /**
+ * The longest the countdown ever reads, in seconds (owner's call, 2026-12-01: a
+ * longer rest is a new rest). A plan's longer rest starts here and "+" never
+ * takes it past. Held where the end is set — `startRest` through
+ * `cappedRestEnd`, `extendRest` through `shiftRestEnd` — so the notification's
+ * "+30 s" / "+1 min" obey it like the screen's chips, and the docked
+ * countdown's slot is sized for this reading ("5:00").
+ */
+export const MAX_REST_SECONDS = 300;
+const MAX_REST_MS = MAX_REST_SECONDS * 1000;
+
+/** Where a rest starting at `startedAt` that asks to end at `endsAt` really ends. */
+export const cappedRestEnd = (startedAt: number, endsAt: number): number =>
+  Math.min(endsAt, startedAt + MAX_REST_MS);
+
+/**
  * Where the rest ends after shifting it by `seconds` (negative shortens it). A
  * rest that already ended restarts from `now`, so "+30 s" on a ringing alarm
- * always buys 30 s. Returns null when the shift lands at or before `now`: the
- * rest is over and the caller ends it rather than ringing the lifter's own tap.
+ * always buys 30 s. Never more than `MAX_REST_SECONDS` from `now` — though a
+ * "+" never shortens a rest that already sat above the cap (one started by an
+ * older build). Returns null when the shift lands at or before `now`: the rest
+ * is over and the caller ends it rather than ringing the lifter's own tap.
  */
 export const shiftRestEnd = (endsAt: number, now: number, seconds: number): number | null => {
-  const next = Math.max(endsAt, now) + seconds * 1000;
+  const shifted = Math.max(endsAt, now) + seconds * 1000;
+  const next = Math.min(shifted, Math.max(endsAt, now + MAX_REST_MS));
   return next > now ? next : null;
 };
 

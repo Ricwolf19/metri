@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { restLeft, shiftRestEnd } from './rest-state';
+import { MAX_REST_SECONDS, cappedRestEnd, restLeft, shiftRestEnd } from './rest-state';
 
 // The module also exports the MMKV hook, which pulls in react-native.
 vi.mock('react-native-mmkv', () => ({ useMMKVString: () => [undefined] }));
@@ -31,6 +31,31 @@ describe('shiftRestEnd', () => {
 
   it('keeps the end untouched on a zero shift', () => {
     expect(shiftRestEnd(NOW + 10_000, NOW, 0)).toBe(NOW + 10_000);
+  });
+
+  // The countdown never reads past 5:00, from the screen or from the shade.
+  it('never takes the countdown past the cap', () => {
+    expect(MAX_REST_SECONDS).toBe(300);
+    expect(shiftRestEnd(NOW + 280_000, NOW, 60)).toBe(NOW + 300_000);
+    expect(shiftRestEnd(NOW + 300_000, NOW, 30)).toBe(NOW + 300_000);
+    // A ringing alarm restarts from now, under the same cap.
+    expect(shiftRestEnd(NOW - 5_000, NOW, 600)).toBe(NOW + 300_000);
+  });
+
+  it('never shortens with a "+" a rest an older build started above the cap', () => {
+    expect(shiftRestEnd(NOW + 360_000, NOW, 30)).toBe(NOW + 360_000);
+    expect(shiftRestEnd(NOW + 360_000, NOW, -30)).toBe(NOW + 330_000);
+  });
+});
+
+describe('cappedRestEnd', () => {
+  it("starts a plan's longer rest at the cap", () => {
+    expect(cappedRestEnd(NOW, NOW + 360_000)).toBe(NOW + 300_000);
+  });
+
+  it('keeps a rest within the cap as planned', () => {
+    expect(cappedRestEnd(NOW, NOW + 180_000)).toBe(NOW + 180_000);
+    expect(cappedRestEnd(NOW, NOW + 300_000)).toBe(NOW + 300_000);
   });
 });
 
