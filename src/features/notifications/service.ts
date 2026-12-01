@@ -132,6 +132,17 @@ export const scheduleWeekly = (
     },
   });
 
+/** One-shot notification at an exact moment; returns the OS id. */
+export const scheduleOnce = (kind: ChannelKind, at: Date, content: Content): Promise<string> =>
+  Notifications.scheduleNotificationAsync({
+    content: { title: content.title, body: content.body ?? '', sound: SOUND, data: content.data },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: at,
+      channelId: kind,
+    },
+  });
+
 export const cancelNotifications = async (ids: (string | null)[] | null): Promise<void> => {
   if (!ids?.length) return;
   await Promise.all(

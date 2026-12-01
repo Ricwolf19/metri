@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EventConfig } from './events';
 
@@ -11,6 +11,9 @@ const mocks = vi.hoisted(() => ({
   next: 0,
   weekly: [] as { weekday: number; hour: number; minute: number; title: string }[],
   daily: [] as { hour: number; minute: number; title: string }[],
+  once: [] as { at: Date; title: string; event?: string }[],
+  /** The 1-based one-shot that throws (the OS refusing past its cap), or null. */
+  failOnce: null as number | null,
 }));
 
 vi.mock('@/i18n', () => ({ resolveLocale: () => 'en' }));
@@ -49,10 +52,20 @@ vi.mock('./service', () => ({
     mocks.weekly.push({ weekday, hour, minute, title: c.title });
     return `os-${++mocks.next}`;
   },
+  scheduleOnce: async (
+    _kind: string,
+    at: Date,
+    c: { title: string; data?: { event?: string } },
+  ) => {
+    if (mocks.once.length + 1 === mocks.failOnce) throw new Error('too many pending');
+    mocks.once.push({ at, title: c.title, event: c.data?.event });
+    return `os-${++mocks.next}`;
+  },
 }));
 
 const { en } = await import('@/i18n/en');
 const { syncNotificationEvents } = await import('./policies');
+const { TIP_DAYS_AHEAD, TIP_WINDOW, tipForDate } = await import('./tips');
 
 const WEIGH = en['notif.weighTitle'];
 
@@ -65,6 +78,8 @@ beforeEach(() => {
   mocks.next = 0;
   mocks.weekly = [];
   mocks.daily = [];
+  mocks.once = [];
+  mocks.failOnce = null;
   // Only the event under test speaks.
   mocks.configs.set('metri-tips', { enabled: false });
 });
@@ -119,5 +134,53 @@ describe('weigh-in', () => {
     expect(mocks.weekly).toEqual([]);
     expect(mocks.cancelled).toContain('old-1');
     expect(mocks.ids.get('weigh-in')).toEqual([]);
+  });
+});
+
+describe('daily tip', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    // 06:00: today's moment is still ahead, wherever the window put it.
+    vi.setSystemTime(new Date(2026, 11, 1, 6, 0));
+    mocks.configs.set('metri-tips', { enabled: true });
+    mocks.configs.set('weigh-in', { enabled: false });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('books one tip a day, each inside the daytime window, today first', async () => {
+    await syncNotificationEvents();
+    expect(mocks.once).toHaveLength(TIP_DAYS_AHEAD);
+    expect(mocks.weekly).toEqual([]);
+    const dates = mocks.once.map(({ at }) => at.getDate());
+    expect(dates).toEqual(Array.from({ length: TIP_DAYS_AHEAD }, (_, i) => 1 + i));
+    for (const { at } of mocks.once) {
+      const minute = at.getHours() * 60 + at.getMinutes();
+      expect(minute).toBeGreaterThanOrEqual(TIP_WINDOW.from);
+      expect(minute).toBeLessThan(TIP_WINDOW.to);
+    }
+    expect(mocks.once[0]).toMatchObject({
+      title: tipForDate('en', '2026-12-01').title,
+      event: 'metri-tips',
+    });
+    expect(mocks.ids.get('metri-tips')).toHaveLength(TIP_DAYS_AHEAD);
+  });
+
+  // Every edit and every boot reconciles: the days must land where they were.
+  it('books the same moments again on a re-run, replacing the first run', async () => {
+    await syncNotificationEvents();
+    const first = mocks.once.map(({ at }) => at.getTime());
+    const firstIds = mocks.ids.get('metri-tips')!;
+    mocks.once = [];
+    await syncNotificationEvents();
+    expect(mocks.once.map(({ at }) => at.getTime())).toEqual(first);
+    expect(mocks.cancelled).toEqual(expect.arrayContaining(firstIds));
+  });
+
+  it('keeps the ids the OS took when a later one is refused', async () => {
+    mocks.failOnce = 4;
+    await expect(syncNotificationEvents()).rejects.toThrow('too many pending');
+    expect(mocks.ids.get('metri-tips')).toEqual(['os-1', 'os-2', 'os-3']);
   });
 });

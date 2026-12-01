@@ -652,18 +652,23 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   one. Never on navigation, scrolling or keystrokes.
 - **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user tunes
   but never extends. Each carries a `group` (`knowledge` | `reminders`, the settings
-  sections) and a `tuning` that decides its controls: `frequency` (how
-  many a day and when each lands), `time` (one time of day). The training-time reminder, the
+  sections) and a `tuning` that decides its controls: `time` (one time of day), `daily-random`
+  (nothing but on/off). The training-time reminder, the
   session check-in and the calorie nudge are RETIRED (owner's call, 2026-12-01: the calendar marks
   the days itself, so asking was inconsistent; the calorie nudge moved to Home's cards), and
-  nothing derives a reminder from the program any more. `frequency` events
-  schedule one entry per (slot, weekday) from the rotating pool in `tips.ts`, so both locale pools
-  must hold at least `max(TIP_FREQUENCIES) × 7` entries or a week repeats itself (`tips.test.ts`
-  enforces it). The reconciler **records each OS id as it is created** (an id it forgets can
+  nothing derives a reminder from the program any more. The tip is ONE a day at a random moment
+  of `TIP_WINDOW` (09:00–20:00), no count and no times to set (owner's call, 2026-12-01: tuning a
+  tip was more than it is worth): the moment is SEEDED by the date (`tipMinuteFor`), so every
+  reconcile books a day where the last one did and nothing doubles or reshuffles, and since a
+  repeating trigger would land at one time every week each day is a one-shot, `TIP_DAYS_AHEAD`
+  (14) booked ahead from today (`upcomingTips`) — a lifter who stops opening metri stops getting
+  tips. Consecutive days walk the rotating pool in `tips.ts` (`tipForDate`), so both locale pools
+  must hold at least `TIP_DAYS_AHEAD` entries, in the same order (`tips.test.ts` enforces it).
+  The reconciler **records each OS id as it is created** (an id it forgets can
   never be cancelled again) and runs **one at a time** — two overlapping reconciles cancel ids
   the other has not stored yet. **Removing an event means adding its id to `RETIRED_EVENT_IDS`** — the OS keeps
   firing notifications the catalogue no longer knows how to cancel. Budget matters: iOS caps a
-  process at 64 pending requests, and tips alone take `timesPerDay × 7`.
+  process at 64 pending requests, and tips alone take `TIP_DAYS_AHEAD`.
 - **Program schedule is DAYS only** (`workout_days.weekday`, on the ENROLLED copy only; templates
   stay NULL). When in the day is the lifter's call — owner's call, 2026-11-16: an exact hour per
   split was more than anyone plans. The start flow (`/training/start/[id]`) asks ONE pick of

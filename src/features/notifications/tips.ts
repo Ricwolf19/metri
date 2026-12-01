@@ -1,3 +1,4 @@
+import { localDateKey } from '@/features/training/dates';
 import type { Locale } from '@/i18n';
 
 /**
@@ -8,10 +9,12 @@ import type { Locale } from '@/i18n';
  * Voice: metri's own — agnostic, concrete, no coach or brand names, no
  * promises. One idea per tip, readable on a lock screen.
  *
- * The rotation is deterministic (slot × weekday), so a week of notifications
- * never repeats a tip. That needs one entry per (slot, weekday) pair at the
- * highest frequency: keep both pools at `max(TIP_FREQUENCIES) × 7` entries or
- * more, which `tips.test.ts` enforces.
+ * One tip a day (owner's call, 2026-12-01: a count and times to tune were more
+ * than a tip is worth). The rotation walks the pool a day at a time, so no tip
+ * comes back before the whole pool has been read, and a booked run of
+ * `TIP_DAYS_AHEAD` days never repeats one: keep both pools at least that long
+ * and in the same order (a day reads the same tip in either language), which
+ * `tips.test.ts` enforces.
  */
 export type Tip = { title: string; body: string };
 
@@ -247,37 +250,70 @@ const ES: Tip[] = [
 
 const POOL: Record<Locale, Tip[]> = { en: EN, es: ES };
 
-/** Stable pick: slot × weekday never repeats inside a week. */
-export const tipFor = (locale: Locale, slot: number, weekday: number): Tip => {
-  const pool = POOL[locale] ?? EN;
-  return pool[(slot * 7 + (weekday - 1)) % pool.length];
+/** The daytime window a tip lands in, minutes after midnight: from 09:00, before 20:00. */
+export const TIP_WINDOW = { from: 9 * 60, to: 20 * 60 } as const;
+
+/**
+ * How many days of tips each reconcile books ahead, today included. Each is a
+ * one-shot (a repeating trigger would land at the same moment every week), so
+ * the run ends unless the app opens again within it — a lifter who stopped
+ * opening metri stops getting tips. Well inside iOS's 64 pending requests.
+ */
+export const TIP_DAYS_AHEAD = 14;
+
+/** Whole days since 1970-01-01 of a 'YYYY-MM-DD' key: the calendar date, no time zone. */
+const dayNumber = (date: string): number => {
+  const [y, m, d] = date.split('-').map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+};
+
+/** A well-mixed 32-bit hash of the date key (FNV-1a, then murmur3's finaliser). */
+const seedOf = (date: string): number => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < date.length; i++) {
+    h ^= date.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
 };
 
 /**
- * When the day's tips land. Spread across waking hours, and the same slot keeps
- * its hour as the count changes so the rhythm stays recognizable.
+ * When the tip of `date` lands, in minutes after midnight: a moment of
+ * `TIP_WINDOW` that looks random and changes from day to day, but is SEEDED by
+ * the date — every reconcile books a day at the same moment, so re-running it
+ * (a boot, a setting changed) never reshuffles the day or sends it twice.
  */
-export const TIP_SLOTS: Record<number, { hour: number; minute: number }[]> = {
-  1: [{ hour: 10, minute: 0 }],
-  2: [
-    { hour: 10, minute: 0 },
-    { hour: 19, minute: 0 },
-  ],
-  3: [
-    { hour: 9, minute: 0 },
-    { hour: 14, minute: 0 },
-    { hour: 20, minute: 0 },
-  ],
-  4: [
-    { hour: 8, minute: 0 },
-    { hour: 12, minute: 0 },
-    { hour: 16, minute: 0 },
-    { hour: 20, minute: 30 },
-  ],
+export const tipMinuteFor = (date: string): number =>
+  TIP_WINDOW.from + (seedOf(date) % (TIP_WINDOW.to - TIP_WINDOW.from));
+
+/**
+ * The tip of `date`. Consecutive days walk the pool, so no tip comes back
+ * before the whole pool has been read; both pools are in the same order, so a
+ * day reads the same tip in either language.
+ */
+export const tipForDate = (locale: Locale, date: string): Tip => {
+  const pool = POOL[locale] ?? EN;
+  return pool[dayNumber(date) % pool.length];
 };
 
-export const TIP_FREQUENCIES = [1, 2, 3, 4];
-
-/** The default times for `count` tips a day — the starting point the user then edits. */
-export const tipSlotsFor = (count: number): { hour: number; minute: number }[] =>
-  TIP_SLOTS[count] ?? TIP_SLOTS[2];
+/**
+ * The tips to book from `now`: one a day for `days` days, today's only while
+ * its moment is still ahead. Each moment is built on the local calendar, so a
+ * daylight-saving change keeps it on its wall-clock time.
+ */
+export const upcomingTips = (now: Date, days = TIP_DAYS_AHEAD): { date: string; at: Date }[] => {
+  const out: { date: string; at: Date }[] = [];
+  for (let k = 0; k < days; k++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
+    const date = localDateKey(day);
+    const minute = tipMinuteFor(date);
+    const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minute);
+    if (at.getTime() > now.getTime()) out.push({ date, at });
+  }
+  return out;
+};

@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { BellIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Card, Screen, SectionLabel, SegmentedControl, Switch } from '@/components/ui';
+import { Card, Screen, SectionLabel, Switch } from '@/components/ui';
 import {
   EVENT_GROUPS,
   NOTIFICATION_EVENTS,
@@ -12,10 +12,11 @@ import {
 } from '@/features/notifications/events';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
 import { getEventConfig, syncNotificationEvents } from '@/features/notifications/policies';
-import { TIP_FREQUENCIES, tipSlotsFor } from '@/features/notifications/tips';
+import { TIP_WINDOW } from '@/features/notifications/tips';
 import { StartTimeField } from '@/features/training/components/StartTimeField';
-import { fromHourMinute, toHourMinute } from '@/features/training/schedule';
+import { formatClockTime, fromHourMinute, toHourMinute } from '@/features/training/schedule';
 import { useT } from '@/i18n';
+import { useClockFormat } from '@/lib/useClockFormat';
 import { useTheme } from '@/theme/theme-context';
 import { settings } from '@/lib/storage';
 
@@ -24,6 +25,7 @@ type OpenPicker = number | null;
 
 const EventCard = ({ event }: { event: NotificationEvent }) => {
   const t = useT();
+  const clock = useClockFormat();
   const [cfg, setCfg] = useState<EventConfig>(() => getEventConfig(event));
   const [openPicker, setOpenPicker] = useState<OpenPicker>(null);
 
@@ -34,46 +36,16 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
     void syncNotificationEvents();
   };
 
-  const times = cfg.timesPerDay ?? 2;
-  // A stale `slots` from a different count is ignored until the user edits again.
-  const slots = cfg.slots?.length === times ? cfg.slots : tipSlotsFor(times);
-
-  const setSlot = (index: number, startMinute: number) =>
-    update({
-      slots: slots.map((slot, i) => (i === index ? toHourMinute(startMinute) : slot)),
-    });
-
   const detail = () => {
     switch (event.tuning) {
-      case 'frequency':
+      case 'daily-random':
         return (
-          <>
-            <SectionLabel className="mt-0" label={t('notifEvent.tipsPerDay')} />
-            <SegmentedControl
-              segments={TIP_FREQUENCIES.map((n) => ({ value: String(n), label: String(n) }))}
-              value={String(times)}
-              onChange={(value) => {
-                const next = Number(value);
-                // The slot list must match the count, so a change reseeds it.
-                update({ timesPerDay: next, slots: tipSlotsFor(next) });
-                setOpenPicker(null);
-              }}
-            />
-            <SectionLabel label={t('notifEvent.tipsWhen')} className="mt-5" />
-            {slots.map((slot, i) => (
-              <View key={i} className={i > 0 ? 'mt-1' : ''}>
-                <Text className="text-xs text-ink-400">
-                  {t('notifEvent.tipSlot', { n: i + 1 })}
-                </Text>
-                <StartTimeField
-                  value={fromHourMinute(slot.hour, slot.minute)}
-                  open={openPicker === i}
-                  onToggle={() => setOpenPicker(openPicker === i ? null : i)}
-                  onChange={(startMinute) => setSlot(i, startMinute)}
-                />
-              </View>
-            ))}
-          </>
+          <Text className="text-xs leading-5 text-ink-400">
+            {t('notifEvent.tipsWindow', {
+              from: formatClockTime(TIP_WINDOW.from, clock),
+              to: formatClockTime(TIP_WINDOW.to, clock),
+            })}
+          </Text>
         );
       case 'time':
         return (

@@ -10,11 +10,12 @@ import {
   type NotificationEvent,
 } from './events';
 import { isDailyAtOneTime, scheduleEntries } from './schedule-entries';
-import { tipFor, tipSlotsFor } from './tips';
+import { tipForDate, upcomingTips } from './tips';
 import {
   cancelNotifications,
   ensureNotificationPermission,
   scheduleDaily,
+  scheduleOnce,
   scheduleWeekly,
 } from './service';
 
@@ -28,8 +29,6 @@ import {
 // resolveLocale, not settings.getLocale(): with no explicit choice the UI falls
 // back to the device language, and notification copy must match it.
 const strings = () => (resolveLocale() === 'es' ? es : en);
-
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
 export const getEventConfig = (event: NotificationEvent): EventConfig =>
   settings.getEventConfig<EventConfig>(event.id, event.defaults);
@@ -54,37 +53,25 @@ const reconcile = async (): Promise<void> => {
     if (!masterOn) continue;
     const cfg = getEventConfig(event);
     if (!cfg.enabled) continue;
-    // Frequency events carry their own slots; the rest need real entries.
+    // The daily tip draws its own days; the rest need real entries.
     const entries = scheduleEntries(cfg);
-    if (event.tuning !== 'frequency' && !entries.length) continue;
+    if (event.tuning !== 'daily-random' && !entries.length) continue;
 
     const granted = await ensureNotificationPermission();
     if (!granted) return; // no permission — nothing else can schedule either
 
-    // Tips rotate: one distinct entry per (slot, weekday), so a week of
-    // notifications never says the same thing twice.
-    if (event.tuning === 'frequency') {
-      const times = cfg.timesPerDay ?? 2;
-      // A stale `slots` from a different count would silently drop or duplicate
-      // a tip, so the length decides whether the user's times still apply.
-      const slots = cfg.slots?.length === times ? cfg.slots : tipSlotsFor(times);
+    // One tip a day, each day at its own seeded moment, so a one-shot per day:
+    // a repeating trigger would land at the same time every week. The moments
+    // and the tips are the date's, so booking the run again changes nothing.
+    if (event.tuning === 'daily-random') {
       // Recorded as they land: anything the OS already accepted must stay
       // cancellable even if a later call throws (expo caps pending
       // notifications) — an id we forget can never be unscheduled again.
       const tipIds: string[] = [];
       try {
-        for (const [i, slot] of slots.entries()) {
-          for (const weekday of WEEKDAYS) {
-            tipIds.push(
-              await scheduleWeekly(
-                'reminders',
-                weekday,
-                slot.hour,
-                slot.minute,
-                tipFor(locale, i, weekday),
-              ),
-            );
-          }
+        for (const { date, at } of upcomingTips(new Date())) {
+          const tip = tipForDate(locale, date);
+          tipIds.push(await scheduleOnce('reminders', at, { ...tip, data: { event: event.id } }));
         }
       } finally {
         settings.setEventIds(event.id, tipIds);

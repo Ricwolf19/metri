@@ -1814,11 +1814,8 @@ export const en = {
   'editor.musclesRequired': 'Pick at least one muscle',
   'editor.edit': 'Edit',
   'notifEvent.tipsTitle': 'metri tips',
-  'notifEvent.tipsDesc':
-    'Short, practical notes through the day — technique, recovery, progression.',
-  'notifEvent.tipsPerDay': 'Times per day',
-  'notifEvent.tipsWhen': 'When they land',
-  'notifEvent.tipSlot': 'Tip {n}',
+  'notifEvent.tipsDesc': 'One short, practical note a day: technique, recovery, progression.',
+  'notifEvent.tipsWindow': 'It lands between {from} and {to}, at a different moment each day.',
   'notifEvent.time': 'Time',
   'notifEvent.soonTitle': 'More to come',
   'notifEvent.soonBody': 'Nutrition and metrics get their own reminders once those modules land.',

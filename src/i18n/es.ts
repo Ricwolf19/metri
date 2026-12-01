@@ -1836,11 +1836,8 @@ export const es: Record<TranslationKey, string> = {
   'editor.musclesRequired': 'Elige al menos un músculo',
   'editor.edit': 'Editar',
   'notifEvent.tipsTitle': 'Consejos de metri',
-  'notifEvent.tipsDesc':
-    'Notas cortas y prácticas durante el día — técnica, recuperación, progresión.',
-  'notifEvent.tipsPerDay': 'Veces al día',
-  'notifEvent.tipsWhen': 'Cuándo llegan',
-  'notifEvent.tipSlot': 'Consejo {n}',
+  'notifEvent.tipsDesc': 'Una nota corta y práctica al día: técnica, recuperación, progresión.',
+  'notifEvent.tipsWindow': 'Llega entre las {from} y las {to}, a una hora distinta cada día.',
   'notifEvent.time': 'Hora',
   'notifEvent.soonTitle': 'Más en camino',
   'notifEvent.soonBody':

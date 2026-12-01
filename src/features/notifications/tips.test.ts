@@ -1,53 +1,98 @@
 import { describe, expect, it } from 'vitest';
 
-import { TIP_FREQUENCIES, TIP_SLOTS, tipFor } from './tips';
+import { TIP_DAYS_AHEAD, TIP_WINDOW, tipForDate, tipMinuteFor, upcomingTips } from './tips';
 
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 const LOCALES = ['en', 'es'] as const;
 
-describe('tip rotation', () => {
-  it.each(TIP_FREQUENCIES)('never repeats a tip in a week at %i per day', (perDay) => {
-    const slots = TIP_SLOTS[perDay];
-    for (const locale of LOCALES) {
-      const titles = slots.flatMap((_, slot) =>
-        WEEKDAYS.map((weekday) => tipFor(locale, slot, weekday).title),
-      );
-      expect(new Set(titles).size).toBe(titles.length);
+/** `n` consecutive 'YYYY-MM-DD' keys from 2026-12-01. */
+const days = (n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const d = new Date(2026, 11, 1 + i);
+    const p = (v: number) => String(v).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  });
+
+describe('tip of the day', () => {
+  // A booked run must never say the same thing twice: each pool holds at least
+  // a run's worth of tips, and consecutive days walk it.
+  it.each(LOCALES)('never repeats a tip inside a booked run (%s)', (locale) => {
+    for (const start of [0, 9, 23]) {
+      const run = days(start + TIP_DAYS_AHEAD).slice(start);
+      const titles = run.map((d) => tipForDate(locale, d).title);
+      expect(new Set(titles).size).toBe(TIP_DAYS_AHEAD);
     }
   });
 
-  it('returns the same tip for the same slot and weekday', () => {
-    expect(tipFor('en', 1, 3)).toEqual(tipFor('en', 1, 3));
+  it('walks both languages in step, so a day reads the same tip in either', () => {
+    const run = days(80);
+    const period = (locale: (typeof LOCALES)[number]) =>
+      run.findIndex(
+        (d, i) => i > 0 && tipForDate(locale, d).title === tipForDate(locale, run[0]).title,
+      );
+    expect(period('en')).toBeGreaterThanOrEqual(TIP_DAYS_AHEAD);
+    expect(period('es')).toBe(period('en'));
   });
 
-  it('gives each locale its own copy', () => {
-    expect(tipFor('es', 0, 1).title).not.toBe(tipFor('en', 0, 1).title);
-  });
-
-  it('carries a title and a body for every scheduled entry', () => {
+  it('carries a title and a body every day', () => {
     for (const locale of LOCALES) {
-      for (const slot of TIP_SLOTS[Math.max(...TIP_FREQUENCIES)].keys()) {
-        for (const weekday of WEEKDAYS) {
-          const tip = tipFor(locale, slot, weekday);
-          expect(tip.title.length).toBeGreaterThan(0);
-          expect(tip.body.length).toBeGreaterThan(0);
-        }
+      for (const d of days(60)) {
+        const tip = tipForDate(locale, d);
+        expect(tip.title.length).toBeGreaterThan(0);
+        expect(tip.body.length).toBeGreaterThan(0);
       }
     }
   });
 });
 
-describe('tip slots', () => {
-  it('defines one table entry per selectable frequency', () => {
-    expect(Object.keys(TIP_SLOTS).map(Number).sort()).toEqual([...TIP_FREQUENCIES].sort());
+describe('tipMinuteFor', () => {
+  it('lands inside the daytime window', () => {
+    for (const d of days(400)) {
+      const minute = tipMinuteFor(d);
+      expect(Number.isInteger(minute)).toBe(true);
+      expect(minute).toBeGreaterThanOrEqual(TIP_WINDOW.from);
+      expect(minute).toBeLessThan(TIP_WINDOW.to);
+    }
   });
 
-  it.each(TIP_FREQUENCIES)('spreads %i slots across the waking day', (perDay) => {
-    const slots = TIP_SLOTS[perDay];
-    expect(slots).toHaveLength(perDay);
-    const minutes = slots.map((s) => s.hour * 60 + s.minute);
-    expect(minutes).toEqual([...minutes].sort((a, b) => a - b));
-    expect(Math.min(...slots.map((s) => s.hour))).toBeGreaterThanOrEqual(7);
-    expect(Math.max(...slots.map((s) => s.hour))).toBeLessThanOrEqual(21);
+  // Seeded by the date: a reconcile re-run must book the day at the same moment.
+  it('gives a date the same moment every time', () => {
+    expect(tipMinuteFor('2026-12-03')).toBe(tipMinuteFor('2026-12-03'));
+  });
+
+  it('moves from day to day across the whole window', () => {
+    const minutes = days(60).map(tipMinuteFor);
+    expect(new Set(minutes).size).toBeGreaterThan(50);
+    const span = TIP_WINDOW.to - TIP_WINDOW.from;
+    expect(Math.min(...minutes)).toBeLessThan(TIP_WINDOW.from + span / 4);
+    expect(Math.max(...minutes)).toBeGreaterThan(TIP_WINDOW.to - span / 4);
+  });
+});
+
+describe('upcomingTips', () => {
+  const at = (key: string) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d, 0, tipMinuteFor(key));
+  };
+
+  it('books one a day, each at its own moment', () => {
+    const run = upcomingTips(new Date(2026, 11, 1, 0, 1));
+    expect(run.map((t) => t.date)).toEqual(days(TIP_DAYS_AHEAD));
+    for (const tip of run) expect(tip.at).toEqual(at(tip.date));
+  });
+
+  it("books today's only while its moment is still ahead", () => {
+    const moment = at('2026-12-01');
+    const before = upcomingTips(new Date(moment.getTime() - 60_000));
+    expect(before[0].date).toBe('2026-12-01');
+    const after = upcomingTips(new Date(moment.getTime() + 60_000));
+    expect(after[0].date).toBe('2026-12-02');
+    expect(after).toHaveLength(TIP_DAYS_AHEAD - 1);
+  });
+
+  // The same day booked again lands where it was: nothing doubles, nothing moves.
+  it('gives a re-run the same moments', () => {
+    const first = upcomingTips(new Date(2026, 11, 1, 8, 0));
+    const later = upcomingTips(new Date(2026, 11, 1, 8, 30));
+    expect(later.map((t) => t.at.getTime())).toEqual(first.map((t) => t.at.getTime()));
   });
 });

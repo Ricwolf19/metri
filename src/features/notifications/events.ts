@@ -25,10 +25,11 @@ export const RETIRED_EVENT_IDS = [
 
 /**
  * What the settings card offers beyond on/off:
- * - `frequency` — how many times a day it fires, and when each one lands.
- * - `time`      — a single time of day.
+ * - `time`         — a single time of day.
+ * - `daily-random` — nothing: once a day, at a moment of the daytime window
+ *   (`TIP_WINDOW`) that changes from day to day.
  */
-type EventTuning = 'frequency' | 'time';
+type EventTuning = 'time' | 'daily-random';
 
 /** Section of the settings screen: what the notification IS, not what it does. */
 export type EventGroup = 'knowledge' | 'reminders';
@@ -39,10 +40,6 @@ export type EventConfig = {
   minute: number;
   /** Days it fires, expo-numbered (1 = Sun … 7 = Sat); all 7 = daily. */
   weekdays: number[];
-  /** `frequency` events only: how many times a day they fire. */
-  timesPerDay?: number;
-  /** `frequency` events only: when each of those fires — one entry per time. */
-  slots?: { hour: number; minute: number }[];
 };
 
 export type NotificationEvent = {
@@ -68,8 +65,9 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     // they stay as the fallback the scheduler never normally reaches.
     notifTitleKey: 'notifEvent.tipsTitle',
     notifBodyKey: 'notifEvent.tipsDesc',
-    tuning: 'frequency',
-    defaults: { enabled: true, hour: 10, minute: 0, weekdays: ALL_DAYS, timesPerDay: 2 },
+    tuning: 'daily-random',
+    // The time fields are not read: each day draws its own moment (`tipMinuteFor`).
+    defaults: { enabled: true, hour: 9, minute: 0, weekdays: ALL_DAYS },
   },
   {
     id: 'weigh-in',
