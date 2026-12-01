@@ -6,6 +6,7 @@ export { BrandMark } from './BrandMark';
 export { BadgeRow } from './BadgeRow';
 export { Button } from './Button';
 export { Card, CARD_SLICE } from './Card';
+export { Carousel, type CarouselPage } from './Carousel';
 export { ClampedText } from './ClampedText';
 export { DatePicker } from './DatePicker';
 export { DialogProvider, useDialog } from './Dialog';
