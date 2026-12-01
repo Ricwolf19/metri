@@ -204,7 +204,7 @@ const WorkoutSession = () => {
   // The docked unit sits under the scroll view; a focused field must clear it.
   const [dockHeight, setDockHeight] = useState(0);
   const blocking = useBlockingTask<'finishing' | 'discarding'>();
-  // One finish per session: the last check and a tap on the bar can land together.
+  // One finish per session: the last set's check and the header's can land together.
   const finishing = useRef(false);
 
   const day = workoutDayId ? getWorkoutDay(workoutDayId) : null;

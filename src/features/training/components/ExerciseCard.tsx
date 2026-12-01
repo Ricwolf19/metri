@@ -468,7 +468,7 @@ export const ExerciseCard = ({
   // ± tap keeps the plates; the sheet is the one caller that hands its own `load`.
   const patchDraft = (key: DraftKey, patch: Partial<RowDraft>) => {
     const next = { ...freshDraft(key), ...patch };
-    // A typed total or per-hand number stops at the cap (per-side is capped in `setSide`).
+    // A total or per-hand number (± or Use) stops at the cap (per-side is capped in `setSide`).
     if ('weight' in patch && !('side' in patch) && !perSide) {
       const typed = parseDecimal(next.weight);
       if (typed != null) {
@@ -479,7 +479,7 @@ export const ExerciseCard = ({
     const renumbered = ('weight' in patch || 'side' in patch) && !('load' in patch);
     writeDraft(workoutLogId, key, renumbered ? { ...next, load: deriveFor(next) } : next);
   };
-  /** Per-side typing: the total follows. */
+  /** A side the ± set (or its snap): the total follows. */
   const setSide = (key: DraftKey, text: string) => {
     const typed = parseDecimal(text);
     const side = typed == null ? null : clampInput('perSide', typed, unit);
