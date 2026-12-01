@@ -28,8 +28,9 @@ export const RETIRED_EVENT_IDS = [
  * - `weekly`       — the weekdays it fires on, and one time of day.
  * - `daily-random` — nothing: once a day, at a moment of the daytime window
  *   (`TIP_WINDOW`) that changes from day to day.
- * - `monthly`      — the day of the month it fires on (1–28, a day every month
- *   has), and one time of day.
+ * - `monthly`      — how many times a month (1–4), the day of the month of the
+ *   first (1–28, a day every month has; the rest spread evenly after it), and one
+ *   time of day.
  */
 type EventTuning = 'weekly' | 'daily-random' | 'monthly';
 
@@ -44,8 +45,10 @@ export type EventConfig = {
   /** `weekly` events: the days it fires, expo-numbered (1 = Sun … 7 = Sat); all 7 = daily.
    * The lifter's own pick, never moved by anything else. */
   weekdays: number[];
-  /** `monthly` events: the day of the month (1–28, `monthDayOf`). */
+  /** `monthly` events: the day of the month of the first (1–28, `monthDayOf`). */
   monthDay: number;
+  /** `monthly` events: how many times a month, 1–4 (`timesPerMonthOf`), spread from `monthDay`. */
+  timesPerMonth: number;
 };
 
 export type NotificationEvent = {
@@ -73,7 +76,14 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     notifBodyKey: 'notifEvent.tipsDesc',
     tuning: 'daily-random',
     // The time fields are not read: each day draws its own moment (`tipMinuteFor`).
-    defaults: { enabled: true, hour: 9, minute: 0, weekdays: ALL_DAYS, monthDay: 1 },
+    defaults: {
+      enabled: true,
+      hour: 9,
+      minute: 0,
+      weekdays: ALL_DAYS,
+      monthDay: 1,
+      timesPerMonth: 1,
+    },
   },
   {
     id: 'weigh-in',
@@ -85,7 +95,14 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     tuning: 'weekly',
     // Three mornings a week, first thing — the same conditions each time, and the
     // three weigh-ins a week the weekly average needs to be judged (owner's call, 2026-12-01).
-    defaults: { enabled: true, hour: 7, minute: 30, weekdays: [2, 4, 6], monthDay: 1 },
+    defaults: {
+      enabled: true,
+      hour: 7,
+      minute: 30,
+      weekdays: [2, 4, 6],
+      monthDay: 1,
+      timesPerMonth: 1,
+    },
   },
   {
     id: 'measurements',
@@ -95,9 +112,9 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     notifTitleKey: 'notif.measureTitle',
     notifBodyKey: 'notif.measureBody',
     tuning: 'monthly',
-    // Once a month, the tape: the change between two weigh-ins is too small to measure
-    // (owner's call, 2026-12-01). The first of the month, at the weigh-in's hour.
-    defaults: { enabled: true, hour: 7, minute: 30, weekdays: [], monthDay: 1 },
+    // The tape changes too slowly to read between weigh-ins: once a month by default, up to
+    // four times (owner's call, 2026-12-01). The first of the month, at the weigh-in's hour.
+    defaults: { enabled: true, hour: 7, minute: 30, weekdays: [], monthDay: 1, timesPerMonth: 1 },
   },
 ];
 

@@ -15,6 +15,9 @@ import { getEventConfig, syncNotificationEvents } from '@/features/notifications
 import {
   MONTH_DAY_MAX,
   monthDayOf,
+  monthDaysOf,
+  TIMES_PER_MONTH_MAX,
+  timesPerMonthOf,
   toggleWeekday,
 } from '@/features/notifications/schedule-entries';
 import { TIP_WINDOW } from '@/features/notifications/tips';
@@ -22,8 +25,10 @@ import { StartTimeField } from '@/features/training/components/StartTimeField';
 import { WeekdayChips } from '@/features/training/components/WeekdayChips';
 import { formatClockTime, fromHourMinute, toHourMinute } from '@/features/training/schedule';
 import { useT } from '@/i18n';
+import { listSeparator } from '@/lib/number-format';
 import { settings } from '@/lib/storage';
 import { useClockFormat } from '@/lib/useClockFormat';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
 /** A control's name inside a card: the form fields' label, never a section heading. */
 const FieldLabel = ({ label, className }: { label: string; className?: string }) => (
@@ -40,6 +45,7 @@ const FieldLabel = ({ label, className }: { label: string; className?: string })
 
 const EventCard = ({ event }: { event: NotificationEvent }) => {
   const t = useT();
+  const { style } = useNumberFormat();
   const clock = useClockFormat();
   const [cfg, setCfg] = useState<EventConfig>(() => getEventConfig(event));
   const [timeOpen, setTimeOpen] = useState(false);
@@ -63,10 +69,23 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
           </Text>
         );
       case 'monthly': {
-        const dayLabel = t('notifEvent.monthDay');
+        const timesLabel = t('notifEvent.timesPerMonth');
+        const times = timesPerMonthOf(cfg);
+        const dayLabel = t(times > 1 ? 'notifEvent.firstMonthDay' : 'notifEvent.monthDay');
         return (
           <>
-            <FieldLabel label={dayLabel} />
+            <FieldLabel label={timesLabel} />
+            <View className="mt-2">
+              <Stepper
+                value={times}
+                min={1}
+                max={TIMES_PER_MONTH_MAX}
+                onChange={(timesPerMonth) => update({ timesPerMonth })}
+                decLabel={t('common.decreaseNamed', { label: timesLabel })}
+                incLabel={t('common.increaseNamed', { label: timesLabel })}
+              />
+            </View>
+            <FieldLabel label={dayLabel} className="mt-5" />
             <View className="mt-2">
               <Stepper
                 value={monthDayOf(cfg)}
@@ -77,6 +96,11 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
                 incLabel={t('common.increaseNamed', { label: dayLabel })}
               />
             </View>
+            {times > 1 ? (
+              <Text className="mt-2 text-xs leading-5 text-ink-400">
+                {t('notifEvent.monthDays', { days: monthDaysOf(cfg).join(listSeparator(style)) })}
+              </Text>
+            ) : null}
             <FieldLabel label={t('notifEvent.time')} className="mt-5" />
             <StartTimeField
               value={fromHourMinute(cfg.hour, cfg.minute)}

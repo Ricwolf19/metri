@@ -192,7 +192,10 @@ export const es: Record<TranslationKey, string> = {
     'Los días que elijas, a la misma hora, para que cada pesaje se tome en las mismas condiciones.',
   'notifEvent.measureTitle': 'Medidas corporales',
   'notifEvent.measureDesc':
-    'Una vez al mes, la cinta en los mismos sitios: entre dos pesajes el cambio es demasiado pequeño para medirlo.',
+    'De una a cuatro veces al mes, la cinta en los mismos sitios: entre dos pesajes el cambio es demasiado pequeño para medirlo.',
+  'notifEvent.timesPerMonth': 'Veces al mes',
+  'notifEvent.firstMonthDay': 'Primer día del mes',
+  'notifEvent.monthDays': 'Los días {days} de cada mes.',
   'notifEvent.monthDay': 'Día del mes',
   'notif.measureTitle': 'Día de medidas',
   'notif.measureBody': 'Toma tus medidas con la cinta y regístralas.',

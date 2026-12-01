@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest';
 
-import { isDailyAtOneTime, monthDayOf, scheduleEntries, toggleWeekday } from './schedule-entries';
+import {
+  isDailyAtOneTime,
+  monthDayOf,
+  monthDaysOf,
+  scheduleEntries,
+  timesPerMonthOf,
+  toggleWeekday,
+} from './schedule-entries';
 
 describe('scheduleEntries', () => {
   it('fans a single time out over the weekdays', () => {
     expect(
-      scheduleEntries({ enabled: true, hour: 7, minute: 30, weekdays: [2, 5], monthDay: 1 }),
+      scheduleEntries({
+        enabled: true,
+        hour: 7,
+        minute: 30,
+        weekdays: [2, 5],
+        monthDay: 1,
+        timesPerMonth: 1,
+      }),
     ).toEqual([
       { weekday: 2, hour: 7, minute: 30 },
       { weekday: 5, hour: 7, minute: 30 },
@@ -21,6 +35,7 @@ describe('scheduleEntries', () => {
         minute: 0,
         weekdays: [5, 2, 5, 0, 8, 2.5],
         monthDay: 1,
+        timesPerMonth: 1,
       }),
     ).toEqual([
       { weekday: 2, hour: 9, minute: 0 },
@@ -62,5 +77,27 @@ describe('monthDayOf', () => {
     expect(monthDayOf({ monthDay: 0 })).toBe(1);
     expect(monthDayOf({ monthDay: 2.5 })).toBe(1);
     expect(monthDayOf({ monthDay: undefined as unknown as number })).toBe(1);
+  });
+});
+
+describe('monthDaysOf', () => {
+  // Owner's call, 2026-12-01: the tape one to four times a month, evenly spread.
+  it('spreads the times evenly from the first day', () => {
+    expect(monthDaysOf({ monthDay: 1, timesPerMonth: 1 })).toEqual([1]);
+    expect(monthDaysOf({ monthDay: 1, timesPerMonth: 2 })).toEqual([1, 15]);
+    expect(monthDaysOf({ monthDay: 1, timesPerMonth: 3 })).toEqual([1, 10, 20]);
+    expect(monthDaysOf({ monthDay: 1, timesPerMonth: 4 })).toEqual([1, 8, 15, 22]);
+  });
+
+  it('wraps past the 28th, in calendar order', () => {
+    expect(monthDaysOf({ monthDay: 20, timesPerMonth: 2 })).toEqual([6, 20]);
+    expect(monthDaysOf({ monthDay: 28, timesPerMonth: 4 })).toEqual([7, 14, 21, 28]);
+  });
+
+  it('clamps the count to 1–4 and falls back to once on a broken value', () => {
+    expect(timesPerMonthOf({ timesPerMonth: 9 })).toBe(4);
+    expect(timesPerMonthOf({ timesPerMonth: 0 })).toBe(1);
+    expect(timesPerMonthOf({ timesPerMonth: 1.5 })).toBe(1);
+    expect(timesPerMonthOf({ timesPerMonth: undefined as unknown as number })).toBe(1);
   });
 });

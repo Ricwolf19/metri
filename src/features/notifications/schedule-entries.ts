@@ -24,6 +24,30 @@ export const MONTH_DAY_MAX = 28;
 export const monthDayOf = (cfg: Pick<EventConfig, 'monthDay'>): number =>
   Number.isInteger(cfg.monthDay) ? Math.min(MONTH_DAY_MAX, Math.max(1, cfg.monthDay)) : 1;
 
+/** How often a `monthly` event may land in a month. */
+export const TIMES_PER_MONTH_MAX = 4;
+
+/** Times a month for a `monthly` event, clamped to 1–4; stored JSON may hold anything. */
+export const timesPerMonthOf = (cfg: Pick<EventConfig, 'timesPerMonth'>): number =>
+  Number.isInteger(cfg.timesPerMonth)
+    ? Math.min(TIMES_PER_MONTH_MAX, Math.max(1, cfg.timesPerMonth))
+    : 1;
+
+/**
+ * The days of the month a `monthly` event lands on: the first on `monthDay`, the
+ * rest spread evenly over the 28 days every month has (twice: 1 and 15; four
+ * times: 1, 8, 15, 22), wrapping past the 28th, in calendar order.
+ */
+export const monthDaysOf = (cfg: Pick<EventConfig, 'monthDay' | 'timesPerMonth'>): number[] => {
+  const first = monthDayOf(cfg) - 1;
+  const times = timesPerMonthOf(cfg);
+  const days = Array.from(
+    { length: times },
+    (_, k) => ((first + Math.round((k * MONTH_DAY_MAX) / times)) % MONTH_DAY_MAX) + 1,
+  );
+  return [...new Set(days)].sort((a, b) => a - b);
+};
+
 /** True when the entries collapse to one daily time (all 7 weekdays, same hour:minute). */
 export const isDailyAtOneTime = (entries: readonly FiringEntry[]): boolean => {
   if (entries.length !== 7) return false;

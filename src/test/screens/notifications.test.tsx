@@ -118,6 +118,19 @@ describe('the notifications screen', () => {
     expect(mockSync).toHaveBeenCalled();
   });
 
+  it('measures up to four times a month, and says on which days', async () => {
+    await renderWithProviders(<Notifications />);
+    const more = screen.getByRole('button', { name: 'Increase Times a month' });
+    await fireEvent.press(more);
+    await fireEvent.press(more);
+    await fireEvent.press(more);
+    expect(
+      settings.getEventConfig<{ timesPerMonth: number }>('measurements', { timesPerMonth: 0 }),
+    ).toEqual(expect.objectContaining({ timesPerMonth: 4 }));
+    expect(screen.getByText('On days 1, 8, 15, 22 of each month.')).toBeTruthy();
+    expect(screen.getByText('First day of the month')).toBeTruthy();
+  });
+
   it('hides every event with the master switch off, and keeps the calendar', async () => {
     await renderWithProviders(<Notifications />);
     await fireEvent.press(switchNamed('Allow notifications'));

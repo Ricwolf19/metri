@@ -197,6 +197,13 @@ describe('body measurements', () => {
     expect(mocks.monthly).toEqual([{ day: 28, hour: 20, minute: 15, title: MEASURE }]);
   });
 
+  it('lands up to four times a month, one trigger per day', async () => {
+    mocks.configs.set('measurements', { monthDay: 1, timesPerMonth: 4, hour: 7, minute: 30 });
+    await syncNotificationEvents();
+    expect(mocks.monthly.map((m) => m.day)).toEqual([1, 8, 15, 22]);
+    expect(mocks.ids.get('measurements')).toHaveLength(4);
+  });
+
   it('schedules nothing when switched off, and cancels what it had', async () => {
     mocks.configs.set('measurements', { enabled: false });
     mocks.ids.set('measurements', ['old-m']);

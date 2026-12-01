@@ -10,7 +10,7 @@ import {
   type EventConfig,
   type NotificationEvent,
 } from './events';
-import { isDailyAtOneTime, monthDayOf, scheduleEntries } from './schedule-entries';
+import { isDailyAtOneTime, monthDaysOf, scheduleEntries } from './schedule-entries';
 import { tipForDate, upcomingTips } from './tips';
 import {
   cancelNotifications,
@@ -96,9 +96,10 @@ const reconcile = async (prompt: boolean): Promise<void> => {
     const ids: string[] = [];
     try {
       if (event.tuning === 'monthly') {
-        ids.push(
-          await scheduleMonthly('reminders', monthDayOf(cfg), cfg.hour, cfg.minute, content),
-        );
+        // One repeating trigger per day of the month it lands on (up to four).
+        for (const day of monthDaysOf(cfg)) {
+          ids.push(await scheduleMonthly('reminders', day, cfg.hour, cfg.minute, content));
+        }
       } else if (isDailyAtOneTime(entries)) {
         ids.push(await scheduleDaily('reminders', entries[0].hour, entries[0].minute, content));
       } else {

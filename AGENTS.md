@@ -715,16 +715,18 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user tunes
   but never extends. Each carries a `group` (`body` | `learning`, the settings sections) and a
   `tuning` that decides its controls: `weekly` (the weekdays it fires on, at least
-  one, and one time of day), `daily-random` (nothing but on/off), `monthly` (a day of the month,
-  1–28 so no month skips it — `monthDayOf` clamps a stored value — and one time of day; one
-  OS `MONTHLY` trigger). Every event defaults ON, like
+  one, and one time of day), `daily-random` (nothing but on/off), `monthly` (how many times a
+  month, 1–4 — `timesPerMonthOf` — the day of the month of the first, 1–28 so no month skips it
+  — `monthDayOf` clamps a stored value — with the rest spread evenly over 28 days from it,
+  `monthDaysOf`: twice is the 1st and 15th, four times the 1st, 8th, 15th and 22nd — and one
+  time of day; one OS `MONTHLY` trigger per day). Every event defaults ON, like
   the master switch (owner's call, 2026-12-01); the OS permission is still asked only when one is
   first due. The weigh-in is `weekly`, Monday, Wednesday and Friday at 07:30 by default — three,
   the weigh-ins a week the weekly average needs to be judged (owner's call, 2026-12-01) — and its
   days are the lifter's own pick: starting a nutrition phase no longer moves them to its check-in
-  weekday; a config saved earlier keeps its own days. Body measurements is `monthly`, the 1st at
-  07:30 by default (owner's call, 2026-12-01: the tape changes too slowly to read between
-  weigh-ins).
+  weekday; a config saved earlier keeps its own days. Body measurements is `monthly`, once on the 1st at
+  07:30 by default and up to four times a month (owner's call, 2026-12-01: the tape changes too
+  slowly to read between weigh-ins).
   The notifications screen is one section per subject (owner's call, 2026-12-01: the screen read
   as one undivided list): "All notifications" (the master switch), each `EVENT_GROUPS` entry
   (`SectionLabel` + its hint), then "Phone calendar", which is no notification and outlives the

@@ -195,7 +195,10 @@ export const en = {
     'On the days you pick, at the same time, so every weigh-in is taken under the same conditions.',
   'notifEvent.measureTitle': 'Body measurements',
   'notifEvent.measureDesc':
-    'Once a month, the tape on the same sites: between two weigh-ins the change is too small to measure.',
+    'One to four times a month, the tape on the same sites: between two weigh-ins the change is too small to measure.',
+  'notifEvent.timesPerMonth': 'Times a month',
+  'notifEvent.firstMonthDay': 'First day of the month',
+  'notifEvent.monthDays': 'On days {days} of each month.',
   'notifEvent.monthDay': 'Day of the month',
   'notif.measureTitle': 'Measurement day',
   'notif.measureBody': 'Take your tape measurements and log them.',
