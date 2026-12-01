@@ -97,6 +97,7 @@ const input = (over: Partial<Input> = {}): Input => ({
   unit: 'kg',
   effortMode: 'rir',
   previousWeek: { groups: [{ sets: 3, reps: 8, rirMin: 3, rirMax: 3 }], otherPhase: null },
+  enabled: true,
   ...over,
 });
 
@@ -176,6 +177,26 @@ describe('useSetSuggestion', () => {
       }),
     });
     expect(result.current).toEqual({ live: null, objective: null });
+  });
+
+  // The built-in programs and a session with no program never turn it on; a custom one does
+  // through its switch (`useSuggestionSetting`), off until then.
+  it('reads no history, hints nothing and keeps the objective plain while off', async () => {
+    const { result, rerender } = await renderHook((props: Input) => useSetSuggestion(props), {
+      initialProps: input({ enabled: false }),
+    });
+    expect(result.current.live).toBeNull();
+    // The line still compares the plans, without a direction to follow.
+    expect(result.current.objective).toMatchObject({ diff: { kind: 'effort' }, direction: null });
+    await rerender({ ...afterSetOne(), enabled: false });
+    expect(result.current.live).toBeNull();
+    expect(mockHistory).not.toHaveBeenCalled();
+
+    // Switched on mid-session: the next render reads the history and hints.
+    await rerender(afterSetOne());
+    expect(mockHistory).toHaveBeenCalledTimes(1);
+    expect(result.current.live?.suggestion).toMatchObject({ kind: 'load', weightKg: 102.5 });
+    expect(result.current.objective).toMatchObject({ direction: 'aBitHeavier' });
   });
 
   it('reads a machine built the other way as no history at all', async () => {

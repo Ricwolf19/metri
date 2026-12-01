@@ -1,14 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 import type { LoadDetail, PlannedSlot, SetLog } from '@/db/schema';
-import { settings } from '@/lib/storage';
+import { SettingKeys, settings, storage } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { NO_EFFORT } from '../effort-mode';
 import type { SuggestionHistory } from '../set-suggestion';
+import { useSuggestionSetting } from '../useSuggestionSetting';
 import { clearSessionDrafts, type Effort } from '../workout-drafts';
 import { ExerciseCard } from './ExerciseCard';
 
@@ -115,6 +116,7 @@ const element = (props: Partial<Props> = {}) => (
     priorShared={0}
     previousWeek={null}
     prefill
+    suggest
     effortMode="rir"
     facts={{ equipment: 'dumbbell', unilateral: false }}
     loadSetting={null}
@@ -371,6 +373,66 @@ describe('ExerciseCard', () => {
       expect(
         screen.getByText('This week RIR 2 (last week RIR 3): add a little weight'),
       ).toBeTruthy();
+    });
+  });
+
+  // Owner's call, 2026-12-01: never on a built-in program, a switch (off until turned on)
+  // on a custom one. The card is fed the way the workout screen feeds it.
+  describe('the suggestion switch', () => {
+    const RIR_2 = { ...PLANNED, setGroups: [{ sets: 3, reps: 8, rirMin: 2, rirMax: 2 }] };
+    const LAST_WEEK = {
+      groups: [{ sets: 3, reps: 8, rirMin: 3, rirMax: 3 }],
+      otherPhase: null,
+    };
+
+    const Session = ({ templateId }: { templateId: string | null }) =>
+      element({
+        planned: RIR_2,
+        previousWeek: LAST_WEEK,
+        suggest: useSuggestionSetting(templateId).enabled,
+      });
+
+    const switchOn = async (templateId: string) => {
+      const { result } = await renderHook(() => useSuggestionSetting(templateId));
+      await act(() => result.current.setEnabled(true));
+    };
+
+    /** No hint on any row, and the objective compares the plans without a direction. */
+    const expectOff = () => {
+      expect(screen.queryAllByText(/^≈ /)).toHaveLength(0);
+      expect(screen.getByText('This week RIR 2 (last week RIR 3)')).toBeTruthy();
+    };
+
+    beforeEach(() => {
+      storage.remove(SettingKeys.setSuggestion);
+    });
+
+    it('is off on a custom program until its switch is turned on', async () => {
+      await renderWithProviders(<Session templateId="my-program" />);
+      expectOff();
+    });
+
+    it('hints on a custom program with its switch on', async () => {
+      await switchOn('my-program');
+      await renderWithProviders(<Session templateId="my-program" />);
+      expect(screen.getByText('≈ 22.5 kg × 8 @ RIR 2 · from set 2 today')).toBeTruthy();
+      expect(
+        screen.getByText('This week RIR 2 (last week RIR 3): add a little weight'),
+      ).toBeTruthy();
+    });
+
+    it.each(['metri-foundations', 'metri-progression', 'metri-home-3'])(
+      'never hints on the built-in %s, whatever is stored',
+      async (preset) => {
+        storage.set(SettingKeys.setSuggestion, JSON.stringify([preset]));
+        await renderWithProviders(<Session templateId={preset} />);
+        expectOff();
+      },
+    );
+
+    it('never hints in a session with no program', async () => {
+      await renderWithProviders(<Session templateId={null} />);
+      expectOff();
     });
   });
 

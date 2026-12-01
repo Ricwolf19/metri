@@ -85,6 +85,7 @@ import { expandRows } from '@/features/training/set-rows';
 import { muscleIndex } from '@/features/training/stats.repo';
 import { priorSharedSets } from '@/features/training/strength';
 import { useSetPrefill } from '@/features/training/useSetPrefill';
+import { useSuggestionSetting } from '@/features/training/useSuggestionSetting';
 import { prefillSourceKey } from '@/features/training/variants';
 import { readFocusSlot, writeFocusSlot, type Effort } from '@/features/training/workout-drafts';
 import { useI18n, useT } from '@/i18n';
@@ -214,6 +215,9 @@ const WorkoutSession = () => {
   // A beginner's Foundations session opens its sets empty unless the lifter
   // switched prefill on in Settings.
   const { enabled: prefill } = useSetPrefill(enrollment?.programId);
+  // The set suggestion: off on the built-in programs and with no program, a
+  // switch (off until turned on) on a custom one. Live, like the effort mode.
+  const { enabled: suggest } = useSuggestionSetting(enrollment?.programId);
   const { data: sets } = useLiveQuery(setLogsQuery(typeof id === 'string' ? id : ''), [id]);
 
   // Prefill source per snapshot slot, keyed by the exercise ON the slot and
@@ -941,6 +945,7 @@ const WorkoutSession = () => {
               )}
               previousWeek={current.slotId === focusedSlotId ? previousWeek : null}
               prefill={prefill}
+              suggest={suggest}
               effortMode={effortMode}
               facts={factsById.get(current.exerciseId) ?? null}
               loadSetting={settingById.get(current.exerciseId) ?? null}

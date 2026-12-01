@@ -21,6 +21,7 @@ import {
   Screen,
   SCREEN_GUTTER,
   SectionLabel,
+  Switch,
   TextLink,
   useDialog,
 } from '@/components/ui';
@@ -48,6 +49,7 @@ import {
   scheduleLabel,
 } from '@/features/training/labels';
 import { getProgram, getProgramTree } from '@/features/training/programs.repo';
+import { useSuggestionSetting } from '@/features/training/useSuggestionSetting';
 import { programSheetHtml } from '@/features/print/program-sheet';
 import { programSheetInput } from '@/features/print/program-sheet-data';
 import { usePdfActions } from '@/features/print/usePdfActions';
@@ -78,6 +80,8 @@ const ProgramDetail = () => {
   const { style: numberStyle } = useNumberFormat();
   const pdf = usePdfActions();
   const programId = typeof id === 'string' ? id : '';
+  // A device setting per program, offered on custom programs only: never a built-in one.
+  const suggestion = useSuggestionSetting(programId);
 
   const { data: enrollments } = useLiveQuery(activeEnrollmentQuery(user?.id ?? ''), [user?.id]);
   const enrollment = enrollments[0] ?? null;
@@ -318,6 +322,27 @@ const ProgramDetail = () => {
             {t(EFFORT_MODE_COPY[effortMode].description)}
           </Text>
         </View>
+      ) : null}
+
+      {/* Offered whether or not the program runs: saved on the flip, and an open session follows it. */}
+      {suggestion.offered ? (
+        <Card className="mt-6">
+          <View className="flex-row items-center gap-4">
+            <View className="min-w-0 flex-1">
+              <Text className="text-sm font-sans-medium text-ink-100">
+                {t('program.setSuggestion')}
+              </Text>
+              <Text className="mt-0.5 text-[11px] leading-4 text-ink-500">
+                {t('program.setSuggestionHint')}
+              </Text>
+            </View>
+            <Switch
+              value={suggestion.enabled}
+              onValueChange={suggestion.setEnabled}
+              accessibilityLabel={t('program.setSuggestion')}
+            />
+          </View>
+        </Card>
       ) : null}
 
       <View className="mt-6 gap-3">

@@ -856,7 +856,15 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   compare (`comparableGain`).
 - **The suggestion is a hint, never a fill** (`set-suggestion.ts`): one line on the live row
   ("≈ 62.5 kg × 8 @ RIR 2 · from set 1 today") and a Use button that fills weight and reps,
-  never the effort. Set 1 from the 3 most recent comparable sessions of the last 16 weeks
+  never the effort. **It shows only on a CUSTOM program whose switch is on** (owner's call,
+  2026-12-01: on the built-in plans it read lighter than the lifter's last session, and their
+  sheets progress by reps and effort, the lifter's call): never on a preset
+  (`isPresetProgram`, every `PROGRAM_SEEDS` id) nor in a session with no program
+  (`suggestionOffered` / `suggestionEnabled`). The switch sits on the program screen beside the
+  effort mode, OFF by default, a DEVICE setting per template id (`training.setSuggestion`, a
+  JSON list, read through `useSuggestionSetting`); the workout screen reads it live, like the
+  effort mode. Off, no row carries the line (the row keeps one height from set to set), the
+  history is never read, and the week objective drops its direction words. Set 1 from the 3 most recent comparable sessions of the last 16 weeks
   (`suggestionHistory`, normalised for the sets before it, their rests and the work already
   done on the same muscle groups, `priorSharedSets`); set 2 on from the set just logged,
   keeping its weight while it is on target; the same-weight cue (`isSameWeightCue`, "Mismo
@@ -864,15 +872,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`load-rounding.ts`: the bar plus 1.25 kg / 2.5 lb a side, the rack, the pins), more reps
   when the next step is too big; no effort to solve from is double progression, body weight
   works in reps, a %1RM row reads the max, another machine kind's history is dropped. It never
-  feeds prefill, a draft or the notification by itself, and shows whatever the prefill setting
-  (Foundations included: Use is a deliberate act, not prefill).
+  feeds prefill, a draft or the notification by itself, and the prefill setting neither shows
+  nor hides it (Use is a deliberate act, not prefill).
 - **The week objective** (`week-objective.ts`) is one neutral line under "Last training" when a
   slot's prescription differs from last week's (`previousWeekPlan`; week 1 of a phase: the
   previous phase's last week, same exercise and occurrence — Foundations' weekly phase-3
   routines read each other as last week): "This week RIR 2-3 (last week RIR 3-4): add a little
   weight". It compares the PLAN only, from the first row; the direction words (1 % and 4 %
-  bands) show only when the set-1 suggestion moves the same way — no arrows, no colour, no
-  percentage.
+  bands) show only while the suggestion is on (a custom program's switch, above) and the set-1
+  suggestion moves the same way — on a built-in program the line names the change alone. No
+  arrows, no colour, no percentage.
 - **Effort logging is per ENROLLMENT** (`user_programs.effort_mode`, synced, NULL = the
   program's default), because a preset template is not editable and the lifter must be able to
   change it on Foundations too. ONE resolver, `effortModeFor(templateId, stored)`
@@ -933,12 +942,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   modal with the drag list is gone. The screen reopens on the page the lifter left
   (`writeFocusSlot`/`readFocusSlot` in the drafts store; a notification's `?slot=` wins).
   `settings.workoutLayout` is retired — never reuse the id. The ± groups carry no visible
-  caption (the field above them says the unit). The active row is four lines: ONE uppercase
+  caption (the field above them says the unit). The active row is four lines (three with the suggestion off): ONE uppercase
   mono header ("SET 1 | 12 REPS @ FAILURE") that scrolls sideways, never wraps or clips (the
   logged, skipped and pending rows' text is one scrolling line too: wrapped, a Spanish
   "AL FALLO" grew the row and shoved the list), the suggestion line (`SetSuggestionLine`,
-  always present on the live row — a value with Use, or how to start, one scrolling line — so
-  the row keeps its height from set to set; never on a correction), two full-width
+  while the program's suggestion is on present on every live row — a value with Use, or how to
+  start, one scrolling line — and on none while it is off, so the row keeps its height from set
+  to set; never on a correction), two full-width
   number fields with no placeholder (the header names the target), the unit in its own box, then
   the action line — ONE sideways-
   scrolling line of fixed height on the left (base tag, total, plate breakdown: the data never

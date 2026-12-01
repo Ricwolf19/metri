@@ -5,7 +5,15 @@ import { lbToKg } from '@/features/bmr/calc';
 
 import { loadLadder, type LoadLadder } from './load-rounding';
 import { DEFAULT_DUMBBELL_RACK } from './plate-math';
-import { rowPlanOf, rowPlans, suggestSet, type SuggestionHistory } from './set-suggestion';
+import { PROGRAM_SEEDS } from './programs';
+import {
+  rowPlanOf,
+  rowPlans,
+  suggestionEnabled,
+  suggestionOffered,
+  suggestSet,
+  type SuggestionHistory,
+} from './set-suggestion';
 import { rateSets, type RatedSession, type RatedSet } from './strength';
 
 const DAY = 86_400_000;
@@ -76,6 +84,33 @@ const suggest = (input: {
     now: NOW,
   });
 };
+
+// Owner's call, 2026-12-01: never on a built-in program, a switch on a custom one.
+describe('where the suggestion shows', () => {
+  const presets = PROGRAM_SEEDS.map((p) => p.id);
+
+  it('is never offered on a built-in program, whatever is stored', () => {
+    expect(presets).toEqual(expect.arrayContaining(['metri-foundations', 'metri-progression']));
+    for (const id of presets) {
+      expect(suggestionOffered(id)).toBe(false);
+      expect(suggestionEnabled(presets, id)).toBe(false);
+    }
+  });
+
+  it('is off on a custom program until its switch is on', () => {
+    expect(suggestionOffered('my-program')).toBe(true);
+    expect(suggestionEnabled([], 'my-program')).toBe(false);
+    expect(suggestionEnabled(['other-program'], 'my-program')).toBe(false);
+    expect(suggestionEnabled(['other-program', 'my-program'], 'my-program')).toBe(true);
+  });
+
+  it('is off in a session with no program', () => {
+    for (const none of [null, undefined, '']) {
+      expect(suggestionOffered(none)).toBe(false);
+      expect(suggestionEnabled([''], none)).toBe(false);
+    }
+  });
+});
 
 describe('rowPlanOf', () => {
   it('aims at the middle of the target: reps and reserve', () => {

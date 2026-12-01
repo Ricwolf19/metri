@@ -80,9 +80,10 @@ type Props = {
    */
   locked?: boolean;
   /**
-   * The live row's set suggestion (`suggestSet`): always present there — a
-   * value with Use, or how to start — so the row keeps its height from set to
-   * set; never on a correction.
+   * The live row's set suggestion (`suggestSet`): while the program's switch
+   * is on, present on every live row — a value with Use, or how to start — and
+   * on none while it is off, so the row keeps its height from set to set;
+   * never on a correction.
    */
   suggestion?: SuggestionLine | null;
   /** Read with the weight field, where an empty weight logs as 0 (body weight, a band). */

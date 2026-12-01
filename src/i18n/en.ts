@@ -1168,6 +1168,9 @@ export const en = {
   'program.effortFree': 'Free',
   'program.effortFreeCaption': 'Log it only when you want',
   'program.effortFreeBody': 'Effort is optional on every set: a set is never held back for it.',
+  'program.setSuggestion': 'Suggest weights',
+  'program.setSuggestionHint':
+    'Beside each set, a weight and reps worked out from your recent sessions; Use fills them in.',
   'editor.rmTestWeek': 'RM test week',
   'editor.rmTestNone': 'None',
   'training.enroll': 'Start program',

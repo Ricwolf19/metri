@@ -27,6 +27,11 @@ export const PROGRAM_SEEDS: ProgramSeed[] = [
   METRI_HOME_5,
 ];
 
+const PRESET_IDS: ReadonlySet<string> = new Set(PROGRAM_SEEDS.map((p) => p.id));
+
+/** A built-in template (any of `PROGRAM_SEEDS`), as opposed to a program the lifter made or imported. */
+export const isPresetProgram = (programId: string): boolean => PRESET_IDS.has(programId);
+
 /**
  * How a preset logs effort until the lifter picks otherwise (`effortModeFor`).
  * Foundations sends a beginner to failure on nearly everything and teaches the

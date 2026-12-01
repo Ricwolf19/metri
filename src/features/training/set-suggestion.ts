@@ -3,6 +3,7 @@ import { DAY_MS } from '@/lib/date';
 
 import { RIR_OPEN_END } from './effort-mode';
 import type { LoadLadder } from './load-rounding';
+import { isPresetProgram } from './programs';
 import {
   ASSUMED_REST_SECONDS,
   COMPARABLE_N,
@@ -22,7 +23,8 @@ import {
 /**
  * The live row's suggestion: a HINT, never a fill — one line the lifter may
  * take with Use. It never feeds the prefill, a draft or the notification by
- * itself, and shows whatever the prefill setting. Pure.
+ * itself, and shows only on a custom program whose switch is on
+ * (`suggestionEnabled`), whatever the prefill setting. Pure.
  *
  * - Set 1 reads the nearest comparable history: the 3 most recent sessions
  *   with a set at similar reps to failure, each brought back to "fresh, first
@@ -37,6 +39,27 @@ import {
  * A row naming no effort, or history that never said how hard it was, reads as
  * double progression; body weight works in reps; a %1RM row reads the max.
  */
+
+/**
+ * A program the suggestion can be switched on for: any but a built-in one
+ * (owner's call, 2026-12-01: on the presets it read lighter than the lifter's
+ * last session, and their sheets progress by reps and effort, the lifter's
+ * call), and never a session with no program. `templateId` is the program an
+ * enrollment was made from (`user_programs.program_id`).
+ */
+export const suggestionOffered = (templateId: string | null | undefined): boolean =>
+  !!templateId && !isPresetProgram(templateId);
+
+/**
+ * Whether a session of `templateId` shows the suggestion — the live row's line
+ * and the week objective's direction words: offered there, and switched on by
+ * the lifter (`switchedOn`: the program ids stored by `useSuggestionSetting`).
+ * Off until then.
+ */
+export const suggestionEnabled = (
+  switchedOn: readonly string[],
+  templateId: string | null | undefined,
+): boolean => suggestionOffered(templateId) && switchedOn.some((id) => id === templateId);
 
 /** History older than this says nothing about today (strength holds ~4 weeks off, then drops). */
 export const SUGGESTION_LOOKBACK_DAYS = 112;

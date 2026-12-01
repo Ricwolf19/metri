@@ -156,6 +156,12 @@ type CardProps = {
    */
   prefill: boolean;
   /**
+   * The set suggestion is on (`useSuggestionSetting`: a custom program whose
+   * switch is on). Off, the live row has no hint and the week objective no
+   * direction words.
+   */
+  suggest: boolean;
+  /**
    * How the session asks for effort (`effortModeFor`, the enrollment's pick or
    * the program's default): which sets may not log without one, and how every
    * effort on the card reads.
@@ -206,6 +212,7 @@ export const ExerciseCard = ({
   priorShared,
   previousWeek,
   prefill,
+  suggest,
   effortMode,
   facts,
   loadSetting,
@@ -379,6 +386,7 @@ export const ExerciseCard = ({
     unit,
     effortMode,
     previousWeek,
+    enabled: suggest,
   });
 
   const seedLive = (): RowDraft => {

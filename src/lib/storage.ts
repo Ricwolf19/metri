@@ -47,6 +47,10 @@ export const SettingKeys = {
   // Whether the live set row opens prefilled; absent = automatic (off on metri
   // Foundations, see training/set-prefill `prefillEnabled`). Read through `useSetPrefill`.
   setPrefill: 'training.setPrefill',
+  // The programs whose sessions show the set suggestion: a JSON list of template
+  // program ids, custom programs only; absent = off everywhere (see training/
+  // set-suggestion `suggestionEnabled`). Read through `useSuggestionSetting`.
+  setSuggestion: 'training.setSuggestion',
   // Section order + hidden sections on the Metrics tab (see features/metrics).
   metricsLayout: 'metrics.layout',
   // `settings.showExerciseArt` is retired (illustrations live on the exercise screen only).

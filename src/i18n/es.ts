@@ -1188,6 +1188,9 @@ export const es: Record<TranslationKey, string> = {
   'program.effortFreeCaption': 'Regístralo solo si quieres',
   'program.effortFreeBody':
     'El esfuerzo es opcional en todas las series: ninguna espera a que lo indiques.',
+  'program.setSuggestion': 'Sugerir pesos',
+  'program.setSuggestionHint':
+    'Junto a cada serie verás un peso y unas reps calculados con tus sesiones recientes; Usar los rellena.',
   'editor.rmTestWeek': 'Semana de test de RM',
   'editor.rmTestNone': 'Ninguna',
   'training.enroll': 'Empezar programa',

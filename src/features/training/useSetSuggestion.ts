@@ -10,7 +10,7 @@ import { loadLadder } from './load-rounding';
 import type { MuscleIndex } from './muscle-load';
 import { isSameWeightCue } from './programs/badge-copy';
 import type { SetRow } from './set-rows';
-import { rowPlans, suggestSet, type RowPlan } from './set-suggestion';
+import { rowPlans, suggestSet, type RowPlan, type SuggestionHistory } from './set-suggestion';
 import { DEFAULT_REST } from './slot-draft';
 import { isLoadless, rateSets, type RatedSet } from './strength';
 import { suggestionHistory } from './strength.repo';
@@ -46,10 +46,22 @@ type SetSuggestionInput = {
   effortMode: EffortMode;
   /** What the slot asked last week (`previousWeekPlan`). */
   previousWeek: PreviousWeek | null;
+  /**
+   * The suggestion is on for this session (`useSuggestionSetting`: a custom
+   * program whose switch is on). Off, no history is read, no row has a hint and
+   * the week objective names the plans without a direction.
+   */
+  enabled: boolean;
 };
 
+/** What an off suggestion reads: nothing. */
+const NO_HISTORY: SuggestionHistory = { sessions: [], lastEver: null };
+
 type SetSuggestionResult = {
-  /** The live row's hint, the plan it is for and the words it reads in; null with no live row. */
+  /**
+   * The live row's hint, the plan it is for and the words it reads in; null
+   * with no live row, or with the suggestion off.
+   */
   live: SuggestionLine | null;
   /** The week objective line under "Last training"; null when the plan did not change. */
   objective: WeekObjective | null;
@@ -59,8 +71,9 @@ type SetSuggestionResult = {
  * The live row's set suggestion (`suggestSet`: a hint beside the row, never a
  * fill) and the week objective (`weekObjective`) for one exercise card. The
  * exercise's recent history is read once per lifter, exercise and session — a
- * sync read, like "Last training" — never per keystroke in the live row;
- * everything else is derived from what the card already holds.
+ * sync read, like "Last training" — never per keystroke in the live row, and
+ * never while the suggestion is off; everything else is derived from what the
+ * card already holds.
  */
 export const useSetSuggestion = ({
   userId,
@@ -79,11 +92,15 @@ export const useSetSuggestion = ({
   unit,
   effortMode,
   previousWeek,
+  enabled,
 }: SetSuggestionInput): SetSuggestionResult => {
   const startedAtMs = sessionStartedAt.getTime();
   const history = useMemo(
-    () => suggestionHistory(userId, planned.exerciseId, new Date(startedAtMs), muscles),
-    [userId, planned.exerciseId, startedAtMs, muscles],
+    () =>
+      enabled
+        ? suggestionHistory(userId, planned.exerciseId, new Date(startedAtMs), muscles)
+        : NO_HISTORY,
+    [enabled, userId, planned.exerciseId, startedAtMs, muscles],
   );
   const plans = rowPlans(planned.setGroups);
   // An extra row asks what the last planned row asked.
@@ -107,17 +124,18 @@ export const useSetSuggestion = ({
       loads,
       now: startedAtMs,
     });
-  const livePlan = liveIndex != null ? planAt(liveIndex) : null;
+  const livePlan = enabled && liveIndex != null ? planAt(liveIndex) : null;
   const live = livePlan
     ? { suggestion: suggestFor(livePlan, rateSets(working)), row: livePlan, mode: effortMode }
     : null;
   // Set 1's hint from history alone: the objective's words show only when it agrees.
-  const startHint = plans[0] ? suggestFor(plans[0], []) : null;
+  const startHint = enabled && plans[0] ? suggestFor(plans[0], []) : null;
   const objective = weekObjective({
     now: planned.setGroups,
     last: previousWeek,
     startHint: startHint?.kind === 'load' ? startHint.weightKg : null,
     lastStart: history.sessions[0]?.sets[0]?.weightKg ?? null,
   });
-  return { live, objective };
+  // The direction words ride on the suggestion: off, the line compares the plans alone.
+  return { live, objective: objective && !enabled ? { ...objective, direction: null } : objective };
 };
