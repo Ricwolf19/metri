@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { Text, View } from 'react-native';
 
-import { Button, Card, useToast } from '@/components/ui';
+import { Button, Card, ClampedText, useToast } from '@/components/ui';
 import { useI18n, useT, type Locale } from '@/i18n';
 
 type Props = {
@@ -30,7 +30,9 @@ export const AiPromptCard = ({ body, prompt }: Props) => {
   return (
     <Card>
       <Text className="text-base font-sans-semibold text-ink-50">{t('plan.aiPromptTitle')}</Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-400">{body}</Text>
+      <ClampedText lines={2} className="mt-1 text-sm leading-6 text-ink-400">
+        {body}
+      </ClampedText>
       <View className="mt-4">
         <Button label={t('plan.aiPromptCopy')} variant="secondary" onPress={() => void onCopy()} />
       </View>

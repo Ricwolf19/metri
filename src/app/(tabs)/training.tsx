@@ -17,6 +17,7 @@ import { TabScreen } from '@/components/TabScreen';
 import {
   BlockingOverlay,
   Card,
+  ClampedText,
   FadeInUp,
   HoldButton,
   PressableScale,
@@ -54,10 +55,12 @@ import { useBlockingTask } from '@/lib/useBlockingTask';
 import { useTheme } from '@/theme/theme-context';
 
 /**
- * Train tab: the active program first — the split up next with its Play, the
- * rest of the week to read — then own programs, curated presets, create.
- * Splits unlock IN ORDER: a split whose weekday passed is still the one up
- * next (carried over), so the plan is finished rather than left with a hole.
+ * Train tab, one heading per section: the current program first — the split up
+ * next with its Start, the rest of the week to read — then the ready-made plans,
+ * the ones for a home, the lifter's own (with create and scan), warm-ups and
+ * the training data. Splits unlock IN ORDER: a split whose weekday passed is
+ * still the one up next (carried over), so the plan is finished rather than
+ * left with a hole.
  */
 const Training = () => {
   const router = useRouter();
@@ -149,6 +152,8 @@ const Training = () => {
   };
 
   const playDisabled = !!activeWorkout;
+  const enrolled = loaded && !!enrollment && !!structure?.program;
+  const openWarmups = () => router.push('/training/warmups');
 
   return (
     <TabScreen title={t('tab.train')}>
@@ -182,6 +187,7 @@ const Training = () => {
 
       {loaded && enrollment && structure?.program ? (
         <FadeInUp delay={60}>
+          <SectionLabel label={t('training.currentProgram')} className="mt-0" />
           <Card>
             <Text className="text-xl font-sans-bold text-ink-50">
               {presetProgramCopy(structure.program.id, locale)?.name ?? structure.program.name}
@@ -209,7 +215,10 @@ const Training = () => {
 
             {pending ? (
               <>
-                <Text className="mb-2 mt-5 font-mono-medium text-xs uppercase tracking-wider text-brand">
+                <Text
+                  accessibilityRole="header"
+                  className="mb-2 mt-5 text-base font-sans-semibold text-brand"
+                >
                   {t(pending.weekday === today ? 'training.today' : 'training.upNext')}
                 </Text>
                 <SplitRow
@@ -226,10 +235,15 @@ const Training = () => {
 
             {ordered.length > 1 ? (
               <>
-                <Text className="mb-0.5 mt-5 font-mono-medium text-xs uppercase tracking-wider text-ink-300">
+                <Text
+                  accessibilityRole="header"
+                  className="mt-5 text-base font-sans-semibold text-ink-100"
+                >
                   {t('training.thisWeek')}
                 </Text>
-                <Text className="mb-2 text-xs text-ink-500">{t('training.inOrderHint')}</Text>
+                <Text className="mb-2 mt-0.5 text-sm leading-5 text-ink-400">
+                  {t('training.inOrderHint')}
+                </Text>
                 <View className="gap-2">
                   {ordered
                     .filter((day) => day.id !== pending?.id)
@@ -272,19 +286,20 @@ const Training = () => {
         </FadeInUp>
       ) : null}
 
-      <ProgramSection label={t('training.yourPrograms')} programs={ownVisible} />
+      {/* Each kind of program under a heading of its own: the ready-made plans,
+          the ones for a home, then the lifter's own with the ways to add one. */}
       <ProgramSection
         label={t('training.recommended')}
-        icon={<SparksIcon color={brand} size={14} />}
+        icon={<SparksIcon color={brand} size={18} />}
         programs={recommendedVisible}
+        className={enrolled ? undefined : 'mt-0'}
       />
       <ProgramSection
         label={t('training.atHome')}
         hint={t('training.atHomeHint')}
         programs={homeVisible}
       />
-
-      <View className="mt-6 gap-3">
+      <ProgramSection label={t('training.yourPrograms')} programs={ownVisible}>
         <PressableScale onPress={() => router.push('/training/edit/new')}>
           <Card className="flex-row items-center border-brand/30 bg-brand/10">
             <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">
@@ -314,27 +329,27 @@ const Training = () => {
             <ChevronRightIcon color={muted} />
           </Card>
         </PressableScale>
-      </View>
+      </ProgramSection>
 
       {/* Around the session: the work most people skip, one tap from the plan. */}
-      <SectionLabel label={t('warmup.title')} className="mt-6" />
-      <PressableScale onPress={() => router.push('/training/warmups')}>
+      <SectionLabel label={t('warmup.title')} />
+      <PressableScale onPress={openWarmups}>
         <Card className="flex-row items-center">
           <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-ink-800">
             <SparksIcon color={muted} size={20} />
           </View>
           <View className="flex-1 pr-2">
             <Text className="text-base font-sans-semibold text-ink-50">{t('warmup.sub')}</Text>
-            <Text className="mt-0.5 text-sm text-ink-400" numberOfLines={2}>
+            <ClampedText lines={2} onReadMore={openWarmups} className="mt-0.5 text-sm text-ink-400">
               {t('warmup.trainHint')}
-            </Text>
+            </ClampedText>
           </View>
           <ChevronRightIcon color={muted} />
         </Card>
       </PressableScale>
 
       {/* The lifter's training in and out, last: a tool, kept out of the plan's way. */}
-      <SectionLabel label={t('trainingData.title')} className="mt-6" />
+      <SectionLabel label={t('trainingData.title')} />
       <View className="gap-3">
         <TrainingDataCard userId={user.id} />
         <AiPromptCard body={t('trainingData.aiPromptBody')} prompt={buildTrainingPrompt} />

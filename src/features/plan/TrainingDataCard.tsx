@@ -1,6 +1,6 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { BlockingOverlay, Button, Card } from '@/components/ui';
+import { BlockingOverlay, Button, Card, ClampedText } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useShareExport } from '@/lib/file-transfer';
 import { useBlockingTask } from '@/lib/useBlockingTask';
@@ -35,7 +35,10 @@ export const TrainingDataCard = ({ userId }: { userId: string }) => {
 
   return (
     <Card>
-      <Text className="text-sm leading-6 text-ink-300">{t('trainingData.body')}</Text>
+      {/* Two lines, the rest a tap away: the actions stay in reach. */}
+      <ClampedText lines={2} className="text-sm leading-6 text-ink-300">
+        {t('trainingData.body')}
+      </ClampedText>
       <View className="mt-4 gap-2">
         <Button label={t('trainingData.export')} variant="secondary" onPress={onExport} />
         <Button label={t('plan.importPick')} variant="secondary" onPress={() => void onImport()} />

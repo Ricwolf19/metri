@@ -462,6 +462,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `LEAD_TEXT`, never capped; `mt-9` above unless the caller sets its own. Owner's call,
   2026-12-01: the 10.5 dp mono uppercase label was too small to read or to tell one section
   from the next. It heads a SECTION: a field's name inside a card is the field's `label`.
+- **The Train tab is one `SectionLabel` per section**, in this order: the current program, the
+  ready-made plans, train at home, your programs (create and scan close it, so it shows even
+  empty), warm-ups, your training data. Its start action is `StartButton`
+  (`training/components`), the compact lime button inline beside what it starts — the split up
+  next, a program's name — never a full-width block or a large Play (owner's call, 2026-12-01:
+  they pulled the eye from the plan). Its descriptions clamp to two lines through
+  `ClampedText`, whose "Read more" opens the program or expands in place.
 - **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
   uppercase mono label with wide tracking is the widest text the app renders — the label
   auto-shrinks (`adjustsFontSizeToFit`) and the unit is `shrink-0`, so Spanish can't knock the
@@ -683,7 +690,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   passed — otherwise the check-in notification would ask a question the app offers nowhere to answer.
   **Marking a day missed is an adherence mark only** (`skipPlannedDay`, the one writer, from the
   day sheet and the catch-up banner): the planned split is NOT resolved. **Splits unlock in
-  order** — the Train tab offers one Play, the first split by `orderIndex` without a session this
+  order** — the Train tab offers one Start, the first split by `orderIndex` without a session this
   week (`nextPendingSplit`), whatever the weekday says; a split whose day passed is "carried
   over" to the next session, and every other split of the week opens read-only
   (`SplitPreviewSheet`; it and the program screen's quick view, `ProgramQuickView` — step
@@ -1319,7 +1326,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   through Chromium with Android's fonts (Roboto, Droid Sans Mono) and WebKit, and looking at
   the pages.
 - **App-icon shortcuts** (`features/quick-actions/`, `expo-quick-actions`): Train (the Train tab —
-  the one Play, and a session under way reopens from there), Check-in, Log food, Progress photo.
+  the one Start, and a session under way reopens from there), Check-in, Log food, Progress photo.
   `useQuickActions` lives in the TABS layout (the navigator is up and a lifter exists; the root
   layout would navigate before either) and sets them only for an onboarded user, clearing them
   otherwise; titles come from the dictionaries and are re-set on a language change. A delivered

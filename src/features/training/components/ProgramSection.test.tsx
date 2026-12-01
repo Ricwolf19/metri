@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { cleanup, screen } from '@testing-library/react-native';
+import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
 
 import type { Program } from '@/db/schema';
 import { settings } from '@/lib/storage';
@@ -31,12 +32,13 @@ const program = (id: string, name: string): Program => ({
 describe('ProgramSection', () => {
   beforeEach(() => {
     settings.setLocale('es');
+    mockPush.mockClear();
   });
   afterEach(async () => {
     await cleanup();
   });
 
-  // The Train tab draws its three lists through this, and leaves out the empty ones.
+  // The Train tab draws its lists through this, and leaves out the empty ones.
   it('renders nothing without programs', async () => {
     await renderWithProviders(<ProgramSection label="Tus programas" programs={[]} />);
     expect(screen.queryByText('Tus programas')).toBeNull();
@@ -50,9 +52,40 @@ describe('ProgramSection', () => {
         programs={[program('metri-home-3', 'Metri Home · 3 days'), program('mine', 'Mi plan')]}
       />,
     );
-    expect(screen.getByText('Entrena en casa')).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Entrena en casa' })).toBeTruthy();
     expect(screen.getByText('Mancuernas, un banco, una barra de dominadas y bandas')).toBeTruthy();
     expect(screen.getByText('Metri Casa · 3 días')).toBeTruthy();
     expect(screen.getByText('Mi plan')).toBeTruthy();
+  });
+
+  // "Your programs" holds create and scan: with nothing of the lifter's yet, they
+  // still sit under its heading.
+  it('keeps its own actions under the heading when it has no program', async () => {
+    await renderWithProviders(
+      <ProgramSection label="Tus programas" programs={[]}>
+        <Text>Crea el tuyo</Text>
+      </ProgramSection>,
+    );
+    expect(screen.getByRole('header', { name: 'Tus programas' })).toBeTruthy();
+    expect(screen.getByText('Crea el tuyo')).toBeTruthy();
+  });
+
+  // Owner's call, 2026-12-01: a compact Start beside the name, not a full-width block.
+  it('starts a program from the Start beside its name, and opens it from the card', async () => {
+    await renderWithProviders(
+      <ProgramSection label="Entrena en casa" programs={[program('metri-home-3', 'x')]} />,
+    );
+    const start = screen.getByRole('button', { name: 'Iniciar Metri Casa · 3 días' });
+    expect(screen.getByText('Iniciar')).toBeTruthy();
+    await fireEvent.press(start);
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/training/start/[id]',
+      params: { id: 'metri-home-3' },
+    });
+    await fireEvent.press(screen.getByText('Metri Casa · 3 días'));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/training/program/[id]',
+      params: { id: 'metri-home-3' },
+    });
   });
 });

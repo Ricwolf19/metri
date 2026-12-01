@@ -1,10 +1,11 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { ChevronRightIcon, PlaySolidIcon } from '@/components/icons';
+import { ChevronRightIcon } from '@/components/icons';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 import { MISSED } from '../adherence-colors';
+import { StartButton } from './StartButton';
 
 type Props = {
   name: string;
@@ -12,7 +13,7 @@ type Props = {
   label: string | null;
   /** A second line under the label: "Carried over from Monday". */
   note?: string | null;
-  /** `next` = the large brand Play, the one split that can start; `other` = a compact read-only row. */
+  /** `next` = the split that can start, with its Start; `other` = a compact read-only row. */
   emphasis: 'next' | 'other';
   disabled?: boolean;
   /** Resolved this program week: `done` greys it, `skipped` (legacy) marks it in the missed colour. */
@@ -25,8 +26,9 @@ type Props = {
 
 /**
  * One split of the active program. Splits unlock in order: the one up next
- * carries the Play, every other one is a row that opens its exercises to read
- * — a chevron, never a Play, so a session can only start where the plan is.
+ * carries the Start — compact and inline, so the split's name stays what the eye
+ * lands on — and every other one is a row that opens its exercises to read: a
+ * chevron, never a Start, so a session can only start where the plan is.
  */
 export const SplitRow = ({
   name,
@@ -39,7 +41,7 @@ export const SplitRow = ({
   onOpen,
 }: Props) => {
   const t = useT();
-  const { brand, brandContrast, muted } = useTheme();
+  const { brand, muted } = useTheme();
   const done = resolved !== null;
   const next = emphasis === 'next' && !done;
 
@@ -50,7 +52,7 @@ export const SplitRow = ({
       accessibilityLabel={name}
       className={
         next
-          ? 'flex-row items-center rounded-field border border-brand/30 bg-brand/10 py-3 pl-4 pr-3'
+          ? 'flex-row items-center gap-3 rounded-field border border-brand/30 bg-brand/10 py-3 pl-4 pr-3'
           : done
             ? 'flex-row items-center rounded-field border border-ink-700 bg-ink-850/50 py-2.5 pl-4 pr-2.5'
             : 'flex-row items-center rounded-field border border-ink-600 bg-ink-850 py-2.5 pl-4 pr-2.5'
@@ -69,29 +71,22 @@ export const SplitRow = ({
           {name}
         </Text>
         {resolved === 'skipped' ? (
-          <Text className="mt-0.5 text-xs" style={{ color: MISSED }}>
+          <Text className="mt-0.5 text-sm" style={{ color: MISSED }}>
             {t('training.skippedThisWeek')}
           </Text>
         ) : done ? (
-          <Text className="mt-0.5 text-xs text-ink-500">{t('training.doneThisWeek')}</Text>
+          <Text className="mt-0.5 text-sm text-ink-500">{t('training.doneThisWeek')}</Text>
         ) : label ? (
-          <Text className="mt-0.5 text-xs text-ink-400">{label}</Text>
+          <Text className="mt-0.5 text-sm text-ink-400">{label}</Text>
         ) : null}
-        {note && !done ? <Text className="mt-0.5 text-xs text-info">{note}</Text> : null}
+        {note && !done ? <Text className="mt-0.5 text-sm text-info">{note}</Text> : null}
       </View>
       {next && onPlay ? (
-        <Pressable
+        <StartButton
           onPress={onPlay}
           disabled={disabled}
-          accessibilityRole="button"
           accessibilityLabel={t('training.playSplit', { name })}
-          className={[
-            'h-14 w-14 items-center justify-center rounded-full bg-brand',
-            disabled ? 'opacity-40' : '',
-          ].join(' ')}
-        >
-          <PlaySolidIcon color={brandContrast} size={24} />
-        </Pressable>
+        />
       ) : (
         <ChevronRightIcon color={done ? muted : brand} size={18} />
       )}
