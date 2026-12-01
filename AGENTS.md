@@ -492,6 +492,26 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
   targets, a food, an amount, a meal, a day plan, the day sheet's food). A list row never carries a third column of copy (a session count, a set total) beside a
   name — it rides on a line under the name, which may take two lines.
+- **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
+  2026-12-01: metri.info's calculator field, ported): the label on the left with the value and
+  its unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
+  disabled at the ends) and a slider under it — a 10 dp ink track, a lime fill, a white thumb in
+  a lime ring. ± moves by `step` from wherever the value is; the slider snaps to the step counted
+  from `min` (Radix's rule); a typed number stays a draft until blur, then lands rounded to two
+  decimals and clamped (`parseDecimal` reads either separator) — the maths is `range-math.ts`,
+  tested on vitest. The slider is gesture-handler + reanimated, no native dependency: a tap or a
+  sideways drag picks on the UI thread and reports a value only when the step changes, a
+  vertical drag fails so the screen scrolls, and its resting place is laid out in PERCENTAGES
+  from the value, so it draws right on the first frame with nothing measured or running (the
+  measured width only turns a touch into a value). A screen reader hears one `adjustable`
+  control (the label, the value with its unit, `increment` / `decrement` a step) and the two
+  buttons. Every calculator number field is one, so its `min` and `max` are required; a range
+  ends where its model still reads (the macros body fat stops at 59.5: at 60 `macroTargets` reads
+  body fat as unknown, and the slider's end put protein back on bodyweight). Under it the
+  calculator draws the web's `presets` (a `ChipRow`) and `hint` (a line, plus a link to the
+  calculator that finds the value or a one-tap switch of a sibling field). The calculators carry
+  metri.info's seventeen ids, fields, ranges, steps, quick values, hints and notes
+  (`parity.test.ts`), and `CALC_DOC` is the first guide of the web's `CALC_GUIDES`.
 - **Charts** are `TrendChart` (series over time) and `BarChart` (Nutrition's weekly reports) in
   `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'
   visuals. Every word is React Native `Text` — the readout above (`ChartReadout`, always two lines
@@ -516,7 +536,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   list and the rest as `ListHeaderComponent`. `ExerciseList`
   (library, editor picker, the session's add sheet — `inSheet` shrinks it to the sheet's cap and
   the keyboard the way `ScrollArea inSheet` does), session history (headings and rows as one flat
-  list), the food search and the Guides & tools index (labels, guide rows and tile pairs as one
+  list), the food search and the Guides & tools index (labels, guide rows and tool cards as one
   flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `CARD_SLICE`
   from `Card.tsx`, never a copy of its classes.
 - **No placeholders.** A field's name is its `label` (or an `accessibilityLabel` when a section
@@ -663,8 +683,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   is NO in-app setting — and needs no VIBRATE permission; the richer constants exist only from
   Android 11/14 and throw below, so every cue carries a fallback and a refused constant is never
   tried again. Calls are fire-and-forget and swallowed. Where it fires: the primitives' changes
-  (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `WheelPicker` row passing
-  the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
+  (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `RangeField` ± — its
+  slider is continuous and has none —, a `WheelPicker` row passing the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
   ± steps (a tick as a hold opens the step strip, `confirm` as a preset is kept), a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
   workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
   one. Never on navigation, scrolling or keystrokes.
@@ -1639,7 +1659,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   a labelled blockquote, `<AppCallout>` "In the app:" plus the web's feature sentence,
   `<NearbyLinks>` a `/nearby/<place>` link, `<Term>` a glossary link, `<MuscleBadge>` bold, web
   guide links `/docs/<id>`, web calculator links `/calculators/<id>` when the app has that
-  calculator (`CALC_IDS`; the lb↔kg converter stays a web link), "Metri" the app's "metri" — and
+  calculator (`CALC_IDS`: all seventeen since the lb↔kg converter, 2026-12-01, so none is left a
+  web link), "Metri" the app's "metri" — and
   fails the run on anything else (a lowercase tag too: JSX in MDX, and the app draws no HTML),
   and on a web guide whose id `app-only.ts` also writes (drop the hand-written copy first). The sections are the web's eight (`DOC_CATEGORIES`:
   getting-started, calculators, nutrition, training, recovery, supplements, progress, glossary);
@@ -1665,9 +1686,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   the roadmap, then every guide under its section, a row with its title, its description on one
   line and a READ mark (a check and the word, once the end of its body has been on screen:
   `features/docs/read-marks.ts`, MMKV `docs.read`, device-only, never synced or exported) — and
-  Tools, the calculators in the web's three menu groups (`TOOL_GROUPS`) with the exercise
-  library. The bar's list glyph opens `TopicBrowser`, every guide as a tree like the web's docs
-  sidebar: a section folds
+  Tools, laid out as the web's tools index (owner's call, 2026-12-01: two-to-a-row tiles held a
+  name only and clipped in Spanish): the web's three menu groups (`TOOL_GROUPS`), each a
+  `SectionLabel` whose hint says in a line what it holds, every tool a full-width `ToolCard`
+  (`features/explore/`: its glyph from `CALC_META`, the web's name — the calculator's `h1` — and
+  the tagline of what it works out, both wrapping), the exercise library opening Training; the
+  search finds a tool by its name or its tagline, accents folded. The bar's list
+  glyph opens `TopicBrowser`, every guide as a tree like the web's docs sidebar: a section folds
   open, a guide opens, its arrow lists the guide's `##` sections (`docOutline`) and a tap jumps
   there (the guide on screen scrolls instead). A guide's page has "On this page" under its
   title and, at its end, the guides before and after it IN ITS SECTION (`docNeighbours`; the
