@@ -27,6 +27,7 @@ import {
   reconcileLoad,
   rowInputMode,
   setVolumeKg,
+  sidePlatesText,
   snapPlate,
   stackPlates,
   unitToKg,
@@ -537,5 +538,23 @@ describe('rackWeights', () => {
     expect(weights.filter((w) => w === 10)).toHaveLength(1);
     expect(weights).not.toContain(225);
     expect(weights).toEqual(rackWeights(lbRack, 'lb'));
+  });
+});
+
+describe('sidePlatesText', () => {
+  it('reads one side off the bar: heaviest first, a count after a repeated plate', () => {
+    expect(sidePlatesText([2.5, 20, 20], 'kg', 'comma-point')).toBe('20 × 2 + 2.5');
+    expect(sidePlatesText([25], 'kg', 'comma-point')).toBe('25');
+    expect(sidePlatesText([], 'kg', 'comma-point')).toBe('');
+  });
+
+  // "20, 2,5" read as three plates: sizes are summed, in the lifter's decimal.
+  it('writes the lifter’s decimal and never lists with commas', () => {
+    expect(sidePlatesText([20, 2.5, 1.25], 'kg', 'point-comma')).toBe('20 + 2,5 + 1,25');
+  });
+
+  it('names each plate on this unit’s rack', () => {
+    // 20.41 kg is the 45 lb plate, 1.13 kg the 2.5.
+    expect(sidePlatesText([20.41, 20.41, 1.13], 'lb', 'comma-point')).toBe('45 × 2 + 2.5');
   });
 });

@@ -315,6 +315,20 @@ export const describeLoad = (
 };
 
 /**
+ * ONE side's plates as a lifter reads them off the bar: "20 × 2 + 2.5" — each
+ * size once, heaviest first, its count after it when it repeats, snapped onto
+ * this unit's rack. Summed with "+", never comma-listed (a decimal comma made
+ * "20, 2,5" read as three plates). Empty with none on. The live row's load
+ * line and the logged set's picture read the same words.
+ */
+export const sidePlatesText = (platesKg: readonly number[], unit: Units, style: NumberStyle) =>
+  stackPlates(platesKg.map((p) => snapPlate(p, unit)))
+    .map(({ plate, count }) =>
+      count > 1 ? `${numberText(plate, style)} × ${count}` : numberText(plate, style),
+    )
+    .join(' + ');
+
+/**
  * The plates under a stack's pin, grouped by weight: "6 of 5" for a plain
  * stack, "10 of 5, then 2 of 10" past a jump — the arithmetic the caption and
  * the preview spell out.

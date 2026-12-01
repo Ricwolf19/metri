@@ -14,6 +14,7 @@ import {
   defaultBarKg,
   kgToUnit,
   loadFromSide,
+  sidePlatesText,
   snapPlate,
   stackPlates,
   stackRuns,
@@ -119,15 +120,7 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
               ) : null}
               <Line
                 label={t((load.sides ?? 2) === 2 ? 'loadView.perSide' : 'loadView.onePost')}
-                value={
-                  sidePlates.length
-                    ? sidePlates
-                        .map(({ plate, count }) =>
-                          count > 1 ? `${num(plate)} × ${count}` : num(plate),
-                        )
-                        .join(' + ')
-                    : '—'
-                }
+                value={sidePlatesText(load.platesKg, unit, style) || '—'}
               />
             </View>
             {!set?.load ? (
