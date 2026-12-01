@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
-import { Card, SectionLabel, Switch } from '@/components/ui';
+import { Card, SectionLabel, SwitchRow } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
@@ -45,18 +45,13 @@ export const TrainingCalendarCard = () => {
     <>
       <SectionLabel label={t('calendar.sectionTitle')} hint={t('calendar.sectionHint')} />
       <Card>
-        <View className="flex-row items-center justify-between">
-          <View className="flex-1 pr-4">
-            <Text className="text-base font-sans-semibold text-ink-50">{t('calendar.title')}</Text>
-            <Text className="mt-0.5 text-xs leading-5 text-ink-400">{t('calendar.body')}</Text>
-          </View>
-          <Switch
-            value={on}
-            onValueChange={(v) => void toggle(v)}
-            disabled={busy}
-            accessibilityLabel={t('calendar.title')}
-          />
-        </View>
+        <SwitchRow
+          title={t('calendar.title')}
+          body={t('calendar.body')}
+          value={on}
+          onValueChange={(v) => void toggle(v)}
+          disabled={busy}
+        />
         {denied ? (
           <Text className="mt-3 text-xs leading-5 text-amber-500">{t('calendar.denied')}</Text>
         ) : null}

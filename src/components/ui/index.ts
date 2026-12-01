@@ -63,6 +63,7 @@ export { ChoiceCarousel, type ChoiceCard } from './ChoiceCarousel';
 export { DurationPicker } from './DurationPicker';
 export { Stepper } from './Stepper';
 export { Switch } from './Switch';
+export { SwitchRow } from './SwitchRow';
 export { TagPicker, type TagSection } from './TagPicker';
 export { TextLink } from './TextLink';
 export { TimePicker } from './TimePicker';

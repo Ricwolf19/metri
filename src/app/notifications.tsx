@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Card, Screen, SectionLabel, Stepper, Switch } from '@/components/ui';
+import { Card, Screen, SectionLabel, Stepper, SwitchRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
 import {
@@ -36,27 +36,6 @@ const FieldLabel = ({ label, className }: { label: string; className?: string })
   >
     {label}
   </Text>
-);
-
-/** A card's head: what the switch turns on or off, and what that means. */
-const SwitchRow = ({
-  title,
-  body,
-  value,
-  onValueChange,
-}: {
-  title: string;
-  body: string;
-  value: boolean;
-  onValueChange: (value: boolean) => void;
-}) => (
-  <View className="flex-row items-center justify-between">
-    <View className="flex-1 pr-4">
-      <Text className="text-base font-sans-semibold text-ink-50">{title}</Text>
-      <Text className="mt-0.5 text-xs leading-5 text-ink-400">{body}</Text>
-    </View>
-    <Switch value={value} onValueChange={onValueChange} accessibilityLabel={title} />
-  </View>
 );
 
 const EventCard = ({ event }: { event: NotificationEvent }) => {
