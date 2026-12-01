@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   next: 0,
   weekly: [] as { weekday: number; hour: number; minute: number; title: string }[],
   daily: [] as { hour: number; minute: number; title: string }[],
+  monthly: [] as { day: number; hour: number; minute: number; title: string }[],
   once: [] as { at: Date; title: string; event?: string }[],
   /** The 1-based one-shot that throws (the OS refusing past its cap), or null. */
   failOnce: null as number | null,
@@ -52,6 +53,16 @@ vi.mock('./service', () => ({
     mocks.weekly.push({ weekday, hour, minute, title: c.title });
     return `os-${++mocks.next}`;
   },
+  scheduleMonthly: async (
+    _kind: string,
+    day: number,
+    hour: number,
+    minute: number,
+    c: { title: string },
+  ) => {
+    mocks.monthly.push({ day, hour, minute, title: c.title });
+    return `os-${++mocks.next}`;
+  },
   scheduleOnce: async (
     _kind: string,
     at: Date,
@@ -67,7 +78,10 @@ const { en } = await import('@/i18n/en');
 const { syncNotificationEvents } = await import('./policies');
 const { TIP_DAYS_AHEAD, TIP_WINDOW, tipForDate } = await import('./tips');
 
+const { NOTIFICATION_EVENTS } = await import('./events');
+
 const WEIGH = en['notif.weighTitle'];
+const MEASURE = en['notif.measureTitle'];
 
 beforeEach(() => {
   mocks.masterOn = true;
@@ -78,10 +92,12 @@ beforeEach(() => {
   mocks.next = 0;
   mocks.weekly = [];
   mocks.daily = [];
+  mocks.monthly = [];
   mocks.once = [];
   mocks.failOnce = null;
   // Only the event under test speaks.
   mocks.configs.set('metri-tips', { enabled: false });
+  mocks.configs.set('measurements', { enabled: false });
 });
 
 describe('retired events', () => {
@@ -134,6 +150,52 @@ describe('weigh-in', () => {
     expect(mocks.weekly).toEqual([]);
     expect(mocks.cancelled).toContain('old-1');
     expect(mocks.ids.get('weigh-in')).toEqual([]);
+  });
+});
+
+describe('weigh-in default', () => {
+  // Three weigh-ins a week is what the weekly average needs to be judged.
+  it('lands Monday, Wednesday and Friday at 07:30 until the lifter picks', async () => {
+    await syncNotificationEvents();
+    expect(mocks.weekly).toEqual([
+      { weekday: 2, hour: 7, minute: 30, title: WEIGH },
+      { weekday: 4, hour: 7, minute: 30, title: WEIGH },
+      { weekday: 6, hour: 7, minute: 30, title: WEIGH },
+    ]);
+  });
+});
+
+describe('body measurements', () => {
+  beforeEach(() => {
+    mocks.configs.set('measurements', {});
+    mocks.configs.set('weigh-in', { enabled: false });
+  });
+
+  it('is on by default, once a month on the 1st at 07:30', async () => {
+    expect(NOTIFICATION_EVENTS.find((e) => e.id === 'measurements')?.defaults).toMatchObject({
+      enabled: true,
+      monthDay: 1,
+      hour: 7,
+      minute: 30,
+    });
+    await syncNotificationEvents();
+    expect(mocks.monthly).toEqual([{ day: 1, hour: 7, minute: 30, title: MEASURE }]);
+    expect(mocks.weekly).toEqual([]);
+    expect(mocks.ids.get('measurements')).toEqual(['os-1']);
+  });
+
+  it('lands on the day and time picked, clamped to a day every month has', async () => {
+    mocks.configs.set('measurements', { monthDay: 31, hour: 20, minute: 15 });
+    await syncNotificationEvents();
+    expect(mocks.monthly).toEqual([{ day: 28, hour: 20, minute: 15, title: MEASURE }]);
+  });
+
+  it('schedules nothing when switched off, and cancels what it had', async () => {
+    mocks.configs.set('measurements', { enabled: false });
+    mocks.ids.set('measurements', ['old-m']);
+    await syncNotificationEvents();
+    expect(mocks.monthly).toEqual([]);
+    expect(mocks.cancelled).toContain('old-m');
   });
 });
 

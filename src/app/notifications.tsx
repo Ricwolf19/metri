@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Card, Screen, SectionLabel, Switch } from '@/components/ui';
+import { Card, Screen, SectionLabel, Stepper, Switch } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
 import {
@@ -12,7 +12,11 @@ import {
   type NotificationEvent,
 } from '@/features/notifications/events';
 import { getEventConfig, syncNotificationEvents } from '@/features/notifications/policies';
-import { toggleWeekday } from '@/features/notifications/schedule-entries';
+import {
+  MONTH_DAY_MAX,
+  monthDayOf,
+  toggleWeekday,
+} from '@/features/notifications/schedule-entries';
 import { TIP_WINDOW } from '@/features/notifications/tips';
 import { StartTimeField } from '@/features/training/components/StartTimeField';
 import { WeekdayChips } from '@/features/training/components/WeekdayChips';
@@ -79,6 +83,31 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
             })}
           </Text>
         );
+      case 'monthly': {
+        const dayLabel = t('notifEvent.monthDay');
+        return (
+          <>
+            <FieldLabel label={dayLabel} />
+            <View className="mt-2">
+              <Stepper
+                value={monthDayOf(cfg)}
+                min={1}
+                max={MONTH_DAY_MAX}
+                onChange={(monthDay) => update({ monthDay })}
+                decLabel={t('common.decreaseNamed', { label: dayLabel })}
+                incLabel={t('common.increaseNamed', { label: dayLabel })}
+              />
+            </View>
+            <FieldLabel label={t('notifEvent.time')} className="mt-5" />
+            <StartTimeField
+              value={fromHourMinute(cfg.hour, cfg.minute)}
+              open={timeOpen}
+              onToggle={() => setTimeOpen(!timeOpen)}
+              onChange={(startMinute) => update(toHourMinute(startMinute))}
+            />
+          </>
+        );
+      }
       case 'weekly':
         return (
           <>

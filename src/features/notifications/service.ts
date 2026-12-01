@@ -132,6 +132,25 @@ export const scheduleWeekly = (
     },
   });
 
+/** Monthly repeating notification on `day` (1–28) at a local time; returns the OS id. */
+export const scheduleMonthly = (
+  kind: ChannelKind,
+  day: number,
+  hour: number,
+  minute: number,
+  content: Content,
+): Promise<string> =>
+  Notifications.scheduleNotificationAsync({
+    content: { title: content.title, body: content.body ?? '', sound: SOUND, data: content.data },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.MONTHLY,
+      day,
+      hour,
+      minute,
+      channelId: kind,
+    },
+  });
+
 /** One-shot notification at an exact moment; returns the OS id. */
 export const scheduleOnce = (kind: ChannelKind, at: Date, content: Content): Promise<string> =>
   Notifications.scheduleNotificationAsync({

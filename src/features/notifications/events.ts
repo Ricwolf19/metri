@@ -5,7 +5,7 @@ import type { TranslationKey } from '@/i18n/en';
  * user tunes each one, and shipping a new feature adds its event HERE — the
  * settings screen picks it up and sections it by `group`.
  */
-type NotificationEventId = 'metri-tips' | 'weigh-in';
+type NotificationEventId = 'metri-tips' | 'weigh-in' | 'measurements';
 
 /**
  * Ids that shipped in an earlier build and no longer exist. Their OS
@@ -28,8 +28,10 @@ export const RETIRED_EVENT_IDS = [
  * - `weekly`       — the weekdays it fires on, and one time of day.
  * - `daily-random` — nothing: once a day, at a moment of the daytime window
  *   (`TIP_WINDOW`) that changes from day to day.
+ * - `monthly`      — the day of the month it fires on (1–28, a day every month
+ *   has), and one time of day.
  */
-type EventTuning = 'weekly' | 'daily-random';
+type EventTuning = 'weekly' | 'daily-random' | 'monthly';
 
 /** Section of the settings screen: what the notification is about. */
 export type EventGroup = 'body' | 'learning';
@@ -42,6 +44,8 @@ export type EventConfig = {
   /** `weekly` events: the days it fires, expo-numbered (1 = Sun … 7 = Sat); all 7 = daily.
    * The lifter's own pick, never moved by anything else. */
   weekdays: number[];
+  /** `monthly` events: the day of the month (1–28, `monthDayOf`). */
+  monthDay: number;
 };
 
 export type NotificationEvent = {
@@ -69,7 +73,7 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     notifBodyKey: 'notifEvent.tipsDesc',
     tuning: 'daily-random',
     // The time fields are not read: each day draws its own moment (`tipMinuteFor`).
-    defaults: { enabled: true, hour: 9, minute: 0, weekdays: ALL_DAYS },
+    defaults: { enabled: true, hour: 9, minute: 0, weekdays: ALL_DAYS, monthDay: 1 },
   },
   {
     id: 'weigh-in',
@@ -79,8 +83,21 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     notifTitleKey: 'notif.weighTitle',
     notifBodyKey: 'notif.weighBody',
     tuning: 'weekly',
-    // Twice a week, first thing: the same conditions each time (owner's call, 2026-12-01).
-    defaults: { enabled: true, hour: 7, minute: 30, weekdays: [2, 5] },
+    // Three mornings a week, first thing — the same conditions each time, and the
+    // three weigh-ins a week the weekly average needs to be judged (owner's call, 2026-12-01).
+    defaults: { enabled: true, hour: 7, minute: 30, weekdays: [2, 4, 6], monthDay: 1 },
+  },
+  {
+    id: 'measurements',
+    group: 'body',
+    titleKey: 'notifEvent.measureTitle',
+    descKey: 'notifEvent.measureDesc',
+    notifTitleKey: 'notif.measureTitle',
+    notifBodyKey: 'notif.measureBody',
+    tuning: 'monthly',
+    // Once a month, the tape: the change between two weigh-ins is too small to measure
+    // (owner's call, 2026-12-01). The first of the month, at the weigh-in's hour.
+    defaults: { enabled: true, hour: 7, minute: 30, weekdays: [], monthDay: 1 },
   },
 ];
 

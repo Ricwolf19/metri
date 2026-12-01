@@ -71,6 +71,7 @@ describe('the notifications screen', () => {
     await renderWithProviders(<Notifications />);
     expect(isOn('Allow notifications')).toBe(true);
     expect(isOn('Weigh-in')).toBe(true);
+    expect(isOn('Body measurements')).toBe(true);
     expect(isOn('Daily tip')).toBe(true);
     expect(isOn('Training days in my calendar')).toBe(false);
   });
@@ -81,15 +82,17 @@ describe('the notifications screen', () => {
     expect(screen.queryByText('Times per day')).toBeNull();
   });
 
-  it('weighs in on Monday and Thursday by default, and on the days picked', async () => {
+  // Three a week: what the weekly average needs to be judged (owner's call, 2026-12-01).
+  it('weighs in on Monday, Wednesday and Friday by default, and on the days picked', async () => {
     await renderWithProviders(<Notifications />);
     expect(dayChip('Monday').props.accessibilityState.selected).toBe(true);
-    expect(dayChip('Thursday').props.accessibilityState.selected).toBe(true);
-    expect(dayChip('Wednesday').props.accessibilityState.selected).toBe(false);
+    expect(dayChip('Wednesday').props.accessibilityState.selected).toBe(true);
+    expect(dayChip('Friday').props.accessibilityState.selected).toBe(true);
+    expect(dayChip('Thursday').props.accessibilityState.selected).toBe(false);
 
-    await fireEvent.press(dayChip('Wednesday'));
+    await fireEvent.press(dayChip('Thursday'));
     expect(settings.getEventConfig<{ weekdays: number[] }>('weigh-in', { weekdays: [] })).toEqual(
-      expect.objectContaining({ weekdays: [2, 4, 5], hour: 7, minute: 30 }),
+      expect.objectContaining({ weekdays: [2, 4, 5, 6], hour: 7, minute: 30 }),
     );
     expect(mockSync).toHaveBeenCalled();
   });
@@ -97,11 +100,22 @@ describe('the notifications screen', () => {
   it('never leaves the weigh-in on no day', async () => {
     await renderWithProviders(<Notifications />);
     await fireEvent.press(dayChip('Monday'));
-    await fireEvent.press(dayChip('Thursday'));
-    expect(dayChip('Thursday').props.accessibilityState.selected).toBe(true);
+    await fireEvent.press(dayChip('Wednesday'));
+    await fireEvent.press(dayChip('Friday'));
+    expect(dayChip('Friday').props.accessibilityState.selected).toBe(true);
     expect(
       settings.getEventConfig<{ weekdays: number[] }>('weigh-in', { weekdays: [] }).weekdays,
-    ).toEqual([5]);
+    ).toEqual([6]);
+  });
+
+  // Owner's call, 2026-12-01: the tape once a month, on a day the lifter picks.
+  it('measures the body on the 1st by default, and on the day picked', async () => {
+    await renderWithProviders(<Notifications />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase Day of the month' }));
+    expect(settings.getEventConfig<{ monthDay: number }>('measurements', { monthDay: 0 })).toEqual(
+      expect.objectContaining({ monthDay: 2, hour: 7, minute: 30 }),
+    );
+    expect(mockSync).toHaveBeenCalled();
   });
 
   it('hides every event with the master switch off, and keeps the calendar', async () => {

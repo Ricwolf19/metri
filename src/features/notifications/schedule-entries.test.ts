@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { isDailyAtOneTime, scheduleEntries, toggleWeekday } from './schedule-entries';
+import { isDailyAtOneTime, monthDayOf, scheduleEntries, toggleWeekday } from './schedule-entries';
 
 describe('scheduleEntries', () => {
   it('fans a single time out over the weekdays', () => {
-    expect(scheduleEntries({ enabled: true, hour: 7, minute: 30, weekdays: [2, 5] })).toEqual([
+    expect(
+      scheduleEntries({ enabled: true, hour: 7, minute: 30, weekdays: [2, 5], monthDay: 1 }),
+    ).toEqual([
       { weekday: 2, hour: 7, minute: 30 },
       { weekday: 5, hour: 7, minute: 30 },
     ]);
@@ -13,7 +15,13 @@ describe('scheduleEntries', () => {
   // Stored JSON outlives builds: a repeated or impossible day is never scheduled.
   it('drops repeated and impossible weekdays, in weekday order', () => {
     expect(
-      scheduleEntries({ enabled: true, hour: 9, minute: 0, weekdays: [5, 2, 5, 0, 8, 2.5] }),
+      scheduleEntries({
+        enabled: true,
+        hour: 9,
+        minute: 0,
+        weekdays: [5, 2, 5, 0, 8, 2.5],
+        monthDay: 1,
+      }),
     ).toEqual([
       { weekday: 2, hour: 9, minute: 0 },
       { weekday: 5, hour: 9, minute: 0 },
@@ -39,5 +47,20 @@ describe('toggleWeekday', () => {
 
   it('keeps the last day: no days is what the switch is for', () => {
     expect(toggleWeekday([5], 5)).toEqual([5]);
+  });
+});
+
+describe('monthDayOf', () => {
+  it('keeps a day every month has', () => {
+    expect(monthDayOf({ monthDay: 1 })).toBe(1);
+    expect(monthDayOf({ monthDay: 28 })).toBe(28);
+  });
+
+  // A 31st would skip February; stored JSON may hold anything.
+  it('clamps to 1–28 and falls back to the 1st on a broken value', () => {
+    expect(monthDayOf({ monthDay: 31 })).toBe(28);
+    expect(monthDayOf({ monthDay: 0 })).toBe(1);
+    expect(monthDayOf({ monthDay: 2.5 })).toBe(1);
+    expect(monthDayOf({ monthDay: undefined as unknown as number })).toBe(1);
   });
 });

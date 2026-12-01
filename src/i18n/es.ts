@@ -190,6 +190,12 @@ export const es: Record<TranslationKey, string> = {
   'notifEvent.weighTitle': 'Pesaje',
   'notifEvent.weighDesc':
     'Los días que elijas, a la misma hora, para que cada pesaje se tome en las mismas condiciones.',
+  'notifEvent.measureTitle': 'Medidas corporales',
+  'notifEvent.measureDesc':
+    'Una vez al mes, la cinta en los mismos sitios: entre dos pesajes el cambio es demasiado pequeño para medirlo.',
+  'notifEvent.monthDay': 'Día del mes',
+  'notif.measureTitle': 'Día de medidas',
+  'notif.measureBody': 'Toma tus medidas con la cinta y regístralas.',
   'notifEvent.days': 'Días',
   'notif.weighTitle': 'Día de pesaje',
   'notif.weighBody': 'Súbete a la báscula y registra tu peso.',

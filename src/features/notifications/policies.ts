@@ -9,12 +9,13 @@ import {
   type EventConfig,
   type NotificationEvent,
 } from './events';
-import { isDailyAtOneTime, scheduleEntries } from './schedule-entries';
+import { isDailyAtOneTime, monthDayOf, scheduleEntries } from './schedule-entries';
 import { tipForDate, upcomingTips } from './tips';
 import {
   cancelNotifications,
   ensureNotificationPermission,
   scheduleDaily,
+  scheduleMonthly,
   scheduleOnce,
   scheduleWeekly,
 } from './service';
@@ -53,9 +54,10 @@ const reconcile = async (): Promise<void> => {
     if (!masterOn) continue;
     const cfg = getEventConfig(event);
     if (!cfg.enabled) continue;
-    // The daily tip draws its own days; the rest need real entries.
+    // The daily tip draws its own days and a monthly event has its day of the
+    // month; a weekly one needs real weekdays.
     const entries = scheduleEntries(cfg);
-    if (event.tuning !== 'daily-random' && !entries.length) continue;
+    if (event.tuning === 'weekly' && !entries.length) continue;
 
     const granted = await ensureNotificationPermission();
     if (!granted) return; // no permission — nothing else can schedule either
@@ -86,7 +88,11 @@ const reconcile = async (): Promise<void> => {
     };
     const ids: string[] = [];
     try {
-      if (isDailyAtOneTime(entries)) {
+      if (event.tuning === 'monthly') {
+        ids.push(
+          await scheduleMonthly('reminders', monthDayOf(cfg), cfg.hour, cfg.minute, content),
+        );
+      } else if (isDailyAtOneTime(entries)) {
         ids.push(await scheduleDaily('reminders', entries[0].hour, entries[0].minute, content));
       } else {
         for (const e of entries) {

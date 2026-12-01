@@ -670,10 +670,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user tunes
   but never extends. Each carries a `group` (`body` | `learning`, the settings sections) and a
   `tuning` that decides its controls: `weekly` (the weekdays it fires on, at least
-  one, and one time of day), `daily-random` (nothing but on/off). Every event defaults ON, like
+  one, and one time of day), `daily-random` (nothing but on/off), `monthly` (a day of the month,
+  1–28 so no month skips it — `monthDayOf` clamps a stored value — and one time of day; one
+  OS `MONTHLY` trigger). Every event defaults ON, like
   the master switch (owner's call, 2026-12-01); the OS permission is still asked only when one is
-  first due. The weigh-in is `weekly`, Monday and Thursday at 07:30 by default, and its days are
-  the lifter's own pick: starting a nutrition phase no longer moves them to its check-in weekday.
+  first due. The weigh-in is `weekly`, Monday, Wednesday and Friday at 07:30 by default — three,
+  the weigh-ins a week the weekly average needs to be judged (owner's call, 2026-12-01) — and its
+  days are the lifter's own pick: starting a nutrition phase no longer moves them to its check-in
+  weekday; a config saved earlier keeps its own days. Body measurements is `monthly`, the 1st at
+  07:30 by default (owner's call, 2026-12-01: the tape changes too slowly to read between
+  weigh-ins).
   The notifications screen is one section per subject (owner's call, 2026-12-01: the screen read
   as one undivided list): "All notifications" (the master switch), each `EVENT_GROUPS` entry
   (`SectionLabel` + its hint), then "Phone calendar", which is no notification and outlives the
