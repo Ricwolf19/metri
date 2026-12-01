@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { isCalcId } from '@/features/calculators/types';
 import { isNearbyPlace } from '@/features/nearby/nearby';
+import { SYNC_PAUSED } from '@/features/sync/paused';
+import { en as enDict } from '@/i18n/en';
+import { es as esDict } from '@/i18n/es';
 import { fold } from '@/lib/text';
 
 import { docNeighbours } from './catalog';
@@ -114,6 +117,43 @@ describe('knowledge base parity', () => {
       expect(d.body, d.id).not.toMatch(
         /behind your avatar|your avatar\. Here|profile from the avatar|detrás de tu avatar|tu avatar\. Aquí|perfil desde el avatar/,
       );
+  });
+
+  // The app guide walked a "Progress" tab the app no longer has and left Nutrition out.
+  it('walks the tabs the app has, and names no other', () => {
+    for (const [docs, dict, inTab] of [
+      [enAppOnly, enDict, /\((\p{L}+) tab\)/gu],
+      [esAppOnly, esDict, /\(pestaña (\p{L}+)\)/gu],
+    ] as const) {
+      const tabs = [
+        dict['tab.home'],
+        dict['tab.train'],
+        dict['tab.metrics'],
+        dict['tab.nutrition'],
+      ];
+      const guide = docs.find((d) => d.id === 'app-guide')?.body ?? '';
+      const headings = [...guide.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+      expect(headings).toEqual(expect.arrayContaining(tabs));
+      for (const d of docs)
+        for (const m of d.body.matchAll(inTab)) expect(tabs, `${d.id}: ${m[0]}`).toContain(m[1]);
+    }
+  });
+
+  // Sync is paused for maintenance (`features/sync/paused.ts`): the app's own guides follow
+  // the switch, as the legal page does, and never read out ring colours that cannot show.
+  it('says sync is paused while it is, and never what it does when running', () => {
+    const paused = /paused for maintenance|en pausa por mantenimiento/;
+    const colours = /\*\*green\*\*|Green is backed up|\*\*verde\*\*|Verde es respaldado/;
+    for (const d of [...enAppOnly, ...esAppOnly].filter((g) =>
+      ['app-conventions', 'app-faq'].includes(g.id),
+    )) {
+      if (SYNC_PAUSED) {
+        expect(d.body, d.id).toMatch(paused);
+        expect(d.body, d.id).not.toMatch(colours);
+      } else {
+        expect(d.body, d.id).not.toMatch(paused);
+      }
+    }
   });
 
   // A `/nearby/<place>` link opens a Maps search; an unknown place opens nothing

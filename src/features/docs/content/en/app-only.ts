@@ -1,4 +1,35 @@
+import { SYNC_PAUSED } from '@/features/sync/paused';
+
 import type { DocSection, GlossaryTerm } from '../../types';
+
+/**
+ * The sync passages follow the kill switch (`features/sync/paused.ts`), as the
+ * legal page's does: while sync is paused for maintenance no guide says it
+ * runs, nor reads the ring's colours, which cannot show meanwhile.
+ */
+const SYNC = SYNC_PAUSED
+  ? {
+      ringRow:
+        'Cloud sync status, with Premium. Sync is paused for maintenance, so for now it stays a plain gray circle.',
+      ringColours:
+        'Nothing is wrong while it is gray: everything you log stays on this phone, and you can export it anytime.',
+      offline:
+        'Cloud sync, what Premium adds, is paused for maintenance for now, so nothing is sent or received.',
+      premium:
+        'Automatic cloud sync and backup, so your training is safe and identical across devices. It is paused for maintenance for now: nothing is sent or received, and a Premium plan stays as it is. It needs a free account first. During the beta, access is granted on request.',
+      data: 'Everything is stored on the phone. Cloud sync is paused for maintenance for now, so nothing leaves it, Premium or not. Once it is back, Premium syncs your training data (programs, workouts, sets, adherence, body metrics) to your account.',
+      ring: 'It is the sync indicator, with Premium. Cloud sync is paused for maintenance, so for now the ring stays a plain gray circle. Nothing is wrong: everything you log stays on this phone.',
+    }
+  : {
+      ringRow: 'Cloud sync status. Only appears with Premium sync.',
+      ringColours:
+        'The ring colours: **green** means everything is backed up, **blue** means syncing right now, **gray** means offline with changes queued, **red** means the last sync failed. Tap the avatar to see details and recent activity.',
+      offline: 'Sync, when you have it, runs in the background whenever there is a connection.',
+      premium:
+        'Automatic cloud sync and backup, so your training is safe and identical across devices. It needs a free account first. During the beta, access is granted on request.',
+      data: 'Everything is stored on the phone. Without Premium nothing leaves it. With Premium, your training data (programs, workouts, sets, adherence, body metrics) syncs to your account.',
+      ring: 'It is the sync indicator and only appears with Premium. Green is backed up, blue is syncing, gray is offline with changes queued, red means the last sync failed. Tap the avatar for details. Sync failures are otherwise silent by design.',
+    };
 
 /**
  * The guides only the app carries, written here and never generated: its manual
@@ -13,7 +44,17 @@ export const appOnly: DocSection[] = [
     order: 101,
     title: 'Using the app: modules & tips',
     description: 'Every tab, what it does, and the small habits that make daily use faster.',
-    tags: ['app', 'guide', 'home', 'train', 'progress', 'settings', 'widget'],
+    tags: [
+      'app',
+      'guide',
+      'home',
+      'train',
+      'metrics',
+      'nutrition',
+      'progress',
+      'settings',
+      'widget',
+    ],
     body: `The app has four tabs at the bottom. At the top of each sit a book that opens
 **Guides & tools** and a menu behind the gear. This guide walks through each tab, in the
 order you will meet them, and ends with the small habits that make daily use faster.
@@ -24,7 +65,9 @@ Home is your day at a glance, in the order you use it. **Food today** puts the c
 you have eaten against your phase's target, with one button per meal that opens the food
 search for it. **Next training** shows the split up next with **Start**, or **Continue**
 while a session is open. The **calendar** is the week strip; tap **Month** to open the
-whole month, and any day opens its details. Then come your **progress photos**.
+whole month, and any day opens its details: every set you logged, the day's food and
+water, a **share** button on each session, and a way to mark a past day by hand. Then come
+your **progress photos**.
 
 At the end, a carousel changes every few seconds: guides for the phase you are running, a
 tip, the home screen widget, and in the evening a reminder if nothing is logged yet. Touch
@@ -66,22 +109,28 @@ volume, working sets, duration and new PRs, with your **share card** under them:
 **Share** at the bottom, to pick a style (the summary, your records, or a sticker with no
 background to lay over your own photo) and a format (a story or a square).
 
-After a set the **rest timer** starts. You can add **+30 s**, **+1 min** or **+2 min**,
-or skip it. On Android it also posts a lock-screen notification with a **live countdown**
+After a set the **rest timer** starts. One **−** and one **+** shift it by your step (30 s
+until you change it: hold either to pick another, once or as your new step), and **Skip**
+ends it; no rest runs past 5:00. On Android it also posts a lock-screen notification with a **live countdown**
 and **Skip**, **+30 s** and **+1 min** buttons, so you can leave the phone on the bench.
 Tapping the notification brings you back to the next set. When the rest ends, the
 notification changes to "Rest over".
 
-## Progress
+## Metrics
 
-The **consistency calendar** shows one dot per day: **lime** means trained, **red** means a
-planned day you missed, **gray** means rest. Only planned days can break a streak; unplanned
-days are neutral. Tap any day to open the **day detail sheet** with every set you logged and
-a **share** button on each session that makes the same card, to post or save. You can also
-mark a past day by hand from that sheet.
+Metrics reads what you logged. The **body map** shows which muscles your training reached,
+with this week's sets per muscle under it, and **exercise trends** show what is moving.
+**Body** holds your weigh-ins, judged as weekly averages, and the tape. On Android,
+**Activity & sleep** reads your steps, active energy and sleep from Health Connect and keeps
+none of it.
 
-Progress also tracks **body weight** (with your BMR and TDEE from the calculators) and
-**progress photos**, which you can compare side by side. Photos stay on the device.
+## Nutrition
+
+Nutrition opens on the day: calories and macros against your phase, your **water**, and one
+block per meal to log food in. Below come the week's **reports**, your **phase & targets**,
+and **Your food data**, to bring a history in or take the diary out.
+[Body log, phases and the food diary](/docs/body-and-nutrition) explains how they work
+together.
 
 ## Guides & tools
 
@@ -110,8 +159,8 @@ Tap the gear at the top of a tab and open **Settings**. Here you set:
 
 The same menu holds:
 
-- **Notifications**: a weigh-in reminder on the days and at the time you pick, and one tip
-  a day, each with its own switch. Your planned training days can also go into the phone's
+- **Notifications**: a weigh-in reminder on the days and at the time you pick, a monthly
+  one to take your measurements, and one tip a day, each with its own switch. Your planned training days can also go into the phone's
   calendar.
 - **Plan**: the full backup (everything in one .json file, out and back in, no account
   needed) and the printable body report. Training and food carry their own import and
@@ -161,11 +210,9 @@ know them, you never have to guess what a tap will do.
 | **Book** | On a tab: Guides & tools (the quick answers, Send feedback, every guide and calculator). On any other screen: the guide for that screen. |
 | **Flask** | You are on the beta build. Tap to see what is new. |
 | **Gear** | The menu: Settings, Notifications, Plan, and Terms & Privacy. |
-| **Ring around the avatar** | Cloud sync status. Only appears with Premium sync. |
+| **Ring around the avatar** | ${SYNC.ringRow} |
 
-The ring colours: **green** means everything is backed up, **blue** means syncing right
-now, **gray** means offline with changes queued, **red** means the last sync failed. Tap
-the avatar to see details and recent activity.
+${SYNC.ringColours}
 
 ## Calendar and week strip
 
@@ -186,8 +233,8 @@ Tap any day to open its detail sheet.
 | **Chips** | Filters or tags: weekdays, muscle groups, equipment. Tap to toggle. |
 | **Drag handle on a bottom sheet** | Drag down to close; tap to expand. |
 | **Drag handle on a list row** | Long-press the row, then drag to reorder. |
-| **Chevron at the edge of a list** | There is more; scroll to see it. |
-| **Toast at the bottom** | Confirmation of a save, delete, start or abandon. It goes away on its own. |
+| **Fade at the edge of a list or strip** | There is more; scroll to see it. |
+| **Toast at the top** | News the screen cannot show: an error, or something done out of sight. It leaves on its own, or swipe it up. |
 
 ## Motion
 
@@ -216,8 +263,8 @@ account (email, password, plan). The app is for daily training: logging sets, th
 timer, the consistency calendar, progress photos and reminders. One account works on both.
 
 **Does the app work offline?**
-Yes, fully. The database lives on your phone and every screen reads from it. Sync, when
-you have it, runs in the background whenever there is a connection.
+Yes, fully. The database lives on your phone and every screen reads from it.
+${SYNC.offline}
 
 ## Plans
 
@@ -227,8 +274,7 @@ import. No account is needed. A free account adds account security and restores 
 profile if you reinstall.
 
 **What does Premium add?**
-Automatic cloud sync and backup, so your training is safe and identical across devices.
-It needs a free account first. During the beta, access is granted on request.
+${SYNC.premium}
 
 **I started without an account. Can I create one later?**
 Yes. Signing in adopts the local profile you already have; nothing is copied or duplicated.
@@ -236,8 +282,7 @@ Yes. Signing in adopts the local profile you already have; nothing is copied or 
 ## Your data
 
 **Where does my data live and what leaves the device?**
-Everything is stored on the phone. Without Premium nothing leaves it. With Premium, your
-training data (programs, workouts, sets, adherence, body metrics) syncs to your account.
+${SYNC.data}
 Photos and reminders never leave the device in any mode. Error reports carry only an account
 id, never personal data.
 
@@ -259,9 +304,7 @@ it with AI** copies a ready-made prompt: paste it into any assistant, describe y
 history, and it writes a file to import.
 
 **What does the ring around my avatar mean?**
-It is the sync indicator and only appears with Premium. Green is backed up, blue is
-syncing, gray is offline with changes queued, red means the last sync failed. Tap the
-avatar for details. Sync failures are otherwise silent by design.
+${SYNC.ring}
 
 ## The beta build
 
@@ -301,9 +344,9 @@ Related: [What the icons and links mean](/docs/app-conventions),
     tags: ['nutrition', 'phase', 'cut', 'bulk', 'weight', 'measurements', 'diary', 'macros'],
     body: `metri ties three things together: what you **eat**, how your **body** responds,
 and the **phase** that says what should be happening. The diary and the phase
-live on the Nutrition tab; the body log lives on Progress, next to your photos.
+live on the Nutrition tab; the body log lives on Metrics.
 
-## The body log (Progress tab)
+## The body log (Metrics tab)
 
 - **Weigh in** as often as you like — daily is best. metri judges the **weekly
   average**, never a single reading, and tells you when a jump is just water.

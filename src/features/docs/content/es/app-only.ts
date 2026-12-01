@@ -1,4 +1,32 @@
+import { SYNC_PAUSED } from '@/features/sync/paused';
+
 import type { DocSection, GlossaryTerm } from '../../types';
+
+/** Las frases de la sincronización siguen el interruptor, como en `en/app-only.ts`. */
+const SYNC = SYNC_PAUSED
+  ? {
+      ringRow:
+        'Estado de la sincronización, con Premium. La sincronización está en pausa por mantenimiento, así que por ahora se queda como un círculo gris.',
+      ringColours:
+        'Que esté gris no es un error: todo lo que registras se queda en este teléfono y puedes exportarlo cuando quieras.',
+      offline:
+        'La sincronización en la nube, lo que añade Premium, está en pausa por mantenimiento por ahora, así que no se envía ni se recibe nada.',
+      premium:
+        'Sincronización y respaldo automáticos en la nube, para que tu entrenamiento esté seguro e idéntico en todos tus dispositivos. Por ahora está en pausa por mantenimiento: no se envía ni se recibe nada, y un plan Premium sigue igual. Necesita una cuenta gratis primero. Durante la beta, el acceso se concede a petición.',
+      data: 'Todo se guarda en el teléfono. La sincronización en la nube está en pausa por mantenimiento por ahora, así que nada sale de él, con o sin Premium. Cuando vuelva, Premium sincroniza tus datos de entrenamiento (programas, sesiones, series, constancia, métricas corporales) con tu cuenta.',
+      ring: 'Es el indicador de sincronización, con Premium. La sincronización en la nube está en pausa por mantenimiento, así que por ahora el anillo se queda como un círculo gris. No hay ningún problema: todo lo que registras se queda en este teléfono.',
+    }
+  : {
+      ringRow: 'Estado de la sincronización. Solo aparece con Premium.',
+      ringColours:
+        'Colores del anillo: **verde** es que todo está respaldado, **azul** es que está sincronizando ahora, **gris** es sin conexión con cambios en cola, **rojo** es que la última sincronización falló. Toca el avatar para ver detalles y actividad reciente.',
+      offline:
+        'La sincronización, cuando la tienes, corre en segundo plano cada vez que hay conexión.',
+      premium:
+        'Sincronización y respaldo automáticos en la nube, para que tu entrenamiento esté seguro e idéntico en todos tus dispositivos. Necesita una cuenta gratis primero. Durante la beta, el acceso se concede a petición.',
+      data: 'Todo se guarda en el teléfono. Sin Premium, nada sale de él. Con Premium, tus datos de entrenamiento (programas, sesiones, series, constancia, métricas corporales) se sincronizan con tu cuenta.',
+      ring: 'Es el indicador de sincronización y solo aparece con Premium. Verde es respaldado, azul es sincronizando, gris es sin conexión con cambios en cola, rojo es que la última sincronización falló. Toca el avatar para ver detalles. Fuera de eso, los fallos de sincronización son silenciosos a propósito.',
+    };
 
 /**
  * The guides only the app carries, written here and never generated: its manual
@@ -13,7 +41,17 @@ export const appOnly: DocSection[] = [
     order: 101,
     title: 'Usar la app: módulos y consejos',
     description: 'Cada pestaña, qué hace y los pequeños hábitos que agilizan el uso diario.',
-    tags: ['app', 'guía', 'inicio', 'entrenar', 'progreso', 'ajustes', 'widget'],
+    tags: [
+      'app',
+      'guía',
+      'inicio',
+      'entrenar',
+      'métricas',
+      'nutrición',
+      'progreso',
+      'ajustes',
+      'widget',
+    ],
     body: `La app tiene cuatro pestañas abajo. Arriba en cada una hay un libro que abre
 **Guías y herramientas** y un menú detrás del engrane. Esta guía recorre cada pestaña en el
 orden en que las vas a encontrar y termina con los pequeños hábitos que hacen más rápido el
@@ -25,8 +63,9 @@ Inicio es tu día de un vistazo, en el orden en que lo usas. **Comida de hoy** c
 calorías que llevas con el objetivo de tu fase, con un botón por comida que abre la búsqueda
 de alimentos para ella. **Próximo entrenamiento** muestra el siguiente split con **Iniciar**,
 o **Continuar** si tienes una sesión abierta. El **calendario** es la tira semanal; toca
-**Mes** para ver el mes completo, y cualquier día abre su detalle. Después vienen tus
-**fotos de progreso**.
+**Mes** para ver el mes completo, y cualquier día abre su detalle: cada serie que
+registraste, la comida y el agua del día, un botón para **compartir** cada sesión y una
+forma de marcar a mano un día pasado. Después vienen tus **fotos de progreso**.
 
 Al final, un carrusel cambia cada pocos segundos: guías para la fase en la que estás, un
 consejo, el widget de pantalla de inicio y, por la noche, un recordatorio si todavía no
@@ -47,7 +86,7 @@ En los editores, **mantén pulsada una fila y arrastra** para reordenar fases, s
 ejercicios. Los cambios de estructura (añadir, borrar, reordenar) se guardan al momento;
 textos y números se guardan al tocar Guardar.
 
-Toca **Empezar** en un programa y la app lo valida primero (cada fase necesita splits, cada
+Toca **Iniciar** en un programa y la app lo valida primero (cada fase necesita splits, cada
 split necesita ejercicios). Después te pide **los días que entrenas**: cada fase con el mismo
 número de splits entrena esos días, en el orden de sus splits, y la hora la decides tú. Ese
 horario mueve tu calendario de constancia (y el de tu teléfono, si lo activas). Solo hay un programa activo a la vez; cambiar
@@ -68,24 +107,29 @@ muestra volumen, series efectivas, duración y nuevos PR, con tu **tarjeta para 
 debajo: tócala, o **Compartir** abajo, para elegir un estilo (el resumen, tus récords o un
 sticker sin fondo para ponerlo sobre tu propia foto) y un formato (historia o cuadrado).
 
-Tras una serie arranca el **temporizador de descanso**. Puedes sumar **+30 s**, **+1 min**
-o **+2 min**, o saltarlo. En Android también publica una notificación en la pantalla de
-bloqueo con **cuenta regresiva en vivo** y botones **Saltar**, **+30 s** y **+1 min**, para
+Tras una serie arranca el **temporizador de descanso**. Un **−** y un **+** lo mueven según
+tu paso (30 s hasta que lo cambies: mantén pulsado cualquiera para elegir otro, una vez o
+como tu nuevo paso), y **Omitir** lo termina; ningún descanso pasa de 5:00. En Android
+también publica una notificación en la pantalla de bloqueo con **cuenta regresiva en vivo**
+y botones **Omitir**, **+30 s** y **+1 min**, para
 que dejes el teléfono en el banco. Tocar la notificación te devuelve a la siguiente serie.
 Cuando el descanso termina, la notificación cambia a "Descanso terminado".
 
-## Progreso
+## Métricas
 
-El **calendario de constancia** muestra un punto por día: **lima** es que entrenaste,
-**rojo** es un día planificado que faltaste, **gris** es descanso. Solo los días
-planificados pueden romper una racha; los no planificados son neutros. Toca cualquier día
-para abrir la **hoja de detalle** con cada serie que registraste y un botón para **compartir**
-cada sesión con la misma tarjeta, para publicarla o guardarla. Desde esa hoja también puedes
-marcar a mano un día pasado.
+Métricas lee lo que registraste. El **mapa corporal** muestra a qué músculos llegó tu
+entrenamiento, con las series de esta semana por músculo debajo, y las **tendencias por
+ejercicio** muestran lo que avanza. **Cuerpo** guarda tus pesajes, juzgados por su promedio
+semanal, y la cinta. En Android, **Actividad y sueño** lee tus pasos, tu energía activa y tu
+sueño de Health Connect, y no guarda nada.
 
-Progreso también sigue tu **peso corporal** (con tu BMR y TDEE de las calculadoras) y tus
-**fotos de progreso**, que puedes comparar lado a lado. Las fotos se quedan en el
-dispositivo.
+## Nutrición
+
+Nutrición abre en el día: calorías y macros frente a tu fase, tu **agua** y un bloque por
+comida para registrar lo que comes. Debajo vienen los **reportes** de la semana, tu **fase y
+metas**, y **Tus datos de alimentación**, para traer un historial o sacar el diario.
+[Registro corporal, fases y diario de comidas](/docs/body-and-nutrition) explica cómo
+trabajan juntos.
 
 ## Guías y herramientas
 
@@ -115,8 +159,8 @@ Toca el engrane arriba en una pestaña y abre **Ajustes**. Aquí defines:
 
 El mismo menú tiene:
 
-- **Notificaciones**: un recordatorio de pesaje los días y a la hora que elijas, y un consejo
-  al día, cada uno con su propio interruptor. Tus días de entreno planificados también pueden
+- **Notificaciones**: un recordatorio de pesaje los días y a la hora que elijas, uno mensual
+  para tomar tus medidas y un consejo al día, cada uno con su propio interruptor. Tus días de entreno planificados también pueden
   ir al calendario del teléfono.
 - **Plan**: el respaldo completo (todo en un archivo .json, de ida y de vuelta, sin
   necesidad de cuenta) y el reporte corporal para imprimir. El entrenamiento y la comida
@@ -131,7 +175,7 @@ El mismo menú tiene:
 - **El widget de Android** muestra tu racha y la siguiente sesión en la pantalla de inicio.
   Mantén pulsada la pantalla de inicio, abre Widgets y añade metri.
 - **El calendario sigue el horario** que fijaste al empezar el programa: un día planificado
-  que pasa sin nada registrado se marca como perdido por ti. Cambia el día de un split en el
+  que pasa sin nada registrado la app lo marca como perdido. Cambia el día de un split en el
   editor del programa y el calendario se mueve con él.
 - **¿Dejaste una sesión abierta?** La próxima vez que vuelvas, la app te pregunta si la
   guardas como completada o la descartas.
@@ -167,11 +211,9 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | **Libro** | En una pestaña: Guías y herramientas (las respuestas rápidas, Enviar comentarios, todas las guías y calculadoras). En cualquier otra pantalla: la guía de esa pantalla. |
 | **Matraz** | Estás en la versión beta. Toca para ver qué hay de nuevo. |
 | **Engrane** | El menú: Ajustes, Notificaciones, Plan, y Términos y privacidad. |
-| **Anillo alrededor del avatar** | Estado de la sincronización. Solo aparece con Premium. |
+| **Anillo alrededor del avatar** | ${SYNC.ringRow} |
 
-Colores del anillo: **verde** es que todo está respaldado, **azul** es que está
-sincronizando ahora, **gris** es sin conexión con cambios en cola, **rojo** es que la última
-sincronización falló. Toca el avatar para ver detalles y actividad reciente.
+${SYNC.ringColours}
 
 ## Calendario y tira semanal
 
@@ -192,8 +234,8 @@ Toca cualquier día para abrir su hoja de detalle.
 | **Chips** | Filtros o etiquetas: días de la semana, grupos musculares, equipamiento. Toca para alternar. |
 | **Asa de arrastre en una hoja inferior** | Arrastra hacia abajo para cerrar; toca para expandir. |
 | **Asa de arrastre en una fila de lista** | Mantén pulsada la fila y arrastra para reordenar. |
-| **Chevron en el borde de una lista** | Hay más; desplázate para verlo. |
-| **Aviso en la parte inferior** | Confirmación de guardar, borrar, empezar o abandonar. Desaparece solo. |
+| **Desvanecido en el borde de una lista o tira** | Hay más; desplázate para verlo. |
+| **Aviso arriba** | Lo que la pantalla no puede mostrar: un error o algo que pasó fuera de la vista. Se va solo, o deslízalo hacia arriba. |
 
 ## Movimiento
 
@@ -224,8 +266,8 @@ temporizador de descanso, el calendario de constancia, fotos de progreso y recor
 Una sola cuenta sirve en las dos.
 
 **¿La app funciona sin conexión?**
-Sí, por completo. La base de datos vive en tu teléfono y cada pantalla lee de ahí. La
-sincronización, cuando la tienes, corre en segundo plano cada vez que hay conexión.
+Sí, por completo. La base de datos vive en tu teléfono y cada pantalla lee de ahí.
+${SYNC.offline}
 
 ## Planes
 
@@ -235,9 +277,7 @@ e importar. No hace falta cuenta. Una cuenta gratis añade la seguridad de una c
 restaura tu perfil si reinstalas.
 
 **¿Qué añade Premium?**
-Sincronización y respaldo automáticos en la nube, para que tu entrenamiento esté seguro e
-idéntico en todos tus dispositivos. Necesita una cuenta gratis primero. Durante la beta, el
-acceso se concede a petición.
+${SYNC.premium}
 
 **Empecé sin cuenta. ¿Puedo crear una después?**
 Sí. Al iniciar sesión, la app adopta el perfil local que ya tienes; no se copia ni se
@@ -246,9 +286,8 @@ duplica nada.
 ## Tus datos
 
 **¿Dónde viven mis datos y qué sale del dispositivo?**
-Todo se guarda en el teléfono. Sin Premium, nada sale de él. Con Premium, tus datos de
-entrenamiento (programas, sesiones, series, constancia, métricas corporales) se sincronizan
-con tu cuenta. Las fotos y los recordatorios nunca salen del dispositivo en ningún modo. Los
+${SYNC.data}
+Las fotos y los recordatorios nunca salen del dispositivo en ningún modo. Los
 reportes de error llevan solo un id de cuenta, nunca datos personales.
 
 **¿Cómo funcionan exportar e importar?**
@@ -269,10 +308,7 @@ de cada pestaña copia un prompt listo: pégalo en cualquier asistente, describe
 y te escribe un archivo para importar.
 
 **¿Qué significa el anillo alrededor de mi avatar?**
-Es el indicador de sincronización y solo aparece con Premium. Verde es respaldado, azul es
-sincronizando, gris es sin conexión con cambios en cola, rojo es que la última
-sincronización falló. Toca el avatar para ver detalles. Fuera de eso, los fallos de
-sincronización son silenciosos a propósito.
+${SYNC.ring}
 
 ## La versión beta
 
@@ -290,7 +326,7 @@ en iOS, así que llegará cuando la beta se estabilice.
 **¿Cómo se comportan las notificaciones de descanso con el teléfono bloqueado?**
 En Android, el temporizador publica una notificación con cuenta regresiva en vivo dibujada
 por el sistema, así que sigue corriendo con la app en segundo plano o la pantalla apagada.
-Tiene botones **Saltar**, **+30 s** y **+1 min** que funcionan desde la pantalla de
+Tiene botones **Omitir**, **+30 s** y **+1 min** que funcionan desde la pantalla de
 bloqueo, y tocarla te devuelve a la siguiente serie. Cuando se acaba el tiempo, cambia a
 "Descanso terminado".
 
@@ -315,9 +351,9 @@ Relacionado: [Qué significan los iconos y enlaces](/docs/app-conventions),
     tags: ['nutrición', 'fase', 'definición', 'volumen', 'peso', 'medidas', 'diario', 'macros'],
     body: `metri une tres cosas: lo que **comes**, cómo responde tu **cuerpo** y la
 **fase** que dice qué debería estar pasando. El diario y la fase viven en la
-pestaña Nutrición; el registro corporal vive en Progreso, junto a tus fotos.
+pestaña Nutrición; el registro corporal vive en Métricas.
 
-## El registro corporal (pestaña Progreso)
+## El registro corporal (pestaña Métricas)
 
 - **Pésate** tan seguido como quieras — a diario es lo mejor. metri juzga el
   **promedio semanal**, nunca una sola lectura, y te avisa cuando un salto es
@@ -562,9 +598,9 @@ se queda en el cambio.
 - **Los récords se mueven.** Se leen de tu historial, nunca se guardan: borra o
   corrige una sesión y cada estrella posterior se vuelve a leer.
 
-Relacionado: [intensidad y RIR](/es/docs/training-intensity),
-[cuándo probar un máximo](/es/docs/when-to-test-rm),
-[sobrecarga progresiva](/es/docs/progressive-overload).`,
+Relacionado: [intensidad y RIR](/docs/training-intensity),
+[cuándo probar un máximo](/docs/when-to-test-rm),
+[sobrecarga progresiva](/docs/progressive-overload).`,
   },
   {
     id: 'training-at-home',
@@ -657,7 +693,7 @@ una **prueba de repeticiones**: en la serie tope, toma el peso de tus series de
 la semana 3 y haz todas las repeticiones limpias que puedas; luego regístralas.
 El progreso es hacer más repeticiones con el mismo peso, así que compara eso, no
 máximos estimados, que se desvían pasadas unas diez repeticiones. Ver
-[cuándo probar un máximo](/es/docs/when-to-test-rm).
+[cuándo probar un máximo](/docs/when-to-test-rm).
 
 ## Cuándo pasar a un gimnasio
 
@@ -696,10 +732,10 @@ aprendiendo los levantamientos con barra.
 - Schoenfeld BJ et al. 2015. Effect of repetition duration during resistance training on muscle hypertrophy. *Sports Med*. [doi:10.1007/s40279-015-0304-0](https://doi.org/10.1007/s40279-015-0304-0)
 - Reynolds JM et al. 2006. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. *J Strength Cond Res*. [doi:10.1519/R-15304.1](https://doi.org/10.1519/R-15304.1)
 
-Relacionado: [sobrecarga progresiva](/es/docs/progressive-overload),
-[intensidad y RIR](/es/docs/training-intensity),
-[volumen, frecuencia y descanso](/es/docs/volume-frequency),
-[cómo funciona un programa](/es/docs/how-a-program-works).`,
+Relacionado: [sobrecarga progresiva](/docs/progressive-overload),
+[intensidad y RIR](/docs/training-intensity),
+[volumen, frecuencia y descanso](/docs/volume-frequency),
+[cómo funciona un programa](/docs/how-a-program-works).`,
   },
 ];
 
