@@ -1,5 +1,6 @@
 import type { ActivityLevel } from '@/db/schema';
 import { hydration } from '@/features/calculators/math';
+import { parseDecimal } from '@/lib/numbers';
 
 /**
  * Water against a simple daily target. What is drunk is logged a glass at a time
@@ -61,8 +62,8 @@ export const totalMl = (entries: readonly { ml: number }[]): number =>
 
 /** A typed amount as ml: a whole, positive number up to `MAX_WATER_ML`; null otherwise. */
 export const parseWaterMl = (raw: string): number | null => {
-  const ml = Number(raw.trim().replace(',', '.'));
-  return Number.isFinite(ml) && ml >= 1 && ml <= MAX_WATER_ML ? Math.round(ml) : null;
+  const ml = parseDecimal(raw);
+  return ml != null && ml >= 1 && ml <= MAX_WATER_ML ? Math.round(ml) : null;
 };
 
 /** Millilitres as litres for display, to the hundredth (1250 → 1.25). */
