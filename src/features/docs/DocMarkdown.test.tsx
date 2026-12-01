@@ -6,11 +6,31 @@ import { renderWithProviders } from '@/test/render';
 
 import { DocMarkdown } from './DocMarkdown';
 
+type Labels = Record<string, Record<string, string>>;
+type MarkdownMock = {
+  EnrichedMarkdownText: (props: { accessibilityLabels?: object }) => unknown;
+  resolveAccessibilityLabels: (labels: object | undefined) => Labels;
+  DEFAULT_ACCESSIBILITY_LABELS: Labels;
+};
+
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   ...jest.requireActual<object>('expo-router'),
   useRouter: () => ({ push: mockPush }),
 }));
+// The shipped mock (jest.setup.ts), recording what each block is told to speak.
+const mockSpoken: (object | undefined)[] = [];
+jest.mock('react-native-enriched-markdown', () => {
+  const actual = jest.requireActual<MarkdownMock>('react-native-enriched-markdown/jest');
+  return {
+    ...actual,
+    EnrichedMarkdownText: (props: { accessibilityLabels?: object }) => {
+      mockSpoken.push(props.accessibilityLabels);
+      return actual.EnrichedMarkdownText(props);
+    },
+  };
+});
+const markdown = jest.requireActual<MarkdownMock>('react-native-enriched-markdown/jest');
 
 const BODY = [
   'Read [the guide](/docs/progressive-overload) first.',
@@ -44,6 +64,22 @@ describe('DocMarkdown', () => {
     expect(screen.getByText('379')).toBeTruthy();
     expect(screen.getByText('Protein')).toBeTruthy();
     expect(screen.queryByText(/\|/)).toBeNull();
+  });
+
+  // A label left out is spoken in the library's English: a Spanish screen reader read
+  // "Row 1: …" over a table the lift missed, and "Images" in the iOS rotor.
+  it('speaks every label the docs can reach in the app language', async () => {
+    settings.setLocale('es');
+    mockSpoken.length = 0;
+    await renderWithProviders(<DocMarkdown>{BODY}</DocMarkdown>);
+
+    const spoken = markdown.resolveAccessibilityLabels(mockSpoken[0]);
+    const english = ['list', 'blockquote', 'table', 'rotor'].flatMap((group) =>
+      Object.entries(markdown.DEFAULT_ACCESSIBILITY_LABELS[group])
+        .filter(([key, words]) => spoken[group][key] === words)
+        .map(([key]) => `${group}.${key}`),
+    );
+    expect(english).toEqual([]);
   });
 
   it('routes a link through openContentLink when the screen passes no handler', async () => {

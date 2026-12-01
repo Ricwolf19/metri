@@ -131,7 +131,7 @@ export const en = {
   'legal.title': 'Terms & Privacy',
 
   // Markdown (docs, legal, release notes): what a screen reader says around
-  // lists and quotes. `{n}` is filled in by the renderer — keep it as is.
+  // lists, quotes and tables. `{n}` and `{content}` are filled in by the renderer — keep them.
   'markdown.bulletPoint': 'Bullet point',
   'markdown.nestedBulletPoint': 'Nested bullet point',
   'markdown.orderedItem': 'List item {n}',
@@ -140,6 +140,8 @@ export const en = {
   'markdown.nestedQuote': 'Nested quote',
   'markdown.headings': 'Headings',
   'markdown.links': 'Links',
+  'markdown.images': 'Images',
+  'markdown.tableRow': 'Row {n}: {content}',
 
   'auth.errName': 'Tell us your name.',
   'auth.errEmail': 'Enter a valid email.',

@@ -137,6 +137,8 @@ export const es: Record<TranslationKey, string> = {
   'markdown.nestedQuote': 'Cita anidada',
   'markdown.headings': 'Encabezados',
   'markdown.links': 'Enlaces',
+  'markdown.images': 'Imágenes',
+  'markdown.tableRow': 'Fila {n}: {content}',
 
   'auth.errName': 'Dinos tu nombre.',
   'auth.errEmail': 'Ingresa un correo válido.',

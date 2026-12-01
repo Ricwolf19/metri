@@ -23,7 +23,13 @@ import { openContentLink } from './openContentLink';
  */
 const FLAGS: Md4cFlags = { latexMath: false };
 
-/** What a screen reader says around lists and quotes, in the app's language. */
+/**
+ * What a screen reader says around lists, quotes and tables, in the app's
+ * language: a label left out is spoken in the library's English. A table is
+ * set too though `markdownBlocks` lifts every top-level one out (one inside a
+ * quote still reaches the renderer). Math and the code block's wrap toggle are
+ * compiled or flagged out, so they have no words here.
+ */
 const spokenLabels = (t: TFunction): AccessibilityLabels => ({
   list: {
     bulletPoint: t('markdown.bulletPoint'),
@@ -32,7 +38,12 @@ const spokenLabels = (t: TFunction): AccessibilityLabels => ({
     nestedOrderedItem: t('markdown.nestedOrderedItem'),
   },
   blockquote: { quote: t('markdown.quote'), nestedQuote: t('markdown.nestedQuote') },
-  rotor: { headings: t('markdown.headings'), links: t('markdown.links') },
+  table: { row: t('markdown.tableRow') },
+  rotor: {
+    headings: t('markdown.headings'),
+    links: t('markdown.links'),
+    images: t('markdown.images'),
+  },
 });
 
 /**
