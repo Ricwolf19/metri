@@ -5,12 +5,18 @@ import { lbToKg } from '@/features/bmr/calc';
 import type { StackDetail } from './load';
 import {
   capExactText,
+  capTypedText,
   exactCap,
   exactLoad,
   exactMode,
   exactValue,
+  loosePlatesOffered,
+  machineText,
+  platesOfTyped,
   seedLoadSheet,
   sheetPins,
+  typedFromPlates,
+  typedMode,
   untouchedStack,
 } from './load-sheet';
 import { DEFAULT_DUMBBELL_RACK } from './plate-math';
@@ -217,5 +223,64 @@ describe('exact weight', () => {
         stack: null,
       }),
     ).toEqual({ kind: 'barbell', barKg: 0, platesKg: [25, 25, 20], sides: 1 });
+  });
+});
+
+describe('a typed number', () => {
+  it('is every mode the sheet does not pick', () => {
+    expect(typedMode('none', 'bodyweight')).toBe(true);
+    expect(typedMode('none', 'band')).toBe(true);
+    expect(typedMode('none', 'other')).toBe(true);
+    expect(typedMode('dumbbell', 'kettlebell')).toBe(true);
+    expect(typedMode('dumbbell', 'dumbbell')).toBe(false);
+    expect(typedMode('barbell', 'barbell')).toBe(false);
+    expect(typedMode('machine', 'cable')).toBe(false);
+  });
+
+  it('adds up plates for a load, never for a band', () => {
+    expect(loosePlatesOffered('none', 'bodyweight')).toBe(true);
+    expect(loosePlatesOffered('none', null)).toBe(true);
+    expect(loosePlatesOffered('none', 'band')).toBe(false);
+    expect(loosePlatesOffered('dumbbell', 'kettlebell')).toBe(false);
+  });
+
+  it('shows the plates of what is typed, and none when no plates make it', () => {
+    expect(platesOfTyped('45', 'kg')).toEqual([25, 20]);
+    expect(platesOfTyped('22,5', 'kg')).toEqual([20, 2.5]);
+    expect(platesOfTyped('13.37', 'kg')).toEqual([]);
+    expect(platesOfTyped('', 'kg')).toEqual([]);
+    expect(platesOfTyped('55', 'lb')).toEqual([45, 10]);
+  });
+
+  it('writes the plates as their sum, and nothing for none', () => {
+    expect(typedFromPlates([20, 2.5, 2.5])).toBe('25');
+    expect(typedFromPlates([1.25])).toBe('1.25');
+    expect(typedFromPlates([])).toBe('');
+  });
+
+  it('stops at its mode’s cap: one bell, or a total', () => {
+    expect(capTypedText('150', 'dumbbell', 'kg')).toBe('100');
+    expect(capTypedText('600', 'none', 'kg')).toBe('500');
+    expect(capTypedText('80', 'none', 'kg')).toBe('80');
+    expect(capTypedText('12,', 'none', 'kg')).toBe('12,');
+  });
+
+  it('reaches the row as machine text', () => {
+    expect(machineText('12,5')).toBe('12.5');
+    expect(machineText(' 20 ')).toBe('20');
+    expect(machineText('')).toBe('');
+    expect(machineText('abc')).toBe('');
+  });
+
+  it('opens on the row’s number with the plates that make it', () => {
+    const seed = seedLoadSheet({
+      ...base,
+      equipment: 'bodyweight',
+      initialWeight: '22.5',
+      initialLoad: null,
+    });
+    expect(seed.mode).toBe('none');
+    expect(seed.plainText).toBe('22.5');
+    expect(seed.loosePlates).toEqual([20, 2.5]);
   });
 });

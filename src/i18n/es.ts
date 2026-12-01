@@ -1478,7 +1478,6 @@ export const es: Record<TranslationKey, string> = {
   'load.platesLoaded': '{n} puestos',
   'load.clearPickHint': 'Tocarla de nuevo quita la selección',
   'load.savedHint': 'Se recuerda para este ejercicio — la próxima sesión abre aquí.',
-  'load.needPerHand': 'Escribe el peso de una mancuerna',
   'load.dumbbellPresets': 'Mancuernas del rack',
   'load.pickDumbbell': 'Elige una mancuerna del rack.',
   'load.exactWeight': 'Peso exacto',
@@ -1489,6 +1488,13 @@ export const es: Record<TranslationKey, string> = {
     'El total de esta serie, tal cual. En un pin guarda el pin; entre pines se registra como un número simple.',
   'load.exactPlatesHint':
     'El total de esta serie, tal cual. Los discos se guardan solo si el rack puede armarlo.',
+  'load.exactPlainHint': 'Escríbelo o súmalo con los discos de abajo.',
+  'load.exactAddedHint':
+    'Lo que le agregas a tu peso corporal: escríbelo o súmalo con los discos de abajo. Déjalo vacío si es solo tu peso.',
+  'load.exactTypedPickHint': 'Escríbelo o elige uno de abajo.',
+  'load.addedTitle': 'Peso agregado',
+  'load.bandTitle': 'Peso de la banda',
+  'load.loosePlates': 'Discos',
   'load.showMore': 'Ver más',
   'load.showLess': 'Ver menos',
   'load.editRack': 'Editar rack',

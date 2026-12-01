@@ -1458,7 +1458,6 @@ export const en = {
   'load.platesLoaded': '{n} loaded',
   'load.clearPickHint': 'Tapping it again clears the pick',
   'load.savedHint': 'Remembered for this exercise — the next session opens here.',
-  'load.needPerHand': 'Enter the weight of one dumbbell',
   'load.dumbbellPresets': 'Dumbbells on the rack',
   'load.pickDumbbell': 'Pick one dumbbell off the rack.',
   'load.exactWeight': 'Exact weight',
@@ -1469,6 +1468,13 @@ export const en = {
     'The total for this set, as typed. On a pin it keeps the pin; between pins it is logged as a plain number.',
   'load.exactPlatesHint':
     'The total for this set, as typed. The plates are kept only when the rack can make it.',
+  'load.exactPlainHint': 'Type it, or add it up from the plates below.',
+  'load.exactAddedHint':
+    'What you add to your body weight: type it, or add it up from the plates below. Leave it empty for body weight alone.',
+  'load.exactTypedPickHint': 'Type it, or pick one below.',
+  'load.addedTitle': 'Added weight',
+  'load.bandTitle': 'Band weight',
+  'load.loosePlates': 'Plates',
   'load.showMore': 'Show more',
   'load.showLess': 'Show less',
   'load.editRack': 'Edit rack',

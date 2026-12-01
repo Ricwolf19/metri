@@ -33,8 +33,8 @@ type RackFields = {
  * exercise's, never asked here. Behind "Edit rack" the rack itself, for a gym
  * whose dumbbells go up differently; behind "Add a dumbbell" the odd ones no
  * step reaches (the 12 lb on a rack of 5s), kept with the rack. A kettlebell
- * keeps a typed field over the same grid. Presentational — the sheet owns the
- * state.
+ * is typed: the sheet's field above the same grid holds its number, and a
+ * pick writes into it. Presentational — the sheet owns the state.
  */
 export const DumbbellLoadForm = ({
   unit,
@@ -53,7 +53,7 @@ export const DumbbellLoadForm = ({
   onPerHandText: (text: string) => void;
   /** Every dumbbell on the rack, display unit, lightest first (`rackWeights`). */
   weights: number[];
-  /** A typed field above the grid (kettlebells: their sizes are no rack's). */
+  /** Typed, not picked (kettlebells: their sizes are no rack's): the sheet's field is above. */
   typed: boolean;
   /** No usable number yet: the form says what it needs. */
   missing: boolean;
@@ -74,20 +74,7 @@ export const DumbbellLoadForm = ({
 
   return (
     <>
-      {typed ? (
-        <View className="mt-4">
-          <Input
-            label={t('load.perHand')}
-            rightSlot={<UnitSuffix label={unit} />}
-            value={perHandText}
-            onChangeText={onPerHandText}
-            keyboardType="decimal-pad"
-            maxLength={6}
-            hint={missing ? t('load.needPerHand') : undefined}
-          />
-        </View>
-      ) : null}
-      {/* Never first: the kettlebell's field, or the sheet's exact weight, sits above. */}
+      {/* Never first: the sheet's field — a kettlebell's number, or the exact weight — sits above. */}
       <LoadSectionLabel label={t('load.dumbbellPresets')} />
       {!typed && missing ? (
         <Text className="mb-2 text-xs leading-4 text-ink-400">{t('load.pickDumbbell')}</Text>

@@ -845,7 +845,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   dumbbell, the weight field is `LoadPickerField` — the total, or one dumbbell, opening the
   sheet — and the separate calculator button goes. In those modes the sheet puts "Exact weight"
   above the picks (`ExactWeightField`; per dumbbell for dumbbells; label and hint, never
-  focused on open — picking stays the fast path; capped like the mode's input, `exactCap`). The
+  focused on open where it picks — picking stays the fast path; capped like the mode's input,
+  `exactCap`). The
   last one touched wins and the other clears; a number makes Apply log it once, to the cent
   (`exactLoad`): a dumbbell keeps `{ perHandKg, hands }` and is NOT added to the rack ("Add a
   dumbbell" keeps one there, and each hint says which it does), a stack total on a pin keeps the
@@ -855,7 +856,19 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   passing it and at least one pin; a dumbbell ONE dumbbell along the rack through `nextRung`,
   whatever the step — an odd one the gym added is a stop: "nearest the target" hopped from the 10
   over the lifter's 12; from an exact one off the rack, the next rung above or below).
-  Kettlebells and plain totals stay typed. Stacks and
+  **Kettlebells and plain numbers (body weight's added load, a band, a kit nobody named) are
+  TYPED — in the sheet** (`typedMode`, every mode `exactMode` leaves out; owner's call,
+  2026-12-01: "disks or free input" in one place): its "Exact weight" IS the number, the sheet's
+  first field, focused a beat after the sheet opens (`autoFocus` fires before Android shows a
+  Modal) with its text selected so typing replaces it, and the keyboard's "done" applies — the
+  one exception to "never focused on open", since the row raises no keyboard for the weight. Under
+  it a plain number offers the plates, counted once (`loosePlates`: a belt's, a vest's; never a
+  band's rating): typing shows the plates that make it (`platesOfTyped`, greedy like a side, none
+  when nothing makes it), a plate tap writes their sum into the field (`typedFromPlates`; from a
+  number no plates make, it starts over), the last one off empties it. A kettlebell keeps the
+  rack's grid under it, and a pick writes into the field. Apply hands the row machine text
+  (`machineText`), never the lifter's decimal comma. The sheet's title and readout name the
+  number ("Added weight", "Band weight"). Stacks and
   racks are a `Ladder` (`ladder.ts`): a start, a step, and `jumps` where the step changes ("from
   50, every 10") — a stack's live on its detail (`jumps`, additive: an older build reads one
   increment throughout), the dumbbell rack is a DEVICE setting per unit (`dumbbellRack`, edited

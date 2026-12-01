@@ -77,11 +77,13 @@ describe('DumbbellLoadForm', () => {
     expect(onRemove).toHaveBeenCalledWith(13);
   });
 
-  // A kettlebell's field takes any number, so it has no odd sizes to add.
-  it('keeps the typed field for a kettlebell, with nothing to add to the rack', async () => {
+  // A kettlebell is typed in the sheet's own field above: any number, so no odd
+  // sizes to add, and the grid writes into that field.
+  it('leaves a kettlebell its picks, with no field of its own and nothing to add', async () => {
     const { onPerHandText } = await setup({ typed: true });
-    await fireEvent.changeText(screen.getByLabelText('One dumbbell'), '16');
-    expect(onPerHandText).toHaveBeenCalledWith('16');
+    expect(screen.queryByLabelText('One dumbbell')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add a dumbbell' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: '12.5 kg' }));
+    expect(onPerHandText).toHaveBeenCalledWith('12.5');
   });
 });

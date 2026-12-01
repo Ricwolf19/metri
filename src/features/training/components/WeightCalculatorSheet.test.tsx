@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
+import { TextInput } from 'react-native';
 
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
@@ -27,6 +28,21 @@ type Props = ComponentProps<typeof WeightCalculatorSheet>;
 type Apply = Parameters<Props['onApply']>[0];
 
 const LOG = 'log-sheet';
+
+/**
+ * The fields the sheet focused once it had opened (its focus waits a beat for
+ * the Modal's window), named by their labels.
+ */
+const focusedAfterOpen = async (): Promise<string[]> => {
+  const focus = jest.spyOn(TextInput.prototype as unknown as { focus: () => void }, 'focus');
+  focus.mockClear();
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+  const named = (focus.mock.contexts as { props: { accessibilityLabel?: string } }[]).map(
+    (field) => field.props.accessibilityLabel ?? '',
+  );
+  focus.mockRestore();
+  return named;
+};
 
 const open = async (props: Partial<Props> = {}) => {
   const onApply = jest.fn<(result: Apply) => void>();
@@ -140,7 +156,7 @@ describe('WeightCalculatorSheet', () => {
       await open();
       const field = screen.getByLabelText('Exact weight per dumbbell');
       expect(field.props.placeholder).toBeUndefined();
-      expect(field.props.autoFocus).toBeFalsy();
+      expect(await focusedAfterOpen()).toEqual([]);
       expect(field.props.value).toBe('');
       // It reads apart from "Add a dumbbell", which keeps one with the rack.
       expect(screen.getByText(/For this set only — it is not added to the rack/)).toBeTruthy();
@@ -244,13 +260,109 @@ describe('WeightCalculatorSheet', () => {
       // The bar plus one 10 a side.
       expect(screen.getByText('40 kg')).toBeTruthy();
     });
+  });
 
-    it('is not offered where the weight is typed already', async () => {
-      await open({ equipment: 'kettlebell', hands: 1 });
-      expect(screen.queryByLabelText(/Exact weight/)).toBeNull();
-      await cleanup();
-      await open({ equipment: 'bodyweight', initialLoad: null });
-      expect(screen.queryByLabelText(/Exact weight/)).toBeNull();
+  // Owner's call (2026-12-01): the row's weight field opens this sheet in every
+  // mode and never raises a keyboard itself, so where the number is typed the
+  // sheet opens on it, keyboard up, with the plates under it.
+  describe('a typed number', () => {
+    const field = () => screen.getByLabelText('Exact weight');
+
+    it('opens on the added weight, focused, with the plates under it', async () => {
+      await open({ equipment: 'bodyweight', initialWeight: '' });
+      // The title, and the readout's label: what the number is.
+      expect(screen.getAllByText('Added weight')).toHaveLength(2);
+      expect(screen.getByText(/What you add to your body weight/)).toBeTruthy();
+      expect(field().props.selectTextOnFocus).toBe(true);
+      expect(await focusedAfterOpen()).toEqual(['Exact weight']);
+      expect(screen.getByText('Plates · kg')).toBeTruthy();
+      // Nothing to choose here: the field's hint says it all.
+      expect(screen.queryByText(/Pick how the exercise is loaded/)).toBeNull();
+    });
+
+    it('shows the plates of what is typed, and a plate tap writes their sum', async () => {
+      const { onApply } = await open({ equipment: 'bodyweight', initialWeight: '' });
+      await fireEvent.changeText(field(), '45');
+      expect(
+        screen.getByRole('button', { name: 'Add one 25 kg plate', value: { text: '1 loaded' } }),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'Add one 20 kg plate', value: { text: '1 loaded' } }),
+      ).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Add one 2.5 kg plate' }));
+      expect(field().props.value).toBe('47.5');
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove one 25 kg plate' }));
+      expect(field().props.value).toBe('22.5');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({
+          row: { weightText: '22.5', load: null },
+          save: null,
+        }),
+      );
+    });
+
+    it('opens on the row’s number with its plates, and empties with the last one off', async () => {
+      await open({ equipment: 'bodyweight', initialWeight: '20' });
+      expect(field().props.value).toBe('20');
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove one 20 kg plate' }));
+      expect(field().props.value).toBe('');
+    });
+
+    // A number no plates make has no picture: a plate starts the count over.
+    it('starts over from the plates after a number they cannot make', async () => {
+      // A kit nobody named: the card opens it on the plain number its row holds.
+      await open({ equipment: 'other', initialWeight: '', preferMode: 'none' });
+      expect(screen.getByText('Total weight')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Just a number', selected: true })).toBeTruthy();
+      expect(await focusedAfterOpen()).toEqual(['Exact weight']);
+      await fireEvent.changeText(field(), '13.37');
+      expect(screen.queryAllByRole('button', { name: /^Remove one/ })).toHaveLength(0);
+      await fireEvent.press(screen.getByRole('button', { name: 'Add one 5 kg plate' }));
+      expect(field().props.value).toBe('5');
+    });
+
+    it('applies from the keyboard, in machine text whatever the separator typed', async () => {
+      settings.setNumberFormat('point-comma');
+      const { onApply, onClose } = await open({ equipment: 'bodyweight', initialWeight: '' });
+      await fireEvent.changeText(field(), '12,5');
+      await fireEvent(field(), 'submitEditing');
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({
+          row: { weightText: '12.5', load: null },
+          save: null,
+        }),
+      );
+      expect(onClose).toHaveBeenCalled();
+      settings.setNumberFormat('system');
+    });
+
+    it('takes a band’s rating with no plates', async () => {
+      await open({ equipment: 'band', initialWeight: '' });
+      expect(screen.getAllByText('Band weight')).toHaveLength(2);
+      expect(screen.getByText("Optional — the band's rated weight, if you know it")).toBeTruthy();
+      expect(await focusedAfterOpen()).toEqual(['Exact weight']);
+      expect(screen.queryByText('Plates · kg')).toBeNull();
+      expect(screen.queryAllByRole('button', { name: /^Add one/ })).toHaveLength(0);
+    });
+
+    it('types a kettlebell over the rack, and a pick writes into the field', async () => {
+      const { onApply } = await open({ equipment: 'kettlebell', hands: 1, initialWeight: '16' });
+      expect(field().props.value).toBe('16');
+      expect(await focusedAfterOpen()).toEqual(['Exact weight']);
+      await fireEvent.press(screen.getByRole('button', { name: '20 kg' }));
+      expect(field().props.value).toBe('20');
+      await fireEvent.changeText(field(), '24');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      const load = { kind: 'dumbbell', perHandKg: 24, hands: 1 };
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({ row: { weightText: '24', load }, save: load }),
+      );
+    });
+
+    it('never raises the keyboard where the load is picked', async () => {
+      await open({ equipment: 'barbell', initialWeight: '60' });
+      expect(await focusedAfterOpen()).toEqual([]);
     });
   });
 

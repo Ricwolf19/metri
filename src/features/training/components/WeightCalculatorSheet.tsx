@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
-import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
-import { Button, ChipRow, SHEET_GUTTER, Sheet, SheetForm, UnitSuffix } from '@/components/ui';
+import { useOpenKey, useSaveForm } from '@/components/form';
+import { Button, ChipRow, SHEET_GUTTER, Sheet, SheetForm } from '@/components/ui';
 import type { Equipment } from '@/db/schema';
 import { useT } from '@/i18n';
 import { formatNumber, parseDecimal } from '@/lib/numbers';
@@ -15,6 +15,7 @@ import { rungOf } from '../ladder';
 import {
   loadModesFor,
   rackWeights,
+  stackPlates,
   unitToKg,
   type LoadDetail,
   type LoadMode,
@@ -22,13 +23,19 @@ import {
 } from '../load';
 import {
   capExactText,
+  capTypedText,
   exactLoad,
   exactMode,
   exactValue,
+  loosePlatesOffered,
+  machineText,
   parseJumpTexts,
+  platesOfTyped,
   seedLoadSheet,
   sheetPins,
   sheetRack,
+  typedFromPlates,
+  typedMode,
   untouchedStack,
   type LoadSheetValues,
 } from '../load-sheet';
@@ -38,6 +45,7 @@ import {
   barInUnit,
   barLabel,
   equivalentIn,
+  plateOptions,
   platesToSide,
   removePlate,
   totalFromSide,
@@ -45,9 +53,10 @@ import {
 import { useGridExpanded } from '../workout-drafts';
 import { BarbellLoadForm } from './load/BarbellLoadForm';
 import { DumbbellLoadForm } from './load/DumbbellLoadForm';
-import { ExactWeightField } from './load/ExactWeightField';
+import { ExactWeightField, type ExactCopy } from './load/ExactWeightField';
 import { LoadSectionLabel } from './load/LoadSectionLabel';
 import { MachineLoadForm } from './load/MachineLoadForm';
+import { PlateBadgeRow } from './load/PlateBadgeRow';
 
 type LoadApply = {
   /**
@@ -93,9 +102,13 @@ const num = parseDecimal;
  * instead), a stack takes a base + increment and offers the pins as badges,
  * dumbbells take ONE dumbbell off the gym's rack. Where it picks (plates, pins,
  * the rack), "Exact weight" above the picks takes a number straight in for
- * this set (`exactLoad`). The sheet works in the DISPLAY unit end to end (see
- * plate-math) and converts once at Apply; an open that leaves every field as
- * it was → Apply returns the row's text as-is.
+ * this set (`exactLoad`). Where the number is typed (`typedMode`: body weight's
+ * added load, a band, a kettlebell, a plain total) that field IS the number,
+ * focused as the sheet opens, with the plates (or the bells) under it as the
+ * other way to it — the row's weight field opens this sheet in every mode and
+ * never raises a keyboard itself. The sheet works in the DISPLAY unit end to
+ * end (see plate-math) and converts once at Apply; an open that leaves every
+ * field as it was → Apply returns the row's text as-is.
  */
 export const WeightCalculatorSheet = ({ visible, onClose, ...props }: Props) => {
   // The sheet stays mounted between opens; the form inside starts over on
@@ -233,6 +246,28 @@ const LoadSheetForm = ({
     // exact weight), or Apply would log a pick the rack no longer holds.
     if (perHand != null && Math.abs(perHand - weight) <= 0.01) set('perHandText')('');
   };
+  /* ── A typed number ──────────────────────────────────────────────────── */
+  // The field is the number and the plates (or the bells) its other way in:
+  // typing shows the plates that make it, a plate tap writes their sum.
+  const typed = typedMode(v.mode, equipment);
+  // The keyboard comes up only for the mode the sheet opened in.
+  const focusTyped = typedMode(seed.mode, equipment) && v.mode === seed.mode;
+  const loose = loosePlatesOffered(v.mode, equipment);
+  const onPlainText = (text: string) => {
+    const next = capTypedText(text, 'none', unit);
+    set('plainText')(next);
+    set('loosePlates')(platesOfTyped(next, unit));
+  };
+  // From the live value, not the render's: two quick taps must both land.
+  const setLoose = (plates: number[]) => {
+    set('loosePlates')(plates);
+    set('plainText')(typedFromPlates(plates));
+  };
+  const onAddLoose = (p: number) => setLoose(addPlate(form.getValues('loosePlates'), p));
+  const onRemoveLoose = (p: number) => setLoose(removePlate(form.getValues('loosePlates'), p));
+  const onBellText = (text: string) => set('perHandText')(capTypedText(text, 'dumbbell', unit));
+  const looseCounts = new Map(stackPlates(v.loosePlates).map(({ plate, count }) => [plate, count]));
+
   const rackChanged = (values: LoadSheetValues): boolean =>
     values.rackStartText !== seed.rackStartText ||
     values.rackStepText !== seed.rackStepText ||
@@ -326,7 +361,8 @@ const LoadSheetForm = ({
       const load: LoadDetail = { kind: 'dumbbell', perHandKg: kg, hands };
       return { row: { weightText: String(perHand ?? ''), load }, save: load };
     }
-    return { row: { weightText: values.plainText, load: null }, save: null };
+    // Typed: the row keeps machine text, whatever separator the field took.
+    return { row: { weightText: machineText(values.plainText), load: null }, save: null };
   };
 
   const modes = loadModesFor(equipment, initialLoad);
@@ -338,14 +374,45 @@ const LoadSheetForm = ({
   };
   const modeItems = modes.map((value) => ({ value, label: modeLabel[value] }));
 
+  // A number of its own, not a total: what is added to body weight, a band's rating.
+  const plainTitle =
+    equipment === 'bodyweight'
+      ? t('load.addedTitle')
+      : equipment === 'band'
+        ? t('load.bandTitle')
+        : null;
+  const title = dumbbells
+    ? t('load.dumbbellTitle')
+    : v.mode === 'none' && plainTitle
+      ? plainTitle
+      : t('training.calculatorTitle');
+  // One field per mode: beside the picks the exact weight, in a typed mode the number itself.
+  const fieldCopy: ExactCopy | null =
+    exactIn ??
+    (v.mode === 'none'
+      ? equipment === 'bodyweight'
+        ? 'added'
+        : equipment === 'band'
+          ? 'band'
+          : 'plain'
+      : typed
+        ? 'typedPick'
+        : null);
+  const field = exactIn
+    ? { value: v.exactText, onChange: onExactText }
+    : v.mode === 'none'
+      ? { value: v.plainText, onChange: onPlainText }
+      : { value: v.perHandText, onChange: onBellText };
+
   return (
     // Scrolls only when a small screen (or the keyboard) cannot fit the form;
     // the sheet itself grows to show every field and both buttons.
     <SheetForm>
-      <Text className="mb-1 text-lg font-sans-bold text-ink-50">
-        {dumbbells ? t('load.dumbbellTitle') : t('training.calculatorTitle')}
-      </Text>
-      <Text className="mb-4 text-sm leading-5 text-ink-400">{t('load.sheetHint')}</Text>
+      <Text className="mb-1 text-lg font-sans-bold text-ink-50">{title}</Text>
+      {/* Nothing to choose in a typed mode's own sheet: its field's hint says it all. */}
+      {typed && modes.length === 1 ? null : (
+        <Text className="mb-4 text-sm leading-5 text-ink-400">{t('load.sheetHint')}</Text>
+      )}
 
       {modes.length > 1 ? (
         <>
@@ -357,9 +424,25 @@ const LoadSheetForm = ({
         </>
       ) : null}
 
-      {/* Above the picks, never focused on open: picking stays the fast path. */}
-      {exactIn ? (
-        <ExactWeightField mode={exactIn} unit={unit} value={v.exactText} onChange={onExactText} />
+      {/* Above the picks, never focused on open: picking stays the fast path.
+          A typed mode's number, focused: the keyboard is its fast path, and
+          the keyboard's "done" applies. Keyed by mode, so a switch starts it over. */}
+      {fieldCopy ? (
+        <ExactWeightField
+          key={v.mode}
+          copy={fieldCopy}
+          unit={unit}
+          value={field.value}
+          onChange={field.onChange}
+          focusOnOpen={focusTyped}
+          onSubmit={
+            typed
+              ? () => {
+                  if (canApply) form.submit();
+                }
+              : undefined
+          }
+        />
       ) : null}
 
       {v.mode === 'barbell' ? (
@@ -423,27 +506,32 @@ const LoadSheetForm = ({
         />
       ) : null}
 
-      {v.mode === 'none' ? (
-        <View className="mt-4">
-          <ControlledInput
-            control={form.control}
-            name="plainText"
-            label={t('training.weight')}
-            rightSlot={<UnitSuffix label={unit} />}
-            keyboardType="decimal-pad"
-            maxLength={6}
+      {loose ? (
+        <>
+          {/* The unit once, here: the plates carry only their numbers. */}
+          <LoadSectionLabel label={`${t('load.loosePlates')} · ${unit}`} />
+          <PlateBadgeRow
+            options={plateOptions(unit)}
+            counts={looseCounts}
+            unit={unit}
+            onAdd={onAddLoose}
+            onRemove={onRemoveLoose}
           />
-        </View>
+        </>
       ) : null}
 
       <View className="mt-5 rounded-field bg-ink-800 px-4 py-3">
         <View className="flex-row items-baseline justify-between">
           <Text className="min-w-0 flex-1 pr-3 text-sm text-ink-400">
-            {!dumbbells
-              ? t(v.mode === 'dumbbell' ? 'training.weight' : 'training.total')
-              : hands === 2
+            {dumbbells
+              ? hands === 2
                 ? t('load.eachDumbbell')
-                : t('load.perHand')}
+                : t('load.perHand')
+              : v.mode === 'dumbbell'
+                ? t('training.weight')
+                : v.mode === 'none' && plainTitle
+                  ? plainTitle
+                  : t('training.total')}
           </Text>
           <Text className="shrink-0 text-2xl font-sans-bold tabular-nums text-ink-50">
             {nf.num(total)} {unit}

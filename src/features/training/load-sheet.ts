@@ -120,6 +120,12 @@ export type LoadSheetValues = {
   rackJumps: JumpText[];
   // None
   plainText: string;
+  /**
+   * A plain number's plates, counted once (a dip belt's, a vest's), display
+   * unit, heaviest first: the picture of `plainText` when plates make it,
+   * empty when they do not. Never a band's.
+   */
+  loosePlates: number[];
 };
 
 type SeedInput = {
@@ -201,6 +207,7 @@ export const seedLoadSheet = ({
     rackStepText: String(rack.step),
     rackJumps: jumpsToText(rack.jumps),
     plainText: initialWeight,
+    loosePlates: platesOfTyped(initialWeight, unit),
   };
 };
 
@@ -229,6 +236,53 @@ export const capExactText = (text: string, mode: PickedMode, unit: Units): strin
   const typed = parseDecimal(text);
   const cap = exactCap(mode, unit);
   return typed != null && typed > cap ? formatNumber(cap) : text;
+};
+
+/* ── A typed number ───────────────────────────────────────────────────── */
+
+/**
+ * Where the sheet's number is TYPED rather than picked: a plain number (the
+ * load added to body weight, a band's rating, a kit nobody named) and a
+ * kettlebell, whose sizes are no rack's — every mode `exactMode` leaves out.
+ * Its field is the sheet's first and opens focused (owner's call,
+ * 2026-12-01): the row's weight field never raises a keyboard itself, so here
+ * the keyboard is the fast path, and the plates or the bells under it the
+ * other way to the same number.
+ */
+export const typedMode = (mode: LoadMode, equipment: Equipment | null): boolean =>
+  exactMode(mode, equipment) === null;
+
+/** A plain number made of plates, counted once — a belt's, a vest's. Never a band's rating. */
+export const loosePlatesOffered = (mode: LoadMode, equipment: Equipment | null): boolean =>
+  mode === 'none' && equipment !== 'band';
+
+/**
+ * The plates a typed number is made of (display unit, heaviest first, split
+ * greedily like a side), or none when no plates make it — what a plate
+ * calculator shows for the weight typed.
+ */
+export const platesOfTyped = (text: string, unit: Units): number[] =>
+  platesForSide(parseDecimal(text) ?? 0, unit) ?? [];
+
+/** The number loose plates add up to, as the field writes it; empty with none on. */
+export const typedFromPlates = (plates: readonly number[]): string =>
+  plates.length ? formatNumber(platesToSide([...plates])) : '';
+
+/** A typed number stops at its mode's cap, like every load input: one bell, or a total. */
+export const capTypedText = (text: string, mode: LoadMode, unit: Units): string => {
+  const typed = parseDecimal(text);
+  const cap = inputCap(mode === 'dumbbell' ? 'perHand' : 'total', unit);
+  return typed != null && typed > cap ? formatNumber(cap) : text;
+};
+
+/**
+ * A typed weight as the row keeps it: machine text ("22.5" for a typed
+ * "22,5"), empty when it reads as no number — the draft is never the
+ * lifter's decimal style.
+ */
+export const machineText = (text: string): string => {
+  const n = parseDecimal(text);
+  return n == null ? '' : formatNumber(n);
 };
 
 /** The weight the field holds, or null while it reads as none (empty, zero, not a number). */
