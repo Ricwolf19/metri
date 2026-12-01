@@ -1888,7 +1888,7 @@ export const en = {
   'calendar.sectionTitle': 'Calendar',
   'calendar.title': 'Training days in my calendar',
   'calendar.body':
-    'The next four weeks of your plan, at your training time, in a "metri" calendar on this phone.',
+    'The next four weeks of your plan, each training day as an all-day event, in a "metri" calendar on this phone.',
   'calendar.denied':
     "Calendar access is off. Allow it for metri in your phone's settings, then try again.",
   'calendar.eventTitle': 'Training · {split}',

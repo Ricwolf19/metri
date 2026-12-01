@@ -1913,7 +1913,7 @@ export const es: Record<TranslationKey, string> = {
   'calendar.sectionTitle': 'Calendario',
   'calendar.title': 'Días de entreno en mi calendario',
   'calendar.body':
-    'Las próximas cuatro semanas de tu plan, a tu hora de entreno, en un calendario «metri» de este teléfono.',
+    'Las próximas cuatro semanas de tu plan, cada día de entreno como evento de todo el día, en un calendario «metri» de este teléfono.',
   'calendar.denied':
     'El acceso al calendario está desactivado. Permítelo para metri en los ajustes del teléfono y vuelve a intentarlo.',
   'calendar.eventTitle': 'Entreno · {split}',

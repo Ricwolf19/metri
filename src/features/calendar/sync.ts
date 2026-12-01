@@ -4,22 +4,20 @@ import { Platform } from 'react-native';
 
 import { db } from '@/db/client';
 import { routines, userPrograms, workoutDays } from '@/db/schema';
-import { NOTIFICATION_EVENTS } from '@/features/notifications/events';
-import { getEventConfig } from '@/features/notifications/policies';
-import { dateFromKey, localDateKey } from '@/features/training/dates';
+import { localDateKey } from '@/features/training/dates';
 import { dayDisplayName } from '@/features/training/labels';
 import { resolveLocale, tFor } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { captureError } from '@/lib/telemetry';
 import { tokenHex } from '@/theme/tokens';
 
-import { planSessions, type PlanPhase, type PlannedSession } from './plan';
+import { allDayBounds, planSessions, type PlanPhase, type PlannedSession } from './plan';
 
 /**
  * The ONLY module importing `expo-calendar`. Opt-in (`settings.calendarSync`):
  * metri writes the active enrollment's planned training days, for the next
- * `WEEKS_AHEAD` weeks, into a calendar of its OWN — on Android a local-account
- * calendar, so nothing rides a Google account's sync. It never reads another
+ * `WEEKS_AHEAD` weeks, as ALL-DAY events into a calendar of its OWN — on
+ * Android a local-account calendar, so nothing rides a Google account's sync. It never reads another
  * calendar's events: it lists calendars only to find its own again after a
  * reinstall, and diffs against the ids it wrote (`settings.calendarState`).
  * Past events stay as they were; turning it off deletes metri's calendar and
@@ -29,8 +27,6 @@ import { planSessions, type PlanPhase, type PlannedSession } from './plan';
 
 const CALENDAR_NAME = 'metri';
 const WEEKS_AHEAD = 4;
-const SESSION_MINUTES = 60;
-const TRAINING_EVENT = NOTIFICATION_EVENTS.find((e) => e.id === 'training-time')!;
 
 type WrittenEvent = { id: string; key: string; date: string };
 type CalendarState = { calendarId: string; events: WrittenEvent[] };
@@ -52,9 +48,15 @@ const parseCalendarState = (raw: unknown): CalendarState | null => {
   };
 };
 
-/** What makes two planned events the same: a re-sync keeps an event whose key still stands. */
-const sessionKey = (s: PlannedSession, title: string): string =>
-  `${s.date}|${s.startMinute}|${title}`;
+/**
+ * What makes two planned events the same: a re-sync keeps an event whose key
+ * still stands. Builds before 2026-12-01 booked each day at the training time
+ * and keyed it `date|minute|title`; none of those keys stands any more, so the
+ * first sync after the update deletes every upcoming timed event and writes the
+ * day again as an all-day one — replaced, never doubled (past ones stay as
+ * history, like any other).
+ */
+const sessionKey = (s: PlannedSession, title: string): string => `${s.date}|all-day|${title}`;
 
 /** The active enrollment's phases and cursor, or null (none, paused, finished). */
 const readPlan = (userId: string) => {
@@ -189,15 +191,7 @@ const reconcile = async (userId: string): Promise<void> => {
 
   const t = tFor(resolveLocale());
   const plan = readPlan(userId);
-  const cfg = getEventConfig(TRAINING_EVENT);
-  const sessions = plan
-    ? planSessions({
-        ...plan,
-        today: localDateKey(),
-        weeks: WEEKS_AHEAD,
-        startMinute: cfg.hour * 60 + cfg.minute,
-      })
-    : [];
+  const sessions = plan ? planSessions({ ...plan, today: localDateKey(), weeks: WEEKS_AHEAD }) : [];
   const wanted = sessions.map((s) => {
     const title = t('calendar.eventTitle', { split: dayDisplayName(s.day, t) });
     return { session: s, title, key: sessionKey(s, title) };
@@ -220,15 +214,16 @@ const reconcile = async (userId: string): Promise<void> => {
   const keptKeys = new Set(keep.map((e) => e.key));
   for (const w of wanted) {
     if (keptKeys.has(w.key)) continue;
-    const start = dateFromKey(w.session.date);
-    start.setMinutes(w.session.startMinute);
+    const { startDate, endDate, timeZone } = allDayBounds(w.session.date, Platform.OS);
     const event = await calendar.createEvent({
       title: w.title,
       notes: t('calendar.eventNotes'),
-      startDate: start,
-      endDate: new Date(start.getTime() + SESSION_MINUTES * 60_000),
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      // metri reminds on its own schedule; a second alarm from the calendar is noise.
+      allDay: true,
+      startDate,
+      endDate,
+      timeZone,
+      endTimeZone: timeZone,
+      // A training day, not an appointment: no alarm from the calendar.
       alarms: [],
     });
     next.push({ id: event.id, key: w.key, date: w.session.date });

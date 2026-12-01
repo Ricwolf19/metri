@@ -7,7 +7,7 @@ import { createTestDb } from '@/test/sqlite';
 const mocks = vi.hoisted(() => ({
   state: null as unknown,
   /** Events the fake calendar holds, by id. */
-  events: new Map<string, { title: string; startDate: Date }>(),
+  events: new Map<string, { title: string; startDate: Date; allDay?: boolean }>(),
   creates: 0,
   /** The 1-based create call that throws, or null. */
   failOn: null as number | null,
@@ -32,13 +32,10 @@ vi.mock('@/i18n', () => ({
   tFor: () => (key: string, vars?: Record<string, unknown>) =>
     vars ? `${key} ${JSON.stringify(vars)}` : key,
 }));
-vi.mock('@/features/notifications/policies', () => ({
-  getEventConfig: () => ({ hour: 18, minute: 0 }),
-}));
 vi.mock('expo-calendar', () => {
   const calendar = {
     id: 'cal-metri',
-    createEvent: async (event: { title: string; startDate: Date }) => {
+    createEvent: async (event: { title: string; startDate: Date; allDay?: boolean }) => {
       mocks.creates += 1;
       if (mocks.creates === mocks.failOn) throw new Error('provider refused');
       const id = `ev-${mocks.creates}`;
@@ -69,11 +66,13 @@ const { syncTrainingCalendar } = await import('./sync');
 
 const USER = 'u1';
 
-/** "YYYY-MM-DD HH:mm" of every event the calendar holds, sorted. */
+/** "YYYY-MM-DD" of every event the calendar holds, sorted; "… HH:mm" for a timed one. */
 const booked = () =>
   [...mocks.events.values()]
-    .map(({ startDate: d }) => {
+    .map(({ startDate: d, allDay }) => {
       const p = (n: number) => String(n).padStart(2, '0');
+      // Android keeps an all-day event on its UTC midnight (`allDayBounds`).
+      if (allDay) return d.toISOString().slice(0, 10);
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
     })
     .sort();
@@ -108,18 +107,50 @@ beforeEach(() => {
 });
 
 describe('syncTrainingCalendar', () => {
-  it('books the planned days at the training time', async () => {
+  it('books the planned days as all-day events', async () => {
     await syncTrainingCalendar(USER);
     expect(booked()).toEqual([
-      '2026-11-16 18:00',
-      '2026-11-19 18:00',
-      '2026-11-23 18:00',
-      '2026-11-26 18:00',
-      '2026-11-30 18:00',
-      '2026-12-03 18:00',
-      '2026-12-07 18:00',
-      '2026-12-10 18:00',
+      '2026-11-16',
+      '2026-11-19',
+      '2026-11-23',
+      '2026-11-26',
+      '2026-11-30',
+      '2026-12-03',
+      '2026-12-07',
+      '2026-12-10',
     ]);
+  });
+
+  // Builds before 2026-12-01 booked each day at the training time. Their keys
+  // name the minute, so none stands: every upcoming timed event is deleted and
+  // its day written again all-day — replaced, never doubled.
+  it('replaces the timed events an older build wrote, keeping the past ones', async () => {
+    const timed = (date: string, d: number, title: string) => {
+      const id = `old-${date}`;
+      mocks.events.set(id, { title, startDate: new Date(2026, 10, d, 18) });
+      return { id, key: `${date}|1080|${title}`, date };
+    };
+    mocks.state = {
+      calendarId: 'cal-metri',
+      events: [
+        timed('2026-11-12', 12, 'calendar.eventTitle {"split":"B"}'),
+        timed('2026-11-16', 16, 'calendar.eventTitle {"split":"A"}'),
+        timed('2026-11-19', 19, 'calendar.eventTitle {"split":"B"}'),
+      ],
+    };
+
+    await syncTrainingCalendar(USER);
+    const days = booked();
+    // Last week's stays as history; this week's two are all-day now, once each.
+    expect(days).toContain('2026-11-12 18:00');
+    expect(days.filter((d) => d.startsWith('2026-11-16'))).toEqual(['2026-11-16']);
+    expect(days.filter((d) => d.startsWith('2026-11-19'))).toEqual(['2026-11-19']);
+    expect(days).toHaveLength(9);
+
+    // A second run finds its own keys and writes nothing.
+    const created = mocks.creates;
+    await syncTrainingCalendar(USER);
+    expect(mocks.creates).toBe(created);
   });
 
   // The ids used to be stored only once every event was written: a throw halfway
@@ -145,7 +176,7 @@ describe('syncTrainingCalendar', () => {
     await syncTrainingCalendar(USER);
     const days = booked();
     expect(days.filter((d) => d.startsWith('2026-11-19'))).toEqual([]);
-    expect(days).toContain('2026-11-20 18:00');
+    expect(days).toContain('2026-11-20');
     // The four Mondays survive untouched; only the moved split was rewritten.
     expect([...mocks.events.keys()].filter((id) => before.has(id))).toHaveLength(4);
     expect(days).toHaveLength(8);

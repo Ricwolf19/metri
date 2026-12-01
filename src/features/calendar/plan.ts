@@ -20,8 +20,6 @@ export type PlannedSession = {
   /** 'YYYY-MM-DD' (local). */
   date: string;
   day: PlanDay;
-  /** Minutes after midnight: the training-time reminder's own time. */
-  startMinute: number;
 };
 
 export type PlanInput = {
@@ -33,7 +31,6 @@ export type PlanInput = {
   today: string;
   /** Calendar weeks to plan, this one included. */
   weeks: number;
-  startMinute: number;
 };
 
 /** Days after Monday for an expo weekday (1 = Sunday … 7 = Saturday). */
@@ -76,8 +73,34 @@ export const planSessions = (input: PlanInput): PlannedSession[] => {
       const date = localDateKey(addDays(monday, k * 7 + offsetFromMonday(day.weekday)));
       // Earlier this week is history: the calendar only ever plans ahead.
       if (date < input.today) continue;
-      out.push({ date, day, startMinute: input.startMinute });
+      out.push({ date, day });
     }
   }
   return out;
+};
+
+/**
+ * The bounds of an ALL-DAY event on `date` ('YYYY-MM-DD'), as each platform
+ * stores one (owner's call, 2026-12-01: a training day is a day, not an hour —
+ * the plan holds no time since the training-time reminder went).
+ *
+ * Android's calendar provider keeps an all-day event in UTC on midnight
+ * boundaries, end exclusive, and snaps any other start to the UTC midnight
+ * before it — local midnight east of Greenwich would land the day before. iOS
+ * reads the device's own day: from its midnight to the last second of it, the
+ * shape EventKit itself gives an all-day event.
+ */
+export const allDayBounds = (
+  date: string,
+  os: string,
+): { startDate: Date; endDate: Date; timeZone?: string } => {
+  const [y, m, d] = date.split('-').map(Number);
+  if (os === 'android') {
+    return {
+      startDate: new Date(Date.UTC(y, m - 1, d)),
+      endDate: new Date(Date.UTC(y, m - 1, d + 1)),
+      timeZone: 'UTC',
+    };
+  }
+  return { startDate: new Date(y, m - 1, d), endDate: new Date(y, m - 1, d, 23, 59, 59) };
 };

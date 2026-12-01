@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { planSessions, type PlanPhase } from './plan';
+import { allDayBounds, planSessions, type PlanPhase } from './plan';
 
 // Expo weekdays: 2 = Monday, 4 = Wednesday, 6 = Friday, 1 = Sunday.
 const day = (id: string, weekday: number | null, orderIndex = 0) => ({
@@ -19,7 +19,7 @@ const dates = (out: ReturnType<typeof planSessions>) => out.map((s) => `${s.date
 
 describe('planSessions', () => {
   // 2026-11-17 is a Tuesday: Monday's split already passed this week.
-  const base = { phases, today: '2026-11-17', startMinute: 18 * 60 };
+  const base = { phases, today: '2026-11-17' };
 
   it('plans this week from today on, then rolls into the next phase when one runs out', () => {
     const out = planSessions({ ...base, currentPhaseId: 'p1', currentWeek: 2, weeks: 2 });
@@ -30,7 +30,6 @@ describe('planSessions', () => {
       '2026-11-24 X',
       '2026-11-29 Y',
     ]);
-    expect(out.every((s) => s.startMinute === 18 * 60)).toBe(true);
   });
 
   it('includes a split planned for today', () => {
@@ -55,5 +54,29 @@ describe('planSessions', () => {
       planSessions({ ...base, phases: loose, currentPhaseId: 'p', currentWeek: 1, weeks: 2 }),
     ).toEqual([]);
     expect(planSessions({ ...base, currentPhaseId: 'gone', currentWeek: 1, weeks: 2 })).toEqual([]);
+  });
+});
+
+describe('allDayBounds', () => {
+  // The provider snaps an all-day start to the UTC midnight before it: local
+  // midnight in UTC+2 is 22:00 UTC the day before, and the day moved back.
+  it('gives Android the date in UTC, midnight to midnight', () => {
+    const { startDate, endDate, timeZone } = allDayBounds('2026-12-03', 'android');
+    expect(startDate.toISOString()).toBe('2026-12-03T00:00:00.000Z');
+    expect(endDate.toISOString()).toBe('2026-12-04T00:00:00.000Z');
+    expect(timeZone).toBe('UTC');
+  });
+
+  it('rolls Android over a month end', () => {
+    expect(allDayBounds('2026-12-31', 'android').endDate.toISOString()).toBe(
+      '2027-01-01T00:00:00.000Z',
+    );
+  });
+
+  it('gives iOS the local day, its first second to its last', () => {
+    const { startDate, endDate, timeZone } = allDayBounds('2026-12-03', 'ios');
+    expect(startDate).toEqual(new Date(2026, 11, 3));
+    expect(endDate).toEqual(new Date(2026, 11, 3, 23, 59, 59));
+    expect(timeZone).toBeUndefined();
   });
 });

@@ -9,8 +9,8 @@ import { settings } from '@/lib/storage';
 import { removeTrainingCalendar, requestCalendarAccess, syncTrainingCalendar } from './sync';
 
 /**
- * The opt-in for the phone-calendar mirror, on the notifications screen beside
- * the training time it uses. On asks for calendar access first; a refusal
+ * The opt-in for the phone-calendar mirror, on the notifications screen (it is
+ * not a notification, so the master switch leaves it be). On asks for calendar access first; a refusal
  * leaves it off and says where access is granted (no toast: nothing was saved).
  * Off deletes metri's calendar and everything it wrote.
  */

@@ -1395,14 +1395,18 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `expo-calendar`) is OPT-IN (`settings.calendarSync`, its switch on the notifications screen,
   outside the master switch — it is not a notification). It writes the ACTIVE enrollment's
   planned training days for the next `WEEKS_AHEAD` (4) weeks into a calendar metri creates for
-  itself ("metri"; on Android a LOCAL-account calendar so no Google account syncs it), at the
-  training-time reminder's hour for 60 min, no alarms (metri reminds on its own schedule). The
-  pure `planSessions` assumes the plan keeps pace (this calendar week is the cursor's program
-  week, each later one the next, rolling into the next phase) and the sync re-runs as the cursor
-  really moves: `useCalendarSync` in the tabs layout on mount, on foreground and whenever the
-  enrollment row changes, plus the training-time change on the notifications screen. It DIFFS
-  against what it wrote (`settings.calendarState`: the calendar id + each event's id and
-  date|minute|title key), keeps past events, and runs one reconcile at a time. It never reads
+  itself ("metri"; on Android a LOCAL-account calendar so no Google account syncs it), as
+  ALL-DAY events with no alarms (owner's call, 2026-12-01: the training-time reminder whose hour
+  it borrowed is gone, and a training day is a day). `allDayBounds` writes them the way each
+  platform stores one: Android's provider keeps all-day events on UTC midnights (it snaps any
+  other start to the UTC midnight before it, a day early east of Greenwich), iOS reads the local
+  day. The pure `planSessions` assumes the plan keeps pace (this calendar week is the cursor's
+  program week, each later one the next, rolling into the next phase) and the sync re-runs as the
+  cursor really moves: `useCalendarSync` in the tabs layout on mount, on foreground and whenever
+  the enrollment row changes. It DIFFS against what it wrote (`settings.calendarState`: the
+  calendar id + each event's id and `date|all-day|title` key — the timed `date|minute|title` keys
+  older builds wrote never match, so the first sync deletes those upcoming events and writes their
+  days again all-day, never twice), keeps past events, and runs one reconcile at a time. It never reads
   another calendar's events — `getCalendars` only finds its own again after a reinstall. Turning
   it off deletes metri's calendar and everything in it. A refused permission is an answer: the
   switch stays off and says where access is granted.
