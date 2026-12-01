@@ -11,6 +11,7 @@ import {
   NO_EFFORT,
   rirText,
 } from './effort-mode';
+import { isBeginnerPreset, PROGRAM_SEEDS } from './programs';
 
 describe('effortModeFor', () => {
   // Foundations sends a beginner to failure and teaches the terms as it goes;
@@ -41,6 +42,15 @@ describe('effortModeFor', () => {
 
   it('every mode resolves to itself', () => {
     for (const mode of EFFORT_MODES) expect(effortModeFor('metri-foundations', mode)).toBe(mode);
+  });
+
+  // Two tables name the beginner presets (`PRESET_EFFORT_MODE` and `isBeginnerPreset`, which
+  // keeps their sets empty): a preset added to one and not the other would teach in plain
+  // words and prefill, or the reverse.
+  it('asks in plain words on exactly the presets whose sets open empty', () => {
+    for (const { id } of PROGRAM_SEEDS) {
+      expect(effortModeFor(id, null) === 'simple', id).toBe(isBeginnerPreset(id));
+    }
   });
 });
 
