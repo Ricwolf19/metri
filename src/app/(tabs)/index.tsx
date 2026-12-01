@@ -7,6 +7,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { AnnouncementModal } from '@/features/announcements/AnnouncementModal';
 import { useAuth } from '@/features/auth/auth-context';
 import { activeGoalQuery } from '@/features/body/body-goals.repo';
+import { usesDiary } from '@/features/home/carousel-cards';
 import { CalendarSection } from '@/features/home/components/CalendarSection';
 import { FoodTodayCard } from '@/features/home/components/FoodTodayCard';
 import { HomeCarousel } from '@/features/home/components/HomeCarousel';
@@ -14,6 +15,7 @@ import { NextTrainingSection } from '@/features/home/components/NextTrainingSect
 import { PhotosSection } from '@/features/home/components/PhotosSection';
 import { SectionAction } from '@/features/home/components/SectionAction';
 import { useHomeClock } from '@/features/home/useHomeClock';
+import { lastEntryDateQuery } from '@/features/nutrition/food-log.repo';
 import { useDiary } from '@/features/nutrition/useDiary';
 import { PremiumIntroModal } from '@/features/premium/PremiumIntroModal';
 import { HomeUpdateCard } from '@/features/release/components/HomeUpdateCard';
@@ -39,6 +41,8 @@ const Home = () => {
   // Deps: the user resolves after mount; pinned to '' the target never arrived.
   const { data: goals } = useLiveQuery(activeGoalQuery(userId), [userId]);
   const goal = goals[0] ?? null;
+  // Deps: the user resolves after mount (`useLiveQuery`'s rule).
+  const { data: lastEntry } = useLiveQuery(lastEntryDateQuery(userId), [userId]);
 
   if (!user) return null;
 
@@ -88,6 +92,11 @@ const Home = () => {
         <HomeCarousel
           phase={goal?.phase ?? null}
           loggedToday={diary.entries.length > 0}
+          usesDiary={usesDiary({
+            hasPhase: goal != null,
+            lastEntryDate: lastEntry[0]?.date ?? null,
+            today,
+          })}
           hour={hour}
           day={dayNumber(today)}
         />

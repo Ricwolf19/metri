@@ -38,6 +38,18 @@ export const dayEntriesQuery = (userId: string, date: string) =>
     .where(and(eq(foodLogs.userId, userId), eq(foodLogs.date, date)))
     .orderBy(asc(foodLogs.createdAt));
 
+/**
+ * Live query: the day of the lifter's newest diary entry, as at most one row —
+ * enough to tell whether they keep the diary (`usesDiary`).
+ */
+export const lastEntryDateQuery = (userId: string) =>
+  db
+    .select({ date: foodLogs.date })
+    .from(foodLogs)
+    .where(eq(foodLogs.userId, userId))
+    .orderBy(desc(foodLogs.date))
+    .limit(1);
+
 /** Live query: the entries of a span of days ('YYYY-MM-DD', both ends in), for the reports. */
 export const entriesBetweenQuery = (userId: string, from: string, to: string) =>
   db

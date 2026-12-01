@@ -22,6 +22,8 @@ import { CarouselCard } from './CarouselCard';
 type Props = {
   phase: BodyPhase | null;
   loggedToday: boolean;
+  /** The lifter keeps the food diary (`usesDiary`): the evening nudge is theirs alone. */
+  usesDiary: boolean;
   hour: number;
   /** A running day count (`dayNumber`): the guides and the tip move on once a day. */
   day: number;
@@ -67,7 +69,7 @@ const GUIDE_KICKER: Record<BodyPhase | 'none', TranslationKey> = {
  * the phase running and a tip. Which cards, and in what order, is
  * `homeCards`'; this only draws them and runs their actions.
  */
-export const HomeCarousel = ({ phase, loggedToday, hour, day }: Props) => {
+export const HomeCarousel = ({ phase, loggedToday, usesDiary, hour, day }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   const router = useRouter();
@@ -88,6 +90,7 @@ export const HomeCarousel = ({ phase, loggedToday, hour, day }: Props) => {
     announcements: ANNOUNCEMENTS,
     hour,
     loggedToday,
+    usesDiary,
     localOnly: isLocalOnly,
     widgetAbsent: widgetInstalled === false,
     snoozed: new Set([...snoozedStored, ...putAway]),

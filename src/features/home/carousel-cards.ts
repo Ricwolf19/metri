@@ -1,5 +1,6 @@
 import type { BodyPhase } from '@/db/schema';
 import type { Announcement } from '@/features/announcements/data';
+import { dayNumber } from '@/lib/date';
 
 import { guidesFor } from './guides';
 
@@ -26,6 +27,8 @@ export type HomeCardInput = {
   hour: number;
   /** Whether the diary holds anything for today. */
   loggedToday: boolean;
+  /** The lifter keeps the food diary (`usesDiary`): only they get the evening nudge. */
+  usesDiary: boolean;
   /** A device-only lifter (`users.authKind` 'local'): the account card is theirs alone. */
   localOnly: boolean;
   /** The widget is KNOWN absent (Android said so) — never pitched on an unknown state. */
@@ -45,6 +48,24 @@ export type HomeCardInput = {
  */
 export const EVENING_HOUR = 18;
 
+/** A diary entry this recent (days) makes the lifter a diary user for the nudge. */
+const DIARY_RECENT_DAYS = 14;
+
+/**
+ * Whether the lifter has started with the food diary, so the evening nudge is
+ * theirs (owner's call, 2026-12-01: someone who never logs food is not nagged
+ * about it every evening): a running nutrition phase, or food logged in the
+ * last `DIARY_RECENT_DAYS`. Keys are 'YYYY-MM-DD'.
+ */
+export const usesDiary = (input: {
+  hasPhase: boolean;
+  lastEntryDate: string | null;
+  today: string;
+}): boolean =>
+  input.hasPhase ||
+  (input.lastEntryDate != null &&
+    dayNumber(input.today) - dayNumber(input.lastEntryDate) <= DIARY_RECENT_DAYS);
+
 /**
  * Home's carousel, in the order it rotates: what is news or due today first
  * (an announcement, the evening's empty diary), then the promos the lifter can
@@ -58,7 +79,7 @@ export const homeCards = (input: HomeCardInput): HomeCard[] => {
     id: `announcement-${announcement.id}`,
     announcement,
   }));
-  if (!input.loggedToday && input.hour >= EVENING_HOUR)
+  if (input.usesDiary && !input.loggedToday && input.hour >= EVENING_HOUR)
     cards.push({ kind: 'calories', id: 'calories' });
   if (input.localOnly && !input.snoozed.has('account'))
     cards.push({ kind: 'account', id: 'account' });

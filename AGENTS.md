@@ -1326,7 +1326,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   advance announces nothing (no live region), the dots mark the page by shape as well as
   colour, and every page takes the tallest one's height. Its cards, in order: each shipped
   announcement (the modal shows one once; the card stays while it ships), the evening nudge
-  (nothing logged by `EVENING_HOUR`, 18:00 — it replaces the Calories notification), the
+  (nothing logged by `EVENING_HOUR`, 18:00 — it replaces the Calories notification — and only
+  for a lifter who keeps the diary, `usesDiary`: a running phase or food logged in the last
+  `DIARY_RECENT_DAYS`, 14; owner's call 2026-12-01: no evening nag for someone who never logs
+  food), the
   account pitch for a local lifter, the widget pitch (only when the widget is KNOWN absent),
   two guides for the phase that move one along each day, the tip of the day (`tipForDay`, the
   whole pool in turn) and "Learn before you lift". The three promos keep their banners'

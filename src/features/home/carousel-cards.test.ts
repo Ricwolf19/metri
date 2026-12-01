@@ -4,7 +4,13 @@ import type { Announcement } from '@/features/announcements/data';
 import { tipForDate, tipForDay } from '@/features/notifications/tips';
 import { dayNumber } from '@/lib/date';
 
-import { EVENING_HOUR, homeCards, type HomeCardInput, type SnoozableCard } from './carousel-cards';
+import {
+  EVENING_HOUR,
+  homeCards,
+  usesDiary,
+  type HomeCardInput,
+  type SnoozableCard,
+} from './carousel-cards';
 
 const base: HomeCardInput = {
   announcements: [],
@@ -15,6 +21,7 @@ const base: HomeCardInput = {
   snoozed: new Set<SnoozableCard>(),
   phase: null,
   day: 0,
+  usesDiary: true,
 };
 
 const kinds = (input: Partial<HomeCardInput>) =>
@@ -44,6 +51,20 @@ describe("Home's carousel", () => {
   });
 
   // The Calories notification it replaces asked whatever the diary held.
+  // Owner's call, 2026-12-01: someone who never logs food is not asked about it every evening.
+  it('asks only a lifter who keeps the diary', () => {
+    expect(kinds({ hour: 23, usesDiary: false })).not.toContain('calories');
+    expect(kinds({ hour: 23, usesDiary: true })).toContain('calories');
+  });
+
+  it('counts a running phase, or food logged in the last two weeks, as keeping the diary', () => {
+    const today = '2026-12-15';
+    expect(usesDiary({ hasPhase: true, lastEntryDate: null, today })).toBe(true);
+    expect(usesDiary({ hasPhase: false, lastEntryDate: null, today })).toBe(false);
+    expect(usesDiary({ hasPhase: false, lastEntryDate: '2026-12-01', today })).toBe(true);
+    expect(usesDiary({ hasPhase: false, lastEntryDate: '2026-11-30', today })).toBe(false);
+  });
+
   it('asks for the day’s food only in the evening, and only while the diary is empty', () => {
     expect(kinds({ hour: EVENING_HOUR - 1 })).not.toContain('calories');
     expect(kinds({ hour: EVENING_HOUR })).toContain('calories');
