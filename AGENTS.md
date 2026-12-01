@@ -35,7 +35,8 @@ carries them — a note on an existing exercise keeps the device's copy); 6 adds
 rows already exported; 7 adds export-only `progressCheckins` (id, date, note) and each media row's
 checkin id, kind, pose and clip length — never a path; 8 adds the lifter's own `warmupRoutines`
 (`is_custom` rows, never the shipped ones). Bumps only ever ADD keys, so `validate-import.ts`
-accepts 2–8. Cloud sync is Premium-only and automatic. `README.md` is the presentation card only; this file holds the rules
+accepts 2–8. Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
+(the Sync section's note). `README.md` is the presentation card only; this file holds the rules
 (the sync protocol's server half lives in the web repo's `docs/sync.md`).
 
 ## Layout
@@ -129,7 +130,8 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `plan === 'premium'`.
 - **Privacy claims are code.** "Photos, clips and reminders never leave the device" — unless the
   lifter shares one themselves through the OS share sheet — must stay true and in sync with
-  `src/features/legal/content.ts` whenever sync, telemetry or sharing changes. All Sentry access
+  `src/features/legal/content.ts` whenever sync, telemetry or sharing changes (its cloud sync
+  paragraph follows `SYNC_PAUSED`, so it never claims a sync that is paused). All Sentry access
   goes through `src/lib/telemetry.ts` (account id only, `sendDefaultPii: false`, empty DSN = off) —
   never import `@sentry/react-native` elsewhere.
 - **Animations** use `react-native-reanimated` v4 (shared values + `useAnimatedStyle`; worklets
@@ -137,6 +139,23 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   module-scope factories, and before `useAnimatedStyle` captures the value.
 
 ## Sync (Premium) — the rules that were real bugs
+
+> **Paused since 2026-12-01** (owner's call: the server mirror holds every user's operations as
+> rows of ONE table; metri's SQLite gets reshaped first, and sync comes back with only the
+> essentials, done properly, close to the Play Store launch). The switch is `SYNC_PAUSED` in
+> `features/sync/paused.ts`, and it is the only one: `useAutoSync` starts no cycle and adds no
+> listener, `syncNow` throws `SyncPausedError` before it reads the session (no push, no pull,
+> whoever calls it), and the ring reads `paused` — a neutral solid grey, never an error. Every
+> surface that offers sync keeps the plan and says it is paused for maintenance (`SyncPausedNote`:
+> the plan's Premium card, the avatar's panel, the Premium intro, the profile, the quick answers,
+> the beta install note), and the legal paragraph follows the flag. Premium is still a plan
+> (`can(plan, 'sync')` is untouched); accounts, `revalidate`, `pushProfile` and the release check
+> run as before. metri.info pauses its endpoints behind its own switch and answers
+> `503 { error: 'sync_paused' }`, which `syncFailure` reads as `SyncPausedError`:
+> `classifySyncFailure` says `paused`, the loop stops quietly, nothing reports. Don't delete or
+> comment out the engine: it stays compiled and tested (`engine.test.ts` runs it with the switch
+> off), and flipping the flag resumes it. Recorded deletions keep queueing in `sync_deletions`
+> meanwhile.
 
 Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it. Non-negotiables:
 
@@ -156,6 +175,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   and `useAutoSync` stops the loop instead of backing off into it. An empty
   `authClient.getCookie()` means the session is already gone, so `syncNow` refuses to send at all:
   that cookie-less request raced ahead of `revalidate`'s sign-out and 401'd every foreground.
+  A `503` carrying `sync_paused` is an answer too, of another kind: the server's maintenance
+  pause (`SyncPausedError`), never a refused session (it signs nobody out) and never reported. A
+  bare 503 stays an ordinary failure.
 
 ## Conventions
 
@@ -182,8 +204,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   goes to `captureError` (`lib/telemetry.ts`); raw API text is EN-only and leaks internals.
 - **Telemetry is for surprises only.** An expected refusal is an answer, not a defect, and must
   never reach `captureError`: rejected credentials (`AuthRejectedError`, 4xx only — a 5xx still
-  reports), a dismissed share sheet, a refused sync session, and anything `isNetworkFailure`
-  matches. The rule is enforced at five call sites; add the guard when you add the sixth. Every
+  reports), a dismissed share sheet, a refused or paused sync session, and anything
+  `isNetworkFailure` matches. The rule is enforced at five call sites; add the guard when you add the sixth. Every
   file handed to the OS share sheet goes through `shareFile` (`lib/share-file.ts`, the only module
   importing `expo-sharing`): it resolves to `shared | dismissed | unavailable | failed`, never
   throws, reports only a real failure, and `shareFailed(outcome)` decides the toast. Nothing
@@ -192,7 +214,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Expected outcomes never reach Sentry.** Connectivity loss is filtered centrally
   (`lib/network-errors.ts`, used by both `captureError` and `beforeSend` — SDK 57's global `fetch`
   is `expo/fetch`, so offline reads as `fetch failed: …`), and callers filter their own: a rejected
-  credential (`AuthRejectedError`), a dismissed share sheet, a refused sync session.
+  credential (`AuthRejectedError`), a dismissed share sheet, a refused or paused sync session.
 - **Screens** are Material's navigation bar + top app bar, iOS's tab bar + navigation bar (owner's
   call, 2026-11-29: the Uber-style floating pills spent room on a spacer guessed for their height,
   a bar of nothing but a check, and hid on scroll, so every control in them was a moving target).
