@@ -55,10 +55,88 @@ describe.each(HOME.map((p) => [p.id, p] as const))('%s', (id, program) => {
     }
   });
 
+  // Reps before load on dumbbells that jump ~10 %.
+  it('prescribes a rep range on every slot and week', () => {
+    for (const slot of slotsOf(program))
+      for (const week of slot.weeks)
+        expect(week.repsMax, slot.exerciseId).toBeGreaterThan(week.reps);
+  });
+
+  it('stores cues the app resolves in both languages', () => {
+    for (const badge of slotsOf(program).flatMap((s) => s.badges ?? [])) {
+      expect(badgeLabel(badge, 'es')).toBe(badge);
+      expect(badgeLabel(badge, 'en')).not.toBe(badge);
+    }
+  });
+
+  it('is a home preset', () => {
+    expect(isHomePreset(id)).toBe(true);
+  });
+
+  it('names itself, every phase and every split in both languages', () => {
+    const FALLBACK = '(stored name)';
+    expect(presetProgramCopy(id, 'en')).toEqual({
+      name: program.name,
+      description: program.description,
+    });
+    for (const locale of ['en', 'es'] as const) {
+      const copy = presetProgramCopy(id, locale);
+      expect(copy?.name).toMatch(/^Metri (Home|Casa) · \d (days|días)$/);
+      for (const routine of program.routines) {
+        const routineId = `${id}-${routine.slug}`;
+        expect(presetRoutineName(id, routineId, FALLBACK, locale)).not.toBe(FALLBACK);
+        for (const day of routine.days)
+          expect(
+            presetDayName(id, routineId, `${routineId}-${day.slug}`, FALLBACK, locale),
+          ).not.toBe(FALLBACK);
+      }
+    }
+  });
+});
+
+// Owner's call, 2026-12-01: the 3- and 4-day plans are the beginner versions.
+describe.each([METRI_HOME_3, METRI_HOME_4].map((p) => [p.id, p] as const))(
+  'the beginner %s',
+  (id, program) => {
+    // Like Foundations: no RIR to judge anywhere. Every slot fails every week
+    // and drops a set of four in week 4, the main lift's first set being the rep test.
+    it('takes every working set to failure, with no reps in reserve, like Foundations', () => {
+      for (const slot of slotsOf(program)) {
+        const [w1] = slot.weeks;
+        const { sets, reps, repsMax, restSeconds } = w1;
+        const week = (n: number): WeekSeed => ({
+          sets: n,
+          reps,
+          repsMax,
+          toFailure: true,
+          restSeconds,
+        });
+        expect(slot.weeks, slot.exerciseId).toEqual([
+          week(sets),
+          week(sets),
+          week(sets),
+          week(sets >= 4 ? sets - 1 : sets),
+        ]);
+        if (SHORT_REST.has(slot.exerciseId)) expect(restSeconds, slot.exerciseId).toBe(90);
+      }
+    });
+
+    it('rests the main lift, every split’s first exercise, 3 minutes', () => {
+      for (const day of program.routines.flatMap((r) => r.days))
+        expect(day.exercises[0].restSeconds, day.name).toBe(180);
+    });
+
+    it('logs effort in plain words until the lifter picks otherwise', () => {
+      expect(effortModeFor(id, null)).toBe('simple');
+    });
+  },
+);
+
+describe('metri-home-5, the intermediate version', () => {
   // The main lift ramps by RIR into a rep test, the secondary compound
   // holds RIR 2, accessories fail every week and drop a set of four in week 4.
   it('writes every slot as a ramp, a steady compound or an accessory, exactly', () => {
-    for (const slot of slotsOf(program)) {
+    for (const slot of slotsOf(METRI_HOME_5)) {
       const [w1] = slot.weeks;
       const { sets, reps: lo, repsMax: hi } = w1;
       const range = { reps: lo, repsMax: hi };
@@ -104,41 +182,11 @@ describe.each(HOME.map((p) => [p.id, p] as const))('%s', (id, program) => {
           week(sets >= 4 ? sets - 1 : sets),
         ]);
       }
-      // Every prescription is a range: reps before load on dumbbells that jump ~10 %.
-      expect(hi, slot.exerciseId).toBeGreaterThan(lo);
     }
   });
 
-  it('stores cues the app resolves in both languages', () => {
-    for (const badge of slotsOf(program).flatMap((s) => s.badges ?? [])) {
-      expect(badgeLabel(badge, 'es')).toBe(badge);
-      expect(badgeLabel(badge, 'en')).not.toBe(badge);
-    }
-  });
-
-  it('logs effort by RIR until the lifter picks otherwise, and is a home preset', () => {
-    expect(effortModeFor(id, null)).toBe('rir');
-    expect(isHomePreset(id)).toBe(true);
-  });
-
-  it('names itself, every phase and every split in both languages', () => {
-    const FALLBACK = '(stored name)';
-    expect(presetProgramCopy(id, 'en')).toEqual({
-      name: program.name,
-      description: program.description,
-    });
-    for (const locale of ['en', 'es'] as const) {
-      const copy = presetProgramCopy(id, locale);
-      expect(copy?.name).toMatch(/^Metri (Home|Casa) · \d (days|días)$/);
-      for (const routine of program.routines) {
-        const routineId = `${id}-${routine.slug}`;
-        expect(presetRoutineName(id, routineId, FALLBACK, locale)).not.toBe(FALLBACK);
-        for (const day of routine.days)
-          expect(
-            presetDayName(id, routineId, `${routineId}-${day.slug}`, FALLBACK, locale),
-          ).not.toBe(FALLBACK);
-      }
-    }
+  it('logs effort by RIR until the lifter picks otherwise', () => {
+    expect(effortModeFor(METRI_HOME_5.id, null)).toBe('rir');
   });
 });
 

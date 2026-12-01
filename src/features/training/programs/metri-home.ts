@@ -11,13 +11,19 @@ import type { PresetCopy, ProgramSeed, SlotSeed, WeekSeed } from './types';
  *
  * Every prescription is a rep RANGE (double progression): adjustable dumbbells
  * jump about 10 % at a time, so reps come before load, and the ranges rise by
- * phase because at home the load stops rising. Three kinds of slot, as in the
- * sheets: the main lift RAMPS from 3–4 reps in reserve to 1–2 and week 4 is a
- * REP test (the top set to failure at the week-3 load, the rest backing off);
- * the secondary compound holds RIR 2, then fails in week 4; accessories go to
- * failure every week — light loads only build muscle near failure, and RIR is
- * guessed worst past ~12 reps. Rests: 3 min main lifts and compounds, 2 min
- * accessories, 1.5 min calves and abs. No split repeats an exercise.
+ * phase because at home the load stops rising. Week 4 of every phase is a REP
+ * test: the main lift's top set, every clean rep at the week-3 load.
+ *
+ * The 3- and 4-day plans are the BEGINNER versions (owner's call, 2026-12-01):
+ * like Foundations, every working set goes to failure with no reps in reserve
+ * to judge, and they log effort in plain words (`PRESET_EFFORT_MODE`). Their
+ * compounds are `compound` slots, their accessories `acc`. The 5-day plan
+ * keeps the intermediate's RIR: the main lift RAMPS from 3–4 reps in reserve to
+ * 1–2 and its week-4 top set fails while the rest back off; the secondary
+ * compound holds RIR 2, then fails in week 4; accessories go to failure every
+ * week — light loads only build muscle near failure, and RIR is guessed worst
+ * past ~12 reps. Rests: 3 min main lifts and compounds, 2 min accessories,
+ * 1.5 min calves and abs. No split repeats an exercise.
  */
 
 /** "3 min" — main lifts, presses and lower-body compounds. */
@@ -48,9 +54,10 @@ const slot = (
 });
 
 /**
- * The main lift: `sets × lo–hi` at RIR 3–4, 2–3, 1–2, then week 4's ONE top set
- * to failure — the rep test — and the rest at RIR 3–4. Progression's own week-4
- * pattern; the flat fields mirror the first group, as its ladder does.
+ * The 5-day plan's main lift: `sets × lo–hi` at RIR 3–4, 2–3, 1–2, then week
+ * 4's ONE top set to failure — the rep test — and the rest at RIR 3–4.
+ * Progression's own week-4 pattern; the flat fields mirror the first group, as
+ * its ladder does.
  */
 const ramp = (
   exerciseId: string,
@@ -77,7 +84,7 @@ const ramp = (
   ]);
 };
 
-/** The secondary compound: RIR 2 for three weeks (the sheets' RDL row), to failure in week 4. */
+/** The 5-day plan's secondary compound: RIR 2 for three weeks (the sheets' RDL row), to failure in week 4. */
 const steady = (
   exerciseId: string,
   sets: number,
@@ -101,15 +108,15 @@ const steady = (
   ]);
 };
 
-/** An accessory: to failure every week; week 4 drops a set from a slot of four or more. */
-const acc = (
+/** `sets × lo–hi` to failure every week; week 4 drops a set from a slot of four or more. */
+const failing = (
   exerciseId: string,
   sets: number,
   lo: number,
   hi: number,
-  options: SlotOptions = {},
+  rest: number,
+  options: SlotOptions,
 ): SlotSeed => {
-  const rest = options.rest ?? REST_ACCESSORY;
   const week = (n: number): WeekSeed => ({
     sets: n,
     reps: lo,
@@ -120,6 +127,29 @@ const acc = (
   const last = sets >= 4 ? sets - 1 : sets;
   return slot(exerciseId, rest, options, [week(sets), week(sets), week(sets), week(last)]);
 };
+
+/** An accessory: to failure every week, at 2 minutes unless it says otherwise. */
+const acc = (
+  exerciseId: string,
+  sets: number,
+  lo: number,
+  hi: number,
+  options: SlotOptions = {},
+): SlotSeed => failing(exerciseId, sets, lo, hi, options.rest ?? REST_ACCESSORY, options);
+
+/**
+ * A compound of the beginner versions (3 and 4 days), main lift or secondary:
+ * to failure every week like an accessory, at the main lifts' 3 minutes, with
+ * no reps in reserve to judge — Foundations' rule. On the main lift, week 4's
+ * first set is the rep test: the week-3 load, every clean rep.
+ */
+const compound = (
+  exerciseId: string,
+  sets: number,
+  lo: number,
+  hi: number,
+  options: SlotOptions = {},
+): SlotSeed => failing(exerciseId, sets, lo, hi, REST_MAIN, options);
 
 /* ── Cues and the swaps a home lifter needs first ────────────────────────── */
 
@@ -171,7 +201,7 @@ type HomeContent = Record<Locale, PresetCopy>;
 const FULL_BODY = ['full_body'];
 
 const DESCRIPTION_3 =
-  'A 12-week home powerbuilding plan: three 4-week phases, full body 3 days a week. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. The main lifts tighten from 3–4 reps in reserve to 1–2, week 4 tests them with one set to failure, and accessories go to failure. Sessions run about 80 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
+  'A 12-week home powerbuilding plan for beginners: three 4-week phases, full body 3 days a week. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. Every working set goes to failure, with no reps in reserve to judge, and week 4 tests each main lift with one set of every clean rep you can at your week-3 weight. Sessions run about 80 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
 
 export const METRI_HOME_3: ProgramSeed = {
   id: 'metri-home-3',
@@ -188,11 +218,11 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body A',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('bulgarian-split-squat', 4, 6, 10, {
+            compound('bulgarian-split-squat', 4, 6, 10, {
               badges: PAUSE,
               alternatives: ['split-squat'],
             }),
-            ramp('dumbbell-bench-press', 4, 6, 10, {
+            compound('dumbbell-bench-press', 4, 6, 10, {
               badges: PAUSE,
               alternatives: ['deficit-push-up'],
             }),
@@ -208,9 +238,11 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body B',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('chin-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
-            steady('dumbbell-romanian-deadlift', 3, 8, 12, { alternatives: ['kettlebell-swing'] }),
-            steady('seated-dumbbell-press', 3, 8, 12),
+            compound('chin-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
+            compound('dumbbell-romanian-deadlift', 3, 8, 12, {
+              alternatives: ['kettlebell-swing'],
+            }),
+            compound('seated-dumbbell-press', 3, 8, 12),
             acc('goblet-squat', 3, 12, 20, {
               badges: HEELS,
               alternatives: ['kettlebell-goblet-squat'],
@@ -226,8 +258,8 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body C',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
-            steady('front-foot-elevated-split-squat', 3, 8, 12, {
+            compound('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
+            compound('front-foot-elevated-split-squat', 3, 8, 12, {
               alternatives: SPLIT_SQUAT_ALTS,
             }),
             acc('chest-supported-row', 3, 8, 12, { alternatives: SUPPORTED_ROW_ALTS }),
@@ -249,11 +281,11 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body A',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('bulgarian-split-squat', 4, 8, 12, {
+            compound('bulgarian-split-squat', 4, 8, 12, {
               badges: PAUSE_2S,
               alternatives: ['split-squat'],
             }),
-            ramp('dumbbell-bench-press', 4, 6, 10, {
+            compound('dumbbell-bench-press', 4, 6, 10, {
               badges: PAUSE_2S,
               alternatives: ['deficit-push-up'],
             }),
@@ -269,13 +301,13 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body B',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('pull-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
+            compound('pull-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
             // The hinge outgrows the dumbbells first: from here it is one leg at a time.
-            steady('single-leg-romanian-deadlift', 3, 8, 12, {
+            compound('single-leg-romanian-deadlift', 3, 8, 12, {
               badges: PAUSE,
               alternatives: SINGLE_LEG_RDL_ALTS,
             }),
-            steady('seated-dumbbell-press', 3, 8, 12),
+            compound('seated-dumbbell-press', 3, 8, 12),
             acc('goblet-squat', 3, 12, 20, {
               badges: HEELS,
               alternatives: ['kettlebell-goblet-squat'],
@@ -291,8 +323,8 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body C',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
-            steady('front-foot-elevated-split-squat', 3, 8, 12, {
+            compound('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
+            compound('front-foot-elevated-split-squat', 3, 8, 12, {
               alternatives: SPLIT_SQUAT_ALTS,
             }),
             acc('chest-supported-row', 3, 10, 15, { alternatives: SUPPORTED_ROW_ALTS }),
@@ -314,8 +346,8 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body A',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('bulgarian-split-squat', 4, 10, 15, { alternatives: ['split-squat'] }),
-            ramp('dumbbell-bench-press', 4, 8, 12, { alternatives: ['deficit-push-up'] }),
+            compound('bulgarian-split-squat', 4, 10, 15, { alternatives: ['split-squat'] }),
+            compound('dumbbell-bench-press', 4, 8, 12, { alternatives: ['deficit-push-up'] }),
             acc('dumbbell-row', 3, 10, 15, { alternatives: ROW_ALTS }),
             acc('sliding-leg-curl', 3, 10, 15, { alternatives: ['nordic-hamstring-curl'] }),
             acc('lateral-raise', 4, 15, 25),
@@ -328,11 +360,11 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body B',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('chin-up', 4, 6, 10, { alternatives: PULL_UP_ALTS }),
-            steady('single-leg-romanian-deadlift', 3, 10, 15, {
+            compound('chin-up', 4, 6, 10, { alternatives: PULL_UP_ALTS }),
+            compound('single-leg-romanian-deadlift', 3, 10, 15, {
               alternatives: SINGLE_LEG_RDL_ALTS,
             }),
-            steady('seated-dumbbell-press', 3, 10, 15),
+            compound('seated-dumbbell-press', 3, 10, 15),
             acc('goblet-squat', 3, 15, 25, {
               badges: HEELS,
               alternatives: ['kettlebell-goblet-squat'],
@@ -348,8 +380,8 @@ export const METRI_HOME_3: ProgramSeed = {
           name: 'Full body C',
           focusMuscles: FULL_BODY,
           exercises: [
-            ramp('incline-dumbbell-press', 4, 10, 15, { alternatives: ['decline-push-up'] }),
-            steady('front-foot-elevated-split-squat', 3, 10, 15, {
+            compound('incline-dumbbell-press', 4, 10, 15, { alternatives: ['decline-push-up'] }),
+            compound('front-foot-elevated-split-squat', 3, 10, 15, {
               alternatives: SPLIT_SQUAT_ALTS,
             }),
             acc('chest-supported-row', 3, 10, 15, { alternatives: SUPPORTED_ROW_ALTS }),
@@ -369,7 +401,7 @@ export const HOME_CONTENT_3: HomeContent = {
   es: {
     name: 'Metri Casa · 3 días',
     description:
-      'Plan de powerbuilding en casa de 12 semanas: tres fases de 4 semanas, full body 3 días por semana. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2, la semana 4 los prueba con una serie al fallo y los accesorios van al fallo. Las sesiones duran unos 80 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
+      'Plan de powerbuilding en casa de 12 semanas para principiantes: tres fases de 4 semanas, full body 3 días por semana. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Todas las series efectivas van al fallo, sin tener que calcular repeticiones en reserva, y la semana 4 pone a prueba cada básico con una serie de todas las repeticiones limpias que puedas con el peso de la semana 3. Las sesiones duran unos 80 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
     routines: ROUTINE_NAMES.es,
     days: dayNames({ a: 'Full body A', b: 'Full body B', c: 'Full body C' }),
   },
@@ -387,7 +419,7 @@ const UPPER_FOCUS = ['chest', 'back', 'shoulders', 'biceps', 'triceps'];
 const LOWER_FOCUS = ['quads', 'hamstrings', 'glutes', 'calves', 'core'];
 
 const DESCRIPTION_4 =
-  'A 12-week home powerbuilding plan: three 4-week phases, 4 days a week, upper and lower body twice each. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. The main lifts tighten from 3–4 reps in reserve to 1–2, week 4 tests them with one set to failure, and accessories go to failure. Sessions run about 70–80 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
+  'A 12-week home powerbuilding plan for beginners: three 4-week phases, 4 days a week, upper and lower body twice each. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. Every working set goes to failure, with no reps in reserve to judge, and week 4 tests each main lift with one set of every clean rep you can at your week-3 weight. Sessions run about 70–80 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
 
 export const METRI_HOME_4: ProgramSeed = {
   id: 'metri-home-4',
@@ -404,12 +436,12 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Upper A',
           focusMuscles: UPPER_FOCUS,
           exercises: [
-            ramp('dumbbell-bench-press', 4, 6, 10, {
+            compound('dumbbell-bench-press', 4, 6, 10, {
               badges: PAUSE,
               alternatives: ['deficit-push-up'],
             }),
-            ramp('chin-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
-            steady('seated-dumbbell-press', 3, 8, 12),
+            compound('chin-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
+            compound('seated-dumbbell-press', 3, 8, 12),
             acc('dumbbell-row', 3, 8, 12, { alternatives: ROW_ALTS }),
             acc('lateral-raise', 4, 12, 20),
             acc('incline-dumbbell-curl', 3, 10, 15, { alternatives: ['dumbbell-curl'] }),
@@ -421,11 +453,13 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Lower A',
           focusMuscles: LOWER_FOCUS,
           exercises: [
-            ramp('bulgarian-split-squat', 4, 6, 10, {
+            compound('bulgarian-split-squat', 4, 6, 10, {
               badges: PAUSE,
               alternatives: ['split-squat'],
             }),
-            steady('dumbbell-romanian-deadlift', 3, 8, 12, { alternatives: ['kettlebell-swing'] }),
+            compound('dumbbell-romanian-deadlift', 3, 8, 12, {
+              alternatives: ['kettlebell-swing'],
+            }),
             acc('goblet-squat', 3, 12, 20, {
               badges: HEELS,
               alternatives: ['kettlebell-goblet-squat'],
@@ -442,7 +476,7 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Upper B',
           focusMuscles: UPPER_FOCUS,
           exercises: [
-            ramp('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
+            compound('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
             acc('chest-supported-row', 4, 8, 12, { alternatives: SUPPORTED_ROW_ALTS }),
             acc('deficit-push-up', 3, 8, 15),
             acc('pullover', 3, 10, 15, { alternatives: ['band-lat-pulldown'] }),
@@ -456,8 +490,10 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Lower B',
           focusMuscles: LOWER_FOCUS,
           exercises: [
-            ramp('single-leg-romanian-deadlift', 4, 8, 12, { alternatives: SINGLE_LEG_RDL_ALTS }),
-            steady('front-foot-elevated-split-squat', 3, 8, 12, {
+            compound('single-leg-romanian-deadlift', 4, 8, 12, {
+              alternatives: SINGLE_LEG_RDL_ALTS,
+            }),
+            compound('front-foot-elevated-split-squat', 3, 8, 12, {
               alternatives: SPLIT_SQUAT_ALTS,
             }),
             acc('nordic-hamstring-curl', 3, 4, 8, { alternatives: ['sliding-leg-curl'] }),
@@ -478,12 +514,12 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Upper A',
           focusMuscles: UPPER_FOCUS,
           exercises: [
-            ramp('dumbbell-bench-press', 4, 6, 10, {
+            compound('dumbbell-bench-press', 4, 6, 10, {
               badges: PAUSE_2S,
               alternatives: ['deficit-push-up'],
             }),
-            ramp('pull-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
-            steady('seated-dumbbell-press', 3, 8, 12),
+            compound('pull-up', 4, 5, 8, { alternatives: PULL_UP_ALTS }),
+            compound('seated-dumbbell-press', 3, 8, 12),
             acc('dumbbell-row', 3, 10, 15, { alternatives: ROW_ALTS }),
             acc('lateral-raise', 4, 12, 20),
             acc('spider-curl', 3, 10, 15, { alternatives: ['dumbbell-curl'] }),
@@ -495,11 +531,11 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Lower A',
           focusMuscles: LOWER_FOCUS,
           exercises: [
-            ramp('bulgarian-split-squat', 4, 8, 12, {
+            compound('bulgarian-split-squat', 4, 8, 12, {
               badges: PAUSE_2S,
               alternatives: ['split-squat'],
             }),
-            steady('dumbbell-romanian-deadlift', 3, 10, 15, {
+            compound('dumbbell-romanian-deadlift', 3, 10, 15, {
               alternatives: ['kettlebell-swing'],
             }),
             acc('goblet-squat', 3, 12, 20, {
@@ -517,7 +553,7 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Upper B',
           focusMuscles: UPPER_FOCUS,
           exercises: [
-            ramp('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
+            compound('incline-dumbbell-press', 4, 8, 12, { alternatives: ['decline-push-up'] }),
             acc('chest-supported-row', 4, 10, 15, { alternatives: SUPPORTED_ROW_ALTS }),
             acc('decline-push-up', 3, 8, 15),
             acc('pullover', 3, 10, 15, { alternatives: ['band-lat-pulldown'] }),
@@ -531,11 +567,11 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Lower B',
           focusMuscles: LOWER_FOCUS,
           exercises: [
-            ramp('single-leg-romanian-deadlift', 4, 8, 12, {
+            compound('single-leg-romanian-deadlift', 4, 8, 12, {
               badges: PAUSE,
               alternatives: SINGLE_LEG_RDL_ALTS,
             }),
-            steady('front-foot-elevated-split-squat', 3, 8, 12, {
+            compound('front-foot-elevated-split-squat', 3, 8, 12, {
               alternatives: SPLIT_SQUAT_ALTS,
             }),
             acc('nordic-hamstring-curl', 3, 5, 8, { alternatives: ['sliding-leg-curl'] }),
@@ -555,9 +591,9 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Upper A',
           focusMuscles: UPPER_FOCUS,
           exercises: [
-            ramp('dumbbell-bench-press', 4, 8, 12, { alternatives: ['deficit-push-up'] }),
-            ramp('chin-up', 4, 6, 10, { alternatives: PULL_UP_ALTS }),
-            steady('seated-dumbbell-press', 3, 10, 15),
+            compound('dumbbell-bench-press', 4, 8, 12, { alternatives: ['deficit-push-up'] }),
+            compound('chin-up', 4, 6, 10, { alternatives: PULL_UP_ALTS }),
+            compound('seated-dumbbell-press', 3, 10, 15),
             acc('dumbbell-row', 3, 10, 15, { alternatives: ROW_ALTS }),
             acc('lateral-raise', 4, 15, 25),
             acc('incline-dumbbell-curl', 3, 12, 20, { alternatives: ['dumbbell-curl'] }),
@@ -569,8 +605,8 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Lower A',
           focusMuscles: LOWER_FOCUS,
           exercises: [
-            ramp('bulgarian-split-squat', 4, 10, 15, { alternatives: ['split-squat'] }),
-            steady('dumbbell-romanian-deadlift', 3, 10, 15, {
+            compound('bulgarian-split-squat', 4, 10, 15, { alternatives: ['split-squat'] }),
+            compound('dumbbell-romanian-deadlift', 3, 10, 15, {
               alternatives: ['kettlebell-swing'],
             }),
             acc('goblet-squat', 3, 15, 25, {
@@ -588,7 +624,7 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Upper B',
           focusMuscles: UPPER_FOCUS,
           exercises: [
-            ramp('incline-dumbbell-press', 4, 10, 15, { alternatives: ['decline-push-up'] }),
+            compound('incline-dumbbell-press', 4, 10, 15, { alternatives: ['decline-push-up'] }),
             acc('chest-supported-row', 4, 10, 15, { alternatives: SUPPORTED_ROW_ALTS }),
             acc('deficit-push-up', 3, 10, 20),
             acc('pullover', 3, 12, 20, { alternatives: ['band-lat-pulldown'] }),
@@ -602,10 +638,10 @@ export const METRI_HOME_4: ProgramSeed = {
           name: 'Lower B',
           focusMuscles: LOWER_FOCUS,
           exercises: [
-            ramp('single-leg-romanian-deadlift', 4, 10, 15, {
+            compound('single-leg-romanian-deadlift', 4, 10, 15, {
               alternatives: SINGLE_LEG_RDL_ALTS,
             }),
-            steady('front-foot-elevated-split-squat', 3, 10, 15, {
+            compound('front-foot-elevated-split-squat', 3, 10, 15, {
               alternatives: SPLIT_SQUAT_ALTS,
             }),
             acc('nordic-hamstring-curl', 3, 5, 10, { alternatives: ['sliding-leg-curl'] }),
@@ -628,7 +664,7 @@ export const HOME_CONTENT_4: HomeContent = {
   es: {
     name: 'Metri Casa · 4 días',
     description:
-      'Plan de powerbuilding en casa de 12 semanas: tres fases de 4 semanas, 4 días por semana, torso y pierna dos veces cada uno. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2, la semana 4 los prueba con una serie al fallo y los accesorios van al fallo. Las sesiones duran unos 70–80 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
+      'Plan de powerbuilding en casa de 12 semanas para principiantes: tres fases de 4 semanas, 4 días por semana, torso y pierna dos veces cada uno. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Todas las series efectivas van al fallo, sin tener que calcular repeticiones en reserva, y la semana 4 pone a prueba cada básico con una serie de todas las repeticiones limpias que puedas con el peso de la semana 3. Las sesiones duran unos 70–80 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
     routines: ROUTINE_NAMES.es,
     days: dayNames(HOME_DAYS_4.es),
   },
@@ -649,7 +685,7 @@ const PUSH_FOCUS = ['chest', 'shoulders', 'triceps'];
 const PULL_FOCUS = ['back', 'biceps', 'shoulders'];
 
 const DESCRIPTION_5 =
-  'A 12-week home powerbuilding plan: three 4-week phases, 5 days a week: two lower-body days, an upper day for the main lifts, a push day and a pull day. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. The main lifts tighten from 3–4 reps in reserve to 1–2, week 4 tests them with one set to failure, and accessories go to failure. Sessions run about 60–70 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
+  'A 12-week home powerbuilding plan for lifters who already train: three 4-week phases, 5 days a week: two lower-body days, an upper day for the main lifts, a push day and a pull day. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. The main lifts tighten from 3–4 reps in reserve to 1–2, week 4 tests them with one set to failure, and accessories go to failure. Sessions run about 60–70 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
 
 export const METRI_HOME_5: ProgramSeed = {
   id: 'metri-home-5',
@@ -931,7 +967,7 @@ export const HOME_CONTENT_5: HomeContent = {
   es: {
     name: 'Metri Casa · 5 días',
     description:
-      'Plan de powerbuilding en casa de 12 semanas: tres fases de 4 semanas, 5 días por semana: dos días de pierna, un día de torso para los básicos, un día de empuje y uno de tirón. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2, la semana 4 los prueba con una serie al fallo y los accesorios van al fallo. Las sesiones duran unos 60–70 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
+      'Plan de powerbuilding en casa de 12 semanas para quien ya entrena: tres fases de 4 semanas, 5 días por semana: dos días de pierna, un día de torso para los básicos, un día de empuje y uno de tirón. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2, la semana 4 los prueba con una serie al fallo y los accesorios van al fallo. Las sesiones duran unos 60–70 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
     routines: ROUTINE_NAMES.es,
     days: dayNames(HOME_DAYS_5.es),
   },

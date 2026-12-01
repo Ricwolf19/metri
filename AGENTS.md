@@ -977,8 +977,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   program's default), because a preset template is not editable and the lifter must be able to
   change it on Foundations too. ONE resolver, `effortModeFor(templateId, stored)`
   (`effort-mode.ts`): the stored pick, else `PRESET_EFFORT_MODE` beside the presets
-  (`metri-foundations` → `simple`: it sends a beginner to failure and teaches the terms;
-  `metri-progression` and the three `metri-home-*` → `rir`), else `rir`; a value this build does not know reads as unset, and
+  (`metri-foundations` → `simple`: it sends a beginner to failure and teaches the terms; so do
+  the beginner home plans `metri-home-3` and `-4` (owner's call, 2026-12-01: every working set
+  to failure, no RIR to judge); `metri-progression` and `metri-home-5` → `rir`), else `rir`; a value this build does not know reads as unset, and
   a session with no enrollment is `rir`. `rir` is the professional sheet (failure, 1–4, 5+);
   The open end is spelled once (`RIR_OPEN_END`, `rirText`) for the sheet, the row, the past-set
   mark and the screen reader, and the display helpers take the mode as a REQUIRED argument (a
@@ -1161,9 +1162,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   2026-11-29) trains with a pair of dumbbells, a bench, a doorway bar and bands: slot exercises
   are `dumbbell`, `bodyweight` or `band` only, a kettlebell only among the alternatives, never a
   barbell, machine or cable (`metri-home.test.ts`, with the weekly volume targets). Every slot is
-  a rep RANGE and one of three kinds (`ramp`, `steady`, `acc`); its week 4 is a REP test — the
-  top set to failure at the week-3 load — not a 1RM, which a home has neither the load nor the
-  safeties for (`when-to-test-rm` says so "At home"). `isHomePreset` sets them apart: the Train
+  a rep RANGE. The 3- and 4-day plans are the BEGINNER versions (owner's call, 2026-12-01: a
+  first program should not ask a reserve nobody can judge yet): like Foundations, every working
+  set goes to failure with no RIR — `compound` (3 min) and `acc` slots, a set of four dropping
+  one in week 4 — and they log effort in `simple`. The 5-day plan is the intermediate's, its
+  slots one of three kinds (`ramp`, `steady`, `acc`) by RIR. Each phase's week 4 is a REP test
+  — the main lift's top set to failure at the week-3 load — not a 1RM, which a home has neither
+  the load nor the safeties for (`when-to-test-rm` says so "At home"). `isHomePreset` sets them apart: the Train
   tab lists them in their own "Train at home" section after "Recommended", and their program
   screen links the `training-at-home` guide and a gym near you under the description — the
   description says plainly what dumbbells cannot build.
@@ -1492,7 +1497,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Seed ids are a contract.** Catalog exercise ids and preset template ids (`metri-foundations`,
   `metri-progression`, `metri-home-3`/`-4`/`-5`) are referenced by user history and enrolled copies. `seedTraining` is
   versioned in `app_meta` (v9 flips `unilateral` through the upsert; v11 drops the "O similar" cue —
-  `RETIRED_BADGES` in `session-badges.ts` hides it on open snapshots; v15 moves ENROLLED Foundations phase 1 onto the lying press too, keeping the seated one as an alternative; v17 re-reads both presets against the sheets: new catalog exercises for the grips and the machines the sheets draw (`supinated-`/`close-grip-`/`wide-grip-lat-pulldown`, `decline-sit-up`, `machine-crunch`, `machine-fly`, `machine-rear-delt-fly`, `cable-pullover`, `cable-hammer-curl`, `barbell-spider-curl`), Foundations rests at 2 min where it had 90 s, its phase 3 as four 1-week routines (`r3w1`…`r3w4`, A·B·A / B·A·B alternating weekly as the sheet recommends; `r3a`/`r3b` retired), and `correctEnrolledCopies` carries it into enrolled copies — a phase 3 not yet reached, trained or edited is rebuilt on the same weekdays (ids derived from enrollment + template, so two synced devices write the same rows), wrong slots move (`SLOT_FIXES`), and sets logged on a grip cue move to the grip's exercise when the session snapshot holds ONE pulldown carrying that cue AND its plan slot now trains that grip (`rekeyGripHistory`, the one place a seed relabels history); v18 drops the last grip cue, Foundations' "Agarre prono" (the plain pulldown IS the pronated grip), from the template and the enrolled copies (a `SLOT_FIXES` entry whose `to` is its `from`), and from v18 on v17's corrections and every slot fix run only on the bump that brought them (`since`; `seedTraining` knows the version it upgrades from) — re-run on a later bump, they undid a 90 s rest or a swap back the lifter chose since; v19 adds the three Metri Home presets and the 22 home exercises, inserts only (nothing retired, no enrolled copy touched; `push-up`, a pre-v4 id, comes back as catalog through the upsert as v10's variants did); v14 corrects the presets
+  `RETIRED_BADGES` in `session-badges.ts` hides it on open snapshots; v15 moves ENROLLED Foundations phase 1 onto the lying press too, keeping the seated one as an alternative; v17 re-reads both presets against the sheets: new catalog exercises for the grips and the machines the sheets draw (`supinated-`/`close-grip-`/`wide-grip-lat-pulldown`, `decline-sit-up`, `machine-crunch`, `machine-fly`, `machine-rear-delt-fly`, `cable-pullover`, `cable-hammer-curl`, `barbell-spider-curl`), Foundations rests at 2 min where it had 90 s, its phase 3 as four 1-week routines (`r3w1`…`r3w4`, A·B·A / B·A·B alternating weekly as the sheet recommends; `r3a`/`r3b` retired), and `correctEnrolledCopies` carries it into enrolled copies — a phase 3 not yet reached, trained or edited is rebuilt on the same weekdays (ids derived from enrollment + template, so two synced devices write the same rows), wrong slots move (`SLOT_FIXES`), and sets logged on a grip cue move to the grip's exercise when the session snapshot holds ONE pulldown carrying that cue AND its plan slot now trains that grip (`rekeyGripHistory`, the one place a seed relabels history); v18 drops the last grip cue, Foundations' "Agarre prono" (the plain pulldown IS the pronated grip), from the template and the enrolled copies (a `SLOT_FIXES` entry whose `to` is its `from`), and from v18 on v17's corrections and every slot fix run only on the bump that brought them (`since`; `seedTraining` knows the version it upgrades from) — re-run on a later bump, they undid a 90 s rest or a swap back the lifter chose since; v19 adds the three Metri Home presets and the 22 home exercises, inserts only (nothing retired, no enrolled copy touched; `push-up`, a pre-v4 id, comes back as catalog through the upsert as v10's variants did); v20 turns the 3- and 4-day home templates into the beginner versions (every working set to failure, no RIR) through the week-config upsert alone, no enrolled-copy correction (owner's call, 2026-12-01: nobody ran them yet); v14 corrects the presets
   against the source PDFs — the French press is lying (`skullcrusher`, `barbell-skullcrusher`)
   or overhead (`overhead-tricep-extension`, `cable-overhead-extension`, `french-press`), two
   families, never one); removing a built-in

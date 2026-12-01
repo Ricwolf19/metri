@@ -96,9 +96,14 @@ import { warmupSeeds } from './warmup-content';
  * exercises (push-ups, chin-ups, bands, split squats, Nordic curls…); `push-up`
  * is a pre-v4 id the upsert re-promotes, as v10 did. Inserts only: nothing is
  * retired and no enrolled copy is touched.
+ *
+ * v20 makes Metri Home's 3- and 4-day plans the beginner versions: every
+ * working set to failure, no RIR (the 5-day keeps its ramp). The template week
+ * configs' upsert carries it; no enrolled copy is corrected (owner's call,
+ * 2026-12-01: nobody runs them yet).
  */
 const SEED_KEY = 'training_seed_version';
-const SEED_VERSION = 19;
+const SEED_VERSION = 20;
 
 /** The version this install last seeded at; 0 before its first seed. */
 const seededVersion = (): number => {

@@ -889,16 +889,65 @@ describe('seedTraining v4', () => {
       expect(validateProgramForStart(getProgramTree(id, null))).toEqual([]);
     }
 
-    // A main lift's week 4: ONE top set to failure (the rep test), the rest backing off.
+    // The 5-day main lift's week 4: ONE top set to failure (the rep test), the rest backing off.
     const [rampWeek4] = db
       .select()
       .from(weekConfigs)
-      .where(eq(weekConfigs.id, 'metri-home-4-p1-a-1-dumbbell-bench-press-w4'))
+      .where(eq(weekConfigs.id, 'metri-home-5-p1-b-1-dumbbell-bench-press-w4'))
       .all();
     expect(rampWeek4.setGroups).toEqual([
       { sets: 1, reps: 6, repsMax: 10, toFailure: true },
       { sets: 3, reps: 6, repsMax: 10, rirMin: 3, rirMax: 4 },
     ]);
+  });
+
+  // Owner's call, 2026-12-01: the 3- and 4-day plans are the beginner versions.
+  it('v20 takes an install’s 3- and 4-day home templates to failure and leaves the 5-day ramp', async () => {
+    // Arrange: a v19 install, whose 3- and 4-day main lifts ramped by RIR.
+    await seedTraining();
+    const v19Ramp = {
+      toFailure: false,
+      rirMin: 3,
+      rirMax: 4,
+      setGroups: [{ sets: 1, reps: 6, repsMax: 10, toFailure: true }],
+    };
+    db.update(weekConfigs)
+      .set(v19Ramp)
+      .where(
+        inArray(weekConfigs.id, [
+          'metri-home-3-p1-a-2-dumbbell-bench-press-w1',
+          'metri-home-4-p1-a-1-dumbbell-bench-press-w4',
+        ]),
+      )
+      .run();
+    backTo('19');
+
+    // Act
+    await seedTraining();
+
+    // Assert
+    const week = (id: string) => db.select().from(weekConfigs).where(eq(weekConfigs.id, id)).get();
+    expect(week('metri-home-3-p1-a-2-dumbbell-bench-press-w1')).toMatchObject({
+      sets: 4,
+      reps: 6,
+      repsMax: 10,
+      toFailure: true,
+      rirMin: null,
+      rirMax: null,
+      setGroups: null,
+    });
+    expect(week('metri-home-4-p1-a-1-dumbbell-bench-press-w4')).toMatchObject({
+      sets: 3,
+      toFailure: true,
+      rirMin: null,
+      rirMax: null,
+      setGroups: null,
+    });
+    expect(week('metri-home-5-p1-b-1-dumbbell-bench-press-w1')).toMatchObject({
+      toFailure: false,
+      rirMin: 3,
+      rirMax: 4,
+    });
   });
 
   // Every exercise v19 brought; `push-up` is a pre-v4 id an install may hold demoted.

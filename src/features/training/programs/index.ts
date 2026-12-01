@@ -29,16 +29,16 @@ export const PROGRAM_SEEDS: ProgramSeed[] = [
 
 /**
  * How a preset logs effort until the lifter picks otherwise (`effortModeFor`).
- * Foundations sends a beginner to failure on nearly everything and teaches the
- * terms as it goes, so it asks in plain words; Progression and the home
- * programs ramp their main lifts by RIR.
+ * Foundations and the beginner home plans (3 and 4 days) send every working set
+ * to failure, so they ask in plain words; Progression and the 5-day home plan
+ * ramp their main lifts by RIR.
  * Code, not seed: an enrollment stores only the lifter's own pick.
  */
 export const PRESET_EFFORT_MODE: Readonly<Partial<Record<string, EffortMode>>> = {
   [METRI_FOUNDATIONS.id]: 'simple',
   [METRI_PROGRESSION.id]: 'rir',
-  [METRI_HOME_3.id]: 'rir',
-  [METRI_HOME_4.id]: 'rir',
+  [METRI_HOME_3.id]: 'simple',
+  [METRI_HOME_4.id]: 'simple',
   [METRI_HOME_5.id]: 'rir',
 };
 
