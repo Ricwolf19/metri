@@ -1,12 +1,9 @@
 import { useState, type RefObject } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { EditIcon } from '@/components/icons';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { EffortMode } from '@/db/schema';
 import { useT } from '@/i18n';
 import { settings, type Units } from '@/lib/storage';
-import { useTheme } from '@/theme/theme-context';
 
 import type { Effort } from '../workout-drafts';
 import { EffortChip } from './EffortChip';
@@ -47,33 +44,18 @@ type Props = {
 /**
  * The session's ± weight, ± reps and effort pick, docked at the bottom of the
  * workout screen (owner's call, 2026-12-01): always in reach, and one bar for
- * whichever row has focus — the caption over it says which ("SET 3", "SET 2 ·
- * EDITING"), so a correction reads as the one thing it drives. One row at the
- * 44 dp floor under a one-line caption; the steps are device settings,
- * remembered across sets and sessions.
+ * whichever row has focus, the live one or a correction. ONE row at the 44 dp
+ * floor and nothing over it: the row in the card names its own set, so the
+ * caption that repeated it went (owner's call, 2026-12-01). The steps are
+ * device settings, remembered across sets and sessions.
  */
 export const SessionControlBar = ({ row, controlsRef, unit, effortMode }: Props) => {
   const t = useT();
-  const { brand } = useTheme();
   const [weightStep, setWeightStep] = useState(() => settings.getWeightStep());
   const [repsStep, setRepsStep] = useState(() => settings.getRepsStep());
-  const caption = row.editing
-    ? t('training.setEditing', { n: row.setNumber })
-    : t('training.setN', { n: row.setNumber });
 
   return (
-    <View className="px-4 pb-1.5 pt-1.5">
-      <View className="mb-1 flex-row items-center gap-1">
-        {/* A shape beside the words: a correction is not the live set. */}
-        {row.editing ? <EditIcon color={brand} size={10} /> : null}
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="min-w-0 shrink font-mono-medium text-[10px] uppercase leading-3 tracking-wider text-brand"
-        >
-          {caption}
-        </Text>
-      </View>
+    <View className="px-4 py-1.5">
       <View className="flex-row items-center gap-2">
         <StepGroup
           accessibilityLabel={`${t('training.weight')} (${unit})`}

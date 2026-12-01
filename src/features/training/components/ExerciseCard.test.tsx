@@ -224,25 +224,22 @@ describe('ExerciseCard', () => {
   describe('the docked bar', () => {
     const bar = () => screen.queryByRole('button', { name: 'Weight (kg) +5' });
 
-    it('names the live set it drives', async () => {
+    // The row in the card names its set; the bar repeating it cost the dock a line.
+    it('drives the live set under no caption of its own', async () => {
       settings.setWeightStep(5);
       await card();
-      expect(screen.getByText('Set 3')).toBeTruthy();
       expect(bar()).toBeTruthy();
+      expect(screen.queryByText('Set 3')).toBeNull();
     });
 
-    // The ± under the card drove the correction with nothing saying so.
-    it('says when it drives a correction, and returns to the live set after', async () => {
+    it('drives a correction, and returns to the live set after', async () => {
       settings.setWeightStep(5);
       await card({ sets: [{ ...set('s1', 1, 20), rir: 2 }, set('s2', 2, 22.5)] });
       expect(screen.getByRole('button', { name: 'Effort: not set' })).toBeTruthy();
       await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
-      // The caption is the correction's, and so is the effort the chip shows.
-      expect(screen.getAllByText('Set 1 · editing')).toHaveLength(1);
-      expect(screen.queryByText('Set 3')).toBeNull();
+      // The effort the chip shows is the correction's.
       expect(screen.getByRole('button', { name: /^Effort: 2 / })).toBeTruthy();
       await fireEvent.press(screen.getByRole('button', { name: 'Stop editing this set' }));
-      expect(screen.getByText('Set 3')).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Effort: not set' })).toBeTruthy();
     });
 
@@ -256,8 +253,6 @@ describe('ExerciseCard', () => {
       await card({ sets: [set('s1', 1, 20), set('s2', 2, 22.5), set('s3', 3, 22.5)] });
       expect(bar()).toBeNull();
       await fireEvent.press(screen.getByRole('button', { name: 'Extra set' }));
-      // An extra set has no target: its header and the bar's caption both read "Set 4".
-      expect(screen.getAllByText('Set 4')).toHaveLength(2);
       expect(bar()).toBeTruthy();
     });
   });

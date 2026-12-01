@@ -26,11 +26,12 @@ describe('SessionControlBar', () => {
     settings.setRepsStep(1);
   });
 
-  it('names the set it drives: the live one, or the one under correction', async () => {
+  // The row in the card names its set; the bar repeating it cost a line.
+  it('carries no caption over its row', async () => {
     await mount();
-    expect(screen.getByText('Set 3')).toBeTruthy();
+    expect(screen.queryByText(/Set 3/)).toBeNull();
     await mount({ ...LIVE, setNumber: 2, editing: true });
-    expect(screen.getByText('Set 2 · editing')).toBeTruthy();
+    expect(screen.queryByText(/editing/)).toBeNull();
   });
 
   // Away from the fields it drives, each pair names its own number.
