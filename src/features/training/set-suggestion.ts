@@ -24,7 +24,8 @@ import {
  * The live row's suggestion: a HINT, never a fill — one line the lifter may
  * take with Use. It never feeds the prefill, a draft or the notification by
  * itself, and shows only on a custom program whose switch is on
- * (`suggestionEnabled`), whatever the prefill setting. Pure.
+ * (`suggestionEnabled`), whatever the prefill setting. Pure. The whole
+ * algorithm, with worked numbers: docs/set-suggestion.md.
  *
  * - Set 1 reads the nearest comparable history: the 3 most recent sessions
  *   with a set at similar reps to failure, each brought back to "fresh, first

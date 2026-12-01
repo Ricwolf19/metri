@@ -854,7 +854,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   reps to failure, ±2 in reserve, rated with rated). Under 3 % is normal variation and is never
   called progress or regress; "vs last time" shows an estimate change only between sets that
   compare (`comparableGain`).
-- **The suggestion is a hint, never a fill** (`set-suggestion.ts`): one line on the live row
+- **The suggestion is a hint, never a fill** (`set-suggestion.ts`; the whole algorithm, with
+  worked numbers, in `docs/set-suggestion.md`): one line on the live row
   ("≈ 62.5 kg × 8 @ RIR 2 · from set 1 today") and a Use button that fills weight and reps,
   never the effort. **It shows only on a CUSTOM program whose switch is on** (owner's call,
   2026-12-01: on the built-in plans it read lighter than the lifter's last session, and their
