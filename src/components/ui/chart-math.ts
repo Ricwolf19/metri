@@ -36,6 +36,25 @@ export const nearestIndex = (positions: readonly number[], target: number): numb
   return best;
 };
 
+/**
+ * Every how many bars a label is printed, so labels at least `minLabelWidth`
+ * wide never overlap across `width`. 1 = every bar.
+ */
+export const labelStride = (count: number, width: number, minLabelWidth: number): number => {
+  if (count <= 0 || width <= 0) return 1;
+  return Math.max(1, Math.ceil((count * minLabelWidth) / width));
+};
+
+/** The top of a bar chart's y domain: its tallest bar or its highest guide (a goal line
+ * above every bar must still cross the plot), never under 1. */
+export const barDomainMax = (values: readonly number[], guides: readonly number[] = []): number =>
+  Math.max(1, ...values, ...guides);
+
+/** Whether bar `index` prints its label: counted back from the LAST bar,
+ * which always does (it is the current one). */
+export const showsLabel = (index: number, count: number, stride: number): boolean =>
+  (count - 1 - index) % stride === 0;
+
 /** First, last, lowest and highest of a series, for its spoken summary. */
 export const seriesExtent = (
   ys: readonly number[],
