@@ -8,7 +8,7 @@ import {
   TrashIcon,
   XIcon,
 } from '@/components/icons';
-import { HoldButton, ScrollRow } from '@/components/ui';
+import { ScrollRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -44,9 +44,9 @@ type Props = {
   /** Mark this planned set as missed and move on (the card confirms first). */
   onSkip?: () => void;
   /**
-   * A correction only: delete the logged set. A hold, like every irreversible
-   * action, drawn as the bare glyph where the live row keeps Skip set, so the
-   * check stays under the thumb.
+   * A correction only: the trash where the live row keeps Skip set, so the
+   * check stays under the thumb. A tap; the card asks in a dialog, whose
+   * full-size hold deletes (a hold on a glyph among inputs was too small).
    */
   onDelete?: () => void;
   /** "Delete set 2", for screen readers. */
@@ -279,13 +279,15 @@ export const ActiveSetRow = ({
           </Pressable>
         ) : null}
         {onDelete ? (
-          <HoldButton
-            ghost
-            icon={<TrashIcon color={danger} size={16} />}
-            accessibilityLabel={deleteLabel}
+          <Pressable
+            onPress={onDelete}
             disabled={locked}
-            onComplete={onDelete}
-          />
+            accessibilityRole="button"
+            accessibilityLabel={deleteLabel}
+            className="h-11 w-11 shrink-0 items-center justify-center rounded-field active:bg-ink-700"
+          >
+            <TrashIcon color={danger} size={18} />
+          </Pressable>
         ) : null}
         {onOpenCalculator && !picker ? (
           <Pressable

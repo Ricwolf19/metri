@@ -44,7 +44,7 @@ jest.mock('@/components/ui/Toast', () => ({
 jest.mock('../session.repo', () => ({
   logSet: (input: unknown) => mockLogSet(input),
   updateSet: (id: string, patch: unknown) => mockUpdateSet(id, patch),
-  deleteSet: jest.fn(),
+  deleteSet: (id: string) => mockDeleteSet(id),
   skipSnapshotSet: jest.fn(),
   skipSnapshotExercise: jest.fn(),
   applySwap: jest.fn(),
@@ -67,6 +67,7 @@ const mockDialog = { confirm: jest.fn() };
 const mockToast = { error: jest.fn(), success: jest.fn(), show: jest.fn() };
 const mockLogSet = jest.fn((input: unknown) => ({ ...(input as object), id: 'new-set' }));
 const mockUpdateSet = jest.fn();
+const mockDeleteSet = jest.fn();
 
 const LOG = 'log-card';
 
@@ -160,6 +161,8 @@ describe('ExerciseCard', () => {
     settings.setDumbbellRack('kg', null);
     mockLogSet.mockClear();
     mockUpdateSet.mockClear();
+    mockDeleteSet.mockClear();
+    mockDialog.confirm.mockClear();
   });
   afterEach(async () => {
     await cleanup();
@@ -343,6 +346,33 @@ describe('ExerciseCard', () => {
         expect.objectContaining({ weightKg: 25, reps: 8 }),
       );
       expect(mockLogSet).not.toHaveBeenCalled();
+    });
+
+    // A hold on the small trash among the row's inputs was too fine a target.
+    it('asks in a dialog naming the set before it deletes', async () => {
+      await card();
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 2' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Delete set 2' }));
+      expect(mockDeleteSet).not.toHaveBeenCalled();
+      expect(mockDialog.confirm).toHaveBeenCalledTimes(1);
+      const asked = mockDialog.confirm.mock.calls[0][0] as {
+        title: string;
+        message: string;
+        confirmLabel: string;
+        destructive: boolean;
+        onConfirm: () => void;
+      };
+      expect(asked).toMatchObject({
+        title: 'Delete set 2?',
+        message:
+          'It leaves this session for good and stops counting in your volume, records and progress.',
+        confirmLabel: 'Delete set 2',
+        destructive: true,
+      });
+      // The dialog's hold completes: the set goes and the correction closes.
+      await act(() => asked.onConfirm());
+      expect(mockDeleteSet).toHaveBeenCalledWith('s2');
+      expect(screen.queryByText(/Set 2 · editing/)).toBeNull();
     });
 
     it('locks the extra set and a skipped set’s restore too', async () => {

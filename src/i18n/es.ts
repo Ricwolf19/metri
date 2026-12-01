@@ -1445,6 +1445,9 @@ export const es: Record<TranslationKey, string> = {
   'training.moveEarlier': 'Mover antes',
   'training.moveLater': 'Mover después',
   'training.deleteSet': 'Borrar la serie {n}',
+  'training.deleteSetTitle': '¿Borrar la serie {n}?',
+  'training.deleteSetBody':
+    'Se borra de esta sesión para siempre y deja de contar en tu volumen, tus récords y tu progreso.',
   'training.editSet': 'Editar la serie {n}',
   'training.restoreSet': 'Restaurar la serie {n}',
   'training.removeSet': 'Quitar esta serie',

@@ -30,14 +30,13 @@ describe('ActiveSetRow', () => {
     expect(screen.getByLabelText('Reps').props.placeholder).toBeUndefined();
   });
 
-  it('a correction offers its delete as a hold, and the live row does not', async () => {
+  // A hold on the bare glyph was too small a target: a tap asks (the card's dialog).
+  it('a correction offers its delete as a tap, and the live row does not', async () => {
     settings.setLocale('en');
     const onDelete = jest.fn();
     await renderWithProviders(row({ onDelete, deleteLabel: 'Delete set 2' }));
-    const del = screen.getByRole('button', { name: 'Delete set 2' });
-    // A tap is not a hold: nothing is deleted.
-    await fireEvent.press(del);
-    expect(onDelete).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete set 2' }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
 
     await renderWithProviders(row({ onSkip: jest.fn() }));
     expect(screen.queryByRole('button', { name: 'Delete set 2' })).toBeNull();

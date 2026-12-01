@@ -235,7 +235,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Editors** buffer a draft + `dirty`, persist structure (add/delete/reorder) immediately, and
   guard leaving with `useUnsavedGuard` (Save & leave / Discard / Cancel). Every irreversible action
   is a `<HoldButton>` (press-and-hold) — inline and inside dialogs (`style: 'destructive'` renders
-  one; `ghost` draws only the glyph, for an irreversible action sitting among inputs). Its fill
+  one; `ghost` draws only the glyph — but a glyph is a small target to hold: among a row's
+  inputs a tap that opens the dialog reads better, as the set correction's delete does). Its fill
   leads with a soft edge (`SOFT_EDGE`, a ramp in the fill's own tint, on a track that runs that
   far past the button so the solid part still reaches the end as it fires): paint only, where a
   hard line used to sweep across. Its firing is the component's OWN timer (armed on press-in,
@@ -701,8 +702,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   report: interaction on every set at once was confusing, the live row's load picker opened the
   sheet on the correction, and a second pencil dropped the first correction's draft. The load
   sheet seeds from and applies to the row that opened it, never "whichever row has focus". The
-  correction is where a set is deleted (a `ghost` HoldButton in the Skip-set slot); the row
-  itself and its check disc are not buttons.
+  correction is where a set is deleted: a trash glyph with a 44 dp target in the Skip-set slot
+  opens a dialog naming the set ("Delete set 2?", one line on what it costs), whose full-size
+  hold deletes (`confirmDeleteEditing`; owner's call, 2026-12-01: a `ghost` hold on the bare
+  glyph among the row's inputs was too small a target). The row itself and its check disc are
+  not buttons.
   Deleting the set the live row steps back onto hands it the correction's values, effort cleared
   (`liveAfterDelete`). The live draft is keyed per slot (`liveDraftKey`), never by ordinal — an
   ordinal key re-seeded the row from the prefill after a delete or a restored skip and orphaned
@@ -1006,7 +1010,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   the action line — ONE sideways-
   scrolling line of fixed height on the left (base tag, total, plate breakdown: the data never
   grows the row, so the check stays under the thumb from set to set), Skip set in the middle (a correction
-  holds its delete there), calculator and check on the right. On a machine the tag IS the way to re-choose plates per
+  holds its delete there, a trash that asks first), calculator and check on the right. On a machine the tag IS the way to re-choose plates per
   side / one post / stack (`OptionSheet`, same seeds as the first-time chooser). The cue strip
   above the sets is one scrolling line too — the per-side hint rides as a chip, never a line
   under it.

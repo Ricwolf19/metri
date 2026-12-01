@@ -665,10 +665,10 @@ export const ExerciseCard = ({
     setEditingId(id);
   };
   /**
-   * The correction's delete (a hold). Deleting the exercise's last set steps
-   * the live row back onto its place with what the correction held — the
-   * lifter's numbers, not the prefill (`liveAfterDelete`); an earlier set
-   * leaves the live row as it is.
+   * The correction's delete, once its dialog's hold completes. Deleting the
+   * exercise's last set steps the live row back onto its place with what the
+   * correction held — the lifter's numbers, not the prefill
+   * (`liveAfterDelete`); an earlier set leaves the live row as it is.
    */
   const deleteEditing = () => {
     if (!editing || !editKey) return;
@@ -688,6 +688,19 @@ export const ExerciseCard = ({
     );
     setEditingId(null);
   };
+  /**
+   * The correction's trash asks first, naming the set: a plain glyph among the
+   * row's inputs was too small a target to hold (owner's call, 2026-12-01), so
+   * the hold is the dialog's full-size action.
+   */
+  const confirmDeleteEditing = (n: number) =>
+    dialog.confirm({
+      title: t('training.deleteSetTitle', { n }),
+      message: t('training.deleteSetBody'),
+      confirmLabel: t('training.deleteSet', { n }),
+      destructive: true,
+      onConfirm: deleteEditing,
+    });
 
   const pickEffort = async () => {
     if (!focusKey) return;
@@ -1129,7 +1142,7 @@ export const ExerciseCard = ({
                 onConfirm={() => void confirmEdit()}
                 onRemove={cancelEdit}
                 removeLabel={t('training.cancelEdit')}
-                onDelete={deleteEditing}
+                onDelete={() => confirmDeleteEditing(i + 1)}
                 deleteLabel={t('training.deleteSet', { n: i + 1 })}
               />
             );

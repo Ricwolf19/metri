@@ -1422,6 +1422,9 @@ export const en = {
   'training.moveEarlier': 'Move earlier',
   'training.moveLater': 'Move later',
   'training.deleteSet': 'Delete set {n}',
+  'training.deleteSetTitle': 'Delete set {n}?',
+  'training.deleteSetBody':
+    'It leaves this session for good and stops counting in your volume, records and progress.',
   'training.editSet': 'Edit set {n}',
   'training.restoreSet': 'Restore set {n}',
   'training.removeSet': 'Remove this set',
