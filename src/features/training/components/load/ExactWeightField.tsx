@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { View, type TextInput } from 'react-native';
 
 import { Input, UnitSuffix } from '@/components/ui';
 import { useT, type TranslationKey } from '@/i18n';
 import type { Units } from '@/lib/storage';
+import { useFocusAfterOpen } from '@/lib/useFocusAfterOpen';
 
 import type { PickedMode } from '../../load-sheet';
 
@@ -24,13 +25,6 @@ const COPY: Record<ExactCopy, { label: TranslationKey; hint: TranslationKey }> =
   band: { label: 'load.exactWeight', hint: 'training.weightOptionalBand' },
   typedPick: { label: 'load.exactWeight', hint: 'load.exactTypedPickHint' },
 };
-
-/**
- * Inside a Modal `autoFocus` fires before Android has shown the window, and
- * no keyboard comes up; a focus a beat after the sheet opens raises it (the
- * spotlight's search does the same).
- */
-const FOCUS_AFTER_OPEN_MS = 250;
 
 /**
  * "Exact weight": a number typed straight in. Beside the picks it is for a
@@ -61,11 +55,8 @@ export const ExactWeightField = ({
 }) => {
   const t = useT();
   const ref = useRef<TextInput>(null);
-  useEffect(() => {
-    if (!focusOnOpen) return;
-    const timer = setTimeout(() => ref.current?.focus(), FOCUS_AFTER_OPEN_MS);
-    return () => clearTimeout(timer);
-  }, [focusOnOpen]);
+  // Inside the sheet's Modal `autoFocus` would fire before Android shows it.
+  useFocusAfterOpen(ref, focusOnOpen);
   return (
     <View className="mt-4">
       <Input

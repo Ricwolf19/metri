@@ -3,7 +3,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -18,6 +17,7 @@ import { getDocs } from '@/features/docs';
 import { exercisesQuery } from '@/features/training/exercises.repo';
 import { exerciseDisplayName } from '@/features/training/labels';
 import { useI18n, useT, type TranslationKey } from '@/i18n';
+import { useFocusAfterOpen } from '@/lib/useFocusAfterOpen';
 
 import {
   spotlightSearch,
@@ -72,14 +72,9 @@ export const SpotlightProvider = ({ children }: { children: ReactNode }) => {
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState('');
   const [sources, setSources] = useState<SpotlightSources | null>(null);
-  // `autoFocus` fires at mount, which inside a Modal is before Android has shown
-  // it; focusing a beat after the sheet opens is what raises the keyboard.
+  // Inside the sheet's Modal `autoFocus` would fire before Android shows it.
   const inputRef = useRef<TextInput>(null);
-  useEffect(() => {
-    if (!visible) return;
-    const timer = setTimeout(() => inputRef.current?.focus(), 250);
-    return () => clearTimeout(timer);
-  }, [visible]);
+  useFocusAfterOpen(inputRef, visible);
 
   const open = useCallback(() => {
     const exercises = user ? exercisesQuery(user.id).all() : [];
