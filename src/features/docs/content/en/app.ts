@@ -12,14 +12,15 @@ order you will meet them, and ends with the small habits that make daily use fas
 
 ## Home
 
-Home is your dashboard. It shows the **week strip** (the last weeks as a row of days, with
-today highlighted) and any banner that needs your attention: a catch-up question when a
-planned training day went unlogged, an invitation to add the home screen widget, or a note
-about local mode.
+Home is your day at a glance, in the order you use it. **Food today** puts the calories
+you have eaten against your phase's target, with one button per meal that opens the food
+search for it. **Next training** shows the split up next with **Start**, or **Continue**
+while a session is open. The **calendar** is the week strip; tap **Month** to open the
+whole month, and any day opens its details. Then come your **progress photos**.
 
-Below that are **quick actions**: shortcuts to the tools you use most. Until you change
-them they hold four starter guides, the exercise library and Guides & tools. Tap
-**Customize** to pin calculators, photos, the plan screen or anything else.
+At the end, a carousel changes every few seconds: guides for the phase you are running, a
+tip, the home screen widget, and in the evening a reminder if nothing is logged yet. Touch
+it to hold it still, or swipe through it.
 
 ## Train
 

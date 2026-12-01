@@ -13,14 +13,16 @@ uso diario.
 
 ## Inicio
 
-Inicio es tu panel. Muestra la **tira semanal** (las últimas semanas como una fila de días,
-con hoy resaltado) y cualquier aviso que necesite tu atención: una pregunta de recuperación
-cuando un día planificado quedó sin registrar, una invitación a añadir el widget o una nota
-sobre el modo local.
+Inicio es tu día de un vistazo, en el orden en que lo usas. **Comida de hoy** compara las
+calorías que llevas con el objetivo de tu fase, con un botón por comida que abre la búsqueda
+de alimentos para ella. **Próximo entrenamiento** muestra el siguiente split con **Iniciar**,
+o **Continuar** si tienes una sesión abierta. El **calendario** es la tira semanal; toca
+**Mes** para ver el mes completo, y cualquier día abre su detalle. Después vienen tus
+**fotos de progreso**.
 
-Debajo están los **accesos rápidos**: atajos a las herramientas que más usas. Hasta que los
-cambies muestran cuatro guías para empezar, los ejercicios y Guías y herramientas. Toca
-**Personalizar** para fijar calculadoras, fotos, la pantalla de plan o lo que quieras.
+Al final, un carrusel cambia cada pocos segundos: guías para la fase en la que estás, un
+consejo, el widget de pantalla de inicio y, por la noche, un recordatorio si todavía no
+registras nada. Tócalo para detenerlo o deslízalo para recorrerlo.
 
 ## Entrenar
 
