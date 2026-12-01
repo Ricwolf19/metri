@@ -6,7 +6,7 @@ import { Bar, CartesianChart, StackedBar } from 'victory-native';
 import { tokenHex } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme-context';
 
-import { barDomainMax, labelStride, showsLabel } from './chart-math';
+import { barDomainMax, barSeries, labelStride, showsLabel } from './chart-math';
 import { ChartReadout } from './ChartReadout';
 import { CONTROL_FONT_SCALE } from './typography';
 import { useChartScrub } from './useChartScrub';
@@ -90,7 +90,7 @@ export const BarChart = ({
   const [width, setWidth] = useState(0);
   const scrub = useChartScrub(
     bars.map((_, i) => i),
-    bars.map((b) => b.value),
+    barSeries(bars),
   );
 
   const resting = current != null && current >= 0 && current < bars.length ? current : null;

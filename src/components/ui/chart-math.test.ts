@@ -3,12 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
   axisValues,
   barDomainMax,
+  barSeries,
   labelStride,
-  seriesKey,
-  showsLabel,
   nearestIndex,
   paddedDomain,
   seriesExtent,
+  seriesKey,
+  showsLabel,
   xDomain,
 } from './chart-math';
 
@@ -64,6 +65,28 @@ describe('barDomainMax', () => {
   it('never collapses an empty or all-zero chart', () => {
     expect(barDomainMax([])).toBe(1);
     expect(barDomainMax([0, 0], [])).toBe(1);
+  });
+});
+
+describe('barSeries', () => {
+  // The macro chart draws every logged day as a full bar of 100: a pick keyed on the values
+  // alone survived a new split, and stepping to another week with as many days logged.
+  it('keys a stacked bar by its parts as well as its value', () => {
+    const xs = [0, 1];
+    const week = [
+      { value: 100, parts: [30, 45, 25] },
+      { value: 100, parts: [25, 50, 25] },
+    ];
+    const other = [
+      { value: 100, parts: [30, 45, 25] },
+      { value: 100, parts: [20, 55, 25] },
+    ];
+    expect(seriesKey(xs, barSeries(week))).not.toBe(seriesKey(xs, barSeries(other)));
+    expect(seriesKey(xs, barSeries(week))).toBe(seriesKey(xs, barSeries(week)));
+  });
+
+  it('is the values alone for plain bars', () => {
+    expect(barSeries([{ value: 1800 }, { value: 2100 }])).toEqual([1800, 2100]);
   });
 });
 

@@ -1,6 +1,8 @@
 /**
- * The numbers behind `TrendChart`, kept pure so they are tested without a
- * canvas: the padded domains and which point a finger is nearest.
+ * The numbers behind `TrendChart` and `BarChart`, kept pure so they are
+ * tested without a canvas: the padded domains, which point a finger is
+ * nearest, the bars' domain and series, and which bar labels fit under a
+ * narrow chart.
  */
 
 /** `[lo, hi]` of `values`, padded by `pad` of the span on both sides. A flat
@@ -50,8 +52,15 @@ export const labelStride = (count: number, width: number, minLabelWidth: number)
 export const barDomainMax = (values: readonly number[], guides: readonly number[] = []): number =>
   Math.max(1, ...values, ...guides);
 
+/** The y series a scrub pick belongs to (`seriesKey`): each bar's value, then its stacked
+ * parts — every logged day of a share chart is 100, so on the value alone a pick outlived new
+ * data and another week. */
+export const barSeries = (
+  bars: readonly { value: number; parts?: readonly number[] }[],
+): number[] => bars.flatMap((b) => [b.value, ...(b.parts ?? [])]);
+
 /** Whether bar `index` prints its label: counted back from the LAST bar,
- * which always does (it is the current one). */
+ * which always does. */
 export const showsLabel = (index: number, count: number, stride: number): boolean =>
   (count - 1 - index) % stride === 0;
 
