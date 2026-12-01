@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
 import { SyncPausedError } from './errors';
@@ -11,7 +11,8 @@ import { useAutoSync } from './useAutoSync';
 const mockSwitch = { paused: true };
 const mockSyncNow = jest.fn<(userId: string) => Promise<{ pushed: number; pulled: number }>>();
 const mockCaptureError = jest.fn();
-const mockAddNetworkListener = jest.fn(() => ({ remove: jest.fn() }));
+type MockNetListener = (state: { isConnected: boolean }) => void;
+const mockAddNetworkListener = jest.fn((_listener: MockNetListener) => ({ remove: jest.fn() }));
 
 jest.mock('./paused', () => ({
   get SYNC_PAUSED() {
@@ -25,7 +26,7 @@ jest.mock('./engine', () => ({
 jest.mock('./log', () => ({ logSync: jest.fn() }));
 jest.mock('@/lib/telemetry', () => ({ captureError: (e: unknown) => mockCaptureError(e) }));
 jest.mock('expo-network', () => ({
-  addNetworkStateListener: () => mockAddNetworkListener(),
+  addNetworkStateListener: (listener: MockNetListener) => mockAddNetworkListener(listener),
 }));
 jest.mock('@/features/auth/auth-context', () => ({
   useAuth: () => ({ user: { id: 'u1' }, can: () => true }),
@@ -61,6 +62,22 @@ describe('useAutoSync', () => {
     await waitFor(() => expect(getSyncState()).toBe('paused'));
     expect(mockSyncNow).toHaveBeenCalledTimes(1);
     expect(mockCaptureError).not.toHaveBeenCalled();
+  });
+
+  // The loop stops on a pause, so a reconnect runs nothing: an "offline" drawn on
+  // the way down stayed dashed until the next launch.
+  it('keeps the paused ring through a network drop and back', async () => {
+    mockSwitch.paused = false;
+    mockSyncNow.mockRejectedValue(new SyncPausedError());
+    await renderHook(() => useAutoSync());
+    await waitFor(() => expect(getSyncState()).toBe('paused'));
+    const onNetwork = mockAddNetworkListener.mock.calls[0][0];
+
+    await act(async () => onNetwork({ isConnected: false }));
+    expect(getSyncState()).toBe('paused');
+    await act(async () => onNetwork({ isConnected: true }));
+    expect(getSyncState()).toBe('paused');
+    expect(mockSyncNow).toHaveBeenCalledTimes(1);
   });
 
   it('runs a cycle once the switch is off and the server answers', async () => {

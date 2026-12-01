@@ -124,7 +124,9 @@ export const useAutoSync = (): void => {
     });
     const netSub = Network.addNetworkStateListener((state) => {
       if (state.isConnected) void run();
-      else setSyncState('offline');
+      // A stopped loop (a refused session, a paused server) keeps its ring: `run`
+      // returns early on the reconnect, so nothing would ever redraw an "offline".
+      else if (!refused.current) setSyncState('offline');
     });
 
     return () => {
