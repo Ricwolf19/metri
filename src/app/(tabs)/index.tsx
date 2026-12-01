@@ -35,7 +35,7 @@ const Home = () => {
   const t = useT();
   const userId = user?.id ?? '';
   const { today, hour } = useHomeClock();
-  const diary = useDiary(userId, today, today);
+  const diary = useDiary(userId, today);
   // Deps: the user resolves after mount; pinned to '' the target never arrived.
   const { data: goals } = useLiveQuery(activeGoalQuery(userId), [userId]);
   const goal = goals[0] ?? null;

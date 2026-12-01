@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   axisValues,
   barDomainMax,
+  labelStride,
   seriesKey,
+  showsLabel,
   nearestIndex,
   paddedDomain,
   seriesExtent,
