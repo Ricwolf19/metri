@@ -43,8 +43,9 @@ export const THEME_VARS: Record<string, string> = {
   // so a glyph beside that text (an icon's `color`) is the same red.
   '--red-400': '248 113 113',
   // Nutrition's data colours (2026-12-01), Tailwind stock tones that clear 3:1 on the
-  // card: each names a SERIES (a meal, a macro, water), never a state, so none is lime
-  // (active), sky (info) or red (no red on food). Mapped in `nutrition/colors.ts`.
+  // card: each names a SERIES (a meal, a macro, water), never a state, so none is a state's
+  // own tone — lime (active), the info sky-400, red (no red on food); `colors.test.ts` holds it.
+  // Mapped in `nutrition/colors.ts`.
   '--meal-breakfast': '253 186 116', // orange-300
   '--meal-lunch': '125 211 252', // sky-300
   '--meal-dinner': '165 180 252', // indigo-300
