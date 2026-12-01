@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { CheckIcon, StarIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen } from '@/components/ui';
+import { Button, Card, Screen, SectionLabel } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import type { Tier } from '@/features/auth/entitlements';
 import { DataCard } from '@/features/plan/DataCard';
@@ -102,9 +102,7 @@ const Plan = () => {
       </View>
 
       {/* The full backup — the "your data is never held hostage" tool — and the body report */}
-      <Text className="mb-2 mt-8 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('plan.dataTitle')}
-      </Text>
+      <SectionLabel label={t('plan.dataTitle')} />
       <View className="gap-3">
         <DataCard userId={user?.id ?? ''} />
         {user ? <BodyReportCard userId={user.id} sex={user.sex ?? null} /> : null}
@@ -113,9 +111,7 @@ const Plan = () => {
       {/* How to get Premium (beta: manual grant) */}
       {isPremium ? null : (
         <>
-          <Text className="mb-2 mt-8 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('premium.howTitle')}
-          </Text>
+          <SectionLabel label={t('premium.howTitle')} />
           <Card>
             <View className="mb-3 flex-row items-center gap-2">
               <StarIcon color={brand} size={16} />

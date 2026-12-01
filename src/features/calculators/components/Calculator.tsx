@@ -10,6 +10,7 @@ import {
   Input,
   Screen,
   ScreenLead,
+  SectionLabel,
   SegmentedControl,
   Select,
   TextLink,
@@ -216,10 +217,8 @@ const Field = ({
 const Section = ({ title, paragraphs }: { title: string; paragraphs: string[] }) => {
   if (!paragraphs.length) return null;
   return (
-    <View className="mt-6">
-      <Text className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {title}
-      </Text>
+    <View>
+      <SectionLabel label={title} />
       <View className="gap-2">
         {paragraphs.map((p, i) => (
           <Text key={i} className="text-sm leading-6 text-ink-300">
@@ -386,10 +385,8 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       </View>
 
       {history?.length ? (
-        <View className="mt-7">
-          <Text className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('calc.history')}
-          </Text>
+        <View>
+          <SectionLabel label={t('calc.history')} />
           <Card className="gap-3">
             {history.map((h) => (
               <View key={h.id} className="flex-row items-center justify-between">
@@ -404,10 +401,8 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       {/* Educational content */}
       <Section title={t('calc.overviewTitle')} paragraphs={content.about} />
       {content.formula ? (
-        <View className="mt-6">
-          <Text className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('calc.formula')}
-          </Text>
+        <View>
+          <SectionLabel label={t('calc.formula')} />
           <Card padded surface="sunken">
             <Text className="font-mono text-[13px] leading-5 text-ink-100">{content.formula}</Text>
           </Card>
@@ -424,10 +419,8 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       <Section title={t('calc.interpretTitle')} paragraphs={content.interpret} />
 
       {content.faq.length > 0 ? (
-        <View className="mt-6">
-          <Text className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('calc.faqTitle')}
-          </Text>
+        <View>
+          <SectionLabel label={t('calc.faqTitle')} />
           <View className="gap-3">
             {content.faq.map((item, i) => (
               <Card key={i} padded className="bg-ink-850">

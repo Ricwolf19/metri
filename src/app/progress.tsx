@@ -12,6 +12,7 @@ import {
   Screen,
   SCREEN_GUTTER,
   ScreenLead,
+  SectionLabel,
   TOP_BAR_GAP,
   useScrollEdge,
   type ChipItem,
@@ -155,12 +156,7 @@ const ProgressContent = () => {
         }
         renderItem={({ item }) =>
           item.kind === 'month' ? (
-            <Text
-              accessibilityRole="header"
-              className="mb-2 mt-4 font-mono-medium text-xs uppercase tracking-wider text-ink-400"
-            >
-              {item.title}
-            </Text>
+            <SectionLabel label={item.title} className="mt-6" />
           ) : (
             <CheckinCard
               entry={item.entry}

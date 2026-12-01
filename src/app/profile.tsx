@@ -239,9 +239,7 @@ const ProfileContent = () => {
       ) : null}
 
       {/* Account */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('profile.account')}
-      </Text>
+      <SectionLabel label={t('profile.account')} />
       <Card>
         <View className="gap-4">
           <ControlledInput
@@ -276,9 +274,7 @@ const ProfileContent = () => {
           Local users have no credentials anywhere, so the section hides. */}
       {isLocalOnly ? null : (
         <>
-          <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('profile.security')}
-          </Text>
+          <SectionLabel label={t('profile.security')} />
           <Card>
             <Text className="text-sm leading-6 text-ink-300">{t('profile.passwordWeb')}</Text>
             <TextLink
@@ -295,9 +291,7 @@ const ProfileContent = () => {
       <PrivacyLockCard />
 
       {/* Feedback — ideas & bug reports straight to the team (beta lifeline). */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('faq.feedbackTitle')}
-      </Text>
+      <SectionLabel label={t('faq.feedbackTitle')} />
       <Card>
         <Text className="text-sm leading-6 text-ink-300">{t('faq.feedbackBody')}</Text>
         <View className="mt-4">
@@ -338,17 +332,13 @@ const ProfileContent = () => {
       </Card>
 
       {/* Language */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('profile.language')}
-      </Text>
+      <SectionLabel label={t('profile.language')} />
       <Card>
         <SegmentedControl segments={localeSegments} value={locale} onChange={onLocaleChange} />
       </Card>
 
       {/* Time format */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('profile.timeFormat')}
-      </Text>
+      <SectionLabel label={t('profile.timeFormat')} />
       <Card>
         <SegmentedControl segments={clockSegments} value={clock} onChange={onClockChange} />
       </Card>
@@ -356,9 +346,7 @@ const ProfileContent = () => {
       {/* Units, two of them: the app-wide one (body weight, goals, calculators)
           rides the account profile; the equipment one (sets, plates, training
           volume) is the gym's, the same key the workout screen's toggle writes. */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('profile.units')}
-      </Text>
+      <SectionLabel label={t('profile.units')} />
       <Card>
         <Text className="mb-2 text-sm font-sans-semibold text-ink-100">
           {t('profile.unitsGlobal')}
@@ -380,9 +368,7 @@ const ProfileContent = () => {
       </Card>
 
       {/* Workout: how the session's set rows open. A device setting, like the ± steps. */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('profile.workout')}
-      </Text>
+      <SectionLabel label={t('profile.workout')} />
       <Card>
         <View className="flex-row items-center gap-4">
           <View className="flex-1">
@@ -400,9 +386,7 @@ const ProfileContent = () => {
       </Card>
 
       {/* Date format */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('dateFormat.title')}
-      </Text>
+      <SectionLabel label={t('dateFormat.title')} />
       <Card>
         <Select
           items={dateFormatItems}
@@ -413,9 +397,7 @@ const ProfileContent = () => {
       </Card>
 
       {/* Number format: how every number in the app reads ("23,000 lb"), a device setting too. */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('numberFormat.title')}
-      </Text>
+      <SectionLabel label={t('numberFormat.title')} />
       <Card>
         <Select
           items={numberFormatItems}
@@ -426,9 +408,7 @@ const ProfileContent = () => {
       </Card>
 
       {/* Body metrics */}
-      <Text className="mb-2 mt-7 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('profile.bodyMetrics')}
-      </Text>
+      <SectionLabel label={t('profile.bodyMetrics')} />
       <Card>
         {hasMetrics ? (
           <>

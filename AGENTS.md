@@ -455,8 +455,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   language switch; headless surfaces (the widget, calendar titles) read the stored one (`tFor`'s
   default, `storedNumberStyle`). Exported files keep machine numbers and stored strings (a kept
   calculator result) stay as stored.
-- **Section headers** are `<SectionLabel label hint>`; the hint always stacks below the label (a
-  label + hint on one `justify-between` row overflows in ES).
+- **Section headers** are `<SectionLabel label hint>`, never a hand-rolled copy; the hint always
+  stacks below the label (a label + hint on one `justify-between` row overflows in ES). The
+  title is `SECTION_TITLE` (`typography.ts`: 20 dp bold ink-50, a step under the page's 28 and
+  over a card's title), wrapping, capped at `CONTROL_FONT_SCALE` like the page title; the hint is
+  `LEAD_TEXT`, never capped; `mt-9` above unless the caller sets its own. Owner's call,
+  2026-12-01: the 10.5 dp mono uppercase label was too small to read or to tell one section
+  from the next. It heads a SECTION: a field's name inside a card is the field's `label`.
 - **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
   uppercase mono label with wide tracking is the widest text the app renders — the label
   auto-shrinks (`adjustsFontSizeToFit`) and the unit is `shrink-0`, so Spanish can't knock the
