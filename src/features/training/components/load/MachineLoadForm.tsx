@@ -41,7 +41,8 @@ export const MachineLoadForm = ({
   pins: number[];
   /** The selected pin. */
   step: number | null;
-  onPick: (index: number) => void;
+  /** A pin, or null when the one picked was tapped again. */
+  onPick: (index: number | null) => void;
   /** The row's number: with no pin picked, the collapsed pins open around it. */
   near: number | null;
   /** The pins shown in full ("Show more"), kept for the session by the sheet. */

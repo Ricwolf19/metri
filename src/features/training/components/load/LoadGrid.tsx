@@ -46,9 +46,10 @@ const GridRow = ({
   offset: number;
   unit: Units;
   selected: number | null;
-  onSelect: (index: number) => void;
+  onSelect: (index: number | null) => void;
   onLayout?: (e: LayoutChangeEvent) => void;
 }) => {
+  const t = useT();
   const { num } = useNumberFormat();
   return (
     <View className="flex-row gap-2" onLayout={onLayout}>
@@ -77,10 +78,12 @@ const GridRow = ({
         return (
           <Pressable
             key={column}
-            onPress={() => onSelect(index)}
+            // The pick tapped again is let go: the grid may be left empty.
+            onPress={() => onSelect(active ? null : index)}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             accessibilityLabel={`${num(load)} ${unit}`}
+            accessibilityHint={active ? t('load.clearPickHint') : undefined}
             className={look}
           >
             {label}
@@ -96,7 +99,11 @@ const GridRow = ({
  * each, selected in brand, in rows of `GRID_COLUMNS`. A single-select PICKER
  * for finding a close quantity at a glance (40 pins in a scrolling line hide
  * the one you want), not a badge strip, and it lives inside a sheet that
- * scrolls — the one strip in the app that takes several lines.
+ * scrolls — the one strip in the app that takes several lines. The pick
+ * tapped again clears it (owner's call, 2026-12-01: "tapping it again
+ * unselects it and leaves it empty"), so `onSelect` hands back null; the
+ * picked pill tells a screen reader so in its hint. Unlike `ChipRow`, whose
+ * choice is never empty, nothing here has to stay chosen.
  *
  * A long one opens FOLDED: a short window that scrolls through every load,
  * opened on the two rows around the pick (`gridRows`) with half a row peeking
@@ -116,7 +123,8 @@ export const LoadGrid = ({
   loads: number[];
   unit: Units;
   selected: number | null;
-  onSelect: (index: number) => void;
+  /** A load's index, or null when the pick was tapped again. */
+  onSelect: (index: number | null) => void;
   /** The row's number: a folded grid with nothing selected opens around the load nearest it. */
   near?: number | null;
   expanded: boolean;

@@ -127,6 +127,40 @@ describe('LoadGrid', () => {
     expect(scrollTo).toHaveBeenCalledWith({ y: 175, animated: false });
   });
 
+  // Owner's call (2026-12-01): "tapping it again unselects it and leaves it empty".
+  it('clears the pick when it is tapped again, and tells a screen reader it will', async () => {
+    await renderWithProviders(<Picker loads={RACK.slice(0, 15)} pick={null} />);
+    await fireEvent.press(screen.getByRole('button', { name: '20 kg' }));
+    const picked = screen.getByRole('button', { name: '20 kg', selected: true });
+    expect(picked.props.accessibilityHint).toBe('Tapping it again clears the pick');
+    // Only the pick says it: a tap on any other pill picks that one.
+    expect(screen.getByRole('button', { name: '25 kg' }).props.accessibilityHint).toBeUndefined();
+    await fireEvent.press(picked);
+    expect(screen.queryByRole('button', { selected: true })).toBeNull();
+    expect(screen.getByRole('button', { name: '20 kg' }).props.accessibilityHint).toBeUndefined();
+    // And picked again from empty.
+    await fireEvent.press(screen.getByRole('button', { name: '20 kg' }));
+    expect(screen.getByRole('button', { name: '20 kg', selected: true })).toBeTruthy();
+  });
+
+  it('hands the caller null for the pick tapped again', async () => {
+    const onSelect = jest.fn<(index: number | null) => void>();
+    await renderWithProviders(
+      <LoadGrid
+        loads={RACK.slice(0, 15)}
+        unit="kg"
+        selected={3}
+        onSelect={onSelect}
+        expanded={false}
+        onExpandedChange={() => {}}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: '10 kg' }));
+    expect(onSelect).toHaveBeenLastCalledWith(null);
+    await fireEvent.press(screen.getByRole('button', { name: '12.5 kg' }));
+    expect(onSelect).toHaveBeenLastCalledWith(4);
+  });
+
   it('draws a short grid whole, with nothing to show more of', async () => {
     await renderWithProviders(<Picker loads={RACK.slice(0, 15)} pick={null} />);
     expect(screen.queryByTestId('load-grid-window')).toBeNull();

@@ -1351,6 +1351,7 @@ export const en = {
   'load.perSideCaption': '{value} {unit} per side',
   'load.stackAdd': 'Add one {plate} {unit} plate',
   'load.stackRemove': 'Remove one {plate} {unit} plate',
+  'load.clearPickHint': 'Tapping it again clears the pick',
   'load.savedHint': 'Remembered for this exercise — the next session opens here.',
   'load.needPerHand': 'Enter the weight of one dumbbell',
   'load.dumbbellPresets': 'Dumbbells on the rack',

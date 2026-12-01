@@ -1374,6 +1374,7 @@ export const es: Record<TranslationKey, string> = {
   'load.perSideCaption': '{value} {unit} por lado',
   'load.stackAdd': 'Agregar un disco de {plate} {unit}',
   'load.stackRemove': 'Quitar un disco de {plate} {unit}',
+  'load.clearPickHint': 'Tocarla de nuevo quita la selección',
   'load.savedHint': 'Se recuerda para este ejercicio — la próxima sesión abre aquí.',
   'load.needPerHand': 'Escribe el peso de una mancuerna',
   'load.dumbbellPresets': 'Mancuernas del rack',

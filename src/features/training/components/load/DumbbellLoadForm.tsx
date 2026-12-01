@@ -96,7 +96,8 @@ export const DumbbellLoadForm = ({
         loads={weights}
         unit={unit}
         selected={picked}
-        onSelect={(i) => onPerHandText(String(weights[i]))}
+        // The dumbbell in hand tapped again leaves the pick empty.
+        onSelect={(i) => onPerHandText(i == null ? '' : String(weights[i]))}
         near={current}
         expanded={expanded}
         onExpandedChange={onExpandedChange}

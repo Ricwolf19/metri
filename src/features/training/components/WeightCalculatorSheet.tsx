@@ -162,7 +162,12 @@ const LoadSheetForm = ({
   // clears the number, so the sheet never holds two weights at once.
   const exactIn = exactMode(v.mode, equipment);
   const exact = exactIn ? exactValue(v.exactText) : null;
-  /** A pick (a plate, a pin, a dumbbell): the typed weight gives way to it. */
+  /**
+   * A pick (a plate, a pin, a dumbbell): the typed weight gives way to it. A
+   * pin or a dumbbell tapped again comes back empty (null, '') and leaves the
+   * sheet with neither: Apply then waits for a dumbbell, and a described stack
+   * saves the machine and leaves the row as it was.
+   */
   const pick =
     <K extends keyof LoadSheetValues>(key: K) =>
     (value: LoadSheetValues[K]) => {

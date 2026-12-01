@@ -266,4 +266,36 @@ describe('WeightCalculatorSheet', () => {
       disabled: true,
     });
   });
+
+  // Owner's call (2026-12-01): "tapping it again unselects it and leaves it empty".
+  describe('a pick tapped again', () => {
+    it('leaves no dumbbell picked, and Apply waits for one', async () => {
+      const { onApply } = await open();
+      await fireEvent.press(screen.getByRole('button', { name: '20 kg', selected: true }));
+      expect(screen.getByRole('button', { name: '20 kg', selected: false })).toBeTruthy();
+      expect(screen.getByText('Pick one dumbbell off the rack.')).toBeTruthy();
+      expect(screen.getByText('0 kg')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Apply' }).props.accessibilityState).toMatchObject({
+        disabled: true,
+      });
+      // The empty pick takes an exact weight like any other: the last one touched wins.
+      await fireEvent.changeText(screen.getByLabelText('Exact weight per dumbbell'), '21');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      const load = { kind: 'dumbbell', perHandKg: 21, hands: 2 };
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({ row: { weightText: '21', load }, save: load }),
+      );
+    });
+
+    it('lets go of a pin: the stack is saved and the row left as it was', async () => {
+      const stack = { kind: 'machine' as const, baseKg: 5, incrementKg: 5, steps: 3 };
+      const { onApply } = await open({ equipment: 'cable', initialLoad: stack });
+      await fireEvent.press(screen.getByRole('button', { name: '20 kg', selected: true }));
+      expect(screen.getByRole('button', { name: '20 kg', selected: false })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Save machine' }));
+      await waitFor(() =>
+        expect(onApply).toHaveBeenCalledWith({ row: null, save: { ...stack, steps: 0 } }),
+      );
+    });
+  });
 });

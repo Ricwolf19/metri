@@ -268,7 +268,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   sheet's form is its own component keyed by `useOpenKey(visible)`. Nothing writes on keystroke;
   the live set rows, the calculators and the searches are inputs, not forms, and stay outside
   RHF. `ChipRow`, `OptionSheet` (so `Select`) and `ChoiceCarousel` never re-fire for the option
-  already chosen, and `upsertExerciseSetting` skips a patch equal to what is stored.
+  already chosen (the load sheet's `LoadGrid`, whose pick may be empty, clears it instead), and
+  `upsertExerciseSetting` skips a patch equal to what is stored.
 - **`<BlockingOverlay>` is a SOLID surface** (`bg-ink-900`, the mark pulsing inside an orbiting
   arc, always centred): a translucent wait showed the screens behind it mid-render. Use it for
   every synchronous transition — start, finish, discard, a language switch, a bulk write — and
@@ -773,6 +774,12 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   a pick made outside it (typed, a dumbbell added) scrolls it into view, a tap inside never moves
   it (`rowInSight`); "Show more" / "Show less" lays every load out — kept for the session per grid kind, rack or pins
   (`useGridExpanded` in the drafts store, cleared with them), local and folded with no session.
+  **The pick tapped again clears it** (owner's call, 2026-12-01: "tapping it again unselects it
+  and leaves it empty"): a pin or a rack dumbbell is let go (`onSelect(null)`), the picked pill's
+  screen-reader hint says a second tap clears it (`load.clearPickHint`), and the sheet is left
+  empty under its existing rules — Apply waits for a dumbbell (or an exact weight), a described
+  stack with no pin saves the machine and leaves the row ("Save machine", below). What must stay
+  chosen stays: the bar (with "No bar" as its own chip), the mode, per side / one post.
   Choosing "stack" saves the seed at
   once, and the sheet's Apply saves a described stack with no pin picked yet ("Save machine"):
   the plate weight typed on the first open used to be lost with it. A logged weight (the set rows, "Last
