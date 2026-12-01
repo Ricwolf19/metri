@@ -1,3 +1,5 @@
+const { 'enriched-markdown': enrichedMarkdown } = require('./package.json');
+
 /**
  * The runtime version (`fingerprint` policy) must track the NATIVE layer only —
  * the app is sideloaded, so an install cut off from OTA has no auto-delivery
@@ -9,9 +11,23 @@
  *   environment; without the skip the same commit yields different runtime
  *   versions per context.
  *
+ * The one extra source is native too: the markdown renderer's Gradle build and
+ * podspec read package.json's `enriched-markdown` block to decide what they
+ * compile and link (math, code highlighting, video), and no default source
+ * hashes it — only the root `scripts` are. Without it a flipped flag would ship
+ * over OTA to binaries built without the feature.
+ *
  * @see README.md "CI & Release Pipeline"
  * @type {import('@expo/fingerprint').Config}
  */
 module.exports = {
   sourceSkips: ['ExpoConfigVersions', 'ExpoConfigExtraSection'],
+  extraSources: [
+    {
+      type: 'contents',
+      id: 'packageJson:enriched-markdown',
+      contents: JSON.stringify(enrichedMarkdown ?? null),
+      reasons: ['packageJson:enriched-markdown'],
+    },
+  ],
 };
