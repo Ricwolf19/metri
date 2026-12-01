@@ -39,6 +39,7 @@ import {
   untouchedStack,
   type LoadSheetValues,
 } from '../load-sheet';
+import { plainNumberTitle } from '../load-summary';
 import {
   addPlate,
   barsFor,
@@ -375,12 +376,7 @@ const LoadSheetForm = ({
   const modeItems = modes.map((value) => ({ value, label: modeLabel[value] }));
 
   // A number of its own, not a total: what is added to body weight, a band's rating.
-  const plainTitle =
-    equipment === 'bodyweight'
-      ? t('load.addedTitle')
-      : equipment === 'band'
-        ? t('load.bandTitle')
-        : null;
+  const plainTitle = plainNumberTitle(equipment, t);
   const title = dumbbells
     ? t('load.dumbbellTitle')
     : v.mode === 'none' && plainTitle

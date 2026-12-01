@@ -31,6 +31,18 @@ export type LoadSummary = {
 };
 
 /**
+ * What a plain number stands for where it is not a total — the load added to
+ * body weight, a band's rating — or null where it is one. The row's kit, the
+ * sheet's title and its readout say the same words.
+ */
+export const plainNumberTitle = (equipment: Equipment | null, t: TFunction): string | null =>
+  equipment === 'bodyweight'
+    ? t('load.addedTitle')
+    : equipment === 'band'
+      ? t('load.bandTitle')
+      : null;
+
+/**
  * The summary for the row's draft. Plates read off the draft's own picture
  * (the one the number was built with, its base included), never off
  * arithmetic on the field: a number no plates make says so rather than
@@ -120,11 +132,5 @@ export const loadSummary = ({
       detail: perSide,
     };
   // A number of its own, not a total: what is added to body weight, a band's rating.
-  const kit =
-    equipment === 'bodyweight'
-      ? t('load.addedTitle')
-      : equipment === 'band'
-        ? t('load.bandTitle')
-        : null;
-  return { kit, action: null, hint: null, detail: perSide };
+  return { kit: plainNumberTitle(equipment, t), action: null, hint: null, detail: perSide };
 };
