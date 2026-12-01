@@ -134,6 +134,8 @@ type CalcResult = {
   primaryUnit?: string;
   rows?: ResultRow[];
   noteKey?: TranslationKey;
+  /** Numbers the note names, written in the lifter's style. */
+  noteVars?: Record<string, number>;
   chart?: CalcChart;
 } | null;
 

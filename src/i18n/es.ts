@@ -1728,6 +1728,13 @@ export const es: Record<TranslationKey, string> = {
     'Solo la fórmula Katch-McArdle usa la grasa corporal; Mifflin y Harris la ignoran.',
   'calc.hint.katchSkips': 'Katch-McArdle parte de la masa magra, así que no usa este dato.',
   'calc.hint.hipFemaleOnly': 'Solo la fórmula Navy para mujeres usa la circunferencia de cadera.',
+  'calc.hint.useKatch': 'Usar Katch-McArdle',
+  'calc.hint.caloriesTdee': 'Tus calorías diarias de mantenimiento (TDEE).',
+  'calc.hint.caloriesTdeeLink': 'Calcúlalas con la calculadora de TDEE.',
+  'calc.macrosLeanBasis':
+    'La proteína se calcula con tu masa magra ({perKg} g/kg), no con tu peso.',
+  'calc.macrosCarbsExhausted':
+    'La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja los objetivos.',
   'calc.result.oneRm': '1RM estimado',
   'calc.result.tdee': 'Mantenimiento (TDEE)',
   'calc.result.bmr': 'TMB',

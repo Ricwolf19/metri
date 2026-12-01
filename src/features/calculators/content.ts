@@ -19,7 +19,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `1RM Calculator — Estimate Your One-Rep Max`,
       seoDescription: `Free 1RM calculator. Estimate your one-rep max from any weight and rep count using the Epley or Brzycki formula, with a full training-percentage table.`,
       h1: `1RM Calculator`,
-      tagline: `Estimate your one-rep max from any set — no max-out attempt needed.`,
+      tagline: `Estimate your one-rep max from any set, no max-out attempt needed.`,
       about: [
         `Your one-rep max (1RM) is the heaviest weight you can lift for a single rep. It's the reference point for programming intensity, but testing it directly is risky and fatiguing. This calculator estimates it from a set you've already done.`,
       ],
@@ -49,7 +49,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Calculadora de 1RM — Estima tu repetición máxima`,
       seoDescription: `Calculadora de 1RM gratis. Estima tu repetición máxima desde cualquier peso y número de reps con las fórmulas de Epley o Brzycki, con tabla de porcentajes.`,
       h1: `Calculadora de 1RM`,
-      tagline: `Estima tu repetición máxima desde cualquier serie — sin intentar un máximo real.`,
+      tagline: `Estima tu repetición máxima desde cualquier serie, sin intentar un máximo real.`,
       about: [
         `Tu repetición máxima (1RM) es el peso más alto que puedes levantar una sola vez. Es la referencia para programar la intensidad, pero medirla directamente es arriesgado y fatigante. Esta calculadora la estima desde una serie que ya hiciste.`,
       ],
@@ -82,7 +82,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `TDEE Calculator — Daily Calories & BMR`,
       seoDescription: `Free TDEE calculator. Estimate your maintenance calories and BMR with the Mifflin-St Jeor, Harris-Benedict or Katch-McArdle formula, plus cut and bulk targets.`,
       h1: `TDEE Calculator`,
-      tagline: `Find your maintenance calories — the foundation of any nutrition plan.`,
+      tagline: `Find your maintenance calories, the foundation of any nutrition plan.`,
       about: [
         `Your TDEE (total daily energy expenditure) is how many calories you burn in a day. It's your maintenance number: eat at it to stay the same, below it to lose fat, above it to gain. It starts from your BMR (resting burn) scaled by activity.`,
       ],
@@ -112,7 +112,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Calculadora de TDEE — Calorías diarias y TMB`,
       seoDescription: `Calculadora de TDEE gratis. Estima tus calorías de mantenimiento y TMB con Mifflin-St Jeor, Harris-Benedict o Katch-McArdle, con objetivos de déficit y volumen.`,
       h1: `Calculadora de TDEE`,
-      tagline: `Encuentra tus calorías de mantenimiento — la base de cualquier plan.`,
+      tagline: `Encuentra tus calorías de mantenimiento, la base de cualquier plan.`,
       about: [
         `Tu TDEE (gasto energético diario total) es cuántas calorías quemas en un día. Es tu número de mantenimiento: come en él para mantenerte, por debajo para perder grasa, por encima para ganar. Parte de tu TMB (gasto en reposo) escalada por actividad.`,
       ],
@@ -208,7 +208,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Body Fat Calculator — U.S. Navy Method`,
       seoDescription: `Free body fat calculator using the U.S. Navy circumference method. Estimate your body-fat percentage from a few tape measurements — no calipers needed.`,
       h1: `Body Fat Calculator`,
-      tagline: `Estimate body-fat percentage with a tape measure — the U.S. Navy method.`,
+      tagline: `Estimate body-fat percentage with a tape measure: the U.S. Navy method.`,
       about: [
         `The U.S. Navy method estimates body-fat percentage from circumference measurements. It needs only a tape measure and gives a repeatable number that's great for tracking change over time.`,
       ],
@@ -238,7 +238,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Calculadora de Grasa Corporal — Método Marina de EE. UU.`,
       seoDescription: `Calculadora de grasa corporal gratis con el método de circunferencias de la Marina de EE. UU. Estima tu % de grasa con unas medidas de cinta — sin plicómetro.`,
       h1: `Calculadora de Grasa Corporal`,
-      tagline: `Estima el % de grasa con una cinta métrica — el método de la Marina de EE. UU.`,
+      tagline: `Estima el % de grasa con una cinta métrica: el método de la Marina de EE. UU.`,
       about: [
         `El método de la Marina de EE. UU. estima el porcentaje de grasa a partir de medidas de circunferencia. Solo necesita una cinta métrica y da un número repetible, ideal para seguir el cambio en el tiempo.`,
       ],
@@ -334,7 +334,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `FFMI Calculator — Fat-Free Mass Index`,
       seoDescription: `Free FFMI calculator. Estimate your fat-free mass index and see how much muscle you carry relative to your height — the lean alternative to BMI.`,
       h1: `FFMI Calculator`,
-      tagline: `How much muscle you carry for your height — the lean version of BMI.`,
+      tagline: `How much muscle you carry for your height, the lean version of BMI.`,
       about: [
         `Fat-Free Mass Index (FFMI) is like BMI but for lean mass only. It tells you how much muscle you carry relative to height, and is popular for gauging muscular development and natural-physique potential.`,
       ],
@@ -364,7 +364,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Calculadora de FFMI — Índice de masa libre de grasa`,
       seoDescription: `Calculadora de FFMI gratis. Estima tu índice de masa libre de grasa y cuánto músculo llevas en relación a tu altura — la alternativa magra al IMC.`,
       h1: `Calculadora de FFMI`,
-      tagline: `Cuánto músculo llevas para tu altura — la versión magra del IMC.`,
+      tagline: `Cuánto músculo llevas para tu altura, la versión magra del IMC.`,
       about: [
         `El Índice de Masa Libre de Grasa (FFMI) es como el IMC pero solo con masa magra. Indica cuánto músculo llevas en relación a la altura y es popular para valorar el desarrollo muscular y el potencial natural.`,
       ],
@@ -838,7 +838,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Waist-to-Height Ratio Calculator — WHtR`,
       seoDescription: `Free waist-to-height ratio calculator. Divide your waist by your height for a simple, accurate screen of central fat and health risk — better than BMI.`,
       h1: `Waist-to-Height Ratio Calculator`,
-      tagline: `A simple central-fat screen — keep your waist under half your height.`,
+      tagline: `A simple central-fat screen: keep your waist under half your height.`,
       about: [
         `Waist-to-height ratio (WHtR) is a quick screen for central (abdominal) fat, which carries more health risk than fat elsewhere. It's often a better predictor of cardiometabolic risk than BMI and works across heights and sexes.`,
       ],
@@ -868,7 +868,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Calculadora de Ratio Cintura-Altura — WHtR`,
       seoDescription: `Calculadora de ratio cintura-altura gratis. Divide tu cintura entre tu altura para un cribado simple y preciso de grasa central y riesgo — mejor que el IMC.`,
       h1: `Calculadora de Ratio Cintura-Altura`,
-      tagline: `Un cribado simple de grasa central — mantén tu cintura por debajo de media altura.`,
+      tagline: `Un cribado simple de grasa central: mantén tu cintura por debajo de media altura.`,
       about: [
         `El ratio cintura-altura (WHtR) es un cribado rápido de grasa central (abdominal), que conlleva más riesgo que la grasa de otras zonas. Suele predecir mejor el riesgo cardiometabólico que el IMC y funciona en distintas alturas y sexos.`,
       ],
@@ -901,7 +901,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Wilks / DOTS Calculator — Powerlifting Strength Score`,
       seoDescription: `Free DOTS calculator (the modern Wilks replacement). Score your powerlifting total relative to bodyweight to compare strength fairly across weight classes.`,
       h1: `Wilks / DOTS Calculator`,
-      tagline: `Score your total relative to bodyweight — compare strength across weight classes.`,
+      tagline: `Score your total relative to bodyweight to compare strength across weight classes.`,
       about: [
         `How do you compare a 90 kg lifter's total to a 60 kg lifter's? Coefficient scores do it by weighting your total against bodyweight. This calculator uses DOTS, the modern formula that has replaced Wilks in most federations.`,
       ],
@@ -931,7 +931,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       seoTitle: `Calculadora Wilks / DOTS — Puntuación de fuerza en powerlifting`,
       seoDescription: `Calculadora DOTS gratis (el reemplazo moderno de Wilks). Puntúa tu total de powerlifting según tu peso para comparar la fuerza de forma justa entre categorías.`,
       h1: `Calculadora Wilks / DOTS`,
-      tagline: `Puntúa tu total según tu peso — compara la fuerza entre categorías.`,
+      tagline: `Puntúa tu total según tu peso para comparar la fuerza entre categorías.`,
       about: [
         `¿Cómo comparas el total de un atleta de 90 kg con el de uno de 60 kg? Las puntuaciones por coeficiente lo hacen ponderando tu total frente al peso. Esta calculadora usa DOTS, la fórmula moderna que ha reemplazado a Wilks en la mayoría de federaciones.`,
       ],

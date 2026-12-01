@@ -11,6 +11,7 @@ import {
   proteinTarget,
   tdee,
 } from '../math';
+import { PROTEIN_PER_KG_LEAN } from '../math/shared';
 import {
   ACTIVITY_MET_OPTIONS,
   ACTIVITY_OPTIONS,
@@ -79,7 +80,12 @@ export const tdeeConfig: CalcConfig = {
       max: 70,
       step: 0.5,
       default: 18,
-      usedWhen: { field: 'formula', values: ['katch'], reasonKey: 'calc.hint.bodyFatKatch' },
+      // The web's hint: always read, with a one-tap switch to the formula that uses it.
+      usedWhen: { field: 'formula', values: ['katch'] },
+      hint: {
+        key: 'calc.hint.bodyFatKatch',
+        set: { field: 'formula', value: 'katch', labelKey: 'calc.hint.useKatch' },
+      },
     },
     {
       name: 'activity',
@@ -153,6 +159,10 @@ export const macrosConfig: CalcConfig = {
       max: 6000,
       step: 10,
       default: 2500,
+      hint: {
+        key: 'calc.hint.caloriesTdee',
+        route: { id: 'tdee', labelKey: 'calc.hint.caloriesTdeeLink' },
+      },
     },
     {
       name: 'weight',
@@ -178,7 +188,9 @@ export const macrosConfig: CalcConfig = {
       labelKey: 'calc.bodyFatOptional',
       unit: '%',
       min: 0,
-      max: 60,
+      // The model reads body fat as unknown at 60 (`bodyFatPct < 60`), so the last
+      // step stays under it, or the slider's end silently flipped protein back to bodyweight.
+      max: 59.5,
       step: 0.5,
       default: 0,
     },
@@ -197,6 +209,13 @@ export const macrosConfig: CalcConfig = {
       primaryLabelKey: 'calc.calories',
       primaryValue: fmt(cals),
       primaryUnit: 'kcal',
+      // What the split rests on, as the web says it: protein from lean mass, or no carbs left.
+      noteKey: t.carbsExhausted
+        ? 'calc.macrosCarbsExhausted'
+        : t.basis === 'lean'
+          ? 'calc.macrosLeanBasis'
+          : undefined,
+      noteVars: t.basis === 'lean' ? { perKg: PROTEIN_PER_KG_LEAN } : undefined,
       rows: [
         { labelKey: 'calc.result.protein', value: `${fmt(m.protein)} g` },
         { labelKey: 'calc.result.carbs', value: `${fmt(m.carbs)} g` },

@@ -32,15 +32,26 @@ export const CALCULATORS: Record<CalcId, CalcConfig> = {
  * from CALC_CONTENT[id][locale].h1 / .tagline). Ordered popular-first. */
 export type CalcMeta = { id: CalcId; icon: ComponentType<IconProps> };
 
-/** Deep-link from a calculator to its in-app guide (doc slug), where one exists. */
+/**
+ * Deep-link from a calculator to its in-app guide (doc slug): the first of the
+ * guides metri.info lists under it (`CALC_GUIDES` in its `lib/calculators/guides.ts`).
+ * The plate and heart-rate calculators have none there either.
+ */
 export const CALC_DOC: Partial<Record<CalcId, string>> = {
   tdee: 'bmr-tdee-guide',
   macros: 'macros-calculator-guide',
+  protein: 'macros',
+  deficit: 'personalizing-your-diet',
+  calsburned: 'tdee',
   bodyfat: 'body-fat-guide',
-  ffmi: 'ffmi-guide',
-  onerm: 'one-rep-max-guide',
-  water: 'hydration-calculator-guide',
   bmi: 'bmi-healthy-weight',
+  ffmi: 'ffmi-guide',
+  idealweight: 'bmi-healthy-weight',
+  leanmass: 'body-fat-guide',
+  whtr: 'bmi-healthy-weight',
+  onerm: 'one-rep-max-guide',
+  wilks: 'one-rep-max-guide',
+  water: 'hydration-calculator-guide',
 };
 
 export const CALC_META: CalcMeta[] = [

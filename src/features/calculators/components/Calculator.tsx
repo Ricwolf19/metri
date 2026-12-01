@@ -7,6 +7,7 @@ import { TopBar } from '@/components/TopBar';
 import {
   Button,
   Card,
+  ChipRow,
   RangeField,
   Screen,
   ScreenLead,
@@ -16,6 +17,7 @@ import {
   TextLink,
   useToast,
 } from '@/components/ui';
+import { SCREEN_GUTTER } from '@/components/ui/gutter';
 import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -118,18 +120,31 @@ const FieldControl = ({
 
 /** One input. A field the current formula ignores (`usedWhen`) stays visible
  * but disabled, with one line saying why, rather than disappearing: the form
- * keeps its shape when the formula or sex changes. */
+ * keeps its shape when the formula or sex changes. Under a number field, as on
+ * metri.info: its quick values as chips, and its hint — what the value is, the
+ * calculator that finds it, or a one-tap switch of a sibling field. */
 const Field = ({
   field,
   values,
   onChange,
+  onSet,
 }: {
   field: CalcField;
   values: CalcValues;
   onChange: (v: number | string) => void;
+  /** A hint's one-tap change to another field. */
+  onSet: (name: string, v: string) => void;
 }) => {
   const t = useT();
+  const router = useRouter();
+  const { num } = useNumberFormat();
   const inUse = fieldInUse(field, values);
+  const number = field.kind === 'number' ? field : null;
+  const presets = number?.presets ?? [];
+  const current = Number(values[field.name]);
+  const hint = number?.hint;
+  const route = hint?.route;
+  const set = hint?.set && values[hint.set.field] !== hint.set.value ? hint.set : null;
   return (
     <View>
       <FieldControl
@@ -138,8 +153,37 @@ const Field = ({
         onChange={onChange}
         disabled={!inUse}
       />
+      {presets.length ? (
+        <View className="mt-2">
+          <ChipRow
+            bleed={SCREEN_GUTTER}
+            items={presets.map((p) => ({
+              value: String(p),
+              label: number?.unit ? `${num(p)} ${number.unit}` : num(p),
+            }))}
+            value={presets.includes(current) ? String(current) : null}
+            onChange={(v) => onChange(Number(v))}
+          />
+        </View>
+      ) : null}
       {!inUse && field.usedWhen?.reasonKey ? (
         <Text className="mt-1.5 text-xs leading-5 text-ink-400">{t(field.usedWhen.reasonKey)}</Text>
+      ) : null}
+      {hint ? (
+        <View className="mt-2 gap-1.5">
+          <Text className="text-xs leading-5 text-ink-400">{t(hint.key)}</Text>
+          {route ? (
+            <TextLink
+              label={t(route.labelKey)}
+              onPress={() =>
+                router.push({ pathname: '/calculators/[id]', params: { id: route.id } })
+              }
+            />
+          ) : null}
+          {set ? (
+            <TextLink label={t(set.labelKey)} onPress={() => onSet(set.field, set.value)} />
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -270,7 +314,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
             <View className="mt-3 flex-row self-start items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-1">
               <View className="h-1.5 w-1.5 rounded-full bg-brand" />
               <Text className="shrink text-xs font-sans-semibold text-brand">
-                {t(result.noteKey)}
+                {t(result.noteKey, result.noteVars)}
               </Text>
             </View>
           ) : null}
@@ -305,13 +349,14 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       )}
 
       {/* Inputs */}
-      <View className="mt-6 gap-5">
+      <View className="mt-6 gap-6">
         {config.fields.map((field) => (
           <Field
             key={field.name}
             field={field}
             values={values}
             onChange={(v) => setValue(field.name, v)}
+            onSet={setValue}
           />
         ))}
       </View>

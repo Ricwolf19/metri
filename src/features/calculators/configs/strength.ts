@@ -80,6 +80,8 @@ export const plates: CalcConfig = {
       max: 500,
       step: 2.5,
       default: 100,
+      // The loads people walk up to most, lightest first.
+      presets: [60, 80, 100, 120, 140, 160, 180, 200],
     },
     {
       name: 'bar',
@@ -90,6 +92,8 @@ export const plates: CalcConfig = {
       max: 25,
       step: 5,
       default: 20,
+      // Olympic bar, women's bar, technique bar.
+      presets: [20, 15, 10],
     },
     {
       name: 'rack',

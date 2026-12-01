@@ -80,4 +80,32 @@ describe('a calculator', () => {
     expect(screen.getAllByText('25').length).toBeGreaterThan(0);
     expect(screen.queryAllByText('24.7')).toHaveLength(0);
   });
+
+  // As on metri.info: a field says what its value is and where to find it.
+  it('links the calories to the calculator that finds them', async () => {
+    await open('macros');
+    expect(screen.getByText('Your daily maintenance calories (TDEE).')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Find yours with the TDEE calculator.'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/calculators/[id]',
+      params: { id: 'tdee' },
+    });
+  });
+
+  it('switches to the formula that reads body fat in one tap, then offers it no more', async () => {
+    await open('tdee');
+    const bodyFat = () => screen.getByLabelText('Body fat (%)');
+    expect(bodyFat().props.editable).toBe(false);
+    await fireEvent.press(screen.getByText('Use Katch-McArdle'));
+    expect(bodyFat().props.editable).not.toBe(false);
+    expect(screen.queryByText('Use Katch-McArdle')).toBeNull();
+  });
+
+  it('sets a value from its quick values', async () => {
+    await open('plates');
+    await fireEvent.press(screen.getByText('140 kg'));
+    expect(screen.getAllByRole('adjustable')[0].props.accessibilityValue).toEqual({
+      text: '140 kg',
+    });
+  });
 });

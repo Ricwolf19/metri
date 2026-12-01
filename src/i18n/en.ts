@@ -1706,6 +1706,13 @@ export const en = {
     'Only the Katch-McArdle formula uses body fat; Mifflin and Harris ignore it.',
   'calc.hint.katchSkips': "Katch-McArdle works from lean mass, so it doesn't use this.",
   'calc.hint.hipFemaleOnly': "Only the women's Navy formula uses hip circumference.",
+  'calc.hint.useKatch': 'Use Katch-McArdle',
+  'calc.hint.caloriesTdee': 'Your daily maintenance calories (TDEE).',
+  'calc.hint.caloriesTdeeLink': 'Find yours with the TDEE calculator.',
+  'calc.macrosLeanBasis':
+    'Protein is scaled to your lean mass ({perKg} g/kg), not your bodyweight.',
+  'calc.macrosCarbsExhausted':
+    'Protein and fat alone already use up these calories. Raise calories or lower the targets.',
   'calc.result.oneRm': 'Estimated 1RM',
   'calc.result.tdee': 'Maintenance (TDEE)',
   'calc.result.bmr': 'BMR',
