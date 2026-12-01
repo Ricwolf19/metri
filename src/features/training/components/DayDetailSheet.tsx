@@ -7,6 +7,8 @@ import { DumbbellIcon, FlameIcon, ShareIcon } from '@/components/icons';
 import { BadgeRow, IconButton, OnSurface, ScrollArea, Sheet, TextLink } from '@/components/ui';
 import type { SkipReason, TrainingDayStatus } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
+import { DayFoodSummary } from '@/features/nutrition/components/DayFoodSummary';
+import { useDayFood } from '@/features/nutrition/useDiary';
 import type { SessionShareData } from '@/features/share/models';
 import { ShareSheet } from '@/features/share/ShareSheet';
 import { useI18n, useT, type TranslationKey } from '@/i18n';
@@ -40,8 +42,9 @@ const STATUS_CHOICES: { status: TrainingDayStatus; key: TranslationKey }[] = [
   { status: 'skipped', key: 'adherence.skipped' },
 ];
 
-/** Bottom sheet of everything recorded on a day (workouts with sets, adherence mark, calculations)
- * plus a share card. Future feeds (weigh-ins, measurements) plug in as rows. */
+/** Bottom sheet of everything recorded on a day (workouts with sets, adherence mark, calculations,
+ * then the day's food and water under the training) plus a share card. Future feeds (weigh-ins,
+ * measurements) plug in as rows. */
 export const DayDetailSheet = ({
   date,
   onClose,
@@ -68,6 +71,7 @@ export const DayDetailSheet = ({
     date,
   ]);
   const adherence = adherenceRows[0] ?? null;
+  const food = useDayFood(user?.id ?? '', date ?? '');
 
   const detail = useMemo(() => (user && date ? getDayDetail(user.id, date) : null), [user, date]);
   const displayName = (ex: { exerciseId: string; name: string }) =>
@@ -124,7 +128,7 @@ export const DayDetailSheet = ({
   };
 
   const workouts = (detail?.workouts ?? []).filter((w) => !deleted.has(w.logId));
-  const empty = !adherence && !workouts.length && !detail?.tdeeComputed;
+  const empty = !adherence && !workouts.length && !detail?.tdeeComputed && !food.any;
   const title = date ? dateKey(date) : '';
 
   // A sheet is a Modal, which would stay drawn over the pushed screen: close it first.
@@ -292,6 +296,9 @@ export const DayDetailSheet = ({
               <Text className="text-sm font-sans-semibold text-ink-50">{t('dayDetail.tdee')}</Text>
             </View>
           ) : null}
+
+          {/* The day's food, under the training: every meal, Other included, and the water. */}
+          <DayFoodSummary entries={food.entries} drinks={food.drinks} />
 
           {empty ? (
             <Text className="mt-4 text-center text-sm text-ink-400">{t('dayDetail.empty')}</Text>
