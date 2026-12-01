@@ -17,10 +17,12 @@ export const SYNC_STATE_KEY: Record<ShownState, TranslationKey> = {
   syncing: 'sync.state.syncing',
   offline: 'sync.state.offline',
   error: 'sync.state.error',
+  paused: 'sync.state.paused',
 };
 
-/** The legend, in reading order, for the panel and the FAQ. */
-export const SYNC_LEGEND: { state: ShownState; key: TranslationKey }[] = [
+/** The legend, in reading order, for the panel and the FAQ. `paused` is not in it:
+ * while sync is paused those surfaces explain the pause in words instead. */
+export const SYNC_LEGEND: { state: Exclude<ShownState, 'paused'>; key: TranslationKey }[] = [
   { state: 'synced', key: 'sync.legendSynced' },
   { state: 'syncing', key: 'sync.legendSyncing' },
   { state: 'offline', key: 'sync.legendOffline' },
@@ -29,11 +31,14 @@ export const SYNC_LEGEND: { state: ShownState; key: TranslationKey }[] = [
 
 /** Error red-400, as the panel prints errors; the rest are theme tones. */
 const ERROR = tokenHex('--red-400');
+/** Paused for maintenance: a neutral grey a step quieter than offline's, and solid —
+ * nothing is wrong and nothing is queued for a connection to fix. */
+const PAUSED = tokenHex('--ink-500');
 
 /** Ring colour per state, from the theme (`Animated` can't read CSS vars). */
 const useRingColor = (): Record<ShownState, string> => {
   const { brand, info, muted } = useTheme();
-  return { offline: muted, syncing: info, synced: brand, error: ERROR };
+  return { offline: muted, syncing: info, synced: brand, error: ERROR, paused: PAUSED };
 };
 
 /** Offline is the one DASHED ring: a shape, not only a grey, says "not connected". */

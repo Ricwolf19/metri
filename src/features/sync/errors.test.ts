@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { SyncAuthError, SyncNoSessionError, classifySyncFailure, syncFailure } from './errors';
+import {
+  SYNC_PAUSED_CODE,
+  SyncAuthError,
+  SyncNoSessionError,
+  SyncPausedError,
+  classifySyncFailure,
+  readErrorCode,
+  syncFailure,
+} from './errors';
 
 describe('syncFailure', () => {
   it('marks a rejected session terminal so the cycle stops instead of looping', () => {
@@ -14,6 +22,43 @@ describe('syncFailure', () => {
     expect(failure).not.toBeInstanceOf(SyncAuthError);
     expect(failure.message).toBe('push failed (500)');
     expect(syncFailure('pull', 429).message).toBe('pull failed (429)');
+  });
+
+  // metri.info pauses its endpoints for maintenance with a 503 and a stable code:
+  // an answer, not an auth failure (it would sign nobody out) nor a 503 to report.
+  it('reads the server’s maintenance pause as a pause, not a refusal or a failure', () => {
+    for (const stage of ['push', 'pull'] as const) {
+      const paused = syncFailure(stage, 503, SYNC_PAUSED_CODE);
+      expect(paused).toBeInstanceOf(SyncPausedError);
+      expect(paused).not.toBeInstanceOf(SyncAuthError);
+    }
+  });
+
+  it('keeps a bare 503, or the code on another status, an ordinary failure', () => {
+    expect(syncFailure('push', 503)).not.toBeInstanceOf(SyncPausedError);
+    expect(syncFailure('push', 503, 'sync_failed').message).toBe('push failed (503)');
+    expect(syncFailure('pull', 500, SYNC_PAUSED_CODE)).not.toBeInstanceOf(SyncPausedError);
+  });
+});
+
+describe('readErrorCode', () => {
+  const answer = (json: () => Promise<unknown>) => ({ json });
+
+  it('reads the error code of a JSON refusal', async () => {
+    expect(await readErrorCode(answer(async () => ({ error: 'sync_paused' })))).toBe('sync_paused');
+  });
+
+  it('answers null for a body that is not JSON or carries no code', async () => {
+    expect(
+      await readErrorCode(
+        answer(async () => {
+          throw new SyntaxError('Unexpected token <');
+        }),
+      ),
+    ).toBeNull();
+    expect(await readErrorCode(answer(async () => ({ error: 503 })))).toBeNull();
+    expect(await readErrorCode(answer(async () => null))).toBeNull();
+    expect(await readErrorCode(answer(async () => 'sync_paused'))).toBeNull();
   });
 });
 
@@ -29,6 +74,8 @@ describe('SyncNoSessionError', () => {
 
 describe('classifySyncFailure', () => {
   it.each([
+    ['a maintenance pause is its own answer', new SyncPausedError(), 'paused'],
+    ['the server’s pause too', syncFailure('pull', 503, SYNC_PAUSED_CODE), 'paused'],
     ['a refused session stops the loop', new SyncAuthError(401), 'refused'],
     ['a cold session store is not a surprise', new SyncNoSessionError(), 'no_session'],
     ['a dead network is expected', new Error('fetch failed: Unable to resolve host'), 'offline'],

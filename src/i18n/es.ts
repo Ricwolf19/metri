@@ -33,6 +33,7 @@ export const es: Record<TranslationKey, string> = {
   'sync.state.syncing': 'sincronizando',
   'sync.state.offline': 'sin conexión, cambios en cola',
   'sync.state.error': 'falló la última sincronización',
+  'sync.state.paused': 'en pausa por mantenimiento',
   'adherence.unmarked': 'Sin marcar',
   'adherence.prevMonth': 'Mes anterior',
   'adherence.nextMonth': 'Mes siguiente',

@@ -2,7 +2,8 @@ import { sqlite } from '@/db/client';
 import { authClient } from '@/features/auth/auth-client';
 import { API_URL } from '@/lib/env';
 
-import { SyncNoSessionError, syncFailure } from './errors';
+import { SyncNoSessionError, SyncPausedError, readErrorCode, syncFailure } from './errors';
+import { SYNC_PAUSED } from './paused';
 import { getCursor, getDeviceId, getPushWatermark, setCursor, setPushWatermark } from './state';
 import { SYNC_TABLES, type SyncTable } from './tables';
 
@@ -253,6 +254,9 @@ export const hasLocalChanges = (userId: string): boolean => {
 
 /** Run a full push→pull cycle for the signed-in premium user. */
 export const syncNow = async (userId: string): Promise<{ pushed: number; pulled: number }> => {
+  // Paused for maintenance (`paused.ts`): refuse before the session is even read, so
+  // whoever calls this — the auto loop or anything added later — sends nothing.
+  if (SYNC_PAUSED) throw new SyncPausedError();
   const cookie = authClient.getCookie();
   // The client drops the stored cookie once it is past its expiry, returning an
   // empty string. Sending the request anyway was a guaranteed 401 on every
@@ -282,7 +286,7 @@ export const syncNow = async (userId: string): Promise<{ pushed: number; pulled:
         deletions: deletions.map((d) => ({ table: d.table, id: d.id, deletedAt: d.deletedAt })),
       }),
     });
-    if (!res.ok) throw syncFailure('push', res.status);
+    if (!res.ok) throw syncFailure('push', res.status, await readErrorCode(res));
     setPushWatermark(userId, maxTs);
     if (deletions.length) {
       const tIds = deletions.map((d) => d.tombstoneId);
@@ -304,7 +308,7 @@ export const syncNow = async (userId: string): Promise<{ pushed: number; pulled:
       headers,
       body: JSON.stringify({ since, deviceId }),
     });
-    if (!res.ok) throw syncFailure('pull', res.status);
+    if (!res.ok) throw syncFailure('pull', res.status, await readErrorCode(res));
     const { rows, cursor, hasMore } = (await res.json()) as {
       rows: PulledRow[];
       cursor: string | null;

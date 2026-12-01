@@ -17,7 +17,10 @@ export type SyncState =
   /** Everything local has reached the server. */
   | 'synced'
   /** The last cycle failed while online. */
-  | 'error';
+  | 'error'
+  /** Premium, but sync is paused for maintenance (`paused.ts`, or the server said so):
+   * a neutral ring, never an error. */
+  | 'paused';
 
 type Listener = (state: SyncState) => void;
 

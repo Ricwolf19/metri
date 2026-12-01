@@ -8,6 +8,7 @@ import { captureError } from '@/lib/telemetry';
 import { hasLocalChanges, syncNow } from './engine';
 import { classifySyncFailure } from './errors';
 import { logSync } from './log';
+import { SYNC_PAUSED } from './paused';
 import { setSyncState } from './status';
 
 /** Minimum gap between idle cycles: foreground/network events fire far more
@@ -32,6 +33,10 @@ const BACKOFF_MAX_MS = 5 * 60_000;
  * Publishes to `status.ts` so the avatar ring can show what's happening;
  * failures stay silent in the UI (no toast on a flaky connection), the ring is
  * the only signal.
+ *
+ * While sync is paused for maintenance (`paused.ts`) it starts nothing: no cycle,
+ * no foreground or network listener, and the ring reads `paused`. A server that
+ * answers paused stops the loop the same way, until the next launch or sign-in.
  */
 export const useAutoSync = (): void => {
   const { user, can } = useAuth();
@@ -46,6 +51,10 @@ export const useAutoSync = (): void => {
   useEffect(() => {
     if (!enabled || !userId) {
       setSyncState('off');
+      return;
+    }
+    if (SYNC_PAUSED) {
+      setSyncState('paused');
       return;
     }
 
@@ -65,6 +74,13 @@ export const useAutoSync = (): void => {
         setSyncState('synced');
       } catch (e) {
         const kind = classifySyncFailure(e);
+        if (kind === 'paused') {
+          // The server is paused for maintenance: an answer, not a failure. Stop
+          // the loop like a refusal, but the ring stays neutral and nothing reports.
+          refused.current = true;
+          setSyncState('paused');
+          return;
+        }
         if (kind === 'refused') {
           // The session is gone, or the plan no longer includes sync. Neither
           // heals by retrying, so stop the loop and hide the ring; `revalidate`

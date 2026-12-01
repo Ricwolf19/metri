@@ -35,6 +35,7 @@ export const en = {
   'sync.state.syncing': 'syncing',
   'sync.state.offline': 'offline, changes queued',
   'sync.state.error': 'last sync failed',
+  'sync.state.paused': 'paused for maintenance',
   'adherence.unmarked': 'Not marked',
   'adherence.prevMonth': 'Previous month',
   'adherence.nextMonth': 'Next month',
