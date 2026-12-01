@@ -1,0 +1,305 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
+
+import { MinusIcon, PlusIcon } from '@/components/icons';
+import { useT } from '@/i18n';
+import { haptic } from '@/lib/haptics';
+import { trimFloat } from '@/lib/numbers';
+import { useNumberFormat } from '@/lib/useNumberFormat';
+import { tokenHex } from '@/theme/tokens';
+
+import { Input } from './Input';
+import { fractionOf, snapToRange, stepFrom, typedValue, valueAt, type Range } from './range-math';
+import { CONTROL_FONT_SCALE } from './typography';
+
+/** The web slider's geometry (`components/ui/slider.tsx`): a 10 px track, a 24 px thumb. */
+const THUMB = 24;
+const TRACK = 10;
+/** The slider's own height: the 44 dp touch floor, the thumb centred in it. */
+const SLIDER_HEIGHT = 44;
+
+const GLYPH = tokenHex('--ink-100');
+
+/** Every number moves to the slider's grid or stays where it is: no animation, ever. */
+const makeSlider = (
+  width: SharedValue<number>,
+  position: SharedValue<number>,
+  dragging: SharedValue<boolean>,
+  range: SharedValue<Range>,
+) => {
+  let onPick: (value: number) => void = () => {};
+  const emit = (value: number) => onPick(value);
+  // A touch at x: the step under it, the thumb there at once, the value to JS
+  // only when the step changed (a drag along one step says nothing).
+  const pick = (x: number) => {
+    'worklet';
+    const value = valueAt(x, width.value, THUMB, range.value);
+    const at = fractionOf(value, range.value);
+    if (at === position.value) return;
+    position.value = at;
+    runOnJS(emit)(value);
+  };
+  const pan = Gesture.Pan()
+    // A sideways drag is the slider's; a vertical one fails it, so the screen scrolls.
+    .activeOffsetX([-4, 4])
+    .failOffsetY([-12, 12])
+    .onStart((e) => {
+      dragging.value = true;
+      pick(e.x);
+    })
+    .onUpdate((e) => pick(e.x))
+    .onFinalize(() => {
+      dragging.value = false;
+    });
+  const tap = Gesture.Tap().onEnd((e, success) => {
+    if (success) pick(e.x);
+  });
+  return {
+    gesture: Gesture.Race(pan, tap),
+    setOnPick: (next: (value: number) => void) => {
+      onPick = next;
+    },
+    setWidth: (next: number) => {
+      width.value = next;
+    },
+    /** The value from outside (typed, stepped, prefilled): moved to, never animated. A drag
+     * under way owns the thumb, so an older value landing late never pulls it back. */
+    show: (next: Range, value: number) => {
+      range.value = next;
+      if (!dragging.value) position.value = fractionOf(value, next);
+    },
+  };
+};
+
+type SliderProps = {
+  value: number;
+  range: Range;
+  onPick: (value: number) => void;
+  label: string;
+  spoken: string;
+  disabled: boolean;
+};
+
+/**
+ * The web's slider, natively: a lime fill on an ink track and a white thumb in a
+ * lime ring. A tap jumps to the step under it, a sideways drag follows the finger
+ * on the UI thread. Its resting place is laid out in percentages from the value
+ * itself, so it is drawn right from the first frame, before any measurement or
+ * animation (AGENTS Motion); the measured width only turns a touch into a value.
+ */
+const RangeSlider = ({ value, range, onPick, label, spoken, disabled }: SliderProps) => {
+  const width = useSharedValue(0);
+  const position = useSharedValue(fractionOf(value, range));
+  const dragging = useSharedValue(false);
+  const rangeValue = useSharedValue(range);
+  const [slider] = useState(() => makeSlider(width, position, dragging, rangeValue));
+
+  useEffect(() => {
+    slider.setOnPick(onPick);
+  }, [slider, onPick]);
+  useEffect(() => {
+    slider.show(range, value);
+  }, [slider, range, value]);
+
+  const fill = useAnimatedStyle(() => ({ width: `${position.value * 100}%` }));
+  const thumb = useAnimatedStyle(() => ({ left: `${position.value * 100}%` }));
+
+  const step = (direction: 1 | -1) => onPick(stepFrom(value, direction, range));
+
+  const track = (
+    <View
+      // It dims while disabled and holds children (AGENTS: such a view never collapses).
+      collapsable={false}
+      onLayout={(e) => slider.setWidth(e.nativeEvent.layout.width)}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: spoken }}
+      accessibilityState={{ disabled }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => {
+        if (disabled) return;
+        step(e.nativeEvent.actionName === 'increment' ? 1 : -1);
+      }}
+      style={{ height: SLIDER_HEIGHT }}
+      className={['justify-center', disabled ? 'opacity-50' : ''].join(' ')}
+    >
+      <View style={{ height: TRACK }} className="overflow-hidden rounded-full bg-ink-700">
+        {/* Under the thumb at the start of the range: the fill runs from the track's end. */}
+        <View style={{ width: THUMB / 2 }} className="absolute bottom-0 left-0 top-0 bg-brand" />
+        <View style={{ left: THUMB / 2, right: THUMB / 2 }} className="absolute bottom-0 top-0">
+          <Animated.View style={fill} className="h-full bg-brand" />
+        </View>
+      </View>
+      {/* The thumb's centre travels between half a thumb in from each end. */}
+      <View
+        pointerEvents="none"
+        style={{ left: THUMB / 2, right: THUMB / 2 }}
+        className="absolute bottom-0 top-0"
+      >
+        <Animated.View
+          style={[
+            thumb,
+            {
+              top: (SLIDER_HEIGHT - THUMB) / 2,
+              width: THUMB,
+              height: THUMB,
+              marginLeft: -THUMB / 2,
+            },
+          ]}
+          className="absolute rounded-full border-[3px] border-brand bg-ink-50"
+        />
+      </View>
+    </View>
+  );
+
+  return disabled ? track : <GestureDetector gesture={slider.gesture}>{track}</GestureDetector>;
+};
+
+const STEP_BUTTON =
+  'h-11 w-11 shrink-0 items-center justify-center rounded-field border border-ink-600 bg-ink-800 active:bg-ink-700';
+
+type Props = {
+  /** The field's name, left of its value. */
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+  /** One ± press, one slider stop, one screen-reader swipe. */
+  step?: number;
+  /** Written after the value ("161 cm") and spoken with it. */
+  unit?: string;
+  disabled?: boolean;
+};
+
+/**
+ * metri.info's calculator number field, ported as one control: the label on the
+ * left with the value and its unit on the right, a − [field] + row, and a slider
+ * under it over the field's range. The ± steps by `step` from wherever the value
+ * is and stops at the ends; the slider snaps to the step, counted from `min`; a
+ * typed number (either decimal separator) stays a draft until the field loses
+ * focus, then lands rounded to two decimals and clamped to the range — so a
+ * result never recomputes under the thumb mid-typing. A screen reader hears one
+ * adjustable control (its name, the value with its unit, a swipe per step) and
+ * two 44 dp step buttons; numbers are written in the lifter's style.
+ */
+export const RangeField = ({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  unit,
+  disabled = false,
+}: Props) => {
+  const t = useT();
+  const { num } = useNumberFormat();
+  const range = useMemo(() => ({ min, max, step }), [min, max, step]);
+  const [draft, setDraft] = useState<string | null>(null);
+
+  const machine = String(trimFloat(value, 2));
+  const shown = num(value, { maxDecimals: 2 });
+  const spoken = unit ? `${shown} ${unit}` : shown;
+  const named = unit ? `${label} (${unit})` : label;
+  const atMin = value <= min;
+  const atMax = value >= max;
+
+  const commit = () => {
+    onChange(typedValue(draft, value, range));
+    setDraft(null);
+  };
+  const nudge = (direction: 1 | -1) => {
+    haptic('tap');
+    onChange(stepFrom(typedValue(draft, value, range), direction, range));
+    setDraft(null);
+  };
+  const pick = (next: number) => {
+    setDraft(null);
+    onChange(snapToRange(next, range));
+  };
+
+  const text = disabled ? 'text-ink-400' : 'text-ink-50';
+  return (
+    <View>
+      {/* Read for the eye only: the field and the slider each carry the name and the value. */}
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className="mb-1.5 flex-row items-baseline justify-between gap-3"
+      >
+        <Text
+          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+          className={[
+            'shrink text-sm font-sans-medium',
+            disabled ? 'text-ink-400' : 'text-ink-200',
+          ].join(' ')}
+        >
+          {label}
+        </Text>
+        <Text
+          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+          className={`shrink-0 font-mono text-sm ${text}`}
+        >
+          {shown}
+          {unit ? <Text className="text-xs text-ink-400"> {unit}</Text> : null}
+        </Text>
+      </View>
+      <View className="flex-row items-center gap-2">
+        <Pressable
+          onPress={() => nudge(-1)}
+          disabled={disabled || atMin}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.decreaseNamed', { label })}
+          accessibilityValue={{ text: spoken }}
+          accessibilityState={{ disabled: disabled || atMin }}
+          className={[STEP_BUTTON, disabled || atMin ? 'opacity-40' : ''].join(' ')}
+        >
+          <MinusIcon color={GLYPH} size={18} />
+        </Pressable>
+        <View className="flex-1">
+          <Input
+            value={draft ?? machine}
+            onChangeText={setDraft}
+            onFocus={() => setDraft(machine)}
+            onBlur={commit}
+            keyboardType="decimal-pad"
+            className="text-center font-mono"
+            maxLength={8}
+            accessibilityLabel={named}
+            disabled={disabled}
+          />
+        </View>
+        <Pressable
+          onPress={() => nudge(1)}
+          disabled={disabled || atMax}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.increaseNamed', { label })}
+          accessibilityValue={{ text: spoken }}
+          accessibilityState={{ disabled: disabled || atMax }}
+          className={[STEP_BUTTON, disabled || atMax ? 'opacity-40' : ''].join(' ')}
+        >
+          <PlusIcon color={GLYPH} size={18} />
+        </Pressable>
+      </View>
+      <View className="mt-1">
+        <RangeSlider
+          value={value}
+          range={range}
+          onPick={pick}
+          label={label}
+          spoken={spoken}
+          disabled={disabled}
+        />
+      </View>
+    </View>
+  );
+};
