@@ -183,6 +183,20 @@ describe('readFoodFile — water', () => {
     expect(file.invalidRows).toEqual([2, 3, 4, 5, 6]);
   });
 
+  // A zero is no water: a file that fills every food row's water_ml with 0 lost all its food.
+  it('reads a food row whose water_ml is zero as food', () => {
+    const csv = read(
+      'date,meal,food,kcal,water_ml\n2026-03-02,breakfast,Coffee,5,0\n2026-03-02,lunch,Rice,195,0',
+    );
+    expect(csv.invalidRows).toEqual([]);
+    expect(csv.water).toEqual([]);
+    expect(csv.entries.map((e) => e.name)).toEqual(['Coffee', 'Rice']);
+    const list = read(
+      JSON.stringify([{ date: '2026-03-02', meal: 'snack', food: 'Apple', kcal: 80, water_ml: 0 }]),
+    );
+    expect(list.entries.map((e) => e.name)).toEqual(['Apple']);
+  });
+
   it('reads water from a plain JSON list and from a metri export, after its diary', () => {
     expect(read(JSON.stringify([{ date: '2026-03-02', water_ml: 250 }])).water).toEqual([
       { row: 1, date: '2026-03-02', ml: 250 },

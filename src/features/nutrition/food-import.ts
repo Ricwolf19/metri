@@ -192,8 +192,6 @@ const toEntry = (
 /** What a water row may name as its food: nothing, or water itself. */
 const WATER_NAMES = new Set(['water', 'agua']);
 
-const blank = (v: unknown): boolean => v == null || (typeof v === 'string' && v.trim() === '');
-
 /** Holds a number other than zero — or something that is not a number at all. */
 const someAmount = (v: unknown): boolean => {
   const n = amount(v);
@@ -206,7 +204,9 @@ const someAmount = (v: unknown): boolean => {
  * water, a day or an amount that does not hold.
  */
 const toWater = (raw: RawEntry, row: number, today: string): WaterEntry | null | undefined => {
-  if (blank(raw.water_ml)) return undefined;
+  // A zero is no water, as a zero macro is no macro: a spreadsheet (or an assistant) that
+  // fills every food row's `water_ml` with 0 refused each of those foods as both.
+  if (!someAmount(raw.water_ml)) return undefined;
   const name = typeof raw.food === 'string' ? fold(raw.food).trim() : '';
   const nutrients = [raw.kcal, raw.protein_g, raw.carbs_g, raw.fat_g, raw.fiber_g];
   if ((name && !WATER_NAMES.has(name)) || nutrients.some(someAmount)) return null;
