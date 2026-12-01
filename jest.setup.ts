@@ -3,7 +3,7 @@
 // - MMKV switches to its own in-memory mock in a test run, but imports Nitro
 //   at module scope first, and Nitro's TurboModule is not registered here.
 // - the worklet runtime and reanimated run on their shipped mocks; reanimated's
-//   lacks `useReducedMotion` (its "ADD ME IF NEEDED"), which `Switch` reads.
+//   lacks `useReducedMotion` (its "ADD ME IF NEEDED"), which `SyncRing` reads.
 // - keyboard-controller and the markdown renderer run on their shipped mocks.
 import { jest } from '@jest/globals';
 

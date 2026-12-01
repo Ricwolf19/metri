@@ -380,7 +380,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   follows `shown` alone (`scrimOpacity`) — dividing by the measured height, which lands a frame
   late, dimmed, cleared and re-dimmed every first open. The handle is a static lime bar (the
   sweep it played on open is gone, owner's call 2026-11-12). Press
-  feedback is a 110ms timing. Bounded lists that may overflow use `<ScrollArea>`, whose top/bottom
+  feedback is a 110ms timing. The `Switch` keeps its track dark (ink off, a lime tint over the
+  card on) and gives lime to the thumb alone, which slides and grows on ONE reanimated progress
+  (180 ms ease-out, `ReduceMotion.System`) that starts AT the value, so its resting state draws
+  with nothing running (owner's call, 2026-12-01: the lime-flooded track was too bright; palette
+  in `switch-style.ts`). Bounded lists that may overflow use `<ScrollArea>`, whose top/bottom
   edge fades where there is more — inside a sheet use `<ScrollArea inSheet>`. The sheet's LAST
   scroll body (`ScrollArea inSheet`, so `SheetForm`, and `ExerciseList inSheet`) runs through the
   sheet's bottom safe area to the physical edge — ONE rule, `useSheetBleed` (`sheet-bottom.tsx`):

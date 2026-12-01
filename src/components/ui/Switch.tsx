@@ -1,33 +1,57 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useEffect } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  ReduceMotion,
+  interpolate,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 
-type Size = 'sm' | 'md';
+import {
+  SWITCH_COLORS,
+  SWITCH_GEOMETRY,
+  THUMB_OFF_SCALE,
+  switchHitSlop,
+  thumbTravel,
+  type SwitchSize,
+} from './switch-style';
 
 type Props = {
   value: boolean;
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
-  size?: Size;
+  size?: SwitchSize;
   /** Announced by screen readers — pass the setting's name. */
   accessibilityLabel?: string;
 };
 
-const DIMENSIONS: Record<Size, { track: [number, number]; thumb: number; pad: number }> = {
-  sm: { track: [40, 24], thumb: 18, pad: 3 },
-  md: { track: [48, 28], thumb: 24, pad: 2 },
-};
-
-/** The thumb's travel: a plain ease-out, no spring (AGENTS.md#conventions, Motion). */
-const TRAVEL_MS = 160;
+/**
+ * On/off: a plain ease-out, no spring (AGENTS.md, Motion). Reduced motion jumps
+ * straight to the end, which is also where the switch rests.
+ */
+const TOGGLE = {
+  duration: 180,
+  easing: Easing.out(Easing.cubic),
+  reduceMotion: ReduceMotion.System,
+} as const;
+/** Press feedback, the app's 110 ms; decoration, so it follows the system too. */
+const PRESS = { duration: 110, reduceMotion: ReduceMotion.System } as const;
+/** How much the thumb grows under the finger. */
+const PRESS_GROW = 0.08;
 
 /**
- * Themed toggle: the thumb slides between sides and stretches while pressed,
- * the track crossfades ink→lime. All native-driver — the lime track is an
- * overlay whose opacity rides the same value as the thumb, so color and motion
- * cannot drift apart.
+ * Themed toggle: the thumb slides across and grows as it turns lime, the track
+ * tints with it — one progress value drives position, size and every colour,
+ * so they cannot drift apart (palette and reasons in `switch-style.ts`).
+ *
+ * The progress STARTS at the value, so the first frame already draws the
+ * resting state and nothing depends on an animation running; the effect only
+ * animates a change.
  */
 export const Switch = ({
   value,
@@ -36,35 +60,29 @@ export const Switch = ({
   size = 'md',
   accessibilityLabel,
 }: Props) => {
-  const { track, thumb, pad } = DIMENSIONS[size];
-  const travel = track[0] - thumb - pad * 2;
-
-  // useState (not useRef) so the Animated.Values are readable during render
-  // without tripping the refs-in-render lint (same pattern as Toast).
-  const [anim] = useState(() => new Animated.Value(value ? 1 : 0));
-  const [press] = useState(() => new Animated.Value(0));
-  // RN's Animated does not read the system setting the way Reanimated does.
-  const reduced = useReducedMotion();
+  const { track, thumb, pad } = SWITCH_GEOMETRY[size];
+  const travel = thumbTravel(size);
+  const progress = useSharedValue(value ? 1 : 0);
+  const pressed = useSharedValue(0);
 
   useEffect(() => {
-    Animated.timing(anim, {
-      toValue: value ? 1 : 0,
-      duration: reduced ? 0 : TRAVEL_MS,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [value, anim, reduced]);
+    progress.value = withTiming(value ? 1 : 0, TOGGLE);
+  }, [value, progress]);
 
-  const setPressed = (down: boolean) => {
-    Animated.timing(press, {
-      toValue: down ? 1 : 0,
-      duration: reduced ? 0 : 120,
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [0, travel] });
-  const scaleX = press.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] });
+  const trackStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.value, [0, 1], [...SWITCH_COLORS.track]),
+    borderColor: interpolateColor(progress.value, [0, 1], [...SWITCH_COLORS.border]),
+  }));
+  const thumbStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.value, [0, 1], [...SWITCH_COLORS.thumb]),
+    transform: [
+      { translateX: progress.value * travel },
+      {
+        scale:
+          interpolate(progress.value, [0, 1], [THUMB_OFF_SCALE, 1]) + pressed.value * PRESS_GROW,
+      },
+    ],
+  }));
 
   return (
     <Pressable
@@ -73,41 +91,33 @@ export const Switch = ({
         haptic(value ? 'toggleOff' : 'toggleOn');
         onValueChange(!value);
       }}
-      onPressIn={() => !disabled && setPressed(true)}
-      onPressOut={() => setPressed(false)}
+      onPressIn={() => {
+        if (!disabled) pressed.value = withTiming(1, PRESS);
+      }}
+      onPressOut={() => {
+        pressed.value = withTiming(0, PRESS);
+      }}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value, disabled }}
-      // A 44 dp target whatever the track's height.
-      hitSlop={{ top: (44 - track[1]) / 2, bottom: (44 - track[1]) / 2, left: 8, right: 8 }}
+      hitSlop={switchHitSlop(size)}
       disabled={disabled}
       style={{ width: track[0], height: track[1] }}
       className={disabled ? 'opacity-50' : ''}
     >
-      {/* Track: ink base + lime overlay crossfaded by the same value as the thumb. */}
-      <View className="absolute inset-0 rounded-full bg-ink-600" />
       <Animated.View
         pointerEvents="none"
-        style={{ opacity: anim }}
-        className="absolute inset-0 rounded-full bg-brand"
+        style={[
+          StyleSheet.absoluteFill,
+          { borderRadius: track[1] / 2, borderWidth: 1 },
+          trackStyle,
+        ]}
       />
-      <Animated.View
-        style={{
-          position: 'absolute',
-          top: pad,
-          left: pad,
-          width: thumb,
-          height: thumb,
-          borderRadius: thumb / 2,
-          backgroundColor: '#fafafa',
-          transform: [{ translateX }, { scaleX }],
-          elevation: 2,
-          shadowColor: '#000',
-          shadowOpacity: 0.25,
-          shadowRadius: 2,
-          shadowOffset: { width: 0, height: 1 },
-        }}
-      />
+      <View pointerEvents="none" style={{ position: 'absolute', top: pad, left: pad }}>
+        <Animated.View
+          style={[{ width: thumb, height: thumb, borderRadius: thumb / 2 }, thumbStyle]}
+        />
+      </View>
     </Pressable>
   );
 };
