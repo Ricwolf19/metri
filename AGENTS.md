@@ -228,7 +228,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `TabHeader`). The `footer` rides the keyboard (`KeyboardStickyView`);
   a scroll `Screen` keeps `KEYBOARD_CLEARANCE` (`components/ui/keyboard-room.ts`: a hint, then the
   next field or the Save) plus the lifted footer between a focused field and the keyboard, and a
-  static one pads to the footer's top. A screen with its own `KeyboardAwareScrollView` uses the
+  static one pads to the footer's top — measured from where its body really sits on screen
+  (`automaticOffset`): read relative to its parent it sat at y 0 under the top bar and padded short
+  by the bar and the status bar, so the workout screen's docked controls stayed behind the
+  keyboard. A screen with its own `KeyboardAwareScrollView` uses the
   same constant (the workout screen adds its docked unit's measured height — the rest timer, the
   set's ± bar or Finish — which rides the keyboard in the static `Screen`'s padding) — at 24 every
   action under a field sat behind the keyboard.

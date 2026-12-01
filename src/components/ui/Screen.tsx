@@ -121,10 +121,16 @@ export const Screen = ({
       {children}
     </KeyboardAwareScrollView>
   ) : (
-    // A positive offset raises the line the content pads to: the footer's top.
+    // `automaticOffset`: the view finds where it really sits on screen. Without
+    // it, it reads its layout relative to its parent — y 0 under the top bar —
+    // and padded short by the bar and the status bar, so whatever sat at the
+    // bottom (the workout screen's docked controls and rest timer) stayed
+    // behind the keyboard. The offset is then purely additive: a positive one
+    // raises the line the content pads to, the footer's top.
     <KeyboardAvoidingView
       enabled={!standBack}
       behavior="padding"
+      automaticOffset
       keyboardVerticalOffset={footerLift}
       className="flex-1"
     >

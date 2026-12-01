@@ -145,6 +145,18 @@ describe('Screen keyboard room', () => {
     await footerLayout(76);
     expect(hostWith('keyboardVerticalOffset').keyboardVerticalOffset).toBe(76);
   });
+
+  // Read relative to its parent, the padding view under a top bar sat at y 0
+  // and padded short by the bar and the status bar: the workout screen's docked
+  // controls and rest timer stayed behind the keyboard (seen on the emulator).
+  it('pads a static screen from where it really sits, under its top bar', async () => {
+    await renderWithProviders(
+      <Screen header={<Text>Bar</Text>}>
+        <View />
+      </Screen>,
+    );
+    expect(hostWith('keyboardVerticalOffset').automaticOffset).toBe(true);
+  });
 });
 
 /** The one host view `test` picks out. */
