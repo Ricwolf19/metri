@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { getDocById } from '@/features/docs';
 
-import { docTeaser, guidesFor, PHASE_GUIDES, suggestedGuides } from './guides';
+import { docTeaser, guidesFor, PHASE_GUIDES } from './guides';
 
 describe('the guides Home suggests', () => {
   // A card that opens a missing doc opens an empty page.
@@ -27,12 +27,6 @@ describe('the guides Home suggests', () => {
     expect(guidesFor('cut', 3)).toEqual(['weight-tracking', 'breaking-a-plateau']);
     const seen = new Set(Array.from({ length: 4 }, (_, day) => guidesFor('bulk', day)).flat());
     expect([...seen].sort()).toEqual([...PHASE_GUIDES.bulk].sort());
-  });
-
-  it('resolves them as docs in the language asked for', () => {
-    const [first] = suggestedGuides('maintain', 0, 'es');
-    expect(first.id).toBe('diet-quality');
-    expect(first.title).toBe(getDocById('es', 'diet-quality')?.title);
   });
 });
 

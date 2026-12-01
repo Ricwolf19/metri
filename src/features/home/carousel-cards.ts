@@ -1,8 +1,5 @@
 import type { BodyPhase } from '@/db/schema';
 import type { Announcement } from '@/features/announcements/data';
-import { tipForDay, type Tip } from '@/features/notifications/tips';
-import type { Locale } from '@/i18n';
-import { DAY_MS } from '@/lib/date';
 
 import { guidesFor } from './guides';
 
@@ -37,7 +34,7 @@ export type HomeCardInput = {
   snoozed: ReadonlySet<SnoozableCard>;
   /** The running phase (`body_goals`), which picks the guides. */
   phase: BodyPhase | null;
-  /** A running day count (`dayNumber`): the guides and the tip move on once a day. */
+  /** A running day count (`dayNumber`, `lib/date`): the guides and the tip move on once a day. */
   day: number;
 };
 
@@ -47,15 +44,6 @@ export type HomeCardInput = {
  * time whether anything had been eaten or not.
  */
 export const EVENING_HOUR = 18;
-
-/** Days since 1970-01-01 for a 'YYYY-MM-DD' key — a count that moves on at local midnight. */
-export const dayNumber = (key: string): number => {
-  const [y, m, d] = key.split('-').map(Number);
-  return Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
-};
-
-/** The tip of `day`: the same tip the day's notification carries (`tipForDay`), the pool in turn. */
-export const dailyTip = (locale: Locale, day: number): Tip => tipForDay(locale, day);
 
 /**
  * Home's carousel, in the order it rotates: what is news or due today first

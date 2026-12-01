@@ -1283,7 +1283,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   announcement (the modal shows one once; the card stays while it ships), the evening nudge
   (nothing logged by `EVENING_HOUR`, 18:00 — it replaces the Calories notification), the
   account pitch for a local lifter, the widget pitch (only when the widget is KNOWN absent),
-  two guides for the phase that move one along each day, the tip of the day (`dailyTip`, the
+  two guides for the phase that move one along each day, the tip of the day (`tipForDay`, the
   whole pool in turn) and "Learn before you lift". The three promos keep their banners'
   snoozes and MMKV ids, put away from their own cross. A card is a way in, never a gate.
 - **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`

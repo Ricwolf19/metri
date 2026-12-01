@@ -1,6 +1,4 @@
 import type { BodyPhase } from '@/db/schema';
-import { getDocById, type DocSection } from '@/features/docs';
-import type { Locale } from '@/i18n';
 
 /**
  * The guides Home suggests, by the phase the lifter is running (`body_goals`):
@@ -75,14 +73,3 @@ export const docTeaser = (body: string): string => {
   const cut = teaser.slice(0, MAX_TEASER);
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 };
-
-/** The suggested guides as docs in `locale`; one missing there is left out, never an empty card. */
-export const suggestedGuides = (
-  phase: BodyPhase | null,
-  day: number,
-  locale: Locale,
-): DocSection[] =>
-  guidesFor(phase, day).flatMap((id) => {
-    const doc = getDocById(locale, id);
-    return doc ? [doc] : [];
-  });

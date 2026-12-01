@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Announcement } from '@/features/announcements/data';
-import { tipForDate } from '@/features/notifications/tips';
+import { tipForDate, tipForDay } from '@/features/notifications/tips';
+import { dayNumber } from '@/lib/date';
 
-import {
-  dailyTip,
-  dayNumber,
-  EVENING_HOUR,
-  homeCards,
-  type HomeCardInput,
-  type SnoozableCard,
-} from './carousel-cards';
+import { EVENING_HOUR, homeCards, type HomeCardInput, type SnoozableCard } from './carousel-cards';
 
 const base: HomeCardInput = {
   announcements: [],
@@ -109,15 +103,15 @@ describe('the tip of the day', () => {
   it('walks the whole pool, one tip a day, before one comes back', () => {
     const seen = new Set<string>();
     let day = dayNumber('2026-12-01');
-    while (!seen.has(dailyTip('en', day).title)) seen.add(dailyTip('en', day++).title);
+    while (!seen.has(tipForDay('en', day).title)) seen.add(tipForDay('en', day++).title);
     expect(seen.size).toBeGreaterThanOrEqual(14);
   });
 
   // The card and the day's notification are one tip, in either language.
   it('is the tip the notification sends that day', () => {
     for (const date of ['2026-12-01', '2026-12-04', '2027-01-15']) {
-      expect(dailyTip('en', dayNumber(date))).toEqual(tipForDate('en', date));
-      expect(dailyTip('es', dayNumber(date))).toEqual(tipForDate('es', date));
+      expect(tipForDay('en', dayNumber(date))).toEqual(tipForDate('en', date));
+      expect(tipForDay('es', dayNumber(date))).toEqual(tipForDate('es', date));
     }
   });
 });

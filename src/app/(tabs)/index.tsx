@@ -7,7 +7,6 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { AnnouncementModal } from '@/features/announcements/AnnouncementModal';
 import { useAuth } from '@/features/auth/auth-context';
 import { activeGoalQuery } from '@/features/body/body-goals.repo';
-import { dayNumber } from '@/features/home/carousel-cards';
 import { CalendarSection } from '@/features/home/components/CalendarSection';
 import { FoodTodayCard } from '@/features/home/components/FoodTodayCard';
 import { HomeCarousel } from '@/features/home/components/HomeCarousel';
@@ -19,6 +18,7 @@ import { useDiary } from '@/features/nutrition/useDiary';
 import { PremiumIntroModal } from '@/features/premium/PremiumIntroModal';
 import { HomeUpdateCard } from '@/features/release/components/HomeUpdateCard';
 import { useT } from '@/i18n';
+import { dayNumber } from '@/lib/date';
 
 /**
  * Home = today, in the order a day uses it (owner's call, 2026-12-01: the page

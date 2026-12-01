@@ -1,5 +1,6 @@
 import { localDateKey } from '@/features/training/dates';
 import type { Locale } from '@/i18n';
+import { dayNumber } from '@/lib/date';
 
 /**
  * The pool metri's daily tips draw from — a content module, not an i18n dict:
@@ -261,12 +262,6 @@ export const TIP_WINDOW = { from: 9 * 60, to: 20 * 60 } as const;
  * getting tips. Well inside iOS's 64 pending requests.
  */
 export const TIP_DAYS_AHEAD = 14;
-
-/** Whole days since 1970-01-01 of a 'YYYY-MM-DD' key: the calendar date, no time zone. */
-const dayNumber = (date: string): number => {
-  const [y, m, d] = date.split('-').map(Number);
-  return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
-};
 
 /** A well-mixed 32-bit hash of the date key (FNV-1a, then murmur3's finaliser). */
 const seedOf = (date: string): number => {

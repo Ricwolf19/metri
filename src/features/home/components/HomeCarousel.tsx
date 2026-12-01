@@ -8,13 +8,14 @@ import { ANNOUNCEMENT_ICON } from '@/features/announcements/AnnouncementModal';
 import { ANNOUNCEMENTS } from '@/features/announcements/data';
 import { useAuth } from '@/features/auth/auth-context';
 import { getDocById } from '@/features/docs';
+import { tipForDay } from '@/features/notifications/tips';
 import { pinWidget } from '@/features/widget/pin';
 import { useWidgetInstalled } from '@/features/widget/useWidgetInstalled';
 import { useI18n, useT, type TranslationKey } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useFocusRead } from '@/lib/useFocusRead';
 
-import { dailyTip, homeCards, type HomeCard, type SnoozableCard } from '../carousel-cards';
+import { homeCards, type HomeCard, type SnoozableCard } from '../carousel-cards';
 import { docTeaser } from '../guides';
 import { CarouselCard } from './CarouselCard';
 
@@ -171,7 +172,8 @@ export const HomeCarousel = ({ phase, loggedToday, hour, day }: Props) => {
         );
       }
       case 'tip': {
-        const tip = dailyTip(locale, day);
+        // The day's notification tip: the pool in turn, one a day.
+        const tip = tipForDay(locale, day);
         return (
           <CarouselCard
             kicker={t('home.cardTip')}

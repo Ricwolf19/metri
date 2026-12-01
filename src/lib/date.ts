@@ -16,3 +16,13 @@ export const dayStartMs = (ymd: string): number => {
   const [y, m, d] = ymd.split('-').map(Number);
   return new Date(y, m - 1, d).getTime();
 };
+
+/**
+ * Whole days since 1970-01-01 of a 'YYYY-MM-DD' key: the calendar date, no
+ * time zone, so the count moves on at local midnight. The daily tip and Home's
+ * guides walk their lists by it.
+ */
+export const dayNumber = (ymd: string): number => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
+};
