@@ -6,10 +6,12 @@ import QRCode from 'react-native-qrcode-svg';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, Screen } from '@/components/ui';
-import { buildSharedProgram } from '@/features/plan/program-share';
+import { LeaveTo } from '@/features/photos/components/LeaveTo';
+import { buildSharedProgram, canShareProgram } from '@/features/plan/program-share';
 import { encodeProgramShare, ShareTooLargeError } from '@/features/plan/program-share-codec';
 import { QR_INK, QR_PAPER } from '@/features/plan/qr-colors';
-import { useI18n, useT, type Locale, type TranslationKey } from '@/i18n';
+import { getProgram } from '@/features/training/programs.repo';
+import { useT, type TranslationKey } from '@/i18n';
 import { captureError } from '@/lib/telemetry';
 
 /** Long enough for the scanner to lock a code, short enough that a full sweep takes seconds. */
@@ -19,11 +21,14 @@ const KEEP_AWAKE_TAG = 'program-share';
 
 type Built = { name: string; codes: string[] } | { error: TranslationKey };
 
-const build = (programId: string, userProgramId: string | null, locale: Locale): Built => {
+/** Null when the program may not travel: gone, or a preset every install already has. */
+const build = (programId: string, userProgramId: string | null): Built | null => {
+  const program = getProgram(programId);
+  if (!program || !canShareProgram(program)) return null;
   try {
-    const program = buildSharedProgram(programId, userProgramId, locale);
-    if (!program) return { error: 'programShare.empty' };
-    return { name: program.name, codes: encodeProgramShare(program) };
+    const shared = buildSharedProgram(programId, userProgramId);
+    if (!shared) return { error: 'programShare.empty' };
+    return { name: shared.name, codes: encodeProgramShare(shared) };
   } catch (e) {
     if (e instanceof ShareTooLargeError) return { error: 'programShare.tooBig' };
     captureError(e);
@@ -35,20 +40,19 @@ const build = (programId: string, userProgramId: string | null, locale: Locale):
  * A program as a cycling run of QR codes for another phone's scanner
  * (`/training/scan`). Only the plan travels — the codec's payload rule — and
  * the codes are dark on a white quiet zone whatever the theme: a camera needs
- * the contrast. The screen stays awake while it is shown.
+ * the contrast. The screen stays awake while it is shown. Only the lifter's
+ * own programs get here: a link to a preset's (every install has it) leaves
+ * for the program screen instead of drawing codes.
  */
 const ShareProgram = () => {
   const { id, up } = useLocalSearchParams<{ id: string; up?: string }>();
   const t = useT();
-  const { locale } = useI18n();
   const { width } = useWindowDimensions();
   useKeepAwake(KEEP_AWAKE_TAG, { suppressDeactivateWarnings: true });
   const programId = typeof id === 'string' ? id : '';
-  const [built] = useState(() =>
-    build(programId, typeof up === 'string' && up ? up : null, locale),
-  );
+  const [built] = useState(() => build(programId, typeof up === 'string' && up ? up : null));
   const [frame, setFrame] = useState(0);
-  const total = 'codes' in built ? built.codes.length : 0;
+  const total = built && 'codes' in built ? built.codes.length : 0;
 
   useEffect(() => {
     if (total < 2) return;
@@ -57,6 +61,9 @@ const ShareProgram = () => {
   }, [total]);
 
   if (!programId) return <Redirect href="/training" />;
+  if (!built) {
+    return <LeaveTo href={{ pathname: '/training/program/[id]', params: { id: programId } }} />;
+  }
   const size = Math.min(width - 88, 340);
 
   return (

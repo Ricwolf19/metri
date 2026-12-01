@@ -16,7 +16,7 @@ vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
 
 const { db } = await import('@/db/client');
-const { buildSharedProgram, importSharedProgram, missingCatalogExercises } =
+const { buildSharedProgram, canShareProgram, importSharedProgram, missingCatalogExercises } =
   await import('./program-share');
 const { addScannedCode, encodeProgramShare } = await import('./program-share-codec');
 
@@ -78,7 +78,7 @@ const seed = () => {
 
 /** Through the codes and back, as the scanner would receive it. */
 const viaCodes = (programId: string) => {
-  const built = buildSharedProgram(programId, null, 'en');
+  const built = buildSharedProgram(programId, null);
   if (!built) throw new Error('nothing built');
   let scan = null;
   for (const code of encodeProgramShare(built)) {
@@ -107,7 +107,7 @@ beforeEach(() => {
 
 describe('buildSharedProgram', () => {
   it('ships the tree and the custom exercise, never the schedule or a swap', () => {
-    const shared = buildSharedProgram('p', null, 'en');
+    const shared = buildSharedProgram('p', null);
     expect(shared).toMatchObject({
       name: 'Legs',
       exercises: [{ name: 'Sissy squat', category: 'legs', primaryMuscles: ['quads'] }],
@@ -140,13 +140,61 @@ describe('buildSharedProgram', () => {
     db.insert(programs)
       .values({ id: 'empty', name: 'Blank', isCustom: true, userId: SENDER })
       .run();
-    expect(buildSharedProgram('empty', null, 'en')).toBeNull();
-    expect(buildSharedProgram('missing', null, 'en')).toBeNull();
+    expect(buildSharedProgram('empty', null)).toBeNull();
+    expect(buildSharedProgram('missing', null)).toBeNull();
+  });
+
+  // Owner's call, 2026-12-01: every install has the presets, so there is nothing to send —
+  // whether the program screen shows the template or the lifter's enrolled copy of it.
+  it('never builds a preset, enrolled or not', () => {
+    db.insert(programs)
+      .values({ id: 'metri-foundations', name: 'Foundations', isCustom: false })
+      .run();
+    db.update(routines).set({ programId: 'metri-foundations' }).where(eq(routines.id, 'r')).run();
+    db.insert(routines)
+      .values({
+        id: 'r-copy',
+        programId: 'metri-foundations',
+        name: '',
+        orderIndex: 0,
+        durationWeeks: 2,
+        userProgramId: 'up',
+      })
+      .run();
+    db.insert(workoutDays)
+      .values({
+        id: 'd-copy',
+        routineId: 'r-copy',
+        name: 'Legs A',
+        orderIndex: 0,
+        userProgramId: 'up',
+      })
+      .run();
+    expect(buildSharedProgram('metri-foundations', null)).toBeNull();
+    expect(buildSharedProgram('metri-foundations', 'up')).toBeNull();
   });
 
   it("throws when the sender's own tree fails the parser, rather than reading as empty", () => {
     db.update(routines).set({ durationWeeks: 0 }).where(eq(routines.id, 'r')).run();
-    expect(() => buildSharedProgram('p', null, 'en')).toThrow();
+    expect(() => buildSharedProgram('p', null)).toThrow();
+  });
+});
+
+describe('canShareProgram', () => {
+  it('lets only the lifter’s own programs travel, never a preset', () => {
+    expect(canShareProgram({ id: 'p', isCustom: true })).toBe(true);
+    for (const id of [
+      'metri-foundations',
+      'metri-progression',
+      'metri-home-3',
+      'metri-home-4',
+      'metri-home-5',
+    ]) {
+      expect(canShareProgram({ id, isCustom: false }), id).toBe(false);
+      // A preset id is a preset whatever its flag says.
+      expect(canShareProgram({ id, isCustom: true }), id).toBe(false);
+    }
+    expect(canShareProgram({ id: 'some-template', isCustom: false })).toBe(false);
   });
 });
 

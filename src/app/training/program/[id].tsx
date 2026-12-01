@@ -27,6 +27,7 @@ import {
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
+import { canShareProgram } from '@/features/plan/program-share';
 import {
   ProgramQuickView,
   type QuickViewTarget,
@@ -148,6 +149,8 @@ const ProgramDetail = () => {
 
   // The tree on screen — the enrolled copy when it runs here — is what travels and prints.
   const shownCopy = enrolledHere && enrollment ? enrollment.id : null;
+  // Only the lifter's own programs travel by QR: every install has the presets, enrolled or not.
+  const shareable = canShareProgram(program);
   const onShare = () =>
     router.push({
       pathname: '/training/program/share/[id]',
@@ -348,9 +351,11 @@ const ProgramDetail = () => {
       <View className="mt-6 gap-3">
         <Button variant="brand" size="lg" label={primaryLabel} onPress={onPrimary} />
         <View className="flex-row gap-3">
-          <View className="min-w-0 flex-1">
-            <Button label={t('programShare.action')} onPress={onShare} />
-          </View>
+          {shareable ? (
+            <View className="min-w-0 flex-1">
+              <Button label={t('programShare.action')} onPress={onShare} />
+            </View>
+          ) : null}
           <View className="min-w-0 flex-1">
             <Button label={t('print.programPdf')} onPress={onPrint} />
           </View>

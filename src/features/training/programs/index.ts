@@ -27,11 +27,6 @@ export const PROGRAM_SEEDS: ProgramSeed[] = [
   METRI_HOME_5,
 ];
 
-const PRESET_IDS: ReadonlySet<string> = new Set(PROGRAM_SEEDS.map((p) => p.id));
-
-/** A built-in template (any of `PROGRAM_SEEDS`), as opposed to a program the lifter made or imported. */
-export const isPresetProgram = (programId: string): boolean => PRESET_IDS.has(programId);
-
 /**
  * How a preset logs effort until the lifter picks otherwise (`effortModeFor`).
  * Foundations sends a beginner to failure on nearly everything and teaches the
@@ -56,6 +51,13 @@ const HOME_PRESET_IDS: ReadonlySet<string> = new Set([
 ]);
 
 export const isHomePreset = (programId: string): boolean => HOME_PRESET_IDS.has(programId);
+
+const PRESET_IDS: ReadonlySet<string> = new Set(PROGRAM_SEEDS.map((p) => p.id));
+
+/** A built-in template (any of `PROGRAM_SEEDS`), on every install, as opposed to a program the
+ * lifter made or imported: the program screen shows a preset under this id whether it runs or
+ * not (an enrollment copies the tree, never the program row). */
+export const isPresetProgram = (programId: string): boolean => PRESET_IDS.has(programId);
 
 /**
  * The routine orders that make ONE phase with the routine at `orderIndex` of

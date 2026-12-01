@@ -1,11 +1,16 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { exercises, weekConfigs, workoutDayExercises, type Exercise } from '@/db/schema';
+import {
+  exercises,
+  weekConfigs,
+  workoutDayExercises,
+  type Exercise,
+  type Program,
+} from '@/db/schema';
 import { exerciseHeads, knownHeads } from '@/features/training/muscles';
-import { presetDayName, presetProgramCopy, presetRoutineName } from '@/features/training/programs';
+import { isPresetProgram } from '@/features/training/programs';
 import { getProgram, getProgramTree } from '@/features/training/programs.repo';
-import type { Locale } from '@/i18n';
 import { randomId } from '@/lib/crypto';
 import { fold } from '@/lib/text';
 
@@ -22,12 +27,22 @@ import { validateImport } from './validate-import';
 
 /**
  * The database side of sharing a program by QR (the codec is pure, in
- * `program-share-codec.ts`). Building reads the tree the program screen shows —
- * the template, or the lifter's enrolled copy with their edits — and nothing
+ * `program-share-codec.ts`). Only the lifter's own programs travel
+ * (`canShareProgram`). Building reads the tree the program screen shows — the
+ * template, or the lifter's enrolled copy with their edits — and nothing
  * else. Importing writes a NEW custom template owned by the scanner through
  * the export importer (`importRows`: every id regenerated, ownership forced,
  * `updatedAt` stamped so sync pushes it); it is never enrolled for them.
  */
+
+/**
+ * Whether a program may be sent: a custom one, the lifter's own. A preset ships
+ * with every install, so there is nothing to send — enrolled or not, the
+ * program screen shows it under the preset's own id (owner's call, 2026-12-01).
+ * The receiver still reads every payload version and catalog id.
+ */
+export const canShareProgram = (program: Pick<Program, 'id' | 'isCustom'>): boolean =>
+  program.isCustom && !isPresetProgram(program.id);
 
 const clip = (s: string, max: number): string => s.slice(0, max);
 const clipOrNull = (s: string | null | undefined, max: number): string | null =>
@@ -47,18 +62,19 @@ const sharedExercise = (ex: Exercise): SharedExercise => ({
 
 /**
  * One program as its share payload, or null when there is nothing to share
- * (no program, or no phase yet). The result has been through the receiver's
- * own parser, so a program the sender can share is one the receiver can read;
- * a tree that FAILS it (a phase longer than the codec carries, a week count of
- * 0) throws — that is a defect to hear about, not an empty program.
+ * (no program, a preset, or no phase yet). Names travel as stored: a custom
+ * tree has no preset copy to resolve. The result has been through the
+ * receiver's own parser, so a program the sender can share is one the
+ * receiver can read; a tree that FAILS it (a phase longer than the codec
+ * carries, a week count of 0) throws — that is a defect to hear about, not an
+ * empty program.
  */
 export const buildSharedProgram = (
   programId: string,
   userProgramId: string | null,
-  locale: Locale,
 ): SharedProgram | null => {
   const program = getProgram(programId);
-  if (!program) return null;
+  if (!program || !canShareProgram(program)) return null;
   const tree = getProgramTree(programId, userProgramId);
   const dayIds = tree.routines.flatMap((r) => r.days.map((d) => d.id));
   const slots = dayIds.length
@@ -107,18 +123,17 @@ export const buildSharedProgram = (
     return `#${n}`;
   };
 
-  const preset = presetProgramCopy(program.id, locale);
   const built: SharedProgram = {
-    name: clip(preset?.name ?? program.name, 120),
-    description: clipOrNull(preset?.description ?? program.description, 2000),
+    name: clip(program.name, 120),
+    description: clipOrNull(program.description, 2000),
     durationWeeks: program.durationWeeks ?? null,
     exercises: custom,
     routines: tree.routines.map((r) => ({
-      name: clip(presetRoutineName(program.id, r.id, r.name, locale), 120),
+      name: clip(r.name, 120),
       durationWeeks: r.durationWeeks,
       rmTestWeek: r.rmTestWeek ?? null,
       days: r.days.map((d) => ({
-        name: clip(presetDayName(program.id, r.id, d.id, d.name, locale), 120),
+        name: clip(d.name, 120),
         slots: slots
           .filter((s) => s.workoutDayId === d.id)
           .flatMap((s) => {
