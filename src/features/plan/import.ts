@@ -18,6 +18,7 @@ import {
   trainingDays,
   userPrograms,
   warmupRoutines,
+  waterLogs,
   weekConfigs,
   workoutDayExercises,
   workoutDays,
@@ -49,6 +50,7 @@ const TABLES: Record<ImportTable, Parameters<typeof getTableColumns>[0]> = {
   exerciseSettings,
   calculationHistory,
   warmupRoutines,
+  waterLogs,
 };
 
 type Row = Record<string, unknown>;

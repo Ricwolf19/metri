@@ -10,9 +10,9 @@ export type ImportValidation =
 /** Versions this build can restore. Every bump so far only ADDS keys (v3: export-only
  * `progressPhotos` metadata; v4: the body and food tables; v5: exercise notes and calculator
  * history; v6: exercise settings; v7: export-only `progressCheckins` and the media rows' pose,
- * kind and check-in; v8: the lifter's own warm-up routines), so an older file is a valid newer
- * one minus those keys — they all import identically. */
-const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7, 8] as const;
+ * kind and check-in; v8: the lifter's own warm-up routines; v9: water and the `other` meal),
+ * so an older file is a valid newer one minus those keys — they all import identically. */
+const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 export const IMPORT_TABLES = [
   'exercises',
@@ -35,6 +35,7 @@ export const IMPORT_TABLES = [
   'exerciseSettings',
   'calculationHistory',
   'warmupRoutines',
+  'waterLogs',
 ] as const;
 
 export type ImportTable = (typeof IMPORT_TABLES)[number];
@@ -61,8 +62,9 @@ export const TRAINING_TABLES: readonly ImportTable[] = [
   'warmupRoutines',
 ];
 
-/** The Nutrition tab's share: the lifter's own foods and the diary (@see nutrition/food-import.ts). */
-export const FOOD_TABLES: readonly ImportTable[] = ['customFoods', 'foodLogs'];
+/** The Nutrition tab's share: the lifter's own foods, the diary and its water
+ * (@see nutrition/food-import.ts). */
+export const FOOD_TABLES: readonly ImportTable[] = ['customFoods', 'foodLogs', 'waterLogs'];
 
 /** `object` is a JSON object, never an array or null (a json column like `inputs`). */
 type FieldSpec = Record<string, 'string' | 'number' | 'array' | 'object' | readonly string[]>;
@@ -122,6 +124,7 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   exerciseSettings: { exerciseId: 'string' },
   calculationHistory: { calcId: 'string', inputs: 'object', primaryValue: 'string' },
   warmupRoutines: { kind: ['warmup', 'mobility'], name: 'string', steps: 'array' },
+  waterLogs: { date: 'string', ml: 'number' },
 };
 
 /**

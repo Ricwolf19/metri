@@ -6,6 +6,7 @@ import {
   planFoodImport,
   readFoodFile,
   rowSpans,
+  waterKey,
   type FileFood,
   type FoodEntry,
   type FoodFile,
@@ -45,6 +46,7 @@ describe('readFoodFile — CSV', () => {
       ],
       invalidRows: [],
       foods: [],
+      water: [],
     });
   });
 
@@ -120,7 +122,7 @@ describe('readFoodFile — CSV', () => {
   });
 
   it('reads an empty file, or a header alone, as nothing', () => {
-    const nothing = { entries: [], invalidRows: [], foods: [] };
+    const nothing = { entries: [], invalidRows: [], foods: [], water: [] };
     expect(read('')).toEqual(nothing);
     expect(read('date,meal,food,kcal\r\n')).toEqual(nothing);
   });
@@ -136,6 +138,70 @@ describe('readFoodFile — CSV', () => {
       'Whey shake',
     ]);
     expect(file.entries.map((e) => e.meal)).toContain('other');
+    expect(file.water).toEqual([{ row: 7, date: '2026-03-02', ml: 500 }]);
+  });
+});
+
+describe('readFoodFile — water', () => {
+  it('reads a drink as the date and water_ml alone, beside the food of the same file', () => {
+    const file = read(
+      'date,meal,food,grams,kcal,water_ml\n' +
+        '2026-03-02,lunch,Rice,150,195,\n' +
+        '2026-03-02,,,,,500\n' +
+        '2026-03-02,other,Water,,0,330\n' +
+        '2026-03-02,,agua,,,412.6',
+    );
+    expect(file.invalidRows).toEqual([]);
+    expect(file.entries.map((e) => e.name)).toEqual(['Rice']);
+    expect(file.water).toEqual([
+      { row: 3, date: '2026-03-02', ml: 500 },
+      { row: 4, date: '2026-03-02', ml: 330 },
+      { row: 5, date: '2026-03-02', ml: 413 },
+    ]);
+  });
+
+  it('reads a file of water alone, in Spanish too', () => {
+    const file = read('Fecha;Agua (ml)\r\n2026-03-02;1000\r\n2026-03-03;250,0');
+    expect(file.water.map((w) => [w.date, w.ml])).toEqual([
+      ['2026-03-02', 1000],
+      ['2026-03-03', 250],
+    ]);
+  });
+
+  // One or the other, never a guess: a food's calories beside water cannot be read as either.
+  it('names a row that is both a food and a drink, and a drink that does not hold', () => {
+    const file = read(
+      'date,meal,food,kcal,water_ml\n' +
+        '2026-03-02,breakfast,Coffee,5,250\n' +
+        '2026-03-02,,,,0\n' +
+        '2026-03-02,,,,9000\n' +
+        '2030-01-01,,,,250\n' +
+        '2026-03-02,,,,lots',
+    );
+    expect(file.water).toEqual([]);
+    expect(file.entries).toEqual([]);
+    expect(file.invalidRows).toEqual([2, 3, 4, 5, 6]);
+  });
+
+  it('reads water from a plain JSON list and from a metri export, after its diary', () => {
+    expect(read(JSON.stringify([{ date: '2026-03-02', water_ml: 250 }])).water).toEqual([
+      { row: 1, date: '2026-03-02', ml: 250 },
+    ]);
+    const doc = {
+      app: 'metri',
+      exportVersion: 9,
+      data: {
+        foodLogs: [{ date: '2026-03-02', meal: 'other', name: 'Shake', kcal: 120 }],
+        waterLogs: [
+          { id: 'w1', date: '2026-03-02', ml: 500 },
+          { id: 'w2', date: 'yesterday', ml: 500 },
+        ],
+      },
+    };
+    const file = read(JSON.stringify(doc));
+    expect(file.entries.map((e) => e.meal)).toEqual(['other']);
+    expect(file.water).toEqual([{ row: 2, date: '2026-03-02', ml: 500 }]);
+    expect(file.invalidRows).toEqual([3]);
   });
 });
 
@@ -226,7 +292,7 @@ describe('readFoodFile — JSON', () => {
     expect(file.invalidRows).toEqual([5]);
   });
 
-  it.each([2, 4, 8])('reads a version %i export', (exportVersion) => {
+  it.each([2, 4, 8, 9])('reads a version %i export', (exportVersion) => {
     const doc = {
       app: 'metri',
       exportVersion,
@@ -265,6 +331,7 @@ describe('planFoodImport', () => {
     entries,
     invalidRows: [],
     foods,
+    water: [],
   });
   const counter = () => {
     let n = 0;
@@ -292,6 +359,16 @@ describe('planFoodImport', () => {
     expect(planFoodImport(twice, [entryKey(entry())], [], counter()).entries).toHaveLength(1);
     const both = [entryKey(entry()), entryKey(entry())];
     expect(planFoodImport(twice, both, [], counter())).toMatchObject({ entries: [], skipped: 2 });
+  });
+
+  it('counts the water the same way: two glasses land once, then never again', () => {
+    const glass = { row: 2, date: '2026-03-02', ml: 250 };
+    const twice = { ...fileOf([]), water: [glass, { ...glass, row: 3 }] };
+    expect(planFoodImport(twice, [], [], counter()).water).toHaveLength(2);
+    expect(planFoodImport(twice, [], [], counter(), [waterKey(glass)])).toMatchObject({
+      water: [{ row: 3 }],
+      waterSkipped: 1,
+    });
   });
 
   it("reuses the lifter's own copy of a food, collapses the file's twins and relinks the entries", () => {

@@ -758,11 +758,12 @@ export const en = {
   'foodData.exportJson': 'Export JSON',
   'foodData.template': 'Get the CSV template',
   'foodData.columns':
-    'One row per entry: date (YYYY-MM-DD), meal (breakfast, lunch, dinner or snack), food, grams (optional), kcal, protein_g, carbs_g, fat_g, fiber_g (optional). Spanish headers, semicolons and decimal commas work too.',
+    'One row per entry: date (YYYY-MM-DD), meal (breakfast, lunch, dinner, snack or other), food, grams (optional), kcal, protein_g, carbs_g, fat_g, fiber_g (optional). A drink of water is a row with the date and water_ml alone. Spanish headers, semicolons and decimal commas work too.',
   'foodData.aiPromptBody':
     'Copy a ready-made prompt, paste it into any AI assistant, tell it what you ate, and it will write the CSV to import here.',
   'foodData.confirmTitle': 'Import food history?',
   'foodData.confirmNew': 'New entries: {n}',
+  'foodData.confirmWater': 'Water entries: {n}',
   'foodData.confirmRange': 'From {from} to {to}',
   'foodData.confirmDay': 'On {date}',
   'foodData.confirmSkipped': 'Already in your diary, skipped: {n}',
@@ -770,7 +771,7 @@ export const en = {
   'foodData.confirmBad': "Rows that can't be read: {rows}",
   'foodData.moreRows': '{rows} and {n} more',
   'foodData.badRowsHint':
-    'Each row needs a date as YYYY-MM-DD (not in the future), a meal (breakfast, lunch, dinner or snack), a food name and its kcal; amounts are plain numbers, zero or more.',
+    'Each row needs a date as YYYY-MM-DD (not in the future), a meal (breakfast, lunch, dinner, snack or other), a food name and its kcal; amounts are plain numbers, zero or more. A water row holds a date and water_ml, and no food or calories.',
   'foodData.confirmImport': 'Import',
   'foodData.nothingNewTitle': 'Nothing new to import',
   'foodData.nothingReadTitle': 'Nothing in that file could be read',
@@ -778,7 +779,9 @@ export const en = {
   'foodData.importedFoods':
     'Food history imported. New entries: {added}, already there: {skipped}, your own foods added: {foods}.',
   'foodData.errUnreadable': "That file isn't a food CSV or a metri export.",
-  'foodData.errColumns': 'That CSV needs at least the date, meal, food and kcal columns.',
+  'foodData.importedWater': 'Water entries added: {n}.',
+  'foodData.errColumns':
+    'That CSV needs at least the date, meal, food and kcal columns, or the date and water_ml.',
   'foodData.errEmpty': 'That file has no food entries.',
 
   // Printable documents (expo-print) — the metri.info body page's print format

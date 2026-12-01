@@ -43,15 +43,19 @@ export const useFoodImport = (userId: string, run: (work: () => void) => void) =
         return;
       }
       // New foods land in "My foods", a list the diary does not show: say so too.
-      toast.success(t(result.foods ? 'foodData.importedFoods' : 'foodData.imported', result));
+      const done = t(result.foods ? 'foodData.importedFoods' : 'foodData.imported', result);
+      toast.success(
+        result.water ? `${done} ${t('foodData.importedWater', { n: result.water })}` : done,
+      );
     });
 
   const review = (file: FoodFile) => {
     const plan = previewFoodImport(userId, file);
     const message = foodImportSummary(plan, file, { t, dateKey, style });
     // A new food of the lifter's own is news on its own: a file that brings only foods
-    // (its entries all logged already, or none at all) still has something to write.
-    if (plan.entries.length || plan.foods.length) {
+    // (its entries all logged already, or none at all) still has something to write. So is
+    // water: a file of drinks alone imports.
+    if (plan.entries.length || plan.foods.length || plan.water.length) {
       dialog.confirm({
         title: t('foodData.confirmTitle'),
         message,
@@ -61,7 +65,7 @@ export const useFoodImport = (userId: string, run: (work: () => void) => void) =
       return;
     }
     // Nothing would land: say why, with nothing to confirm.
-    const read = file.entries.length || file.foods.length;
+    const read = file.entries.length || file.foods.length || file.water.length;
     dialog.show({
       title: t(read ? 'foodData.nothingNewTitle' : 'foodData.nothingReadTitle'),
       message,
@@ -85,7 +89,8 @@ export const useFoodImport = (userId: string, run: (work: () => void) => void) =
     else if (
       !read.file.entries.length &&
       !read.file.invalidRows.length &&
-      !read.file.foods.length
+      !read.file.foods.length &&
+      !read.file.water.length
     ) {
       toast.info(t('foodData.errEmpty'));
     } else review(read.file);

@@ -18,7 +18,7 @@ describe('validateImport — envelope', () => {
     ['wrong app', doc({}, { app: 'other' }), 'invalid'],
     ['missing version', doc({}, { exportVersion: undefined }), 'invalid'],
     ['old version', doc({}, { exportVersion: 1 }), 'version'],
-    ['future version', doc({}, { exportVersion: 9 }), 'version'],
+    ['future version', doc({}, { exportVersion: 10 }), 'version'],
     ['data not an object', doc({}, { data: 'x' }), 'invalid'],
     ['table not an array', doc({ programs: {} }), 'invalid'],
   ])('rejects %s', (_, input, reason) => {
@@ -30,7 +30,7 @@ describe('validateImport — envelope', () => {
     expect(validateImport(doc())).toEqual({ ok: true });
   });
 
-  it.each([2, 3, 4, 5, 6, 7, 8])('accepts export version %i', (exportVersion) => {
+  it.each([2, 3, 4, 5, 6, 7, 8, 9])('accepts export version %i', (exportVersion) => {
     expect(validateImport(doc({}, { exportVersion }))).toEqual({ ok: true });
   });
 
@@ -47,6 +47,14 @@ describe('validateImport — envelope', () => {
       ok: false,
       issues: [{ table: 'foodLogs', index: 0, field: 'meal' }],
     });
+  });
+
+  it('accepts the drinks of a v9 file and names one without its amount', () => {
+    const drink = { id: 'w1', date: '2026-03-02', ml: 250 };
+    expect(validateImport(doc({ waterLogs: [drink] }, { exportVersion: 9 }))).toEqual({ ok: true });
+    expect(
+      validateImport(doc({ waterLogs: [{ id: 'w2', date: '2026-03-02' }] }, { exportVersion: 9 })),
+    ).toMatchObject({ ok: false, issues: [{ table: 'waterLogs', index: 0, field: 'ml' }] });
   });
 
   it('requires the exercise of a v6 setting', () => {

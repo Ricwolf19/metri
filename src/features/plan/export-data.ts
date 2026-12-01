@@ -21,13 +21,14 @@ import {
   userPrograms,
   users,
   warmupRoutines,
+  waterLogs,
   weekConfigs,
   workoutDayExercises,
   workoutDays,
   workoutLogs,
 } from '@/db/schema';
 
-export const EXPORT_VERSION = 8;
+export const EXPORT_VERSION = 9;
 
 /** What a file carries: everything (the full backup on /plan), or one module's tables —
  * @see TRAINING_TABLES / FOOD_TABLES in validate-import.ts, which the export tests hold these to. */
@@ -105,10 +106,11 @@ const trainingData = (userId: string) => {
   };
 };
 
-/** The Nutrition tab's tables: the lifter's own foods and every diary entry. */
+/** The Nutrition tab's tables: the lifter's own foods, every diary entry and every drink. */
 const foodData = (userId: string) => ({
   customFoods: db.select().from(customFoods).where(eq(customFoods.userId, userId)).all(),
   foodLogs: db.select().from(foodLogs).where(eq(foodLogs.userId, userId)).all(),
+  waterLogs: db.select().from(waterLogs).where(eq(waterLogs.userId, userId)).all(),
 });
 
 /** What only the full backup carries: body, reminders, calculator runs and the photo metadata. */
@@ -180,7 +182,8 @@ const profileOf = (userId: string) => {
  * ride on rows that were already exported. v7 adds export-only `progressCheckins` (the sittings
  * the photos and clips belong to) and each media row's check-in, kind, pose and clip length —
  * still metadata only, never a path or a file. v8 adds the lifter's own `warmupRoutines` (the
- * shipped ones are the app's, never the lifter's to carry). */
+ * shipped ones are the app's, never the lifter's to carry). v9 adds `waterLogs`, in the food
+ * scope, and a diary entry may be filed under the `other` meal. */
 export const buildExport = (userId: string, scope: ExportScope = 'all') => ({
   app: 'metri',
   exportVersion: EXPORT_VERSION,

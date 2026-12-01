@@ -21,7 +21,8 @@ jest.mock('@/features/plan/export', () => ({
 }));
 // The database stays out: the preview is the real plan against what the test says is logged.
 const mockPreview = jest.fn<(userId: string, file: FoodFile) => FoodImportPlan>();
-const mockImport = jest.fn<() => { added: number; skipped: number; foods: number }>();
+const mockImport =
+  jest.fn<() => { added: number; skipped: number; foods: number; water: number }>();
 jest.mock('../food-data.repo', () => ({
   previewFoodImport: (userId: string, file: FoodFile) => mockPreview(userId, file),
   importFoodFile: () => mockImport(),
@@ -88,6 +89,8 @@ describe('FoodDataCard', () => {
       entries: [],
       skipped: file.entries.length,
       foods: [],
+      water: [],
+      waterSkipped: 0,
     }));
 
     await pick(CSV);
@@ -106,7 +109,7 @@ describe('FoodDataCard', () => {
     mockPreview.mockImplementation((_userId, file) =>
       planFoodImport(file, file.entries.map(entryKey), [], () => 'id'),
     );
-    mockImport.mockReturnValue({ added: 0, skipped: 1, foods: 1 });
+    mockImport.mockReturnValue({ added: 0, skipped: 1, foods: 1, water: 0 });
 
     await pick(exportOf([entry]));
 
@@ -127,7 +130,7 @@ describe('FoodDataCard', () => {
 
   // A file of foods and no diary was refused as "no food entries".
   it('reads a file that holds only foods', async () => {
-    mockImport.mockReturnValue({ added: 0, skipped: 0, foods: 1 });
+    mockImport.mockReturnValue({ added: 0, skipped: 0, foods: 1, water: 0 });
 
     await pick(exportOf([]));
 
@@ -142,7 +145,13 @@ describe('FoodDataCard', () => {
   });
 
   it('says nothing is new when the file only repeats foods already saved', async () => {
-    mockPreview.mockImplementation(() => ({ entries: [], skipped: 0, foods: [] }));
+    mockPreview.mockImplementation(() => ({
+      entries: [],
+      skipped: 0,
+      foods: [],
+      water: [],
+      waterSkipped: 0,
+    }));
 
     await pick(exportOf([]));
 
@@ -152,12 +161,29 @@ describe('FoodDataCard', () => {
     expect(mockConfirm).not.toHaveBeenCalled();
   });
 
+  // Water rides in the same file: a file of drinks alone is something to import.
+  it('imports a file of water alone and says how much landed', async () => {
+    mockImport.mockReturnValue({ added: 0, skipped: 0, foods: 0, water: 2 });
+
+    await pick('date,water_ml\n2026-03-02,500\n2026-03-03,250');
+
+    await waitFor(() => expect(mockConfirm).toHaveBeenCalledTimes(1));
+    const [{ message, onConfirm }] = mockConfirm.mock.calls[0] as [
+      { message: string; onConfirm: () => void },
+    ];
+    expect(message).toContain('Water entries: 2');
+    onConfirm();
+    expect(mockToast.success).toHaveBeenCalledWith(
+      'Food history imported. New entries: 0, already there: 0. Water entries added: 2.',
+    );
+  });
+
   it('names a CSV without the columns it needs', async () => {
     await pick('day,what\n2026-03-02,oats');
 
     await waitFor(() =>
       expect(mockToast.error).toHaveBeenCalledWith(
-        'That CSV needs at least the date, meal, food and kcal columns.',
+        'That CSV needs at least the date, meal, food and kcal columns, or the date and water_ml.',
       ),
     );
     expect(mockConfirm).not.toHaveBeenCalled();

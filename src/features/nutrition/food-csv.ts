@@ -13,6 +13,10 @@ import { fold } from '@/lib/text';
  * numbers are read in `food-import.ts`). Writing is strict and machine-shaped:
  * comma, CRLF, the English header, dot decimals with no grouping, and a BOM so a
  * spreadsheet reads the accents as UTF-8.
+ *
+ * Water rides in the same file (2026-12-01): a row with `water_ml` and no food is one drink,
+ * its `meal`, `food`, `grams` and nutrients left empty — one file for the whole diary, and a
+ * column an older build simply does not read.
  */
 
 /** The columns, in the order the export and the template write them. */
@@ -26,12 +30,16 @@ export const FOOD_CSV_COLUMNS = [
   'carbs_g',
   'fat_g',
   'fiber_g',
+  'water_ml',
 ] as const;
 
 export type FoodCsvColumn = (typeof FOOD_CSV_COLUMNS)[number];
 
-/** A file must name these; every other column may be left out. */
+/** A file must name these to hold food; every other column may be left out. */
 export const REQUIRED_COLUMNS: readonly FoodCsvColumn[] = ['date', 'meal', 'food', 'kcal'];
+
+/** …or these, to hold only water. */
+export const WATER_COLUMNS: readonly FoodCsvColumn[] = ['date', 'water_ml'];
 
 // Header spellings, normalised by `headerKey`. A Map, not an object literal: a
 // header (or a JSON key) named `constructor` must not find Object's own.
@@ -77,6 +85,7 @@ const ALIASES = new Map<string, FoodCsvColumn>(
       ],
       ['fat_g', ['fat_g', 'fat', 'fats', 'grasa_g', 'grasa', 'grasas', 'grasas_g']],
       ['fiber_g', ['fiber_g', 'fiber', 'fibre', 'fibre_g', 'fibra_g', 'fibra']],
+      ['water_ml', ['water_ml', 'water', 'agua_ml', 'agua']],
     ] as const
   ).flatMap(([column, names]) => names.map((name) => [name, column] as const)),
 );
@@ -172,22 +181,50 @@ export type DiaryRow = Pick<
   'date' | 'meal' | 'name' | 'grams' | 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG'
 >;
 
-/** The diary as the CSV export writes it: the English header, then one row per entry. */
-export const diaryCsv = (rows: readonly DiaryRow[]): string =>
-  writeCsv([
-    FOOD_CSV_COLUMNS,
-    ...rows.map((r) => [
-      r.date,
-      r.meal,
-      r.name,
-      r.grams,
-      r.kcal,
-      r.proteinG,
-      r.carbsG,
-      r.fatG,
-      r.fiberG,
-    ]),
-  ]);
+export type WaterRow = { date: string; ml: number };
+
+const foodCells = (r: DiaryRow): Cell[] => [
+  r.date,
+  r.meal,
+  r.name,
+  r.grams,
+  r.kcal,
+  r.proteinG,
+  r.carbsG,
+  r.fatG,
+  r.fiberG,
+  null,
+];
+
+const waterCells = (r: WaterRow): Cell[] => [
+  r.date,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  r.ml,
+];
+
+/**
+ * The diary as the CSV export writes it: the English header, then one row per entry, day by
+ * day — each day's food in the order given (by meal, as `diaryRows` sorts it), then its water.
+ */
+export const diaryCsv = (rows: readonly DiaryRow[], water: readonly WaterRow[] = []): string => {
+  const byDay = new Map<string, Cell[][]>();
+  const push = (day: string, cells: Cell[]) => {
+    const list = byDay.get(day);
+    if (list) list.push(cells);
+    else byDay.set(day, [cells]);
+  };
+  for (const r of rows) push(r.date, foodCells(r));
+  for (const w of water) push(w.date, waterCells(w));
+  const days = [...byDay.keys()].sort();
+  return writeCsv([FOOD_CSV_COLUMNS, ...days.flatMap((day) => byDay.get(day) ?? [])]);
+};
 
 /** The template to fill: the header alone, exactly as the export writes it. */
 export const foodCsvTemplate = (): string => writeCsv([FOOD_CSV_COLUMNS]);

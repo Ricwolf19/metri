@@ -1,23 +1,25 @@
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { customFoods, foodLogs } from '@/db/schema';
+import { customFoods, foodLogs, waterLogs } from '@/db/schema';
 import { dayStartMs } from '@/lib/date';
 import { randomId } from '@/lib/crypto';
 
 import { MEALS } from './diary';
-import type { DiaryRow } from './food-csv';
+import type { DiaryRow, WaterRow } from './food-csv';
 import {
   dateSpan,
   entryKey,
   planFoodImport,
+  waterKey,
   type FoodFile,
   type FoodImportPlan,
 } from './food-import';
 
 type Reader = Pick<typeof db, 'select'>;
 
-/** The plan against what `userId` holds now: the diary over the file's days, and their own foods. */
+/** The plan against what `userId` holds now: the diary and the water over the file's days, and
+ * their own foods. */
 const planAgainst = (
   q: Reader,
   userId: string,
@@ -25,6 +27,21 @@ const planAgainst = (
   newId: () => string,
 ): FoodImportPlan => {
   const span = dateSpan(file.entries);
+  const waterSpan = dateSpan(file.water);
+  const drunk = waterSpan
+    ? q
+        .select({ date: waterLogs.date, ml: waterLogs.ml })
+        .from(waterLogs)
+        .where(
+          and(
+            eq(waterLogs.userId, userId),
+            gte(waterLogs.date, waterSpan.from),
+            lte(waterLogs.date, waterSpan.to),
+          ),
+        )
+        .all()
+        .map(waterKey)
+    : [];
   const logged = span
     ? q
         .select({
@@ -48,7 +65,7 @@ const planAgainst = (
   const own = file.foods.length
     ? q.select().from(customFoods).where(eq(customFoods.userId, userId)).all()
     : [];
-  return planFoodImport(file, logged, own, newId);
+  return planFoodImport(file, logged, own, newId, drunk);
 };
 
 /** What importing `file` would do right now — the confirm's numbers — without writing. */
@@ -64,7 +81,7 @@ export const previewFoodImport = (userId: string, file: FoodFile): FoodImportPla
 export const importFoodFile = (
   userId: string,
   file: FoodFile,
-): { added: number; skipped: number; foods: number } =>
+): { added: number; skipped: number; foods: number; water: number } =>
   db.transaction((tx) => {
     const plan = planAgainst(tx, userId, file, randomId);
     const now = new Date();
@@ -93,7 +110,24 @@ export const importFoodFile = (
         })
         .run();
     });
-    return { added: plan.entries.length, skipped: plan.skipped, foods: plan.foods.length };
+    plan.water.forEach((w, i) => {
+      tx.insert(waterLogs)
+        .values({
+          id: randomId(),
+          userId,
+          date: w.date,
+          ml: w.ml,
+          createdAt: new Date(dayStartMs(w.date) + i),
+          updatedAt: now,
+        })
+        .run();
+    });
+    return {
+      added: plan.entries.length,
+      skipped: plan.skipped + plan.waterSkipped,
+      foods: plan.foods.length,
+      water: plan.water.length,
+    };
   });
 
 const MEAL_ORDER = new Map(MEALS.map((meal, i) => [meal, i]));
@@ -122,3 +156,12 @@ export const diaryRows = (userId: string): DiaryRow[] =>
         a.date.localeCompare(b.date) ||
         (MEAL_ORDER.get(a.meal) ?? 0) - (MEAL_ORDER.get(b.meal) ?? 0),
     );
+
+/** Every drink for the CSV, by day, then the order it was logged. */
+export const waterRows = (userId: string): WaterRow[] =>
+  db
+    .select({ date: waterLogs.date, ml: waterLogs.ml })
+    .from(waterLogs)
+    .where(eq(waterLogs.userId, userId))
+    .orderBy(asc(waterLogs.date), asc(waterLogs.createdAt))
+    .all();

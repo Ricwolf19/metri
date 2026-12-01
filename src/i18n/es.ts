@@ -769,11 +769,12 @@ export const es: Record<TranslationKey, string> = {
   'foodData.exportJson': 'Exportar JSON',
   'foodData.template': 'Obtener la plantilla CSV',
   'foodData.columns':
-    'Una fila por registro: fecha (AAAA-MM-DD), comida (desayuno, comida, cena o colación), alimento, gramos (opcional), kcal, proteína, carbohidratos, grasa y fibra (opcional) en gramos. La plantilla trae los encabezados en inglés; también sirven en español, con punto y coma y coma decimal.',
+    'Una fila por registro: fecha (AAAA-MM-DD), comida (desayuno, comida, cena, colación u otros), alimento, gramos (opcional), kcal, proteína, carbohidratos, grasa y fibra (opcional) en gramos. Un vaso de agua es una fila con la fecha y water_ml nada más. La plantilla trae los encabezados en inglés; también sirven en español, con punto y coma y coma decimal.',
   'foodData.aiPromptBody':
     'Copia un prompt listo, pégalo en cualquier asistente de IA, cuéntale qué comiste y escribirá el CSV para importar aquí.',
   'foodData.confirmTitle': '¿Importar historial de comidas?',
   'foodData.confirmNew': 'Registros nuevos: {n}',
+  'foodData.confirmWater': 'Registros de agua: {n}',
   'foodData.confirmRange': 'Del {from} al {to}',
   'foodData.confirmDay': 'El {date}',
   'foodData.confirmSkipped': 'Ya están en tu diario, se omiten: {n}',
@@ -781,7 +782,7 @@ export const es: Record<TranslationKey, string> = {
   'foodData.confirmBad': 'Filas que no se pueden leer: {rows}',
   'foodData.moreRows': '{rows} y {n} más',
   'foodData.badRowsHint':
-    'Cada fila necesita una fecha AAAA-MM-DD (no futura), una comida (desayuno, comida, cena o colación), el nombre del alimento y sus kcal; las cantidades son números de cero en adelante.',
+    'Cada fila necesita una fecha AAAA-MM-DD (no futura), una comida (desayuno, comida, cena, colación u otros), el nombre del alimento y sus kcal; las cantidades son números de cero en adelante. Una fila de agua lleva la fecha y water_ml, sin alimento ni calorías.',
   'foodData.confirmImport': 'Importar',
   'foodData.nothingNewTitle': 'No hay nada nuevo que importar',
   'foodData.nothingReadTitle': 'No se pudo leer nada de ese archivo',
@@ -789,8 +790,9 @@ export const es: Record<TranslationKey, string> = {
   'foodData.importedFoods':
     'Historial importado. Registros nuevos: {added}, ya estaban: {skipped}, alimentos propios agregados: {foods}.',
   'foodData.errUnreadable': 'Ese archivo no es un CSV de comidas ni una exportación de metri.',
+  'foodData.importedWater': 'Registros de agua agregados: {n}.',
   'foodData.errColumns':
-    'Ese CSV necesita al menos las columnas de fecha, comida, alimento y kcal.',
+    'Ese CSV necesita al menos las columnas de fecha, comida, alimento y kcal, o la fecha y water_ml.',
   'foodData.errEmpty': 'Ese archivo no tiene registros de comida.',
 
   // Documentos imprimibles (expo-print) — el formato de impresión de la página de cuerpo de metri.info

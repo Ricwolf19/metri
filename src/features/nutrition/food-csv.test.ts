@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { columnOf, diaryCsv, foodCsvTemplate, readCsv, type DiaryRow } from './food-csv';
 
-const HEADER = 'date,meal,food,grams,kcal,protein_g,carbs_g,fat_g,fiber_g';
+const HEADER = 'date,meal,food,grams,kcal,protein_g,carbs_g,fat_g,fiber_g,water_ml';
 
 describe('readCsv', () => {
   it('keeps delimiters, doubled quotes and line breaks inside a quoted field', () => {
@@ -101,9 +101,22 @@ describe('diaryCsv', () => {
   it('writes the English header, machine numbers, and quotes only what needs them', () => {
     expect(diaryCsv(rows)).toBe(
       `\uFEFF${HEADER}\r\n` +
-        '2026-03-02,lunch,"Chicken breast, grilled",150,248,46.5,0,5.4,0\r\n' +
-        '2026-03-02,snack,"Bar ""max""",,210,20,22.25,7,3\r\n',
+        '2026-03-02,lunch,"Chicken breast, grilled",150,248,46.5,0,5.4,0,\r\n' +
+        '2026-03-02,snack,"Bar ""max""",,210,20,22.25,7,3,\r\n',
     );
+  });
+
+  it("writes each day's water after its food, a drink as the date and its ml alone", () => {
+    const water = [
+      { date: '2026-03-01', ml: 500 },
+      { date: '2026-03-02', ml: 250 },
+    ];
+    expect(diaryCsv(rows, water).split('\r\n').slice(1, -1)).toEqual([
+      '2026-03-01,,,,,,,,,500',
+      '2026-03-02,lunch,"Chicken breast, grilled",150,248,46.5,0,5.4,0,',
+      '2026-03-02,snack,"Bar ""max""",,210,20,22.25,7,3,',
+      '2026-03-02,,,,,,,,,250',
+    ]);
   });
 
   it('reads back as it was written', () => {

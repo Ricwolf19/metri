@@ -21,6 +21,7 @@ import {
   userPrograms,
   users,
   warmupRoutines,
+  waterLogs,
   weekConfigs,
   workoutDayExercises,
   workoutDays,
@@ -178,7 +179,7 @@ describe('buildExport — data freedom guarantees', () => {
 
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
 
-    expect(doc.exportVersion).toBe(8);
+    expect(doc.exportVersion).toBe(9);
     expect(doc.data.progressPhotos).toHaveLength(1);
     const [photo] = doc.data.progressPhotos;
     // The weight/date timeline is extractable...
@@ -436,6 +437,30 @@ describe('importUserData — food tables', () => {
     const [log] = db.select().from(foodLogs).where(eq(foodLogs.userId, U2)).all();
     expect(log.foodId).toBe('catalog:chicken-breast');
   });
+
+  it('carries the water and an Other entry of a v9 backup to the importer', () => {
+    db.delete(waterLogs).run();
+    db.insert(waterLogs).values({ id: 'w-src', userId: U1, date: '2026-09-20', ml: 500 }).run();
+    db.insert(foodLogs)
+      .values({
+        id: 'l-o',
+        userId: U1,
+        date: '2026-09-20',
+        meal: 'other',
+        name: 'Shake',
+        kcal: 120,
+      })
+      .run();
+
+    const summary = importUserData(U2, JSON.parse(JSON.stringify(buildExport(U1))));
+
+    expect(summary.waterLogs).toBe(1);
+    const [drink] = db.select().from(waterLogs).where(eq(waterLogs.userId, U2)).all();
+    expect(drink).toMatchObject({ date: '2026-09-20', ml: 500 });
+    expect(drink.id).not.toBe('w-src');
+    const [log] = db.select().from(foodLogs).where(eq(foodLogs.userId, U2)).all();
+    expect(log.meal).toBe('other');
+  });
 });
 
 describe('importUserData — local-only tables (v5)', () => {
@@ -516,7 +541,7 @@ describe('importUserData — local-only tables (v5)', () => {
       ])
       .run();
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
-    expect(doc.exportVersion).toBe(8);
+    expect(doc.exportVersion).toBe(9);
     expect(validateImport(doc)).toEqual({ ok: true });
 
     const summary = importUserData(U2, doc);
@@ -839,6 +864,7 @@ describe('timestamps a file gets wrong', () => {
       exerciseSettings,
       calculationHistory,
       warmupRoutines,
+      waterLogs,
     };
     for (const table of IMPORT_TABLES) {
       const kept = Object.entries(getTableColumns(SCHEMA[table]))

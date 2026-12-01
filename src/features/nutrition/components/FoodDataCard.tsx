@@ -7,15 +7,15 @@ import { useShareExport, writeCacheFile } from '@/lib/file-transfer';
 import { useBlockingTask } from '@/lib/useBlockingTask';
 
 import { diaryCsv, foodCsvTemplate } from '../food-csv';
-import { diaryRows } from '../food-data.repo';
+import { diaryRows, waterRows } from '../food-data.repo';
 import { useFoodImport } from '../useFoodImport';
 
 const TEMPLATE_FILE = 'metri-food-template.csv';
 
 /**
  * The Nutrition tab's own data, near its end: a food history in from a CSV or JSON
- * file (a spreadsheet, another app, an assistant, a metri export — only its food is
- * read), the diary out as either, and the CSV template to fill. What a file holds is
+ * file (a spreadsheet, another app, an assistant, a metri export — only its food and
+ * water are read), the diary and its water out as either, and the CSV template to fill. What a file holds is
  * shown before anything is written — the new entries, their days, what is already
  * logged, the lifter's own foods, the rows that cannot be read — then written behind
  * the overlay (`useFoodImport`); this card lays out the actions and hosts the overlay.
@@ -30,7 +30,11 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
     blocking.start(
       'exporting',
       shareExport(
-        () => writeCacheFile(exportFileName('food', 'csv'), diaryCsv(diaryRows(userId))),
+        () =>
+          writeCacheFile(
+            exportFileName('food', 'csv'),
+            diaryCsv(diaryRows(userId), waterRows(userId)),
+          ),
         'csv',
         t('foodData.exportCsv'),
       ),

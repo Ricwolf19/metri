@@ -3,8 +3,9 @@ import { validateImport } from '@/features/plan/validate-import';
 import { listSeparator, type NumberStyle } from '@/lib/number-format';
 import { fold } from '@/lib/text';
 
-import { columnOf, readCsv, REQUIRED_COLUMNS, type FoodCsvColumn } from './food-csv';
+import { columnOf, readCsv, REQUIRED_COLUMNS, WATER_COLUMNS, type FoodCsvColumn } from './food-csv';
 import { FOODS } from './foods.data';
+import { MAX_WATER_ML } from './water';
 
 /**
  * A food history file, from its text to what an import would write — pure, so the
@@ -17,10 +18,20 @@ import { FOODS } from './foods.data';
  * Every row is untrusted: a real day not after today, a known meal, a name, and
  * finite numbers under caps no real diary reaches. A row that fails is named by
  * its number, never imported, never fatal to the rest.
+ *
+ * Water comes in the same files: a row whose `water_ml` holds an amount and that names no
+ * food (or names water itself) and no energy is one drink; a row that fills both a food's
+ * calories and `water_ml` cannot be read, since it would be one or the other by a guess.
  */
 
 /** Past these, a row is a broken file rather than a big meal. */
-const LIMIT = { name: 120, grams: 10_000, kcal: 10_000, macro: 1_000 } as const;
+const LIMIT = {
+  name: 120,
+  grams: 10_000,
+  kcal: 10_000,
+  macro: 1_000,
+  waterMl: MAX_WATER_ML,
+} as const;
 
 /** No diary predates it: an earlier year is a typo ("0026-03-02"), not history. */
 const FIRST_YEAR = 1900;
@@ -50,11 +61,21 @@ export type FileFood = Pick<
   'id' | 'name' | 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG' | 'servingG'
 >;
 
+/** One drink, as `water_logs` stores it. */
+export type WaterEntry = {
+  /** Its place in the file, as a food entry's. */
+  row: number;
+  date: string;
+  /** Whole millilitres. */
+  ml: number;
+};
+
 export type FoodFile = {
   entries: FoodEntry[];
   /** Rows that hold something but cannot be read, by number. */
   invalidRows: number[];
   foods: FileFood[];
+  water: WaterEntry[];
 };
 
 export type FoodRead =
@@ -168,6 +189,47 @@ const toEntry = (
   };
 };
 
+/** What a water row may name as its food: nothing, or water itself. */
+const WATER_NAMES = new Set(['water', 'agua']);
+
+const blank = (v: unknown): boolean => v == null || (typeof v === 'string' && v.trim() === '');
+
+/** Holds a number other than zero — or something that is not a number at all. */
+const someAmount = (v: unknown): boolean => {
+  const n = amount(v);
+  return n != null && n !== 0;
+};
+
+/**
+ * A row's water: undefined when the row gives none (it is a food row), null when it gives
+ * water but cannot be read as one drink — a food's calories beside it, a name other than
+ * water, a day or an amount that does not hold.
+ */
+const toWater = (raw: RawEntry, row: number, today: string): WaterEntry | null | undefined => {
+  if (blank(raw.water_ml)) return undefined;
+  const name = typeof raw.food === 'string' ? fold(raw.food).trim() : '';
+  const nutrients = [raw.kcal, raw.protein_g, raw.carbs_g, raw.fat_g, raw.fiber_g];
+  if ((name && !WATER_NAMES.has(name)) || nutrients.some(someAmount)) return null;
+  const date = dayOf(raw.date, today);
+  const ml = amount(raw.water_ml);
+  if (!date || ml == null || !(ml >= 1) || ml > LIMIT.waterMl) return null;
+  return { row, date, ml: Math.round(ml) };
+};
+
+/** One row of a CSV or a plain list into the file: an entry, a drink, or a row that cannot be read. */
+const addRow = (file: FoodFile, raw: RawEntry, row: number, today: string): void => {
+  const water = toWater(raw, row, today);
+  if (water) file.water.push(water);
+  else if (water === null) file.invalidRows.push(row);
+  else {
+    const entry = toEntry(raw, row, today, null);
+    if (entry) file.entries.push(entry);
+    else file.invalidRows.push(row);
+  }
+};
+
+const emptyFile = (): FoodFile => ({ entries: [], invalidRows: [], foods: [], water: [] });
+
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -175,39 +237,37 @@ const fromCsv = (text: string, today: string): FoodRead => {
   const records = readCsv(text);
   const isBlank = (fields: string[]) => fields.every((f) => f.trim() === '');
   const headerAt = records.findIndex((r) => !isBlank(r.fields));
-  if (headerAt < 0) return { ok: true, file: { entries: [], invalidRows: [], foods: [] } };
+  if (headerAt < 0) return { ok: true, file: emptyFile() };
   const columns = records[headerAt].fields.map(columnOf);
-  if (!REQUIRED_COLUMNS.every((c) => columns.includes(c))) return { ok: false, reason: 'columns' };
+  const holds = (needed: readonly FoodCsvColumn[]) => needed.every((c) => columns.includes(c));
+  if (!holds(REQUIRED_COLUMNS) && !holds(WATER_COLUMNS)) return { ok: false, reason: 'columns' };
 
-  const file: FoodFile = { entries: [], invalidRows: [], foods: [] };
+  const file = emptyFile();
   for (const record of records.slice(headerAt + 1)) {
     if (isBlank(record.fields)) continue;
     const raw: RawEntry = {};
     columns.forEach((column, i) => {
       if (column && !(column in raw)) raw[column] = record.fields[i];
     });
-    const entry = toEntry(raw, record.row, today, null);
-    if (entry) file.entries.push(entry);
-    else file.invalidRows.push(record.row);
+    addRow(file, raw, record.row, today);
   }
   return { ok: true, file };
 };
 
 /** A plain list: each entry's keys read like the CSV's headers (`protein_g`, `proteína`, `proteinG`). */
 const fromList = (items: unknown[], today: string): FoodFile => {
-  const file: FoodFile = { entries: [], invalidRows: [], foods: [] };
+  const file = emptyFile();
   items.forEach((item, i) => {
-    let entry: FoodEntry | null = null;
-    if (isObject(item)) {
-      const raw: RawEntry = {};
-      for (const [key, value] of Object.entries(item)) {
-        const column = columnOf(key);
-        if (column && !(column in raw)) raw[column] = value;
-      }
-      entry = toEntry(raw, i + 1, today, null);
+    if (!isObject(item)) {
+      file.invalidRows.push(i + 1);
+      return;
     }
-    if (entry) file.entries.push(entry);
-    else file.invalidRows.push(i + 1);
+    const raw: RawEntry = {};
+    for (const [key, value] of Object.entries(item)) {
+      const column = columnOf(key);
+      if (column && !(column in raw)) raw[column] = value;
+    }
+    addRow(file, raw, i + 1, today);
   });
   return file;
 };
@@ -227,12 +287,13 @@ const toFood = (item: unknown): FileFood | null => {
 };
 
 /** A metri export's food tables. A diary entry keeps its link to a catalogue food or to one of
- * the file's own foods; a link to anything else (a food deleted before the export) drops. */
+ * the file's own foods; a link to anything else (a food deleted before the export) drops. Its
+ * water (v9) is numbered after the diary entries: the file's place, in one count. */
 const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
   const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
   const foods = list(data.customFoods).flatMap((f) => toFood(f) ?? []);
   const known = new Set(foods.map((f) => f.id));
-  const file: FoodFile = { entries: [], invalidRows: [], foods };
+  const file: FoodFile = { ...emptyFile(), foods };
   list(data.foodLogs).forEach((item, i) => {
     let entry: FoodEntry | null = null;
     if (isObject(item)) {
@@ -258,6 +319,15 @@ const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
     }
     if (entry) file.entries.push(entry);
     else file.invalidRows.push(i + 1);
+  });
+  const after = list(data.foodLogs).length;
+  list(data.waterLogs).forEach((item, i) => {
+    const row = after + i + 1;
+    const water = isObject(item)
+      ? toWater({ date: item.date, water_ml: item.ml }, row, today)
+      : null;
+    if (water) file.water.push(water);
+    else file.invalidRows.push(row);
   });
   return file;
 };
@@ -304,6 +374,10 @@ export const entryKey = (e: Keyed): string =>
 const foodKey = (f: Omit<FileFood, 'id'>): string =>
   [nameKey(f.name), f.kcal, f.proteinG, f.carbsG, f.fatG, f.fiberG, f.servingG].join('|');
 
+/** The water duplicate test: the same day and amount. */
+export const waterKey = (w: Pick<WaterEntry, 'date' | 'ml'>): string =>
+  `${w.date}|${Math.round(w.ml)}`;
+
 export type FoodImportPlan = {
   /** What lands, each with the id of the food it links to (if any) as it will be stored. */
   entries: FoodEntry[];
@@ -311,6 +385,31 @@ export type FoodImportPlan = {
   skipped: number;
   /** The file's own foods to create, with their new ids. */
   foods: FileFood[];
+  /** The drinks that land. */
+  water: WaterEntry[];
+  /** Drinks the diary already holds. */
+  waterSkipped: number;
+};
+
+/** What of `items` is new against `held` (keys, a copy each): COUNTED, never collapsed. */
+const counted = <T>(
+  items: readonly T[],
+  held: readonly string[],
+  key: (item: T) => string,
+): { fresh: T[]; skipped: number } => {
+  const have = new Map<string, number>();
+  for (const k of held) have.set(k, (have.get(k) ?? 0) + 1);
+  const fresh: T[] = [];
+  let skipped = 0;
+  for (const item of items) {
+    const k = key(item);
+    const copies = have.get(k) ?? 0;
+    if (copies > 0) {
+      have.set(k, copies - 1);
+      skipped += 1;
+    } else fresh.push(item);
+  }
+  return { fresh, skipped };
 };
 
 /**
@@ -320,16 +419,15 @@ export type FoodImportPlan = {
  * one by one) both land the first time instead of one being lost on the way through an
  * export. The file's own foods are reused when the lifter already has one with the same
  * name and values (and the file's twins collapse), so a re-import never doubles "My foods".
+ * Water is counted the same way against what was drunk (`drunk`, `waterKey`s).
  */
 export const planFoodImport = (
   file: FoodFile,
   logged: readonly string[],
   own: readonly FileFood[],
   newId: () => string,
+  drunk: readonly string[] = [],
 ): FoodImportPlan => {
-  const have = new Map<string, number>();
-  for (const key of logged) have.set(key, (have.get(key) ?? 0) + 1);
-
   const byKey = new Map(own.map((f) => [foodKey(f), f.id]));
   const foodIds = new Map<string, string>();
   const foods: FileFood[] = [];
@@ -344,19 +442,19 @@ export const planFoodImport = (
     foodIds.set(f.id, id);
   }
 
-  const entries: FoodEntry[] = [];
-  let skipped = 0;
-  for (const e of file.entries) {
-    const key = entryKey(e);
-    const copies = have.get(key) ?? 0;
-    if (copies > 0) {
-      have.set(key, copies - 1);
-      skipped += 1;
-    } else {
-      entries.push({ ...e, foodId: e.foodId && (foodIds.get(e.foodId) ?? e.foodId) });
-    }
-  }
-  return { entries, skipped, foods };
+  const food = counted(file.entries, logged, entryKey);
+  const entries = food.fresh.map((e) => ({
+    ...e,
+    foodId: e.foodId && (foodIds.get(e.foodId) ?? e.foodId),
+  }));
+  const water = counted(file.water, drunk, waterKey);
+  return {
+    entries,
+    skipped: food.skipped,
+    foods,
+    water: water.fresh,
+    waterSkipped: water.skipped,
+  };
 };
 
 /** First and last day of a set of entries ('YYYY-MM-DD' sorts as text); null when empty. */

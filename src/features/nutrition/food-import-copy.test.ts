@@ -43,12 +43,15 @@ const file = (over: Partial<FoodFile> = {}): FoodFile => ({
   entries: [],
   invalidRows: [],
   foods: [],
+  water: [],
   ...over,
 });
 const plan = (over: Partial<FoodImportPlan> = {}): FoodImportPlan => ({
   entries: [],
   skipped: 0,
   foods: [],
+  water: [],
+  waterSkipped: 0,
   ...over,
 });
 

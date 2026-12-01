@@ -12,9 +12,10 @@ type FoodImportCopy = {
 };
 
 /**
- * The food import's confirm, one fact a line: what lands and when, what is already logged,
- * the lifter's own foods it adds, and the rows that cannot be read with what a row needs. The
- * same lines say why a file with nothing to write has nothing. Pure: no render to test it.
+ * The food import's confirm, one fact a line: what lands and when (food, then water), what is
+ * already logged, the lifter's own foods it adds, and the rows that cannot be read with what a
+ * row needs. The same lines say why a file with nothing to write has nothing. Pure: no render
+ * to test it.
  */
 export const foodImportSummary = (
   plan: FoodImportPlan,
@@ -23,7 +24,8 @@ export const foodImportSummary = (
 ): string => {
   const lines: string[] = [];
   if (plan.entries.length) lines.push(t('foodData.confirmNew', { n: plan.entries.length }));
-  const span = dateSpan(plan.entries);
+  if (plan.water.length) lines.push(t('foodData.confirmWater', { n: plan.water.length }));
+  const span = dateSpan([...plan.entries, ...plan.water]);
   if (span) {
     lines.push(
       span.from === span.to
@@ -31,7 +33,8 @@ export const foodImportSummary = (
         : t('foodData.confirmRange', { from: dateKey(span.from), to: dateKey(span.to) }),
     );
   }
-  if (plan.skipped) lines.push(t('foodData.confirmSkipped', { n: plan.skipped }));
+  const skipped = plan.skipped + plan.waterSkipped;
+  if (skipped) lines.push(t('foodData.confirmSkipped', { n: skipped }));
   if (plan.foods.length) lines.push(t('foodData.confirmFoods', { n: plan.foods.length }));
   if (file.invalidRows.length) {
     const { text, more } = rowSpans(file.invalidRows, style);
