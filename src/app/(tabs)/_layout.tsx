@@ -2,7 +2,7 @@ import { Redirect, Tabs, useRouter } from 'expo-router';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useEffect, useRef } from 'react';
 
-import { AppleIcon, CompassIcon, DumbbellIcon, HomeIcon, MetriIcon } from '@/components/icons';
+import { AppleIcon, DumbbellIcon, HomeIcon, MetriIcon } from '@/components/icons';
 import { TabBar } from '@/components/TabBar';
 import { tabIcon } from '@/components/TabBarIcon';
 import { useDialog } from '@/components/ui';
@@ -95,6 +95,9 @@ const TabsLayout = () => {
 
   return (
     <SpotlightProvider>
+      {/* Four tabs for the daily work (owner's call, 2026-12-01: five icons with
+          five names read as clutter). The knowledge base left the bar for a
+          nested screen, `/explore`, one tap from the book in every tab's header. */}
       <Tabs
         // Docked, in the layout under the screens (`TabBar`): never hides.
         tabBar={(props) => <TabBar {...props} />}
@@ -103,11 +106,11 @@ const TabsLayout = () => {
           animation: 'shift',
           // Lazy mounting made the user watch each section's first render — the
           // entrance animation plus live queries landing a frame late read as a
-          // layout jump. Queries are local SQLite, so mounting all five up
+          // layout jump. Queries are local SQLite, so mounting all four up
           // front is cheap and every tab opens already settled.
           lazy: false,
           // Inactive tabs stop re-rendering (react-native-screens suspends
-          // them) so a tab switch commits one tree, not five. Tried with the
+          // them) so a tab switch commits one tree, not four. Tried with the
           // global `enableFreeze(true)` on 2026-10-17 and reverted: a cold
           // launch painted nothing after the splash — the cause was every
           // section sitting in an effect-started fade (`FadeInUp`), which is
@@ -141,13 +144,6 @@ const TabsLayout = () => {
           options={{
             title: t('tab.nutrition'),
             tabBarIcon: tabIcon(AppleIcon),
-          }}
-        />
-        <Tabs.Screen
-          name="explore"
-          options={{
-            title: t('tab.explore'),
-            tabBarIcon: tabIcon(CompassIcon),
           }}
         />
       </Tabs>

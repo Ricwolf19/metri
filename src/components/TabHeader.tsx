@@ -6,13 +6,13 @@ import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
 
 import { HeaderMenu } from './HeaderMenu';
-import { FlaskIcon, HelpIcon } from './icons';
+import { BookIcon, FlaskIcon } from './icons';
 import { SyncAvatar } from './SyncAvatar';
 import { IconButton } from './ui/IconButton';
 import { CONTROL_FONT_SCALE, LARGE_TITLE, LEAD_TEXT } from './ui/typography';
 
-/** The help glyph, as quiet as the gear beside it (ink-300). */
-const HELP_GLYPH = tokenHex('--ink-300');
+/** The book, as quiet as the gear beside it (ink-300). */
+const BOOK_GLYPH = tokenHex('--ink-300');
 
 type Props = {
   /** The tab's name: one line, shrinking to fit beside the controls rather than wrapping. */
@@ -23,11 +23,13 @@ type Props = {
 
 /**
  * A tab screen's first block: its title, and beside it what a tab carries in
- * place of a top bar — the avatar in its sync ring, the beta flask, the quick
- * answers and the menu (last, where its dropdown hangs). A tab has NO top
- * bar: its navigation is the docked bar at the bottom, and this row scrolls
- * away with the content, the way Material's and iOS's large titles do, so the
- * page gets its height back. The floating pill it replaces hid on scroll and
+ * place of a top bar — the avatar in its sync ring, the beta flask, the book
+ * that opens the knowledge base (`/explore`, the quick answers its first
+ * entry: owner's call, 2026-12-01, when it left the tab bar) and the menu
+ * (last, where its dropdown hangs). A tab has NO top bar: its navigation is
+ * the docked bar at the bottom, and this row scrolls away with the content,
+ * the way Material's and iOS's large titles do, so the page gets its height
+ * back. The floating pill it replaces hid on scroll and
  * cost every tab a 66 dp spacer for four buttons.
  */
 export const TabHeader = ({ title, subtitle }: Props) => {
@@ -60,9 +62,9 @@ export const TabHeader = ({ title, subtitle }: Props) => {
             <FlaskIcon color={brand} size={17} />
           </Pressable>
           <IconButton
-            icon={<HelpIcon color={HELP_GLYPH} size={18} />}
-            onPress={() => router.push('/faq')}
-            accessibilityLabel={t('faq.title')}
+            icon={<BookIcon color={BOOK_GLYPH} size={18} />}
+            onPress={() => router.push('/explore')}
+            accessibilityLabel={t('explore.title')}
           />
           <HeaderMenu />
         </View>

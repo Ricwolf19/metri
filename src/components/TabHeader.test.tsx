@@ -42,12 +42,12 @@ describe('TabHeader', () => {
   });
 
   // A tab has no top bar: its title row carries what the floating pill held.
-  it('puts the tab’s title beside the avatar, the beta flask, the answers and the menu', async () => {
+  it('puts the tab’s title beside the avatar, the beta flask, the guides and the menu', async () => {
     await renderWithProviders(<TabHeader title="Nutrition" subtitle="What you ate today." />);
     expect(screen.getByRole('header').props.children).toBe('Nutrition');
     expect(screen.getByText('What you ate today.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sync status' })).toBeTruthy();
-    for (const name of ['Beta program', 'Quick answers', 'More options']) {
+    for (const name of ['Beta program', 'Guides & tools', 'More options']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
     // The menu comes last: its dropdown hangs from the row's trailing edge.
@@ -64,10 +64,12 @@ describe('TabHeader', () => {
     expect(title.props.adjustsFontSizeToFit).toBe(true);
   });
 
-  it('opens the beta panel and the quick answers', async () => {
+  // The knowledge base left the tab bar (2026-12-01): every tab's book opens it, and the
+  // quick answers that glyph used to open are its first entry.
+  it('opens the beta panel and the knowledge base', async () => {
     await renderWithProviders(<TabHeader title="Home" />);
     await fireEvent.press(screen.getByRole('button', { name: 'Beta program' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Quick answers' }));
-    expect(mockPush.mock.calls).toEqual([['/beta'], ['/faq']]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Guides & tools' }));
+    expect(mockPush.mock.calls).toEqual([['/beta'], ['/explore']]);
   });
 });

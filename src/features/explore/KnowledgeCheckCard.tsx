@@ -8,7 +8,7 @@ import { openExternal } from '@/lib/open-external';
 import { useTheme } from '@/theme/theme-context';
 
 /**
- * Explore's entry to the knowledge check, which lives on metri.info: the app
+ * The knowledge base's entry to the knowledge check, which lives on metri.info: the app
  * only opens the page in the browser (the in-app quiz was removed on
  * 2026-10-20 — one place to keep the questions current).
  */
@@ -17,7 +17,7 @@ export const KnowledgeCheckCard = () => {
   const { locale } = useI18n();
   const { brand, brandContrast } = useTheme();
   return (
-    <PressableScale onPress={() => openExternal(quizUrl(locale))} className="mt-5">
+    <PressableScale onPress={() => openExternal(quizUrl(locale))}>
       <Card className="flex-row items-center">
         <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand">
           <BookIcon color={brandContrast} size={20} />

@@ -139,7 +139,6 @@ export const en = {
   'tab.home': 'Home',
   'tab.train': 'Train',
   'tab.metrics': 'Metrics',
-  'tab.explore': 'Explore',
   'ann.seeMore': 'See details',
   'ann.dismiss': 'Got it',
   'menu.notifications': 'Notifications',
@@ -882,6 +881,9 @@ export const en = {
   'metrics.streak': 'Streak',
   'metrics.days': 'days',
   'metrics.weekVolume': 'This week',
+  // The knowledge base (`/explore`), opened from the book in every tab's header
+  'explore.title': 'Guides & tools',
+  'explore.faqBody': 'The sync ring, the plans, the web and the app, and how to send feedback.',
   'explore.searchPh': 'Search',
   'explore.noResults': 'No results. Try another term.',
   'explore.topicTraining': 'Training',

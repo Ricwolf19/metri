@@ -38,7 +38,8 @@ const SCREENS: { id: string; key: TranslationKey; href: Href }[] = [
   { id: 'train', key: 'tab.train', href: '/training' },
   { id: 'metrics', key: 'tab.metrics', href: '/metrics' },
   { id: 'nutrition', key: 'tab.nutrition', href: '/nutrition' },
-  { id: 'explore', key: 'tab.explore', href: '/explore' },
+  // The knowledge base: a nested screen since it left the tab bar (2026-12-01).
+  { id: 'explore', key: 'explore.title', href: '/explore' },
   { id: 'library', key: 'exercise.library', href: '/training/exercises' },
   { id: 'warmups', key: 'warmup.title', href: '/training/warmups' },
   { id: 'history', key: 'training.sessions', href: '/training/history' },

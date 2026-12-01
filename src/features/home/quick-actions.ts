@@ -8,7 +8,7 @@ import type { Locale } from '@/i18n';
 
 /**
  * Quick-access catalogue: every calculator and guide (generated from the same
- * sources Explore renders) plus the extras — the user pins any of them to Home.
+ * sources the knowledge base renders) plus the extras — the user pins any of them to Home.
  * Ids are stable (`calc-<id>`, `doc-<slug>`) and persisted in MMKV; never
  * reuse or rename one.
  */
@@ -35,13 +35,17 @@ const LEGACY_IDS: Record<string, string> = {
   ffmi: 'calc-ffmi',
 };
 
-/** What Home shows until the user customizes: the four starter guides + the exercise library. */
+/**
+ * What Home shows until the user customizes: the four starter guides, the exercise library and
+ * the knowledge base they come from — off the tab bar since 2026-12-01, so Home links it whole.
+ */
 export const DEFAULT_PINNED = [
   'doc-welcome',
   'doc-measuring-progress',
   'doc-macros',
   'doc-progressive-overload',
   'exercises',
+  'explore',
 ];
 
 export const getQuickActions = (locale: Locale): QuickAction[] => [
@@ -72,6 +76,14 @@ export const getQuickActions = (locale: Locale): QuickAction[] => [
     title: locale === 'es' ? 'Fotos de progreso' : 'Progress photos',
     href: '/progress',
     icon: CameraIcon,
+    kind: 'other' as const,
+  },
+  // The knowledge base itself (`explore.title`), every guide and calculator behind one tile.
+  {
+    id: 'explore',
+    title: locale === 'es' ? 'Guías y herramientas' : 'Guides & tools',
+    href: '/explore',
+    icon: BookIcon,
     kind: 'other' as const,
   },
 ];

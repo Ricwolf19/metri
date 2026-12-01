@@ -138,7 +138,6 @@ export const es: Record<TranslationKey, string> = {
   'tab.home': 'Inicio',
   'tab.train': 'Entrenar',
   'tab.metrics': 'Métricas',
-  'tab.explore': 'Explorar',
   'ann.seeMore': 'Ver detalles',
   'ann.dismiss': 'Entendido',
   'menu.notifications': 'Notificaciones',
@@ -899,6 +898,10 @@ export const es: Record<TranslationKey, string> = {
   'metrics.streak': 'Racha',
   'metrics.days': 'días',
   'metrics.weekVolume': 'Esta semana',
+  // La base de conocimiento (`/explore`), desde el libro arriba en cada pestaña
+  'explore.title': 'Guías y herramientas',
+  'explore.faqBody':
+    'El anillo de sincronización, los planes, la web y la app, y cómo enviar comentarios.',
   'explore.searchPh': 'Buscar',
   'explore.noResults': 'Sin resultados. Prueba otro término.',
   'explore.topicTraining': 'Entrenamiento',

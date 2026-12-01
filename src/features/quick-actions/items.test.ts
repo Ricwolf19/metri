@@ -45,4 +45,9 @@ describe('isTabHref', () => {
     expect(isTabHref(hrefOf('train'))).toBe(true);
     for (const id of ['checkin', 'food', 'photo']) expect(isTabHref(hrefOf(id))).toBe(false);
   });
+
+  // The knowledge base left the tab bar on 2026-12-01: `/explore` is a screen to push now.
+  it('reads the knowledge base as a nested screen, not a tab', () => {
+    expect(isTabHref('/explore')).toBe(false);
+  });
 });

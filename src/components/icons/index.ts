@@ -45,7 +45,6 @@ import {
   OpenNewWindow,
   Mail,
   Github,
-  Compass,
   Apple,
   HelpCircle,
   InfoCircle,
@@ -130,7 +129,6 @@ export const DownloadIcon = sized(Download, 'DownloadIcon');
 export const ExternalLinkIcon = sized(OpenNewWindow, 'ExternalLinkIcon');
 export const MailIcon = sized(Mail, 'MailIcon');
 export const GithubIcon = sized(Github, 'GithubIcon');
-export const CompassIcon = sized(Compass, 'CompassIcon');
 export const AppleIcon = sized(Apple, 'AppleIcon');
 export const ShieldIcon = sized(ShieldCheck, 'ShieldIcon');
 export const LockIcon = sized(Lock, 'LockIcon');

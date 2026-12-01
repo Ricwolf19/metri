@@ -41,15 +41,17 @@ accepts 2–8. Cloud sync is Premium-only and automatic. `README.md` is the pres
 ## Layout
 
 ```
-src/app/         Expo Router screens: (auth), (tabs), training/{program,start,edit,workout,history},
-                 metrics-customize, plan, profile…
+src/app/         Expo Router screens: (auth), (tabs) (Home, Train, Metrics, Nutrition),
+                 training/{program,start,edit,workout,history}, explore (the knowledge base),
+                 faq, metrics-customize, plan, profile…
 src/components/  ui/ (shared primitives — import from the barrel; share/ holds the card template),
                  icons/ (Iconoir barrel), TopBar (nested screens), TabBar + TabHeader (tabs)
 src/db/          schema.ts, client.ts, migrations/ (generated)
 src/features/    training (repos, schedule, editors' components, analytics engine), metrics
                  (tab sections + layout), auth, sync, plan (export/import: the full backup, the
                  training data card, program QR), body (check-in, goals), nutrition
-                 (food diary + its CSV/JSON import), notifications, calculators, widget, legal, home, explore,
+                 (food diary + its CSV/JSON import), notifications, calculators, widget, legal, home,
+                 explore (the knowledge base's topics and cards),
                  release (update check + card), quiz, docs (content/{en,es}/*), share (card models
                  + composer), spotlight (hold-at-top search), nearby ("near you" Maps searches),
                  dev (demo seed)
@@ -193,7 +195,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **Screens** are Material's navigation bar + top app bar, iOS's tab bar + navigation bar (owner's
   call, 2026-11-29: the Uber-style floating pills spent room on a spacer guessed for their height,
   a bar of nothing but a check, and hid on scroll, so every control in them was a moving target).
-  **Nothing hides on scroll**: the hide-on-scroll controller is gone, don't bring one back. **Tab
+  **Nothing hides on scroll**: the hide-on-scroll controller is gone, don't bring one back. **Four
+  tabs**: Home, Train, Metrics, Nutrition (owner's call, 2026-12-01: four tabs for the daily work,
+  and the library one tap away in every tab's header — five icons with five names read as
+  clutter, and the knowledge base was the tab least opened). **Tab
   screens have NO top bar.** Their navigation is the docked `TabBar` (`components/TabBar.tsx`:
   full width, solid ink-900, a hairline over the content, the safe-area inset under it, every tab
   44 dp at any font scale, its label Material's 12 on one line that shrinks before it clips — 9 px
@@ -203,8 +208,12 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   only, the gutter, the spotlight hold), whose first block is
   `<TabHeader title subtitle?>`: the title (one line, shrinking beside the controls rather than
   wrapping under them) and the avatar in its sync ring (the app's only sync signal), the beta
-  flask, the quick answers and the menu (last: its dropdown hangs from the gear's measured frame,
-  `menu-anchor.ts`, since the row scrolls away with the content). **Nested screens** pass
+  flask, the book and the menu (last: its dropdown hangs from the gear's measured frame,
+  `menu-anchor.ts`, since the row scrolls away with the content). The book opens the knowledge
+  base, `/explore` ("Guides & tools", `explore.title`): a NESTED screen (`src/app/explore.tsx`,
+  the URL every link, redirect and deep link already named), its search fixed under the bar and
+  the topics scrolling beneath, the quick answers (`/faq`, which the header's question mark
+  used to open) its first card. **Nested screens** pass
   `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
   holds FIXED in the layout above the content (never floating over it: the content starts under
   it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two
@@ -268,7 +277,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   delay (the Modal's own fade outlasted 50 ms and the heavy commit froze the spinner; the
   program-start overlay never showed at all). **Leave a nested screen for a tab with
   `router.dismissTo`, never `replace`**: a replace at the root stack pushed a SECOND `(tabs)`
-  tree (all five tabs, `lazy: false`) on every finish.
+  tree (all four tabs, `lazy: false`) on every finish.
 - **Preset cues ("Pausa 1s", "Agarre supino") resolve at render** through
   `programs/badge-copy.ts` (`badgeLabel`, either language's spelling finds the pair); the stored
   string stays whatever the seed or the lifter wrote. A pause carries a `detail` ("Hold the
@@ -1040,9 +1049,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   under the finger as results come and go. It is detected from the scroll view's OWN
   `onScrollBeginDrag` / `onScroll` / `onScrollEndDrag` through the pure reducer in `pull-hold.ts`;
   **never put a gesture detector on the scroll view** — a `Gesture.Native` + `Pan` wrapper stole its
-  touches on the emulator and nothing scrolled. Sources are read once per open; only tab screens
-  opt in. Android never intercepts a drag on content that fits the screen, so a short tab has no
-  spotlight gesture there (the Explore search still does).
+  touches on the emulator and nothing scrolled. Sources are read once per open; only the four tab
+  screens opt in (`TabScreen`) — a nested screen, the knowledge base included, has no hold. Its
+  quick options list the knowledge base (`/explore`) and the quick answers (`/faq`) among the
+  screens. Android never intercepts a drag on content that fits the screen, so a short tab has no
+  spotlight gesture there (the knowledge base's search, one tap away in the header, still does).
 - **The RM-test week** is `routines.rm_test_week` (synced column, additive; copied by `enroll`, set
   by the seed on templates only, edited in the routine editor, clamped by `clampRmTestWeek`).
   `isRmTestWeek` drives the Train-tab chip (`info`) and the workout subtitle; the guide is
@@ -1074,7 +1085,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   number lands together. Its views are a `<ChoiceCarousel>` — cards with an icon and a caption,
   for a few modes whose names alone don't say what they show. Reads several
   sections share (weekly volume) live once in `MetricsDataProvider`. Sections below the fold,
-  the Explore topics past the second and a doc's markdown body mount through `<Deferred>`
+  the knowledge base's topics past the second and a doc's markdown body mount through `<Deferred>`
   (staggered), so a push paints its header first. **"After the transition" means the
   navigator's `transitionEnd`** (`lib/useTransitionSettled.ts`, with a 450 ms fallback for a
   screen mounted without one): `InteractionManager.runAfterInteractions` is a deprecated stub in
@@ -1301,7 +1312,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`food-docs.ts`, one per `FoodCategory`) and their rows link to `/food/<id>`, which
   `openContentLink` routes into the app; adding a category needs an i18n key, a title/lead entry
   there, and nothing else.
-- **The knowledge check lives on metri.info** (`/quiz`, `/es/test`): the Explore card and the
+- **The knowledge check lives on metri.info** (`/quiz`, `/es/test`): the knowledge base's card and the
   last onboarding step open it in the browser (`quizUrl`, `features/beta/links.ts`); the in-app
   quiz was removed on 2026-10-20 and `quiz.scores` is a retired MMKV key.
 - **Release check** (`features/release/`, accounts only): once a day `useAppUpdate` fetches
@@ -1326,8 +1337,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - **New synced tables ship web-first.** The server rejects a whole push containing an unknown
   table, so `metri.info`'s `SYNC_TABLES` must be deployed before the mobile build that writes it.
 - **Knowledge base** lives in `features/docs/content/{en,es}/<category>.ts`, aggregated by
-  `content/{en,es}.ts` in the Explore order; `docs.test.ts` enforces identical id sequences and
-  resolvable `/docs/<id>` links. Voice: metri's own, agnostic, no coach/course/brand names; numbers
+  `content/{en,es}.ts` in the order its screen shows them; `docs.test.ts` enforces identical id
+  sequences and resolvable `/docs/<id>` links. Voice: metri's own, agnostic, no coach/course/brand names; numbers
   in tables (rendered as cards); calculator links use the web slugs mapped in `openContentLink.ts`,
   and `/nearby/<place>` opens that Maps search — `openContentLink(href, router, t)` takes the
   translator (the module stays free of the i18n provider's imports); an unknown place opens
@@ -1336,7 +1347,14 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`training-at-home` was the first; the web keeps its own in `DOC_SOURCES`); citations stay
   untranslated.
   A new `DocCategory` must be added to `TOPICS` (`features/explore/topics.ts`) or it never shows.
-  Home pins `DEFAULT_PINNED` (`features/home/quick-actions.ts`) until the user customizes.
+  The screen is `/explore` ("Guides & tools"), a NESTED screen since 2026-12-01 (owner's call:
+  four tabs for the daily work, and the library one tap away in every tab's header — the book in
+  `TabHeader`). It opens on the quick answers (`QuickAnswersCard` → `/faq`) and the knowledge
+  check, then the topics; its search finds the quick answers and the exercise library by name.
+  Keep the route at `/explore`: doc tags, the missing-doc and missing-calculator redirects, the
+  Home banner and any deep link name it. Home pins `DEFAULT_PINNED`
+  (`features/home/quick-actions.ts`: four starter guides, the exercise library and the knowledge
+  base itself, `explore`) until the user customizes.
 - **Seed ids are a contract.** Catalog exercise ids and preset template ids (`metri-foundations`,
   `metri-progression`, `metri-home-3`/`-4`/`-5`) are referenced by user history and enrolled copies. `seedTraining` is
   versioned in `app_meta` (v9 flips `unilateral` through the upsert; v11 drops the "O similar" cue —

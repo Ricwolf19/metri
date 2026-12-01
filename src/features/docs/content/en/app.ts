@@ -6,9 +6,9 @@ export const app: DocSection[] = [
     category: 'app',
     title: 'Using the app: modules & tips',
     tags: ['app', 'guide', 'home', 'train', 'progress', 'settings', 'widget'],
-    body: `The app has five tabs at the bottom and a menu behind the gear at the top of each.
-This guide walks through each tab, in the order you will meet them, and ends with the small
-habits that make daily use faster.
+    body: `The app has four tabs at the bottom. At the top of each sit a book that opens
+**Guides & tools** and a menu behind the gear. This guide walks through each tab, in the
+order you will meet them, and ends with the small habits that make daily use faster.
 
 ## Home
 
@@ -17,8 +17,9 @@ today highlighted) and any banner that needs your attention: a catch-up question
 planned training day went unlogged, an invitation to add the home screen widget, or a note
 about local mode.
 
-Below that are **quick actions**: shortcuts to the tools you use most. There are none by
-default. Tap **Customize** to pin calculators, photos, the plan screen or anything else.
+Below that are **quick actions**: shortcuts to the tools you use most. Until you change
+them they hold four starter guides, the exercise library and Guides & tools. Tap
+**Customize** to pin calculators, photos, the plan screen or anything else.
 
 ## Train
 
@@ -73,10 +74,12 @@ mark a past day by hand from that sheet.
 Progress also tracks **body weight** (with your BMR and TDEE from the calculators) and
 **progress photos**, which you can compare side by side. Photos stay on the device.
 
-## Explore
+## Guides & tools
 
-Explore holds every **calculator** and every **guide**, grouped by topic. Search by name or
-by tag. Calculators can save their result to your profile, so Home and Progress pick it up.
+Tap the **book** at the top of any tab. Guides & tools opens on the **quick answers**, then
+holds every **calculator** and every **guide**, grouped by topic, and the exercise library.
+Search by name or by tag. Calculators can save their result to your profile, so Home and
+Progress pick it up.
 
 ## Profile & settings
 
@@ -136,8 +139,7 @@ know them, you never have to guess what a tap will do.
 
 | Icon | Meaning |
 | --- | --- |
-| **Book** | Opens the guide for the screen you are on. |
-| **Question mark** | Quick answers and the Send feedback button. |
+| **Book** | On a tab: Guides & tools (the quick answers, Send feedback, every guide and calculator). On any other screen: the guide for that screen. |
 | **Flask** | You are on the beta build. Tap to see what is new. |
 | **Gear** | The menu: Settings, Notifications, Plan, and Terms & Privacy. |
 | **Ring around the avatar** | Cloud sync status. Only appears with Premium sync. |
@@ -262,7 +264,7 @@ Tap the gear at the top of a tab and open **Settings**. Language, Time format, D
 and Number format are all there and apply instantly.
 
 **How do I send feedback?**
-Open the quick answers (the question mark in the top bar) and tap **Send feedback**. It
+Tap the book at the top of any tab, open **Quick answers** and tap **Send feedback**. It
 goes straight to the team and shapes what ships next.
 
 Related: [What the icons and links mean](/docs/app-conventions),

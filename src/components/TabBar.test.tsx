@@ -29,7 +29,13 @@ const tab = (key: string, title: string) => ({
 });
 
 const show = async (insets = INSETS) => {
-  const tabs = [tab('index', 'Home'), tab('training', 'Train'), tab('explore', 'Explore')];
+  // The four tabs (owner's call, 2026-12-01): the knowledge base left the bar.
+  const tabs = [
+    tab('index', 'Home'),
+    tab('training', 'Train'),
+    tab('metrics', 'Metrics'),
+    tab('nutrition', 'Nutrition'),
+  ];
   // Only what the bar reads of the navigator's props.
   const props = {
     state: { index: 1, routes: tabs.map((t) => t.route) },
@@ -86,9 +92,9 @@ describe('TabBar', () => {
     );
     expect(lists).toHaveLength(1);
     const tabs = screen.getAllByRole('tab');
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     for (const t of tabs) expect(String(t.props.className)).toContain('min-h-11');
-    expect(screen.getByText('Explore')).toBeTruthy();
+    expect(screen.getByText('Nutrition')).toBeTruthy();
   });
 
   // 9 px sat under every platform's floor (Material 12 sp, iOS 10 pt). At 12 the label's
@@ -96,7 +102,7 @@ describe('TabBar', () => {
   // and the longest label (Spanish "Nutrición") shrinks rather than clips on a narrow bar.
   it("labels each tab at Material's 12, on one line that shrinks before it clips", async () => {
     await show();
-    const label = screen.getByText('Explore');
+    const label = screen.getByText('Nutrition');
     expect(String(label.props.className)).toContain('text-[12px]');
     expect(label.props).toMatchObject({
       numberOfLines: 1,

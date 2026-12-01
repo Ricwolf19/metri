@@ -16,9 +16,9 @@ const ROW_PAD = 7;
 
 /**
  * How far a label may shrink to stay on one line. The longest is Spanish "Nutrición": 52.7 dp
- * of Geist Medium at 12, 68.5 dp at the 1.3 control cap, in the 69.9 dp a 360 dp bar gives each
- * of five tabs ((360 − 2 × 5.25) / 5): it fits there whole, and on a narrower window (a larger
- * display size, split screen) it shrinks before it would clip, to 0.85 at most — a 300 dp bar.
+ * of Geist Medium at 12, 68.5 dp at the 1.3 control cap, in the 87.4 dp a 360 dp bar gives each
+ * of four tabs ((360 − 2 × 5.25) / 4): it fits there whole, and on a narrower window (a larger
+ * display size, split screen) it shrinks before it would clip, to 0.85 at most — a 243 dp bar.
  * iOS holds that floor; Android shrinks as far as it has to.
  */
 const LABEL_MIN_SCALE = 0.85;
@@ -44,7 +44,7 @@ export const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) =>
       className="border-t border-ink-700 bg-ink-900"
     >
       {/* A tab list, as React Navigation's own bar declares it: a screen reader
-          says which of the five a tab is, not only that it is one. */}
+          says which of the four a tab is, not only that it is one. */}
       <View accessibilityRole="tablist" className="flex-row px-1.5 pt-2">
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];

@@ -6,9 +6,10 @@ export const app: DocSection[] = [
     category: 'app',
     title: 'Usar la app: módulos y consejos',
     tags: ['app', 'guía', 'inicio', 'entrenar', 'progreso', 'ajustes', 'widget'],
-    body: `La app tiene cinco pestañas abajo y un menú detrás del engrane, arriba en cada una.
-Esta guía recorre cada pestaña en el orden en que las vas a encontrar y termina con los
-pequeños hábitos que hacen más rápido el uso diario.
+    body: `La app tiene cuatro pestañas abajo. Arriba en cada una hay un libro que abre
+**Guías y herramientas** y un menú detrás del engrane. Esta guía recorre cada pestaña en el
+orden en que las vas a encontrar y termina con los pequeños hábitos que hacen más rápido el
+uso diario.
 
 ## Inicio
 
@@ -17,9 +18,9 @@ con hoy resaltado) y cualquier aviso que necesite tu atención: una pregunta de 
 cuando un día planificado quedó sin registrar, una invitación a añadir el widget o una nota
 sobre el modo local.
 
-Debajo están los **accesos rápidos**: atajos a las herramientas que más usas. No hay
-ninguno por defecto. Toca **Personalizar** para fijar calculadoras, fotos, la pantalla de
-plan o lo que quieras.
+Debajo están los **accesos rápidos**: atajos a las herramientas que más usas. Hasta que los
+cambies muestran cuatro guías para empezar, los ejercicios y Guías y herramientas. Toca
+**Personalizar** para fijar calculadoras, fotos, la pantalla de plan o lo que quieras.
 
 ## Entrenar
 
@@ -76,11 +77,12 @@ Progreso también sigue tu **peso corporal** (con tu BMR y TDEE de las calculado
 **fotos de progreso**, que puedes comparar lado a lado. Las fotos se quedan en el
 dispositivo.
 
-## Explorar
+## Guías y herramientas
 
-Explorar reúne todas las **calculadoras** y todas las **guías**, agrupadas por tema. Busca
-por nombre o por etiqueta. Las calculadoras pueden guardar su resultado en tu perfil, y así
-Inicio y Progreso lo recogen.
+Toca el **libro** arriba en cualquier pestaña. Guías y herramientas abre con las
+**respuestas rápidas** y luego reúne todas las **calculadoras** y todas las **guías**,
+agrupadas por tema, y los ejercicios. Busca por nombre o por etiqueta. Las calculadoras
+pueden guardar su resultado en tu perfil, y así Inicio y Progreso lo recogen.
 
 ## Perfil y ajustes
 
@@ -140,8 +142,7 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 
 | Icono | Significado |
 | --- | --- |
-| **Libro** | Abre la guía de la pantalla en la que estás. |
-| **Signo de interrogación** | Respuestas rápidas y el botón Enviar comentarios. |
+| **Libro** | En una pestaña: Guías y herramientas (las respuestas rápidas, Enviar comentarios, todas las guías y calculadoras). En cualquier otra pantalla: la guía de esa pantalla. |
 | **Matraz** | Estás en la versión beta. Toca para ver qué hay de nuevo. |
 | **Engrane** | El menú: Ajustes, Notificaciones, Plan, y Términos y privacidad. |
 | **Anillo alrededor del avatar** | Estado de la sincronización. Solo aparece con Premium. |
@@ -273,8 +274,8 @@ Toca el engrane arriba en una pestaña y abre **Ajustes**. Idioma, Formato de ho
 de fecha y Formato de números están ahí y se aplican al instante.
 
 **¿Cómo envío comentarios?**
-Abre las respuestas rápidas (el signo de interrogación de la barra superior) y toca
-**Enviar comentarios**. Llega directo al equipo y define lo que sigue.
+Toca el libro arriba en cualquier pestaña, abre **Respuestas rápidas** y toca **Enviar
+comentarios**. Llega directo al equipo y define lo que sigue.
 
 Relacionado: [Qué significan los iconos y enlaces](/docs/app-conventions),
 [¿Qué es metri?](/docs/welcome).`,
