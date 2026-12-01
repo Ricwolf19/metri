@@ -312,6 +312,7 @@ export const en = {
   'dayDetail.tdee': 'TDEE calculated',
   'dayDetail.food': 'Food',
   'dayDetail.foodLine': '{kcal} kcal · {n} entries',
+  'dayDetail.foodLineOne': '{kcal} kcal · 1 entry',
   'dayDetail.noFood': 'No food logged, only water',
   'dayDetail.empty': 'Nothing recorded this day.',
   'dayDetail.skippedSplit': 'Skipped · {split}',

@@ -311,6 +311,7 @@ export const es: Record<TranslationKey, string> = {
   'dayDetail.tdee': 'TDEE calculado',
   'dayDetail.food': 'Alimentación',
   'dayDetail.foodLine': '{kcal} kcal · {n} registros',
+  'dayDetail.foodLineOne': '{kcal} kcal · 1 registro',
   'dayDetail.noFood': 'Sin comida registrada, solo agua',
   'dayDetail.empty': 'Nada registrado este día.',
   'dayDetail.skippedSplit': 'Saltado · {split}',

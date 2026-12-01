@@ -41,9 +41,11 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
         <View className="min-w-0 flex-1">
           <Text className="text-sm font-sans-semibold text-ink-50">{t('dayDetail.food')}</Text>
           <Text className="mt-0.5 text-xs text-ink-400">
-            {entries.length
-              ? t('dayDetail.foodLine', { kcal: Math.round(totals.kcal), n: entries.length })
-              : t('dayDetail.noFood')}
+            {entries.length === 1
+              ? t('dayDetail.foodLineOne', { kcal: Math.round(totals.kcal) })
+              : entries.length
+                ? t('dayDetail.foodLine', { kcal: Math.round(totals.kcal), n: entries.length })
+                : t('dayDetail.noFood')}
           </Text>
         </View>
       </View>

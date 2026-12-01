@@ -58,6 +58,13 @@ describe('DayFoodSummary', () => {
     expect(screen.getByText('60')).toBeTruthy();
   });
 
+  it('counts a single entry in the singular', async () => {
+    await renderWithProviders(
+      <DayFoodSummary entries={[entry('1', 'lunch', 'Rice', 195, 150)]} drinks={[]} />,
+    );
+    expect(screen.getByText('195 kcal · 1 entry')).toBeTruthy();
+  });
+
   it('says a day of water alone has no food', async () => {
     await renderWithProviders(<DayFoodSummary entries={[]} drinks={[drink('w1', 250)]} />);
     expect(screen.getByText('No food logged, only water')).toBeTruthy();
