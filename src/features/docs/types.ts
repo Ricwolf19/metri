@@ -17,6 +17,6 @@ export type DocSection = {
   title: string;
   /** Lowercase search tags (without '#'). */
   tags: string[];
-  /** Markdown body, rendered with react-native-markdown-display. */
+  /** Markdown body, rendered by `DocMarkdown`. */
   body: string;
 };

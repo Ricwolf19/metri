@@ -185,7 +185,7 @@ describe('fallbacks', () => {
 });
 
 describe('the return value', () => {
-  it('is always false, so the markdown renderer suppresses its own handler', () => {
+  it('is always false: the link is handled here and nothing else opens it', () => {
     const hrefs = [
       'https://example.com',
       'mailto:hola@metri.info',

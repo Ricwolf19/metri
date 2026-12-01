@@ -127,6 +127,16 @@ export const es: Record<TranslationKey, string> = {
 
   // Legal
   'legal.title': 'Términos y privacidad',
+
+  'markdown.bulletPoint': 'Viñeta',
+  'markdown.nestedBulletPoint': 'Viñeta anidada',
+  'markdown.orderedItem': 'Elemento {n} de la lista',
+  'markdown.nestedOrderedItem': 'Elemento anidado {n} de la lista',
+  'markdown.quote': 'Cita',
+  'markdown.nestedQuote': 'Cita anidada',
+  'markdown.headings': 'Encabezados',
+  'markdown.links': 'Enlaces',
+
   'auth.errName': 'Dinos tu nombre.',
   'auth.errEmail': 'Ingresa un correo válido.',
   'auth.errPassword': 'La contraseña necesita al menos 6 caracteres.',

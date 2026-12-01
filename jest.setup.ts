@@ -4,6 +4,7 @@
 //   at module scope first, and Nitro's TurboModule is not registered here.
 // - the worklet runtime and reanimated run on their shipped mocks; reanimated's
 //   lacks `useReducedMotion` (its "ADD ME IF NEEDED"), which `Switch` reads.
+// - keyboard-controller and the markdown renderer run on their shipped mocks.
 import { jest } from '@jest/globals';
 
 jest.mock('react-native-nitro-modules', () => ({ NitroModules: {} }));
@@ -14,6 +15,13 @@ jest.mock('react-native-reanimated', () => ({
 }));
 jest.mock('react-native-keyboard-controller', () =>
   jest.requireActual('react-native-keyboard-controller/jest'),
+);
+// The markdown renderer is a Fabric view with no view manager here: its shipped
+// mock draws the source as one `Text` and each `[label](url)` as a pressable
+// `Text` that calls `onLinkPress({ url })`, so a docs, legal or release-notes
+// test can still find the words and press the links.
+jest.mock('react-native-enriched-markdown', () =>
+  jest.requireActual('react-native-enriched-markdown/jest'),
 );
 
 // Charts draw nothing here: Skia's own mock needs the CanvasKit wasm runtime,

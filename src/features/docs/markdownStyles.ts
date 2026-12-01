@@ -1,79 +1,114 @@
-import { THEME_VARS } from '@/theme/tokens';
+import type { MarkdownStyle } from 'react-native-enriched-markdown';
+
+import { tokenHex } from '@/theme/tokens';
+
+const text = tokenHex('--ink-200');
+const heading = tokenHex('--ink-50');
+const muted = tokenHex('--ink-400');
+const border = tokenHex('--ink-600');
+const raised = tokenHex('--ink-700');
+const surface = tokenHex('--ink-850');
+const accent = tokenHex('--accent');
+
+const REGULAR = 'Geist_400Regular';
+const BOLD = 'Geist_700Bold';
+const MONO = 'GeistMono_400Regular';
+
+const body = { fontFamily: REGULAR, fontSize: 15, lineHeight: 23, color: text };
+// The bold FACE with the bold weight: the weight only selects the face, so
+// nothing is drawn fake-bold over it (a regular face asked for bold would be).
+const headingFace = { fontFamily: BOLD, fontWeight: 'bold', color: heading };
 
 /**
- * Theme-aware styles for react-native-markdown-display. The renderer takes inline
- * styles (not className), so colours are resolved from the theme tokens here.
- * Every block the library ships a default for (fence, code_inline, link…) must be
- * overridden: its defaults are light-theme hex that leak through `mergeStyle`.
+ * The dark styles of every markdown body (docs, legal, release notes) for
+ * react-native-enriched-markdown, which draws native text and so takes colour
+ * strings, resolved here from the theme tokens. Every key that carries a colour
+ * is set, including the ones the commonmark flavour, the md4c flags and the
+ * package.json opt-outs keep out of reach today (tables, task lists, math,
+ * spoilers, highlights, video): the library's defaults are light-theme hex
+ * (#1F2937 text, a white table, a #F9FAFB quote) and leak through any key left
+ * out. Not set: admonitions (github flavour only) and syntax colours (code
+ * highlighting is compiled out).
+ *
+ * ONE module constant: the renderer caches its normalised style by reference.
+ * Sizes are dp and scale with the OS font size, as body copy must.
  */
-const buildStyles = () => {
-  const rgb = (token: string) => `rgb(${THEME_VARS[token]})`;
-  const text = rgb('--ink-200');
-  const heading = rgb('--ink-50');
-  const border = rgb('--ink-600');
-  const surface = rgb('--ink-850');
-  const accent = rgb('--accent');
-  const bold = { fontFamily: 'Geist_700Bold', fontWeight: '700' as const };
-  const mono = { fontFamily: 'GeistMono_400Regular' };
-  const codeBlock = {
-    ...mono,
-    color: rgb('--ink-100'),
+export const MARKDOWN_STYLE: MarkdownStyle = {
+  paragraph: { ...body, marginTop: 0, marginBottom: 12 },
+  h1: { ...headingFace, fontSize: 22, lineHeight: 28, marginTop: 12, marginBottom: 6 },
+  h2: { ...headingFace, fontSize: 18, lineHeight: 24, marginTop: 14, marginBottom: 6 },
+  h3: { ...headingFace, fontSize: 16, lineHeight: 22, marginTop: 10, marginBottom: 4 },
+  h4: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 10, marginBottom: 4 },
+  h5: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 10, marginBottom: 4 },
+  h6: { ...headingFace, fontSize: 15, lineHeight: 22, marginTop: 10, marginBottom: 4 },
+  strong: { fontFamily: BOLD, fontWeight: 'bold', color: heading },
+  em: { fontStyle: 'italic' },
+  link: { color: accent, underline: true },
+  list: {
+    ...body,
+    marginTop: 0,
+    marginBottom: 12,
+    itemSpacing: 4,
+    marginLeft: 16,
+    gapWidth: 10,
+    bulletSize: 5,
+    bulletColor: text,
+    markerColor: text,
+    markerFontWeight: 'normal',
+  },
+  blockquote: {
+    ...body,
+    marginTop: 0,
+    marginBottom: 12,
+    backgroundColor: surface,
+    borderColor: accent,
+    borderWidth: 3,
+    borderRadius: 8,
+    gapWidth: 12,
+    padding: 8,
+  },
+  code: {
+    fontFamily: MONO,
+    fontSize: 14,
+    color: heading,
+    backgroundColor: surface,
+    borderColor: surface,
+  },
+  codeBlock: {
+    fontFamily: MONO,
+    fontSize: 13,
+    lineHeight: 20,
+    color: tokenHex('--ink-100'),
     backgroundColor: surface,
     borderColor: border,
     borderWidth: 1,
     borderRadius: 12,
     padding: 12,
-    fontSize: 13,
-    lineHeight: 20,
+    marginTop: 0,
     marginBottom: 12,
-  };
-
-  return {
-    body: { color: text, fontSize: 15, lineHeight: 23, fontFamily: 'Geist_400Regular' },
-    heading1: { ...bold, color: heading, fontSize: 22, marginTop: 12, marginBottom: 6 },
-    heading2: { ...bold, color: heading, fontSize: 18, marginTop: 14, marginBottom: 6 },
-    heading3: { ...bold, color: heading, fontSize: 16, marginTop: 10, marginBottom: 4 },
-    paragraph: { marginTop: 0, marginBottom: 12 },
-    strong: { ...bold, color: heading },
-    em: { fontStyle: 'italic' as const },
-    bullet_list: { marginBottom: 8 },
-    ordered_list: { marginBottom: 8 },
-    list_item: { marginBottom: 4 },
-    blockquote: {
-      backgroundColor: surface,
-      borderLeftColor: accent,
-      borderLeftWidth: 3,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      borderRadius: 8,
-      marginBottom: 12,
-    },
-    fence: codeBlock,
-    code_block: codeBlock,
-    code_inline: {
-      ...mono,
-      backgroundColor: surface,
-      color: heading,
-      borderWidth: 0,
-      paddingHorizontal: 4,
-      paddingVertical: 1,
-      borderRadius: 4,
-      fontSize: 14,
-    },
-    table: { borderColor: border, borderWidth: 1, borderRadius: 10, marginBottom: 12 },
-    // Fixed column width so every row aligns; the table scrolls horizontally.
-    th: { ...bold, padding: 10, width: 150, backgroundColor: surface, color: heading },
-    td: { padding: 10, width: 150, color: text },
-    tr: { borderColor: border },
-    hr: { backgroundColor: border, height: 1, marginVertical: 12 },
-    link: { color: accent, textDecorationLine: 'underline' as const },
-  };
-};
-
-let cached: ReturnType<typeof buildStyles> | null = null;
-
-/** ONE style object: a fresh object on every render defeats the renderer's memo. */
-export const markdownStyles = (): ReturnType<typeof buildStyles> => {
-  cached ??= buildStyles();
-  return cached;
+  },
+  thematicBreak: { color: border, height: 1, marginTop: 12, marginBottom: 12 },
+  strikethrough: { color: muted },
+  underline: { color: text },
+  highlight: { color: heading, backgroundColor: raised },
+  spoiler: { color: raised },
+  inlineMath: { color: text },
+  math: { color: text, backgroundColor: surface },
+  video: { backgroundColor: surface },
+  taskList: {
+    checkedColor: accent,
+    borderColor: muted,
+    checkmarkColor: tokenHex('--brand-contrast'),
+    checkedTextColor: muted,
+  },
+  table: {
+    fontFamily: REGULAR,
+    color: text,
+    headerFontFamily: BOLD,
+    headerTextColor: heading,
+    headerBackgroundColor: surface,
+    rowEvenBackgroundColor: tokenHex('--ink-800'),
+    rowOddBackgroundColor: tokenHex('--ink-800'),
+    borderColor: border,
+  },
 };

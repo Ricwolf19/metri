@@ -64,8 +64,8 @@ const TOOL_SLUG_TO_CALC: Record<string, CalcId> = {
   'macros-calculator': 'macros',
 };
 
-/** Handle a markdown link tap. Returns false so the renderer's default
- * `Linking.openURL` never runs. */
+/** Handle a markdown link tap. Always false, `DocMarkdown`'s `onLinkPress`
+ * contract: the link is handled here and nothing else opens it. */
 export const openContentLink = (href: string, router: Router, t: TFunction): false => {
   if (/^https?:\/\//.test(href)) {
     openExternal(href);

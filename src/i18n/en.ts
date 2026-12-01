@@ -128,6 +128,18 @@ export const en = {
 
   // Legal
   'legal.title': 'Terms & Privacy',
+
+  // Markdown (docs, legal, release notes): what a screen reader says around
+  // lists and quotes. `{n}` is filled in by the renderer — keep it as is.
+  'markdown.bulletPoint': 'Bullet point',
+  'markdown.nestedBulletPoint': 'Nested bullet point',
+  'markdown.orderedItem': 'List item {n}',
+  'markdown.nestedOrderedItem': 'Nested list item {n}',
+  'markdown.quote': 'Quote',
+  'markdown.nestedQuote': 'Nested quote',
+  'markdown.headings': 'Headings',
+  'markdown.links': 'Links',
+
   'auth.errName': 'Tell us your name.',
   'auth.errEmail': 'Enter a valid email.',
   'auth.errPassword': 'Password needs at least 6 characters.',
