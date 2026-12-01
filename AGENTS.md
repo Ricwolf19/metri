@@ -51,8 +51,9 @@ src/db/          schema.ts, client.ts, migrations/ (generated)
 src/features/    training (repos, schedule, editors' components, analytics engine), metrics
                  (tab sections + layout), auth, sync, plan (export/import: the full backup, the
                  training data card, program QR), body (check-in, goals), nutrition
-                 (food diary + its CSV/JSON import), notifications, calculators, widget, legal, home,
-                 explore (the knowledge base's topics and cards),
+                 (food diary + its CSV/JSON import), notifications, calculators, widget, legal,
+                 home (the Home tab's sections + its carousel), explore (the knowledge base's
+                 topics and cards),
                  release (update check + card), quiz, docs (content/{en,es}/*), share (card models
                  + composer), spotlight (hold-at-top search), nearby ("near you" Maps searches),
                  dev (demo seed)
@@ -694,8 +695,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   passed — otherwise the check-in notification would ask a question the app offers nowhere to answer.
   **Marking a day missed is an adherence mark only** (`skipPlannedDay`, the one writer, from the
   day sheet and the catch-up banner): the planned split is NOT resolved. **Splits unlock in
-  order** — the Train tab offers one Start, the first split by `orderIndex` without a session this
-  week (`nextPendingSplit`), whatever the weekday says; a split whose day passed is "carried
+  order** — the Train tab offers one Start (and Home the same one, through `useStartSplit`), the
+  first split by `orderIndex` without a session this week (`nextPendingSplit`), whatever the
+  weekday says; a split whose day passed is "carried
   over" to the next session, and every other split of the week opens read-only
   (`SplitPreviewSheet`; it and the program screen's quick view, `ProgramQuickView` — step
   through phases, pick a split and a week; an exercise's book opens its guide, closing the sheet
@@ -1190,6 +1192,33 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   tab lists them in their own "Train at home" section after "Recommended", and their program
   screen links the `training-at-home` guide and a gym near you under the description — the
   description says plainly what dumbbells cannot build.
+- **Home is today, in the order a day uses it** (owner's call, 2026-12-01: hold what people
+  really use, so they stay on it instead of opening other screens). Top to bottom, each under
+  its `SectionLabel`: **Food today** (`FoodTodayCard`: the day's kcal from `useDiary` against
+  the running phase's `targetKcal`, no red, and one button per `MEALS` entry into `/food/add`
+  for that meal and today — a meal the diary gains appears by itself), **Next training**
+  (`NextTrainingSection`: `nextTraining` — an open session's Continue wins, else
+  `nextPendingSplit`, the Train tab's rule — with a compact Start through `useStartSplit`, the
+  Train tab's start flow behind the blocking overlay; the row opens `SplitPreviewSheet`),
+  **Calendar** (`WeekStrip`, which its title line's control swaps for `TrainingCalendar` and
+  back; a day opens `DayDetailSheet`), **Photos** (`PhotosSection`, an ENTRY only: a thumbnail
+  on Home would read photos from behind the privacy lock) and **For you**, the carousel. An
+  update waiting to install (`HomeUpdateCard`) stays above it all and the announcement and
+  Premium intro stay modals: an update is time-critical and a modal is read once, so neither
+  belongs in a rotation. Home reads the day and the hour through `useHomeClock`, on focus AND
+  on foreground: it is the tab a phone is left on overnight. The quick actions and
+  `/home-customize` are gone (`settings.pinnedActions` is a retired MMKV id), and so is every
+  standalone banner. **The carousel** (`Carousel` in `components/ui`, cards from the pure
+  `homeCards`) moves on every `CAROUSEL_INTERVAL_MS` (7 s) and never while a finger is on
+  it, its screen is out of focus, reduced motion is on or a screen reader is running; an
+  advance announces nothing (no live region), the dots mark the page by shape as well as
+  colour, and every page takes the tallest one's height. Its cards, in order: each shipped
+  announcement (the modal shows one once; the card stays while it ships), the evening nudge
+  (nothing logged by `EVENING_HOUR`, 18:00 — it replaces the Calories notification), the
+  account pitch for a local lifter, the widget pitch (only when the widget is KNOWN absent),
+  two guides for the phase that move one along each day, the tip of the day (`dailyTip`, the
+  whole pool in turn) and "Learn before you lift". The three promos keep their banners'
+  snoozes and MMKV ids, put away from their own cross. A card is a way in, never a gate.
 - **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
   (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
   simpler tab that reads the same on every phone): the body map, this week's sets per muscle

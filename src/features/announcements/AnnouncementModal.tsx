@@ -9,7 +9,8 @@ import { settings } from '@/lib/storage';
 
 import { ANNOUNCEMENTS, type Announcement, type AnnouncementKind } from './data';
 
-const KIND_ICON: Record<AnnouncementKind, typeof FlaskIcon> = {
+/** The glyph of each kind of announcement — the modal's, and its card's on Home. */
+export const ANNOUNCEMENT_ICON: Record<AnnouncementKind, typeof FlaskIcon> = {
   info: FlaskIcon,
   promo: StarIcon,
   warning: ShieldIcon,
@@ -20,7 +21,8 @@ const KIND_ICON: Record<AnnouncementKind, typeof FlaskIcon> = {
  * Shows the first undismissed announcement as a one-time full-screen notice
  * after sign-in/up (mounted on Home, next to the premium intro). Dismissals are
  * per-announcement id in MMKV, so a new id — e.g. a new release's beta note —
- * resurfaces on the next launch. The header flask stays as the permanent entry.
+ * resurfaces on the next launch. The header flask stays as the permanent entry,
+ * and Home's carousel keeps a card of every announcement shipped.
  */
 export const AnnouncementModal = () => {
   const t = useT();
@@ -31,7 +33,7 @@ export const AnnouncementModal = () => {
   });
 
   if (!current) return null;
-  const Icon = KIND_ICON[current.kind];
+  const Icon = ANNOUNCEMENT_ICON[current.kind];
 
   const close = () => {
     settings.addDismissedAnnouncement(current.id);

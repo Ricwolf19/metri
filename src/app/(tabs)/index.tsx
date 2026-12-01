@@ -1,50 +1,44 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 
-import { GearIcon, PlusIcon } from '@/components/icons';
+import { ChevronRightIcon } from '@/components/icons';
 import { TabScreen } from '@/components/TabScreen';
-import { Card, FadeInUp, GridTile, PressableScale } from '@/components/ui';
+import { FadeInUp, SectionLabel } from '@/components/ui';
+import { useLiveQuery } from '@/db/useLiveQuery';
 import { AnnouncementModal } from '@/features/announcements/AnnouncementModal';
 import { useAuth } from '@/features/auth/auth-context';
-import { DEFAULT_PINNED, getQuickAction, type QuickAction } from '@/features/home/quick-actions';
-import { LocalModeBanner } from '@/features/plan/LocalModeBanner';
+import { activeGoalQuery } from '@/features/body/body-goals.repo';
+import { dayNumber } from '@/features/home/carousel-cards';
+import { CalendarSection } from '@/features/home/components/CalendarSection';
+import { FoodTodayCard } from '@/features/home/components/FoodTodayCard';
+import { HomeCarousel } from '@/features/home/components/HomeCarousel';
+import { NextTrainingSection } from '@/features/home/components/NextTrainingSection';
+import { SectionAction } from '@/features/home/components/SectionAction';
+import { useHomeClock } from '@/features/home/useHomeClock';
+import { PhotosSection } from '@/features/metrics/components/PhotosSection';
+import { useDiary } from '@/features/nutrition/useDiary';
 import { PremiumIntroModal } from '@/features/premium/PremiumIntroModal';
-import { AdherenceCatchupBanner } from '@/features/training/components/AdherenceCatchupBanner';
-import { WeekStrip } from '@/features/training/components/WeekStrip';
-import { DocsPromoBanner } from '@/features/docs/DocsPromoBanner';
-import { EnergyCard } from '@/features/home/components/EnergyCard';
 import { HomeUpdateCard } from '@/features/release/components/HomeUpdateCard';
-import { WidgetPromoBanner } from '@/features/widget/components/WidgetPromoBanner';
-import { useI18n, useT } from '@/i18n';
-import { settings } from '@/lib/storage';
-import { useTheme } from '@/theme/theme-context';
+import { useT } from '@/i18n';
 
 /**
- * Home = today, nothing else: the "did you train?" check-in, the recent weeks
- * at a glance, and the user's own pinned shortcuts. Training lives in its tab —
- * an in-progress session auto-opens via the tabs layout's focus mode.
+ * Home = today, in the order a day uses it (owner's call, 2026-12-01: the page
+ * people stay on): the food diary's quick log, the training up next, the
+ * calendar, the progress photos, and a carousel of what is worth a look. An
+ * update waiting to install sits above all of it; announcements and the
+ * Premium intro open over it once. Every section is a way into its tab, never
+ * a copy of it, and an in-progress session still auto-opens via the tabs
+ * layout's focus mode.
  */
 const Home = () => {
   const { user } = useAuth();
   const router = useRouter();
   const t = useT();
-  const { locale } = useI18n();
-  const { muted } = useTheme();
-
-  // Pinned quick actions live in MMKV; the starter set shows until the user
-  // customizes (an explicit empty list shows the invite card). Re-read on focus.
-  const [pinnedIds, setPinnedIds] = useState<string[]>(
-    () => settings.getPinnedActions() ?? DEFAULT_PINNED,
-  );
-  useFocusEffect(
-    useCallback(() => {
-      setPinnedIds(settings.getPinnedActions() ?? DEFAULT_PINNED);
-    }, []),
-  );
-  const pinned = pinnedIds
-    .map((id) => getQuickAction(id, locale))
-    .filter((a): a is QuickAction => Boolean(a));
+  const userId = user?.id ?? '';
+  const { today, hour } = useHomeClock();
+  const diary = useDiary(userId, today, today);
+  // Deps: the user resolves after mount; pinned to '' the target never arrived.
+  const { data: goals } = useLiveQuery(activeGoalQuery(userId), [userId]);
+  const goal = goals[0] ?? null;
 
   if (!user) return null;
 
@@ -56,75 +50,48 @@ const Home = () => {
       <HomeUpdateCard />
 
       <FadeInUp>
-        <View className="mb-4">
-          <EnergyCard />
-        </View>
-      </FadeInUp>
-
-      <LocalModeBanner />
-
-      {/* Finishing a session closes its own day; only planned days still
-          unresolved ask here. */}
-      <FadeInUp>
-        <View className="gap-3">
-          <AdherenceCatchupBanner />
-          <WeekStrip />
-        </View>
-      </FadeInUp>
-
-      <WidgetPromoBanner />
-      <DocsPromoBanner />
-
-      <View className="mb-3 mt-8 flex-row items-center justify-between">
-        <Text className="text-sm font-sans-semibold text-ink-200">{t('home.quickActions')}</Text>
-        {pinned.length > 0 ? (
-          <Pressable
-            hitSlop={8}
-            onPress={() => router.push('/home-customize')}
-            accessibilityRole="button"
-            accessibilityLabel={t('home.customize')}
-            className="flex-row items-center"
-          >
-            <GearIcon color={muted} size={14} />
-            <Text className="ml-1 text-xs font-sans-semibold text-ink-400">
-              {t('home.customize')}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-
-      {pinned.length === 0 ? (
-        <FadeInUp>
-          <PressableScale onPress={() => router.push('/home-customize')}>
-            <Card className="items-center border-dashed py-6">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-ink-800">
-                <PlusIcon color="#a1a1aa" size={20} />
-              </View>
-              <Text className="mt-3 text-center text-sm font-sans-medium text-ink-200">
-                {t('home.quickEmptyTitle')}
-              </Text>
-              <Text className="mt-1 px-6 text-center text-xs text-ink-400">
-                {t('home.quickEmptyBody')}
-              </Text>
-            </Card>
-          </PressableScale>
-        </FadeInUp>
-      ) : (
-        <View className="flex-row flex-wrap justify-between gap-y-3">
-          {pinned.map((action) => (
-            <GridTile
-              key={action.id}
-              tile={{
-                id: action.id,
-                title: action.title,
-                href: action.href,
-                icon: action.icon,
-                isDoc: action.kind === 'doc',
-              }}
+        <SectionLabel
+          label={t('home.food')}
+          className="mt-0"
+          right={
+            <SectionAction
+              label={t('home.openDiary')}
+              Icon={ChevronRightIcon}
+              onPress={() => router.navigate('/nutrition')}
             />
-          ))}
-        </View>
-      )}
+          }
+        />
+        <FoodTodayCard
+          meals={diary.meals}
+          targetKcal={goal?.targetKcal ?? null}
+          onAdd={(meal) => router.push({ pathname: '/food/add', params: { meal, date: today } })}
+          onSetTarget={() => router.push('/body/goal')}
+        />
+      </FadeInUp>
+
+      <FadeInUp delay={30}>
+        <NextTrainingSection userId={user.id} today={today} />
+      </FadeInUp>
+
+      <FadeInUp delay={60}>
+        <CalendarSection />
+      </FadeInUp>
+
+      {/* An entry only, never a thumbnail: the photos sit behind the privacy lock. */}
+      <FadeInUp delay={75}>
+        <SectionLabel label={t('home.photos')} />
+        <PhotosSection />
+      </FadeInUp>
+
+      <FadeInUp delay={90}>
+        <SectionLabel label={t('home.forYou')} />
+        <HomeCarousel
+          phase={goal?.phase ?? null}
+          loggedToday={diary.entries.length > 0}
+          hour={hour}
+          day={dayNumber(today)}
+        />
+      </FadeInUp>
     </TabScreen>
   );
 };

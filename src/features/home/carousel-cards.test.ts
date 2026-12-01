@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Announcement } from '@/features/announcements/data';
+import { tipFor } from '@/features/notifications/tips';
+
+import {
+  dailyTip,
+  dayNumber,
+  EVENING_HOUR,
+  homeCards,
+  type HomeCardInput,
+  type SnoozableCard,
+} from './carousel-cards';
+
+const base: HomeCardInput = {
+  announcements: [],
+  hour: 10,
+  loggedToday: false,
+  localOnly: false,
+  widgetAbsent: false,
+  snoozed: new Set<SnoozableCard>(),
+  phase: null,
+  day: 0,
+};
+
+const kinds = (input: Partial<HomeCardInput>) =>
+  homeCards({ ...base, ...input }).map((card) => card.kind);
+
+const NEWS: Announcement = {
+  id: 'beta-2',
+  kind: 'info',
+  titleKey: 'ann.seeMore',
+  bodyKey: 'ann.dismiss',
+};
+
+describe("Home's carousel", () => {
+  it('always carries the reading: two guides, a tip and the knowledge base', () => {
+    expect(kinds({})).toEqual(['guide', 'guide', 'tip', 'guides']);
+  });
+
+  it('leads with what is news, then what is due, then the promos', () => {
+    expect(
+      kinds({
+        announcements: [NEWS],
+        hour: EVENING_HOUR,
+        localOnly: true,
+        widgetAbsent: true,
+      }),
+    ).toEqual(['announcement', 'calories', 'account', 'widget', 'guide', 'guide', 'tip', 'guides']);
+  });
+
+  // The Calories notification it replaces asked whatever the diary held.
+  it('asks for the day’s food only in the evening, and only while the diary is empty', () => {
+    expect(kinds({ hour: EVENING_HOUR - 1 })).not.toContain('calories');
+    expect(kinds({ hour: EVENING_HOUR })).toContain('calories');
+    expect(kinds({ hour: 23 })).toContain('calories');
+    expect(kinds({ hour: 23, loggedToday: true })).not.toContain('calories');
+  });
+
+  it('pitches an account to a device-only lifter alone', () => {
+    expect(kinds({ localOnly: false })).not.toContain('account');
+    expect(kinds({ localOnly: true })).toContain('account');
+  });
+
+  // Unknown (iOS, or a check still pending) is never "absent".
+  it('pitches the widget only when it is known to be missing', () => {
+    expect(kinds({ widgetAbsent: false })).not.toContain('widget');
+    expect(kinds({ widgetAbsent: true })).toContain('widget');
+  });
+
+  it('leaves out a promo the lifter put away, and keeps the rest', () => {
+    const snoozed = new Set<SnoozableCard>(['account', 'widget', 'guides']);
+    expect(kinds({ localOnly: true, widgetAbsent: true, snoozed })).toEqual([
+      'guide',
+      'guide',
+      'tip',
+    ]);
+  });
+
+  it('picks the guides for the phase running', () => {
+    const guides = homeCards({ ...base, phase: 'cut' }).flatMap((card) =>
+      card.kind === 'guide' ? [card.docId] : [],
+    );
+    expect(guides).toEqual(['breaking-a-plateau', 'fat-loss-myths']);
+  });
+
+  it('gives every card its own key', () => {
+    const cards = homeCards({
+      ...base,
+      announcements: [NEWS, { ...NEWS, id: 'beta-3' }],
+      hour: 20,
+      localOnly: true,
+      widgetAbsent: true,
+    });
+    expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length);
+  });
+});
+
+describe('the day count', () => {
+  it('moves on by one at each date, across months and years', () => {
+    expect(dayNumber('1970-01-01')).toBe(0);
+    expect(dayNumber('2026-12-01') + 1).toBe(dayNumber('2026-12-02'));
+    expect(dayNumber('2026-12-31') + 1).toBe(dayNumber('2027-01-01'));
+    expect(dayNumber('2028-02-28') + 2).toBe(dayNumber('2028-03-01'));
+  });
+});
+
+describe('the tip of the day', () => {
+  it('walks the whole pool, one tip a day, before one comes back', () => {
+    const seen = new Set<string>();
+    let day = dayNumber('2026-12-01');
+    while (!seen.has(dailyTip('en', day).title)) seen.add(dailyTip('en', day++).title);
+    const pool = new Set(
+      Array.from({ length: 7 * 20 }, (_, i) => tipFor('en', Math.floor(i / 7), (i % 7) + 1).title),
+    );
+    expect(seen.size).toBe(pool.size);
+  });
+
+  it('reads in the language asked for', () => {
+    expect(dailyTip('es', 3).title).toBe(tipFor('es', 0, 4).title);
+  });
+});
