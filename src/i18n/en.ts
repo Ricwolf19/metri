@@ -1215,7 +1215,6 @@ export const en = {
   'home.training': 'Next training',
   'home.inProgress': 'In progress',
   'home.continue': 'Continue',
-  'home.start': 'Start',
   'home.previewHint': 'Shows its exercises',
   'home.weekDoneTitle': 'This week is done',
   'home.weekDoneBody':

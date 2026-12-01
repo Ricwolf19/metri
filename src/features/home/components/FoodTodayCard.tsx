@@ -32,6 +32,7 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
   const eaten = Math.round(sumTotals(MEALS.flatMap((meal) => meals[meal])).kcal);
   const target = targetKcal != null && targetKcal > 0 ? Math.round(targetKcal) : null;
   const left = target != null ? target - eaten : null;
+  const kcal = t('diary.kcal');
 
   return (
     <Card>
@@ -39,7 +40,7 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
         <View className="flex-row items-baseline">
           <Text className="text-3xl font-sans-bold text-ink-50">{num(eaten)}</Text>
           <Text className="ml-1.5 text-sm text-ink-400">
-            {target != null ? `/ ${num(target)} kcal` : 'kcal'}
+            {target != null ? `/ ${num(target)} ${kcal}` : kcal}
           </Text>
         </View>
         {left != null ? (
@@ -62,7 +63,7 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
       <View className="mt-4 flex-row flex-wrap gap-2">
         {MEALS.map((meal) => {
           const name = t(`diary.meal.${meal}`);
-          const kcal = Math.round(sumTotals(meals[meal]).kcal);
+          const mealKcal = Math.round(sumTotals(meals[meal]).kcal);
           const logged = meals[meal].length > 0;
           return (
             <Pressable
@@ -71,7 +72,7 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
               accessibilityRole="button"
               accessibilityLabel={[
                 t('diary.addTo', { meal: name }),
-                logged ? t('home.mealLogged', { n: kcal }) : null,
+                logged ? t('home.mealLogged', { n: mealKcal }) : null,
               ]
                 .filter(Boolean)
                 .join('. ')}
@@ -92,7 +93,7 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
                   maxFontSizeMultiplier={CONTROL_FONT_SCALE}
                   className="text-xs text-ink-400"
                 >
-                  {logged ? `${num(kcal)} kcal` : t('home.mealEmpty')}
+                  {logged ? `${num(mealKcal)} ${kcal}` : t('home.mealEmpty')}
                 </Text>
               </View>
               <View className="ml-2 h-8 w-8 items-center justify-center rounded-full border border-brand/30 bg-brand/10">

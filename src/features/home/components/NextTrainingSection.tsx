@@ -118,7 +118,7 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
             </Pressable>
             <View>
               <Button
-                label={t('home.start')}
+                label={t('training.start')}
                 accessibilityLabel={t('training.playSplit', { name })}
                 variant="brand"
                 fullWidth={false}

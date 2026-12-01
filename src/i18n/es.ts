@@ -1233,7 +1233,6 @@ export const es: Record<TranslationKey, string> = {
   'home.training': 'Próximo entrenamiento',
   'home.inProgress': 'En curso',
   'home.continue': 'Continuar',
-  'home.start': 'Iniciar',
   'home.previewHint': 'Muestra sus ejercicios',
   'home.weekDoneTitle': 'Terminaste la semana',
   'home.weekDoneBody':
