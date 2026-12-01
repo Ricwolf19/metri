@@ -10,8 +10,8 @@ row in place (same id — `adoptLocalUser`); never create a second row for the s
 Local users must never hit the network (`revalidate`/`pushProfile` early-return). Export/import
 is **unconditional** — local users included — and each module carries its own, near the END of
 its tab: Train's "Your training data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
-.json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary as
-CSV or JSON (the food bullet below), and /plan keeps the full backup of every table (`DataCard`)
+.json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary and
+its water as CSV or JSON (the food bullet below), and /plan keeps the full backup of every table (`DataCard`)
 beside the body report; each import has its "Fill it with AI" prompt (`AiPromptCard`). Files only
 (`shareFile` out, the document picker in, both through `lib/file-transfer.ts` and behind
 `<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
@@ -34,8 +34,9 @@ carries them — a note on an existing exercise keeps the device's copy); 6 adds
 (one per (user, exercise), the device's copy wins) — the `load` and `unilateral` columns ride on
 rows already exported; 7 adds export-only `progressCheckins` (id, date, note) and each media row's
 checkin id, kind, pose and clip length — never a path; 8 adds the lifter's own `warmupRoutines`
-(`is_custom` rows, never the shipped ones). Bumps only ever ADD keys, so `validate-import.ts`
-accepts 2–8. Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
+(`is_custom` rows, never the shipped ones); 9 adds `waterLogs` to the food scope and lets a diary
+entry name the `other` meal (owner's call, 2026-12-01: water and a catch-all meal are part of
+what a lifter logs). Bumps only ever ADD keys, so `validate-import.ts` accepts 2–9. Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
 (the Sync section's note). `README.md` is the presentation card only; this file holds the rules
 (the sync protocol's server half lives in the web repo's `docs/sync.md`).
 
@@ -51,7 +52,7 @@ src/db/          schema.ts, client.ts, migrations/ (generated)
 src/features/    training (repos, schedule, editors' components, analytics engine), metrics
                  (tab sections + layout), auth, sync, plan (export/import: the full backup, the
                  training data card, program QR), body (check-in, goals), nutrition
-                 (food diary + its CSV/JSON import), notifications, calculators, widget, legal,
+                 (food diary, water, weekly reports + their CSV/JSON import), notifications, calculators, widget, legal,
                  home (the Home tab's sections + its carousel), explore (the knowledge base's
                  sections and cards),
                  release (update check + card), quiz, docs (content/{en,es}/*: generated from
@@ -167,6 +168,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 - A table with a secondary unique index needs an `EXTRA_UNIQUE` entry in `engine.ts`.
 - Adding a synced table = `tables.ts` here **and** `SYNC_TABLES` in the web repo's
   `lib/sync/contract.ts`. Synced column names are a wire format: **add, never rename.**
+  `water_logs` shipped while sync was paused (owner's call, 2026-12-01: no push could reject
+  it), so the web's `SYNC_TABLES` must carry it BEFORE sync runs again.
 - Repo delete sites for synced tables must call `recordDeletion` right after the hard delete.
 - Failures are silent by design — the avatar ring is the only user-facing signal.
 - **A new synced COLUMN needs no web change** — the mirror is opaque jsonb and the client
@@ -200,7 +203,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   not theme), `components/ui/share/palette.ts` (a share card is a PNG, always dark, never a
   themed surface), `features/print/palette.ts` (a PDF is paper, always light) and
   `features/plan/qr-colors.ts` (a QR code is black on white whatever the theme — a camera
-  needs the contrast). Icons come from the `@/components/icons` Iconoir barrel — add by mapping
+  needs the contrast). Nutrition's SERIES colours — a meal, a macro, water — are tokens too
+  (`--meal-*`, `--macro-*`, `--water` in `tokens.ts`, mapped once in `nutrition/colors.ts`,
+  owner's call 2026-12-01: a meal keeps one colour from Today to the week's split), Tailwind
+  stock tones that clear 3:1 on the card and never a state colour (lime, sky, red);
+  `colors.test.ts` holds them to it. Icons come from the `@/components/icons` Iconoir barrel — add by mapping
   there, don't import `iconoir-react-native` in screens.
 - **i18n**: flat dotted keys in `src/i18n/{en,es}.ts` — add to BOTH (tsc + `i18n:check` enforce).
 - **Server/technical strings never reach the UI.** A caught error shows a translated message and
@@ -483,22 +490,26 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   auto-shrinks (`adjustsFontSizeToFit`) and the unit is `shrink-0`, so Spanish can't knock the
   values off a shared baseline. Never four to a row: `ExerciseTrendCard` runs its four as two by
   two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
-  targets, a food, an amount, a meal, a day plan). A list row never carries a third column of copy (a session count, a set total) beside a
+  targets, a food, an amount, a meal, a day plan, the day sheet's food). A list row never carries a third column of copy (a session count, a set total) beside a
   name — it rides on a line under the name, which may take two lines.
-- **Charts** are `TrendChart` (series over time) in `components/ui`, drawn by `victory-native`
-  on Skia; `CalcChart` stays for the calculators' visuals. `BarChart` went with the Metrics
-  blocks that drew it (owner's call, 2026-12-01: a simpler, readable Metrics tab). Every word is
-  React Native `Text` — the readout above (`ChartReadout`, always two lines so scrubbing never
-  moves the plot), the axis values beside, the dates under — because canvas text ignores the OS
-  font size; Skia draws shapes only. A tap picks the nearest point, a sideways drag scrubs, a
-  vertical drag fails the pan so the screen still scrolls (`useChartScrub`; the pick is JS state,
-  changed only when the index does). The chart calls `onScaleChange` on every render, so whatever
-  it stores there is equality-guarded (it looped otherwise), and its y scale is NICED: axis values
-  come from `yScale.domain()`, never from the domain passed in. A pick belongs to the series as
-  drawn (`seriesKey`: x and y), so new data, or new values at the same points, drops it. No
-  entering animation: a chart's resting state is drawn. `victory-native` is pinned to 42.x — 43
-  imports a renamed `react-native-skia` package, not the `@shopify/react-native-skia` Expo SDK 57
-  ships.
+- **Charts** are `TrendChart` (series over time) and `BarChart` (the Metrics bars) in
+  `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'
+  visuals. Every word is React Native `Text` — the readout above (`ChartReadout`, always two lines
+  so scrubbing never moves the plot), the axis values beside, the dates and bar labels under —
+  because canvas text ignores the OS font size; Skia draws shapes only. A tap picks the nearest
+  point or bar, a sideways drag scrubs, a vertical drag fails the pan so the screen still scrolls
+  (`useChartScrub`; the pick is JS state, changed only when the index does). The chart calls
+  `onScaleChange` on every render, so whatever it stores there is equality-guarded (it looped
+  otherwise), and its y scale is NICED: axis values come from `yScale.domain()`, never from the
+  domain passed in. Bar labels thin out from the last bar, which always keeps its own
+  (`labelStride`). `BarChart` takes, additively (2026-12-01, for Nutrition's reports): `current`,
+  the bar read at rest (the last by default); `guides`, levels across the plot told apart by MARK
+  (a goal dashed, an average solid) and named with their values in a legend of RN text, the y
+  domain reaching the highest (`barDomainMax`); and `stack`, each bar's `parts` in their colours
+  with a legend. A pick belongs to the series as drawn (`seriesKey`: x and y), so new data, or new values on
+  the same bars, drops it. No entering animation: a chart's resting state is drawn. `victory-native` is
+  pinned to 42.x — 43 imports a renamed `react-native-skia` package, not the
+  `@shopify/react-native-skia` Expo SDK 57 ships.
 - **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
   `Screen scroll` renders every row, so its screen is a non-scroll `Screen` (its list carries
   `TOP_BAR_GAP` and reports its scroll to the bar, "Screens") with the search fixed above the
@@ -1246,7 +1257,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   and its id is only a React key. The same call took off the progress photos (Home has them), the
   consistency calendar, the streak and week's volume, the training counters and volume charts,
   effort, recent workouts and the exercise history; don't bring them back here. Energy
-  expenditure lives at the top of Home, not here. **Synchronous reads a tab refreshes on return
+  expenditure lives in Nutrition's "Phase & targets", beside the phase it sets (moved from Home,
+  owner's call 2026-12-01), not here. **Synchronous reads a tab refreshes on return
   go through `useFocusRead`** (`lib/useFocusRead.ts`: once at mount, again after each focus
   transition has FINISHED) — reading them in the focus event, or on every render, re-ran the
   muscle model and three queries while the tab animation was still drawing. A CHANGED `read`
@@ -1474,8 +1486,30 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   slugs are written into `food_logs.foodId`, never rename one). Only user-made foods live in the
   DB (`custom_foods`). A `food_logs` row SNAPSHOTS its totals, so regenerating the catalogue or
   deleting a custom food never rewrites what was eaten; catalogue entries re-resolve their name
-  at render so the language follows the app. The judged number is the 7-day average over LOGGED
-  days (an unlogged day is unknown, not zero). No red, no "failed" states on food. It is fully
+  at render so the language follows the app. Meals are `MEALS` in that order — breakfast, lunch,
+  dinner, snack, `other` (the catch-all, owner's call 2026-12-01); `meal` is stored text, so a
+  reader meets one it does not know as Other (`byMeal`), never drops it. **The tab has four
+  sections** (owner's call 2026-12-01, after FatSecret's reports, read on one screen): TODAY (its
+  title IS the day, with the stepper beside it; the calories as a ring and the macros and fiber
+  as bars against the phase, `DayTotalsCard`; water; the meals), REPORTS (`NutritionReports`, a
+  calendar week at a time, Monday first: calories per day with the goal dashed and the daily
+  average solid, the split by meal with %, macros per day as shares of their energy, and a
+  nutrients table of Total / Goal / ±), PHASE & TARGETS (the phase, its weekly weight check, the
+  energy card) and YOUR FOOD DATA. The judged number is the week's average over LOGGED days (an
+  unlogged day is unknown, not zero: it draws no bar and joins no average or goal — the table's
+  goal is the daily target times the days logged), and the reports' percents add up to 100
+  (`percentages`, largest remainder). Fiber's goal is 14 g per 1,000 kcal of the target (the
+  DRI's adequate intake), the phase setting none. No red, no "failed" states on food: over or
+  under is said in words or signed, never coloured. **Water** is its own table, `water_logs`
+  (one synced row per drink: an add is undone by deleting its row and two devices' adds both
+  count), deliberately NOT a `food_logs` kind — water has no meal, name or energy, and every
+  food reader (totals, the logged-days average, the meals, the import's duplicate key) would have
+  to skip it; a water-only day read as a logged day of 0 kcal. `WaterQuickAdd` is
+  self-contained (a user and a day) so any screen can host it: +250 ml, any amount up to
+  `MAX_WATER_ML`, undo the last. Its target is the hydration calculator's KEPT run, re-read from
+  its inputs (that calculator now keeps one, "Use as my water target"), else the same formula on
+  the lifter's weight, else 2 L. The day sheet shows the day's food and water under the training
+  (`DayFoodSummary`). It is fully
   offline — any future online food lookup must ship as an explicit, disclosed opt-in and
   amend the "local users never hit the network" rule when it does. Attribution:
   `features/nutrition/ATTRIBUTION.md`.
@@ -1483,10 +1517,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `useFoodImport`
   asks and reports, as `useJsonImport` does for the JSON cards, its confirm written by the pure
   `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Three shapes: the CSV, a plain JSON list with the CSV's keys (what an
-  assistant writes), and any metri export, of which only `customFoods` + `foodLogs` are read. The
-  CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams` (optional), `kcal`,
-  `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (optional; any missing macro is 0, like a quick add)
-  — READ forgivingly (English or Spanish headers and meal words, `,` or `;`, decimal commas, RFC
+  assistant writes), and any metri export, of which only `customFoods`, `foodLogs` and `waterLogs`
+  are read. The CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams`
+  (optional), `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (optional; any missing macro is
+  0, like a quick add), `water_ml` (2026-12-01: a drink is a row with the date and `water_ml`
+  alone — a `food` of water and no energy read the same — written after its day's food; a row
+  that fills both a food's energy and `water_ml` is unreadable, never guessed; a file of the
+  date and `water_ml` alone imports) — READ forgivingly (English or Spanish headers and meal words, `,` or `;`, decimal commas, RFC
   4180 quotes, a BOM; lookups are Maps, so a cell reading `constructor` finds nothing) and WRITTEN
   strictly (comma, CRLF, the English header, dot decimals, a BOM so spreadsheets read accents).
   Every row is untrusted: a real day not after today, a known meal, a name of at most 120
@@ -1502,7 +1539,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `createdAt` on its own day in file order. Duplicates (same user, date, meal, folded name, grams,
   kcal) are COUNTED, never collapsed: an entry is skipped while the diary holds as many copies as
   the file does, so a re-import adds nothing and two eggs logged one by one survive an export
-  round trip (collapsing lost one); the file's own foods reuse an identical one. Both AI prompts
+  round trip (collapsing lost one); the file's own foods reuse an identical one. Water is counted
+  the same way by (date, ml). Both AI prompts
   (`plan/import-prompt.ts`, `nutrition/food-prompt.ts`) end on an example a test imports, so a
   prompt can never drift from its importer. Training imports JSON only.
 - **Meal ideas and day plans** (`meals.ts`, `plans.ts`) are CONTENT, not tables: read-only presets
@@ -1540,6 +1578,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   only) — a payload naming a web page must never open outside the app.
 - **New synced tables ship web-first.** The server rejects a whole push containing an unknown
   table, so `metri.info`'s `SYNC_TABLES` must be deployed before the mobile build that writes it.
+  The one exception is `water_logs`, shipped while sync was paused: the web side lands before sync
+  is switched back on, never after.
 - **Knowledge base: ONE source, metri.info's guides** (owner's call, 2026-12-01: the same
   guides, sections, titles, descriptions, tags and headings on both, so neither drifts). The web's
   MDX (`content/docs/{en,es}`) is GENERATED into `features/docs/content/{en,es}/<section>.ts`, one
