@@ -10,11 +10,7 @@ import { DataCard } from '@/features/plan/DataCard';
 import { BodyReportCard } from '@/features/print/BodyReportCard';
 import { SyncPausedNote } from '@/features/sync/SyncPausedNote';
 import { useT, type TranslationKey } from '@/i18n';
-import { WEB_URL } from '@/lib/env';
-import { openExternal } from '@/lib/open-external';
 import { useTheme } from '@/theme/theme-context';
-
-const CONTACT_EMAIL = 'rhtc19@gmail.com';
 
 const TIER_BULLETS: Record<Tier, TranslationKey[]> = {
   local: [
@@ -108,7 +104,8 @@ const Plan = () => {
         {user ? <BodyReportCard userId={user.id} sex={user.sex ?? null} /> : null}
       </View>
 
-      {/* How to get Premium (beta: manual grant) */}
+      {/* Premium is a work in progress (owner's call, 2026-12-01): nothing to request
+          yet — its first test phase will open requests here. */}
       {isPremium ? null : (
         <>
           <SectionLabel label={t('premium.howTitle')} />
@@ -120,18 +117,6 @@ const Plan = () => {
               </Text>
             </View>
             <Text className="text-sm leading-6 text-ink-300">{t('premium.howBody')}</Text>
-            <View className="mt-4 gap-2">
-              <Button
-                label={t('premium.contactCta')}
-                variant="secondary"
-                onPress={() => openExternal(`mailto:${CONTACT_EMAIL}?subject=Metri%20Premium`)}
-              />
-              <Button
-                label={t('premium.webCta')}
-                variant="ghost"
-                onPress={() => openExternal(WEB_URL)}
-              />
-            </View>
           </Card>
         </>
       )}

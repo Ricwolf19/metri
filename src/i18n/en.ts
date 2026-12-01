@@ -81,11 +81,9 @@ export const en = {
   // Premium / beta
   'premium.title': 'Metri Premium',
   'premium.exportCta': 'Export my data',
-  'premium.howTitle': 'How to get Premium',
+  'premium.howTitle': 'Premium is a work in progress',
   'premium.howBody':
-    "We're in open beta. Premium needs a free account first; request access to test sync by emailing us — Stripe checkout is coming soon.",
-  'premium.contactCta': 'Email rhtc19@gmail.com',
-  'premium.webCta': 'Request on the web',
+    "Premium — your data synced across devices — is still being built, so there is nothing to request yet. When its first test phase opens, you'll be able to ask to join it here. Everything else in metri is free.",
   'premium.betaBody':
     'Metri is in active beta. New features land often — join in to help shape sync and what comes next.',
   'premium.introTitle': 'Your data, your call',

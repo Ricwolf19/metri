@@ -79,11 +79,9 @@ export const es: Record<TranslationKey, string> = {
   // Premium / beta
   'premium.title': 'Metri Premium',
   'premium.exportCta': 'Exportar mi información',
-  'premium.howTitle': 'Cómo obtener Premium',
+  'premium.howTitle': 'Premium está en desarrollo',
   'premium.howBody':
-    'Estamos en beta abierta. Premium requiere primero una cuenta gratuita; escríbenos para solicitar acceso y probar la sincronización. El pago con Stripe llega pronto.',
-  'premium.contactCta': 'Escribir a rhtc19@gmail.com',
-  'premium.webCta': 'Solicitar en la web',
+    'Premium — tus datos sincronizados entre dispositivos — todavía se está construyendo, así que aún no hay nada que solicitar. Cuando abra su primera fase de prueba, podrás pedir unirte desde aquí. Todo lo demás en metri es gratis.',
   'premium.betaBody':
     'Metri está en beta activa. Publicamos funciones con frecuencia; únete para ayudar a definir la sincronización y lo que viene.',
   'premium.introTitle': 'Tu información, tú decides',
