@@ -16,7 +16,7 @@ import { SESSION_IDLE_CAP_MS } from './session-end';
 export type TakenRest = { workoutId: string; startedAt: number; endedAt: number };
 
 /** Past the idle cap a rest is idle time, not rest: a recorded rest stops there. */
-export const MAX_REST_SECONDS = SESSION_IDLE_CAP_MS / 1000;
+export const MAX_TAKEN_REST_SECONDS = SESSION_IDLE_CAP_MS / 1000;
 
 const isTakenRest = (v: unknown): v is TakenRest =>
   !!v &&
@@ -39,7 +39,7 @@ export const restTaken = {
 };
 
 const clampSeconds = (ms: number): number =>
-  Math.min(MAX_REST_SECONDS, Math.max(0, Math.round(ms / 1000)));
+  Math.min(MAX_TAKEN_REST_SECONDS, Math.max(0, Math.round(ms / 1000)));
 
 /**
  * The rest before a set logged `now`, in seconds: the rest that began after the

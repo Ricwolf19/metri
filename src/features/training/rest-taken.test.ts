@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { MAX_REST_SECONDS, restBeforeSet, restTaken, takeRestBefore } from './rest-taken';
+import { MAX_TAKEN_REST_SECONDS, restBeforeSet, restTaken, takeRestBefore } from './rest-taken';
 
 const store = new Map<string, string>();
 // rest-state also exports the MMKV hook, which pulls in react-native.
@@ -82,7 +82,7 @@ describe('restBeforeSet', () => {
         running: { workoutId: 'w1', startedAt: T },
         now: T + 3 * 3600 * S,
       }),
-    ).toBe(MAX_REST_SECONDS);
+    ).toBe(MAX_TAKEN_REST_SECONDS);
   });
 });
 
