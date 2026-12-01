@@ -101,17 +101,21 @@ const inline = (text: string, ctx: ConvertContext): string =>
       .replace(/\]\((\/[^)\s]*)\)/g, (_, path: string) => `](${appPath(path, ctx)})`),
   );
 
-/** Lines as a blockquote whose first line opens on a bold label. */
-const quote = (label: string, lines: string[]): string[] => {
+/**
+ * Lines as a blockquote whose first line opens on a bold label, and a blank
+ * line after it: a paragraph written right under the tag would otherwise join
+ * the quote (CommonMark's lazy continuation).
+ */
+const quote = (label: string, lines: string[], file: string): string[] => {
   const indent = Math.min(
     ...lines.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length),
   );
   const body = lines.map((l) => l.slice(indent).trimEnd());
   while (body.length && !body[0]) body.shift();
   while (body.length && !body[body.length - 1]) body.pop();
-  if (!body.length) throw new Error(`an empty "${label}" box`);
+  if (!body.length) throw new Error(`${file}: an empty "${label}" box`);
   body[0] = `**${label}:** ${body[0]}`;
-  return body.map((l) => (l ? `> ${l}` : '>'));
+  return [...body.map((l) => (l ? `> ${l}` : '>')), ''];
 };
 
 const CALLOUT_OPEN = /^\s*<Callout\s+type="([a-z]+)"\s*>(.*)$/;
@@ -165,6 +169,7 @@ export const mdxToMarkdown = (content: string, ctx: ConvertContext, file: string
         ...quote(
           ctx.callout[type as CalloutType],
           inner.map((l) => inline(l, ctx)),
+          file,
         ),
       );
       continue;
@@ -172,7 +177,7 @@ export const mdxToMarkdown = (content: string, ctx: ConvertContext, file: string
 
     const app = APP_CALLOUT.exec(line);
     if (app) {
-      out.push(...quote(ctx.appLabel, [appBrand(ctx.appFeature(app[1]))]));
+      out.push(...quote(ctx.appLabel, [appBrand(ctx.appFeature(app[1]))], file));
       continue;
     }
 
@@ -180,9 +185,11 @@ export const mdxToMarkdown = (content: string, ctx: ConvertContext, file: string
     if (nearby) {
       const place = nearby[1];
       out.push(
-        ...quote(ctx.nearby.title, [
-          `[${ctx.nearby.label(place)}](/nearby/${place}). ${appBrand(ctx.nearby.note)}`,
-        ]),
+        ...quote(
+          ctx.nearby.title,
+          [`[${ctx.nearby.label(place)}](/nearby/${place}). ${appBrand(ctx.nearby.note)}`],
+          file,
+        ),
       );
       continue;
     }
@@ -197,9 +204,11 @@ export const mdxToMarkdown = (content: string, ctx: ConvertContext, file: string
     .trim();
 
   // Whatever JSX or MDX expression is left was never converted: fail here,
-  // not as a raw tag on a phone. Fences may hold anything.
+  // not as a raw tag on a phone. A lowercase tag is JSX in MDX too (`<br />`,
+  // `<sup>`), and the app's renderer draws no HTML. Fences may hold anything;
+  // an autolink (`<https://…>`) is markdown.
   const prose = markdown.replace(/```[\s\S]*?```/g, '');
-  const stray = /<\/?[A-Z][A-Za-z]*|[{}]/.exec(prose);
+  const stray = /<\/?[A-Za-z][\w.-]*(?=[\s/>])|[{}]/.exec(prose);
   if (stray) throw new Error(`${file}: "${stray[0]}" has no app equivalent; teach convert.ts`);
   return markdown;
 };

@@ -119,6 +119,18 @@ describe('mdxToMarkdown', () => {
     expect(convert('A\n\n\n\nB')).toBe('A\n\nB');
   });
 
+  // CommonMark's lazy continuation: a paragraph right under a quote joins it.
+  it('keeps the paragraph written right under a box out of its quote', () => {
+    expect(convert('<Callout type="tip">Hi.</Callout>\nNext.')).toBe('> **Tip:** Hi.\n\nNext.');
+    expect(convert('<AppCallout feature="rest" />\nNext.')).toBe(
+      '> **In the app:** The rest timer runs in the shade.\n\nNext.',
+    );
+  });
+
+  it('keeps an autolink, which is markdown, not a tag', () => {
+    expect(convert('See <https://example.com>.')).toBe('See <https://example.com>.');
+  });
+
   it('fails, naming the file, on anything it cannot convert', () => {
     expect(() => convert('<Video src="x" />')).toThrow(/test\.mdx.*Video/);
     expect(() => convert('A {expression}.')).toThrow(/test\.mdx/);
@@ -126,6 +138,13 @@ describe('mdxToMarkdown', () => {
     expect(() => convert('<Callout type="tip">\nnever closed')).toThrow(/never closed/);
     expect(() => convert('<AppCallout feature="sleep" />')).toThrow(/sleep/);
     expect(() => convert('```\nopen fence')).toThrow(/fence/);
+    expect(() => convert('<Callout type="tip">\n</Callout>')).toThrow(/test\.mdx.*empty/);
+  });
+
+  // JSX in MDX is any tag: the app's renderer draws no HTML, so a lowercase one fails too.
+  it('fails on a lowercase tag the web renders and the app would print', () => {
+    expect(() => convert('Line<br />break')).toThrow(/test\.mdx.*<br/);
+    expect(() => convert('E = mc<sup>2</sup>')).toThrow(/<sup/);
   });
 });
 

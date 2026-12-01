@@ -3,7 +3,7 @@
  * the same guides under the same sections, titles, descriptions, tags and
  * headings (owner's call, 2026-12-01: one source, never two copies drifting).
  *
- *   bun scripts/sync-docs.ts                                  # ../metri.info/content/docs
+ *   bun scripts/sync-docs.ts                                  # ../metri.info/content/docs, beside this repo
  *   bun scripts/sync-docs.ts --source /path/to/metri.info/content/docs
  *   METRI_DOCS_SOURCE=/path/to/content/docs bun scripts/sync-docs.ts
  *
@@ -22,6 +22,8 @@ import { join, resolve } from 'node:path';
 import prettier from 'prettier';
 
 import { isCalcId } from '../src/features/calculators/types';
+import { appOnly as enAppOnly } from '../src/features/docs/content/en/app-only';
+import { appOnly as esAppOnly } from '../src/features/docs/content/es/app-only';
 import { DOC_CATEGORIES, type DocCategory } from '../src/features/docs/types';
 
 import {
@@ -41,11 +43,13 @@ const LOCALES: Locale[] = ['en', 'es'];
 const APP_LABEL: Record<Locale, string> = { en: 'In the app', es: 'En la app' };
 
 const flag = process.argv.indexOf('--source');
-const source = resolve(
-  flag > -1 && process.argv[flag + 1]
-    ? process.argv[flag + 1]
-    : (process.env.METRI_DOCS_SOURCE ?? '../metri.info/content/docs'),
-);
+const given = flag > -1 ? process.argv[flag + 1] : process.env.METRI_DOCS_SOURCE;
+if (flag > -1 && (!given || given.startsWith('--'))) {
+  console.error('✖ --source needs a path: --source <metri.info>/content/docs');
+  process.exit(1);
+}
+// The default sits beside this repo, wherever the script is run from.
+const source = given ? resolve(given) : resolve(import.meta.dir, '../../metri.info/content/docs');
 if (!existsSync(join(source, 'en'))) {
   console.error(`✖ no guides at ${source}/en — pass --source <metri.info>/content/docs`);
   process.exit(1);
@@ -217,6 +221,16 @@ if (shape(byLocale.en) !== shape(byLocale.es)) {
   console.error('✖ metri.info EN and ES differ in guides, sections or order:');
   const es = new Set(shape(byLocale.es).split('\n'));
   for (const line of shape(byLocale.en).split('\n')) if (!es.has(line)) console.error(`  ${line}`);
+  process.exit(1);
+}
+
+// A web guide under an id the app writes by hand would ship twice: one of the
+// two copies has to go (the app-only one, once the web carries it) first.
+const handWritten = new Set([...enAppOnly, ...esAppOnly].map((d) => d.id));
+const taken = byLocale.en.filter((d) => handWritten.has(d.id)).map((d) => d.id);
+if (taken.length) {
+  console.error(`✖ metri.info now carries guides app-only.ts also writes: ${taken.join(', ')}`);
+  console.error('  Drop them from content/{en,es}/app-only.ts, then run this again.');
   process.exit(1);
 }
 
