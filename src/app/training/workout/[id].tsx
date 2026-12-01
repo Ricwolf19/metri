@@ -440,7 +440,7 @@ const WorkoutSession = () => {
   // A reopened session (finished once, back from its summary) can be finished
   // again but never abandoned: abandoning deletes its sets.
   const reopened = isReopened(log);
-  // Every planned set logged or skipped: what the finish bar waits for.
+  // Every planned set logged or skipped: the header's check finishes without asking.
   const settled = sessionNext(planned, doneFor).kind === 'done';
 
   /**
@@ -471,7 +471,7 @@ const WorkoutSession = () => {
     );
   };
 
-  // The header's check and the finish bar. With every planned set settled
+  // The header's check, the one Finish. With every planned set settled
   // there is nothing to confirm; with sets still open the two header buttons
   // sit side by side and ending by a mis-tap marks those sets missed, so it
   // asks first. A rest still running ends as the question opens: the alarm
@@ -781,12 +781,10 @@ const WorkoutSession = () => {
       </View>
     ) : null;
 
-  // The docked unit: the rest while one runs, then ONE action row — the bar
-  // driving the focused set, else (every planned set settled) Finish. A
-  // correction or an extra set in a reopened session takes the row from
-  // Finish until it is saved or dropped; the header's check still finishes.
-  const showFinish = settled && !focusRow;
-  const docked = !!rest || !!focusRow || showFinish;
+  // The docked unit: the rest while one runs, then the bar driving the focused
+  // set. Nothing else: a session finishes from the header's check alone — a
+  // reopened one too, whose correction or extra set takes the bar like any.
+  const docked = !!rest || !!focusRow;
   // A focused field clears the keyboard by the app-wide room plus the docked
   // unit riding on it under the scroll view, as measured.
   const scrollBottomOffset = KEYBOARD_CLEARANCE + (docked ? dockHeight : 0);
@@ -979,10 +977,10 @@ const WorkoutSession = () => {
        * solid like the tab bar, above the bottom safe area and riding the
        * keyboard with the screen's padding: the rest on top while one runs (its
        * progress line is then the unit's top edge), then the bar driving the
-       * focused set — always in reach, and plainly the correction's while one
-       * is open — or, with every planned set settled (in practice a session
-       * reopened from its summary: the last check finishes a session on its
-       * own), Finish, which closes it again and lands on the summary. */}
+       * focused set — always in reach, the correction's while one is open. No
+       * Finish here (owner's call, 2026-12-01): a reopened session, the only
+       * one left with every planned set settled, finishes from the header's
+       * check like every other. */}
       {docked ? (
         <View
           onLayout={(e) => setDockHeight(e.nativeEvent.layout.height)}
@@ -997,7 +995,7 @@ const WorkoutSession = () => {
               onDone={() => void endRest()}
             />
           ) : null}
-          {rest && (focusRow || showFinish) ? <View className="mx-4 h-px bg-ink-800" /> : null}
+          {rest && focusRow ? <View className="mx-4 h-px bg-ink-800" /> : null}
           {focusRow ? (
             <SessionControlBar
               row={focusRow}
@@ -1005,20 +1003,6 @@ const WorkoutSession = () => {
               unit={unit}
               effortMode={effortMode}
             />
-          ) : null}
-          {showFinish ? (
-            <View className="gap-2 px-4 pb-2 pt-3">
-              {reopened ? (
-                <Text className="text-xs leading-4 text-ink-400">{t('training.reopenedHint')}</Text>
-              ) : null}
-              <Button
-                variant="brand"
-                size="lg"
-                label={t('training.finish')}
-                leftIcon={<CheckIcon color={brandContrast} size={18} />}
-                onPress={requestFinish}
-              />
-            </View>
           ) : null}
         </View>
       ) : null}

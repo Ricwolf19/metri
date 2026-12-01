@@ -283,8 +283,6 @@ export const es: Record<TranslationKey, string> = {
   'training.summaryReopenLabel': 'Reabrir la sesión',
   'training.summaryReopenHint':
     'La abre de nuevo para añadir o corregir series. Al terminarla otra vez conserva su día.',
-  'training.reopenedHint':
-    'Ya terminada y abierta de nuevo: añade o corrige series y vuelve a terminarla. Se queda en el día en que entrenaste.',
   'training.timeTitle': 'En qué se fue el tiempo',
   'training.timeHint':
     'Una estimación a partir de cuándo marcaste cada serie y diste por terminado cada descanso; no es una medición.',

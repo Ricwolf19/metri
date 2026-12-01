@@ -284,8 +284,6 @@ export const en = {
   'training.summaryReopen': 'Reopen',
   'training.summaryReopenLabel': 'Reopen session',
   'training.summaryReopenHint': 'Opens it again to add or fix sets. Finishing again keeps its day.',
-  'training.reopenedHint':
-    'Finished once and open again: add or fix sets, then finish it. It stays on the day you trained.',
   'training.timeTitle': 'Where the time went',
   'training.timeHint':
     'An estimate from when each set was checked and each rest called over, not a measurement.',
