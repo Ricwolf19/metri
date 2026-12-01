@@ -4,6 +4,8 @@ import { ExternalLinkIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
+import { SYNC_PAUSED } from '@/features/sync/paused';
+import { SyncPausedNote } from '@/features/sync/SyncPausedNote';
 import { SYNC_LEGEND, SyncSwatch } from '@/features/sync/SyncRing';
 import { useRouter } from 'expo-router';
 import { useI18n, useT } from '@/i18n';
@@ -43,16 +45,23 @@ const Faq = () => {
         />
       }
     >
-      {/* Sync ring */}
+      {/* Sync ring — while sync is paused for maintenance (`paused.ts`) its colours
+          never show, so the card says what the plain ring means instead. */}
       <SectionLabel label={t('faq.ringTitle')} />
       <Card className="gap-2.5">
-        <Text className="text-sm leading-6 text-ink-300">{t('faq.ringBody')}</Text>
-        {SYNC_LEGEND.map(({ state, key }) => (
-          <View key={key} className="flex-row items-center gap-2.5">
-            <SyncSwatch state={state} />
-            <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
-          </View>
-        ))}
+        {SYNC_PAUSED ? (
+          <SyncPausedNote textKey="sync.pausedRing" />
+        ) : (
+          <>
+            <Text className="text-sm leading-6 text-ink-300">{t('faq.ringBody')}</Text>
+            {SYNC_LEGEND.map(({ state, key }) => (
+              <View key={key} className="flex-row items-center gap-2.5">
+                <SyncSwatch state={state} />
+                <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
+              </View>
+            ))}
+          </>
+        )}
       </Card>
 
       {/* Plans */}
@@ -60,6 +69,7 @@ const Faq = () => {
       <Card className="gap-4">
         <QA q={t('faq.planFreeQ')} a={t('faq.planFreeA')} />
         <QA q={t('faq.planPremiumQ')} a={t('faq.planPremiumA')} />
+        <SyncPausedNote />
       </Card>
 
       {/* Web vs mobile */}

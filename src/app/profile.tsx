@@ -33,6 +33,7 @@ import { betaLinks, downloadPageUrl } from '@/features/beta/links';
 import { replaceAvatar } from '@/features/photos/avatar';
 import { UpdateCard } from '@/features/release/components/UpdateCard';
 import { useAppUpdate } from '@/features/release/useAppUpdate';
+import { SYNC_PAUSED } from '@/features/sync/paused';
 import { activeEnrollmentQuery } from '@/features/training/enroll';
 import { useSetPrefill } from '@/features/training/useSetPrefill';
 import { LOCALES, useI18n, type Locale } from '@/i18n';
@@ -229,9 +230,12 @@ const ProfileContent = () => {
       {update ? <UpdateCard update={update} className="mt-4" /> : null}
 
       {/* Sync is automatic with Premium — no button. The ring around the avatar
-          in the top bar is the status surface. */}
+          in the top bar is the status surface. While it is paused for maintenance
+          (`paused.ts`) the line says so instead. */}
       {isPremium ? (
-        <Text className="mt-4 text-center text-xs text-ink-400">{t('sync.autoHint')}</Text>
+        <Text className="mt-4 text-center text-xs text-ink-400">
+          {t(SYNC_PAUSED ? 'sync.pausedNote' : 'sync.autoHint')}
+        </Text>
       ) : null}
 
       {/* Account */}

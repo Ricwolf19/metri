@@ -5,6 +5,7 @@ import { Modal, Text, View } from 'react-native';
 import { StarIcon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { SYNC_PAUSED } from '@/features/sync/paused';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 
@@ -38,6 +39,11 @@ export const PremiumIntroModal = () => {
           <Text className="mt-3 text-center text-base leading-7 text-ink-300">
             {t('premium.introBody')}
           </Text>
+          {SYNC_PAUSED ? (
+            <Text className="mt-3 text-center text-sm leading-6 text-ink-400">
+              {t('sync.pausedNote')}
+            </Text>
+          ) : null}
         </View>
         <View className="gap-2">
           <Button

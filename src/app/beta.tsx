@@ -4,6 +4,7 @@ import { DownloadIcon, FlaskIcon, GithubIcon, MailIcon } from '@/components/icon
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
+import { SYNC_PAUSED } from '@/features/sync/paused';
 import { useRouter } from 'expo-router';
 import { useI18n } from '@/i18n';
 import { APP_VERSION } from '@/lib/env';
@@ -92,7 +93,7 @@ const Beta = () => {
         <Step n={3} text={t('beta.installStep3')} />
         <Step n={4} text={t('beta.installStep4')} />
         <Text className="border-t border-ink-600 pt-4 text-xs leading-5 text-ink-400">
-          {t('beta.installNote')}
+          {t(SYNC_PAUSED ? 'beta.installNotePaused' : 'beta.installNote')}
         </Text>
       </Card>
 

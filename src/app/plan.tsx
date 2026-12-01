@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import type { Tier } from '@/features/auth/entitlements';
 import { DataCard } from '@/features/plan/DataCard';
 import { BodyReportCard } from '@/features/print/BodyReportCard';
+import { SyncPausedNote } from '@/features/sync/SyncPausedNote';
 import { useT, type TranslationKey } from '@/i18n';
 import { WEB_URL } from '@/lib/env';
 import { openExternal } from '@/lib/open-external';
@@ -57,6 +58,8 @@ const TierCard = ({ cardTier, current }: { cardTier: Tier; current: boolean }) =
           </View>
         ))}
       </View>
+      {/* The plan stays on offer; its sync is paused for maintenance (`paused.ts`). */}
+      {cardTier === 'premium' ? <SyncPausedNote className="mt-3" /> : null}
     </Card>
   );
 };

@@ -9,6 +9,8 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 import { getSyncLog, subscribeSyncLog } from './log';
+import { SYNC_PAUSED } from './paused';
+import { SyncPausedNote } from './SyncPausedNote';
 import { SYNC_LEGEND, SyncSwatch } from './SyncRing';
 
 const useSyncLog = () => useSyncExternalStore(subscribeSyncLog, getSyncLog, getSyncLog);
@@ -22,6 +24,8 @@ const hhmm = (ts: number): string => {
  * Bottom panel behind the avatar tap: what the ring colors mean plus the last
  * sync movements/errors — the beta-support surface (a tester screenshots this
  * instead of plugging into logcat). Free users get the premium pitch instead.
+ * While sync is paused for maintenance (`paused.ts`) Premium reads the pause in
+ * words, with the way to the plan (where the export is), and the pitch says so too.
  */
 export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () => void }) => {
   const t = useT();
@@ -29,13 +33,24 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
   const { isPremium } = useAuth();
   const { brand } = useTheme();
   const log = useSyncLog();
+  const openPlan = () => {
+    onClose();
+    router.push('/plan');
+  };
 
   return (
     <Sheet visible={visible} onClose={onClose}>
       <ScrollArea inSheet>
         <Text className="text-lg font-sans-bold text-ink-50">{t('sync.panelTitle')}</Text>
 
-        {isPremium ? (
+        {isPremium && SYNC_PAUSED ? (
+          <>
+            <SyncPausedNote textKey="sync.pausedBody" className="mt-3" />
+            <View className="mt-4">
+              <Button label={t('plan.title')} variant="secondary" onPress={openPlan} />
+            </View>
+          </>
+        ) : isPremium ? (
           <>
             {/* Legend */}
             <View className="mt-3 gap-2">
@@ -82,15 +97,9 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
             <Text className="mt-3 text-center text-sm leading-6 text-ink-300">
               {t('sync.freeBody')}
             </Text>
+            <SyncPausedNote className="mt-3 w-full" />
             <View className="mt-4 w-full">
-              <Button
-                label={t('plan.title')}
-                variant="brand"
-                onPress={() => {
-                  onClose();
-                  router.push('/plan');
-                }}
-              />
+              <Button label={t('plan.title')} variant="brand" onPress={openPlan} />
             </View>
           </View>
         )}

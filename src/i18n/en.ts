@@ -1541,6 +1541,15 @@ export const en = {
   // --- Sync (premium) ---
   'sync.autoHint':
     'Your training syncs automatically. The ring around your avatar shows the current status.',
+  // While sync is paused for maintenance (features/sync/paused.ts).
+  'sync.pausedNote':
+    'Cloud sync is paused for maintenance for now. What you log stays on this phone, and you can export it anytime.',
+  'sync.pausedBody':
+    'Cloud sync is paused for maintenance, so nothing is sent or received for now. Nothing is wrong on your side and your Premium plan is unchanged. Everything you log stays on this phone, and you can export it anytime from your plan.',
+  'sync.pausedRing':
+    'Cloud sync is paused for maintenance, so for now, with Premium, the ring stays a plain gray circle. Nothing is wrong: everything you log stays on this phone.',
+  'beta.installNotePaused':
+    'Your account is unaffected. Cloud sync is paused for maintenance, so for now nothing comes back from the cloud: your training data, progress photos and reminders live only on this device.',
 
   // --- Calculators (ported from metri.info) ---
   'calc.emptyPrompt': 'Fill in the fields to see your result.',

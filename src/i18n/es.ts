@@ -1564,6 +1564,15 @@ export const es: Record<TranslationKey, string> = {
   // --- Sync (premium) ---
   'sync.autoHint':
     'Tu entrenamiento se sincroniza automáticamente. El anillo alrededor de tu avatar muestra el estado actual.',
+  // Mientras la sincronización está en pausa por mantenimiento (features/sync/paused.ts).
+  'sync.pausedNote':
+    'Por ahora, la sincronización en la nube está en pausa por mantenimiento. Lo que registras se queda en este teléfono y puedes exportarlo cuando quieras.',
+  'sync.pausedBody':
+    'La sincronización en la nube está en pausa por mantenimiento, así que por ahora no se envía ni se recibe nada. No es un error de tu lado y tu plan Premium sigue igual. Todo lo que registras se queda en este teléfono y puedes exportarlo cuando quieras desde tu plan.',
+  'sync.pausedRing':
+    'La sincronización en la nube está en pausa por mantenimiento, así que por ahora, con Premium, el anillo se queda como un círculo gris. No hay ningún problema: todo lo que registras se queda en este teléfono.',
+  'beta.installNotePaused':
+    'Tu cuenta no se ve afectada. La sincronización en la nube está en pausa por mantenimiento, así que por ahora nada regresa desde la nube: tus datos de entrenamiento, fotos de progreso y recordatorios viven solo en este dispositivo.',
 
   // --- Calculators (ported from metri.info) ---
   'calc.emptyPrompt': 'Completa los campos para ver tu resultado.',
