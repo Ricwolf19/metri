@@ -110,7 +110,12 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
 
         {load?.kind === 'barbell' ? (
           <View className="mt-4">
-            <BarGraphic plates={sidePlates} bar={load.barKg > 0} mirror={(load.sides ?? 2) === 2} />
+            <BarGraphic
+              plates={sidePlates}
+              unit={unit}
+              bar={load.barKg > 0}
+              mirror={(load.sides ?? 2) === 2}
+            />
             <View className="mt-3">
               {load.barKg > 0 ? (
                 <Line

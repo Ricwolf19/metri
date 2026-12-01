@@ -1,5 +1,6 @@
 import type { TranslationKey } from '@/i18n/en';
 import type { NumberOptions } from '@/lib/number-format';
+import type { Units } from '@/lib/storage';
 
 /**
  * Every calculator the app has: all seventeen of metri.info's, by its own ids
@@ -127,6 +128,8 @@ export type CalcChart =
   | {
       kind: 'barbell';
       plates: { plate: number; count: number }[];
+      /** The rack's unit: a 25 lb plate is not painted as a 25 kg one. */
+      unit: Units;
     };
 
 type CalcResult = {

@@ -1,36 +1,54 @@
 import { View } from 'react-native';
 
+import type { Units } from '@/lib/storage';
 import { useTheme } from '@/theme/theme-context';
 
 export type PlateStack = { plate: number; count: number };
 
 /**
- * Olympic kg plate colours (IWF), the one place the app paints by denomination:
- * the colour IS the plate's identity on a real rack, so it is data, not theme.
- * Anything off the standard (lb plates, odd sizes) falls back to neutral.
+ * Plate colours per rack, the one place the app paints by denomination: the
+ * colour IS the plate's identity on a real rack, so it is data, not theme.
+ * Olympic kg plates (IWF), and metri.info's lb rack, the same order by rank (45
+ * red, 35 blue, 25 yellow…) — a 25 lb plate painted as a red 25 kg one beside a
+ * grey 45 named the wrong plate. Anything off the standard falls back to neutral.
  */
-const PLATE_COLORS: Record<number, string> = {
-  25: '#ef4444',
-  20: '#3b82f6',
-  15: '#eab308',
-  10: '#22c55e',
-  5: '#e5e7eb',
-  2.5: '#f97316',
-  1.25: '#a1a1aa',
+const PLATE_COLORS: Record<Units, Record<number, string>> = {
+  kg: {
+    25: '#ef4444',
+    20: '#3b82f6',
+    15: '#eab308',
+    10: '#22c55e',
+    5: '#e5e7eb',
+    2.5: '#f97316',
+    1.25: '#a1a1aa',
+  },
+  lb: {
+    45: '#ef4444',
+    35: '#3b82f6',
+    25: '#eab308',
+    10: '#22c55e',
+    5: '#e5e7eb',
+    2.5: '#f97316',
+  },
 };
-const plateColor = (p: number) => PLATE_COLORS[p] ?? '#a1a1aa';
-const plateHeight = (p: number) => 22 + (Math.min(p, 25) / 25) * 42;
+const NEUTRAL = '#a1a1aa';
+/** The rack's heaviest plate stands tallest. */
+const TALLEST: Record<Units, number> = { kg: 25, lb: 45 };
+
+const plateColor = (p: number, unit: Units) => PLATE_COLORS[unit][p] ?? NEUTRAL;
+const plateHeight = (p: number, unit: Units) =>
+  22 + (Math.min(p, TALLEST[unit]) / TALLEST[unit]) * 42;
 /** Tallest plate (64) plus breathing room; the box never changes size. */
 const GRAPHIC_HEIGHT = 96;
 
-const Plate = ({ plate }: { plate: number }) => (
+const Plate = ({ plate, unit }: { plate: number; unit: Units }) => (
   <View
     style={{
-      height: plateHeight(plate),
+      height: plateHeight(plate, unit),
       width: 9,
       marginHorizontal: 1.5,
       borderRadius: 2,
-      backgroundColor: plateColor(plate),
+      backgroundColor: plateColor(plate, unit),
     }}
   />
 );
@@ -43,17 +61,20 @@ const Plate = ({ plate }: { plate: number }) => (
  */
 export const BarGraphic = ({
   plates,
+  unit,
   bar = true,
   mirror = true,
 }: {
   plates: PlateStack[];
+  /** The rack the plates are counted in: it picks their colours. */
+  unit: Units;
   bar?: boolean;
   mirror?: boolean;
 }) => {
   const { muted } = useTheme();
   const loaded = plates.flatMap((p) => Array.from({ length: p.count }, () => p.plate));
-  const inner = loaded.map((p, i) => <Plate key={`l${i}`} plate={p} />);
-  const outer = [...loaded].reverse().map((p, i) => <Plate key={`r${i}`} plate={p} />);
+  const inner = loaded.map((p, i) => <Plate key={`l${i}`} plate={p} unit={unit} />);
+  const outer = [...loaded].reverse().map((p, i) => <Plate key={`r${i}`} plate={p} unit={unit} />);
   const sleeve = <View style={{ height: 6, width: 28, borderRadius: 2, backgroundColor: muted }} />;
   const collar = <View style={{ height: 10, width: 6, borderRadius: 2, backgroundColor: muted }} />;
   return (

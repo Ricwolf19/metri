@@ -78,7 +78,12 @@ export const BarbellLoadForm = ({
         </>
       )}
       <View className="mt-4">
-        <BarGraphic plates={stack} bar={!base && hasBar} mirror={!sides || sides.value === 2} />
+        <BarGraphic
+          plates={stack}
+          unit={unit}
+          bar={!base && hasBar}
+          mirror={!sides || sides.value === 2}
+        />
       </View>
       {/* The unit once, here: the badges below carry only their numbers. */}
       <LoadSectionLabel label={`${t('training.plates')} · ${unit}`} />

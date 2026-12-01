@@ -125,7 +125,7 @@ export const plates: CalcConfig = {
       primaryValue: fmt(r.perSide),
       primaryUnit: rack,
       rows,
-      chart: { kind: 'barbell', plates: r.plates },
+      chart: { kind: 'barbell', plates: r.plates, unit: rack },
     };
   },
 };

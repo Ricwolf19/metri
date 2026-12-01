@@ -83,7 +83,7 @@ export const CalcChart = ({ chart, size = 'md' }: { chart: Chart; size?: Size })
   }
 
   if (chart.kind === 'barbell') {
-    return <BarGraphic plates={chart.plates} mirror={false} />;
+    return <BarGraphic plates={chart.plates} unit={chart.unit} mirror={false} />;
   }
 
   if (chart.kind === 'split') {
