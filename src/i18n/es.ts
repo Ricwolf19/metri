@@ -363,6 +363,7 @@ export const es: Record<TranslationKey, string> = {
   'diary.meal.lunch': 'Comida',
   'diary.meal.dinner': 'Cena',
   'diary.meal.snack': 'Colaciones',
+  'diary.meal.other': 'Otros',
   'diary.addTo': 'Agregar a {meal}',
   'diary.remove': 'Quitar registro',
   'diary.macroLine': 'P {p} · C {c} · G {f}',

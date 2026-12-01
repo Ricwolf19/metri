@@ -8,7 +8,8 @@ import type { Per100 } from './foods';
  * compared with the weight trend when deciding whether to adjust a phase.
  */
 
-export const MEALS: readonly Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+/** Every meal in the day's order; `other` last, the catch-all (owner's call, 2026-12-01). */
+export const MEALS: readonly Meal[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other'];
 
 export type Totals = Per100;
 
@@ -40,8 +41,9 @@ export const sumTotals = (entries: readonly Totals[]): Totals =>
 
 /** Entries grouped per meal, every meal present so the screen never reflows. */
 export const byMeal = <T extends { meal: Meal }>(entries: readonly T[]): Record<Meal, T[]> => {
-  const out: Record<Meal, T[]> = { breakfast: [], lunch: [], dinner: [], snack: [] };
-  for (const e of entries) out[e.meal].push(e);
+  const out = Object.fromEntries(MEALS.map((m) => [m, [] as T[]])) as Record<Meal, T[]>;
+  // A meal this build does not know (a newer device's, through sync) is still eaten: Other.
+  for (const e of entries) (out[e.meal] ?? out.other).push(e);
   return out;
 };
 

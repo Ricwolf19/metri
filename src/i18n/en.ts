@@ -364,6 +364,7 @@ export const en = {
   'diary.meal.lunch': 'Lunch',
   'diary.meal.dinner': 'Dinner',
   'diary.meal.snack': 'Snacks',
+  'diary.meal.other': 'Other',
   'diary.addTo': 'Add to {meal}',
   'diary.remove': 'Remove entry',
   'diary.macroLine': 'P {p} · C {c} · F {f}',

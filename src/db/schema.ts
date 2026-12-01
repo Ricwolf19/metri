@@ -716,7 +716,9 @@ export const customFoods = sqliteTable(
 
 export type CustomFood = typeof customFoods.$inferSelect;
 
-export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+/** Stored text, wire format: add, never rename. `other` (2026-12-01) is the catch-all for what
+ * fits no meal — a pre-workout shake, a bite at midnight. */
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
 
 /**
  * One eaten item. The nutrient columns are the entry's TOTALS, snapshotted at

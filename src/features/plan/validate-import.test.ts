@@ -34,6 +34,21 @@ describe('validateImport — envelope', () => {
     expect(validateImport(doc({}, { exportVersion }))).toEqual({ ok: true });
   });
 
+  it('accepts a diary entry filed under Other, and still refuses a meal it does not know', () => {
+    const entry = (meal: string) => ({
+      id: 'l1',
+      date: '2026-03-02',
+      meal,
+      name: 'Shake',
+      kcal: 120,
+    });
+    expect(validateImport(doc({ foodLogs: [entry('other')] }))).toEqual({ ok: true });
+    expect(validateImport(doc({ foodLogs: [entry('brunch')] }))).toMatchObject({
+      ok: false,
+      issues: [{ table: 'foodLogs', index: 0, field: 'meal' }],
+    });
+  });
+
   it('requires the exercise of a v6 setting', () => {
     const v6 = doc({ exerciseSettings: [{ id: 'es1', restSeconds: 90 }] }, { exportVersion: 6 });
     expect(validateImport(v6)).toMatchObject({

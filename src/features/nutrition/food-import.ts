@@ -78,6 +78,12 @@ const MEAL_WORDS = new Map<string, Meal>([
   ['merienda', 'snack'],
   ['tentempie', 'snack'],
   ['refrigerio', 'snack'],
+  ['other', 'other'],
+  ['others', 'other'],
+  ['otro', 'other'],
+  ['otros', 'other'],
+  ['otra', 'other'],
+  ['otras', 'other'],
 ]);
 
 const CATALOG_IDS = new Set(FOODS.map((f) => f.id));

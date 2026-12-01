@@ -310,6 +310,7 @@ export const seedDemoData = (userId: string, locale: Locale): DemoSeedSummary | 
       { index: 5, grams: 150 },
     ],
     snack: [{ index: 6, grams: 120 }],
+    other: [],
   };
   let days = 0;
   for (let daysAgo = WEEKS * 7; daysAgo >= 0; daysAgo--) {

@@ -50,9 +50,15 @@ describe('sumTotals / byMeal', () => {
 
   it('keeps every meal present, even the empty ones', () => {
     const grouped = byMeal([{ meal: 'lunch' as const, id: 1 }]);
-    expect(Object.keys(grouped)).toEqual(['breakfast', 'lunch', 'dinner', 'snack']);
+    expect(Object.keys(grouped)).toEqual(['breakfast', 'lunch', 'dinner', 'snack', 'other']);
     expect(grouped.lunch).toHaveLength(1);
     expect(grouped.dinner).toEqual([]);
+  });
+
+  // A synced row from a newer build may name a meal this one does not know: it was still eaten.
+  it('files a meal it does not know under Other rather than losing it', () => {
+    const grouped = byMeal([{ meal: 'brunch' as unknown as 'other', id: 1 }]);
+    expect(grouped.other).toHaveLength(1);
   });
 });
 

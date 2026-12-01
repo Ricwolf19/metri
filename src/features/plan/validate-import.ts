@@ -114,7 +114,7 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   customFoods: { name: 'string', kcal: 'number' },
   foodLogs: {
     date: 'string',
-    meal: ['breakfast', 'lunch', 'dinner', 'snack'],
+    meal: ['breakfast', 'lunch', 'dinner', 'snack', 'other'],
     name: 'string',
     kcal: 'number',
   },

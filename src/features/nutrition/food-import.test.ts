@@ -52,7 +52,8 @@ describe('readFoodFile — CSV', () => {
     const file = read(
       '\uFEFFFecha;Comida;Alimento;Gramos;Kcal;Proteína (g);Carbohidratos (g);Grasa (g);Fibra (g)\r\n' +
         '2026-03-02;Desayuno;Avena;60;227;8,4;40;4;6\r\n' +
-        '2026-03-02;Colación;"Barra; proteína";;210,5;20;22;7;\r\n',
+        '2026-03-02;Colación;"Barra; proteína";;210,5;20;22;7;\r\n' +
+        '2026-03-02;Otros;Licuado;300;180;24;10;4;\r\n',
     );
     expect(file.invalidRows).toEqual([]);
     expect(
@@ -60,6 +61,7 @@ describe('readFoodFile — CSV', () => {
     ).toEqual([
       ['breakfast', 'Avena', 60, 227, 8.4, 6],
       ['snack', 'Barra; proteína', null, 211, 20, 0],
+      ['other', 'Licuado', 300, 180, 24, 0],
     ]);
   });
 
@@ -131,7 +133,9 @@ describe('readFoodFile — CSV', () => {
       'Whole milk',
       'Chicken breast, grilled',
       'Protein bar',
+      'Whey shake',
     ]);
+    expect(file.entries.map((e) => e.meal)).toContain('other');
   });
 });
 

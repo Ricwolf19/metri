@@ -14,14 +14,15 @@ export const FOOD_EXAMPLE = `${HEADER}
 2026-03-02,breakfast,Rolled oats,60,227,8,40,4,6
 2026-03-02,breakfast,Whole milk,250,153,8,12,8,0
 2026-03-02,lunch,"Chicken breast, grilled",150,248,46,0,5.4,0
-2026-03-02,snack,Protein bar,,210,20,22,7,3`;
+2026-03-02,snack,Protein bar,,210,20,22,7,3
+2026-03-02,other,Whey shake,30,120,24,3,1.5,0`;
 
 const RULES_EN = `Rules:
 - Output ONLY the CSV, no prose, no markdown fences. If you can create files, give me one named metri-food.csv.
 - The first line is exactly this header: ${HEADER}
 - One row per food eaten.
 - date: the day it was eaten, as YYYY-MM-DD.
-- meal: exactly one of breakfast, lunch, dinner, snack.
+- meal: exactly one of breakfast, lunch, dinner, snack, other (anything that fits no meal, like a shake before training).
 - food: a short name; wrap it in double quotes when it contains a comma.
 - grams: the amount eaten in grams; leave it empty when unknown.
 - kcal, protein_g, carbs_g, fat_g, fiber_g: totals for THAT amount (not per 100 g), plain numbers with a dot for decimals and no thousands separator; fiber_g may be empty.
@@ -32,7 +33,7 @@ const RULES_ES = `Reglas:
 - La primera línea es exactamente este encabezado, en inglés: ${HEADER}
 - Una fila por alimento consumido; los nombres de los alimentos, en español.
 - date: el día en que se comió, como YYYY-MM-DD.
-- meal: exactamente uno de breakfast (desayuno), lunch (comida), dinner (cena), snack (colación).
+- meal: exactamente uno de breakfast (desayuno), lunch (comida), dinner (cena), snack (colación), other (lo que no cae en ninguna comida, como un licuado antes de entrenar).
 - food: un nombre corto; ponlo entre comillas dobles si lleva una coma.
 - grams: la cantidad consumida en gramos; déjalo vacío si no se sabe.
 - kcal, protein_g, carbs_g, fat_g, fiber_g: totales de ESA cantidad (no por 100 g), números simples con punto decimal y sin separador de miles; fiber_g puede ir vacío.
