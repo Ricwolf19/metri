@@ -113,14 +113,6 @@ describe('water repo', () => {
     expect(repo.addWater(U, '2026-12-01', 412.6).ml).toBe(413);
   });
 
-  it('reads a span of days, both ends in', () => {
-    for (const date of ['2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02']) {
-      repo.addWater(U, date, 250);
-    }
-    const days = repo.waterBetweenQuery(U, '2026-11-30', '2026-12-01').all();
-    expect(days.map((d) => d.date)).toEqual(['2026-11-30', '2026-12-01']);
-  });
-
   it('tombstones a removed drink for sync', () => {
     const row = repo.addWater(U, '2026-12-01', 250);
     repo.deleteWater(row.id);

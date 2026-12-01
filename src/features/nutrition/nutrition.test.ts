@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { customFoods, foodLogs, syncDeletions, users } from '@/db/schema';
 import { createTestDb } from '@/test/sqlite';
 
-import { byMeal, progress, scale, sumTotals, weeklyIntake } from './diary';
+import { byMeal, progress, scale, sumTotals } from './diary';
 import { foodDocs } from './food-docs';
 import { FOOD_CATEGORIES, fromCatalog, searchFoods, type Food } from './foods';
 import { FOODS } from './foods.data';
@@ -59,43 +59,6 @@ describe('sumTotals / byMeal', () => {
   it('files a meal it does not know under Other rather than losing it', () => {
     const grouped = byMeal([{ meal: 'brunch' as unknown as 'other', id: 1 }]);
     expect(grouped.other).toHaveLength(1);
-  });
-});
-
-describe('weeklyIntake', () => {
-  const day = (date: string, kcal: number, proteinG = 100) => ({
-    date,
-    kcal,
-    proteinG,
-    carbsG: 0,
-    fatG: 0,
-    fiberG: 0,
-  });
-
-  it('averages over LOGGED days only — an unlogged day is unknown, not zero', () => {
-    const w = weeklyIntake(
-      [day('2026-09-14', 2000), day('2026-09-14', 500), day('2026-09-16', 3000)],
-      '2026-09-14',
-      '2026-09-20',
-    );
-    expect(w).toMatchObject({ avgKcal: 2750, daysLogged: 2 });
-  });
-
-  it('ignores entries outside the window', () => {
-    const w = weeklyIntake(
-      [day('2026-09-01', 9000), day('2026-09-15', 2000)],
-      '2026-09-14',
-      '2026-09-20',
-    );
-    expect(w).toMatchObject({ avgKcal: 2000, daysLogged: 1 });
-  });
-
-  it('reports nothing rather than zero when no day was logged', () => {
-    expect(weeklyIntake([], '2026-09-14', '2026-09-20')).toEqual({
-      avgKcal: null,
-      avgProteinG: null,
-      daysLogged: 0,
-    });
   });
 });
 

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNotNull } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { customFoods, foodLogs, type FoodLog, type Meal } from '@/db/schema';
@@ -38,11 +38,12 @@ export const dayEntriesQuery = (userId: string, date: string) =>
     .where(and(eq(foodLogs.userId, userId), eq(foodLogs.date, date)))
     .orderBy(asc(foodLogs.createdAt));
 
-/** Live query: everything since `since`, for the weekly average. */
-export const entriesSinceQuery = (userId: string, since: string) =>
+/** Live query: the entries of a span of days ('YYYY-MM-DD', both ends in), for the reports. */
+export const entriesBetweenQuery = (userId: string, from: string, to: string) =>
   db
     .select({
       date: foodLogs.date,
+      meal: foodLogs.meal,
       kcal: foodLogs.kcal,
       proteinG: foodLogs.proteinG,
       carbsG: foodLogs.carbsG,
@@ -50,7 +51,7 @@ export const entriesSinceQuery = (userId: string, since: string) =>
       fiberG: foodLogs.fiberG,
     })
     .from(foodLogs)
-    .where(and(eq(foodLogs.userId, userId), gte(foodLogs.date, since)));
+    .where(and(eq(foodLogs.userId, userId), gte(foodLogs.date, from), lte(foodLogs.date, to)));
 
 /**
  * Food ids most recently logged, newest first, each once — what people eat is

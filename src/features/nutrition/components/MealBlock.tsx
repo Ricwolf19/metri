@@ -7,6 +7,7 @@ import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
+import { mealColor } from '../colors';
 import { sumTotals } from '../diary';
 import { entryLabel } from '../foods';
 import { FOODS } from '../foods.data';
@@ -14,7 +15,8 @@ import { deleteEntry } from '../food-log.repo';
 
 type Props = { meal: Meal; entries: FoodLog[]; onAdd: () => void };
 
-/** One meal: its running calories, what was logged, and the way to add more. */
+/** One meal: its running calories, what was logged, and the way to add more. Its dot is the
+ * meal's colour in the week's split by meal. */
 export const MealBlock = ({ meal, entries, onAdd }: Props) => {
   const t = useT();
   const { locale } = useI18n();
@@ -25,6 +27,10 @@ export const MealBlock = ({ meal, entries, onAdd }: Props) => {
   return (
     <Card className="gap-0 py-3">
       <View className="flex-row items-center justify-between">
+        <View
+          className="mr-2.5 h-2.5 w-2.5 rounded-full"
+          style={{ backgroundColor: mealColor(meal) }}
+        />
         <Text className="min-w-0 flex-1 pr-3 text-base font-sans-semibold text-ink-50">
           {t(`diary.meal.${meal}`)}
         </Text>

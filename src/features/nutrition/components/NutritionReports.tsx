@@ -1,0 +1,83 @@
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+
+import { SectionLabel } from '@/components/ui';
+import { addDays } from '@/features/body/weekly';
+import { dateFromKey } from '@/features/training/dates';
+import { useI18n, useT } from '@/i18n';
+import { useDateFormat } from '@/lib/useDateFormat';
+
+import { weekStartOf, type Targets } from '../reports';
+import { useWeekReport } from '../useDiary';
+import { MealSplitCard } from './MealSplitCard';
+import { NutrientsCard } from './NutrientsCard';
+import { dayLabels, restingDay } from './report-days';
+import { StepArrows } from './StepArrows';
+import { WeekCaloriesCard } from './WeekCaloriesCard';
+import { WeekMacrosCard } from './WeekMacrosCard';
+
+type Props = {
+  userId: string;
+  /** 'YYYY-MM-DD': the week that holds it is the one the reports open on. */
+  today: string;
+  targets: Targets | null;
+};
+
+/**
+ * The Nutrition tab's reports, a calendar week at a time (Monday first): the calories of each
+ * day against the goal and the week's average, where they came from meal by meal, the macros
+ * of each day, and every nutrient against its goal. Adapted from FatSecret's weekly reports,
+ * read on one screen instead of four, with the averages and goals counted over the days that
+ * were logged — an unlogged day is unknown, never a zero that drags the week down.
+ */
+export const NutritionReports = ({ userId, today, targets }: Props) => {
+  const t = useT();
+  const { locale } = useI18n();
+  const { dayMonth } = useDateFormat();
+  const thisWeek = weekStartOf(today);
+  // Null follows the current week; set only once the lifter steps to another.
+  const [picked, setPicked] = useState<string | null>(null);
+  const start = picked ?? thisWeek;
+  const report = useWeekReport(userId, start);
+  const days = dayLabels(
+    report.days.map((d) => d.date),
+    { t, locale, dayMonth },
+  );
+  const current = restingDay(report.days, today);
+  const range = `${dayMonth(dateFromKey(start))} – ${dayMonth(dateFromKey(addDays(start, 6)))}`;
+  const isThisWeek = start === thisWeek;
+  const step = (weeks: number) => {
+    const next = addDays(start, weeks * 7);
+    setPicked(next >= thisWeek ? null : next);
+  };
+
+  return (
+    <View>
+      <SectionLabel
+        label={t('reports.title')}
+        hint={t('reports.hint')}
+        right={
+          <StepArrows
+            onPrev={() => step(-1)}
+            onNext={() => step(1)}
+            nextDisabled={isThisWeek}
+            prevLabel={t('reports.prevWeek')}
+            nextLabel={t('reports.nextWeek')}
+            reset={
+              isThisWeek ? null : { label: t('reports.thisWeek'), onPress: () => setPicked(null) }
+            }
+          />
+        }
+      />
+      <Text className="mb-3 text-sm font-sans-semibold text-ink-200">
+        {isThisWeek ? t('reports.thisWeekRange', { range }) : range}
+      </Text>
+      <View className="gap-3">
+        <WeekCaloriesCard report={report} targets={targets} days={days} current={current} />
+        <MealSplitCard report={report} />
+        <WeekMacrosCard report={report} targets={targets} days={days} current={current} />
+        <NutrientsCard report={report} targets={targets} />
+      </View>
+    </View>
+  );
+};

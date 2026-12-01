@@ -1,10 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": [
-    "src/app/**/*.{ts,tsx}",
-    "src/db/migrations/migrations.js",
-    "src/features/home/components/EnergyCard.tsx"
-  ],
+  "entry": ["src/app/**/*.{ts,tsx}", "src/db/migrations/migrations.js"],
   "project": ["src/**/*.{ts,tsx,js}"],
   "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"]
 }

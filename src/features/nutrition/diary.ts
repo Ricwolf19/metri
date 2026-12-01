@@ -3,9 +3,9 @@ import type { Meal } from '@/db/schema';
 import type { Per100 } from './foods';
 
 /**
- * The number that matters here is the WEEKLY AVERAGE of calories, not any one
- * day: a single day over or under means nothing, and it is the average that is
- * compared with the weight trend when deciding whether to adjust a phase.
+ * The number that matters here is the WEEKLY AVERAGE of calories over the days logged, not
+ * any one day: a single day over or under means nothing, and it is the average that is
+ * compared with the weight trend when deciding whether to adjust a phase (`reports.ts`).
  */
 
 /** Every meal in the day's order; `other` last, the catch-all (owner's call, 2026-12-01). */
@@ -45,34 +45,6 @@ export const byMeal = <T extends { meal: Meal }>(entries: readonly T[]): Record<
   // A meal this build does not know (a newer device's, through sync) is still eaten: Other.
   for (const e of entries) (out[e.meal] ?? out.other).push(e);
   return out;
-};
-
-export type WeeklyIntake = {
-  /** Mean over the days that were LOGGED — an unlogged day is unknown, not zero. */
-  avgKcal: number | null;
-  avgProteinG: number | null;
-  daysLogged: number;
-};
-
-/** The last 7 days ending on `today` ('YYYY-MM-DD'), from that window's entries. */
-export const weeklyIntake = (
-  entries: readonly (Totals & { date: string })[],
-  windowStart: string,
-  today: string,
-): WeeklyIntake => {
-  const perDay = new Map<string, { kcal: number; proteinG: number }>();
-  for (const e of entries) {
-    if (e.date < windowStart || e.date > today) continue;
-    const day = perDay.get(e.date) ?? { kcal: 0, proteinG: 0 };
-    perDay.set(e.date, { kcal: day.kcal + e.kcal, proteinG: day.proteinG + e.proteinG });
-  }
-  const days = [...perDay.values()];
-  if (!days.length) return { avgKcal: null, avgProteinG: null, daysLogged: 0 };
-  return {
-    avgKcal: Math.round(days.reduce((s, d) => s + d.kcal, 0) / days.length),
-    avgProteinG: Math.round(days.reduce((s, d) => s + d.proteinG, 0) / days.length),
-    daysLogged: days.length,
-  };
 };
 
 /** Share of a target reached, clamped for a progress bar; 0 with no target. */

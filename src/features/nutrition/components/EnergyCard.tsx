@@ -10,9 +10,9 @@ import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
 /**
- * Basal and total daily energy, first on Home: the number that frames every
- * other decision, and the one worth seeing without scrolling. Carries its own
- * heading — it is a card, not a section, so nothing repeats the title above it.
+ * Basal and total daily energy, beside the phase whose targets start from them (it moved
+ * here from Home, owner's call 2026-12-01). Carries its own heading — it is a card, not a
+ * section, so nothing repeats the title above it.
  */
 export const EnergyCard = () => {
   const t = useT();
@@ -29,8 +29,8 @@ export const EnergyCard = () => {
   if (bmr == null || tdee == null) {
     return (
       <Card>
-        <Text className="text-base font-sans-semibold text-ink-50">{t('home.noMetrics')}</Text>
-        <Text className="mt-1 text-sm text-ink-400">{t('home.noMetricsBody')}</Text>
+        <Text className="text-base font-sans-semibold text-ink-50">{t('energy.empty')}</Text>
+        <Text className="mt-1 text-sm text-ink-400">{t('energy.emptyBody')}</Text>
         <PressableScale
           onPress={() => router.push('/calculators/tdee')}
           className="mt-4 flex-row items-center justify-between rounded-field border border-brand/30 bg-brand/10 px-4 py-3"
@@ -57,12 +57,12 @@ export const EnergyCard = () => {
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
           className="ml-2 min-w-0 flex-1 font-mono-medium text-xs uppercase tracking-wider text-brand"
         >
-          {t('home.energy')}
+          {t('energy.title')}
         </Text>
       </View>
       <View className="flex-row">
-        <Stat label={t('home.bmr')} value={num(Math.round(bmr))} unit={t('home.kcalDay')} />
-        <Stat label={t('home.tdee')} value={num(Math.round(tdee))} unit={t('home.kcalDay')} />
+        <Stat label={t('energy.bmr')} value={num(Math.round(bmr))} unit={t('energy.kcalDay')} />
+        <Stat label={t('energy.tdee')} value={num(Math.round(tdee))} unit={t('energy.kcalDay')} />
       </View>
       <Text className="mt-4 text-xs text-ink-400">
         {user.activityLevel ? t(`activity.${user.activityLevel}`) : ''} ·{' '}
