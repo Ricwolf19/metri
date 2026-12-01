@@ -46,6 +46,9 @@ const MAX_TEASER = 220;
 
 const plain = (markdown: string): string =>
   markdown
+    // A soft break is a space (as `DocMarkdown` reads it), and emphasis may span one:
+    // the generated guides wrap "**Mechanical\ntension**" across lines.
+    .replace(/\s*\n\s*/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/(\*\*|__)(.+?)\1/g, '$2')
     .replace(/(\*|_)(\S.*?)\1/g, '$2')
