@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.25.0](https://github.com/Ricwolf19/metri/compare/metri-v1.24.0...metri-v1.25.0) (2026-12-01)
+
+
+### Features
+
+* **explore:** move the knowledge base off the tab bar ([717c5b6](https://github.com/Ricwolf19/metri/commit/717c5b67762bf6f8fe42c75fbec51678ebccb96e))
+* **load:** clear a picked pin or dumbbell on a second tap ([d4e7fd9](https://github.com/Ricwolf19/metri/commit/d4e7fd9a0f495688c1b8cdb21d52b4821dd1512b))
+* **load:** keep only the minus on a loaded plate badge ([be15955](https://github.com/Ricwolf19/metri/commit/be15955a9ecc3bf98dc217ac302186b06607cb75))
+* **program-share:** share only the lifter's own programs ([6bb0059](https://github.com/Ricwolf19/metri/commit/6bb0059240687a06f78762edf466e6b51e4f35ab))
+* **training:** confirm a correction's delete in a dialog ([9c7b079](https://github.com/Ricwolf19/metri/commit/9c7b07949e00d9813e5b209c68ccdf989af7f5ae))
+* **training:** dock the session's controls and rest timer at the bottom ([254e800](https://github.com/Ricwolf19/metri/commit/254e800b9698da309d017050a1801746251b81e0))
+* **training:** offer the set suggestion on custom programs only ([bd0fcd2](https://github.com/Ricwolf19/metri/commit/bd0fcd23a9acdaebe5859c8af724f2566663e34c))
+
+
+### Bug Fixes
+
+* **print:** hold the PDF's text at its own size on Android ([83e9003](https://github.com/Ricwolf19/metri/commit/83e9003f29a2152ef6c098971f296dea618567ec))
+* **print:** wrap printed names and prescriptions at spaces only ([79ddd28](https://github.com/Ricwolf19/metri/commit/79ddd28666a87f6d6ea5df3c084b19314189022d))
+* **training:** say '1 week' for a one-week phase ([e57188b](https://github.com/Ricwolf19/metri/commit/e57188bd0e98660ea7ea7b42180f257d16609e4c))
+* **ui:** leave empty controls empty, guidance in their hints ([7acffad](https://github.com/Ricwolf19/metri/commit/7acffad6635322fe8d9d8354a9e58403c176fddc))
+* **ui:** pad a static screen from its real place on screen ([3ab5973](https://github.com/Ricwolf19/metri/commit/3ab5973b0124bd07cd14a3e46ca3ea4d34267870))
+
 ## [1.24.0](https://github.com/Ricwolf19/metri/compare/metri-v1.23.0...metri-v1.24.0) (2026-11-29)
 
 
