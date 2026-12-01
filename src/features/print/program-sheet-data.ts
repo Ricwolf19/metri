@@ -1,8 +1,9 @@
 import {
   dayDisplayName,
+  groupIntensity,
+  groupScheme,
   phaseMeta,
   routineDisplayName,
-  setGroupLine,
 } from '@/features/training/labels';
 import { badgeLabel } from '@/features/training/programs/badge-copy';
 import { presetDayName, presetProgramCopy, presetRoutineName } from '@/features/training/programs';
@@ -70,15 +71,14 @@ export const programSheetInput = (args: {
             weeks: byWeek.map((rows) => {
               const groups = rows[i]?.groups ?? [];
               const multi = groups.length > 1;
+              // The parts of `setGroupLine`, apart: paper lays each out on its own.
               return {
-                lines: groups.map((g, gi) =>
-                  setGroupLine(
-                    g,
-                    multi ? (gi === 0 ? t('training.topSet') : t('training.backOff')) : null,
-                    t,
-                  ),
-                ),
-                sets: groups.map((g) => g.sets),
+                groups: groups.map((g, gi) => ({
+                  role: multi ? t(gi === 0 ? 'training.topSet' : 'training.backOff') : null,
+                  scheme: groupScheme(g),
+                  effort: groupIntensity(g, t) || null,
+                  sets: g.sets,
+                })),
               };
             }),
           })),

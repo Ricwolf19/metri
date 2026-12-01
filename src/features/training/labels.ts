@@ -83,6 +83,9 @@ export type SetTarget = {
 export const repsRange = (r: { reps: number; repsMax?: number }): string =>
   `${r.reps}${r.repsMax ? `–${r.repsMax}` : ''}`;
 
+/** "3 × 8–10": a set group's sets and reps. */
+export const groupScheme = (g: SetGroup): string => `${g.sets} × ${repsRange(g)}`;
+
 /**
  * The effort a set group asks for: "Failure", "RIR 2", "RIR 1-2", "RPE 8",
  * "75 % 1RM" or nothing. An RPE or %1RM week reaches the session as the
@@ -104,9 +107,7 @@ export const groupIntensity = (g: SetGroup, t: TFunction): string => {
 
 /** A week's prescription in one line: "1 × 6 @ RIR 0 + 3 × 6 @ RIR 3-4". */
 export const weekPlanText = (groups: readonly SetGroup[], t: TFunction): string =>
-  groups
-    .map((g) => [`${g.sets} × ${repsRange(g)}`, groupIntensity(g, t)].filter(Boolean).join(' @ '))
-    .join(' + ');
+  groups.map((g) => [groupScheme(g), groupIntensity(g, t)].filter(Boolean).join(' @ ')).join(' + ');
 
 /**
  * The effort a row asks for, as the set suggestion names it: the plan's own
@@ -212,7 +213,7 @@ export const effortMark = (
  * `name` is the group's role, passed only when the prescription has several.
  */
 export const setGroupLine = (g: SetGroup, name: string | null, t: TFunction): string =>
-  [name, `${g.sets} × ${repsRange(g)}`, groupIntensity(g, t)].filter(Boolean).join(' · ');
+  [name, groupScheme(g), groupIntensity(g, t)].filter(Boolean).join(' · ');
 
 /** "4 weeks · RM test week 4": a phase's length, and its test week when it has one. */
 export const phaseMeta = (

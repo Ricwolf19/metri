@@ -4,7 +4,7 @@ import type { TFunction, TranslationKey } from '@/i18n';
 import { numberText, type NumberStyle } from '@/lib/number-format';
 
 import { figureSvg } from './figure';
-import { documentHtml, esc, note, section, statTiles } from './html';
+import { documentHtml, esc, note, section, statTiles, unbroken, words } from './html';
 import { PRINT } from './palette';
 
 /**
@@ -133,15 +133,15 @@ const tapeHtml = (input: BodyReportInput, t: TFunction): string => {
       (row) =>
         `<div class="card" style="display:flex;gap:10px;align-items:center;padding:8px 12px;${
           row.key ? `border-color:${PRINT.brand};background:${PRINT.tint}` : ''
-        }"><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(row.label)}${
+        }"><div style="flex:1;min-width:0"><div style="font-weight:600">${words(row.label)}${
           row.key
-            ? ` <span class="mono" style="font-size:8px;letter-spacing:0.06em;text-transform:uppercase;color:${PRINT.brandText};border:1px solid ${PRINT.brand};border-radius:99px;padding:0 5px">${esc(t('print.keySite'))}</span>`
+            ? ` <span class="mono nw" style="font-size:8px;letter-spacing:0.06em;text-transform:uppercase;color:${PRINT.brandText};border:1px solid ${PRINT.brand};border-radius:99px;padding:0 5px">${esc(t('print.keySite'))}</span>`
             : ''
-        }</div><div class="mono" style="font-size:9px;color:${PRINT.muted}">${esc(row.when)}${
+        }</div><div class="mono" style="font-size:9px;color:${PRINT.muted}">${
           row.previous != null
-            ? ` · ${esc(t('print.previous', { value: `${numberText(row.previous, style)} ${unit}` }))}`
-            : ''
-        }</div></div><div style="text-align:right"><div class="mono" style="font-size:15px;font-weight:700">${esc(numberText(row.value, style))}<span class="unit">${esc(unit)}</span></div>${
+            ? `${unbroken(`${row.when} ·`)} ${unbroken(t('print.previous', { value: `${numberText(row.previous, style)} ${unit}` }))}`
+            : unbroken(row.when)
+        }</div></div><div class="nw" style="text-align:right"><div class="mono" style="font-size:15px;font-weight:700">${esc(numberText(row.value, style))}<span class="unit">${esc(unit)}</span></div>${
           row.delta != null
             ? `<div class="mono" style="font-size:9px;color:${PRINT.muted}">${esc(signed(row.delta, style))} ${esc(unit)}</div>`
             : ''
@@ -181,7 +181,7 @@ const mapHtml = (input: BodyReportInput, t: TFunction): string => {
         .map(
           (b) =>
             // The status is said in words too: colour alone is not a signal.
-            `<tr><td><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${BALANCE_PRINT_FILL[b.status]}"></i>${esc(
+            `<tr><td><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${BALANCE_PRINT_FILL[b.status]}"></i>${words(
               map.headName(b.head),
             )}</td><td class="mono">${esc(numberText(b.sets, input.numberStyle))}</td><td>${esc(t(STATUS_KEY[b.status]))}</td></tr>`,
         )
