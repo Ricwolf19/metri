@@ -185,8 +185,11 @@ export const en = {
   'faq.fullFaq': 'Read the full FAQ',
   'faq.linksTitle': 'Useful links',
   'faq.linkWeb': 'Open metri.info',
-  'notifGroup.knowledge': 'Knowledge',
-  'notifGroup.reminders': 'Reminders',
+  'notifGroup.all': 'All notifications',
+  'notifGroup.body': 'Body',
+  'notifGroup.bodyHint': 'Reminders that keep your body log regular.',
+  'notifGroup.learning': 'Learning',
+  'notifGroup.learningHint': 'Short reads on technique, recovery and progression.',
   'notifEvent.weighTitle': 'Weigh-in',
   'notifEvent.weighDesc':
     'On the days you pick, at the same time, so every weigh-in is taken under the same conditions.',
@@ -883,8 +886,8 @@ export const en = {
   'explore.topicBody': 'Body composition',
   'explore.topicCardio': 'Cardio & health',
   'explore.topicBasics': 'Fundamentals',
-  'profile.notificationsLabel': 'Reminders & notifications',
-  'profile.notificationsHint': 'Metri reminds you at the right moments — like your daily check-in.',
+  'profile.notificationsLabel': 'Allow notifications',
+  'profile.notificationsHint': 'Off, metri sends nothing. On, each one below has its own switch.',
 
   // Home
   'home.energy': 'Energy expenditure',
@@ -1815,12 +1818,10 @@ export const en = {
   'editor.muscles': 'Muscles',
   'editor.musclesRequired': 'Pick at least one muscle',
   'editor.edit': 'Edit',
-  'notifEvent.tipsTitle': 'metri tips',
+  'notifEvent.tipsTitle': 'Daily tip',
   'notifEvent.tipsDesc': 'One short, practical note a day: technique, recovery, progression.',
   'notifEvent.tipsWindow': 'It lands between {from} and {to}, at a different moment each day.',
   'notifEvent.time': 'Time',
-  'notifEvent.soonTitle': 'More to come',
-  'notifEvent.soonBody': 'Nutrition and metrics get their own reminders once those modules land.',
 
   'common.applying': 'Applying…',
   'dateFormat.title': 'Date format',
@@ -1863,7 +1864,9 @@ export const en = {
   'quickActions.checkin': 'Check-in',
   'quickActions.food': 'Log food',
   'quickActions.photo': 'Progress photo',
-  'calendar.sectionTitle': 'Calendar',
+  'calendar.sectionTitle': 'Phone calendar',
+  'calendar.sectionHint':
+    'Not a notification: your plan in your calendar app, whatever the switch above says.',
   'calendar.title': 'Training days in my calendar',
   'calendar.body':
     'The next four weeks of your plan, each training day as an all-day event, in a "metri" calendar on this phone.',

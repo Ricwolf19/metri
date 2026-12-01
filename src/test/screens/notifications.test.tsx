@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import Notifications from '@/app/notifications';
+import { settings, storage } from '@/lib/storage';
+import { renderWithProviders } from '@/test/render';
+
+// Screens live in `src/app`, where Expo Router would read a test file as a route: their
+// tests sit here.
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('expo-router', () => ({
+  ...jest.requireActual<object>('expo-router'),
+  useFocusEffect: () => {},
+  useNavigation: () => ({ addListener: () => () => {} }),
+  useRouter: () => ({ back: () => {}, push: () => {} }),
+}));
+jest.mock('@/lib/haptics', () => ({ haptic: () => {} }));
+jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
+// The calendar mirror is the only module importing expo-calendar; nothing here writes to it.
+jest.mock('@/features/calendar/sync', () => ({
+  removeTrainingCalendar: async () => {},
+  requestCalendarAccess: async () => false,
+  syncTrainingCalendar: async () => {},
+}));
+const mockSync = jest.fn(async () => {});
+jest.mock('@/features/notifications/policies', () => {
+  const { settings: stored } = jest.requireActual<typeof import('@/lib/storage')>('@/lib/storage');
+  return {
+    getEventConfig: (e: { id: string; defaults: unknown }) =>
+      stored.getEventConfig(e.id, e.defaults),
+    syncNotificationEvents: () => mockSync(),
+  };
+});
+
+const switchNamed = (name: string) => screen.getByRole('switch', { name });
+const isOn = (name: string) => switchNamed(name).props.accessibilityState.checked;
+const dayChip = (name: string) => screen.getByRole('button', { name });
+
+/** Host texts in render order. */
+const texts = () =>
+  screen.container
+    .queryAll((n) => typeof n.type === 'string' && typeof n.props.children === 'string')
+    .map((n) => n.props.children as string);
+
+describe('the notifications screen', () => {
+  beforeEach(() => {
+    storage.clearAll();
+    settings.setLocale('en');
+    mockSync.mockClear();
+  });
+
+  // Owner's call, 2026-12-01: clear sections with readable headings, in one order.
+  it('splits into sections: all notifications, body, learning, then the phone calendar', async () => {
+    await renderWithProviders(<Notifications />);
+    const order = ['All notifications', 'Body', 'Learning', 'Phone calendar'].map((label) =>
+      texts().indexOf(label),
+    );
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    // Gone with their events.
+    expect(screen.queryByText('Training time')).toBeNull();
+    expect(screen.queryByText('Session check-in')).toBeNull();
+    expect(screen.queryByText('Calories')).toBeNull();
+  });
+
+  // Owner's call, 2026-12-01: every notification is on until the lifter says otherwise.
+  it('starts with every notification on, and the calendar (not one) off', async () => {
+    await renderWithProviders(<Notifications />);
+    expect(isOn('Allow notifications')).toBe(true);
+    expect(isOn('Weigh-in')).toBe(true);
+    expect(isOn('Daily tip')).toBe(true);
+    expect(isOn('Training days in my calendar')).toBe(false);
+  });
+
+  it('offers no count and no times for the tip, only when it may land', async () => {
+    await renderWithProviders(<Notifications />);
+    expect(screen.getByText(/^It lands between .+ and .+, at a different moment each day\.$/));
+    expect(screen.queryByText('Times per day')).toBeNull();
+  });
+
+  it('weighs in on Monday and Thursday by default, and on the days picked', async () => {
+    await renderWithProviders(<Notifications />);
+    expect(dayChip('Monday').props.accessibilityState.selected).toBe(true);
+    expect(dayChip('Thursday').props.accessibilityState.selected).toBe(true);
+    expect(dayChip('Wednesday').props.accessibilityState.selected).toBe(false);
+
+    await fireEvent.press(dayChip('Wednesday'));
+    expect(settings.getEventConfig<{ weekdays: number[] }>('weigh-in', { weekdays: [] })).toEqual(
+      expect.objectContaining({ weekdays: [2, 4, 5], hour: 7, minute: 30 }),
+    );
+    expect(mockSync).toHaveBeenCalled();
+  });
+
+  it('never leaves the weigh-in on no day', async () => {
+    await renderWithProviders(<Notifications />);
+    await fireEvent.press(dayChip('Monday'));
+    await fireEvent.press(dayChip('Thursday'));
+    expect(dayChip('Thursday').props.accessibilityState.selected).toBe(true);
+    expect(
+      settings.getEventConfig<{ weekdays: number[] }>('weigh-in', { weekdays: [] }).weekdays,
+    ).toEqual([5]);
+  });
+
+  it('hides every event with the master switch off, and keeps the calendar', async () => {
+    await renderWithProviders(<Notifications />);
+    await fireEvent.press(switchNamed('Allow notifications'));
+    expect(settings.getNotificationsEnabled()).toBe(false);
+    expect(screen.queryByRole('switch', { name: 'Weigh-in' })).toBeNull();
+    expect(screen.queryByText('Learning')).toBeNull();
+    expect(switchNamed('Training days in my calendar')).toBeTruthy();
+  });
+});

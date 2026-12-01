@@ -31,8 +31,8 @@ export const RETIRED_EVENT_IDS = [
  */
 type EventTuning = 'weekly' | 'daily-random';
 
-/** Section of the settings screen: what the notification IS, not what it does. */
-export type EventGroup = 'knowledge' | 'reminders';
+/** Section of the settings screen: what the notification is about. */
+export type EventGroup = 'body' | 'learning';
 
 export type EventConfig = {
   enabled: boolean;
@@ -60,7 +60,7 @@ const ALL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 export const NOTIFICATION_EVENTS: NotificationEvent[] = [
   {
     id: 'metri-tips',
-    group: 'knowledge',
+    group: 'learning',
     titleKey: 'notifEvent.tipsTitle',
     descKey: 'notifEvent.tipsDesc',
     // Copy comes from the rotating pool in `tips.ts`, not from these keys;
@@ -73,7 +73,7 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
   },
   {
     id: 'weigh-in',
-    group: 'reminders',
+    group: 'body',
     titleKey: 'notifEvent.weighTitle',
     descKey: 'notifEvent.weighDesc',
     notifTitleKey: 'notif.weighTitle',
@@ -84,8 +84,12 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
   },
 ];
 
-/** Render order of the settings sections. */
-export const EVENT_GROUPS: { group: EventGroup; labelKey: TranslationKey }[] = [
-  { group: 'knowledge', labelKey: 'notifGroup.knowledge' },
-  { group: 'reminders', labelKey: 'notifGroup.reminders' },
+/** Render order of the settings sections, each a heading with a hint under it. */
+export const EVENT_GROUPS: {
+  group: EventGroup;
+  labelKey: TranslationKey;
+  hintKey: TranslationKey;
+}[] = [
+  { group: 'body', labelKey: 'notifGroup.body', hintKey: 'notifGroup.bodyHint' },
+  { group: 'learning', labelKey: 'notifGroup.learning', hintKey: 'notifGroup.learningHint' },
 ];

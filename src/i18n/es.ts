@@ -182,8 +182,11 @@ export const es: Record<TranslationKey, string> = {
   'faq.fullFaq': 'Leer todas las preguntas frecuentes',
   'faq.linksTitle': 'Enlaces útiles',
   'faq.linkWeb': 'Abrir metri.info',
-  'notifGroup.knowledge': 'Conocimiento',
-  'notifGroup.reminders': 'Recordatorios',
+  'notifGroup.all': 'Todas las notificaciones',
+  'notifGroup.body': 'Cuerpo',
+  'notifGroup.bodyHint': 'Recordatorios para llevar tu registro corporal al día.',
+  'notifGroup.learning': 'Aprendizaje',
+  'notifGroup.learningHint': 'Lecturas cortas de técnica, recuperación y progresión.',
   'notifEvent.weighTitle': 'Pesaje',
   'notifEvent.weighDesc':
     'Los días que elijas, a la misma hora, para que cada pesaje se tome en las mismas condiciones.',
@@ -898,8 +901,9 @@ export const es: Record<TranslationKey, string> = {
   'explore.topicBody': 'Composición corporal',
   'explore.topicCardio': 'Cardio y salud',
   'explore.topicBasics': 'Fundamentos',
-  'profile.notificationsLabel': 'Recordatorios y notificaciones',
-  'profile.notificationsHint': 'Metri te avisa en el momento adecuado, como tu registro diario.',
+  'profile.notificationsLabel': 'Permitir notificaciones',
+  'profile.notificationsHint':
+    'Apagado, metri no envía nada. Encendido, cada aviso de abajo tiene su propio interruptor.',
 
   // Home
   'home.energy': 'Gasto energético',
@@ -1837,13 +1841,10 @@ export const es: Record<TranslationKey, string> = {
   'editor.muscles': 'Músculos',
   'editor.musclesRequired': 'Elige al menos un músculo',
   'editor.edit': 'Editar',
-  'notifEvent.tipsTitle': 'Consejos de metri',
+  'notifEvent.tipsTitle': 'Consejo del día',
   'notifEvent.tipsDesc': 'Una nota corta y práctica al día: técnica, recuperación, progresión.',
   'notifEvent.tipsWindow': 'Llega entre las {from} y las {to}, a una hora distinta cada día.',
   'notifEvent.time': 'Hora',
-  'notifEvent.soonTitle': 'Más en camino',
-  'notifEvent.soonBody':
-    'Nutrición y métricas tendrán sus propios recordatorios cuando lleguen esos módulos.',
 
   'common.applying': 'Aplicando…',
   'dateFormat.title': 'Formato de fecha',
@@ -1886,7 +1887,9 @@ export const es: Record<TranslationKey, string> = {
   'quickActions.checkin': 'Check-in',
   'quickActions.food': 'Registrar comida',
   'quickActions.photo': 'Foto de progreso',
-  'calendar.sectionTitle': 'Calendario',
+  'calendar.sectionTitle': 'Calendario del teléfono',
+  'calendar.sectionHint':
+    'No es una notificación: tu plan en la app de calendario, diga lo que diga el interruptor de arriba.',
   'calendar.title': 'Días de entreno en mi calendario',
   'calendar.body':
     'Las próximas cuatro semanas de tu plan, cada día de entreno como evento de todo el día, en un calendario «metri» de este teléfono.',

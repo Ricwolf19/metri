@@ -43,7 +43,7 @@ export const TrainingCalendarCard = () => {
 
   return (
     <>
-      <SectionLabel label={t('calendar.sectionTitle')} />
+      <SectionLabel label={t('calendar.sectionTitle')} hint={t('calendar.sectionHint')} />
       <Card>
         <View className="flex-row items-center justify-between">
           <View className="flex-1 pr-4">

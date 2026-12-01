@@ -651,12 +651,18 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
   one. Never on navigation, scrolling or keystrokes.
 - **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user tunes
-  but never extends. Each carries a `group` (`knowledge` | `reminders`, the settings
-  sections) and a `tuning` that decides its controls: `weekly` (the weekdays it fires on, at least
+  but never extends. Each carries a `group` (`body` | `learning`, the settings sections) and a
+  `tuning` that decides its controls: `weekly` (the weekdays it fires on, at least
   one, and one time of day), `daily-random` (nothing but on/off). Every event defaults ON, like
   the master switch (owner's call, 2026-12-01); the OS permission is still asked only when one is
   first due. The weigh-in is `weekly`, Monday and Thursday at 07:30 by default, and its days are
-  the lifter's own pick: starting a nutrition phase no longer moves them to its check-in weekday. The training-time reminder, the
+  the lifter's own pick: starting a nutrition phase no longer moves them to its check-in weekday.
+  The notifications screen is one section per subject (owner's call, 2026-12-01: the screen read
+  as one undivided list): "All notifications" (the master switch), each `EVENT_GROUPS` entry
+  (`SectionLabel` + its hint), then "Phone calendar", which is no notification and outlives the
+  master switch. Every section heading is a `SectionLabel`; a control INSIDE a card is named by a
+  field label (the form fields' small mono caption), never a `SectionLabel`, which is a heading.
+  Titles are sentence case and never open on the lowercase brand ("Daily tip", not "metri tips"). The training-time reminder, the
   session check-in and the calorie nudge are RETIRED (owner's call, 2026-12-01: the calendar marks
   the days itself, so asking was inconsistent; the calorie nudge moved to Home's cards), and
   nothing derives a reminder from the program any more. The tip is ONE a day at a random moment
