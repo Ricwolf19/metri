@@ -4,17 +4,17 @@ import { View } from 'react-native';
 import type { EffortMode } from '@/db/schema';
 import { useT } from '@/i18n';
 import { settings, type Units } from '@/lib/storage';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 
+import { REPS_STEPS, WEIGHT_STEPS } from '../step-presets';
 import type { Effort } from '../workout-drafts';
 import { EffortChip } from './EffortChip';
 import { StepGroup } from './StepGroup';
-
-/** The ± jumps on offer: plate-sized for the weight, small for the reps. */
-const WEIGHT_STEPS = [0.5, 1, 1.25, 2.5, 5, 10];
-const REPS_STEPS = [1, 2, 3, 4, 5];
+import { StepStrip } from './StepStrip';
+import { useStepPreset } from './useStepPreset';
 
 /**
- * What the bar shows of the row it drives, published by the card in view
+ * What the bar knows of the row it drives, published by the card in view
  * (`ExerciseCard`'s `onFocusRow`): the live row, or the set under correction.
  */
 export type FocusedRow = {
@@ -41,53 +41,96 @@ type Props = {
   effortMode: EffortMode;
 };
 
+type Field = 'weight' | 'reps';
+/** The strip a hold opened: which pair, which way, and on which row. */
+type OpenStrip = { field: Field; sign: 1 | -1; row: string };
+
 /**
  * The session's ± weight, ± reps and effort pick, docked at the bottom of the
  * workout screen (owner's call, 2026-12-01): always in reach, and one bar for
  * whichever row has focus, the live one or a correction. ONE row at the 44 dp
  * floor and nothing over it: the row in the card names its own set, so the
- * caption that repeated it went (owner's call, 2026-12-01). The steps are
- * device settings, remembered across sets and sessions.
+ * caption that repeated it went (owner's call, 2026-12-01). A hold on a ± lays
+ * the strip of values over the whole row, at its height (`StepStrip`), and the
+ * presets are device settings, remembered across sets and sessions.
  */
 export const SessionControlBar = ({ row, controlsRef, unit, effortMode }: Props) => {
   const t = useT();
-  const [weightStep, setWeightStep] = useState(() => settings.getWeightStep());
-  const [repsStep, setRepsStep] = useState(() => settings.getRepsStep());
+  const { num } = useNumberFormat();
+  const weight = useStepPreset(
+    () => settings.getWeightStep(),
+    (n) => settings.setWeightStep(n),
+    num,
+  );
+  const reps = useStepPreset(
+    () => settings.getRepsStep(),
+    (n) => settings.setRepsStep(n),
+    num,
+  );
+  // A strip belongs to the row it was opened on: focus moving to another set
+  // (logged, paged, a correction opened or closed) folds it away, read in render.
+  const rowKey = `${row.editing ? 'edit' : 'live'}:${row.setNumber}`;
+  const [strip, setStrip] = useState<OpenStrip | null>(null);
+  const open = strip?.row === rowKey ? strip : null;
+
+  const pairs = {
+    weight: {
+      label: `${t('training.weight')} (${unit})`,
+      legend: unit,
+      steps: WEIGHT_STEPS,
+      preset: weight,
+    },
+    reps: {
+      label: t('training.reps'),
+      legend: t('training.repsShort'),
+      steps: REPS_STEPS,
+      preset: reps,
+    },
+  };
+  const bump = (field: Field, delta: number) => controlsRef.current?.bump(field, delta);
+  const group = (field: Field) => {
+    const pair = pairs[field];
+    return (
+      <StepGroup
+        accessibilityLabel={pair.label}
+        legend={pair.legend}
+        steps={pair.steps}
+        step={pair.preset.preset}
+        onBump={(delta) => bump(field, delta)}
+        onKeep={pair.preset.keep}
+        onHold={(sign) => setStrip({ field, sign, row: rowKey })}
+      />
+    );
+  };
 
   return (
     <View className="px-4 py-1.5">
-      <View className="flex-row items-center gap-2">
-        <StepGroup
-          accessibilityLabel={`${t('training.weight')} (${unit})`}
-          legend={unit}
-          steps={WEIGHT_STEPS}
-          step={weightStep}
-          onStepChange={(n) => {
-            settings.setWeightStep(n);
-            setWeightStep(n);
-          }}
-          onBump={(d) => controlsRef.current?.bump('weight', d)}
+      {open ? (
+        <StepStrip
+          steps={pairs[open.field].steps}
+          preset={pairs[open.field].preset.preset}
+          sign={open.sign}
+          stepText={num}
+          accessibilityLabel={pairs[open.field].label}
+          legend={pairs[open.field].legend}
+          onApply={(delta) => bump(open.field, delta)}
+          onKeep={pairs[open.field].preset.keep}
+          onClose={() => setStrip(null)}
         />
-        <View className="w-px self-stretch bg-ink-800" />
-        <StepGroup
-          accessibilityLabel={t('training.reps')}
-          legend={t('training.repsShort')}
-          steps={REPS_STEPS}
-          step={repsStep}
-          onStepChange={(n) => {
-            settings.setRepsStep(n);
-            setRepsStep(n);
-          }}
-          onBump={(d) => controlsRef.current?.bump('reps', d)}
-        />
-        <View className="w-px self-stretch bg-ink-800" />
-        <EffortChip
-          effort={row.effort}
-          wantsEffort={row.wantsEffort}
-          effortMode={effortMode}
-          onPress={() => controlsRef.current?.pickEffort()}
-        />
-      </View>
+      ) : (
+        <View className="flex-row items-center gap-2">
+          {group('weight')}
+          <View className="w-px self-stretch bg-ink-800" />
+          {group('reps')}
+          <View className="w-px self-stretch bg-ink-800" />
+          <EffortChip
+            effort={row.effort}
+            wantsEffort={row.wantsEffort}
+            effortMode={effortMode}
+            onPress={() => controlsRef.current?.pickEffort()}
+          />
+        </View>
+      )}
     </View>
   );
 };

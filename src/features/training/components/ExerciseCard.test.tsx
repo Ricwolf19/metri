@@ -243,6 +243,17 @@ describe('ExerciseCard', () => {
       expect(screen.getByRole('button', { name: 'Effort: not set' })).toBeTruthy();
     });
 
+    // A strip opened on the live set must not go on to drive the correction.
+    it('folds an open step strip away when a correction takes focus', async () => {
+      settings.setWeightStep(5);
+      await card();
+      await fireEvent(bar()!, 'longPress');
+      expect(screen.getByRole('button', { name: 'Close the steps' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Edit set 1' }));
+      expect(screen.queryByRole('button', { name: 'Close the steps' })).toBeNull();
+      expect(bar()).toBeTruthy();
+    });
+
     it('hides on a skipped exercise', async () => {
       await card({ planned: { ...PLANNED, skipped: { at: 0 } } });
       expect(bar()).toBeNull();

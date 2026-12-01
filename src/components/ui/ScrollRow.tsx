@@ -10,8 +10,8 @@ type Props = {
   className?: string;
   /**
    * A content x to put in the middle of the frame on the first layout — for a
-   * strip whose natural start is its centre (the rest shortcuts open on the
-   * −30 s | +30 s seam, the common taps, and scroll outward to the extremes).
+   * strip whose natural start is not its first item (the session's step strip
+   * opens on the button's preset, the smaller and larger values either side).
    */
   centerX?: number;
   /**
