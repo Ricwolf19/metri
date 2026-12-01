@@ -43,7 +43,7 @@ sign-up at all.
 - **Your data stays yours** — nothing leaves the phone until you turn on cloud sync, an
   opt-in Premium feature. Progress photos are never uploaded, and a one-tap export is always
   available (see [Your data](#your-data)).
-- **Built for lifters** — 16 calculators, an evidence-based knowledge base, and a training
+- **Built for lifters** — 17 calculators, an evidence-based knowledge base, and a training
   tracker: programs with phases and splits scheduled by weekday and time, drag-and-drop editing,
   session logging with warm-ups, ordered sets and list/cards layouts, per-exercise defaults,
   and an adherence calendar that marks itself. Two ready-made programs (Metri Foundations and Metri
