@@ -7,10 +7,11 @@ type Props<T extends FieldValues, N extends FieldPathByValue<T, string | undefin
   name: N;
   label?: string;
   items: SelectItem<string>[];
-  placeholder?: string;
+  /** Guidance under the field, never a placeholder inside it. */
+  hint?: string;
 };
 
-/** `Select` bound to a form field (`undefined` = nothing chosen yet). */
+/** `Select` bound to a form field (`undefined` = nothing chosen yet: an empty box). */
 export const ControlledSelect = <
   T extends FieldValues,
   N extends FieldPathByValue<T, string | undefined>,
@@ -19,7 +20,7 @@ export const ControlledSelect = <
   name,
   label,
   items,
-  placeholder,
+  hint,
 }: Props<T, N>) => (
   <Controller
     control={control}
@@ -29,7 +30,7 @@ export const ControlledSelect = <
         label={label}
         items={items}
         value={field.value}
-        placeholder={placeholder}
+        hint={hint}
         onChange={(next) => {
           if (next !== field.value) field.onChange(next);
         }}

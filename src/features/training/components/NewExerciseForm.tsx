@@ -88,7 +88,7 @@ export const NewExerciseForm = ({
             sections={muscleSections}
             value={field.value}
             onChange={field.onChange}
-            placeholder={t('editor.musclesRequired')}
+            hint={t('editor.musclesRequired')}
             doneLabel={t('common.done')}
           />
         )}
@@ -98,7 +98,7 @@ export const NewExerciseForm = ({
         name="equipment"
         label={t('editor.equipment')}
         items={equipmentItems}
-        placeholder="—"
+        hint={t('editor.equipmentHint')}
       />
       <View className="flex-row items-center gap-4">
         <View className="flex-1">

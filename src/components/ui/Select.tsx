@@ -14,7 +14,10 @@ type Props<T extends string> = {
   items: readonly SelectItem<T>[];
   value: T | undefined;
   onChange: (value: T) => void;
-  placeholder?: string;
+  /** Guidance under the field ("Optional: …"); it wraps, never clips. */
+  hint?: string;
+  /** The field's spoken name when a section label above names it instead of `label`. */
+  accessibilityLabel?: string;
   /** Shown but inert (a calculator input the chosen formula ignores). */
   disabled?: boolean;
 };
@@ -22,25 +25,32 @@ type Props<T extends string> = {
 /**
  * Themed dropdown for fields with more options than fit a SegmentedControl
  * (e.g. activity level, MET activity). Trigger mirrors the Input surface and
- * clamps the value to one line; the option list is an `OptionSheet`.
+ * clamps the value to one line; the option list is an `OptionSheet`. Nothing
+ * chosen yet is an empty box — no placeholder, like `Input`: its name is the
+ * `label` (or `accessibilityLabel`) and any guidance its `hint`.
  */
 export const Select = <T extends string>({
   label,
   items,
   value,
   onChange,
-  placeholder,
+  hint,
+  accessibilityLabel,
   disabled = false,
 }: Props<T>) => {
   const [open, setOpen] = useState(false);
   const { muted } = useTheme();
   const selected = items.find((i) => i.value === value);
+  const name = accessibilityLabel ?? label;
 
   return (
     <View className="w-full">
       {label ? (
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+          // The trigger below carries this as its name; read once, not twice.
+          importantForAccessibility="no"
+          accessibilityElementsHidden
           className={[
             'mb-1.5 font-mono-medium text-xs uppercase tracking-wider',
             disabled ? 'text-ink-500' : 'text-ink-300',
@@ -54,6 +64,8 @@ export const Select = <T extends string>({
         onPress={() => setOpen(true)}
         disabled={disabled}
         accessibilityRole="button"
+        // Named, it says the choice too; unnamed, its text (the choice) is its name.
+        accessibilityLabel={name ? (selected ? `${name}: ${selected.label}` : name) : undefined}
         accessibilityState={{ expanded: open, disabled }}
         className={[
           'min-h-11 w-full flex-row items-center rounded-field border px-4 py-2.5',
@@ -68,12 +80,14 @@ export const Select = <T extends string>({
             selected && !disabled ? 'text-ink-50' : 'text-ink-400',
           ].join(' ')}
         >
-          {selected?.label ?? placeholder ?? ''}
+          {selected?.label ?? ''}
         </Text>
         <View className="ml-2 shrink-0">
           <ChevronDownIcon color={muted} size={18} />
         </View>
       </Pressable>
+
+      {hint ? <Text className="mt-1.5 text-xs text-ink-400">{hint}</Text> : null}
 
       <OptionSheet
         visible={open}

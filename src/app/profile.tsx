@@ -400,7 +400,12 @@ const ProfileContent = () => {
         {t('dateFormat.title')}
       </Text>
       <Card>
-        <Select items={dateFormatItems} value={dateFormat.format} onChange={dateFormat.setFormat} />
+        <Select
+          items={dateFormatItems}
+          value={dateFormat.format}
+          onChange={dateFormat.setFormat}
+          accessibilityLabel={t('dateFormat.title')}
+        />
       </Card>
 
       {/* Number format: how every number in the app reads ("23,000 lb"), a device setting too. */}
@@ -412,6 +417,7 @@ const ProfileContent = () => {
           items={numberFormatItems}
           value={numberFormat.format}
           onChange={numberFormat.setFormat}
+          accessibilityLabel={t('numberFormat.title')}
         />
       </Card>
 

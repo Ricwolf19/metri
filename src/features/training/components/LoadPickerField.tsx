@@ -22,7 +22,9 @@ type Props = {
  * can build — the prefill arrives as plates, and a change is a plate, a pin or
  * a dumbbell — unless the lifter typed it into the sheet's "Exact weight" on
  * purpose. Same box as `SetInput` (the reps field sits beside it), with the
- * dumbbell glyph saying where a tap leads.
+ * dumbbell glyph saying where a tap leads. Empty, it is an empty box like
+ * `SetInput`'s: no stand-in text ("Pick the load" never fit beside the reps,
+ * owner's report 2026-12-01); its spoken name still says what it wants.
  */
 export const LoadPickerField = ({ value: draft, unitLabel, onPress, disabled = false }: Props) => {
   const t = useT();
@@ -41,16 +43,15 @@ export const LoadPickerField = ({ value: draft, unitLabel, onPress, disabled = f
     >
       <View className="min-w-0 flex-1 flex-row items-center gap-2 px-2.5 py-2">
         <DumbbellIcon color={empty ? muted : info} size={16} />
-        <Text
-          numberOfLines={1}
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className={[
-            'min-w-0 flex-1 text-base tabular-nums',
-            empty ? 'text-ink-500' : 'text-ink-50',
-          ].join(' ')}
-        >
-          {empty ? t('training.pickLoad') : value}
-        </Text>
+        {empty ? null : (
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+            className="min-w-0 flex-1 text-base tabular-nums text-ink-50"
+          >
+            {value}
+          </Text>
+        )}
       </View>
       <View className="items-center justify-center border-l border-ink-700 bg-ink-850 px-2">
         <UnitSuffix label={unitLabel} />

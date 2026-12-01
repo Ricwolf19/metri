@@ -19,12 +19,18 @@ type Props = {
   sections: TagSection[];
   value: string[];
   onChange: (next: string[]) => void;
-  placeholder?: string;
+  /** Guidance under the field ("Pick at least one muscle"); it wraps, never clips. */
+  hint?: string;
   doneLabel: string;
 };
 
-/** Multi-select of preset tags: chips in the field, sectioned check list in a sheet; commits on Done, backdrop tap discards. */
-export const TagPicker = ({ label, sections, value, onChange, placeholder, doneLabel }: Props) => {
+/**
+ * Multi-select of preset tags: chips in the field, sectioned check list in a
+ * sheet; commits on Done, backdrop tap discards. Nothing picked yet is an
+ * empty box — no placeholder, like `Input`: its name is the `label`, read
+ * with the picks, and what it needs is its `hint`.
+ */
+export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }: Props) => {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(value);
   const { brand, muted } = useTheme();
@@ -65,7 +71,13 @@ export const TagPicker = ({ label, sections, value, onChange, placeholder, doneL
   return (
     <View className="w-full">
       {label ? (
-        <Text className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300">
+        <Text
+          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+          // The trigger below carries this as its name; read once, not twice.
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+          className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300"
+        >
           {label}
         </Text>
       ) : null}
@@ -73,34 +85,30 @@ export const TagPicker = ({ label, sections, value, onChange, placeholder, doneL
       <Pressable
         onPress={show}
         accessibilityRole="button"
+        accessibilityLabel={
+          label
+            ? [label, selected.map((v) => labelOf.get(v)).join(', ')].filter(Boolean).join(': ')
+            : undefined
+        }
         accessibilityState={{ expanded: open }}
-        className="min-h-11 w-full flex-row items-center justify-between rounded-field border border-ink-500 bg-ink-900 px-3 py-2"
+        className="min-h-11 w-full flex-row items-center rounded-field border border-ink-500 bg-ink-900 px-3 py-2"
       >
-        {selected.length ? (
-          <View className="flex-1 flex-row flex-wrap gap-1.5">
-            {selected.map((v) => (
-              <View key={v} className="rounded-full bg-brand/15 px-2.5 py-1">
-                <Text
-                  maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                  className="text-xs font-sans-medium text-brand"
-                >
-                  {labelOf.get(v)}
-                </Text>
-              </View>
-            ))}
-          </View>
-        ) : (
-          // Wraps, never clips: it says what the empty picker needs ("Pick at
-          // least one muscle"), and clipped it said nothing in Spanish.
-          <Text
-            maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="flex-1 text-base text-ink-400"
-          >
-            {placeholder ?? ''}
-          </Text>
-        )}
+        <View className="min-w-0 flex-1 flex-row flex-wrap gap-1.5">
+          {selected.map((v) => (
+            <View key={v} className="rounded-full bg-brand/15 px-2.5 py-1">
+              <Text
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                className="text-xs font-sans-medium text-brand"
+              >
+                {labelOf.get(v)}
+              </Text>
+            </View>
+          ))}
+        </View>
         <ChevronDownIcon color={muted} size={18} />
       </Pressable>
+
+      {hint ? <Text className="mt-1.5 text-xs text-ink-400">{hint}</Text> : null}
 
       <Sheet visible={open} onClose={() => setOpen(false)} snapPoints={PICKER_STOPS}>
         <ScrollArea inSheet ref={listRef}>

@@ -462,8 +462,17 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   label above names it) and guidance or an example is its `hint`, which wraps — `Input`'s type has
   no `placeholder` (owner's call 2026-11-21: placeholders clipped, in Spanish above all). The one
   exception is a search field: `search="Search exercises"` draws the magnifier and the short
-  placeholder, which is also its spoken name. No marquee: moving text is unreadable and ignores
-  reduced motion.
+  placeholder, which is also its spoken name. **Nor does any other control draw stand-in text
+  while empty** (owner's report 2026-12-01: "Pick the load" in the weight field was never fully
+  shown): an empty control is an empty box. The sweep that day took it out of `LoadPickerField`
+  (the glyph and the unit stay; "Weight: Pick the load" is still its spoken name), `Select` and
+  `ControlledSelect` (no `placeholder` prop: "—" on a new exercise's equipment is now its hint,
+  "Optional: …") and `TagPicker` (no `placeholder` prop: "Pick at least one muscle" is its
+  `hint`), and the never-drawn "Pick a time" of `StartTimeField`, whose value is always a time.
+  A `Select` or `TagPicker` is named by its `label` (`Select` takes `accessibilityLabel` when a
+  section label names it) and speaks its choice with it ("Equipment: Barbell"). A "—" that READS a
+  value — a stat with no data, an unset `Stepper`, the effort chip's dash — is a value, not a
+  placeholder, and stays. No marquee: moving text is unreadable and ignores reduced motion.
 - **Text on any device**: never a hard `h-*` on a container that holds text (use `min-h-*` and let
   it grow — ES copy runs ~20% longer than EN and phones differ in font/display scale). One-line
   labels clamp with `numberOfLines={1}`; body copy that may overflow uses `<ClampedText>` (measured

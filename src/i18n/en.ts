@@ -1512,6 +1512,7 @@ export const en = {
   'editor.newExercise': 'New exercise',
   'editor.exerciseName': 'Exercise name',
   'editor.equipment': 'Equipment',
+  'editor.equipmentHint': "Optional: it decides how a set's weight is entered.",
   'editor.inUse': "Can't delete — used in a routine.",
   'editor.custom': 'Custom',
   'intensity.rir': 'RIR',
@@ -1769,7 +1770,6 @@ export const en = {
   'start.daysPicked': '{n} of {total} days chosen',
   'start.timeHint':
     'Want a reminder? Set a training time under Notifications, in the menu: one reminder on each of these days.',
-  'start.pickTime': 'Pick a time',
   'start.starting': 'Setting up your program…',
   'start.confirm': 'Start program',
   'editor.unsavedTitle': 'Unsaved changes',

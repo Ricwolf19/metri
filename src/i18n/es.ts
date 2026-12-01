@@ -1537,6 +1537,7 @@ export const es: Record<TranslationKey, string> = {
   'editor.newExercise': 'Nuevo ejercicio',
   'editor.exerciseName': 'Nombre del ejercicio',
   'editor.equipment': 'Equipo',
+  'editor.equipmentHint': 'Opcional: decide cómo se anota el peso de cada serie.',
   'editor.inUse': 'No se puede eliminar — se usa en una rutina.',
   'editor.custom': 'Propio',
   'intensity.rir': 'RIR',
@@ -1794,7 +1795,6 @@ export const es: Record<TranslationKey, string> = {
   'start.daysPicked': '{n} de {total} días elegidos',
   'start.timeHint':
     '¿Quieres un aviso? Elige una hora de entrenamiento en Notificaciones, en el menú: un recordatorio en cada uno de estos días.',
-  'start.pickTime': 'Elegir hora',
   'start.starting': 'Preparando tu programa…',
   'start.confirm': 'Iniciar programa',
   'editor.unsavedTitle': 'Cambios sin guardar',
