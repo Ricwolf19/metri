@@ -199,8 +199,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`--red-500`, `--red-400`, held to Tailwind by `tokens.test.ts`) so a glyph is its label's red,
   and Android's row ripple is `PRESS_RIPPLE`. `info` (sky) is the one informational tone — a per-side tag, "a load
   detail is saved", the swap-variant glyph (alternatives exist) — never a selection or an active state, which stay lime. The sole hex
-  exceptions are `components/BarGraphic.tsx` (Olympic plate colours are the plate's identity, data
-  not theme), `components/ui/share/palette.ts` (a share card is a PNG, always dark, never a
+  exceptions are `components/BarGraphic.tsx` (plate colours are the plate's identity, data
+  not theme: Olympic kg, and metri.info's lb rack picked by its required `unit` — a 25 lb plate
+  painted as a red 25 kg one named the wrong plate), `components/ui/share/palette.ts` (a share card is a PNG, always dark, never a
   themed surface), `features/print/palette.ts` (a PDF is paper, always light) and
   `features/plan/qr-colors.ts` (a QR code is black on white whatever the theme — a camera
   needs the contrast). Nutrition's SERIES colours — a meal, a macro, water — are tokens too
@@ -437,7 +438,24 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   dumbbells, stacks and every number measured on them (volume, e1RM, trends, session cards) —
   read through `useEquipmentUnits` / `settings.getEquipmentUnits()`, falling back to the
   app-wide unit until chosen. The session's kg/lb toggle writes the equipment unit only. It is a
-  DEVICE setting: syncing it needs a profile field on the web side first.
+  DEVICE setting: syncing it needs a profile field on the web side first. **The calculators
+  follow both** (owner's call, 2026-12-01: they were the last screens still kg-only beside a
+  lifter's own lb setting): a body weight, a height or a tape (the field's `measure`,
+  `calculators/measures.ts`) in the app-wide unit — kg with cm, lb with inches, the check-in's
+  pairing (`lengthUnitFor`) — and a load on the bar (1RM, the plates' target and bar, the DOTS
+  total) in the gym's. DOTS splits on purpose: the lifter in the scale's unit, the total in the
+  bar's; the score has none. The plate rack reads the gym's unit until the lifter picks one
+  (`gymUnit`). A calculator HOLDS kg and cm — what the maths (metri.info's, 1:1, never touched)
+  reads and what every kept run stores: `calculation_history` inputs and the profile's BMR/TDEE
+  snapshot stay metric, so the water target and the prefill read them as before — and converts
+  at the field (`shownValue` / `metricValue`, to the cent) and at the result (`weightIn`). A
+  switch while one is open only rewrites the fields (`valuesIn`, derived in render): nothing
+  re-seeds, and a value past the new unit's range is held at its end without being lost. Kept
+  results are kcal, % and litres, which no setting writes: water stays in L and ml (the water
+  card logs ml; no setting names a volume), macros in grams. A result that echoes the typed
+  numbers is read in their unit — Epley and Brzycki run on the load as lifted (through kg's
+  tenth, 225 lb × 5 read 262.6), what is left to lose is the two weights' difference. The
+  lb ↔ kg converter follows neither: its direction names the unit.
 - **The widget** (Android only, `features/widget/`) draws a snapshot built by `computeWidgetSnapshot`
   — the workout in progress (from the notification's MMKV record) or the split up next
   (`nextPendingSplit`, the Train tab's rule), six months of finished sessions, the current week
@@ -511,7 +529,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   calculator draws the web's `presets` (a `ChipRow`) and `hint` (a line, plus a link to the
   calculator that finds the value or a one-tap switch of a sibling field). The calculators carry
   metri.info's seventeen ids, fields, ranges, steps, quick values, hints and notes
-  (`parity.test.ts`), and `CALC_DOC` is the first guide of the web's `CALC_GUIDES`.
+  (`parity.test.ts`), and `CALC_DOC` is the first guide of the web's `CALC_GUIDES`. Those are
+  the METRIC scales; a measured field also carries its lb / inch one (`measure.imperial`, "Two
+  units"), a range that makes sense in that unit and never the kg numbers relabelled: a body
+  weight 55–770 lb by the pound, a height by the half inch, a tape by the quarter inch, a pound
+  rack by 5 lb with 135 / 225 / 315 among its chips and the load sheet's lb bars
+  (`barsFor`) as the bar's. `measures.test.ts` puts every default and chip of both on its
+  slider's grid.
 - **Charts** are `TrendChart` (series over time) and `BarChart` (Nutrition's weekly reports) in
   `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'
   visuals. Every word is React Native `Text` — the readout above (`ChartReadout`, always two lines
