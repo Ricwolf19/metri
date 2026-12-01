@@ -141,6 +141,26 @@ type SeedInput = {
 };
 
 /**
+ * The mode the sheet opens in. Known equipment locks it; a saved detail of
+ * another kind (a custom exercise whose equipment changed) yields to it; where
+ * several are offered the saved detail's kind wins, then the caller's
+ * preference, then the first.
+ */
+export const sheetMode = (
+  equipment: Equipment | null,
+  initialLoad: LoadDetail | null,
+  preferMode?: LoadMode,
+): LoadMode => {
+  const offered = loadModesFor(equipment, initialLoad);
+  const saved = initialLoad?.kind;
+  return saved && offered.includes(saved)
+    ? saved
+    : preferMode && offered.includes(preferMode)
+      ? preferMode
+      : offered[0];
+};
+
+/**
  * What the weight sheet opens on: the row's number in every mode at once, so
  * switching modes shows the same weight built another way. Pure, and the
  * sheet's baseline — Apply reports `changed` only when the fields left it.
@@ -153,16 +173,7 @@ export const seedLoadSheet = ({
   preferMode,
   rack,
 }: SeedInput): LoadSheetValues => {
-  // Known equipment locks the mode; a saved detail of another kind (a custom
-  // exercise whose equipment changed) yields to it.
-  const offered = loadModesFor(equipment, initialLoad);
-  const saved = initialLoad?.kind;
-  const mode =
-    saved && offered.includes(saved)
-      ? saved
-      : preferMode && offered.includes(preferMode)
-        ? preferMode
-        : offered[0];
+  const mode = sheetMode(equipment, initialLoad, preferMode);
   const row = parseDecimal(initialWeight);
 
   // Plates: the saved plates when the row still carries them, else the row's

@@ -65,8 +65,10 @@ import {
   unitToKg,
   weightOptional,
   type LoadDetail,
+  type LoadMode,
   type MachineKind,
 } from '../load';
+import { sheetMode, typedMode } from '../load-sheet';
 import { loadSummary } from '../load-summary';
 import type { MuscleIndex } from '../muscle-load';
 import { exerciseHeads, muscleHeadKey } from '../muscles';
@@ -353,10 +355,23 @@ export const ExerciseCard = ({
   // what the row asks for, so the card asks first.
   const needsMachineKind =
     facts?.equipment === 'machine' && machineLoadKind(loadSetting?.load) === null;
-  // Everything else is typed — the load added to body weight, a band, a
-  // kettlebell, a plain total — in the sheet, which opens on its field with the
-  // keyboard up: the row's weight field raises no keyboard in any mode.
-  const typed = !picker && !needsMachineKind;
+  // The sheet's first mode: a machine not yet described offers its stack first;
+  // a kit nobody named opens on the plain number its row holds, not on a bar.
+  const preferMode: LoadMode | undefined = needsMachineKind
+    ? 'machine'
+    : picker
+      ? undefined
+      : 'none';
+  /**
+   * Whether the sheet opens on a typed number for this draft — the load added
+   * to body weight, a band, a kettlebell, a plain total — its field focused,
+   * keyboard up: the row's weight field raises no keyboard in any mode.
+   */
+  const typedFor = (draft: RowDraft) =>
+    typedMode(
+      sheetMode(facts?.equipment ?? null, draft.load ?? loadSetting?.load ?? null, preferMode),
+      facts?.equipment ?? null,
+    );
   // Which planned row a logged set sits on (skipped ordinals shift the rest
   // down), and the live row: the first ordinal neither skipped nor logged. Its
   // ordinal moves (a deleted set, a restored skip) but its draft key does not,
@@ -850,7 +865,7 @@ export const ExerciseCard = ({
       unit,
       onChange: (patch: Partial<RowDraft>) => patchDraft(key, patch),
       onOpenLoad: () => openCalc(key),
-      typed,
+      typed: typedFor(draft),
       summary: loadSummary({
         mode: inputMode,
         equipment: facts?.equipment ?? null,
@@ -1196,9 +1211,7 @@ export const ExerciseCard = ({
         equipment={facts?.equipment ?? null}
         hands={hands}
         workoutLogId={workoutLogId}
-        // A machine not yet described offers its stack first; a kit nobody named
-        // opens on the plain number its row holds, not on a bar.
-        preferMode={needsMachineKind ? 'machine' : typed ? 'none' : undefined}
+        preferMode={preferMode}
         onApply={({ row, save }) => {
           // `side` is dropped on purpose: the sheet may have changed the base,
           // and the row re-splits the total over the base it renders with.

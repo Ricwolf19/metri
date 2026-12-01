@@ -14,6 +14,7 @@ import {
   machineText,
   platesOfTyped,
   seedLoadSheet,
+  sheetMode,
   sheetPins,
   typedFromPlates,
   typedMode,
@@ -282,5 +283,18 @@ describe('a typed number', () => {
     expect(seed.mode).toBe('none');
     expect(seed.plainText).toBe('22.5');
     expect(seed.loosePlates).toEqual([20, 2.5]);
+  });
+});
+
+describe('sheetMode', () => {
+  it('opens on the saved kind, then the caller’s preference, then the first offered', () => {
+    expect(sheetMode('other', null, 'none')).toBe('none');
+    expect(sheetMode('other', { kind: 'barbell', barKg: 20, platesKg: [] }, 'none')).toBe(
+      'barbell',
+    );
+    expect(sheetMode('other', null)).toBe('barbell');
+    // Known equipment locks it, whatever is preferred.
+    expect(sheetMode('kettlebell', null, 'none')).toBe('dumbbell');
+    expect(sheetMode('machine', null, 'machine')).toBe('machine');
   });
 });

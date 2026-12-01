@@ -206,6 +206,20 @@ describe('ExerciseCard', () => {
         'Opens the keyboard to type it',
       );
     });
+
+    // The field says what the sheet will open on: a kit nobody named but the
+    // lifter loaded as a bar opens on the plates, not on the keyboard.
+    it('says where the sheet opens, from what the exercise was loaded with', async () => {
+      const bar: LoadDetail = { kind: 'barbell', barKg: 20, platesKg: [] };
+      await card({
+        facts: { equipment: 'other', unilateral: false },
+        loadSetting: { load: bar } as Props['loadSetting'],
+        sets: [],
+      });
+      expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBe(
+        'Opens the plates and pins',
+      );
+    });
   });
 
   describe('the ± buttons', () => {
