@@ -581,8 +581,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   to its text (60–300 dp) and scrolls sideways, so nearly every table here ran off a phone card.
   A link, in prose or a cell, goes to the screen's `onLinkPress`, else to `openContentLink`; the
   renderer opens nothing itself. Text is not selectable (the native menu adds English-only items),
-  body copy follows the OS font size, and what a screen reader says around lists and quotes comes
-  from the dictionaries (`markdown.*`; `{n}` is the renderer's). Formula blocks are one short line
+  body copy follows the OS font size, and what a screen reader says around lists, quotes and
+  tables, and the iOS rotor's names, comes from the dictionaries (`markdown.*`; `{n}` and
+  `{content}` are the renderer's): a label left out is spoken in the library's English. Formula blocks are one short line
   per formula, no column alignment.
 - **Rest timer** state is MMKV (`features/training/rest-state.ts`), so it survives leaving the
   screen and the process; `features/notifications/rest-notification.ts` is the only module
@@ -1639,10 +1640,12 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `<NearbyLinks>` a `/nearby/<place>` link, `<Term>` a glossary link, `<MuscleBadge>` bold, web
   guide links `/docs/<id>`, web calculator links `/calculators/<id>` when the app has that
   calculator (`CALC_IDS`; the lb↔kg converter stays a web link), "Metri" the app's "metri" — and
-  fails the run on anything else. The sections are the web's eight (`DOC_CATEGORIES`:
+  fails the run on anything else (a lowercase tag too: JSX in MDX, and the app draws no HTML),
+  and on a web guide whose id `app-only.ts` also writes (drop the hand-written copy first). The sections are the web's eight (`DOC_CATEGORIES`:
   getting-started, calculators, nutrition, training, recovery, supplements, progress, glossary);
   the app adds none. What only the app carries lives in `content/{en,es}/app-only.ts`, written by
-  hand, each guide in a web section with an `order` after the web's (100+): the manual
+  hand, each guide in a web section with an `order` after the web's (100+), its sync passages
+  following `SYNC_PAUSED` as the legal page's do (`docs.test.ts` holds both): the manual
   (`app-guide`, `app-conventions`, `app-faq`, `body-and-nutrition`) in getting-started,
   `records-and-suggestions` and `training-at-home` in training; the food pages sit in nutrition
   (200+); the old `app` and `cardio` sections are gone (the web files `cardio-and-neat` under
