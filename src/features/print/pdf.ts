@@ -21,9 +21,18 @@ export const pdfFileName = (title: string, date = new Date()): string => {
   return `metri-${slug || 'document'}-${localDateKey(date)}.pdf`;
 };
 
+/**
+ * Paper's text at its own size. Android's WebView scales text by the phone's
+ * font-size setting unless told otherwise, and the page does not grow with it:
+ * at 130 %, names and prescriptions ran onto extra lines and the two-page body
+ * report took five (owner's report, 2026-12-01). The native print options
+ * record reads it on both calls; iOS has no such scaling.
+ */
+export const PAPER_TEXT_ZOOM = 100;
+
 /** Renders `html` to a PDF in the cache directory, under `fileName`; returns its uri. */
 export const writePdf = async (html: string, fileName: string): Promise<string> => {
-  const { uri } = await Print.printToFileAsync({ html });
+  const { uri } = await Print.printToFileAsync({ html, textZoom: PAPER_TEXT_ZOOM });
   const target = `${FileSystem.cacheDirectory}${fileName}`;
   await FileSystem.deleteAsync(target, { idempotent: true });
   await FileSystem.moveAsync({ from: uri, to: target });
@@ -41,7 +50,10 @@ const isPrintDismissal = (e: unknown): boolean =>
  */
 export const printDocument = async (html: string): Promise<'printed' | 'dismissed' | 'failed'> => {
   try {
-    await Print.printAsync({ html });
+    // `PrintOptions` leaves `textZoom` out of its type, but Android's print reads the same
+    // options record as `printToFileAsync`, which documents it.
+    const options: Print.PrintOptions & { textZoom: number } = { html, textZoom: PAPER_TEXT_ZOOM };
+    await Print.printAsync(options);
     return 'printed';
   } catch (e) {
     if (isPrintDismissal(e)) return 'dismissed';
