@@ -12,7 +12,21 @@ import {
   waistToHeight,
   whtrBand,
 } from '../math';
-import { BF_NOTE, BMI_NOTE, C, FFMI_NOTE, SEX_OPTIONS, WHTR_NOTE, num, str } from '../_shared';
+import {
+  BF_NOTE,
+  BMI_NOTE,
+  C,
+  FFMI_NOTE,
+  HEIGHT_IN,
+  NECK_IN,
+  SEX_OPTIONS,
+  WHTR_NOTE,
+  bodyWeightLb,
+  num,
+  str,
+  girthIn,
+} from '../_shared';
+import { weightIn } from '../measures';
 import type { CalcConfig } from '../types';
 import type { TranslationKey } from '@/i18n/en';
 
@@ -29,6 +43,7 @@ export const bodyfat: CalcConfig = {
       max: 250,
       step: 1,
       default: 180,
+      measure: HEIGHT_IN,
     },
     {
       name: 'neck',
@@ -39,6 +54,7 @@ export const bodyfat: CalcConfig = {
       max: 80,
       step: 0.1,
       default: 38,
+      measure: NECK_IN,
     },
     {
       name: 'waist',
@@ -49,6 +65,7 @@ export const bodyfat: CalcConfig = {
       max: 200,
       step: 0.1,
       default: 85,
+      measure: girthIn(33.5),
     },
     {
       name: 'hip',
@@ -59,6 +76,7 @@ export const bodyfat: CalcConfig = {
       max: 200,
       step: 0.1,
       default: 95,
+      measure: girthIn(37.5),
       // The men's Navy formula has no hip term.
       usedWhen: { field: 'sex', values: ['female'], reasonKey: 'calc.hint.hipFemaleOnly' },
     },
@@ -117,6 +135,7 @@ export const bmiConfig: CalcConfig = {
       max: 250,
       step: 1,
       default: 180,
+      measure: HEIGHT_IN,
     },
     {
       name: 'weight',
@@ -127,19 +146,19 @@ export const bmiConfig: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
   ],
-  compute: (v, fmt) => {
+  compute: (v, fmt, { body: unit }) => {
     const value = bmi(num(v, 'weight'), num(v, 'height'));
     if (value <= 0) return null;
     const range = healthyWeightRange(num(v, 'height'));
+    const [min, max] = [weightIn(range.min, unit), weightIn(range.max, unit)];
     return {
       primaryLabelKey: 'calc.result.bmi',
       primaryValue: fmt(value),
       noteKey: BMI_NOTE[bmiCategory(value)],
-      rows: [
-        { labelKey: 'calc.result.healthyRange', value: `${fmt(range.min)}–${fmt(range.max)} kg` },
-      ],
+      rows: [{ labelKey: 'calc.result.healthyRange', value: `${fmt(min)}–${fmt(max)} ${unit}` }],
       chart: {
         kind: 'scale',
         value,
@@ -168,6 +187,7 @@ export const ffmiConfig: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'height',
@@ -178,6 +198,7 @@ export const ffmiConfig: CalcConfig = {
       max: 250,
       step: 1,
       default: 180,
+      measure: HEIGHT_IN,
     },
     {
       name: 'bodyFat',
@@ -233,43 +254,47 @@ export const idealweight: CalcConfig = {
       max: 250,
       step: 1,
       default: 180,
+      measure: HEIGHT_IN,
     },
   ],
-  compute: (v, fmt) => {
+  compute: (v, fmt, { body: unit }) => {
     const sex = str(v, 'sex') as Sex;
     const heightCm = num(v, 'height');
     const iw = idealWeight(sex, heightCm);
     if (iw.devine <= 0) return null;
     const range = healthyWeightRange(heightCm);
+    const devine = weightIn(iw.devine, unit);
+    const robinson = weightIn(iw.robinson, unit);
+    const [min, max] = [weightIn(range.min, unit), weightIn(range.max, unit)];
     return {
       primaryLabelKey: 'calc.result.idealWeight',
-      primaryValue: fmt(iw.devine),
-      primaryUnit: 'kg',
+      primaryValue: fmt(devine),
+      primaryUnit: unit,
       rows: [
-        { labelKey: 'calc.result.robinson', value: `${fmt(iw.robinson)} kg` },
-        { labelKey: 'calc.result.healthyRange', value: `${fmt(range.min)}–${fmt(range.max)} kg` },
+        { labelKey: 'calc.result.robinson', value: `${fmt(robinson)} ${unit}` },
+        { labelKey: 'calc.result.healthyRange', value: `${fmt(min)}–${fmt(max)} ${unit}` },
       ],
       chart: {
         kind: 'bars',
-        max: Math.max(iw.devine, iw.robinson, range.max),
+        max: Math.max(devine, robinson, max),
         bars: [
           {
             labelKey: 'calc.result.devine',
-            value: iw.devine,
-            display: `${fmt(iw.devine)} kg`,
+            value: devine,
+            display: `${fmt(devine)} ${unit}`,
             color: C.green,
             highlight: true,
           },
           {
             labelKey: 'calc.result.robinson',
-            value: iw.robinson,
-            display: `${fmt(iw.robinson)} kg`,
+            value: robinson,
+            display: `${fmt(robinson)} ${unit}`,
             color: C.blue,
           },
           {
             labelKey: 'calc.result.healthyRange',
-            value: range.max,
-            display: `${fmt(range.min)}–${fmt(range.max)} kg`,
+            value: max,
+            display: `${fmt(min)}–${fmt(max)} ${unit}`,
             color: C.lime,
           },
         ],
@@ -291,6 +316,7 @@ export const leanmass: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'height',
@@ -301,6 +327,7 @@ export const leanmass: CalcConfig = {
       max: 250,
       step: 1,
       default: 180,
+      measure: HEIGHT_IN,
     },
     {
       name: 'bodyFat',
@@ -313,7 +340,7 @@ export const leanmass: CalcConfig = {
       default: 18,
     },
   ],
-  compute: (v, fmt) => {
+  compute: (v, fmt, { body: unit }) => {
     const r = leanMass({
       sex: str(v, 'sex') as Sex,
       weightKg: num(v, 'weight'),
@@ -323,11 +350,11 @@ export const leanmass: CalcConfig = {
     if (r.boer <= 0) return null;
     return {
       primaryLabelKey: 'calc.result.leanMass',
-      primaryValue: fmt(r.boer),
-      primaryUnit: 'kg',
+      primaryValue: fmt(weightIn(r.boer, unit)),
+      primaryUnit: unit,
       rows: [
-        { labelKey: 'calc.result.lbmFromBf', value: `${fmt(r.fromBf)} kg` },
-        { labelKey: 'calc.result.fatMass', value: `${fmt(r.fatMass)} kg` },
+        { labelKey: 'calc.result.lbmFromBf', value: `${fmt(weightIn(r.fromBf, unit))} ${unit}` },
+        { labelKey: 'calc.result.fatMass', value: `${fmt(weightIn(r.fatMass, unit))} ${unit}` },
       ],
       chart: {
         kind: 'split',
@@ -352,6 +379,7 @@ export const whtr: CalcConfig = {
       max: 200,
       step: 0.1,
       default: 85,
+      measure: girthIn(33.5),
     },
     {
       name: 'height',
@@ -362,6 +390,7 @@ export const whtr: CalcConfig = {
       max: 250,
       step: 1,
       default: 180,
+      measure: HEIGHT_IN,
     },
   ],
   compute: (v, fmt) => {

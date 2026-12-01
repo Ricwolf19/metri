@@ -4,10 +4,12 @@ import { calcFormat } from './_shared';
 import { bodyfat, whtr } from './configs/body';
 import { macrosConfig, tdeeConfig } from './configs/energy';
 import { plates } from './configs/strength';
+import type { CalcUnits } from './measures';
 import { initialCalcValues } from './prefill';
 import type { CalcConfig, CalcValues } from './types';
 
 const fmt = calcFormat('comma-point');
+const KG: CalcUnits = { body: 'kg', equipment: 'kg' };
 const numberField = (config: CalcConfig, name: string) => {
   const field = config.fields.find((f) => f.name === name);
   if (field?.kind !== 'number') throw new Error(`${config.id} has no number field ${name}`);
@@ -26,20 +28,20 @@ describe("the calculators against metri.info's", () => {
     const field = numberField(macrosConfig, 'bodyFat');
     expect(field.max).toBe(59.5);
     const values: CalcValues = {
-      ...initialCalcValues(macrosConfig, null),
+      ...initialCalcValues(macrosConfig, null, KG),
       bodyFat: field.max,
     };
-    expect(macrosConfig.compute(values, fmt)?.noteKey).toBe('calc.macrosLeanBasis');
+    expect(macrosConfig.compute(values, fmt, KG)?.noteKey).toBe('calc.macrosLeanBasis');
   });
 
   it('says what the macro split rests on', () => {
-    const base = initialCalcValues(macrosConfig, null);
-    expect(macrosConfig.compute(base, fmt)?.noteKey).toBeUndefined();
-    const lean = macrosConfig.compute({ ...base, bodyFat: 15 }, fmt);
+    const base = initialCalcValues(macrosConfig, null, KG);
+    expect(macrosConfig.compute(base, fmt, KG)?.noteKey).toBeUndefined();
+    const lean = macrosConfig.compute({ ...base, bodyFat: 15 }, fmt, KG);
     expect(lean?.noteKey).toBe('calc.macrosLeanBasis');
     expect(lean?.noteVars).toEqual({ perKg: 2.2 });
     // 120 kg on 800 kcal: protein and fat alone pass the calories.
-    expect(macrosConfig.compute({ ...base, calories: 800, weight: 120 }, fmt)?.noteKey).toBe(
+    expect(macrosConfig.compute({ ...base, calories: 800, weight: 120 }, fmt, KG)?.noteKey).toBe(
       'calc.macrosCarbsExhausted',
     );
   });

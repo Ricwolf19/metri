@@ -2,6 +2,8 @@ import type { TranslationKey } from '@/i18n/en';
 import type { NumberOptions } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
 
+import type { CalcUnits, Measure } from './measures';
+
 /**
  * Every calculator the app has: all seventeen of metri.info's, by its own ids
  * (its `CALC_IDS`), so `scripts/sync-docs.ts` turns every guide's link to a web
@@ -58,27 +60,47 @@ type FieldHint = {
   set?: { field: string; value: string; labelKey: TranslationKey };
 };
 
-/** A number field always has a range: `RangeField` draws its slider over it. */
+/** Where a number field's slider runs, how far one step moves it, where it opens. */
+export type Scale = {
+  min: number;
+  max: number;
+  step?: number;
+  default: number;
+  /** Common values offered as one-tap chips under the slider. */
+  presets?: number[];
+};
+
+/**
+ * A number field always has a range: `RangeField` draws its slider over it. Its
+ * own scale is metri.info's, in kg or cm for a measure. A `measure` (a body
+ * weight, a length, a load on the bar) is shown in the unit the lifter's setting
+ * names (`measures.ts`) and read by the maths in kg or cm; `imperial` is its
+ * scale in lb or inches — a range that makes sense there, never the metric
+ * numbers relabelled.
+ */
+export type NumberField = Scale & {
+  name: string;
+  kind: 'number';
+  labelKey: TranslationKey;
+  /** Written after the value; a measure's is its metric one. */
+  unit?: string;
+  hint?: FieldHint;
+  measure?: FieldMeasure;
+};
+
+export type FieldMeasure = { of: Measure; imperial: Scale };
+
 export type CalcField = (
-  | {
-      name: string;
-      kind: 'number';
-      labelKey: TranslationKey;
-      unit?: string;
-      min: number;
-      max: number;
-      step?: number;
-      default: number;
-      /** Common values offered as one-tap chips under the slider. */
-      presets?: number[];
-      hint?: FieldHint;
-    }
+  | NumberField
   | {
       name: string;
       kind: 'select';
       labelKey: TranslationKey;
       options: SelectOption[];
       default: string;
+      /** Its options are kg and lb: until the lifter picks one it reads the gym's
+       * unit (`CalcUnits.equipment`), so it follows a switch made meanwhile. */
+      gymUnit?: true;
     }
 ) & { usedWhen?: FieldCondition };
 
@@ -151,5 +173,7 @@ export type CalcFormat = (n: number, options?: NumberOptions) => string;
 export type CalcConfig = {
   id: CalcId;
   fields: CalcField[];
-  compute: (v: CalcValues, fmt: CalcFormat) => CalcResult;
+  /** `v` is in kg and cm whatever the lifter's units (`valuesIn`); `units` says
+   * which unit a weight in the result is written in. */
+  compute: (v: CalcValues, fmt: CalcFormat, units: CalcUnits) => CalcResult;
 };

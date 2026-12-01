@@ -17,10 +17,13 @@ import {
   ACTIVITY_OPTIONS,
   C,
   GOAL_OPTIONS,
+  HEIGHT_IN,
   SEX_OPTIONS,
+  bodyWeightLb,
   num,
   str,
 } from '../_shared';
+import { weightIn } from '../measures';
 import type { CalcConfig, FieldCondition } from '../types';
 
 /** Katch-McArdle works from lean mass alone, so sex and age drop out. */
@@ -60,6 +63,7 @@ export const tdeeConfig: CalcConfig = {
       max: 250,
       step: 1,
       default: 180,
+      measure: HEIGHT_IN,
     },
     {
       name: 'weight',
@@ -70,6 +74,7 @@ export const tdeeConfig: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'bodyFat',
@@ -173,6 +178,7 @@ export const macrosConfig: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'goal',
@@ -245,6 +251,7 @@ export const deficit: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 90,
+      measure: bodyWeightLb(200),
     },
     {
       name: 'goal',
@@ -255,6 +262,7 @@ export const deficit: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'rate',
@@ -265,11 +273,16 @@ export const deficit: CalcConfig = {
       max: 1.5,
       step: 0.1,
       default: 0.5,
+      // A week's change in pounds goes by the quarter: 0.5, 1, 1.5 lb a week.
+      measure: { of: 'bodyWeight', imperial: { min: 0.25, max: 3.25, step: 0.25, default: 1 } },
     },
   ],
-  compute: (v, fmt) => {
+  compute: (v, fmt, { body: unit }) => {
     const r = calorieDeficit(num(v, 'current'), num(v, 'goal'), num(v, 'rate'));
     if (r.toChange <= 0) return null;
+    // What is left is the two weights' difference in their own unit: read from the
+    // maths' kg tenth, 200 → 180 lb was 9.1 kg, written as 20.1 lb.
+    const toChange = weightIn(Math.abs(num(v, 'current') - num(v, 'goal')), unit);
     return {
       primaryLabelKey:
         r.direction === 'lose' ? 'calc.result.dailyDeficit' : 'calc.result.dailySurplus',
@@ -279,7 +292,7 @@ export const deficit: CalcConfig = {
       rows: [
         {
           labelKey: r.direction === 'lose' ? 'calc.result.toLose' : 'calc.result.toGain',
-          value: `${fmt(r.toChange)} kg`,
+          value: `${fmt(toChange)} ${unit}`,
         },
         { labelKey: 'calc.result.weeksToGoal', value: fmt(r.weeks) },
         { labelKey: 'calc.result.monthsToGoal', value: fmt(r.months) },
@@ -300,6 +313,7 @@ export const protein: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'goal',
@@ -343,6 +357,7 @@ export const calsburned: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'minutes',

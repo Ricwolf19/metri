@@ -1,7 +1,7 @@
 import type { TranslationKey } from '@/i18n/en';
 import { numberText, type NumberStyle } from '@/lib/number-format';
 
-import type { CalcFormat, CalcValues, SelectOption } from './types';
+import type { CalcFormat, CalcValues, FieldMeasure, SelectOption } from './types';
 
 /**
  * A result's numbers in the lifter's style, three decimals at most — the
@@ -14,6 +14,34 @@ export const calcFormat =
     numberText(n, style, { maxDecimals: 3, ...options });
 export const num = (v: CalcValues, k: string) => Number(v[k]) || 0;
 export const str = (v: CalcValues, k: string) => String(v[k] ?? '');
+
+/*
+ * The lb and inch scales of the body's measures: the span of metri.info's kg and
+ * cm fields on numbers that read in that unit — whole pounds, half inches, a
+ * tape's quarter inch — never the metric numbers relabelled.
+ */
+
+/** A body weight in whole pounds, over the kg fields' 25–350. */
+export const bodyWeightLb = (lb: number): FieldMeasure => ({
+  of: 'bodyWeight',
+  imperial: { min: 55, max: 770, step: 1, default: lb },
+});
+
+/** A height by the half inch, over the cm fields' 90–250. */
+export const HEIGHT_IN: FieldMeasure = {
+  of: 'length',
+  imperial: { min: 35, max: 98.5, step: 0.5, default: 71 },
+};
+
+/** A tape by the quarter inch, the mark a tape carries. */
+const tapeIn = (min: number, max: number, inches: number): FieldMeasure => ({
+  of: 'length',
+  imperial: { min, max, step: 0.25, default: inches },
+});
+
+/** The neck over the cm field's 20–80; the waist and hips over 40–200. */
+export const NECK_IN = tapeIn(8, 31.5, 15);
+export const girthIn = (inches: number) => tapeIn(16, 79, inches);
 
 export const SEX_OPTIONS: SelectOption[] = [
   { value: 'male', labelKey: 'calc.male' },

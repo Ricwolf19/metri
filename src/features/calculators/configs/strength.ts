@@ -1,5 +1,6 @@
-import { kgToLb } from '@/features/bmr/calc';
+import { barInUnit, barsFor } from '@/features/training/plate-math';
 import type { TranslationKey } from '@/i18n/en';
+import type { Units } from '@/lib/storage';
 
 import {
   type OneRmFormula,
@@ -12,7 +13,14 @@ import {
   plateLoad,
 } from '../math';
 import { C, SEX_OPTIONS, num, str } from '../_shared';
+import { asShown } from '../measures';
 import type { CalcConfig } from '../types';
+
+/** The bars a gym of `unit` holds, heaviest first, as the load sheet's chips read them. */
+const barsIn = (unit: Units) =>
+  barsFor(unit)
+    .filter((bar) => bar.kg > 0)
+    .map((bar) => barInUnit(bar, unit));
 
 export const onerm: CalcConfig = {
   id: 'onerm',
@@ -26,6 +34,7 @@ export const onerm: CalcConfig = {
       max: 500,
       step: 0.5,
       default: 100,
+      measure: { of: 'load', imperial: { min: 2, max: 1100, step: 1, default: 225 } },
     },
     { name: 'reps', kind: 'number', labelKey: 'calc.reps', min: 1, max: 20, step: 1, default: 5 },
     {
@@ -39,8 +48,10 @@ export const onerm: CalcConfig = {
       ],
     },
   ],
-  compute: (v, fmt) => {
-    const w = num(v, 'weight');
+  compute: (v, fmt, { equipment: unit }) => {
+    // Epley and Brzycki scale the weight by the reps, so they run on it as lifted:
+    // through kg, the maths' tenth wrote 225 lb × 5 as 262.6 lb, not 262.5.
+    const w = asShown(num(v, 'weight'), unit);
     const reps = num(v, 'reps');
     const max = oneRm(w, reps, str(v, 'formula') as OneRmFormula);
     if (max <= 0) return null;
@@ -48,10 +59,10 @@ export const onerm: CalcConfig = {
     return {
       primaryLabelKey: 'calc.result.oneRm',
       primaryValue: fmt(max),
-      primaryUnit: 'kg',
+      primaryUnit: unit,
       rows: RM_PERCENTAGES.filter((p) => p.pct < 100).map((p) => ({
         label: `${p.pct}% · ${p.reps}`,
-        value: `${fmt(atPct(p.pct))} kg`,
+        value: `${fmt(atPct(p.pct))} ${unit}`,
       })),
       chart: {
         kind: 'bars',
@@ -59,7 +70,7 @@ export const onerm: CalcConfig = {
         bars: RM_PERCENTAGES.map((p) => ({
           label: `${p.pct}%`,
           value: (max * p.pct) / 100,
-          display: `${fmt(atPct(p.pct))} kg`,
+          display: `${fmt(atPct(p.pct))} ${unit}`,
           color: C.green,
           highlight: p.pct === 100,
         })),
@@ -82,6 +93,18 @@ export const plates: CalcConfig = {
       default: 100,
       // The loads people walk up to most, lightest first.
       presets: [60, 80, 100, 120, 140, 160, 180, 200],
+      // A pound rack moves by a pair of 2.5s; its milestones are 45s and 25s a side
+      // (135 is one 45, 405 is four).
+      measure: {
+        of: 'load',
+        imperial: {
+          min: 45,
+          max: 1100,
+          step: 5,
+          default: 225,
+          presets: [95, 135, 185, 225, 275, 315, 365, 405],
+        },
+      },
     },
     {
       name: 'bar',
@@ -92,14 +115,19 @@ export const plates: CalcConfig = {
       max: 25,
       step: 5,
       default: 20,
-      // Olympic bar, women's bar, technique bar.
-      presets: [20, 15, 10],
+      // Olympic bar, women's bar, technique bar: the load sheet's bars (`plate-math`).
+      presets: barsIn('kg'),
+      measure: {
+        of: 'load',
+        imperial: { min: 10, max: 55, step: 5, default: barsIn('lb')[0], presets: barsIn('lb') },
+      },
     },
     {
       name: 'rack',
       kind: 'select',
       labelKey: 'calc.rack',
       default: 'kg',
+      gymUnit: true,
       // The rack's ends go in as numbers, so the label writes them in the lifter's style.
       options: (['kg', 'lb'] as const).map((rack) => ({
         value: rack,
@@ -109,11 +137,14 @@ export const plates: CalcConfig = {
     },
   ],
   compute: (v, fmt) => {
-    // Values are stored in kg; an lb rack is loaded in lb, so convert once
+    // Values are held in kg; an lb rack is loaded in lb, so convert once
     // and plate in that unit (a 45 lb plate is not 20.41 kg on the rack).
     const rack: PlateRack = str(v, 'rack') === 'lb' ? 'lb' : 'kg';
-    const toRack = (kg: number) => (rack === 'lb' ? Math.round(kgToLb(kg) * 100) / 100 : kg);
-    const r = plateLoad(toRack(num(v, 'target')), toRack(num(v, 'bar')), PLATE_SETS[rack]);
+    const r = plateLoad(
+      asShown(num(v, 'target'), rack),
+      asShown(num(v, 'bar'), rack),
+      PLATE_SETS[rack],
+    );
     if (r.perSide <= 0) return null;
     const rows: { label?: string; labelKey?: TranslationKey; value: string }[] = r.plates.map(
       (p) => ({ label: `${fmt(p.plate)} ${rack}`, value: `× ${p.count}` }),
@@ -143,6 +174,7 @@ export const wilks: CalcConfig = {
       max: 250,
       step: 0.5,
       default: 90,
+      measure: { of: 'bodyWeight', imperial: { min: 66, max: 550, step: 1, default: 200 } },
     },
     {
       name: 'total',
@@ -153,17 +185,22 @@ export const wilks: CalcConfig = {
       max: 1500,
       step: 2.5,
       default: 500,
+      measure: { of: 'load', imperial: { min: 110, max: 3300, step: 5, default: 1100 } },
     },
   ],
-  compute: (v, fmt) => {
+  // Each number in the unit it is weighed in: the total on the bar (the gym's unit),
+  // the lifter on the scale (the app's). The score has no unit; DOTS reads kg.
+  compute: (v, fmt, { body, equipment }) => {
     const score = dotsScore(str(v, 'sex') as Sex, num(v, 'bodyweight'), num(v, 'total'));
     if (score <= 0) return null;
+    const total = asShown(num(v, 'total'), equipment);
+    const bodyweight = asShown(num(v, 'bodyweight'), body);
     return {
       primaryLabelKey: 'calc.result.dots',
       primaryValue: fmt(score),
       rows: [
-        { labelKey: 'calc.liftTotal', value: `${fmt(num(v, 'total'))} kg` },
-        { labelKey: 'calc.weight', value: `${fmt(num(v, 'bodyweight'))} kg` },
+        { labelKey: 'calc.liftTotal', value: `${fmt(total)} ${equipment}` },
+        { labelKey: 'calc.weight', value: `${fmt(bodyweight)} ${body}` },
       ],
     };
   },

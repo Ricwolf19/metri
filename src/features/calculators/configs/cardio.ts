@@ -1,5 +1,5 @@
 import { HR_ZONES, type ActivityLevel, heartRateZones, hydration } from '../math';
-import { ACTIVITY_OPTIONS, C, HR_ZONE_LABELS, num, str } from '../_shared';
+import { ACTIVITY_OPTIONS, C, HR_ZONE_LABELS, bodyWeightLb, num, str } from '../_shared';
 import type { CalcConfig } from '../types';
 
 export const water: CalcConfig = {
@@ -14,6 +14,7 @@ export const water: CalcConfig = {
       max: 350,
       step: 0.5,
       default: 80,
+      measure: bodyWeightLb(180),
     },
     {
       name: 'activity',
@@ -26,6 +27,8 @@ export const water: CalcConfig = {
   compute: (v, fmt) => {
     const h = hydration(num(v, 'weight'), str(v, 'activity') as ActivityLevel);
     if (h.ml <= 0) return null;
+    // Litres and ml whatever unit the weight was typed in: the water card logs ml and
+    // no setting names a volume.
     return {
       primaryLabelKey: 'calc.result.water',
       primaryValue: fmt(h.liters),

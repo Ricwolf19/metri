@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import { ToastProvider } from '@/components/ui';
 import { Calculator } from '@/features/calculators/components/Calculator';
-import { settings } from '@/lib/storage';
+import { SettingKeys, settings, storage } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 // Screens live in `src/app`, where Expo Router would read a test file as a route: their
@@ -47,8 +47,15 @@ const open = (id: Parameters<typeof Calculator>[0]['id']) =>
 describe('a calculator', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    settings.setUnits('kg');
+    storage.remove(SettingKeys.equipmentUnits);
     jest.clearAllMocks();
   });
+
+  const sliders = () =>
+    screen
+      .getAllByRole('adjustable')
+      .map((s) => [s.props.accessibilityLabel, s.props.accessibilityValue?.text]);
 
   // Owner's call, 2026-12-01: every value that goes up and down is the web's field.
   it('gives every number field a slider over its range', async () => {
@@ -107,5 +114,44 @@ describe('a calculator', () => {
     expect(screen.getAllByRole('adjustable')[0].props.accessibilityValue).toEqual({
       text: '140 kg',
     });
+  });
+
+  // Owner's call, 2026-12-01: the calculators follow the lifter's units.
+  it('weighs and measures a body in pounds and inches', async () => {
+    settings.setUnits('lb');
+    await open('bmi');
+    expect(sliders()).toEqual([
+      ['Height', '71 in'],
+      ['Weight', '180 lb'],
+    ]);
+    // 180 lb at 71 in is 81.6 kg at 180.3 cm; the healthy range is written in pounds.
+    expect(screen.getAllByText('25.1').length).toBeGreaterThan(0);
+    expect(screen.getByText('132.7–178.6 lb')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase Weight' }));
+    expect(sliders()[1]).toEqual(['Weight', '181 lb']);
+  });
+
+  it("estimates a max on the gym's pounds", async () => {
+    storage.set(SettingKeys.equipmentUnits, 'lb');
+    await open('onerm');
+    expect(sliders()[0]).toEqual(['Weight', '225 lb']);
+    expect(screen.getAllByText('262.5').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('236.3 lb').length).toBeGreaterThan(0);
+  });
+
+  it('rewrites the open calculator when the unit changes, keeping the numbers', async () => {
+    await open('bmi');
+    await act(() => settings.setUnits('lb'));
+    expect(sliders()).toEqual([
+      ['Height', '70.87 in'],
+      ['Weight', '176.37 lb'],
+    ]);
+    // The same body: the same BMI.
+    expect(screen.getAllByText('24.7').length).toBeGreaterThan(0);
+    await act(() => settings.setUnits('kg'));
+    expect(sliders()).toEqual([
+      ['Height', '180 cm'],
+      ['Weight', '80 kg'],
+    ]);
   });
 });

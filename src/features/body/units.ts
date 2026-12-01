@@ -1,6 +1,6 @@
 import type { Units } from '@/lib/storage';
 
-const CM_PER_IN = 2.54;
+export const CM_PER_IN = 2.54;
 
 export type LengthUnit = 'cm' | 'in';
 

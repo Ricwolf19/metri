@@ -1,11 +1,12 @@
-import type { CalcConfig, CalcId, CalcValues } from './types';
+import { type CalcUnits, metricValue, scaleOf, shownValue } from './measures';
+import type { CalcConfig, CalcField, CalcId, CalcValues } from './types';
 
 /**
  * What the app knows about the lifter, in calculator units (kg, cm, %, kcal,
  * years), assembled by `buildCalcFacts` (`facts.ts`) from the profile, the
  * latest body logs and the calculations they kept. Every fact is null when
  * unknown. Same shape as metri.info's `CalcFacts` (minus its units
- * preference: the app's calculators are metric), so both apps open a
+ * preference: the app reads its own settings, `CalcUnits`), so both apps open a
  * calculator on the same numbers.
  */
 export type CalcFacts = {
@@ -63,21 +64,33 @@ export const PREFILL: Partial<Record<CalcId, Record<string, FactKey>>> = {
 };
 
 /**
- * The precision a number field commits at (`NumberField` rounds to 0.01).
- * The web snaps a fact to the field's step because its sliders live on that
- * grid; the app has no slider and its fields take any value in range, so a
- * tape of 71.3 cm stays 71.3 — snapping it to the 0.5 step would make this
+ * The precision a number field commits at (`RangeField` rounds to 0.01), in
+ * the unit it shows. The web snaps a fact to the field's step because its
+ * sliders live on that grid; the app's field takes any value in range (only its
+ * slider snaps), so a tape of 71.3 cm stays 71.3 — snapping it to a step would make this
  * calculator disagree with the check-in's Navy estimate (C1).
  */
 const toFieldPrecision = (value: number) => Math.round(value * 100) / 100;
 
-/** Seed `values` (metric) from the lifter's facts. A fact only lands when the
- * field would accept it — inside its range, or one of its options — so a
- * prefill never opens a calculator on a value its own input would refuse. */
+/** The value a fact seeds, in kg or cm, or null when the field would refuse it. */
+const seedOf = (field: CalcField, fact: number | string, units: CalcUnits) => {
+  if (field.kind === 'select') return field.options.some((o) => o.value === fact) ? fact : null;
+  if (typeof fact !== 'number' || !Number.isFinite(fact)) return null;
+  // Judged and rounded as the field shows it: 80 kg opens an lb field on 176.37.
+  const shown = toFieldPrecision(shownValue(field, fact, units));
+  const { min, max } = scaleOf(field, units);
+  return shown >= min && shown <= max ? metricValue(field, shown, units) : null;
+};
+
+/** Seed `values` (metric) from the lifter's facts (metric too). A fact only
+ * lands when the field would accept it — inside its range in the lifter's unit,
+ * or one of its options — so a prefill never opens a calculator on a value its
+ * own input would refuse. */
 export const applyFactsToValues = (
   config: CalcConfig,
   values: CalcValues,
   facts: CalcFacts,
+  units: CalcUnits,
 ): { values: CalcValues; changed: boolean } => {
   const map = PREFILL[config.id];
   if (!map) return { values, changed: false };
@@ -88,26 +101,27 @@ export const applyFactsToValues = (
     const key = map[field.name];
     const fact = key ? facts[key] : null;
     if (fact === null || fact === undefined) continue;
-    const fits =
-      field.kind === 'select'
-        ? field.options.some((o) => o.value === fact)
-        : typeof fact === 'number' &&
-          Number.isFinite(fact) &&
-          (field.min === undefined || fact >= field.min) &&
-          (field.max === undefined || fact <= field.max);
-    if (!fits) continue;
-    const value = typeof fact === 'number' ? toFieldPrecision(fact) : fact;
-    if (next[field.name] === value) continue;
+    const value = seedOf(field, fact, units);
+    if (value === null || next[field.name] === value) continue;
     next[field.name] = value;
     changed = true;
   }
   return { values: next, changed };
 };
 
-/** The field defaults, then whatever the facts fill in. Read once, when the
- * calculator opens: every value stays editable and nothing re-seeds under the
- * lifter's edits. */
-export const initialCalcValues = (config: CalcConfig, facts: CalcFacts | null): CalcValues => {
-  const defaults: CalcValues = Object.fromEntries(config.fields.map((f) => [f.name, f.default]));
-  return facts ? applyFactsToValues(config, defaults, facts).values : defaults;
+/** The field defaults in the lifter's units, then whatever the facts fill in —
+ * all in kg and cm. Read once, when the calculator opens: every value stays
+ * editable and nothing re-seeds under the lifter's edits. A unit select
+ * (`gymUnit`) starts unpicked, so it reads the gym's unit (`valuesIn`). */
+export const initialCalcValues = (
+  config: CalcConfig,
+  facts: CalcFacts | null,
+  units: CalcUnits,
+): CalcValues => {
+  const defaults: CalcValues = {};
+  for (const f of config.fields) {
+    if (f.kind === 'number') defaults[f.name] = metricValue(f, scaleOf(f, units).default, units);
+    else if (!f.gymUnit) defaults[f.name] = f.default;
+  }
+  return facts ? applyFactsToValues(config, defaults, facts, units).values : defaults;
 };

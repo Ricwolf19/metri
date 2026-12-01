@@ -22,6 +22,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
+import { useEquipmentUnits, useUnits } from '@/lib/useUnits';
 
 import { calcFormat } from '../_shared';
 import { CALC_CONTENT } from '../content';
@@ -31,12 +32,14 @@ import { readCalcFacts } from '../facts.repo';
 import { calculationHistoryQuery, keptValue, recordCalculation } from '../history.repo';
 import { initialCalcValues } from '../prefill';
 import { type ActivityLevel, type BmrFormula, type Sex, bodyFatNavy } from '../math';
+import { type CalcUnits, metricValue, scaleOf, shownValue, valuesIn } from '../measures';
 import { CALCULATORS } from '../registry';
 import {
   type CalcChart as ChartSpec,
   type CalcField,
   type CalcId,
   type CalcValues,
+  type NumberField as NumberFieldSpec,
   fieldInUse,
 } from '../types';
 import { CalcChart } from './CalcChart';
@@ -52,28 +55,32 @@ const CHART_HEIGHT: Record<ChartSpec['kind'], number> = {
 };
 
 /** A number field: metri.info's, through the shared `RangeField` (label and value, − field +,
- * a slider over the field's range). The value it reports is what the math reads. */
+ * a slider over the field's range), in the lifter's unit. It holds and reports kg and cm: the
+ * value the maths reads. */
 const NumberField = ({
   field,
   value,
+  units,
   onChange,
   disabled,
 }: {
-  field: Extract<CalcField, { kind: 'number' }>;
+  field: NumberFieldSpec;
   value: number | string;
+  units: CalcUnits;
   onChange: (v: number | string) => void;
   disabled: boolean;
 }) => {
   const t = useT();
+  const scale = scaleOf(field, units);
   return (
     <RangeField
       label={t(field.labelKey)}
-      unit={field.unit}
-      min={field.min}
-      max={field.max}
-      step={field.step ?? 1}
-      value={Number(value) || 0}
-      onChange={onChange}
+      unit={scale.unit}
+      min={scale.min}
+      max={scale.max}
+      step={scale.step ?? 1}
+      value={shownValue(field, Number(value) || 0, units)}
+      onChange={(shown) => onChange(metricValue(field, shown, units))}
       disabled={disabled}
     />
   );
@@ -82,17 +89,27 @@ const NumberField = ({
 const FieldControl = ({
   field,
   value,
+  units,
   onChange,
   disabled,
 }: {
   field: CalcField;
   value: number | string;
+  units: CalcUnits;
   onChange: (v: number | string) => void;
   disabled: boolean;
 }) => {
   const t = useT();
   if (field.kind === 'number') {
-    return <NumberField field={field} value={value} onChange={onChange} disabled={disabled} />;
+    return (
+      <NumberField
+        field={field}
+        value={value}
+        units={units}
+        onChange={onChange}
+        disabled={disabled}
+      />
+    );
   }
   const items = field.options.map((o) => ({ value: o.value, label: t(o.labelKey, o.labelVars) }));
   // Few options fit a segmented control; more open a dropdown.
@@ -126,11 +143,14 @@ const FieldControl = ({
 const Field = ({
   field,
   values,
+  units,
   onChange,
   onSet,
 }: {
   field: CalcField;
   values: CalcValues;
+  units: CalcUnits;
+  /** The field's new value, in kg and cm. */
   onChange: (v: number | string) => void;
   /** A hint's one-tap change to another field. */
   onSet: (name: string, v: string) => void;
@@ -140,8 +160,9 @@ const Field = ({
   const { num } = useNumberFormat();
   const inUse = fieldInUse(field, values);
   const number = field.kind === 'number' ? field : null;
-  const presets = number?.presets ?? [];
-  const current = Number(values[field.name]);
+  const scale = number ? scaleOf(number, units) : null;
+  const presets = scale?.presets ?? [];
+  const current = number ? shownValue(number, Number(values[field.name]), units) : NaN;
   const hint = number?.hint;
   const route = hint?.route;
   const set = hint?.set && values[hint.set.field] !== hint.set.value ? hint.set : null;
@@ -150,19 +171,20 @@ const Field = ({
       <FieldControl
         field={field}
         value={values[field.name]}
+        units={units}
         onChange={onChange}
         disabled={!inUse}
       />
-      {presets.length ? (
+      {number && presets.length ? (
         <View className="mt-2">
           <ChipRow
             bleed={SCREEN_GUTTER}
             items={presets.map((p) => ({
               value: String(p),
-              label: number?.unit ? `${num(p)} ${number.unit}` : num(p),
+              label: scale?.unit ? `${num(p)} ${scale.unit}` : num(p),
             }))}
             value={presets.includes(current) ? String(current) : null}
-            onChange={(v) => onChange(Number(v))}
+            onChange={(v) => onChange(metricValue(number, Number(v), units))}
           />
         </View>
       ) : null}
@@ -214,16 +236,27 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
   const config = CALCULATORS[id];
   const content = CALC_CONTENT[id][locale];
 
+  // The body's unit (kg with cm, lb with inches) and the gym's (the bar's loads).
+  const { units: body } = useUnits();
+  const { units: equipment } = useEquipmentUnits();
+  const units = useMemo<CalcUnits>(() => ({ body, equipment }), [body, equipment]);
+
   // Seeded once, on open, from what the phone knows (profile, latest logs,
   // the active phase, kept runs); nothing re-seeds under the lifter's edits.
-  const [values, setValues] = useState<CalcValues>(() =>
-    initialCalcValues(config, user ? readCalcFacts(user, CALCULATORS) : null),
+  // Held in kg and cm, so a unit switch meanwhile only rewrites the fields.
+  const [held, setHeld] = useState<CalcValues>(() =>
+    initialCalcValues(config, user ? readCalcFacts(user, CALCULATORS) : null, units),
   );
   const setValue = (name: string, v: number | string) =>
-    setValues((prev) => ({ ...prev, [name]: v }));
+    setHeld((prev) => ({ ...prev, [name]: v }));
+  // What the fields show and the maths reads: in range for the unit shown now.
+  const values = useMemo(() => valuesIn(config, held, units), [config, held, units]);
 
   const { style } = useNumberFormat();
-  const result = useMemo(() => config.compute(values, calcFormat(style)), [config, values, style]);
+  const result = useMemo(
+    () => config.compute(values, calcFormat(style), units),
+    [config, values, style, units],
+  );
   const { date } = useDateFormat();
   const { data: history } = useLiveQuery(calculationHistoryQuery(user?.id ?? '', id), [
     user?.id,
@@ -355,6 +388,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
             key={field.name}
             field={field}
             values={values}
+            units={units}
             onChange={(v) => setValue(field.name, v)}
             onSet={setValue}
           />

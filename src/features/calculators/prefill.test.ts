@@ -6,9 +6,15 @@ import { heartrate, water } from './configs/cardio';
 import { calsburned, deficit, macrosConfig, protein, tdeeConfig } from './configs/energy';
 import { onerm, plates, wilks } from './configs/strength';
 import { lbkgConfig } from './configs/units';
+import { waterTarget } from '@/features/nutrition/water';
+
+import { buildCalcFacts, type SavedCalc } from './facts';
 import { bodyFatNavy } from './math';
+import { type CalcUnits, shownValue, valuesIn } from './measures';
 import { applyFactsToValues, type CalcFacts, initialCalcValues, PREFILL } from './prefill';
-import type { CalcConfig, CalcId } from './types';
+import type { CalcConfig, CalcId, NumberField } from './types';
+
+const KG: CalcUnits = { body: 'kg', equipment: 'kg' };
 
 // The configs directly: the registry pulls in SVG components vitest can't load.
 const CALCULATORS: Record<CalcId, CalcConfig> = {
@@ -67,7 +73,7 @@ const def = (config: CalcConfig, name: string) =>
 
 describe('initialCalcValues', () => {
   it('opens the body-fat calculator on the lifter and their latest tape', () => {
-    const v = initialCalcValues(bodyfat, FACTS);
+    const v = initialCalcValues(bodyfat, FACTS, KG);
     expect(v).toMatchObject({ sex: 'female', height: 165, neck: 32, waist: 71.5, hip: 97 });
   });
 
@@ -76,8 +82,9 @@ describe('initialCalcValues', () => {
   it('makes the calculator and the check-in estimate compute the same body fat', () => {
     const tape = { neckCm: 32.39, waistCm: 71.12, hipsCm: 97.03 };
     const calc = bodyfat.compute(
-      initialCalcValues(bodyfat, { ...FACTS, ...tape }),
+      initialCalcValues(bodyfat, { ...FACTS, ...tape }, KG),
       calcFormat('comma-point'),
+      KG,
     );
     const checkin = bodyFatNavy({
       sex: 'female',
@@ -90,24 +97,28 @@ describe('initialCalcValues', () => {
   });
 
   it('never treats the load on the bar as body weight', () => {
-    expect(initialCalcValues(onerm, FACTS).weight).toBe(def(onerm, 'weight'));
-    expect(initialCalcValues(plates, FACTS).target).toBe(def(plates, 'target'));
+    expect(initialCalcValues(onerm, FACTS, KG).weight).toBe(def(onerm, 'weight'));
+    expect(initialCalcValues(plates, FACTS, KG).target).toBe(def(plates, 'target'));
   });
 
   it('never reads the activity level as an exercise', () => {
-    expect(initialCalcValues(calsburned, FACTS)).toMatchObject({
+    expect(initialCalcValues(calsburned, FACTS, KG)).toMatchObject({
       activity: def(calsburned, 'activity'),
       weight: 62.4,
     });
   });
 
   it('falls back to defaults for unknown, invalid or out-of-range values', () => {
-    const v = initialCalcValues(tdeeConfig, {
-      ...FACTS,
-      activity: 'couch',
-      heightCm: 20,
-      age: null,
-    });
+    const v = initialCalcValues(
+      tdeeConfig,
+      {
+        ...FACTS,
+        activity: 'couch',
+        heightCm: 20,
+        age: null,
+      },
+      KG,
+    );
     expect(v.activity).toBe(def(tdeeConfig, 'activity'));
     expect(v.height).toBe(def(tdeeConfig, 'height'));
     expect(v.age).toBe(def(tdeeConfig, 'age'));
@@ -116,7 +127,7 @@ describe('initialCalcValues', () => {
 
   it('is just the defaults without facts', () => {
     for (const config of [bodyfat, tdeeConfig, deficit]) {
-      const v = initialCalcValues(config, null);
+      const v = initialCalcValues(config, null, KG);
       for (const f of config.fields) expect(v[f.name]).toBe(f.default);
     }
   });
@@ -124,7 +135,7 @@ describe('initialCalcValues', () => {
 
 describe('applyFactsToValues', () => {
   const seed = (config: CalcConfig, facts: CalcFacts) =>
-    applyFactsToValues(config, initialCalcValues(config, null), facts);
+    applyFactsToValues(config, initialCalcValues(config, null, KG), facts, KG);
 
   it('fills the formula and body fat in TDEE', () => {
     const { values, changed } = seed(tdeeConfig, { ...FACTS, bmrFormula: 'katch' });
@@ -180,5 +191,56 @@ describe('usedWhen', () => {
           for (const v of f.usedWhen.values)
             expect(gate?.kind === 'select' && gate.options.some((o) => o.value === v)).toBe(true);
         }
+  });
+});
+
+describe('a run kept in kg, opened in lb', () => {
+  const LB: CalcUnits = { body: 'lb', equipment: 'lb' };
+  const fmt = calcFormat('comma-point');
+  const NOW = new Date('2026-12-01T12:00:00Z');
+  // Kept runs hold kg and cm — those kept before the calculators followed the units, and
+  // those kept since, whatever the fields showed.
+  const tdee: SavedCalc = {
+    calcId: 'tdee',
+    inputs: { sex: 'male', age: 30, height: 180, weight: 80, activity: 'moderate' },
+    createdAt: NOW,
+  };
+  const hydration: SavedCalc = {
+    calcId: 'water',
+    inputs: { weight: 80, activity: 'moderate' },
+    createdAt: NOW,
+  };
+  const facts = buildCalcFacts({
+    profile: null,
+    logs: { weightKg: null, bodyFatPct: null, tape: {}, goal: null },
+    saved: [tdee, hydration],
+    now: NOW,
+  });
+  const field = (config: CalcConfig, name: string) =>
+    config.fields.find((f) => f.name === name) as NumberField;
+
+  it("opens on the same body in the lifter's unit, and works out the same", () => {
+    const lb = initialCalcValues(tdeeConfig, facts, LB);
+    expect(shownValue(field(tdeeConfig, 'height'), Number(lb.height), LB)).toBe(70.87);
+    expect(shownValue(field(tdeeConfig, 'weight'), Number(lb.weight), LB)).toBe(176.37);
+    expect(tdeeConfig.compute(lb, fmt, LB)?.primaryValue).toBe(
+      tdeeConfig.compute(initialCalcValues(tdeeConfig, facts, KG), fmt, KG)?.primaryValue,
+    );
+  });
+
+  it('keeps an lb run in kg, so the water card reads the target it set', () => {
+    const kept = { ...valuesIn(water, initialCalcValues(water, facts, LB), LB) };
+    expect(kept.weight).toBeCloseTo(80, 2);
+    const target = (inputs: Record<string, number | string>) =>
+      waterTarget({ kept: inputs, weightKg: null, activity: null }).ml;
+    expect(target(kept)).toBe(target(hydration.inputs as Record<string, number | string>));
+  });
+
+  it('keeps results no unit setting writes: kcal, % and litres', () => {
+    for (const config of [tdeeConfig, bodyfat, water])
+      for (const units of [KG, LB])
+        expect(['kcal', '%', 'L']).toContain(
+          config.compute(initialCalcValues(config, null, units), fmt, units)?.primaryUnit,
+        );
   });
 });
