@@ -618,6 +618,15 @@ export const en = {
   'metrics.trendsDelta': '+{kg} {unit} e1RM · +{pct}%',
   'metrics.trendsEmpty': 'Log a few sessions of the same exercise to see what is moving.',
   'metrics.sectionHealth': 'Activity & sleep',
+  'metrics.weekSets': 'Sets per muscle this week',
+  'metrics.weekSetsHint':
+    'Working sets since Monday, against the {min}–{max} a week that build muscle. A muscle that only assists counts half a set.',
+  'metrics.weekSetsRow': '{muscle}: {n} of {min}–{max} sets this week. {status}.',
+  'metrics.weekSetsOpen': "Shows this muscle's detail",
+  'metrics.weekSetsEmpty':
+    "Nothing logged since Monday yet: every set you finish fills its muscles' bars.",
+  'metrics.weekSetsTarget': 'Target {min}–{max}',
+  'metrics.weekSetsTap': 'Tap a muscle to see its detail.',
   'health.connectTitle': 'Bring in your steps, active energy and sleep',
   'health.connectBody':
     'metri can read them from Health Connect — what your phone, watch or band already records. They are read on this phone when you open Metrics, never stored or sent anywhere. You choose what to share.',

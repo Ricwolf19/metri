@@ -1135,8 +1135,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   description says plainly what dumbbells cannot build.
 - **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
   (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
-  simpler tab that reads the same on every phone): the body map, exercise trends, the body, and
-  activity & sleep last. The customize screen, `useMetricsLayout` and its MMKV key are gone —
+  simpler tab that reads the same on every phone): the body map, this week's sets per muscle
+  right under it, exercise trends, the body, and activity & sleep last. **The week's sets**
+  (`WeekSetsCard`, `metrics/muscle-week.ts`) are the working sets since Monday per head, counted
+  through `muscleBalance` (so `headShares`' fractional sets, the map's one rule) against
+  `WEEKLY_SET_TARGET` (10–20, the guides' range): a bar per muscle on a 0–30 scale, the band
+  framed OVER the fill from a third to two thirds, two muscles to a row, each a 44 dp button into
+  the map's drilldown. They read the map's rows (its window always
+  reaches back to Monday, one read), and `muscleDetails` builds both drilldowns: from the bars it
+  counts the week but keeps the window's fatigue and recency, so a muscle trained last Friday is
+  not "never". The customize screen, `useMetricsLayout` and its MMKV key are gone —
   `metrics.layout` is retired, never reuse it — so a section is added by one entry in its place,
   and its id is only a React key. The same call took off the progress photos (Home has them), the
   consistency calendar, the streak and week's volume, the training counters and volume charts,
@@ -1174,7 +1182,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   heads collapse onto regions through `training/body-regions.ts` (`regionFills`: a region shows
   its strongest head), which the printed map shares — `print/figure.ts` reads only the library's
   path-data modules, so paper and screen draw one silhouette; the drilldown restores the detail. Colours live in `muscle-colors.ts` (never
-  inline) and always pair with `<MapLegend>`, since hue alone is not an accessible signal.
+  inline) and always pair with `<MapLegend>` (the week's bars: `balanceFill` and their own
+  `LegendDot`s), since hue alone is not an accessible signal.
 - **Body & goals** (`features/body/`). Weight is judged as a WEEKLY AVERAGE (`weekly.ts`; under 3
   weigh-ins a week is shown but never judged) and never alone — `interpretWeek` reads it with the
   key tape site (waist for men, hips for women). Tape sites are a code catalogue (`sites.ts`) over

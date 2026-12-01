@@ -628,6 +628,15 @@ export const es: Record<TranslationKey, string> = {
   'metrics.trendsDelta': '+{kg} {unit} e1RM · +{pct}%',
   'metrics.trendsEmpty': 'Registra varias sesiones del mismo ejercicio para ver qué se mueve.',
   'metrics.sectionHealth': 'Actividad y sueño',
+  'metrics.weekSets': 'Series por músculo esta semana',
+  'metrics.weekSetsHint':
+    'Series efectivas desde el lunes, contra las {min}–{max} por semana que hacen crecer el músculo. Un músculo que solo ayuda cuenta como media serie.',
+  'metrics.weekSetsRow': '{muscle}: {n} de {min}–{max} series esta semana. {status}.',
+  'metrics.weekSetsOpen': 'Muestra el detalle de este músculo',
+  'metrics.weekSetsEmpty':
+    'Aún no registras nada desde el lunes: cada serie que terminas llena las barras de sus músculos.',
+  'metrics.weekSetsTarget': 'Objetivo {min}–{max}',
+  'metrics.weekSetsTap': 'Toca un músculo para ver su detalle.',
   'health.connectTitle': 'Trae tus pasos, energía activa y sueño',
   'health.connectBody':
     'metri puede leerlos de Health Connect — lo que tu teléfono, reloj o pulsera ya registra. Se leen en este teléfono al abrir Métricas, nunca se guardan ni se envían. Tú eliges qué compartir.',

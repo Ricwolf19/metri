@@ -23,13 +23,9 @@ import {
 import { useAuth } from '@/features/auth/auth-context';
 import { BodyMap } from '@/features/training/components/BodyMap';
 import { MapLegend, type MapView } from '@/features/training/components/MapLegend';
-import {
-  MuscleDetailSheet,
-  type MuscleDetail,
-} from '@/features/training/components/MuscleDetailSheet';
+import { MuscleDetailSheet } from '@/features/training/components/MuscleDetailSheet';
 import { balanceFill, fatigueFill, recencyFill } from '@/features/training/muscle-colors';
 import {
-  headShares,
   muscleBalance,
   muscleFatigue,
   muscleStrength,
@@ -44,17 +40,26 @@ import { useFocusRead } from '@/lib/useFocusRead';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
+import { muscleDetails, setsThisWeek, weekStartMs } from '../muscle-week';
+import { WeekSetsCard } from './WeekSetsCard';
+
 type Window = '7' | '30' | '90';
 
 /** A read that lands within this never dims the map: a dim that flashes for a
  * frame or two is the very flicker the busy state exists to replace. */
 const BUSY_DELAY_MS = 120;
 
+/** What a tapped muscle opens: the heads behind it, and whether the tap came
+ * from the map (its window) or from this week's bars. */
+type OpenMuscles = { heads: MuscleHead[]; from: 'map' | 'week' };
+
 /**
  * Where the work is landing: the body map, its three views over one window,
- * and the drilldown behind a tapped muscle. On a fresh install the map still
- * draws, with an empty state naming what fills it in, rather than a blank page
- * that looks broken.
+ * then this week's sets per muscle against the target right under it, and the
+ * drilldown behind a tapped muscle. Both read ONE set of rows: the window
+ * always reaches back past this week's Monday. On a fresh install the map
+ * still draws, with an empty state naming what fills it in, rather than a
+ * blank page that looks broken.
  */
 export const AnalyticsSection = () => {
   const t = useT();
@@ -75,7 +80,7 @@ export const AnalyticsSection = () => {
     setDays(next);
     startReading(() => setReadDays(next));
   };
-  const [openHeads, setOpenHeads] = useState<MuscleHead[]>([]);
+  const [open, setOpen] = useState<OpenMuscles | null>(null);
 
   const busy = useSharedValue(0);
   useEffect(() => {
@@ -88,9 +93,10 @@ export const AnalyticsSection = () => {
 
   const userId = user?.id ?? '';
   const windowDays = Number(readDays);
-  // Day-anchored, so a window is the same object all day.
+  // Day-anchored, so a window is the same object all day. It reaches back to
+  // this week's Monday at least, so the week's bars read from the same rows.
   const since = useMemo(
-    () => new Date(dayStartMs(today) - windowDays * DAY_MS),
+    () => new Date(Math.min(dayStartMs(today) - windowDays * DAY_MS, weekStartMs(today))),
     [today, windowDays],
   );
 
@@ -129,30 +135,20 @@ export const AnalyticsSection = () => {
   }, [balance, fatigue, strength, view, theme]);
 
   /** Per-head drilldown, including which exercises produced the volume. */
-  const details = useMemo(() => {
-    const perHead = new Map<MuscleHead, Map<string, number>>();
-    for (const set of sets) {
-      // Same attribution the fills use — one rule, so the two cannot disagree.
-      for (const [head] of headShares(index.get(set.exerciseId))) {
-        const byExercise = perHead.get(head) ?? new Map<string, number>();
-        byExercise.set(set.exerciseId, (byExercise.get(set.exerciseId) ?? 0) + 1);
-        perHead.set(head, byExercise);
-      }
-    }
+  const details = useMemo(
+    () => muscleDetails({ balance, fatigue, strength, counted: sets, index, names }),
+    [sets, index, names, balance, fatigue, strength],
+  );
 
-    const out = new Map<MuscleHead, MuscleDetail>();
-    for (const b of balance) {
-      out.set(b.head, {
-        balance: b,
-        fatigue: fatigue.find((x) => x.head === b.head)!,
-        strength: strength.find((x) => x.head === b.head)!,
-        exercises: [...(perHead.get(b.head) ?? new Map())]
-          .map(([id, count]) => ({ id, name: names.get(id) ?? id, sets: count }))
-          .sort((a, c) => c.sets - a.sets),
-      });
-    }
-    return out;
-  }, [sets, index, names, balance, fatigue, strength]);
+  // This week's sets per muscle against the weekly target. Its drilldown
+  // counts the week's sets, with the window's fatigue and recency (a week alone
+  // would call a muscle trained last Friday "never").
+  const weekSets = useMemo(() => setsThisWeek(sets, today), [sets, today]);
+  const week = useMemo(() => muscleBalance(weekSets, index), [weekSets, index]);
+  const weekDetails = useMemo(
+    () => muscleDetails({ balance: week, fatigue, strength, counted: weekSets, index, names }),
+    [week, fatigue, strength, weekSets, index, names],
+  );
 
   if (!user) return null;
 
@@ -211,7 +207,7 @@ export const AnalyticsSection = () => {
               fills={fills}
               side={side}
               sex={user.sex ?? null}
-              onPressRegion={setOpenHeads}
+              onPressRegion={(heads) => setOpen({ heads, from: 'map' })}
             />
           </Animated.View>
           <Animated.View
@@ -241,7 +237,17 @@ export const AnalyticsSection = () => {
         )}
       </Card>
 
-      <MuscleDetailSheet heads={openHeads} details={details} onClose={() => setOpenHeads([])} />
+      <WeekSetsCard
+        rows={week}
+        empty={weekSets.length === 0}
+        onOpen={(head) => setOpen({ heads: [head], from: 'week' })}
+      />
+
+      <MuscleDetailSheet
+        heads={open?.heads ?? []}
+        details={open?.from === 'week' ? weekDetails : details}
+        onClose={() => setOpen(null)}
+      />
     </>
   );
 };
