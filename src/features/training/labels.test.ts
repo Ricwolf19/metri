@@ -142,6 +142,13 @@ describe('plan read-outs', () => {
     );
   });
 
+  // Foundations' phase 3 is four one-week routines: the program sheet printed "1 semanas".
+  it('phaseMeta says one week in the singular', () => {
+    expect(phaseMeta({ durationWeeks: 1, rmTestWeek: 1 }, tt)).toBe(
+      'training.weekOne · program.rmTestWeek(n=1)',
+    );
+  });
+
   it('scheduleLabel names the day only, null while there is none', () => {
     expect(scheduleLabel({ weekday: 2 }, tt)).toBe('weekday.mon');
     expect(scheduleLabel({ weekday: null }, tt)).toBeNull();

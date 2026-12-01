@@ -215,13 +215,17 @@ export const effortMark = (
 export const setGroupLine = (g: SetGroup, name: string | null, t: TFunction): string =>
   [name, groupScheme(g), groupIntensity(g, t)].filter(Boolean).join(' · ');
 
+/** "4 weeks", "1 week": a phase's length ("1 weeks" printed on every one-week phase). */
+export const weeksText = (weeks: number, t: TFunction): string =>
+  weeks === 1 ? t('training.weekOne') : t('training.weeks', { count: weeks });
+
 /** "4 weeks · RM test week 4": a phase's length, and its test week when it has one. */
 export const phaseMeta = (
   routine: { durationWeeks: number; rmTestWeek: number | null },
   t: TFunction,
 ): string =>
   [
-    t('training.weeks', { count: routine.durationWeeks }),
+    weeksText(routine.durationWeeks, t),
     routine.rmTestWeek ? t('program.rmTestWeek', { n: routine.rmTestWeek }) : null,
   ]
     .filter(Boolean)

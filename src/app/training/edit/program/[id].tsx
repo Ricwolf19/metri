@@ -31,7 +31,7 @@ import {
   routinesQuery,
   updateProgram,
 } from '@/features/training/authoring.repo';
-import { routineDisplayName } from '@/features/training/labels';
+import { routineDisplayName, weeksText } from '@/features/training/labels';
 import { getProgram } from '@/features/training/programs.repo';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
@@ -177,7 +177,7 @@ const EditProgram = () => {
           <ReorderRow
             {...moveActions(index, items.length, move)}
             title={routineDisplayName(item, t)}
-            subtitle={t('training.weeks', { count: item.durationWeeks })}
+            subtitle={weeksText(item.durationWeeks, t)}
             dragLabel={t('editor.dragHandle')}
             onPress={() =>
               router.push({ pathname: '/training/edit/routine/[id]', params: { id: item.id } })

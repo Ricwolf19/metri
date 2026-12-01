@@ -1146,6 +1146,7 @@ export const en = {
   'training.resume': 'Resume workout',
   'training.resumeBody': 'You have a workout in progress.',
   'training.weeks': '{count} weeks',
+  'training.weekOne': '1 week',
   'training.rmTest': 'RM test',
   'training.rmTestWeek': 'RM test week',
   'program.rmTestWeek': 'RM test week {n}',

@@ -1166,6 +1166,7 @@ export const es: Record<TranslationKey, string> = {
   'training.resume': 'Reanudar entrenamiento',
   'training.resumeBody': 'Tienes un entrenamiento en curso.',
   'training.weeks': '{count} semanas',
+  'training.weekOne': '1 semana',
   'training.rmTest': 'Test de RM',
   'training.rmTestWeek': 'Semana de test de RM',
   'program.rmTestWeek': 'Test de RM en la semana {n}',
