@@ -4,6 +4,7 @@ import { isCalcId } from '@/features/calculators/types';
 import { isNearbyPlace } from '@/features/nearby/nearby';
 import { fold } from '@/lib/text';
 
+import { docNeighbours } from './catalog';
 import { en } from './content/en';
 import { appGlossaryTerms as enAppTerms, appOnly as enAppOnly } from './content/en/app-only';
 import { glossaryTerms as enWebTerms } from './content/en/glossary';
@@ -49,6 +50,25 @@ describe('knowledge base parity', () => {
   it("keeps the app's own guides after the web's in their section", () => {
     for (const d of [...enAppOnly, ...esAppOnly]) expect(d.order, d.id).toBeGreaterThanOrEqual(100);
     expect(esAppOnly.map((d) => d.id)).toEqual(enAppOnly.map((d) => d.id));
+  });
+
+  // Reading on from a guide stays inside its section.
+  it('pages within a section', () => {
+    expect(docNeighbours(en, 'welcome').prev).toBeNull();
+    expect(docNeighbours(en, 'welcome').next?.id).toBe('metri-info');
+    const last = en.filter((d) => d.category === 'getting-started').at(-1);
+    expect(docNeighbours(en, last?.id ?? '').next).toBeNull();
+  });
+
+  it('only links to docs that exist', () => {
+    const ids = new Set(en.map((d) => d.id));
+    for (const docs of [en, es]) {
+      for (const d of docs) {
+        for (const m of d.body.matchAll(/\]\((?:\/es)?\/docs\/([a-z0-9-]+)\)/g)) {
+          expect(ids.has(m[1]), `${d.id} -> ${m[1]}`).toBe(true);
+        }
+      }
+    }
   });
 
   // sync-docs writes a web guide's calculator links as the app's routes; a

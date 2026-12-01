@@ -59,6 +59,8 @@ export const SettingKeys = {
   // `settings.showExerciseArt` is retired (illustrations live on the exercise screen only).
   widgetPromoSnoozedUntil: 'widget.promoSnoozedUntil',
   docsPromoSnoozedUntil: 'docs.promoSnoozedUntil',
+  // The guides read to their end on this device: a JSON list of doc ids (see docs/read-marks).
+  docsRead: 'docs.read',
   sessionUserId: 'auth.userId',
   // One-shot: seed body_metrics from progress-photo weights (see body-metrics.repo).
   bodyMetricsBackfilled: 'body.metricsBackfilled',

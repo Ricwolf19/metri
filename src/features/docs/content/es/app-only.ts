@@ -89,10 +89,18 @@ dispositivo.
 
 ## Guías y herramientas
 
-Toca el **libro** arriba en cualquier pestaña. Guías y herramientas abre con las
-**respuestas rápidas** y luego reúne todas las **calculadoras** y todas las **guías**,
-agrupadas por tema, y los ejercicios. Busca por nombre o por etiqueta. Las calculadoras
-pueden guardar su resultado en tu perfil, y así Inicio y Progreso lo recogen.
+Toca el **libro** arriba en cualquier pestaña. Guías y herramientas se divide como
+metri.info, con los mismos nombres. **Guías** abre con las **respuestas rápidas**, la prueba
+de conocimientos y la ruta, y luego lista cada guía bajo las secciones del sitio, con una
+descripción de una línea y una palomita cuando la leíste hasta el final. **Herramientas**
+reúne las calculadoras en los tres grupos del sitio y los ejercicios. La búsqueda de arriba
+encuentra lo que sea, por nombre o por etiqueta. Las calculadoras pueden guardar su
+resultado en tu perfil, de donde Inicio lo toma.
+
+La **lista** arriba a la derecha abre todas las guías como un árbol: toca una sección para
+desplegarla, una guía para leerla, o la flecha junto a una guía para ver sus secciones y
+saltar directo a una. Cada guía muestra **En esta página** bajo su título, y al final las
+guías anterior y siguiente de su sección.
 
 ## Perfil y ajustes
 

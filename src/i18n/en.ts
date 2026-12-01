@@ -882,6 +882,8 @@ export const en = {
   'explore.searchPh': 'Search',
   'explore.noResults': 'No results. Try another term.',
   // metri.info's own names: its Learn and Tools menus, its docs sections, its calculator groups
+  'explore.tabGuides': 'Guides',
+  'explore.tabTools': 'Tools',
   'explore.catGettingStarted': 'Getting started',
   'explore.catCalculators': 'Calculators',
   'explore.catNutrition': 'Nutrition',
@@ -893,6 +895,13 @@ export const en = {
   'explore.groupEnergy': 'Energy & nutrition',
   'explore.groupBody': 'Body',
   'explore.groupTraining': 'Training',
+  'docs.browse': 'Browse guides',
+  'docs.browseTitle': 'All guides',
+  'docs.onThisPage': 'On this page',
+  'docs.read': 'Read',
+  'docs.sectionsOf': 'Sections of {title}',
+  'docs.prev': 'Previous',
+  'docs.next': 'Next',
   'profile.notificationsLabel': 'Allow notifications',
   'profile.notificationsHint': 'Off, metri sends nothing. On, each one below has its own switch.',
 

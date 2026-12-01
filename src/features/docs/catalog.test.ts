@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { glossaryDoc, orderDocs } from './catalog';
+import { docNeighbours, docsByCategory, glossaryDoc, orderDocs } from './catalog';
 import type { DocCategory, DocSection } from './types';
 
 const doc = (id: string, category: DocCategory, order: number): DocSection => ({
@@ -30,6 +30,29 @@ describe('orderDocs', () => {
       'tdee',
       'glossary',
     ]);
+  });
+
+  it('groups by section and leaves an empty one out', () => {
+    const groups = docsByCategory([
+      doc('welcome', 'getting-started', 1),
+      doc('sleep', 'recovery', 1),
+    ]);
+    expect(groups.map((g) => g.category)).toEqual(['getting-started', 'recovery']);
+  });
+});
+
+describe('docNeighbours', () => {
+  const docs = orderDocs([
+    doc('welcome', 'getting-started', 1),
+    doc('metri-app', 'getting-started', 3),
+    doc('macros', 'nutrition', 1),
+  ]);
+
+  it('pages inside a section and stops at its ends', () => {
+    expect(docNeighbours(docs, 'welcome')).toEqual({ prev: null, next: docs[1] });
+    expect(docNeighbours(docs, 'metri-app')).toEqual({ prev: docs[0], next: null });
+    expect(docNeighbours(docs, 'macros')).toEqual({ prev: null, next: null });
+    expect(docNeighbours(docs, 'nope')).toEqual({ prev: null, next: null });
   });
 });
 

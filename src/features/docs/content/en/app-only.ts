@@ -85,10 +85,17 @@ Progress also tracks **body weight** (with your BMR and TDEE from the calculator
 
 ## Guides & tools
 
-Tap the **book** at the top of any tab. Guides & tools opens on the **quick answers**, then
-holds every **calculator** and every **guide**, grouped by topic, and the exercise library.
-Search by name or by tag. Calculators can save their result to your profile, so Home and
-Progress pick it up.
+Tap the **book** at the top of any tab. Guides & tools is split like metri.info, under the
+same names. **Guides** opens on the **quick answers**, the knowledge check and the roadmap,
+then lists every guide under the website's sections, each with a one-line description and
+a check once you have read it to the end. **Tools** holds the calculators in the website's
+three groups and the exercise library. The search above both finds anything, by name or by
+tag. Calculators can save their result to your profile, where Home picks it up.
+
+The **list** at the top right opens every guide as a tree: tap a section to fold it open,
+a guide to read it, or the arrow beside a guide to see its sections and jump straight to
+one. A guide shows **On this page** under its title, and the guides before and after it in
+its section at the end.
 
 ## Profile & settings
 

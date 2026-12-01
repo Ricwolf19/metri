@@ -65,6 +65,8 @@ import {
   ViewColumns2,
   MapPin,
   Undo,
+  List,
+  CheckCircle,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -153,3 +155,7 @@ export const CompareIcon = sized(ViewColumns2, 'CompareIcon');
 export const MapPinIcon = sized(MapPin, 'MapPinIcon');
 /** Back to something closed: a finished session reopened from its summary. */
 export const UndoIcon = sized(Undo, 'UndoIcon');
+/** The guides' topic browser and "On this page": a list of sections. */
+export const ListIcon = sized(List, 'ListIcon');
+/** A guide read to its end. */
+export const CheckCircleIcon = sized(CheckCircle, 'CheckCircleIcon');

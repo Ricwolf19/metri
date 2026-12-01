@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import Explore from '@/app/explore';
+import { markDocRead } from '@/features/docs/read-marks';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
@@ -10,6 +11,11 @@ import { renderWithProviders } from '@/test/render';
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+// The topic browser is a sheet: the gesture handler's native module is not registered
+// under Jest, so its own mock stands in (as in Sheet.test).
+jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
+  jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
 );
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -36,7 +42,8 @@ describe('the knowledge base', () => {
   // every tab's header — a nested screen, so its way out is Back, not a tab.
   it('is a nested screen: a top bar with Back and its title, no tab header', async () => {
     await renderWithProviders(<Explore />);
-    expect(screen.getByRole('header').props.children).toBe('Guides & tools');
+    // The bar's title is the first heading; the sections' labels follow it.
+    expect(screen.getAllByRole('header')[0].props.children).toBe('Guides & tools');
     await fireEvent.press(screen.getByRole('button', { name: 'Go back' }));
     expect(mockBack).toHaveBeenCalledTimes(1);
     // The tab header's controls (the sync avatar, the beta flask, the menu) are a tab's own.
@@ -64,5 +71,42 @@ describe('the knowledge base', () => {
     await fireEvent.changeText(screen.getByPlaceholderText('Search'), 'quick ans');
     await fireEvent.press(screen.getByText('Quick answers'));
     expect(mockPush).toHaveBeenCalledWith('/faq');
+  });
+
+  // Owner's call, 2026-12-01: the same split as metri.info — its docs sections for the
+  // guides, its three calculator groups for the tools.
+  it("lists the guides under the web's sections, each with its description", async () => {
+    await renderWithProviders(<Explore />);
+    expect(screen.getByText('Getting started')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'A quick tour of the open-source fitness toolkit: calculators and a knowledge base.',
+      ),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByText('What is metri?'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/docs/[id]', params: { id: 'welcome' } });
+  });
+
+  it('marks a guide read to its end, by a glyph and a word', async () => {
+    markDocRead('welcome');
+    await renderWithProviders(<Explore />);
+    const welcome = screen.getByRole('button', { name: /^What is metri\?\./ });
+    expect(welcome.props.accessibilityLabel).toMatch(/\. Read$/);
+    const app = screen.getByRole('button', { name: /^The metri app\./ });
+    expect(app.props.accessibilityLabel).not.toMatch(/\. Read$/);
+  });
+
+  it("shows the calculators in the web's three groups under Tools", async () => {
+    await renderWithProviders(<Explore />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tools' }));
+    for (const group of ['Energy & nutrition', 'Body', 'Training'])
+      expect(screen.getByText(group)).toBeTruthy();
+    expect(screen.queryByText('What is metri?')).toBeNull();
+  });
+
+  it('opens every guide as a tree from the bar', async () => {
+    await renderWithProviders(<Explore />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Browse guides' }));
+    expect(screen.getByText('All guides')).toBeTruthy();
   });
 });

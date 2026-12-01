@@ -897,6 +897,8 @@ export const es: Record<TranslationKey, string> = {
   'explore.searchPh': 'Buscar',
   'explore.noResults': 'Sin resultados. Prueba otro término.',
   // Los nombres de metri.info: sus menús Aprende y Herramientas, sus secciones y sus grupos
+  'explore.tabGuides': 'Guías',
+  'explore.tabTools': 'Herramientas',
   'explore.catGettingStarted': 'Primeros pasos',
   'explore.catCalculators': 'Calculadoras',
   'explore.catNutrition': 'Nutrición',
@@ -908,6 +910,13 @@ export const es: Record<TranslationKey, string> = {
   'explore.groupEnergy': 'Energía y nutrición',
   'explore.groupBody': 'Cuerpo',
   'explore.groupTraining': 'Entrenamiento',
+  'docs.browse': 'Explorar guías',
+  'docs.browseTitle': 'Todas las guías',
+  'docs.onThisPage': 'En esta página',
+  'docs.read': 'Leída',
+  'docs.sectionsOf': 'Secciones de {title}',
+  'docs.prev': 'Anterior',
+  'docs.next': 'Siguiente',
   'profile.notificationsLabel': 'Permitir notificaciones',
   'profile.notificationsHint':
     'Apagado, metri no envía nada. Encendido, cada aviso de abajo tiene su propio interruptor.',
