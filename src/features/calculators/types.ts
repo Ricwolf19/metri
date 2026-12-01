@@ -48,16 +48,28 @@ export type FieldCondition = {
   reasonKey?: TranslationKey;
 };
 
+/** One line under a field (metri.info's `hint`): what the value means, the calculator that
+ * finds it (`route`), or a one-tap change to a sibling field (`set`, shown while it differs). */
+type FieldHint = {
+  key: TranslationKey;
+  route?: { id: CalcId; labelKey: TranslationKey };
+  set?: { field: string; value: string; labelKey: TranslationKey };
+};
+
+/** A number field always has a range: `RangeField` draws its slider over it. */
 export type CalcField = (
   | {
       name: string;
       kind: 'number';
       labelKey: TranslationKey;
       unit?: string;
-      min?: number;
-      max?: number;
+      min: number;
+      max: number;
       step?: number;
       default: number;
+      /** Common values offered as one-tap chips under the slider. */
+      presets?: number[];
+      hint?: FieldHint;
     }
   | {
       name: string;

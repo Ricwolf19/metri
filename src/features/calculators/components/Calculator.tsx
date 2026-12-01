@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
   Card,
-  Input,
+  RangeField,
   Screen,
   ScreenLead,
   SectionLabel,
@@ -20,7 +20,6 @@ import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 
 import { calcFormat } from '../_shared';
 import { CALC_CONTENT } from '../content';
@@ -50,11 +49,8 @@ const CHART_HEIGHT: Record<ChartSpec['kind'], number> = {
   barbell: 135,
 };
 
-const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
-
-const STEP_BUTTON =
-  'min-h-11 min-w-11 items-center justify-center rounded-field border border-ink-600 bg-ink-800 active:bg-ink-700';
-
+/** A number field: metri.info's, through the shared `RangeField` (label and value, − field +,
+ * a slider over the field's range). The value it reports is what the math reads. */
 const NumberField = ({
   field,
   value,
@@ -67,82 +63,17 @@ const NumberField = ({
   disabled: boolean;
 }) => {
   const t = useT();
-  const min = field.min ?? 0;
-  const max = field.max ?? 9999;
-  const step = field.step ?? 1;
-  const current = Number(value) || 0;
-  const name = field.unit ? `${t(field.labelKey)} (${field.unit})` : t(field.labelKey);
-
-  // While the input has focus the user edits a local draft — the result only
-  // recomputes on commit (blur or steppers), so charts and layout never mutate
-  // under their thumbs mid-typing. Commit clamps to the field's real-world
-  // bounds, so impossible values can't reach the math.
-  const [draft, setDraft] = useState<string | null>(null);
-  const parseDraft = (): number => {
-    if (draft === null) return current;
-    const n = Number(draft.replace(',', '.'));
-    return Number.isFinite(n) && draft.trim() !== '' ? n : current;
-  };
-  const commit = () => {
-    onChange(clamp(Math.round(parseDraft() * 100) / 100, min, max));
-    setDraft(null);
-  };
-  const nudge = (dir: 1 | -1) => {
-    onChange(clamp(Math.round((parseDraft() + dir * step) * 100) / 100, min, max));
-    setDraft(null);
-  };
-
   return (
-    <View>
-      <Text
-        className={[
-          'mb-1.5 font-mono-medium text-xs uppercase tracking-wider',
-          disabled ? 'text-ink-500' : 'text-ink-300',
-        ].join(' ')}
-      >
-        {t(field.labelKey)}
-        {field.unit ? <Text className="text-ink-500"> ({field.unit})</Text> : null}
-      </Text>
-      <View className="flex-row items-center gap-2">
-        <Pressable
-          onPress={() => nudge(-1)}
-          disabled={disabled}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.decreaseNamed', { label: name })}
-          accessibilityState={{ disabled }}
-          className={[STEP_BUTTON, disabled ? 'opacity-40' : ''].join(' ')}
-        >
-          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-lg text-ink-100">
-            −
-          </Text>
-        </Pressable>
-        <View className="flex-1">
-          <Input
-            value={draft ?? String(value)}
-            onChangeText={setDraft}
-            onFocus={() => setDraft(String(value))}
-            onBlur={commit}
-            keyboardType="decimal-pad"
-            className="text-center font-mono"
-            maxLength={7}
-            accessibilityLabel={name}
-            disabled={disabled}
-          />
-        </View>
-        <Pressable
-          onPress={() => nudge(1)}
-          disabled={disabled}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.increaseNamed', { label: name })}
-          accessibilityState={{ disabled }}
-          className={[STEP_BUTTON, disabled ? 'opacity-40' : ''].join(' ')}
-        >
-          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-lg text-ink-100">
-            +
-          </Text>
-        </Pressable>
-      </View>
-    </View>
+    <RangeField
+      label={t(field.labelKey)}
+      unit={field.unit}
+      min={field.min}
+      max={field.max}
+      step={field.step ?? 1}
+      value={Number(value) || 0}
+      onChange={onChange}
+      disabled={disabled}
+    />
   );
 };
 
