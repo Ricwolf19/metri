@@ -134,11 +134,8 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
 
   const onLinkPress = (href: string) => {
     const slug = ownSection(href, doc.id);
-    if (slug) {
-      jump(slug);
-      return false;
-    }
-    return openContentLink(href, router, t);
+    if (slug) jump(slug);
+    else openContentLink(href, router, t);
   };
 
   return (

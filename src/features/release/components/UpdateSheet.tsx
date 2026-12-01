@@ -1,9 +1,7 @@
-import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Button, ScrollArea, SectionLabel, Sheet, TextLink } from '@/components/ui';
 import { DocMarkdown } from '@/features/docs/DocMarkdown';
-import { openContentLink } from '@/features/docs/openContentLink';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -26,7 +24,6 @@ const BYTES_PER_MB = 1_000_000;
  */
 export const UpdateSheet = ({ update, visible, onClose }: Props) => {
   const t = useT();
-  const router = useRouter();
   const { date } = useDateFormat();
   const { num } = useNumberFormat();
   const { release, kind } = update;
@@ -60,9 +57,7 @@ export const UpdateSheet = ({ update, visible, onClose }: Props) => {
 
         <SectionLabel label={t('release.whatsNew')} />
         {release.notes.trim() ? (
-          <DocMarkdown onLinkPress={(href) => openContentLink(href, router, t)}>
-            {release.notes}
-          </DocMarkdown>
+          <DocMarkdown>{release.notes}</DocMarkdown>
         ) : (
           <Text className="text-sm text-ink-400">{t('release.noNotes')}</Text>
         )}

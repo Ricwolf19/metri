@@ -1,11 +1,10 @@
+import { useRouter } from 'expo-router';
+
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Deferred, Screen } from '@/components/ui';
 import { DocMarkdown } from '@/features/docs/DocMarkdown';
 import { docSections } from '@/features/docs/doc-sections';
-import { openContentLink } from '@/features/docs/openContentLink';
 import { getLegal } from '@/features/legal/content';
-import { useRouter } from 'expo-router';
-
 import { useI18n } from '@/i18n';
 
 const Legal = () => {
@@ -30,9 +29,7 @@ const Legal = () => {
       <Card>
         {docSections(getLegal(locale)).map((part, i) => (
           <Deferred key={i} order={i} fallback={i === 0 ? undefined : null}>
-            <DocMarkdown onLinkPress={(href) => openContentLink(href, router, t)}>
-              {part}
-            </DocMarkdown>
+            <DocMarkdown>{part}</DocMarkdown>
           </Deferred>
         ))}
       </Card>

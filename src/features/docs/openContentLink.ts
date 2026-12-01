@@ -21,18 +21,12 @@ type Router = ReturnType<typeof useRouter>;
  * here; a web calculator the app lacks (the lb↔kg converter) stays a web link
  * and opens the site. Never throws. The translator is a parameter, not an
  * import, so this module stays free of the i18n provider's React Native imports.
- * Always false: `DocMarkdown`'s `onLinkPress` contract — the link is handled
- * here and nothing else opens it.
  */
-export const openContentLink = (href: string, router: Router, t: TFunction): false => {
-  if (/^https?:\/\//.test(href)) {
+export const openContentLink = (href: string, router: Router, t: TFunction): void => {
+  if (/^https?:\/\//.test(href) || !href.startsWith('/')) {
+    // A full URL, or mailto:, tel:, anchors — hand to the OS as-is, guarded.
     openExternal(href);
-    return false;
-  }
-  if (!href.startsWith('/')) {
-    // mailto:, tel:, anchors — hand to the OS as-is, guarded.
-    openExternal(href);
-    return false;
+    return;
   }
 
   // Strip the web locale prefix: /es/docs/x → /docs/x, /es/herramientas → /herramientas.
@@ -45,28 +39,27 @@ export const openContentLink = (href: string, router: Router, t: TFunction): fal
       pathname: '/docs/[id]',
       params: hash ? { id: slug, section: hash } : { id: slug },
     });
-    return false;
+    return;
   }
   // The knowledge base's food tables link straight to the in-app food card.
   if (section === 'food' && slug) {
     router.push({ pathname: '/food/[id]', params: { id: slug } });
-    return false;
+    return;
   }
   // An app route: a calculator it does not have opens nothing (the site has
   // no /calculators), and docs.test keeps one from shipping.
   if (section === 'calculators') {
     if (isCalcId(slug)) router.push({ pathname: '/calculators/[id]', params: { id: slug } });
-    return false;
+    return;
   }
   // "Near you": a Maps search in the app's language, which is the doc's too (the
   // docs screen renders the current locale). An unknown place opens nothing —
   // docs.test keeps one from shipping — and never the site, which has no /nearby.
   if (section === 'nearby') {
     if (isNearbyPlace(slug)) openExternal(nearbyUrl(slug, t));
-    return false;
+    return;
   }
 
   // Any other web path — open the real page on the site.
   openExternal(`${WEB_URL}${href}`);
-  return false;
 };

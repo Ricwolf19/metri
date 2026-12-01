@@ -158,22 +158,3 @@ describe('fallbacks', () => {
     await Promise.resolve();
   });
 });
-
-describe('the return value', () => {
-  it('is always false: the link is handled here and nothing else opens it', () => {
-    const hrefs = [
-      'https://example.com',
-      'mailto:hola@metri.info',
-      '/docs/progressive-overload',
-      '/food/oats',
-      '/calculators/onerm',
-      '/calculators/lbkg',
-      '/docs/tdee#from-bmr-to-tdee',
-      '/tools/not-a-calculator',
-      '/nearby/gym',
-      '/nearby/castle',
-      '/whatever',
-    ];
-    for (const href of hrefs) expect(openContentLink(href, router, t)).toBe(false);
-  });
-});

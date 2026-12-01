@@ -51,7 +51,7 @@ export const DocMarkdown = ({
   onLinkPress,
 }: {
   children: string;
-  onLinkPress?: (url: string) => boolean;
+  onLinkPress?: (url: string) => void;
 }) => {
   const t = useT();
   const router = useRouter();
