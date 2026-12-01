@@ -27,6 +27,9 @@ local.properties
 google-services.json
 GoogleService-Info.plist
 
+# Merge leftovers (a conflict's backup copy)
+*.orig
+
 # Metro
 .metro-health-check*
 
