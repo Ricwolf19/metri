@@ -3,11 +3,9 @@ import { describe, expect, it } from 'vitest';
 import {
   axisValues,
   seriesKey,
-  labelStride,
   nearestIndex,
   paddedDomain,
   seriesExtent,
-  showsLabel,
   xDomain,
 } from './chart-math';
 
@@ -51,22 +49,6 @@ describe('nearestIndex', () => {
 
   it('is -1 with nothing to pick', () => {
     expect(nearestIndex([], 20)).toBe(-1);
-  });
-});
-
-describe('labelStride / showsLabel', () => {
-  it('prints every label when they fit', () => {
-    expect(labelStride(6, 300, 44)).toBe(1);
-  });
-
-  // Twelve labels on a 320dp phone overlapped into one smudge.
-  it('thins labels that would overlap', () => {
-    expect(labelStride(12, 280, 44)).toBe(2);
-  });
-
-  it('always prints the last bar and counts back from it', () => {
-    const shown = Array.from({ length: 7 }, (_, i) => showsLabel(i, 7, 3));
-    expect(shown).toEqual([true, false, false, true, false, false, true]);
   });
 });
 

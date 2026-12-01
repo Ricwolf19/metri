@@ -1,7 +1,6 @@
 /**
- * The numbers behind `TrendChart` and `BarChart`, kept pure so they are
- * tested without a canvas: the padded domains, which point a finger is
- * nearest, and which bar labels fit under a narrow chart.
+ * The numbers behind `TrendChart`, kept pure so they are tested without a
+ * canvas: the padded domains and which point a finger is nearest.
  */
 
 /** `[lo, hi]` of `values`, padded by `pad` of the span on both sides. A flat
@@ -36,20 +35,6 @@ export const nearestIndex = (positions: readonly number[], target: number): numb
   });
   return best;
 };
-
-/**
- * Every how many bars a label is printed, so labels at least `minLabelWidth`
- * wide never overlap across `width`. 1 = every bar.
- */
-export const labelStride = (count: number, width: number, minLabelWidth: number): number => {
-  if (count <= 0 || width <= 0) return 1;
-  return Math.max(1, Math.ceil((count * minLabelWidth) / width));
-};
-
-/** Whether bar `index` prints its label: counted back from the LAST bar,
- * which always does (it is the current one). */
-export const showsLabel = (index: number, count: number, stride: number): boolean =>
-  (count - 1 - index) % stride === 0;
 
 /** First, last, lowest and highest of a series, for its spoken summary. */
 export const seriesExtent = (

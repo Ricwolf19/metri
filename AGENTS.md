@@ -425,7 +425,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `describeLoad`), a session's reps split by "/" ("6/6/5"), and a plain list of whole numbers (an
   import's unreadable rows) takes `listSeparator` — ", " where the decimal is a point, "; " where
   it is a comma. The compact "23.4k" (`compact`) is
-  only for a tight spot — a Metrics tile (the week's volume, today's steps) and a chart's axis; a
+  only for a tight spot — a Metrics tile (today's steps) and a chart's axis; a
   readout, a sentence or a list line writes the whole number. A text field never groups: a draft
   stays machine text, and a `decimal-pad` field (`Input`, `SetInput`, the picker field) writes the
   style's decimal separator over whatever it holds (`fieldText`) — `parseDecimal` reads either
@@ -442,20 +442,20 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
   targets, a food, an amount, a meal, a day plan). A list row never carries a third column of copy (a session count, a set total) beside a
   name — it rides on a line under the name, which may take two lines.
-- **Charts** are `TrendChart` (series over time) and `BarChart` (the Metrics bars) in
-  `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'
-  visuals. Every word is React Native `Text` — the readout above (`ChartReadout`, always two lines
-  so scrubbing never moves the plot), the axis values beside, the dates and bar labels under —
-  because canvas text ignores the OS font size; Skia draws shapes only. A tap picks the nearest
-  point or bar, a sideways drag scrubs, a vertical drag fails the pan so the screen still scrolls
-  (`useChartScrub`; the pick is JS state, changed only when the index does). The chart calls
-  `onScaleChange` on every render, so whatever it stores there is equality-guarded (it looped
-  otherwise), and its y scale is NICED: axis values come from `yScale.domain()`, never from the
-  domain passed in. Bar labels thin out from the current (last) bar, which always keeps its own
-  (`labelStride`). A pick belongs to the series as drawn (`seriesKey`: x and y), so new data, or new values on
-  the same bars, drops it. No entering animation: a chart's resting state is drawn. `victory-native` is
-  pinned to 42.x — 43 imports a renamed `react-native-skia` package, not the
-  `@shopify/react-native-skia` Expo SDK 57 ships.
+- **Charts** are `TrendChart` (series over time) in `components/ui`, drawn by `victory-native`
+  on Skia; `CalcChart` stays for the calculators' visuals. `BarChart` went with the Metrics
+  blocks that drew it (owner's call, 2026-12-01: a simpler, readable Metrics tab). Every word is
+  React Native `Text` — the readout above (`ChartReadout`, always two lines so scrubbing never
+  moves the plot), the axis values beside, the dates under — because canvas text ignores the OS
+  font size; Skia draws shapes only. A tap picks the nearest point, a sideways drag scrubs, a
+  vertical drag fails the pan so the screen still scrolls (`useChartScrub`; the pick is JS state,
+  changed only when the index does). The chart calls `onScaleChange` on every render, so whatever
+  it stores there is equality-guarded (it looped otherwise), and its y scale is NICED: axis values
+  come from `yScale.domain()`, never from the domain passed in. A pick belongs to the series as
+  drawn (`seriesKey`: x and y), so new data, or new values at the same points, drops it. No
+  entering animation: a chart's resting state is drawn. `victory-native` is pinned to 42.x — 43
+  imports a renamed `react-native-skia` package, not the `@shopify/react-native-skia` Expo SDK 57
+  ships.
 - **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
   `Screen scroll` renders every row, so its screen is a non-scroll `Screen` (its list carries
   `TOP_BAR_GAP` and reports its scroll to the bar, "Screens") with the search fixed above the
@@ -1135,10 +1135,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   description says plainly what dumbbells cannot build.
 - **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
   (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
-  simpler tab that reads the same on every phone). The customize screen, `useMetricsLayout` and
-  its MMKV key are gone — `metrics.layout` is retired, never reuse it — so a section is added by
-  one entry in its place, and its id is only a React key. Energy expenditure lives at the top of
-  Home, not here. **Synchronous reads a tab refreshes on return
+  simpler tab that reads the same on every phone): the body map, exercise trends, the body, and
+  activity & sleep last. The customize screen, `useMetricsLayout` and its MMKV key are gone —
+  `metrics.layout` is retired, never reuse it — so a section is added by one entry in its place,
+  and its id is only a React key. The same call took off the progress photos (Home has them), the
+  consistency calendar, the streak and week's volume, the training counters and volume charts,
+  effort, recent workouts and the exercise history; don't bring them back here. Energy
+  expenditure lives at the top of Home, not here. **Synchronous reads a tab refreshes on return
   go through `useFocusRead`** (`lib/useFocusRead.ts`: once at mount, again after each focus
   transition has FINISHED) — reading them in the focus event, or on every render, re-ran the
   muscle model and three queries while the tab animation was still drawing. A CHANGED `read`
@@ -1147,10 +1150,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   window's target (the colour flash). The body map's window answers the tap at once and reads
   in a `useTransition`; the map dims (after 120 ms, so a fast read never flickers) until every
   number lands together. Its views are a `<ChoiceCarousel>` — cards with an icon and a caption,
-  for a few modes whose names alone don't say what they show. Reads several
-  sections share (weekly volume) live once in `MetricsDataProvider`. Sections below the fold,
-  the knowledge base's topics past the second and a doc's markdown body mount through `<Deferred>`
-  (staggered), so a push paints its header first. **"After the transition" means the
+  for a few modes whose names alone don't say what they show. Every Metrics section (the body
+  map, the heaviest block, leads), the knowledge base's topics past the second and a doc's
+  markdown body mount through `<Deferred>` (staggered), so a push paints its header first. **"After the transition" means the
   navigator's `transitionEnd`** (`lib/useTransitionSettled.ts`, with a 450 ms fallback for a
   screen mounted without one): `InteractionManager.runAfterInteractions` is a deprecated stub in
   RN 0.86 (`setImmediate`), so `Deferred` and `useFocusRead` used to mount and re-read INSIDE

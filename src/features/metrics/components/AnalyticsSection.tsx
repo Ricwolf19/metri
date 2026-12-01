@@ -9,7 +9,6 @@ import Animated, {
 
 import { ActivityIcon, FlameIcon, HistoryIcon } from '@/components/icons';
 import {
-  BarChart,
   Card,
   CARD_GUTTER,
   ChipRow,
@@ -17,8 +16,6 @@ import {
   EmptyState,
   SectionLabel,
   SegmentedControl,
-  Stat,
-  type BarDatum,
   type ChipItem,
   type ChoiceCard,
   type Segment,
@@ -30,10 +27,8 @@ import {
   MuscleDetailSheet,
   type MuscleDetail,
 } from '@/features/training/components/MuscleDetailSheet';
-import { adherenceRate, averageRir, hardSetCount } from '@/features/training/effort-stats';
 import { balanceFill, fatigueFill, recencyFill } from '@/features/training/muscle-colors';
 import {
-  fractionalSets,
   headShares,
   muscleBalance,
   muscleFatigue,
@@ -42,28 +37,12 @@ import {
   type MuscleIndex,
 } from '@/features/training/muscle-load';
 import type { MuscleHead } from '@/features/training/muscles';
-import {
-  effortSets,
-  effortSummary,
-  exerciseNames,
-  loadedSets,
-  monthlyWorkouts,
-  muscleIndex,
-  recentWorkouts,
-  workoutCounts,
-} from '@/features/training/stats.repo';
-import { dateFromKey } from '@/features/training/dates';
-import { fromKgHalf } from '@/features/training/progression';
+import { exerciseNames, loadedSets, muscleIndex } from '@/features/training/stats.repo';
 import { useT } from '@/i18n';
-import { useDateFormat } from '@/lib/useDateFormat';
-import { useNumberFormat } from '@/lib/useNumberFormat';
-import { useEquipmentUnits } from '@/lib/useUnits';
 import { DAY_MS, dayStartMs } from '@/lib/date';
 import { useFocusRead } from '@/lib/useFocusRead';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
-
-import { useWeeklyVolume } from '../MetricsData';
 
 type Window = '7' | '30' | '90';
 
@@ -72,22 +51,15 @@ type Window = '7' | '30' | '90';
 const BUSY_DELAY_MS = 120;
 
 /**
- * Where the work is landing: the body map first, then the numbers behind it.
- *
- * One window selector drives the whole block, which is why it is a single
- * section rather than four — the map, the effort split and the counters all
- * answer for the same stretch of time. Every widget renders in all states: a
- * fresh install shows empty states naming what unlocks each number, rather than
- * a blank page that looks broken.
+ * Where the work is landing: the body map, its three views over one window,
+ * and the drilldown behind a tapped muscle. On a fresh install the map still
+ * draws, with an empty state naming what fills it in, rather than a blank page
+ * that looks broken.
  */
 export const AnalyticsSection = () => {
   const t = useT();
   const theme = useTheme();
   const { user } = useAuth();
-  // Volume rows are kg from SQL; everything shown converts and rounds to the half.
-  const { units: unit } = useEquipmentUnits();
-  const { date: formatDate, dayMonth, month: monthName } = useDateFormat();
-  const { num } = useNumberFormat();
   const today = useTodayKey();
 
   const [view, setView] = useState<MapView>('balance');
@@ -124,25 +96,11 @@ export const AnalyticsSection = () => {
 
   const index: MuscleIndex = useMemo(() => muscleIndex(), []);
   const names = useMemo(() => exerciseNames(), []);
-  // Every synchronous read in one go, refreshed after each return to the tab
-  // (`useFocusRead`), never during the transition that brings it in.
-  const reads = useFocusRead(
-    useCallback(
-      () =>
-        userId
-          ? {
-              sets: loadedSets(userId, since),
-              counts: workoutCounts(userId),
-              months: monthlyWorkouts(userId, 6),
-              recent: recentWorkouts(userId, 5),
-              effort: effortSets(userId, since),
-              adherence: effortSummary(userId, since),
-            }
-          : { sets: [], counts: null, months: [], recent: [], effort: [], adherence: null },
-      [userId, since],
-    ),
+  // A synchronous read, refreshed after each return to the tab (`useFocusRead`),
+  // never during the transition that brings it in.
+  const sets = useFocusRead(
+    useCallback(() => (userId ? loadedSets(userId, since) : []), [userId, since]),
   );
-  const { sets, counts, months, recent, effort, adherence } = reads;
 
   const weeks = windowDays / 7;
   const balance = useMemo(() => muscleBalance(sets, index, weeks), [sets, index, weeks]);
@@ -196,38 +154,9 @@ export const AnalyticsSection = () => {
     return out;
   }, [sets, index, names, balance, fatigue, strength]);
 
-  const totalFractional = useMemo(
-    () => Object.values(fractionalSets(sets, index)).reduce((a, b) => a + b, 0),
-    [sets, index],
-  );
-  const volume = useWeeklyVolume();
-
   if (!user) return null;
 
   const hasSets = sets.length > 0;
-  const hasVolume = volume.some((w) => w.volume > 0);
-  const rate = adherence ? adherenceRate(adherence) : null;
-  const avgRir = averageRir(effort);
-
-  const monthBars: BarDatum[] = months.map((m) => {
-    const first = dateFromKey(`${m.month}-01`);
-    return {
-      label: monthName(first),
-      caption: monthName(first, 'long'),
-      value: m.count,
-      display: num(m.count),
-    };
-  });
-  const volumeBars: BarDatum[] = volume.map((w) => {
-    const start = dayMonth(dateFromKey(w.weekStart));
-    return {
-      label: start,
-      caption: t('chart.weekOf', { date: start }),
-      value: w.volume,
-      // The readout above the bars has the room: the full number, never "23.4k".
-      display: num(fromKgHalf(w.volume, unit)),
-    };
-  });
 
   const viewCards: ChoiceCard<MapView>[] = [
     {
@@ -311,90 +240,6 @@ export const AnalyticsSection = () => {
           </View>
         )}
       </Card>
-
-      <SectionLabel label={t('stats.training')} />
-      <Card className="flex-row">
-        <Stat label={t('stats.workouts')} value={num(counts?.total ?? 0)} />
-        <Stat label={t('stats.thisMonth')} value={num(counts?.thisMonth ?? 0)} />
-        <Stat label={t('stats.weeklySets')} value={num(Math.round(totalFractional))} />
-      </Card>
-
-      <Card className="mt-3">
-        <Text className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-          {t('stats.volumeTitle')}
-        </Text>
-        {hasVolume ? (
-          <BarChart bars={volumeBars} unit={unit} title={t('stats.volumeTitle')} />
-        ) : (
-          <EmptyState hint={t('stats.emptyMap')} />
-        )}
-      </Card>
-
-      <Card className="mt-3">
-        <Text className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-          {t('stats.perMonth')}
-        </Text>
-        {counts?.total ? (
-          <BarChart bars={monthBars} title={t('stats.perMonth')} />
-        ) : (
-          <EmptyState hint={t('stats.emptyMonths')} />
-        )}
-      </Card>
-
-      <SectionLabel label={t('stats.effort')} hint={t('stats.effortHint')} />
-      <Card>
-        <View className="flex-row">
-          <Stat label={t('stats.hardSets')} value={num(hardSetCount(effort))} />
-          <Stat
-            label={t('stats.avgRir')}
-            value={avgRir == null ? '—' : num(avgRir, { decimals: 1 })}
-          />
-          <Stat label={t('stats.onTarget')} value={rate == null ? '—' : `${rate}%`} />
-        </View>
-        {rate == null ? (
-          <View className="mt-3">
-            <EmptyState hint={t('stats.emptyEffort')} />
-          </View>
-        ) : (
-          <View className="mt-3 gap-1">
-            <Text className="text-xs text-ink-400">
-              {t('stats.effortEasy')}: {num(adherence?.easy ?? 0)}
-            </Text>
-            <Text className="text-xs text-ink-400">
-              {t('stats.effortHard')}: {num(adherence?.hard ?? 0)}
-            </Text>
-          </View>
-        )}
-      </Card>
-
-      <SectionLabel label={t('stats.recent')} />
-      {recent.length ? (
-        <Card className="gap-0 py-1">
-          {recent.map((w, i) => (
-            <View
-              key={w.id}
-              className={[
-                'flex-row items-center py-3',
-                i > 0 ? 'border-t border-ink-800' : '',
-              ].join(' ')}
-            >
-              {/* Two lines, never three squeezed columns: a long date and a
-                  five-digit volume pushed each other off a 320dp row. */}
-              <View className="min-w-0 flex-1">
-                <Text className="text-sm font-sans-medium text-ink-100" numberOfLines={1}>
-                  {w.completedAt ? formatDate(w.completedAt) : '—'}
-                </Text>
-                <Text className="mt-0.5 text-xs text-ink-400" numberOfLines={1}>
-                  {t('stats.setsCount', { n: w.setCount })} · {num(fromKgHalf(w.volumeKg, unit))}{' '}
-                  {unit}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </Card>
-      ) : (
-        <EmptyState hint={t('stats.emptyRecent')} />
-      )}
 
       <MuscleDetailSheet heads={openHeads} details={details} onClose={() => setOpenHeads([])} />
     </>

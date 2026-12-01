@@ -1,6 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["src/app/**/*.{ts,tsx}", "src/db/migrations/migrations.js"],
+  "entry": [
+    "src/app/**/*.{ts,tsx}",
+    "src/db/migrations/migrations.js",
+    "src/features/metrics/components/PhotosSection.tsx",
+    "src/features/training/components/TrainingCalendar.tsx"
+  ],
   "project": ["src/**/*.{ts,tsx,js}"],
   "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"]
 }

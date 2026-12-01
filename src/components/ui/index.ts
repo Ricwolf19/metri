@@ -4,7 +4,6 @@ export { Avatar } from './Avatar';
 export { BrandLogo } from './BrandLogo';
 export { BrandMark } from './BrandMark';
 export { BadgeRow } from './BadgeRow';
-export { BarChart, type BarDatum } from './BarChart';
 export { Button } from './Button';
 export { Card, CARD_SLICE } from './Card';
 export { ClampedText } from './ClampedText';
