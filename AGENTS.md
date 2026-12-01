@@ -255,8 +255,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`automaticOffset`): read relative to its parent it sat at y 0 under the top bar and padded short
   by the bar and the status bar, so the workout screen's docked controls stayed behind the
   keyboard. A screen with its own `KeyboardAwareScrollView` uses the
-  same constant (the workout screen adds its docked unit's measured height — the rest timer, the
-  set's ± bar or Finish — which rides the keyboard in the static `Screen`'s padding) — at 24 every
+  same constant (the workout screen adds its docked unit's measured height — the rest timer and
+  the set's ± bar — which rides the keyboard in the static `Screen`'s padding) — at 24 every
   action under a field sat behind the keyboard.
 - **Editors** buffer a draft + `dirty`, persist structure (add/delete/reorder) immediately, and
   guard leaving with `useUnsavedGuard` (Save & leave / Discard / Cancel). Every irreversible action
@@ -541,7 +541,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `tailwind.config.js` (`tailwind-config.test.ts` guards it) — `min-h-11` is the 44 dp floor —
   and every other step stays rem-based ×14 (`h-9` = 31.5, `h-8` = 28, `p-5` = 17.5); a comment
   quoting dp must say the real number. Toasts, the confirmations that are not toasted (Editors), a
-  logged set, rest over and each ± step are announced (`announce` in `lib/announce.ts`, the ONE
+  logged set, rest over, each ± step and a kept preset are announced (`announce` in `lib/announce.ts`, the ONE
   caller of `announceForAccessibility` — ESLint refuses another; never a live region on ticking
   text). Functional progress (the
   hold fill, countdowns) uses `ReduceMotion.Never`; decoration follows the system setting.
@@ -621,6 +621,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   never call `startAlarm` or `stopAlarm` themselves; a component that did would silence an alarm the
   service legitimately owns the moment the screen unmounted. `extendRest` takes negative seconds
   (`shiftRestEnd`); a reduction past zero ENDS the rest rather than ringing the lifter's own tap.
+  **No countdown reads past 5:00** (`MAX_REST_SECONDS`, owner's call, 2026-12-01: a longer rest is
+  a new rest): `startRest` starts a plan's longer rest at 5:00 (`cappedRestEnd`) and
+  `shiftRestEnd` never lands more than 5:00 from now (a "+" never shortens a rest an older build
+  started above it) — held there, not in the screen, so the shade's +30 s / +1 min obey it too.
   Finishing ends any rest of the workout (`finishNow` → `endRest`; the header's confirm ends it as
   it opens), and the set whose logging finishes the session starts none. `endRest` also records
   the rest it ends (`rest-taken.ts`, MMKV `training.restTaken`, safe headless); the next set takes
@@ -645,7 +649,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   tried again. Calls are fire-and-forget and swallowed. Where it fires: the primitives' changes
   (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `WheelPicker` row passing
   the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
-  ± steps, a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
+  ± steps (a tick as a hold opens the step strip, `confirm` as a preset is kept), a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
   workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
   one. Never on navigation, scrolling or keystrokes.
 - **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user tunes
@@ -735,8 +739,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   never advances twice) nor touches the day mark, and it is never abandoned — no X,
   `closeSession('abandon')` refuses, the stale prompt offers only Finish — because abandoning
   deletes a complete session's sets. Finishing it again moves the end only for sets logged since
-  and keeps it on the first finish's day; while every planned set is settled the screen shows a
-  finish bar (the header's own "Finish workout"). A query for finished sessions filters `status = 'completed'`, never
+  and keeps it on the first finish's day. The header's check is its ONLY finish (owner's call,
+  2026-12-01: the dock's Finish bar repeated it and cost the dock a row); a correction or an
+  extra set takes the docked bar like in any session. A query for finished sessions filters `status = 'completed'`, never
   `completedAt IS NOT NULL`; the report is owner-scoped (`sessionReport(logId, userId, …)`), reads
   an older session's end with today's rule (one saved up to a late tap is no idle time), never
   counts an exercise added today as missed, and the summary, the card and the day sheet write
@@ -749,8 +754,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   no advance; the draft lives under `editDraftKey`). An open correction is the ONLY thing on its
   exercise that takes input until Save or Cancel (`correcting` in `ExerciseCard`): the live row,
   the other pencils, a skipped set's restore, Extra set, skip and swap stay in view, dimmed and
-  disabled, while the docked bar (± and the effort pick, captioned "SET 1 · EDITING") and the
-  load sheet drive the correction — owner's
+  disabled, while the docked bar (± and the effort pick, uncaptioned: the row in the card names
+  its set) and the load sheet drive the correction — owner's
   report: interaction on every set at once was confusing, the live row's load picker opened the
   sheet on the correction, and a second pencil dropped the first correction's draft. The load
   sheet seeds from and applies to the row that opened it, never "whichever row has focus". The
@@ -1007,7 +1012,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   only where the plan names RIR or failure.
 - **The session has ONE view** (the page is `ExerciseCard`, `features/training/components/ExerciseCard.tsx`;
   `app/training/workout/[id].tsx` holds only the screen — the chip strip, paging and order guards,
-  the docked unit (`RestTimer`, `SessionControlBar` with its effort pick `EffortChip`, Finish), the
+  the docked unit (`RestTimer`, `SessionControlBar` with its effort pick `EffortChip`), the
   effort sheet, finish/abandon and the notification face): one exercise per page, `SessionChipStrip` as the navigation
   (its own component — `ChipRow` no longer carries session states), the strip scrolls (its
   edges fade where chips sit off screen) and a tap opens an exercise; Prev/Next arrows flank it
@@ -1037,22 +1042,35 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   docked bar** (owner's call, 2026-12-01: inside the card they scrolled away, and a correction's
   ± read as the live row's): `SessionControlBar`, at the bottom of the workout screen outside the
   scroll, solid ink-900 under a hairline like the tab bar, above the bottom safe area — ONE row at
-  the 44 dp floor (± weight, ± reps, `EffortChip`) under a one-line mono caption naming the row
-  it drives ("SET 3"; "SET 1 · EDITING" beside a pencil for a correction). Each pair's legend
-  under its step says what it moves (the unit, REPS), since the bar sits away from the fields,
-  and a hold on either ± still opens its step picker. The card in view owns the row: it
+  the 44 dp floor (± weight, ± reps, `EffortChip`) and nothing over it: the row in the card names
+  its set, so the caption that repeated it ("SET 3", "SET 1 · EDITING") went (owner's call,
+  2026-12-01). Each pair writes its PRESET small between − and + over a legend saying what it
+  moves (the unit, REPS), in a middle as wide as the widest value on offer, so the buttons never
+  resize as the preset changes. **Every − / + in the dock is one pattern** (`step-presets.ts`,
+  owner's call, 2026-12-01): a tap moves by the preset; a HOLD lays a strip of values
+  (`StepStrip`: a close, then one scrolling line, the preset tinted and dotted) in the controls'
+  place at their height, where a TAP applies a value ONCE and leaves the preset alone and a HOLD
+  keeps it as the preset — a device setting (`settings.weightStep`, `repsStep`, `restStep`;
+  `useStepPreset` stores it and announces it). A screen reader cannot hold, so each − / + carries
+  the same choices as named actions (`stepActions`: every other value once, then each as the
+  preset). On the bar the strip spans the whole row (squeezed into one pair it showed two values
+  and had no room for its close) and belongs to the row it opened on: focus moving to another
+  set folds it away. The card in view owns the row: it
   publishes what the bar shows (`onFocusRow`: set number, correction or not, effort, whether the
   prescription wants one — primitives, from a layout effect keyed on them, so a keystroke never
   re-renders the screen) and hands over its handlers (`controlsRef`, `useImperativeHandle`, fresh
   every render); one card is mounted at a time and paging clears the row before the next card
   publishes. No row to drive (a skipped exercise, nothing left open), no bar. The rest timer
   (`RestTimer`) sits ON it while a rest runs, as one unit: its progress line (what is left,
-  `restLeft`) is the unit's top edge, then one line — the countdown, the shortcut strip opening
-  on −30 s | +30 s, Skip (Ready once over). Under it ONE action row: the bar, or with every
-  planned set settled, Finish — a correction or an extra set in a reopened session takes the row
-  until it is saved or dropped (the header's check still finishes). The unit rides the keyboard
-  in the screen's padding and is measured as one, so a focused field clears it (`bottomOffset`)
-  and the scroll ends at its top. The active row is four lines (three with the suggestion off): ONE uppercase
+  `restLeft`) is the unit's top edge, then one line — the countdown in a FIXED slot (tabular
+  digits, as wide as an unseen "5:00", the cap, so nothing beside it moves as it ticks), ONE "−"
+  and ONE "+" showing the rest preset (30 s until changed; the strip offers 15 s–2 min), then
+  Skip. Once the rest is over, Ready takes the countdown's slot — no "Rest over" words — and
+  Skip goes; the "−", which could only end it, stays dimmed in its place. Under it the bar, and
+  nothing else: a session finishes from the header's check (owner's call, 2026-12-01: the dock's
+  Finish bar, shown only once a reopened session had every set settled, repeated it). The unit
+  rides the keyboard in the screen's padding and is measured as one, so a focused field clears
+  it (`bottomOffset`) and the scroll ends at its top. The active row is four lines (three with the suggestion off): ONE uppercase
   mono header ("SET 1 | 12 REPS @ FAILURE") that scrolls sideways, never wraps or clips (the
   logged, skipped and pending rows' text is one scrolling line too: wrapped, a Spanish
   "AL FALLO" grew the row and shoved the list), the suggestion line (`SetSuggestionLine`,
