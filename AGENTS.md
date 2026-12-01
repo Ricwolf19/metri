@@ -53,8 +53,9 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  training data card, program QR), body (check-in, goals), nutrition
                  (food diary + its CSV/JSON import), notifications, calculators, widget, legal,
                  home (the Home tab's sections + its carousel), explore (the knowledge base's
-                 topics and cards),
-                 release (update check + card), quiz, docs (content/{en,es}/*), share (card models
+                 sections and cards),
+                 release (update check + card), quiz, docs (content/{en,es}/*: generated from
+                 metri.info's guides, plus app-only.ts; the topic browser), share (card models
                  + composer), spotlight (hold-at-top search), nearby ("near you" Maps searches),
                  dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
@@ -77,6 +78,7 @@ bun run test:ui        # jest-expo + Testing Library — colocated *.test.tsx: c
 bun run atlas          # bundle the Android JS with Atlas on and open the treemap of what makes it big
 bun run db:generate    # regenerate SQL migrations after editing src/db/schema.ts
 bun scripts/build-foods.ts <sr-legacy.json>   # regenerate the food catalogue, then `bun run format`
+bun scripts/sync-docs.ts [--source <metri.info>/content/docs]   # regenerate the knowledge base from the web's guides
 ```
 
 A knip or i18n:check finding FAILS the gate: delete/unexport dead code, remove orphaned dictionary
@@ -235,14 +237,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   flask, the book and the menu (last: its dropdown hangs from the gear's measured frame,
   `menu-anchor.ts`, since the row scrolls away with the content). The book opens the knowledge
   base, `/explore` ("Guides & tools", `explore.title`): a NESTED screen (`src/app/explore.tsx`,
-  the URL every link, redirect and deep link already named), its search fixed under the bar and
-  the topics scrolling beneath, the quick answers (`/faq`, which the header's question mark
-  used to open) its first card. **Nested screens** pass
+  the URL every link, redirect and deep link already named), its search and its Guides / Tools
+  split fixed under the bar and the list scrolling beneath, the quick answers (`/faq`, which the
+  header's question mark used to open) its first card. **Nested screens** pass
   `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
   holds FIXED in the layout above the content (never floating over it: the content starts under
   it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two
   lines, the subtitle one, and a sentence that explains the page is a `<ScreenLead>` in the content
-  (the bar's one-line subtitle cut it off). The bar is ink-900 like the page and draws its hairline
+  (the bar's one-line subtitle cut it off). The one exception is a guide (`/docs/[id]`, owner's
+  call 2026-12-01: big, readable titles, as on metri.info): its bar names its section and the
+  guide's own title is the page's heading, large, with its description under it. The bar is ink-900 like the page and draws its hairline
   only while content sits under it (`scroll-edge.ts`, iOS's scroll-edge look): a scroll `Screen`
   feeds it from its own scroll view; a static one whose list scrolls itself right under the bar
   makes a `useScrollEdge()`, hands it over as `scrollEdge` and gives the list its `onScroll`
@@ -501,7 +505,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   list and the rest as `ListHeaderComponent`. `ExerciseList`
   (library, editor picker, the session's add sheet — `inSheet` shrinks it to the sheet's cap and
   the keyboard the way `ScrollArea inSheet` does), session history (headings and rows as one flat
-  list) and the food search are; a short bounded list stays a plain map. A list drawn as slices of one card uses `CARD_SLICE`
+  list), the food search and the Guides & tools index (labels, guide rows and tile pairs as one
+  flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `CARD_SLICE`
   from `Card.tsx`, never a copy of its classes.
 - **No placeholders.** A field's name is its `label` (or an `accessibilityLabel` when a section
   label above names it) and guidance or an example is its `hint`, which wraps — `Input`'s type has
@@ -1505,12 +1510,15 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   meal expands it into its INGREDIENT rows so the lifter can drop or change one part. They are
   examples and the copy must keep saying so — the amounts come from the source recipes, not from
   anyone's targets. The knowledge base's food pages are GENERATED from the catalogue
-  (`food-docs.ts`, one per `FoodCategory`) and their rows link to `/food/<id>`, which
+  (`food-docs.ts`, one per `FoodCategory`, in the nutrition section after the web's guides) and
+  their rows link to `/food/<id>`, which
   `openContentLink` routes into the app; adding a category needs an i18n key, a title/lead entry
   there, and nothing else.
 - **The knowledge check lives on metri.info** (`/quiz`, `/es/test`): the knowledge base's card and the
   last onboarding step open it in the browser (`quizUrl`, `features/beta/links.ts`); the in-app
-  quiz was removed on 2026-10-20 and `quiz.scores` is a retired MMKV key.
+  quiz was removed on 2026-10-20 and `quiz.scores` is a retired MMKV key. The same card links the
+  web's roadmap (`roadmapUrl`: `/roadmap`, `/es/ruta`; owner's call 2026-12-01: the plan to start
+  from sits one tap from the guides it links), through `openExternal` like every link out.
 - **Release check** (`features/release/`, accounts only): once a day `useAppUpdate` fetches
   metri.info `/api/latest-version`, validates it (`parseLatestRelease`) and caches it in MMKV; a
   failure is silent. "Newer" is not "download an APK": `updateKind` sends a same-`runtimeVersion`
@@ -1532,21 +1540,53 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   only) — a payload naming a web page must never open outside the app.
 - **New synced tables ship web-first.** The server rejects a whole push containing an unknown
   table, so `metri.info`'s `SYNC_TABLES` must be deployed before the mobile build that writes it.
-- **Knowledge base** lives in `features/docs/content/{en,es}/<category>.ts`, aggregated by
-  `content/{en,es}.ts` in the order its screen shows them; `docs.test.ts` enforces identical id
-  sequences and resolvable `/docs/<id>` links. Voice: metri's own, agnostic, no coach/course/brand names; numbers
-  in tables (rendered as cards); calculator links use the web slugs mapped in `openContentLink.ts`,
-  and `/nearby/<place>` opens that Maps search — `openContentLink(href, router, t)` takes the
-  translator (the module stays free of the i18n provider's imports); an unknown place opens
-  nothing, never the site, and `docs.test.ts` keeps one from shipping and the places the same in
-  both languages. A guide may close on a `## Sources` list before its "Related" line
-  (`training-at-home` was the first; the web keeps its own in `DOC_SOURCES`); citations stay
-  untranslated.
-  A new `DocCategory` must be added to `TOPICS` (`features/explore/topics.ts`) or it never shows.
+- **Knowledge base: ONE source, metri.info's guides** (owner's call, 2026-12-01: the same
+  guides, sections, titles, descriptions, tags and headings on both, so neither drifts). The web's
+  MDX (`content/docs/{en,es}`) is GENERATED into `features/docs/content/{en,es}/<section>.ts`, one
+  module per web section, by `bun scripts/sync-docs.ts` (`--source` or `METRI_DOCS_SOURCE`,
+  default `../metri.info/content/docs`); commit its output, CI has no web repo, and never edit a
+  generated module (its header says so) — fix the guide on the web and run it again. It also reads
+  the web's glossary (`lib/glossary/data.ts`), citations (`lib/docs/sources.ts`, appended as the
+  guide's last section), calculator routes and component labels. `scripts/sync-docs/convert.ts`
+  (tested) turns every MDX component into plain markdown — `DocMarkdown` reads no JSX: `<Callout>`
+  a labelled blockquote, `<AppCallout>` "In the app:" plus the web's feature sentence,
+  `<NearbyLinks>` a `/nearby/<place>` link, `<Term>` a glossary link, `<MuscleBadge>` bold, web
+  guide links `/docs/<id>`, web calculator links `/calculators/<id>` when the app has that
+  calculator (`CALC_IDS`; the lb↔kg converter stays a web link), "Metri" the app's "metri" — and
+  fails the run on anything else. The sections are the web's eight (`DOC_CATEGORIES`:
+  getting-started, calculators, nutrition, training, recovery, supplements, progress, glossary);
+  the app adds none. What only the app carries lives in `content/{en,es}/app-only.ts`, written by
+  hand, each guide in a web section with an `order` after the web's (100+): the manual
+  (`app-guide`, `app-conventions`, `app-faq`, `body-and-nutrition`) in getting-started,
+  `records-and-suggestions` and `training-at-home` in training; the food pages sit in nutrition
+  (200+); the old `app` and `cardio` sections are gone (the web files `cardio-and-neat` under
+  training). The glossary is the web's terms plus `appGlossaryTerms` (the app's own: per hand,
+  rep test…; a term the web defines takes the web's words), one alphabetical table
+  (`glossaryDoc`). Every guide has a one-line `description`. `content/{en,es}.ts` order it all
+  (`orderDocs`); `docs.test.ts` enforces identical id sequences, the web's section order,
+  resolvable `/docs/<id>` and `/calculators/<id>` links and no leftover component. Voice: metri's
+  own, agnostic, no coach/course/brand names; numbers in tables (rendered as cards);
+  `/nearby/<place>` opens that Maps search — `openContentLink(href, router, t)` takes the
+  translator (the module stays free of the i18n provider's imports); an unknown place or
+  calculator opens nothing, never the site, and `docs.test.ts` keeps one from shipping and the
+  places the same in both languages; `/docs/<id>#<section>` opens the guide at that section.
+  Citations stay untranslated.
+  A new web section means `DOC_CATEGORIES` and `CATEGORY_LABEL` (`features/explore/topics.ts`).
+  **Guides & tools splits as the web does**: Guides — the quick answers, the knowledge check and
+  the roadmap, then every guide under its section, a row with its title, its description on one
+  line and a READ mark (a check and the word, once the end of its body has been on screen:
+  `features/docs/read-marks.ts`, MMKV `docs.read`, device-only, never synced or exported) — and
+  Tools, the calculators in the web's three menu groups (`TOOL_GROUPS`) with the exercise
+  library. `TOPICS`, the quick-actions picker's sections, is both in that order. The bar's list
+  glyph opens `TopicBrowser`, every guide as a tree like the web's docs sidebar: a section folds
+  open, a guide opens, its arrow lists the guide's `##` sections (`docOutline`) and a tap jumps
+  there (the guide on screen scrolls instead). A guide's page has "On this page" under its
+  title and, at its end, the guides before and after it IN ITS SECTION (`docNeighbours`; the
+  web's run through the whole list).
   The screen is `/explore` ("Guides & tools"), a NESTED screen since 2026-12-01 (owner's call:
   four tabs for the daily work, and the library one tap away in every tab's header — the book in
   `TabHeader`). It opens on the quick answers (`QuickAnswersCard` → `/faq`) and the knowledge
-  check, then the topics; its search finds the quick answers and the exercise library by name.
+  check, then the guides; its search finds the quick answers and the exercise library by name.
   Keep the route at `/explore`: doc tags, the missing-doc and missing-calculator redirects, the
   Home carousel's "Learn before you lift" card and any deep link name it. Home suggests guides
   by the running phase (`PHASE_GUIDES`, `features/home/guides.ts`, held to both languages by
