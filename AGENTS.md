@@ -1663,8 +1663,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   line and a READ mark (a check and the word, once the end of its body has been on screen:
   `features/docs/read-marks.ts`, MMKV `docs.read`, device-only, never synced or exported) — and
   Tools, the calculators in the web's three menu groups (`TOOL_GROUPS`) with the exercise
-  library. `TOPICS`, the quick-actions picker's sections, is both in that order. The bar's list
-  glyph opens `TopicBrowser`, every guide as a tree like the web's docs sidebar: a section folds
+  library. The bar's list glyph opens `TopicBrowser`, every guide as a tree like the web's docs
+  sidebar: a section folds
   open, a guide opens, its arrow lists the guide's `##` sections (`docOutline`) and a tap jumps
   there (the guide on screen scrolls instead). A guide's page has "On this page" under its
   title and, at its end, the guides before and after it IN ITS SECTION (`docNeighbours`; the
