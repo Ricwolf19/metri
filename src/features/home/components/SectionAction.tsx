@@ -5,6 +5,12 @@ import type { IconProps } from '@/components/icons';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useTheme } from '@/theme/theme-context';
 
+/**
+ * The control is one `text-xs` line, 14 dp tall: 15 above and below reach the
+ * 44 dp touch floor (12 stopped at 38).
+ */
+const HIT_SLOP = { top: 15, bottom: 15, left: 12, right: 12 };
+
 type Props = {
   label: string;
   Icon: ComponentType<IconProps>;
@@ -15,15 +21,15 @@ type Props = {
 
 /**
  * A small action on a section's title line (`SectionLabel`'s `right`): a word
- * and a glyph after it. The line is a label's height, so the target reaches
- * 44 dp around it.
+ * and a glyph after it. The line is a label's height, so its slop takes the
+ * target to 44 dp.
  */
 export const SectionAction = ({ label, Icon, onPress, expanded }: Props) => {
   const { muted } = useTheme();
   return (
     <Pressable
       onPress={onPress}
-      hitSlop={12}
+      hitSlop={HIT_SLOP}
       accessibilityRole="button"
       accessibilityState={expanded == null ? undefined : { expanded }}
       className="flex-row items-center gap-1"
