@@ -1,4 +1,18 @@
+import { SYNC_PAUSED } from '@/features/sync/paused';
 import type { Locale } from '@/i18n';
+
+/**
+ * The cloud sync paragraph follows the kill switch (`features/sync/paused.ts`), so the
+ * claim stays true either way: while sync is paused for maintenance nothing is sent,
+ * Premium or not.
+ */
+const SYNC_EN = SYNC_PAUSED
+  ? `**Cloud sync** is a Premium feature, and it has been **paused for maintenance** since December 2026: for now it **never runs**, with or without Premium, and nothing leaves your device through it. What it copied before the pause stays with your account on our servers. When it returns it is **automatic**: your training data is copied to our servers whenever the app opens or regains connection, so your other devices can read it back. There is no button and no toggle.`
+  : `**Cloud sync** is a Premium feature. Without Premium it **never runs** and nothing leaves your device. With Premium it is **automatic**: your training data is copied to our servers whenever the app opens or regains connection, so your other devices can read it back. There is no button and no toggle — the ring around your avatar shows the current status.`;
+
+const SYNC_ES = SYNC_PAUSED
+  ? `La **sincronización en la nube** es una función de Premium, y está **en pausa por mantenimiento** desde diciembre de 2026: por ahora **nunca se ejecuta**, con o sin Premium, y nada sale de tu dispositivo por ella. Lo que copió antes de la pausa se queda con tu cuenta en nuestros servidores. Cuando vuelva será **automática**: tus datos de entrenamiento se copian a nuestros servidores cada vez que abres la app o recuperas conexión, para que tus otros dispositivos puedan leerlos. No hay botón ni interruptor.`
+  : `La **sincronización en la nube** es una función de Premium. Sin Premium **nunca se ejecuta** y nada sale de tu dispositivo. Con Premium es **automática**: tus datos de entrenamiento se copian a nuestros servidores cada vez que abres la app o recuperas conexión, para que tus otros dispositivos puedan leerlos. No hay botón ni interruptor — el anillo alrededor de tu avatar muestra el estado actual.`;
 
 /**
  * In-app Terms & Privacy. metri is offline-first, so the privacy story is simple:
@@ -7,7 +21,7 @@ import type { Locale } from '@/i18n';
  */
 const EN = `# Terms & Privacy
 
-_Last updated: November 2026._
+_Last updated: December 2026._
 
 ## Privacy
 
@@ -17,7 +31,7 @@ With or without an account, metri is **offline-first**: everything you log is st
 
 If you create a free account, it mirrors your **profile** so a reinstall can restore it: display name, sex, age, height, current weight, body-fat %, activity level, your saved BMR/TDEE result, and your language, units and clock preferences, plus whether you want release emails. Nothing else is sent for a free account. Once a day, the app also asks metri.info for the latest version, so it can offer the update: an anonymous request that carries no account data. Local mode never makes it.
 
-**Cloud sync** is a Premium feature. Without Premium it **never runs** and nothing leaves your device. With Premium it is **automatic**: your training data is copied to our servers whenever the app opens or regains connection, so your other devices can read it back. There is no button and no toggle — the ring around your avatar shows the current status.
+${SYNC_EN}
 
 What syncs: exercises, programs, routines, workouts and set logs, training days, your per-exercise defaults and custom warm-ups, your body log — weigh-ins, tape measurements and nutrition phases with their calorie and macro targets — and your food diary with the foods you created. What does **not**: your progress photos and clips, your reminders, and your account password — those stay on this device (or, for the password, only ever with our authentication provider). To stop syncing, cancel Premium.
 
@@ -50,7 +64,7 @@ The calculators and docs are **informational and not medical advice**. Consult a
 
 const ES = `# Términos y privacidad
 
-_Última actualización: noviembre de 2026._
+_Última actualización: diciembre de 2026._
 
 ## Privacidad
 
@@ -60,7 +74,7 @@ Con o sin cuenta, metri es **offline-first**: todo lo que registras se guarda pr
 
 Si creas una cuenta gratuita, esta refleja tu **perfil** para poder restaurarlo al reinstalar: nombre, sexo, edad, estatura, peso actual, % de grasa corporal, nivel de actividad, tu resultado guardado de TMB/GET y tus preferencias de idioma, unidades y reloj, además de si quieres correos de nuevas versiones. Una cuenta gratuita no envía nada más. Una vez al día, la app también consulta a metri.info cuál es la última versión, para ofrecerte la actualización: una petición anónima que no lleva datos de tu cuenta. El modo local nunca la hace.
 
-La **sincronización en la nube** es una función de Premium. Sin Premium **nunca se ejecuta** y nada sale de tu dispositivo. Con Premium es **automática**: tus datos de entrenamiento se copian a nuestros servidores cada vez que abres la app o recuperas conexión, para que tus otros dispositivos puedan leerlos. No hay botón ni interruptor — el anillo alrededor de tu avatar muestra el estado actual.
+${SYNC_ES}
 
 Qué se sincroniza: ejercicios, programas, rutinas, entrenamientos y series registradas, días de entrenamiento, tus ajustes por ejercicio y calentamientos propios, tu registro corporal — pesajes, medidas con cinta y fases de nutrición con sus objetivos de calorías y macros — y tu diario de comidas con los alimentos que creaste. Qué **no**: tus fotos y clips de progreso, tus recordatorios y tu contraseña — eso se queda en este dispositivo (o, en el caso de la contraseña, solo con nuestro proveedor de autenticación). Para dejar de sincronizar, cancela Premium.
 
