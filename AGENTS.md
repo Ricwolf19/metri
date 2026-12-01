@@ -979,8 +979,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   machine text, `weightDraft`): the picture always travels with the number, and a source without
   one (a set logged before plates) gets one derived for the row's mode. **Prefill is a device
   setting** (`training.setPrefill`, Profile → Workout, read through `useSetPrefill`): absent =
-  automatic (`prefillEnabled`: OFF on `metri-foundations`, so a beginner fills every set by hand;
-  ON elsewhere), else the lifter's own on/off. Off, the live row opens empty, "Last training" stays
+  automatic (`prefillEnabled`: OFF on a beginner preset — `isBeginnerPreset`: `metri-foundations`
+  and, owner's call 2026-12-01, `metri-home-3`/`-4` — so a beginner fills every set by hand; ON
+  elsewhere), else the lifter's own on/off. Off, the live row opens empty, "Last training" stays
   the reference and the notification's next set names no weight; a correction and a deleted set's
   carry-over are the lifter's numbers and unaffected. No up/down comparison sits by the inputs
   (removed 2026-11-21, owner's call: it read a lighter set as worse, which a technique or deload

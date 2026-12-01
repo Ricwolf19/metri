@@ -178,9 +178,13 @@ describe('previousSetFor', () => {
 });
 
 describe('prefillEnabled', () => {
-  // Beginners on the Foundations preset learn by filling every set themselves.
-  it('starts off on metri Foundations and on everywhere else', () => {
+  // Beginners learn by filling every set themselves: Foundations, and the 3- and
+  // 4-day home plans, its home counterparts (owner's call, 2026-12-01).
+  it('starts off on the beginner presets and on everywhere else', () => {
     expect(prefillEnabled(null, 'metri-foundations')).toBe(false);
+    expect(prefillEnabled(null, 'metri-home-3')).toBe(false);
+    expect(prefillEnabled(null, 'metri-home-4')).toBe(false);
+    expect(prefillEnabled(null, 'metri-home-5')).toBe(true);
     expect(prefillEnabled(null, 'metri-progression')).toBe(true);
     expect(prefillEnabled(null, 'custom-program-id')).toBe(true);
     expect(prefillEnabled(null, null)).toBe(true);

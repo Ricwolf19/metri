@@ -4,6 +4,8 @@ import { numberText, type NumberStyle } from '@/lib/number-format';
 import { formatNumber, roundHalf, snapTo, trimFloat } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
 
+import { isBeginnerPreset } from './programs';
+
 /**
  * The numbers that seed the live set row. These helpers exist so the set-logging
  * path never silently rounds or substitutes what the lifter typed: drafts are
@@ -106,17 +108,15 @@ export const nextSetPrefill = (input: {
   return { weightKg: null, reps: planReps ?? 8, load: null };
 };
 
-/** The preset a beginner starts on: its sets open empty unless the lifter asks for prefill. */
-const BEGINNER_TEMPLATE = 'metri-foundations';
-
 /**
  * Whether the live row opens prefilled (`nextSetPrefill`). The lifter's own
- * on/off wins; left automatic, it is OFF on metri Foundations — a beginner
- * learns more by filling every set by hand than by confirming numbers the app
- * put there — and on everywhere else. `templateId` is the program the session
+ * on/off wins; left automatic, it is OFF on a beginner preset (`isBeginnerPreset`:
+ * Foundations and the 3- and 4-day home plans) — a beginner learns more by
+ * filling every set by hand than by confirming numbers the app put there — and
+ * on everywhere else. `templateId` is the program the session
  * belongs to (an enrolled copy keeps its template's id on `routines.program_id`).
  */
 export const prefillEnabled = (
   choice: boolean | null,
   templateId: string | null | undefined,
-): boolean => choice ?? templateId !== BEGINNER_TEMPLATE;
+): boolean => choice ?? !isBeginnerPreset(templateId);

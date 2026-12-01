@@ -28,6 +28,21 @@ export const PROGRAM_SEEDS: ProgramSeed[] = [
 ];
 
 /**
+ * The presets a beginner starts on: every working set to failure, effort in plain
+ * words (`PRESET_EFFORT_MODE` 'simple') and sets that open empty until the lifter
+ * asks for prefill (`prefillEnabled`). Foundations, and the 3- and 4-day home
+ * plans, their beginner versions (owner's call, 2026-12-01).
+ */
+const BEGINNER_PRESET_IDS: ReadonlySet<string> = new Set([
+  METRI_FOUNDATIONS.id,
+  METRI_HOME_3.id,
+  METRI_HOME_4.id,
+]);
+
+export const isBeginnerPreset = (programId: string | null | undefined): boolean =>
+  !!programId && BEGINNER_PRESET_IDS.has(programId);
+
+/**
  * How a preset logs effort until the lifter picks otherwise (`effortModeFor`).
  * Foundations and the beginner home plans (3 and 4 days) send every working set
  * to failure, so they ask in plain words; Progression and the 5-day home plan
