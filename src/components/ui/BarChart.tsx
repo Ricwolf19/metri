@@ -11,7 +11,7 @@ import { ChartReadout } from './ChartReadout';
 import { CONTROL_FONT_SCALE } from './typography';
 import { useChartScrub } from './useChartScrub';
 
-export type BarDatum = {
+type BarDatum = {
   /** Under the bar, short ("3 Nov", "Jun"). */
   label: string;
   value: number;
