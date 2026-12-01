@@ -202,7 +202,9 @@ describe('ExerciseCard', () => {
 
     it('has no such hint where the weight is needed', async () => {
       await card({ facts: { equipment: 'other', unilateral: false }, sets: [] });
-      expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBeUndefined();
+      expect(screen.getByLabelText('Weight (kg)').props.accessibilityHint).toBe(
+        'Opens the keyboard to type it',
+      );
     });
   });
 
@@ -213,9 +215,11 @@ describe('ExerciseCard', () => {
       settings.setWeightStep(2.5);
       const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
       await card({ facts: { equipment: 'other', unilateral: false }, sets: [] });
-      await fireEvent.changeText(screen.getByLabelText('Weight (kg)'), '20');
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg)' }));
+      await fireEvent.changeText(screen.getByLabelText('Exact weight'), '20');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
       await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg) +2,5' }));
-      expect(screen.getByLabelText('Weight (kg)').props.value).toBe('22,5');
+      expect(screen.getByRole('button', { name: 'Weight: 22,5 kg' })).toBeTruthy();
       expect(announce).toHaveBeenLastCalledWith('Weight: 22,5 kg');
       announce.mockRestore();
     });
@@ -296,7 +300,7 @@ describe('ExerciseCard', () => {
       expect(liveReps.props.editable).toBe(false);
       expect(disabled(liveReps)).toBe(true);
       expect(disabled(liveCheck)).toBe(true);
-      expect(disabled(screen.getByRole('button', { name: 'Skip set' }))).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Skip set 3' }))).toBe(true);
       expect(disabled(screen.getByRole('button', { name: 'Edit set 2' }))).toBe(true);
       expect(disabled(screen.getByRole('button', { name: 'Skip exercise' }))).toBe(true);
       expect(disabled(screen.getByRole('button', { name: 'Alternatives' }))).toBe(true);
@@ -530,6 +534,84 @@ describe('ExerciseCard', () => {
     it('never hints in a session with no program', async () => {
       await renderWithProviders(<Session templateId={null} />);
       expectOff();
+    });
+  });
+
+  // Owner's call (2026-12-01): no keyboard in the row for the weight.
+  describe('the weight field', () => {
+    const BAR = { equipment: 'barbell' as const, unilateral: false };
+    const onTwenties: LoadDetail = { kind: 'barbell', barKg: 20, platesKg: [20] };
+
+    it('types a plain weight in the sheet, focused there, and logs it as typed', async () => {
+      await card({ facts: { equipment: 'bodyweight', unilateral: false }, sets: [] });
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg)' }));
+      // The sheet opens on its typed field, the plates under it: typed with a
+      // decimal comma, 12.5 is a 10 and a 2.5, and a 5 on top makes 17.5.
+      await fireEvent.changeText(screen.getByLabelText('Exact weight'), '12,5');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add one 5 kg plate' }));
+      expect(screen.getByLabelText('Exact weight').props.value).toBe('17.5');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      expect(screen.getByRole('button', { name: 'Weight: 17.5 kg' })).toBeTruthy();
+      await fireEvent.changeText(screen.getByLabelText('Reps'), '10');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      expect(mockLogSet).toHaveBeenCalledWith(
+        expect.objectContaining({ weightKg: 17.5, reps: 10, load: null }),
+      );
+    });
+
+    // The sheet names it "Exact weight": the check used to snap a typed
+    // kettlebell to the half.
+    it('logs a kettlebell as typed in the sheet, never snapped', async () => {
+      await card({ facts: { equipment: 'kettlebell', unilateral: false }, sets: [] });
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg)' }));
+      await fireEvent.changeText(screen.getByLabelText('Exact weight'), '13.37');
+      await fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
+      await fireEvent.changeText(screen.getByLabelText('Reps'), '10');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      expect(mockLogSet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weightKg: 13.37,
+          load: { kind: 'dumbbell', perHandKg: 13.37, hands: 1 },
+        }),
+      );
+    });
+
+    it('reads a bar as its kit and the plates on each side, in words', async () => {
+      await card({ facts: BAR, sets: [set('b1', 1, 60, onTwenties)] });
+      expect(screen.getByRole('button', { name: 'Weight: 60 kg' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Bar · 20 kg' })).toBeTruthy();
+      expect(screen.getByText(/^Each side: 20 kg$/)).toBeTruthy();
+      // The kit opens the sheet, where the bar is chosen.
+      await fireEvent.press(screen.getByRole('button', { name: 'Bar · 20 kg' }));
+      expect(screen.getByRole('button', { name: '20 kg', selected: true })).toBeTruthy();
+    });
+
+    // The bar's ± change the number in place: no sheet, and the plates follow.
+    it('steps from the docked bar without opening anything', async () => {
+      settings.setWeightStep(2.5);
+      await card({ facts: BAR, sets: [set('b1', 1, 60, onTwenties)] });
+      await fireEvent.press(screen.getByRole('button', { name: 'Weight (kg) +2.5' }));
+      expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Weight: 65 kg' })).toBeTruthy();
+      expect(screen.getByText(/^Each side: 20 \+ 2\.5 kg$/)).toBeTruthy();
+    });
+
+    it('re-asks a machine how it is loaded from its kit', async () => {
+      const sled: LoadDetail = { kind: 'barbell', barKg: 40, platesKg: [] };
+      await card({
+        facts: { equipment: 'machine', unilateral: false },
+        loadSetting: { load: sled } as Props['loadSetting'],
+        sets: [],
+      });
+      await fireEvent.press(screen.getByRole('button', { name: 'Sled · 40 kg' }));
+      expect(screen.getByText('How is this machine loaded?')).toBeTruthy();
+    });
+
+    it('names a pair of dumbbells, never doubling the number', async () => {
+      await card();
+      expect(screen.getByRole('button', { name: 'Weight: 22.5 kg' })).toBeTruthy();
+      expect(screen.getByText('Each dumbbell')).toBeTruthy();
+      expect(screen.queryByText(/45 kg/)).toBeNull();
     });
   });
 

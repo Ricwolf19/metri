@@ -1,34 +1,41 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { DumbbellIcon } from '@/components/icons';
 import { UnitSuffix } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
-import { useTheme } from '@/theme/theme-context';
 
 type Props = {
-  /** The total, in the display unit; empty until a load is picked. */
+  /** The total (or ONE dumbbell), in the display unit; empty until there is one. */
   value: string;
   unitLabel: string;
   onPress: () => void;
+  /** What the tap opens, for a screen reader; an optional weight says it may stay empty. */
+  hint: string;
   /** Shown but not pressable (another set of the exercise is being corrected). */
   disabled?: boolean;
 };
 
 /**
- * The weight field of an exercise loaded with plates, a pin stack or rack
- * dumbbells: not a keyboard but the load sheet, so the number is one the rack
- * can build — the prefill arrives as plates, and a change is a plate, a pin or
- * a dumbbell — unless the lifter typed it into the sheet's "Exact weight" on
- * purpose. Same box as `SetInput` (the reps field sits beside it), with the
- * dumbbell glyph saying where a tap leads. Empty, it is an empty box like
- * `SetInput`'s: no stand-in text ("Pick the load" never fit beside the reps,
- * owner's report 2026-12-01); its spoken name still says what it wants.
+ * The live row's weight field, in every mode: not a keyboard but the load
+ * sheet (owner's call, 2026-12-01: no keyboard in the row for the weight).
+ * Where the load is picked — plates, a pin, a rack dumbbell — the sheet builds
+ * a number the gym holds; where it is typed — the load added to body weight, a
+ * band, a kettlebell, a plain total — the sheet opens on its field with the
+ * keyboard up and the plates under it. The bar's ± change the number without
+ * opening anything. It looks exactly like the reps field beside it (`SetInput`:
+ * the number on the left, the unit in its own box) with nothing inside it but
+ * the number: empty, it is an empty box, its spoken name still says what it
+ * wants.
  */
-export const LoadPickerField = ({ value: draft, unitLabel, onPress, disabled = false }: Props) => {
+export const LoadPickerField = ({
+  value: draft,
+  unitLabel,
+  onPress,
+  hint,
+  disabled = false,
+}: Props) => {
   const t = useT();
-  const { info, muted } = useTheme();
   // Written like the field it stands in for: the lifter's decimal separator.
   const value = useNumberFormat().field(draft);
   const empty = value === '';
@@ -37,17 +44,20 @@ export const LoadPickerField = ({ value: draft, unitLabel, onPress, disabled = f
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={`${t('training.weight')}: ${empty ? t('training.pickLoad') : `${value} ${unitLabel}`}`}
-      accessibilityHint={t('training.pickLoadHint')}
-      className="min-h-12 flex-row items-stretch overflow-hidden rounded-field border border-info/40 bg-ink-900 active:bg-ink-850"
+      accessibilityLabel={
+        empty
+          ? `${t('training.weight')} (${unitLabel})`
+          : `${t('training.weight')}: ${value} ${unitLabel}`
+      }
+      accessibilityHint={hint}
+      className="min-h-12 flex-row items-stretch overflow-hidden rounded-field border border-ink-500 bg-ink-900 active:bg-ink-850"
     >
-      <View className="min-w-0 flex-1 flex-row items-center gap-2 px-2.5 py-2">
-        <DumbbellIcon color={empty ? muted : info} size={16} />
+      <View className="min-w-0 flex-1 justify-center px-2.5 py-2">
         {empty ? null : (
           <Text
             numberOfLines={1}
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="min-w-0 flex-1 text-base tabular-nums text-ink-50"
+            className="text-base tabular-nums text-ink-50"
           >
             {value}
           </Text>

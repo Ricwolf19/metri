@@ -35,7 +35,7 @@ import { lbToKg } from '@/features/bmr/calc';
 import { useI18n, useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
-import { formatNumber, parseDecimal, parseInteger, roundHalf, snapTo } from '@/lib/numbers';
+import { formatNumber, parseDecimal, parseInteger, snapTo } from '@/lib/numbers';
 import type { Units } from '@/lib/storage';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
@@ -50,7 +50,6 @@ import { nextRung, stepAlong } from '../ladder';
 import {
   clampInput,
   deriveLoad,
-  hasLoadDetail,
   exerciseHands,
   isPair,
   kgToUnit,
@@ -68,6 +67,7 @@ import {
   type LoadDetail,
   type MachineKind,
 } from '../load';
+import { loadSummary } from '../load-summary';
 import type { MuscleIndex } from '../muscle-load';
 import { exerciseHeads, muscleHeadKey } from '../muscles';
 import { sideFieldFromTotal, sideStep, totalFromSide } from '../plate-math';
@@ -353,6 +353,10 @@ export const ExerciseCard = ({
   // what the row asks for, so the card asks first.
   const needsMachineKind =
     facts?.equipment === 'machine' && machineLoadKind(loadSetting?.load) === null;
+  // Everything else is typed — the load added to body weight, a band, a
+  // kettlebell, a plain total — in the sheet, which opens on its field with the
+  // keyboard up: the row's weight field raises no keyboard in any mode.
+  const typed = !picker && !needsMachineKind;
   // Which planned row a logged set sits on (skipped ordinals shift the rest
   // down), and the live row: the first ordinal neither skipped nor logged. Its
   // ordinal moves (a deleted set, a restored skip) but its draft key does not,
@@ -471,30 +475,21 @@ export const ExerciseCard = ({
     });
   };
   /**
-   * The number the row itself produced, onto what exists: a side it stepped
-   * (±) to the smallest plate, a typed dumbbell (a kettlebell) to the half; the
-   * total of a stack or a plain number is left as typed. Silent — this IS the
-   * rounding the lifter expects, not a correction. A side DERIVED from a total
-   * is never snapped: the sheet's (an exact weight off the plates included),
-   * a seed's or a correction's total is logged exactly as it reads.
+   * The number the row itself produced, onto what exists: a side the ± stepped
+   * to the smallest plate. Silent — this IS the rounding the lifter expects,
+   * not a correction. Nothing else is snapped: a side DERIVED from a total —
+   * the sheet's, a seed's, a correction's — and any number typed in the sheet
+   * (a kettlebell's, a plain total, an exact weight) is logged exactly as it
+   * reads, the field being named "Exact weight" there.
    */
   const snapDraft = (key: DraftKey) => {
+    if (!perSide) return;
     const draft = freshDraft(key);
-    if (perSide) {
-      if (draft.side === undefined) return;
-      const side = parseDecimal(draft.side);
-      if (side == null) return;
-      const snapped = snapTo(side, sideStep(unit));
-      if (snapped !== side) setSide(key, formatNumber(snapped));
-      return;
-    }
-    // A typed dumbbell snaps to the half; one picked off the rack is already real.
-    if (inputMode.mode === 'perHand' && !rackPicked) {
-      const w = parseDecimal(draft.weight);
-      if (w == null) return;
-      const snapped = roundHalf(w);
-      if (snapped !== w) patchDraft(key, { weight: formatNumber(snapped) });
-    }
+    if (draft.side === undefined) return;
+    const side = parseDecimal(draft.side);
+    if (side == null) return;
+    const snapped = snapTo(side, sideStep(unit));
+    if (snapped !== side) setSide(key, formatNumber(snapped));
   };
 
   const setExtraRows = (n: number) =>
@@ -554,7 +549,7 @@ export const ExerciseCard = ({
    * it (`readWithEffort`) instead of refusing.
    */
   const readDraft = (key: DraftKey, wantsEffort: boolean) => {
-    // The check is tapped without leaving the field, so the blur snap runs here too.
+    // A side the ± stepped lands on the plates as the set is logged.
     snapDraft(key);
     const draft = freshDraft(key);
     // Bodyweight and band sets may leave it empty: nothing added logs as 0.
@@ -844,64 +839,30 @@ export const ExerciseCard = ({
   ]);
   useImperativeHandle(controlsRef, () => ({ bump, pickEffort: () => void pickEffort() }));
 
-  const detailActive = hasLoadDetail(loadSetting);
-  /** What the number in the row means when it is not simply the total, and how it is built. */
-  const rowCaption = (draft: RowDraft): { text: string | null; breakdown: LoadDetail | null } => {
-    const value = parseDecimal(draft.weight);
-    if (value == null) return { text: null, breakdown: null };
-    // The number IS one dumbbell, pair or not: no breakdown to draw under it.
-    const dumbbell = draft.load?.kind === 'dumbbell' || loadSetting?.load?.kind === 'dumbbell';
-    const breakdown = dumbbell ? null : (draft.load ?? null);
-    // The picker field shows the total, so the line under it reads per side
-    // (one post has no sides: its tag already says the plates go on once).
-    if (perSide && !dumbbell)
-      return {
-        text:
-          perSide.sides === 2
-            ? t('load.perSideCaption', { value: nf.field(sideOf(draft)), unit })
-            : null,
-        breakdown,
-      };
-    // "Per side" only where the number IS one side's: a split squat's pair
-    // loads its working leg with both dumbbells.
-    if (facts?.unilateral && !(dumbbell && hands === 2))
-      return {
-        text: t('load.perSideCaption', { value: nf.field(draft.weight), unit }),
-        breakdown,
-      };
-    return { text: null, breakdown };
-  };
-  /** The per-side field for `ActiveSetRow`, on plate-loaded rows only. */
-  const sideInputFor = (key: DraftKey, draft: RowDraft) =>
-    perSide
-      ? {
-          baseLabel: nf.num(baseInUnit, { maxDecimals: 2 }),
-          sides: perSide.sides,
-          value: sideOf(draft),
-          onChange: (text: string) => setSide(key, text),
-        }
-      : undefined;
   const machineKind = facts?.equipment === 'machine' ? machineLoadKind(loadSetting?.load) : null;
-  // A stack has no base to name, so the row's tag says what it is; any machine's tag re-opens the choice.
-  const kindTag = machineKind === 'stack' ? t('training.stackTag') : undefined;
+  // Any machine's kit re-opens the choice of how it is loaded.
   const onChangeKind = machineKind ? () => setKindOpen(true) : undefined;
   /** What the live row and a correction share: the draft under `key`, how its load reads, the sheet. */
   const draftRowProps = (key: DraftKey) => {
     const draft = draftFor(key);
-    const cap = rowCaption(draft);
     return {
       draft,
       unit,
       onChange: (patch: Partial<RowDraft>) => patchDraft(key, patch),
-      onOpenCalculator: () => openCalc(key),
-      detailActive,
-      caption: cap.text,
-      breakdown: cap.breakdown,
-      side: sideInputFor(key, draft),
-      onBlurWeight: () => snapDraft(key),
-      kindTag,
+      onOpenLoad: () => openCalc(key),
+      typed,
+      summary: loadSummary({
+        mode: inputMode,
+        equipment: facts?.equipment ?? null,
+        setting: loadSetting?.load,
+        draft,
+        hands,
+        unilateral: !!facts?.unilateral,
+        unit,
+        style: nf.style,
+        t,
+      }),
       onChangeKind,
-      picker,
       // An empty weight logs as 0 here: a screen reader hears that it may stay empty.
       weightHint: weightOptional(facts?.equipment)
         ? t(
@@ -1174,6 +1135,7 @@ export const ExerciseCard = ({
               locked={correcting}
               onConfirm={() => void confirm()}
               onSkip={row ? skipSet : undefined}
+              skipLabel={t('training.skipSetN', { n: i + 1 })}
               onRemove={
                 row
                   ? undefined
@@ -1234,7 +1196,9 @@ export const ExerciseCard = ({
         equipment={facts?.equipment ?? null}
         hands={hands}
         workoutLogId={workoutLogId}
-        preferMode={needsMachineKind ? 'machine' : undefined}
+        // A machine not yet described offers its stack first; a kit nobody named
+        // opens on the plain number its row holds, not on a bar.
+        preferMode={needsMachineKind ? 'machine' : typed ? 'none' : undefined}
         onApply={({ row, save }) => {
           // `side` is dropped on purpose: the sheet may have changed the base,
           // and the row re-splits the total over the base it renders with.

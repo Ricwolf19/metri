@@ -207,9 +207,6 @@ export const unstackPlates = (stack: PlateStack[]): number[] =>
     .flatMap(({ plate, count }) => Array.from({ length: count }, () => plate))
     .sort((a, b) => b - a);
 
-export const hasLoadDetail = (setting: { load?: LoadDetail | null } | null | undefined): boolean =>
-  !!setting?.load;
-
 /**
  * Catalog exercises that hold ONE dumbbell in both hands — the seated French
  * press, the goblet squat, the pullover: the number is the whole load, never

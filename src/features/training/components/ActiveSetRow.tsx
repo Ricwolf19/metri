@@ -1,35 +1,17 @@
 import { Pressable, Text, View } from 'react-native';
 
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  DumbbellIcon,
-  SkipIcon,
-  TrashIcon,
-  XIcon,
-} from '@/components/icons';
+import { CheckIcon, SkipIcon, TrashIcon, XIcon } from '@/components/icons';
 import { ScrollRow } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
 import { useTheme } from '@/theme/theme-context';
 
-import type { LoadDetail } from '../load';
+import type { LoadSummary } from '../load-summary';
 import type { RowDraft } from '../workout-drafts';
-import { LoadBreakdown } from './LoadBreakdown';
 import { LoadPickerField } from './LoadPickerField';
+import { LoadSummaryLine } from './LoadSummaryLine';
 import { SetInput } from './SetInput';
 import { SetSuggestionLine, type SuggestionLine } from './SetSuggestionLine';
-
-/** A plate-loaded row: the field holds the weight PER SIDE; the base is a tag. */
-type SideInput = {
-  /** The bar or sled weight in the display unit, as the tag shows it. */
-  baseLabel: string;
-  /** 2 = per side (two horns), 1 = every plate on one post. */
-  sides: 1 | 2;
-  value: string;
-  onChange: (text: string) => void;
-};
 
 type Props = {
   label: string;
@@ -38,41 +20,37 @@ type Props = {
   unit: Units;
   onChange: (patch: Partial<RowDraft>) => void;
   onConfirm: () => void;
+  /**
+   * The load sheet, on this row's draft: the weight field opens it in every
+   * mode (no keyboard in the row for the weight), and so does a bar's or a
+   * cable's kit.
+   */
+  onOpenLoad: () => void;
+  /**
+   * The weight is typed rather than picked (the load added to body weight, a
+   * band, a kettlebell, a plain total): the sheet opens on its field, keyboard
+   * up. Only what the field says it opens changes.
+   */
+  typed?: boolean;
+  /** What the number is loaded on and what makes it up (`loadSummary`). */
+  summary?: LoadSummary | null;
+  /** A machine's kit re-asks how it is loaded (plates per side, one post, stack). */
+  onChangeKind?: () => void;
   onRemove?: () => void;
   /** What the X does here, for screen readers: drop an extra row, or stop a correction. */
   removeLabel?: string;
   /** Mark this planned set as missed and move on (the card confirms first). */
   onSkip?: () => void;
+  /** "Skip set 2", for screen readers. */
+  skipLabel?: string;
   /**
-   * A correction only: the trash where the live row keeps Skip set, so the
-   * check stays under the thumb. A tap; the card asks in a dialog, whose
-   * full-size hold deletes (a hold on a glyph among inputs was too small).
+   * A correction only: the trash where the live row keeps Skip set. A tap; the
+   * card asks in a dialog, whose full-size hold deletes (a hold on a glyph
+   * among inputs was too small).
    */
   onDelete?: () => void;
   /** "Delete set 2", for screen readers. */
   deleteLabel?: string;
-  onOpenCalculator?: () => void;
-  /** A load detail is saved for this exercise: the sheet icon says so in `info`. */
-  detailActive?: boolean;
-  /** Per-hand / total, or how the load is built — the row stays a plain number. */
-  caption?: string | null;
-  /** The detail the row currently describes, drawn as one compact line. */
-  breakdown?: LoadDetail | null;
-  /** Present on plate-loaded exercises: the weight field takes the per-side number. */
-  side?: SideInput;
-  /** The weight field lost focus: the card snaps the number onto the rack. */
-  onBlurWeight?: () => void;
-  /** A stack machine's tag (there is no base to name); plate rows derive theirs from `side`. */
-  kindTag?: string;
-  /** On a machine the tag is the way to re-choose plates / one post / stack. */
-  onChangeKind?: () => void;
-  /**
-   * Plates, a pin stack or rack dumbbells: the weight is picked in the load
-   * sheet (or typed there as an exact weight), never typed in the row. The
-   * field shows the total and opens the sheet; the separate calculator button
-   * goes (the field IS the button).
-   */
-  picker?: boolean;
   /**
    * Another set of the exercise is open for a correction: this row stays in
    * view, dimmed, and none of its controls take input until that correction
@@ -91,20 +69,30 @@ type Props = {
 };
 
 /**
- * The set being filled, on four lines. The header is ONE uppercase mono line
- * ("SET 1 | 12 REPS @ FAILURE") that scrolls sideways rather than wrapping or
- * clipping: a long Spanish target still reads whole, and the row keeps its
- * height so the fields never move under the thumb. On the live row the
+ * Around a header glyph: a 44 dp target whose margins give back what it takes
+ * beyond the header's one text line — into the row's top padding (`pt-2.5`)
+ * and the gap under the header (`mb-2.5`), never past the row or onto the
+ * line below — so the fields never move.
+ */
+const CORNER = '-my-2.5 h-11 w-11 shrink-0 items-center justify-center rounded-full';
+
+/**
+ * The set being filled. The header is ONE uppercase mono line ("SET 1 | 12
+ * REPS @ FAILURE") that scrolls sideways rather than wrapping or clipping, and
+ * its top-right corner holds what takes the set out of the plan, as glyphs:
+ * Skip on the live row ("Skip set 2"), the trash and the X that stops a
+ * correction, the X that drops an extra row — one place for all of them
+ * (owner's call, 2026-12-01: the labelled Skip set between the data and the
+ * check cluttered the line the thumb works on). On the live row the
  * suggestion follows — a hint the lifter takes with Use, never a fill. Then
- * the two number fields with nothing beside them. Then the action line: the base
- * weight, the derived total and its plate breakdown on the left as ONE
- * sideways-scrolling line of fixed height (the data never grows the row, so
- * the check stays where the thumb left it from set to set), Skip set in the
- * middle (a correction holds its delete there instead), the calculator and
- * the check on the right. No placeholders: the header names the target, and a
- * grey number in an empty field read as one already typed. One line for everything
- * clipped "132.5" behind a base prefix and an arrow on a phone. The ± / effort
- * controls are the session's docked bar (`SessionControlBar`), driving this row.
+ * the two number fields, full width, the unit or REPS in its own box: the
+ * weight is never typed here but opens the load sheet in every mode, the
+ * docked bar's ± step it in place. Last, the load summary (`LoadSummaryLine`:
+ * the kit as a labelled control, the plates on each side in words) and the
+ * check, 44 dp, at the same height in every mode. No placeholders: the header
+ * names the target, and a grey number in an empty field read as one already
+ * typed. The ± / effort controls are the session's docked bar
+ * (`SessionControlBar`), driving this row.
  */
 export const ActiveSetRow = ({
   label,
@@ -113,29 +101,28 @@ export const ActiveSetRow = ({
   unit,
   onChange,
   onConfirm,
+  onOpenLoad,
+  typed = false,
+  summary = null,
+  onChangeKind,
   onRemove,
   removeLabel,
   onSkip,
+  skipLabel,
   onDelete,
   deleteLabel,
-  onOpenCalculator,
-  detailActive = false,
-  caption,
-  breakdown,
-  side,
-  onBlurWeight,
-  kindTag,
-  onChangeKind,
-  picker = false,
   locked = false,
   suggestion = null,
   weightHint,
 }: Props) => {
   const t = useT();
-  const { brandContrast, muted, info, danger } = useTheme();
-  const tag = side
-    ? t(side.sides === 1 ? 'training.platesTag' : 'training.baseTag', { n: side.baseLabel, unit })
-    : (kindTag ?? null);
+  const { brandContrast, muted, danger } = useTheme();
+  const kitPress =
+    summary?.action === 'kind'
+      ? onChangeKind
+      : summary?.action === 'sheet'
+        ? onOpenLoad
+        : undefined;
 
   return (
     // Dims as a whole while locked, so it stays a view of its own (AGENTS.md:
@@ -143,11 +130,11 @@ export const ActiveSetRow = ({
     <View
       collapsable={false}
       className={[
-        'rounded-field border border-brand/40 bg-ink-850 px-3 py-2',
+        'rounded-field border border-brand/40 bg-ink-850 px-3 pb-2 pt-2.5',
         locked ? 'opacity-40' : '',
       ].join(' ')}
     >
-      <View className="mb-2 flex-row items-center gap-2">
+      <View className="mb-2.5 flex-row items-center">
         <View className="min-w-0 flex-1">
           <ScrollRow className="items-center pr-2" surface="sunken">
             <Text
@@ -159,19 +146,37 @@ export const ActiveSetRow = ({
             </Text>
           </ScrollRow>
         </View>
-        {/* A 31.5 dp disc (`h-9`: rem is 14) plus a 4 dp slop; the negative
-            margins keep the header one text line tall, so the fields below
-            never move. */}
+        {onSkip ? (
+          <Pressable
+            onPress={onSkip}
+            disabled={locked}
+            accessibilityRole="button"
+            accessibilityLabel={skipLabel ?? t('training.skipSet')}
+            className={`${CORNER} active:bg-ink-700`}
+          >
+            <SkipIcon color={muted} size={18} />
+          </Pressable>
+        ) : null}
+        {onDelete ? (
+          <Pressable
+            onPress={onDelete}
+            disabled={locked}
+            accessibilityRole="button"
+            accessibilityLabel={deleteLabel}
+            className={`${CORNER} active:bg-red-500/15`}
+          >
+            <TrashIcon color={danger} size={18} />
+          </Pressable>
+        ) : null}
         {onRemove ? (
           <Pressable
             onPress={onRemove}
             disabled={locked}
-            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel={removeLabel ?? t('training.removeSet')}
-            className="-my-2.5 -mr-2 h-9 w-9 items-center justify-center rounded-full active:bg-ink-700"
+            className={`${CORNER} active:bg-ink-700`}
           >
-            <XIcon color={muted} size={14} />
+            <XIcon color={muted} size={16} />
           </Pressable>
         ) : null}
       </View>
@@ -186,30 +191,13 @@ export const ActiveSetRow = ({
       ) : null}
       <View className="flex-row items-center gap-2">
         <View className="flex-1">
-          {picker && onOpenCalculator ? (
-            <LoadPickerField
-              value={draft.weight}
-              unitLabel={unit}
-              onPress={onOpenCalculator}
-              disabled={locked}
-            />
-          ) : (
-            <SetInput
-              value={side ? side.value : draft.weight}
-              onChangeText={side ? side.onChange : (weight) => onChange({ weight })}
-              onBlur={onBlurWeight}
-              disabled={locked}
-              unitLabel={unit}
-              keyboardType="decimal-pad"
-              maxLength={6}
-              accessibilityLabel={
-                side
-                  ? `${t(side.sides === 1 ? 'training.plates' : 'training.perSide')} (${unit})`
-                  : `${t('training.weight')} (${unit})`
-              }
-              accessibilityHint={weightHint}
-            />
-          )}
+          <LoadPickerField
+            value={draft.weight}
+            unitLabel={unit}
+            onPress={onOpenLoad}
+            disabled={locked}
+            hint={weightHint ?? t(typed ? 'training.typeWeightHint' : 'training.pickLoadHint')}
+          />
         </View>
         <View className="flex-1">
           <SetInput
@@ -223,94 +211,20 @@ export const ActiveSetRow = ({
           />
         </View>
       </View>
-      <View className="mt-2 flex-row items-center gap-2">
-        <View className="min-h-11 min-w-0 flex-1 justify-center">
-          {tag || caption || breakdown ? (
-            <ScrollRow className="items-center gap-x-1.5" surface="sunken">
-              {tag ? (
-                <Pressable
-                  onPress={onChangeKind}
-                  disabled={!onChangeKind || locked}
-                  accessibilityRole={onChangeKind ? 'button' : undefined}
-                  accessibilityHint={onChangeKind ? t('training.loadKindHint') : undefined}
-                  className="min-h-11 flex-row items-center gap-0.5"
-                >
-                  <Text
-                    numberOfLines={1}
-                    maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                    className={[
-                      'font-mono-medium text-[10px] uppercase tracking-wider',
-                      onChangeKind ? 'text-ink-300 underline' : 'text-ink-400',
-                    ].join(' ')}
-                  >
-                    {tag}
-                  </Text>
-                  {onChangeKind ? <ChevronDownIcon color={muted} size={12} /> : null}
-                </Pressable>
-              ) : null}
-              {tag && (caption || breakdown) ? (
-                <Text className="text-xs text-ink-600">·</Text>
-              ) : null}
-              {caption ? (
-                <Text numberOfLines={1} className="text-xs text-ink-400">
-                  {caption}
-                </Text>
-              ) : null}
-              {caption && breakdown ? <Text className="text-xs text-ink-600">·</Text> : null}
-              {breakdown ? <LoadBreakdown load={breakdown} unit={unit} /> : null}
-            </ScrollRow>
-          ) : null}
-        </View>
-        {onSkip ? (
-          <Pressable
-            onPress={onSkip}
-            disabled={locked}
-            accessibilityRole="button"
-            accessibilityLabel={t('training.skipSet')}
-            className="min-h-11 shrink-0 items-center justify-center gap-0.5 rounded-field px-2"
-          >
-            <SkipIcon color={muted} size={16} />
-            <Text
-              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-              className="text-[10px] font-sans-semibold text-ink-400"
-            >
-              {t('training.skipSet')}
-            </Text>
-          </Pressable>
-        ) : null}
-        {onDelete ? (
-          <Pressable
-            onPress={onDelete}
-            disabled={locked}
-            accessibilityRole="button"
-            accessibilityLabel={deleteLabel}
-            className="h-11 w-11 shrink-0 items-center justify-center rounded-field active:bg-ink-700"
-          >
-            <TrashIcon color={danger} size={18} />
-          </Pressable>
-        ) : null}
-        {onOpenCalculator && !picker ? (
-          <Pressable
-            onPress={onOpenCalculator}
-            disabled={locked}
-            accessibilityRole="button"
-            accessibilityLabel={t('training.calculatorTitle')}
-            className={[
-              'h-11 w-11 shrink-0 items-center justify-center rounded-field border',
-              detailActive ? 'border-info/40 bg-info/10' : 'border-ink-700 bg-ink-800',
-            ].join(' ')}
-          >
-            <DumbbellIcon color={detailActive ? info : muted} size={18} />
-          </Pressable>
-        ) : null}
+      <View className="mt-2 flex-row items-start gap-2">
+        {summary ? (
+          <LoadSummaryLine summary={summary} onPress={kitPress} disabled={locked} />
+        ) : (
+          <View className="flex-1" />
+        )}
         <Pressable
           onPress={onConfirm}
           disabled={locked}
           accessibilityRole="button"
           accessibilityLabel={t('training.addSet')}
-          className="h-11 w-12 shrink-0 items-center justify-center rounded-field bg-brand"
+          className="h-11 w-11 shrink-0 items-center justify-center rounded-field bg-brand"
         >
-          <CheckIcon color={brandContrast} size={22} />
+          <CheckIcon color={brandContrast} size={20} />
         </Pressable>
       </View>
     </View>

@@ -14,7 +14,6 @@ import {
   exerciseHands,
   deriveLoad,
   describeLoad,
-  hasLoadDetail,
   kgToUnit,
   loadFromSide,
   loadModesFor,
@@ -296,8 +295,6 @@ describe('reconcileLoad', () => {
       expect(hands(id, true)).toBe(2);
     expect(hands('kettlebell-swing', false, 'kettlebell')).toBe(1);
     expect(hands('kettlebell-goblet-squat', false, 'kettlebell')).toBe(1);
-    expect(hasLoadDetail({ load: dumbbells })).toBe(true);
-    expect(hasLoadDetail(null)).toBe(false);
   });
 });
 

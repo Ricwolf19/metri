@@ -526,7 +526,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   placeholder, which is also its spoken name. **Nor does any other control draw stand-in text
   while empty** (owner's report 2026-12-01: "Pick the load" in the weight field was never fully
   shown): an empty control is an empty box. The sweep that day took it out of `LoadPickerField`
-  (the glyph and the unit stay; "Weight: Pick the load" is still its spoken name), `Select` and
+  (the unit stays; its dumbbell glyph went later that day, owner's call: the number alone;
+  empty, its spoken name is "Weight (kg)"), `Select` and
   `ControlledSelect` (no `placeholder` prop: "—" on a new exercise's equipment is now its hint,
   "Optional: …") and `TagPicker` (no `placeholder` prop: "Pick at least one muscle" is its
   `hint`), and the never-drawn "Pick a time" of `StartTimeField`, whose value is always a time.
@@ -783,11 +784,12 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   report: interaction on every set at once was confusing, the live row's load picker opened the
   sheet on the correction, and a second pencil dropped the first correction's draft. The load
   sheet seeds from and applies to the row that opened it, never "whichever row has focus". The
-  correction is where a set is deleted: a trash glyph with a 44 dp target in the Skip-set slot
+  correction is where a set is deleted: a trash glyph with a 44 dp target in the header's
+  corner — where the live row keeps its Skip glyph, beside the X that stops the correction —
   opens a dialog naming the set ("Delete set 2?", one line on what it costs), whose full-size
-  hold deletes (`confirmDeleteEditing`; owner's call, 2026-12-01: a `ghost` hold on the bare
-  glyph among the row's inputs was too small a target). The row itself and its check disc are
-  not buttons.
+  hold deletes (`confirmDeleteEditing`; owner's calls, 2026-12-01: a `ghost` hold on the bare
+  glyph among the row's inputs was too small a target, then one corner for every way out of
+  the set). A logged row itself and its check disc are not buttons.
   Deleting the set the live row steps back onto hands it the correction's values, effort cleared
   (`liveAfterDelete`). The live draft is keyed per slot (`liveDraftKey`), never by ordinal — an
   ordinal key re-seeded the row from the prefill after a delete or a restored skip and orphaned
@@ -810,20 +812,24 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `json_extract(load, '$.hands')`) — only two dumbbells double the number; records, the
   estimate, the suggestion and prefill stay on `weight_kg` (a dumbbell PR is "the 30s"). Pre-upgrade dumbbell
   rows carry no detail and count ×1, so a lifter's weekly volume steps up the week they start
-  using the sheet — accepted, no migration. **The live row's INPUT is not always the total**
-  (`rowInputMode`): on a bar, or a machine the lifter marked as plate-loaded, the field takes the
-  weight PER SIDE beside a fixed base prefix and the total is derived (`RowDraft.weight` stays
-  the total, `RowDraft.side` is presentation); dumbbells take one dumbbell; the rest take the
-  total — a band (`equipment` `band`) too: its number is the band's rating, a plain number like
-  bodyweight's (`LOAD_KIND_FOR.band` is null; typed `other`, the sheet offered it bar, pins and
-  dumbbells). On both the field may stay EMPTY and the set logs 0 (`weightOptional`), and its
-  screen-reader hint says so (`training.weightOptionalBody` / `…Band`): the check
-  refused a pull-up with nothing added, which is a whole set. Every change to the number — typing AND the ± buttons — re-derives the detail through
-  `deriveLoad` (plates split greedily onto the rack, a stack total onto its pin), so a bump never
-  drops the plates; the sheet is the one caller that hands its own `load`. A side the row
-  itself stepped snaps to 0.25 kg / 0.5 lb and a typed dumbbell (a kettlebell) to .5 on blur
-  and on confirm; a side DERIVED from a total — the sheet's, a seed's, a correction's — never
-  snaps, so an exact 101.3 is logged as 101.3, not 101.5; a correction seeds the logged number to
+  using the sheet — accepted, no migration. **The live row's weight field is never typed**
+  (owner's call, 2026-12-01: "no keyboard in the row for weight"): it shows the TOTAL — or ONE
+  dumbbell — and a tap opens the load sheet in every mode (`LoadPickerField`); the docked bar's
+  ± change it in place, opening nothing. What the number MEANS still follows `rowInputMode`: on a
+  bar, or a machine the lifter marked as plate-loaded, the ± step the weight PER SIDE and the
+  total follows (`RowDraft.weight` stays the total, `RowDraft.side` the stepped side); dumbbells
+  step one dumbbell; the rest step the total — a band (`equipment` `band`) too: its number is
+  the band's rating, a plain number like bodyweight's (`LOAD_KIND_FOR.band` is null; typed
+  `other`, the sheet offered it bar, pins and dumbbells). On both the weight may stay EMPTY and
+  the set logs 0 (`weightOptional`), and the field's screen-reader hint says so
+  (`training.weightOptionalBody` / `…Band`): the check refused a pull-up with nothing added,
+  which is a whole set. Every change to the number but the sheet's — the ± and the suggestion's
+  Use — re-derives the detail through `deriveLoad` (plates split greedily onto the rack, a stack
+  total onto its pin), so a bump never drops the plates; the sheet is the one caller that hands
+  its own `load`. A side the ± stepped snaps to 0.25 kg / 0.5 lb on confirm, and nothing else
+  snaps: a side DERIVED from a total — the sheet's, a seed's, a correction's — and any number
+  typed in the sheet, a kettlebell's included (it snapped to .5 while the row typed it), is
+  logged exactly as it reads, so an exact 101.3 is logged as 101.3, not 101.5; a correction seeds the logged number to
   the cent, never a display rounding (the quarter once re-saved 13.37 as 13.25); reps are integers
   (`lib/numbers.ts` holds the parsing, which accepts a comma). The sheet
   (`WeightCalculatorSheet`) opens in the mode of `exercises.equipment`; a machine offers plates
@@ -833,17 +839,27 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   that takes every plate once, a `machine` detail = stack; `LoadDetail.sides` is additive wire
   format, absent = 2). The card asks in two steps (`MachineLoadChooser`: plates or stack, then per side or one
   post). Inputs stop at `MAX_INPUT` per mode (250 kg a side, 100 kg a dumbbell,
-  500 kg a total) and the breakdown under the row is TEXT only ("20 + 2×(20 + 2.5)": a side's
-  plates are summed, never comma-listed, since a decimal comma made "2×(20, 2,5)" read as three
-  plates) — plate swatches were tried and removed. `load` is written
+  500 kg a total) and **the load under the row is WORDS** (`loadSummary` → `LoadSummaryLine`;
+  owner's report, 2026-12-01: "BASE 0 KG ⌄ · 180 kg per side · 2×(20 + 2.5)" read as nothing),
+  the plate calculators' convention (Strong, Hevy, MacroFactor, StrongLifts: the weight is the
+  bar's total, the plates are listed per side): the kit, then one side's plates off the draft's
+  own picture — "Bar · 20 kg ▾" over "Each side: 20 × 2 + 2.5 kg" (`sidePlatesText`, the
+  preview sheet's words; summed, never comma-listed, since a decimal comma made "20, 2,5" read
+  as three plates), "On the post: …" on one post, "Exact weight, no plates make it" when none
+  do. The kit is a labelled control where it can change — a bar opens the sheet, any machine
+  ("Sled · 40 kg", "One post", "Pin stack") re-asks how it is loaded (`OptionSheet`, the
+  first-time chooser's seeds), a cable's stack opens the sheet — a chip with a chevron in a
+  44 dp frame; elsewhere a plain label ("Each dumbbell", "One dumbbell", "Added weight", "Band
+  weight"). Its line is always the check's 44 dp, the plates line under it ONE line that
+  scrolls sideways — plate swatches were tried and removed. `load` is written
   by the sheet's Apply and by that chooser only — never a slot field, never propagates — and
   `reconcileLoad` still drops a detail that no longer adds up to the row. **Plates, pins and
   rack dumbbells are PICKED in the row, and the sheet also takes an EXACT weight** (owner's
   calls: picked 2026-11-02, dumbbells and every stack 2026-11-17; the exact field 2026-11-29, "in
   some cases it's better to enter the exact weight"): on a per-side row, any stack (a cable, a
   machine marked stack — one not described yet opens the sheet on its base and plate) and a
-  dumbbell, the weight field is `LoadPickerField` — the total, or one dumbbell, opening the
-  sheet — and the separate calculator button goes. In those modes the sheet puts "Exact weight"
+  dumbbell, the sheet picks — and the typed modes open it too (below), so no calculator button
+  is left anywhere in the row. In those modes the sheet puts "Exact weight"
   above the picks (`ExactWeightField`; per dumbbell for dumbbells; label and hint, never
   focused on open where it picks — picking stays the fast path; capped like the mode's input,
   `exactCap`). The
@@ -1117,12 +1133,16 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   while the program's suggestion is on present on every live row — a value with Use, or how to
   start, one scrolling line — and on none while it is off, so the row keeps its height from set
   to set; never on a correction), two full-width
-  number fields with no placeholder (the header names the target), the unit in its own box, then
-  the action line — ONE sideways-
-  scrolling line of fixed height on the left (base tag, total, plate breakdown: the data never
-  grows the row, so the check stays under the thumb from set to set), Skip set in the middle (a correction
-  holds its delete there, a trash that asks first), calculator and check on the right. On a machine the tag IS the way to re-choose plates per
-  side / one post / stack (`OptionSheet`, same seeds as the first-time chooser). The cue strip
+  number fields with no placeholder (the header names the target), the unit or REPS in its own
+  box — the weight opens the load sheet, never a keyboard — then the load summary and the check.
+  **The header's top-right corner holds every way out of the set, as 44 dp glyphs** (owner's
+  call, 2026-12-01: the labelled "Skip set" between the data and the check cluttered the line the
+  thumb works on): Skip on the live row, named with its set ("Skip set 2"), the trash and the X
+  on a correction, the X on an extra row; their margins give back what they take beyond the
+  header's text line, so the fields never move. The bottom line is the load summary (`LoadSummaryLine`,
+  above: the kit, one side's plates) on the left and the check on the right, 44 × 44 — no
+  smaller, no larger — top-aligned so it sits at the same height in every mode, whatever the
+  summary holds. The cue strip
   above the sets is one scrolling line too — the per-side hint rides as a chip, never a line
   under it.
   A base prefix and an arrow beside the number clipped "132.5" on a phone, and a truncated
