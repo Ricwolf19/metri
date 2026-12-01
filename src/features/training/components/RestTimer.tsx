@@ -10,7 +10,7 @@ import { haptic } from '@/lib/haptics';
 import { settings } from '@/lib/storage';
 import { useTheme } from '@/theme/theme-context';
 
-import { restLeft } from '../rest-state';
+import { MAX_REST_SECONDS, restLeft } from '../rest-state';
 import { REST_STEPS, readStepAction, restAmount, stepActions, stepSign } from '../step-presets';
 import { StepStrip } from './StepStrip';
 import { useStepPreset } from './useStepPreset';
@@ -25,15 +25,22 @@ type Props = {
   onDone: () => void;
 };
 
+/** The countdown's widest reading: no rest runs past the cap, so "5:00" sizes its slot. */
+const WIDEST = mmss(MAX_REST_SECONDS);
+const ICON = 18;
+
 /**
  * The rest, as the top of the session's docked bar (owner's call, 2026-12-01):
  * shown while a rest runs, on one line under a progress line along its top
  * edge — what is left of the rest, shrinking as it runs out. The countdown
- * opens the line, then ONE "−" and ONE "+", each shifting the rest by the
- * preset (a device setting, 30 s until changed): a hold opens the strip of
- * shifts in their place (a tap applies one once, a hold keeps it as the
- * preset), a screen reader gets the same choices as actions. Skip, or Ready
- * once it is over, closes the line. Every target sits at the 44 dp floor. Derives the remaining time from `endsAt` (never decrements), so
+ * opens the line in a FIXED slot, as wide as its widest reading in tabular
+ * digits, so nothing beside it moves as it ticks; once the rest is over, Ready
+ * takes that slot (no "Rest over" words: the filled button says it). Then ONE
+ * "−" and ONE "+", each shifting the rest by the preset (a device setting, 30 s
+ * until changed): a hold opens the strip of shifts in their place (a tap
+ * applies one once, a hold keeps it as the preset), a screen reader gets the
+ * same choices as actions. Skip closes the line. Every target sits at the
+ * 44 dp floor. Derives the remaining time from `endsAt` (never decrements), so
  * it stays exact across background/foreground; the matching lock-screen
  * notification is owned by `features/notifications/rest-notification`, and the
  * 5:00 cap by `rest-state` (`MAX_REST_SECONDS`), where the end is set.
@@ -86,6 +93,9 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
 
   const shift = (sign: 1 | -1) => {
     const mark = stepSign(sign);
+    // Over, "−" could only end the rest, which Ready in the slot already says:
+    // it stays in its place, dimmed, so "+" never moves.
+    const disabled = sign < 0 && over;
     return (
       <Pressable
         onPress={() => onExtend(sign * preset)}
@@ -93,12 +103,18 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
           haptic('tick');
           setStrip(sign);
         }}
+        disabled={disabled}
         accessibilityRole="button"
         accessibilityLabel={`${restLabel} ${mark}${amount(preset)}`}
-        accessibilityActions={stepActions(REST_STEPS, preset, {
-          once: (s) => t('training.stepOnce', { delta: `${mark}${amount(s)}` }),
-          keep: (s) => t('training.stepKeep', { n: amount(s) }),
-        })}
+        accessibilityState={{ disabled }}
+        accessibilityActions={
+          disabled
+            ? undefined
+            : stepActions(REST_STEPS, preset, {
+                once: (s) => t('training.stepOnce', { delta: `${mark}${amount(s)}` }),
+                keep: (s) => t('training.stepKeep', { n: amount(s) }),
+              })
+        }
         onAccessibilityAction={(e) => {
           const action = readStepAction(e.nativeEvent.actionName);
           if (action?.kind === 'once') onExtend(sign * action.step);
@@ -107,6 +123,7 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
         className={[
           'min-h-11 min-w-11 items-center justify-center rounded-field border px-3',
           sign > 0 ? 'border-brand/30 bg-brand/10' : 'border-ink-700 bg-ink-800',
+          disabled ? 'opacity-40' : '',
         ].join(' ')}
       >
         <Text
@@ -128,28 +145,50 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
         <View className="h-full bg-brand" style={{ width: `${left * 100}%` }} />
       </View>
       <View className="flex-row items-center gap-2 px-4 py-1">
-        <View
-          className={['flex-row items-center gap-1.5', over ? 'min-w-0 shrink' : 'shrink-0'].join(
-            ' ',
-          )}
-        >
-          <TimerIcon color={brand} size={18} />
+        {/* The fixed slot: an invisible "5:00" beside the glyph's room sets its
+         * width; the countdown, or Ready once the rest is over, fills it. */}
+        <View className="min-h-11 shrink-0 justify-center">
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            className="flex-row items-center gap-1.5 opacity-0"
+          >
+            <View style={{ width: ICON }} />
+            <Text
+              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+              className="text-3xl font-sans-bold tabular-nums"
+            >
+              {WIDEST}
+            </Text>
+          </View>
           {over ? (
-            <Text
-              numberOfLines={2}
-              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-              className="min-w-0 shrink text-sm font-sans-semibold leading-4 text-brand"
+            <Pressable
+              onPress={onDone}
+              accessibilityRole="button"
+              accessibilityLabel={t('training.restReady')}
+              className="absolute inset-0 flex-row items-center justify-center gap-1 rounded-full bg-brand px-2"
             >
-              {t('training.restOver')}
-            </Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                className="shrink text-sm font-sans-semibold text-brandContrast"
+              >
+                {t('training.restReady')}
+              </Text>
+              <CheckIcon color={brandContrast} size={16} />
+            </Pressable>
           ) : (
-            <Text
-              accessibilityLabel={`${restLabel}: ${mmss(Math.max(0, remaining))}`}
-              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-              className="text-3xl font-sans-bold tabular-nums text-brand"
-            >
-              {mmss(Math.max(0, remaining))}
-            </Text>
+            <View className="absolute inset-0 flex-row items-center gap-1.5">
+              <TimerIcon color={brand} size={ICON} />
+              <Text
+                accessibilityLabel={`${restLabel}: ${mmss(Math.max(0, remaining))}`}
+                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                className="text-3xl font-sans-bold tabular-nums text-brand"
+              >
+                {mmss(Math.max(0, remaining))}
+              </Text>
+            </View>
           )}
         </View>
         {strip ? (
@@ -170,29 +209,21 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
             {shift(-1)}
             {shift(1)}
             <View className="flex-1" />
-            <Pressable
-              onPress={onDone}
-              accessibilityRole="button"
-              className={[
-                'min-h-11 shrink-0 flex-row items-center rounded-full px-3',
-                over ? 'bg-brand' : 'bg-brand/15',
-              ].join(' ')}
-            >
-              <Text
-                maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                className={[
-                  'mr-1 text-sm font-sans-semibold',
-                  over ? 'text-brandContrast' : 'text-brand',
-                ].join(' ')}
+            {over ? null : (
+              <Pressable
+                onPress={onDone}
+                accessibilityRole="button"
+                className="min-h-11 shrink-0 flex-row items-center rounded-full bg-brand/15 px-3"
               >
-                {over ? t('training.restReady') : t('training.skip')}
-              </Text>
-              {over ? (
-                <CheckIcon color={brandContrast} size={16} />
-              ) : (
+                <Text
+                  maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                  className="mr-1 text-sm font-sans-semibold text-brand"
+                >
+                  {t('training.skip')}
+                </Text>
                 <XIcon color={brand} size={16} />
-              )}
-            </Pressable>
+              </Pressable>
+            )}
           </>
         )}
       </View>

@@ -36,9 +36,16 @@ describe('RestTimer', () => {
     const fill = screen.getByTestId('rest-progress').children[0] as {
       props: { style?: unknown };
     };
-    expect(StyleSheet.flatten(fill.props.style as never)).toMatchObject({
-      width: '50%',
-    });
+    expect(StyleSheet.flatten(fill.props.style as never)).toMatchObject({ width: '50%' });
+  });
+
+  // Ticking never moves what sits beside the countdown: an unseen "5:00" (the
+  // cap) sets the slot's width, whatever the countdown reads.
+  it('sizes the countdown’s slot for its widest reading', async () => {
+    const now = Date.now();
+    await mount(now, now + 45_000);
+    expect(screen.queryByText('5:00')).toBeNull();
+    expect(screen.getByText('5:00', { includeHiddenElements: true })).toBeTruthy();
   });
 
   it('shifts the rest by the preset from ONE − and ONE +, and ends it from Skip', async () => {
@@ -79,21 +86,23 @@ describe('RestTimer', () => {
     const now = Date.now();
     const { onExtend } = await mount(now, now + 90_000);
     const plus = button('Rest +30 s');
-    await fireEvent(plus, 'accessibilityAction', {
-      nativeEvent: { actionName: 'once:60' },
-    });
+    await fireEvent(plus, 'accessibilityAction', { nativeEvent: { actionName: 'once:60' } });
     expect(onExtend).toHaveBeenLastCalledWith(60);
-    await fireEvent(plus, 'accessibilityAction', {
-      nativeEvent: { actionName: 'keep:15' },
-    });
+    await fireEvent(plus, 'accessibilityAction', { nativeEvent: { actionName: 'keep:15' } });
     expect(settings.getRestStep()).toBe(15);
   });
 
-  it('says the rest is over and offers Ready', async () => {
+  // No "Rest over" words: the filled Ready takes the countdown's place.
+  it('puts Ready in the countdown’s place once the rest is over', async () => {
     const now = Date.now();
-    const { onDone } = await mount(now - 90_000, now - 1_000);
-    expect(screen.getByText('Rest over')).toBeTruthy();
-    await fireEvent.press(button(/Ready/));
+    const { onDone, onExtend } = await mount(now - 90_000, now - 1_000);
+    expect(screen.queryByText('Rest over')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Skip/ })).toBeNull();
+    // "−" could only end the rest: it stays, dimmed; "+" still buys time.
+    expect(button('Rest −30 s').props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(button('Rest +30 s'));
+    expect(onExtend).toHaveBeenLastCalledWith(30);
+    await fireEvent.press(button('Ready'));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 });
