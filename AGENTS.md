@@ -87,8 +87,9 @@ renderer and mocks. Component tests import `describe`/`it`/`expect`/`jest` from 
 `renderWithProviders` (i18n + theme), set the locale they assert on (`settings.setLocale('en')`),
 and AWAIT `render` and `fireEvent` (Testing Library 14 is async). The native modules that load at
 import without a Jest mock of their own are stubbed once in `jest.setup.ts` (Nitro, worklets,
-reanimated, keyboard-controller, and Skia + victory-native, which draw nothing there — chart maths
-is tested on vitest); a feature module that binds a native module at import (Health
+reanimated, keyboard-controller, the markdown renderer — its shipped mock draws the source as one
+`Text` and each `[label](url)` as a link that calls `onLinkPress` — and Skia + victory-native,
+which draw nothing there — chart maths is tested on vitest); a feature module that binds a native module at import (Health
 Connect, the camera) is mocked in the test, and a `jest.mock` factory may only capture
 `mock`-prefixed variables. Every production bug fix ships with the test that would have caught it.
 
@@ -510,9 +511,23 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   caller of `announceForAccessibility` — ESLint refuses another; never a live region on ticking
   text). Functional progress (the
   hold fill, countdowns) uses `ReduceMotion.Never`; decoration follows the system setting.
-- **Docs markdown** (`features/docs/markdownStyles.ts`) must override every block the library
-  styles by default (`fence`, `code_block`, `code_inline`, `link`…) — its defaults are light-theme
-  hex that leak through. Formula blocks are one short line per formula, no column alignment.
+- **Docs markdown** (docs, legal, release notes) is `DocMarkdown` (`features/docs/`), the only
+  module importing `react-native-enriched-markdown` (owner's call, 2026-12-01: it replaced the
+  unmaintained `react-native-markdown-display`; native text, New Architecture only). Its styles
+  (`markdownStyles.ts`, ONE module constant from the tokens) set every key that carries a colour,
+  the unreachable ones too (tables, task lists, math, spoilers) — the library's defaults are
+  light-theme hex (a white table, a #F9FAFB quote) that leak through a key left out. It draws the
+  commonmark flavour with `latexMath` off (a `$` opened a formula) and strikethrough off (the
+  docs' "~10%"), so a soft break reads as a space; quotes are curled before it draws
+  (`smartQuotes`, `markdown-blocks.ts`: md4c has no typographer). **Tables never reach it**:
+  `markdownBlocks` pulls every top-level pipe table out for `MarkdownTable`'s cards (a grid up to
+  four columns, a card per row past that, cells that wrap) — its native GFM table sizes each column
+  to its text (60–300 dp) and scrolls sideways, so nearly every table here ran off a phone card.
+  A link, in prose or a cell, goes to the screen's `onLinkPress`, else to `openContentLink`; the
+  renderer opens nothing itself. Text is not selectable (the native menu adds English-only items),
+  body copy follows the OS font size, and what a screen reader says around lists and quotes comes
+  from the dictionaries (`markdown.*`; `{n}` is the renderer's). Formula blocks are one short line
+  per formula, no column alignment.
 - **Rest timer** state is MMKV (`features/training/rest-state.ts`), so it survives leaving the
   screen and the process; `features/notifications/rest-notification.ts` is the only module
   importing `react-native-notify-kit` (Android: OS-drawn countdown + Skip/+30 s/+1 min actions;
@@ -1142,9 +1157,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   RN 0.86 (`setImmediate`), so `Deferred` and `useFocusRead` used to mount and re-read INSIDE
   the push — the docs screen's remaining jank. A deferred block holds a `Skeleton` meanwhile
   (the one loading look; a spinner is for work the user started). Markdown renders through
-  `DocMarkdown` (stable parser props — the library's defaults rebuilt its renderer every
-  render — soft breaks as spaces, table links tappable), and a long body mounts a `##` section a
-  frame (`docSections`). `searchDocs` folds each
+  `DocMarkdown` (native text, tables as cards, its styles and flags module constants so nothing
+  re-sends — "Docs markdown"), and a long body mounts a `##` section a frame (`docSections`). `searchDocs` folds each
   locale's docs once (`WeakMap` on the array), so pass the module array, never a copy.
 - **Analytics.** Two muscle vocabularies coexist on purpose (`features/training/muscles.ts`):
   `MUSCLES` (coarse) is what a user tags a day with and is STORED in
@@ -1497,19 +1511,25 @@ The workflows' own comments carry the why (`.github/workflows/`). Breakable rule
 - OTA publishes with `--channel beta`, never `--auto`. The build profile stays named `preview` —
   profile and channel names are independent.
 - `runtimeVersion` = `fingerprint` policy + `fingerprint.config.js` (skips `ExpoConfigVersions` and
-  `ExpoConfigExtraSection`). Don't revert to `appVersion`, don't delete the config — either strands
-  every install from OTA.
+  `ExpoConfigExtraSection`, and hashes package.json's `enriched-markdown` block as an extra
+  source). Don't revert to `appVersion`, don't delete the config — either strands every install
+  from OTA.
 - **Native vs JS-only dependencies**: a native module (e.g. `react-native-view-shot`,
   `expo-sharing`, `react-native-notify-kit`, `expo-audio`, `expo-blur`, `react-native-health-connect`,
   `expo-haptics`, `expo-quick-actions`, `expo-calendar`, `expo-local-authentication`,
-  `expo-camera`, `expo-print`, `expo-video`) changes the `runtimeVersion` fingerprint → needs a new APK; JS-only
+  `expo-camera`, `expo-print`, `expo-video`, `react-native-enriched-markdown`) changes the `runtimeVersion` fingerprint → needs a new APK; JS-only
   libs (`react-native-reorderable-list`, `sql.js`, `react-native-body-highlighter` and
   `react-native-qrcode-svg` — both draw on the `react-native-svg` already bundled — `victory-native`
   on the bundled Skia, `@shopify/flash-list` v2, `fflate`) ship over OTA. Dev-only tools (`jest-expo`,
   Testing Library, `expo-atlas`) never reach the app.
   `@shopify/react-native-skia` is native (its postinstall copies the prebuilt binaries from its
   sibling packages, so it sits in `trustedDependencies` — bun skips it otherwise and the build
-  has no Skia).
+  has no Skia). `react-native-enriched-markdown` sits there too, though its postinstall downloads
+  nothing: the `enriched-markdown` block in package.json turns off code highlighting, math and
+  video, which its Gradle build and podspec read to compile them out (a smaller APK, no second
+  Media3 beside expo-video's, and a `node_modules` copy the same on every machine, which the
+  fingerprint hashes). No default fingerprint source sees that block, hence the extra source:
+  flipping a flag there is a native change and needs a new APK.
 - `app.config.ts` fails safe to the production API URL (dev URL only under
   `NODE_ENV === 'development'`); `eas.json`/workflows pin `EXPO_PUBLIC_AUTH_URL` on top.
 - `release-apk.yml` (called by release-please with the new tag, or dispatched with an existing one)
