@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import Explore from '@/app/explore';
-import { calcShortTitle } from '@/features/calculators/registry';
+import { CALC_CONTENT } from '@/features/calculators/content';
 import { markDocRead } from '@/features/docs/read-marks';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
@@ -80,7 +80,7 @@ describe('the knowledge base', () => {
     settings.setLocale('es');
     await renderWithProviders(<Explore />);
     await fireEvent.changeText(screen.getByPlaceholderText('Buscar'), 'proteina');
-    await fireEvent.press(screen.getByText(calcShortTitle('protein', 'es')));
+    await fireEvent.press(screen.getByText(CALC_CONTENT.protein.es.h1));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/calculators/[id]',
       params: { id: 'protein' },
