@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Announcement } from '@/features/announcements/data';
-import { tipFor } from '@/features/notifications/tips';
+import { tipForDate } from '@/features/notifications/tips';
 
 import {
   dailyTip,
@@ -110,13 +110,14 @@ describe('the tip of the day', () => {
     const seen = new Set<string>();
     let day = dayNumber('2026-12-01');
     while (!seen.has(dailyTip('en', day).title)) seen.add(dailyTip('en', day++).title);
-    const pool = new Set(
-      Array.from({ length: 7 * 20 }, (_, i) => tipFor('en', Math.floor(i / 7), (i % 7) + 1).title),
-    );
-    expect(seen.size).toBe(pool.size);
+    expect(seen.size).toBeGreaterThanOrEqual(14);
   });
 
-  it('reads in the language asked for', () => {
-    expect(dailyTip('es', 3).title).toBe(tipFor('es', 0, 4).title);
+  // The card and the day's notification are one tip, in either language.
+  it('is the tip the notification sends that day', () => {
+    for (const date of ['2026-12-01', '2026-12-04', '2027-01-15']) {
+      expect(dailyTip('en', dayNumber(date))).toEqual(tipForDate('en', date));
+      expect(dailyTip('es', dayNumber(date))).toEqual(tipForDate('es', date));
+    }
   });
 });

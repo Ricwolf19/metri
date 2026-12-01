@@ -1,6 +1,6 @@
 import type { BodyPhase } from '@/db/schema';
 import type { Announcement } from '@/features/announcements/data';
-import { tipFor, type Tip } from '@/features/notifications/tips';
+import { tipForDay, type Tip } from '@/features/notifications/tips';
 import type { Locale } from '@/i18n';
 import { DAY_MS } from '@/lib/date';
 
@@ -54,12 +54,8 @@ export const dayNumber = (key: string): number => {
   return Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
 };
 
-/**
- * The tip of `day`: the whole pool in turn, one a day. `tipFor`'s slot × weekday
- * walk read with the week as the slot, so its index is the day itself.
- */
-export const dailyTip = (locale: Locale, day: number): Tip =>
-  tipFor(locale, Math.floor(day / 7), (day % 7) + 1);
+/** The tip of `day`: the same tip the day's notification carries (`tipForDay`), the pool in turn. */
+export const dailyTip = (locale: Locale, day: number): Tip => tipForDay(locale, day);
 
 /**
  * Home's carousel, in the order it rotates: what is news or due today first

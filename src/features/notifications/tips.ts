@@ -296,9 +296,12 @@ export const tipMinuteFor = (date: string): number =>
  * before the whole pool has been read; both pools are in the same order, so a
  * day reads the same tip in either language.
  */
-export const tipForDate = (locale: Locale, date: string): Tip => {
+export const tipForDate = (locale: Locale, date: string): Tip => tipForDay(locale, dayNumber(date));
+
+/** The tip of a running day count (days since 1970-01-01): Home's card reads the day's notification tip. */
+export const tipForDay = (locale: Locale, day: number): Tip => {
   const pool = POOL[locale] ?? EN;
-  return pool[dayNumber(date) % pool.length];
+  return pool[day % pool.length];
 };
 
 /**

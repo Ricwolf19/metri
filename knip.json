@@ -3,8 +3,7 @@
   "entry": [
     "src/app/**/*.{ts,tsx}",
     "src/db/migrations/migrations.js",
-    "src/features/home/components/EnergyCard.tsx",
-    "src/features/training/components/AdherenceCatchupBanner.tsx"
+    "src/features/home/components/EnergyCard.tsx"
   ],
   "project": ["src/**/*.{ts,tsx,js}"],
   "ignoreDependencies": ["@secretlint/secretlint-rule-preset-recommend"]
