@@ -10,6 +10,7 @@ import { formatDateKey } from '@/lib/date-format';
 import { useTheme } from '@/theme/theme-context';
 
 import { localDateKey, rangeDaysQuery } from '../adherence.repo';
+import { dateFromKey, mondayOf } from '../dates';
 import { DAY_LETTERS } from '../labels';
 import { adherenceDot, adherenceMark, adherenceStatusKey } from '../adherence-colors';
 import { DayDetailSheet } from './DayDetailSheet';
@@ -18,12 +19,10 @@ const WEEKS_BACK = 8;
 
 type Day = { key: string; day: number; weekdayIndex: number; isToday: boolean; isFuture: boolean };
 
-/** The trailing weeks as a flat, Monday-first day list ending this Sunday. */
-const trailingDays = (): Day[] => {
-  const today = new Date();
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) - (WEEKS_BACK - 1) * 7);
-  const todayKey = localDateKey(today);
+/** The trailing weeks as a flat, Monday-first day list ending the Sunday of `todayKey`'s week. */
+const trailingDays = (todayKey: string): Day[] => {
+  const monday = mondayOf(dateFromKey(todayKey));
+  monday.setDate(monday.getDate() - (WEEKS_BACK - 1) * 7);
   return Array.from({ length: WEEKS_BACK * 7 }, (_, i) => {
     const d = new Date(monday);
     d.setDate(d.getDate() + i);
@@ -60,16 +59,18 @@ const DayMark = ({ status }: { status: TrainingDayStatus | undefined }) => {
 /**
  * Horizontally scrollable adherence strip (last 8 weeks), current week in view
  * on mount. Tapping a day opens its detail sheet (workout done, mark, why it
- * was missed…) — the calendar as a record, not just dots.
+ * was missed…) — the calendar as a record, not just dots. `today` comes from
+ * the screen's clock (`useHomeClock`): a clock read here was memoized with the
+ * strip, so Home, never unmounted, kept yesterday as today past midnight.
  */
-export const WeekStrip = () => {
+export const WeekStrip = ({ today }: { today: string }) => {
   const { user } = useAuth();
   const { locale } = useI18n();
   const t = useT();
   const scrollRef = useRef<ScrollView>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
-  const days = trailingDays();
+  const days = trailingDays(today);
   const from = days[0].key;
   const to = days[days.length - 1].key;
   // Deps: the user id can resolve after mount; pinned to '' the strip stayed empty.

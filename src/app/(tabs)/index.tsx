@@ -74,7 +74,7 @@ const Home = () => {
       </FadeInUp>
 
       <FadeInUp delay={60}>
-        <CalendarSection />
+        <CalendarSection today={today} />
       </FadeInUp>
 
       {/* An entry only, never a thumbnail: the photos sit behind the privacy lock. */}

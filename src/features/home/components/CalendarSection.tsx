@@ -11,9 +11,10 @@ import { SectionAction } from './SectionAction';
 /**
  * The calendar: the week strip, which opens into the month (`TrainingCalendar`)
  * from the control on the section's own title line, and back. Either way a day
- * opens its detail sheet, as it does everywhere a day is drawn.
+ * opens its detail sheet, as it does everywhere a day is drawn. `today` is
+ * Home's clock (`useHomeClock`), so the marked day moves on with the page's.
  */
-export const CalendarSection = () => {
+export const CalendarSection = ({ today }: { today: string }) => {
   const t = useT();
   const [month, setMonth] = useState(false);
 
@@ -30,7 +31,7 @@ export const CalendarSection = () => {
           />
         }
       />
-      {month ? <TrainingCalendar /> : <WeekStrip />}
+      {month ? <TrainingCalendar today={today} /> : <WeekStrip today={today} />}
     </>
   );
 };

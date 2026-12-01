@@ -12,7 +12,7 @@ import { useTheme } from '@/theme/theme-context';
 
 import { adherenceCell, adherenceStatusKey, type CellPaint } from '../adherence-colors';
 import { DAY_LETTERS } from '../labels';
-import { localDateKey, monthDaysQuery } from '../adherence.repo';
+import { monthDaysQuery } from '../adherence.repo';
 import { DayDetailSheet } from './DayDetailSheet';
 
 // Display-only labels (kept local — not worth i18n key bloat).
@@ -46,8 +46,6 @@ const MONTHS: Record<string, string[]> = {
     'Diciembre',
   ],
 };
-const currentYm = (): string => localDateKey().slice(0, 7);
-
 const shiftMonth = (ym: string, delta: number): string => {
   const [y, m] = ym.split('-').map(Number);
   const d = new Date(y, m - 1 + delta, 1);
@@ -84,12 +82,12 @@ const Swatch = ({ paint }: { paint: CellPaint }) => (
  * (`adherence-colors`), each with a cue beyond its colour, and every cell
  * named for a screen reader by its date and status.
  */
-export const TrainingCalendar = () => {
+export const TrainingCalendar = ({ today }: { today: string }) => {
   const { user } = useAuth();
   const { locale } = useI18n();
   const theme = useTheme();
   const t = useT();
-  const [ym, setYm] = useState(currentYm);
+  const [ym, setYm] = useState(() => today.slice(0, 7));
   const [selected, setSelected] = useState<string | null>(null);
 
   // Deps: paging to another month must re-bind the query, not keep the mount month.
@@ -102,7 +100,6 @@ export const TrainingCalendar = () => {
   const first = new Date(year, month - 1, 1);
   const daysInMonth = new Date(year, month, 0).getDate();
   const lead = (first.getDay() + 6) % 7; // Monday-first offset
-  const today = localDateKey();
 
   const cells: Cell[] = [];
   for (let i = 0; i < lead; i++) cells.push(null);
@@ -111,7 +108,7 @@ export const TrainingCalendar = () => {
     cells.push({ day, key, status: byDate.get(key), future: key > today });
   }
 
-  const atCurrentMonth = ym >= currentYm();
+  const atCurrentMonth = ym >= today.slice(0, 7);
 
   const paint = (cell: NonNullable<Cell>) =>
     adherenceCell(theme, { status: cell.status, today: cell.key === today, future: cell.future });
