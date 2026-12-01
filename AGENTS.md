@@ -492,7 +492,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
   targets, a food, an amount, a meal, a day plan, the day sheet's food). A list row never carries a third column of copy (a session count, a set total) beside a
   name — it rides on a line under the name, which may take two lines.
-- **Charts** are `TrendChart` (series over time) and `BarChart` (the Metrics bars) in
+- **Charts** are `TrendChart` (series over time) and `BarChart` (Nutrition's weekly reports) in
   `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'
   visuals. Every word is React Native `Text` — the readout above (`ChartReadout`, always two lines
   so scrubbing never moves the plot), the axis values beside, the dates and bar labels under —
@@ -506,8 +506,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   the bar read at rest (the last by default); `guides`, levels across the plot told apart by MARK
   (a goal dashed, an average solid) and named with their values in a legend of RN text, the y
   domain reaching the highest (`barDomainMax`); and `stack`, each bar's `parts` in their colours
-  with a legend. A pick belongs to the series as drawn (`seriesKey`: x and y), so new data, or new values on
-  the same bars, drops it. No entering animation: a chart's resting state is drawn. `victory-native` is
+  with a legend. A pick belongs to the series as drawn (`seriesKey`: x and y, a stacked bar's parts
+  included — `barSeries`), so new data, or new values on the same bars, drops it. No entering animation: a chart's resting state is drawn. `victory-native` is
   pinned to 42.x — 43 imports a renamed `react-native-skia` package, not the
   `@shopify/react-native-skia` Expo SDK 57 ships.
 - **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
@@ -1531,7 +1531,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   deleting a custom food never rewrites what was eaten; catalogue entries re-resolve their name
   at render so the language follows the app. Meals are `MEALS` in that order — breakfast, lunch,
   dinner, snack, `other` (the catch-all, owner's call 2026-12-01); `meal` is stored text, so a
-  reader meets one it does not know as Other (`byMeal`), never drops it. **The tab has four
+  reader meets one it does not know as Other (`mealOf`, checked against `MEALS`: indexing an
+  object found `constructor`), never drops it. **The tab has four
   sections** (owner's call 2026-12-01, after FatSecret's reports, read on one screen): TODAY (its
   title IS the day, with the stepper beside it; the calories as a ring and the macros and fiber
   as bars against the phase, `DayTotalsCard`; water; the meals), REPORTS (`NutritionReports`, a
