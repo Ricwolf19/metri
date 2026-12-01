@@ -14,7 +14,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useEffect, useState } from 'react';
-import { LogBox, Text, View } from 'react-native';
+import { AppState, LogBox, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -23,7 +23,7 @@ import { AppLoader, BlockingOverlay, DialogProvider, ToastProvider } from '@/com
 import { db } from '@/db/client';
 import migrations from '@/db/migrations/migrations';
 import { AuthProvider } from '@/features/auth/auth-context';
-import { syncNotificationEvents } from '@/features/notifications/policies';
+import { syncNotificationEvents, topUpNotificationEvents } from '@/features/notifications/policies';
 import {
   initRestNotifications,
   openInitialRestNotification,
@@ -92,16 +92,21 @@ const RootLayout = () => {
   // Reveal our animated AppLoader as soon as JS mounts (native splash → AppLoader).
   useEffect(() => {
     void SplashScreen.hideAsync();
-    // Channels/handler, then reconcile the daily check-in with current settings.
-    void initNotifications()
+    // Channels/handler, then reconcile the notifications with current settings.
+    const notificationsReady = initNotifications()
       .then(() => syncNotificationEvents())
       .catch(() => {});
+    // The tips are booked a fortnight ahead: each day's first return rolls the run on.
+    const appSub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void notificationsReady.then(topUpNotificationEvents).catch(() => {});
+    });
     void initRestNotifications()
       .then(() => openInitialRestNotification())
       .catch(() => {});
     const unsubscribeTaps = subscribeNotificationTaps();
     const unsubscribeRest = subscribeRestEvents();
     return () => {
+      appSub.remove();
       unsubscribeTaps();
       unsubscribeRest();
     };

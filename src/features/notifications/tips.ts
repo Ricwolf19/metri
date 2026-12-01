@@ -256,8 +256,9 @@ export const TIP_WINDOW = { from: 9 * 60, to: 20 * 60 } as const;
 /**
  * How many days of tips each reconcile books ahead, today included. Each is a
  * one-shot (a repeating trigger would land at the same moment every week), so
- * the run ends unless the app opens again within it — a lifter who stopped
- * opening metri stops getting tips. Well inside iOS's 64 pending requests.
+ * the run ends unless the app opens again within it (a launch, or the first
+ * return to the foreground of a day) — a lifter who stopped opening metri stops
+ * getting tips. Well inside iOS's 64 pending requests.
  */
 export const TIP_DAYS_AHEAD = 14;
 

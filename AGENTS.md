@@ -694,7 +694,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   reconcile books a day where the last one did and nothing doubles or reshuffles, and since a
   repeating trigger would land at one time every week each day is a one-shot, `TIP_DAYS_AHEAD`
   (14) booked ahead from today (`upcomingTips`) — a lifter who stops opening metri stops getting
-  tips. Consecutive days walk the rotating pool in `tips.ts` (`tipForDate`), so both locale pools
+  tips. A launch books the run and so does the first return to the foreground of each day
+  (`topUpNotificationEvents`, which never asks for the permission): a process can outlive a
+  fortnight, and the tips stopped while the lifter kept using the app. Consecutive days walk the rotating pool in `tips.ts` (`tipForDate`), so both locale pools
   must hold at least `TIP_DAYS_AHEAD` entries, in the same order (`tips.test.ts` enforces it).
   The reconciler **records each OS id as it is created** (an id it forgets can
   never be cancelled again) and runs **one at a time** — two overlapping reconciles cancel ids

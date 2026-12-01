@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   once: [] as { at: Date; title: string; event?: string }[],
   /** The 1-based one-shot that throws (the OS refusing past its cap), or null. */
   failOnce: null as number | null,
+  /** How many times a reconcile asked the OS for the permission. */
+  prompts: 0,
 }));
 
 vi.mock('@/i18n', () => ({ resolveLocale: () => 'en' }));
@@ -38,7 +40,11 @@ vi.mock('./service', () => ({
   cancelNotifications: async (ids: string[]) => {
     mocks.cancelled.push(...ids);
   },
-  ensureNotificationPermission: async () => true,
+  ensureNotificationPermission: async () => {
+    mocks.prompts += 1;
+    return true;
+  },
+  hasNotificationPermission: async () => true,
   scheduleDaily: async (_kind: string, hour: number, minute: number, c: { title: string }) => {
     mocks.daily.push({ hour, minute, title: c.title });
     return `os-${++mocks.next}`;
@@ -75,7 +81,7 @@ vi.mock('./service', () => ({
 }));
 
 const { en } = await import('@/i18n/en');
-const { syncNotificationEvents } = await import('./policies');
+const { syncNotificationEvents, topUpNotificationEvents } = await import('./policies');
 const { TIP_DAYS_AHEAD, TIP_WINDOW, tipForDate } = await import('./tips');
 
 const { NOTIFICATION_EVENTS } = await import('./events');
@@ -95,6 +101,7 @@ beforeEach(() => {
   mocks.monthly = [];
   mocks.once = [];
   mocks.failOnce = null;
+  mocks.prompts = 0;
   // Only the event under test speaks.
   mocks.configs.set('metri-tips', { enabled: false });
   mocks.configs.set('measurements', { enabled: false });
@@ -238,6 +245,27 @@ describe('daily tip', () => {
     await syncNotificationEvents();
     expect(mocks.once.map(({ at }) => at.getTime())).toEqual(first);
     expect(mocks.cancelled).toEqual(expect.arrayContaining(firstIds));
+  });
+
+  // The run is booked from launch: a process that outlived it stopped the tips
+  // for good, while the lifter kept opening the app.
+  it('books the run on at the first return of a new day, without asking again', async () => {
+    await syncNotificationEvents();
+    expect(mocks.prompts).toBe(1);
+    mocks.once = [];
+
+    await topUpNotificationEvents();
+    expect(mocks.once).toEqual([]);
+
+    vi.setSystemTime(new Date(2026, 11, 2, 6, 0));
+    await topUpNotificationEvents();
+    expect(mocks.once).toHaveLength(TIP_DAYS_AHEAD);
+    expect(mocks.once[TIP_DAYS_AHEAD - 1].at.getDate()).toBe(15);
+    expect(mocks.prompts).toBe(1);
+
+    mocks.once = [];
+    await topUpNotificationEvents();
+    expect(mocks.once).toEqual([]);
   });
 
   it('keeps the ids the OS took when a later one is refused', async () => {

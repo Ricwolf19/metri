@@ -1,3 +1,4 @@
+import { localDateKey } from '@/features/training/dates';
 import { resolveLocale } from '@/i18n';
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
@@ -14,6 +15,7 @@ import { tipForDate, upcomingTips } from './tips';
 import {
   cancelNotifications,
   ensureNotificationPermission,
+  hasNotificationPermission,
   scheduleDaily,
   scheduleMonthly,
   scheduleOnce,
@@ -34,7 +36,12 @@ const strings = () => (resolveLocale() === 'es' ? es : en);
 export const getEventConfig = (event: NotificationEvent): EventConfig =>
   settings.getEventConfig<EventConfig>(event.id, event.defaults);
 
-const reconcile = async (): Promise<void> => {
+/** The local day the last reconcile ran on: a foreground top-up waits for the next one. */
+let reconciledOn = '';
+
+/** `prompt`: whether a reconcile may ask for the OS permission (never on a foreground top-up). */
+const reconcile = async (prompt: boolean): Promise<void> => {
+  reconciledOn = localDateKey();
   const masterOn = settings.getNotificationsEnabled();
   const locale = resolveLocale();
   const dict = strings();
@@ -59,7 +66,7 @@ const reconcile = async (): Promise<void> => {
     const entries = scheduleEntries(cfg);
     if (event.tuning === 'weekly' && !entries.length) continue;
 
-    const granted = await ensureNotificationPermission();
+    const granted = await (prompt ? ensureNotificationPermission() : hasNotificationPermission());
     if (!granted) return; // no permission — nothing else can schedule either
 
     // One tip a day, each day at its own seeded moment, so a one-shot per day:
@@ -112,7 +119,18 @@ const reconcile = async (): Promise<void> => {
  */
 let inFlight: Promise<void> = Promise.resolve();
 
-export const syncNotificationEvents = (): Promise<void> => {
-  inFlight = inFlight.then(reconcile, reconcile);
+const enqueue = (prompt: boolean): Promise<void> => {
+  const run = () => reconcile(prompt);
+  inFlight = inFlight.then(run, run);
   return inFlight;
 };
+
+export const syncNotificationEvents = (): Promise<void> => enqueue(true);
+
+/**
+ * Back in the foreground: the tips are one-shots booked `TIP_DAYS_AHEAD` days
+ * ahead and a process can outlive the run, so the first return of each day books
+ * it on — without asking for the permission, since nobody tapped anything.
+ */
+export const topUpNotificationEvents = (): Promise<void> =>
+  localDateKey() === reconciledOn ? Promise.resolve() : enqueue(false);
