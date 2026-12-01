@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
+import { IconButton } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useTheme } from '@/theme/theme-context';
 
@@ -14,34 +15,6 @@ type Props = {
   /** Back to the present ("Today", "This week"), shown only while away from it. */
   reset?: { label: string; onPress: () => void } | null;
 };
-
-const ArrowButton = ({
-  onPress,
-  disabled,
-  label,
-  children,
-}: {
-  onPress: () => void;
-  disabled?: boolean;
-  label: string;
-  children: React.ReactNode;
-}) => (
-  <Pressable
-    // 31.5 dp disc + 8 dp each side clears the 44 dp floor.
-    hitSlop={8}
-    onPress={onPress}
-    disabled={disabled}
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    accessibilityState={{ disabled }}
-    className={[
-      'h-9 w-9 items-center justify-center rounded-full bg-ink-800',
-      disabled ? 'opacity-30' : 'active:bg-ink-700',
-    ].join(' ')}
-  >
-    {children}
-  </Pressable>
-);
 
 /**
  * Previous / next beside a section's title: the day the diary shows, the week a report reads.
@@ -74,12 +47,17 @@ export const StepArrows = ({
           </Text>
         </Pressable>
       ) : null}
-      <ArrowButton onPress={onPrev} label={prevLabel}>
-        <ChevronLeftIcon color={muted} size={18} />
-      </ArrowButton>
-      <ArrowButton onPress={onNext} disabled={nextDisabled} label={nextLabel}>
-        <ChevronRightIcon color={muted} size={18} />
-      </ArrowButton>
+      <IconButton
+        icon={<ChevronLeftIcon color={muted} size={18} />}
+        onPress={onPrev}
+        accessibilityLabel={prevLabel}
+      />
+      <IconButton
+        icon={<ChevronRightIcon color={muted} size={18} />}
+        onPress={onNext}
+        disabled={nextDisabled}
+        accessibilityLabel={nextLabel}
+      />
     </View>
   );
 };
