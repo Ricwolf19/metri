@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { readStepAction, stepActions, stepSign } from './step-presets';
+import type { TFunction } from '@/i18n';
+
+import { readStepAction, restAmount, stepActions, stepSign } from './step-presets';
+
+const t = ((key: string, vars?: { n?: number }) =>
+  key === 'training.restMinutes' ? `${vars?.n} min` : `${vars?.n} s`) as TFunction;
+
+describe('restAmount', () => {
+  it('writes whole minutes as minutes and the rest as seconds', () => {
+    expect(restAmount(15, t)).toBe('15 s');
+    expect(restAmount(60, t)).toBe('1 min');
+    expect(restAmount(90, t)).toBe('90 s');
+    expect(restAmount(120, t)).toBe('2 min');
+  });
+});
 
 describe('stepSign', () => {
   it('writes the typographic minus', () => {

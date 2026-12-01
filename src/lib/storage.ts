@@ -44,6 +44,8 @@ export const SettingKeys = {
   // `settings.workoutLayout` is retired (the session has one view): never reuse the id.
   weightStep: 'settings.weightStep',
   repsStep: 'settings.repsStep',
+  // The rest timer's − / + shift, in seconds (see training/step-presets `REST_STEPS`).
+  restStep: 'settings.restStep',
   // Whether the live set row opens prefilled; absent = automatic (off on metri
   // Foundations, see training/set-prefill `prefillEnabled`). Read through `useSetPrefill`.
   setPrefill: 'training.setPrefill',
@@ -161,6 +163,14 @@ export const settings = {
   },
   setRepsStep(value: number) {
     storage.set(SettingKeys.repsStep, value);
+  },
+  /** The rest timer's − / + shift in seconds, 30 until the lifter keeps another. */
+  getRestStep(): number {
+    const seconds = storage.getNumber(SettingKeys.restStep);
+    return seconds != null && seconds > 0 ? seconds : 30;
+  },
+  setRestStep(seconds: number) {
+    storage.set(SettingKeys.restStep, seconds);
   },
   getClockFormat(): ClockFormat {
     return (storage.getString(SettingKeys.clock) as ClockFormat) ?? '24';
