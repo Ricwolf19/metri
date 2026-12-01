@@ -68,10 +68,8 @@ export const SettingKeys = {
   restTaken: 'training.restTaken',
   // In-flight workout session (see features/training/session-state).
   activeSession: 'training.activeSession',
-  // The day whose planned check-in a session holds back (see notifications/checkin-hold).
-  checkinHold: 'notif.checkinHold',
-  // The day whose training-time reminder a session holds back (same module).
-  trainingHold: 'notif.trainingHold',
+  // `notif.checkinHold` and `notif.trainingHold` are retired (the session check-in and the
+  // training-time reminder went on 2026-12-01): never reuse the ids.
   // Latest known release payload + when it was fetched (see features/release).
   // `release.latest` (the version-only cache) is retired: never reuse that id.
   latestReleasePayload: 'release.payload',
@@ -220,26 +218,6 @@ export const settings = {
   },
   setNotificationsEnabled(value: boolean) {
     storage.set(SettingKeys.notificationsEnabled, value);
-  },
-  /** The day whose planned check-in a session holds back (see notifications/checkin-hold). */
-  getCheckinHold<T>(): T | null {
-    return parseJson<T | null>(storage.getString(SettingKeys.checkinHold), null);
-  },
-  setCheckinHold(hold: unknown) {
-    storage.set(SettingKeys.checkinHold, JSON.stringify(hold));
-  },
-  clearCheckinHold() {
-    storage.remove(SettingKeys.checkinHold);
-  },
-  /** 'YYYY-MM-DD' a session started on: that day's training-time reminder is held back. */
-  getTrainingHold(): string | null {
-    return storage.getString(SettingKeys.trainingHold) ?? null;
-  },
-  setTrainingHold(day: string) {
-    storage.set(SettingKeys.trainingHold, day);
-  },
-  clearTrainingHold() {
-    storage.remove(SettingKeys.trainingHold);
   },
   /** Cached `/api/latest-version` payload, unvalidated — run it through
    * `parseLatestRelease` (see features/release). */

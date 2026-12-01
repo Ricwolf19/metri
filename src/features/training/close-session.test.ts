@@ -11,9 +11,6 @@ vi.mock('@/features/notifications/rest-notification', () => ({
   endRest: vi.fn(async () => void calls.push('endRest')),
   endSession: vi.fn(async () => void calls.push('endSession')),
 }));
-vi.mock('./reminders', () => ({
-  syncTrainingReminder: vi.fn(async (userId: string) => void calls.push(`reminder:${userId}`)),
-}));
 vi.mock('./auto-adherence.repo', () => ({
   reconcileAutoAdherence: vi.fn((userId: string) => void calls.push(`adherence:${userId}`)),
 }));
@@ -36,7 +33,7 @@ describe('closeSession', () => {
     writeDraft('log-1', 'slot-a:0', { weight: '100', reps: '8', effort: null });
   });
 
-  it('finishes: open rows missed, saves, stops the rest and session, clears drafts, refreshes the reminder', () => {
+  it('finishes: open rows missed, saves, stops the rest and session, clears drafts, fills the calendar', () => {
     expect(closeSession('finish', 'log-1', 'user-1')).toBe(true);
     expect(calls).toEqual([
       'missed:log-1',
@@ -44,7 +41,6 @@ describe('closeSession', () => {
       'endRest',
       'restTaken:clear',
       'endSession',
-      'reminder:user-1',
       'adherence:user-1',
     ]);
     expect(readSessionDrafts('log-1').size).toBe(0);
@@ -61,13 +57,12 @@ describe('closeSession', () => {
       'endRest',
       'restTaken:clear',
       'endSession',
-      'reminder:user-1',
       'captureError',
     ]);
     expect(readSessionDrafts('log-1').size).toBe(0);
   });
 
-  it('abandons: same teardown, but the program did not move so the reminder stays', () => {
+  it('abandons: same teardown, but the program did not move so the calendar is left be', () => {
     expect(closeSession('abandon', 'log-1', 'user-1')).toBe(true);
     expect(calls).toEqual(['abandon:log-1', 'endRest', 'restTaken:clear', 'endSession']);
     // The stale-session dialog used to skip this, leaking drafts into the next run.

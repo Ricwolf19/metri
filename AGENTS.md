@@ -611,17 +611,10 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   clears the flag, only a fresh workout does. `showSession` writes the MMKV
   record (`training/session-state.ts`); only finish/abandon call `endSession` (AFTER
   finishing/abandoning the log) — never a screen unmount, since leaving the workout does not end
-  it — and boot redraws a record whose log is still open, drops one that is not.
-  **The check-in is anchored to the real session at schedule time, never swallowed in a handler**
-  (the OS draws it with the phone locked): a session's first `showSession` HOLDS that day's
-  weekly check-in entries back, `endSession` asks once at end + delay (nothing if finishing
-  already marked the day), and next week's held occurrence rides as a one-shot until a reconcile
-  after the hold expires restores the weekly trigger (`checkin-hold.ts`). Every hold write goes
-  through the reconciler's in-flight chain and every one-shot id is recorded under the event.
-  **The same start holds that day's training-time reminder** (`holdSessionReminders`, the
-  `trainingHold` day, `planHeldReminders` with no delay and no ask) and dismisses one already in
-  the tray: "warm up and get to it" reached lifters mid-set. It is never released by the end —
-  the day is trained — and simply expires once its moment passes.
+  it — and boot redraws a record whose log is still open, drops one that is not. A session
+  touches no scheduled reminder: the check-in hold, the after-session ask and the training-time
+  hold went with their events (owner's call, 2026-12-01; `notif.checkinHold` and
+  `notif.trainingHold` are retired MMKV keys).
 - **`startRest` / `extendRest` / `endRest` are the only places the alarm starts or stops.** Screens
   never call `startAlarm` or `stopAlarm` themselves; a component that did would silence an alarm the
   service legitimately owns the moment the screen unmounted. `extendRest` takes negative seconds
@@ -658,15 +651,12 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
   one. Never on navigation, scrolling or keystrokes.
 - **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user tunes
-  but never extends. Each carries a `group` (`events` | `knowledge` | `reminders`, the settings
-  sections) and a `tuning` that decides its controls: `program` (the program's days, at a time
-  of its own), `offset` (schedule + how long after the training time it lands), `frequency` (how
-  many a day and when each lands), `time` (one time of day). Schedule-driven events store the RAW
-  training time — one entry per training weekday at `training-time`'s own hour/minute
-  (`reminderEntries`); `syncTrainingReminder` writes the same `schedule` to `training-time` and
-  `session-checkin`, the notifications screen patches the STORED config (a card's copy would write
-  the old schedule back), and the check-in applies its own delay at schedule time (`shiftEntries`,
-  which rolls past midnight into the next weekday), so changing the delay never re-reads the program. `frequency` events
+  but never extends. Each carries a `group` (`knowledge` | `reminders`, the settings
+  sections) and a `tuning` that decides its controls: `frequency` (how
+  many a day and when each lands), `time` (one time of day). The training-time reminder, the
+  session check-in and the calorie nudge are RETIRED (owner's call, 2026-12-01: the calendar marks
+  the days itself, so asking was inconsistent; the calorie nudge moved to Home's cards), and
+  nothing derives a reminder from the program any more. `frequency` events
   schedule one entry per (slot, weekday) from the rotating pool in `tips.ts`, so both locale pools
   must hold at least `max(TIP_FREQUENCIES) × 7` entries or a week repeats itself (`tips.test.ts`
   enforces it). The reconciler **records each OS id as it is created** (an id it forgets can
@@ -682,9 +672,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   (`scheduleFromPicks`); the split editor still moves one split's day. `enrollInProgram` refuses an
   incomplete schedule or a tree that fails `validateProgramForStart`. `start_minute` stays as wire
   format: the start flow and the editors never write it (the seed's phase rebuild only carries an
-  existing value over), and nothing reads it but the reminder's one-time seed — a plan an older
-  build scheduled hands its most common start to `training-time` once (`timeSet`), so an upgrade
-  never moved a 7 am reminder to the 18:00 default.
+  existing value over), and nothing reads it — its one reader, the training-time reminder's
+  one-time seed (`timeSet`), went with that reminder (owner's call, 2026-12-01).
 - **Weekdays are expo-numbered (1=Sun…7=Sat)** in every column and API (`workout_days.weekday`,
   `user_programs.training_weekdays`, notification schedules, `WeekdayChips`); Monday-first display
   order comes only from `DAY_ORDER` in `features/training/labels.ts`.

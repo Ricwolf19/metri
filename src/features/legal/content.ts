@@ -45,7 +45,7 @@ While metri is in beta, we email the address on your account (if you created one
 
 ### Permissions
 
-- **Notifications** — used only to deliver the reminders you create and, with an account, one notice per new version. Optional.
+- **Notifications** — used only to deliver metri's reminders and tips, each of which you can switch off, and, with an account, one notice per new version. Optional.
 - **Camera / Photos** — used only to capture the progress photos and short clips you choose to add, and to read a program's QR codes when you scan one. Clips are recorded without sound (metri never asks for the microphone). Your photos and clips are kept in metri's own storage on this device — never in your gallery, never synced, and never in a data export, which carries only their details (dates, poses, notes, clip lengths), never the images. One leaves the phone only when you share it yourself: a progress card you make, or a clip, through your phone's share sheet. Scanning frames are read on the phone and never saved or sent.
 - **Sharing a program by QR code** — the codes carry only the program itself (phases, splits, exercises and prescriptions, plus any custom exercise it uses), never your sessions, weights, schedule or account. They pass from screen to camera, with no server in between.
 - **PDF documents** — the body report and the program sheet are made on your phone and go only where you share or print them.
@@ -88,7 +88,7 @@ Mientras metri está en beta, te escribimos al correo de tu cuenta (si creaste u
 
 ### Permisos
 
-- **Notificaciones** — solo para enviarte los recordatorios que creas y, con cuenta, un aviso por cada nueva versión. Opcional.
+- **Notificaciones** — solo para enviarte los recordatorios y consejos de metri, cada uno con su propio interruptor, y, con cuenta, un aviso por cada nueva versión. Opcional.
 - **Cámara / Fotos** — solo para capturar las fotos de progreso y los clips cortos que decidas agregar y para leer los códigos QR de un programa cuando escaneas uno. Los clips se graban sin sonido (metri nunca pide el micrófono). Tus fotos y clips se guardan en el almacenamiento propio de metri en este dispositivo — nunca en tu galería, nunca se sincronizan y nunca van en una exportación de datos, que solo lleva sus datos (fechas, poses, notas, duración de los clips), nunca las imágenes. Uno sale del teléfono solo cuando tú lo compartes: una tarjeta de progreso que armes, o un clip, desde el menú para compartir de tu teléfono. Las imágenes del escaneo se leen en el teléfono y nunca se guardan ni se envían.
 - **Compartir un programa por código QR** — los códigos llevan solo el programa (fases, splits, ejercicios y prescripciones, más cualquier ejercicio personalizado que use), nunca tus sesiones, pesos, horario ni cuenta. Pasan de pantalla a cámara, sin ningún servidor de por medio.
 - **Documentos PDF** — el informe corporal y la hoja del programa se crean en tu teléfono y solo van adonde los compartas o imprimas.

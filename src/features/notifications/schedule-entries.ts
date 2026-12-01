@@ -2,35 +2,16 @@ import type { EventConfig } from './events';
 
 export type FiringEntry = { weekday: number; hour: number; minute: number };
 
-const MINUTES_PER_DAY = 1440;
-
-/** (weekday, time) tuples an event fires at: the explicit `schedule` when present, else hour:minute × weekdays. */
-export const scheduleEntries = (cfg: EventConfig): FiringEntry[] => {
-  if (cfg.schedule?.length) return cfg.schedule;
-  return cfg.weekdays.map((weekday) => ({ weekday, hour: cfg.hour, minute: cfg.minute }));
-};
-
 /**
- * Move every entry forward by `minutes`, rolling into the next weekday past
- * midnight — a 22:00 session with a 4-hour delay asks at 02:00 on the day after.
- * Entries that land on the same slot collapse, so two splits in one morning ask
- * once.
+ * (weekday, time) tuples an event fires at: its time on each of its weekdays.
+ * The config is stored JSON an older build may have written, so a weekday
+ * outside 1–7 or a repeated one is dropped rather than scheduled.
  */
-export const shiftEntries = (entries: readonly FiringEntry[], minutes: number): FiringEntry[] => {
-  const seen = new Set<string>();
-  const out: FiringEntry[] = [];
-  for (const entry of entries) {
-    const total = entry.hour * 60 + entry.minute + minutes;
-    const dayShift = Math.floor(total / MINUTES_PER_DAY);
-    const at = ((total % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
-    const weekday = ((((entry.weekday - 1 + dayShift) % 7) + 7) % 7) + 1;
-    const key = `${weekday}:${at}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ weekday, hour: Math.floor(at / 60), minute: at % 60 });
-  }
-  return out.sort((a, b) => a.weekday - b.weekday || a.hour - b.hour || a.minute - b.minute);
-};
+export const scheduleEntries = (cfg: EventConfig): FiringEntry[] =>
+  [...new Set(cfg.weekdays)]
+    .filter((weekday) => Number.isInteger(weekday) && weekday >= 1 && weekday <= 7)
+    .sort((a, b) => a - b)
+    .map((weekday) => ({ weekday, hour: cfg.hour, minute: cfg.minute }));
 
 /** True when the entries collapse to one daily time (all 7 weekdays, same hour:minute). */
 export const isDailyAtOneTime = (entries: readonly FiringEntry[]): boolean => {

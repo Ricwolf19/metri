@@ -35,7 +35,6 @@ import { ExerciseDocButton } from '@/features/training/components/ExerciseDocBut
 import { WeekdayChips } from '@/features/training/components/WeekdayChips';
 import { exerciseHeads, muscleHeadKey, type MuscleHead } from '@/features/training/muscles';
 import { cueLine } from '@/features/training/programs/badge-copy';
-import { syncTrainingReminder } from '@/features/training/reminders';
 import {
   dayDisplayName,
   exerciseDisplayName,
@@ -88,7 +87,6 @@ const EditDay = () => {
       name,
       ...(live ? { weekday: draft.weekday } : {}),
     });
-    if (live && user) void syncTrainingReminder(user.id);
     const next = { ...draft, name };
     setDraft(next);
     setSaved(next);

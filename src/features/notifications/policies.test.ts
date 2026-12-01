@@ -3,121 +3,121 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EventConfig } from './events';
 
 const mocks = vi.hoisted(() => ({
+  masterOn: true,
   configs: new Map<string, unknown>(),
   ids: new Map<string, string[]>(),
-  trainingHold: null as string | null,
-  checkinHold: null as unknown,
+  cleared: [] as string[],
+  cancelled: [] as string[],
+  next: 0,
   weekly: [] as { weekday: number; hour: number; minute: number; title: string }[],
-  once: [] as { at: number; title: string }[],
-  dismissed: [] as string[],
+  daily: [] as { hour: number; minute: number; title: string }[],
 }));
 
 vi.mock('@/i18n', () => ({ resolveLocale: () => 'en' }));
 vi.mock('@/lib/storage', () => ({
   settings: {
-    getNotificationsEnabled: () => true,
+    getNotificationsEnabled: () => mocks.masterOn,
     getEventConfig: (id: string, defaults: EventConfig) => ({
       ...defaults,
       ...(mocks.configs.get(id) as object),
     }),
     getEventIds: (id: string) => mocks.ids.get(id) ?? [],
     setEventIds: (id: string, ids: string[]) => mocks.ids.set(id, ids),
-    clearEvent: () => {},
-    getCheckinHold: () => mocks.checkinHold,
-    setCheckinHold: (hold: unknown) => {
-      mocks.checkinHold = hold;
-    },
-    clearCheckinHold: () => {
-      mocks.checkinHold = null;
-    },
-    getTrainingHold: () => mocks.trainingHold,
-    setTrainingHold: (day: string) => {
-      mocks.trainingHold = day;
-    },
-    clearTrainingHold: () => {
-      mocks.trainingHold = null;
+    clearEvent: (id: string) => {
+      mocks.cleared.push(id);
+      mocks.configs.delete(id);
+      mocks.ids.delete(id);
     },
   },
 }));
 vi.mock('./service', () => ({
-  cancelNotifications: async () => {},
-  ensureNotificationPermission: async () => true,
-  dismissPresented: async (event: string) => {
-    mocks.dismissed.push(event);
+  cancelNotifications: async (ids: string[]) => {
+    mocks.cancelled.push(...ids);
   },
-  scheduleDaily: async () => 'daily',
+  ensureNotificationPermission: async () => true,
+  scheduleDaily: async (_kind: string, hour: number, minute: number, c: { title: string }) => {
+    mocks.daily.push({ hour, minute, title: c.title });
+    return `os-${++mocks.next}`;
+  },
   scheduleWeekly: async (
     _kind: string,
     weekday: number,
     hour: number,
     minute: number,
-    content: { title: string },
+    c: { title: string },
   ) => {
-    mocks.weekly.push({ weekday, hour, minute, title: content.title });
-    return `w${mocks.weekly.length}`;
-  },
-  scheduleOnce: async (_kind: string, at: Date, content: { title: string }) => {
-    mocks.once.push({ at: at.getTime(), title: content.title });
-    return `o${mocks.once.length}`;
+    mocks.weekly.push({ weekday, hour, minute, title: c.title });
+    return `os-${++mocks.next}`;
   },
 }));
 
 const { en } = await import('@/i18n/en');
-const { holdSessionReminders, syncNotificationEvents } = await import('./policies');
+const { syncNotificationEvents } = await import('./policies');
 
-const TRAIN = en['notif.trainingTitle'];
-// 2026-09-26 is a Saturday (expo weekday 7); the program trains Wed and Sat at 18:00.
-const at = (d: number, h: number, m = 0) => new Date(2026, 8, d, h, m).getTime();
-const schedule = [
-  { weekday: 4, hour: 18, minute: 0 },
-  { weekday: 7, hour: 18, minute: 0 },
-];
+const WEIGH = en['notif.weighTitle'];
 
-const trainingWeekly = () => mocks.weekly.filter((e) => e.title === TRAIN);
-const trainingOnce = () => mocks.once.filter((e) => e.title === TRAIN);
+beforeEach(() => {
+  mocks.masterOn = true;
+  mocks.configs.clear();
+  mocks.ids.clear();
+  mocks.cleared = [];
+  mocks.cancelled = [];
+  mocks.next = 0;
+  mocks.weekly = [];
+  mocks.daily = [];
+  // Only the event under test speaks.
+  mocks.configs.set('metri-tips', { enabled: false });
+});
 
-describe('training-time while a session runs', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    mocks.configs.clear();
-    mocks.ids.clear();
-    mocks.trainingHold = null;
-    mocks.checkinHold = null;
-    mocks.weekly = [];
-    mocks.once = [];
-    mocks.dismissed = [];
-    for (const id of ['metri-tips', 'weigh-in', 'calories'])
-      mocks.configs.set(id, { enabled: false });
-    mocks.configs.set('training-time', { enabled: true, schedule });
-    mocks.configs.set('session-checkin', { enabled: false });
-  });
+describe('retired events', () => {
+  // The OS keeps firing what an older build scheduled until someone cancels it.
+  it('cancels what the training time, the check-in and the calorie nudge left scheduled', async () => {
+    mocks.ids.set('training-time', ['t1', 't2']);
+    mocks.ids.set('session-checkin', ['c1', 'c-once']);
+    mocks.ids.set('calories', ['k1']);
+    mocks.configs.set('training-time', { enabled: true });
 
-  // A session started at 17:40 used to get "warm up and get to it" at 18:00, mid-set.
-  it('holds back the day of a session that started before its reminder', async () => {
-    vi.setSystemTime(at(26, 17, 40));
-    await holdSessionReminders(at(26, 17, 40));
-    expect(trainingWeekly().map((e) => e.weekday)).toEqual([4]);
-    // Dropping the weekly trigger drops next Saturday too: it rides as a one-shot.
-    expect(trainingOnce()).toEqual([{ at: at(26 + 7, 18), title: TRAIN }]);
-    expect(mocks.dismissed).toEqual(['training-time']);
-  });
-
-  it('restores the weekly reminder once the held moment has passed', async () => {
-    vi.setSystemTime(at(26, 17, 40));
-    await holdSessionReminders(at(26, 17, 40));
-    mocks.weekly = [];
-    mocks.once = [];
-    vi.setSystemTime(at(26, 18, 1));
     await syncNotificationEvents();
-    expect(trainingWeekly().map((e) => e.weekday)).toEqual([4, 7]);
-    expect(trainingOnce()).toEqual([]);
-    expect(mocks.trainingHold).toBeNull();
+
+    expect(mocks.cancelled).toEqual(expect.arrayContaining(['t1', 't2', 'c1', 'c-once', 'k1']));
+    expect(mocks.cleared).toEqual(
+      expect.arrayContaining(['daily-checkin', 'training-time', 'session-checkin', 'calories']),
+    );
+    expect(mocks.configs.has('training-time')).toBe(false);
+  });
+});
+
+describe('weigh-in', () => {
+  it('lands on each of its weekdays at its time', async () => {
+    mocks.configs.set('weigh-in', { weekdays: [2, 5], hour: 7, minute: 30 });
+    await syncNotificationEvents();
+    expect(mocks.weekly).toEqual([
+      { weekday: 2, hour: 7, minute: 30, title: WEIGH },
+      { weekday: 5, hour: 7, minute: 30, title: WEIGH },
+    ]);
+    expect(mocks.ids.get('weigh-in')).toEqual(['os-1', 'os-2']);
   });
 
-  it('holds nothing when the session day has no reminder', async () => {
-    vi.setSystemTime(at(25, 9));
-    await holdSessionReminders(at(25, 9));
-    expect(trainingWeekly().map((e) => e.weekday)).toEqual([4, 7]);
-    expect(trainingOnce()).toEqual([]);
+  it('collapses every day at one time into a single daily trigger', async () => {
+    mocks.configs.set('weigh-in', { weekdays: [1, 2, 3, 4, 5, 6, 7], hour: 6, minute: 0 });
+    await syncNotificationEvents();
+    expect(mocks.weekly).toEqual([]);
+    expect(mocks.daily).toEqual([{ hour: 6, minute: 0, title: WEIGH }]);
+  });
+
+  it('replaces what it scheduled before rather than adding to it', async () => {
+    mocks.ids.set('weigh-in', ['old-1', 'old-2']);
+    await syncNotificationEvents();
+    expect(mocks.cancelled).toEqual(expect.arrayContaining(['old-1', 'old-2']));
+    expect(mocks.ids.get('weigh-in')).not.toContain('old-1');
+  });
+
+  it('schedules nothing with the master switch off, and still cancels', async () => {
+    mocks.masterOn = false;
+    mocks.ids.set('weigh-in', ['old-1']);
+    await syncNotificationEvents();
+    expect(mocks.weekly).toEqual([]);
+    expect(mocks.cancelled).toContain('old-1');
+    expect(mocks.ids.get('weigh-in')).toEqual([]);
   });
 });

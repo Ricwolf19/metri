@@ -1,30 +1,20 @@
-import { localDateKey } from '@/features/training/dates';
 import { resolveLocale } from '@/i18n';
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
 import { settings } from '@/lib/storage';
 
-import { planCheckinAfterSession, planHeldReminders, type CheckinHold } from './checkin-hold';
 import {
-  DEFAULT_CHECKIN_OFFSET_MIN,
   NOTIFICATION_EVENTS,
   RETIRED_EVENT_IDS,
   type EventConfig,
   type NotificationEvent,
 } from './events';
-import {
-  isDailyAtOneTime,
-  scheduleEntries,
-  shiftEntries,
-  type FiringEntry,
-} from './schedule-entries';
+import { isDailyAtOneTime, scheduleEntries } from './schedule-entries';
 import { tipFor, tipSlotsFor } from './tips';
 import {
   cancelNotifications,
-  dismissPresented,
   ensureNotificationPermission,
   scheduleDaily,
-  scheduleOnce,
   scheduleWeekly,
 } from './service';
 
@@ -43,62 +33,6 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 
 export const getEventConfig = (event: NotificationEvent): EventConfig =>
   settings.getEventConfig<EventConfig>(event.id, event.defaults);
-
-/** The (weekday, time) slots an event actually fires at, after its tuning is applied. */
-const firingEntries = (event: NotificationEvent, cfg: EventConfig) => {
-  const entries = scheduleEntries(cfg);
-  return event.tuning === 'offset'
-    ? shiftEntries(entries, cfg.offsetMinutes ?? DEFAULT_CHECKIN_OFFSET_MIN)
-    : entries;
-};
-
-const CHECKIN_EVENT_ID: NotificationEvent['id'] = 'session-checkin';
-const CHECKIN_EVENT = NOTIFICATION_EVENTS.find((e) => e.id === CHECKIN_EVENT_ID)!;
-
-/**
- * An event's weekly entries with a session's hold applied (see checkin-hold):
- * the held day's occurrence stays back and next week's rides as a one-shot
- * until the hold expires. An expired hold is cleared here, so the next
- * reconcile after its moment passes restores the plain weekly schedule.
- */
-const heldEntries = (
-  raw: FiringEntry[],
-  offsetMinutes: number,
-  hold: CheckinHold | null,
-  clearHold: () => void,
-) => {
-  const plan = hold
-    ? planHeldReminders({ entries: raw, offsetMinutes, hold, now: Date.now() })
-    : null;
-  if (!plan || plan.expired) {
-    if (hold) clearHold();
-    return { entries: offsetMinutes ? shiftEntries(raw, offsetMinutes) : raw, once: [] };
-  }
-  return { entries: plan.weekly, once: plan.once };
-};
-
-/** The check-in: its delay after the training time, and the session's hold. */
-const checkinEntries = (cfg: EventConfig) =>
-  heldEntries(
-    scheduleEntries(cfg),
-    cfg.offsetMinutes ?? DEFAULT_CHECKIN_OFFSET_MIN,
-    settings.getCheckinHold<CheckinHold>(),
-    () => settings.clearCheckinHold(),
-  );
-
-const TRAINING_EVENT_ID: NotificationEvent['id'] = 'training-time';
-
-/**
- * Training time: the day a session starts, that day's "time to train — warm
- * up" is held back (the lifter is training, or has trained) — the check-in's
- * hold with no delay and no ask of its own.
- */
-const trainingEntries = (cfg: EventConfig) => {
-  const day = settings.getTrainingHold();
-  return heldEntries(scheduleEntries(cfg), 0, day ? { day, askAt: null } : null, () =>
-    settings.clearTrainingHold(),
-  );
-};
 
 const reconcile = async (): Promise<void> => {
   const masterOn = settings.getNotificationsEnabled();
@@ -121,13 +55,8 @@ const reconcile = async (): Promise<void> => {
     const cfg = getEventConfig(event);
     if (!cfg.enabled) continue;
     // Frequency events carry their own slots; the rest need real entries.
-    const { entries, once } =
-      event.id === CHECKIN_EVENT_ID
-        ? checkinEntries(cfg)
-        : event.id === TRAINING_EVENT_ID
-          ? trainingEntries(cfg)
-          : { entries: firingEntries(event, cfg), once: [] as number[] };
-    if (event.tuning !== 'frequency' && !entries.length && !once.length) continue;
+    const entries = scheduleEntries(cfg);
+    if (event.tuning !== 'frequency' && !entries.length) continue;
 
     const granted = await ensureNotificationPermission();
     if (!granted) return; // no permission — nothing else can schedule either
@@ -177,7 +106,6 @@ const reconcile = async (): Promise<void> => {
           ids.push(await scheduleWeekly('reminders', e.weekday, e.hour, e.minute, content));
         }
       }
-      for (const at of once) ids.push(await scheduleOnce('reminders', new Date(at), content));
     } finally {
       settings.setEventIds(event.id, ids);
     }
@@ -191,45 +119,7 @@ const reconcile = async (): Promise<void> => {
  */
 let inFlight: Promise<void> = Promise.resolve();
 
-/** Queue `step` behind every earlier reconcile. State the reconciler reads (the
- * check-in hold) is written in here too: written outside, a run already in
- * flight could clear a hold it read as expired a moment before. */
-const enqueue = (step: () => Promise<void>): Promise<void> => {
-  inFlight = inFlight.then(step, step);
+export const syncNotificationEvents = (): Promise<void> => {
+  inFlight = inFlight.then(reconcile, reconcile);
   return inFlight;
 };
-
-export const syncNotificationEvents = (): Promise<void> => enqueue(reconcile);
-
-/**
- * A session started: hold back that day's planned check-in while it runs, and
- * that day's training-time reminder for good — one already on screen is
- * dismissed too, since it tells someone mid-session to go and warm up.
- */
-export const holdSessionReminders = (startedAt: number): Promise<void> =>
-  enqueue(async () => {
-    const day = localDateKey(new Date(startedAt));
-    settings.setCheckinHold({ day, askAt: null });
-    settings.setTrainingHold(day);
-    await dismissPresented(TRAINING_EVENT_ID);
-    return reconcile();
-  });
-
-/** A session ended: ask once at end + delay, or keep quiet when the day is answered. */
-export const releaseCheckin = (session: {
-  startedAt: number;
-  endedAt: number;
-  dayResolved: boolean;
-}): Promise<void> =>
-  enqueue(() => {
-    const cfg = getEventConfig(CHECKIN_EVENT);
-    const hold = planCheckinAfterSession({
-      ...session,
-      delayMinutes: cfg.offsetMinutes ?? DEFAULT_CHECKIN_OFFSET_MIN,
-      enabled: cfg.enabled,
-      masterEnabled: settings.getNotificationsEnabled(),
-    });
-    if (hold) settings.setCheckinHold(hold);
-    else settings.clearCheckinHold();
-    return reconcile();
-  });

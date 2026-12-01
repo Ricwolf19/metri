@@ -20,8 +20,8 @@ export type NextSetCopy = {
 
 /**
  * The in-flight workout session, or nothing. MMKV rather than a DB read so the
- * headless notification paths and the check-in hold can ask "is a session
- * on?" without the React tree. Copy is frozen at write time (like the rest
+ * headless notification paths can ask "is a session on?" without the React
+ * tree. Copy is frozen at write time (like the rest
  * copy): a headless redraw has no i18n.
  */
 export type ActiveSession = {
@@ -43,10 +43,6 @@ export type ActiveSession = {
    */
   hidden?: boolean;
 };
-
-/** A session left open longer than this is abandoned in all but name: it no
- * longer holds the check-in back. */
-export const SESSION_STALE_MS = 4 * 60 * 60 * 1000;
 
 export const sessionState = {
   get(): ActiveSession | null {

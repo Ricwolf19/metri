@@ -7,7 +7,6 @@ import {
   isScheduleComplete,
   nextPendingSplit,
   plannedSplitForDate,
-  reminderEntries,
   scheduleFromPicks,
   splitCounts,
   suggestWeekdays,
@@ -129,21 +128,6 @@ describe('deriveTrainingWeekdays', () => {
 
   it('dedupes same-weekday splits, sorts, skips unscheduled', () => {
     expect(deriveTrainingWeekdays(days)).toEqual([4, 6]);
-  });
-});
-
-describe('reminderEntries', () => {
-  it('one per training weekday at the reminder time, whatever a split stored', () => {
-    expect(
-      reminderEntries(
-        [scheduled('b', 6, 1080), scheduled('a', 2, 600), scheduled('a2', 2, null)],
-        18 * 60 + 30,
-      ),
-    ).toEqual([
-      { weekday: 2, hour: 18, minute: 30 },
-      { weekday: 6, hour: 18, minute: 30 },
-    ]);
-    expect(reminderEntries([scheduled('x', null, null)], 600)).toEqual([]);
   });
 });
 

@@ -158,15 +158,6 @@ export const plannedSplitForDate = <T extends ScheduledDay>(
   return matches.length === 1 ? matches[0] : null;
 };
 
-export type ReminderEntry = { weekday: number; hour: number; minute: number };
-
-/**
- * One reminder per training weekday, all at `atMinute` — the training-time
- * reminder's own setting, since the plan holds days only. Sorted by weekday.
- */
-export const reminderEntries = (days: readonly ScheduledDay[], atMinute: number): ReminderEntry[] =>
-  deriveTrainingWeekdays(days).map((weekday) => ({ weekday, ...toHourMinute(atMinute) }));
-
 export const toHourMinute = (startMinute: number): { hour: number; minute: number } => ({
   hour: Math.floor(startMinute / 60),
   minute: startMinute % 60,

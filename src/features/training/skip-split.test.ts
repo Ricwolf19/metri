@@ -14,7 +14,6 @@ import { createTestDb } from '@/test/sqlite';
 
 vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
-vi.mock('./reminders', () => ({ syncTrainingReminder: vi.fn(async () => {}) }));
 
 const { db } = await import('@/db/client');
 const { skipPlannedDay, unskipDay } = await import('./skip-split');

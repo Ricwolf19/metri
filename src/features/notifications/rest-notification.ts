@@ -10,8 +10,6 @@ import notifee, {
   type Event,
 } from 'react-native-notify-kit';
 
-import { dayQuery } from '@/features/training/adherence.repo';
-import { localDateKey } from '@/features/training/dates';
 import {
   cappedRestEnd,
   restState,
@@ -21,7 +19,6 @@ import {
 import { restTaken } from '@/features/training/rest-taken';
 import { sessionState, type ActiveSession } from '@/features/training/session-state';
 import { startAlarm, stopAlarm } from '@/lib/sounds';
-import { session as authSession } from '@/lib/storage';
 
 import {
   ACTION,
@@ -29,7 +26,6 @@ import {
   notificationMode,
   type NotificationContent,
 } from './notification-content';
-import { holdSessionReminders, releaseCheckin } from './policies';
 import { runSessionService, type ServiceDeps } from './session-service';
 
 /**
@@ -304,16 +300,13 @@ export const endRest = async (): Promise<void> => {
 
 /**
  * Show (or redraw) the card and record the session — kept on iOS too, since
- * the catch-up banner and the check-in hold read it. Only the first call of a
- * session holds the planned check-in and training-time reminder back; redraws
- * (one per logged set) must not re-run the reconciler.
+ * the notification's headless paths read the record.
  */
 export const showSession = async (session: ActiveSession): Promise<void> => {
   const current = sessionState.get();
   const fresh = current?.workoutId !== session.workoutId;
   // A redraw carries a fresh record; the dismissal it would overwrite is kept.
   sessionState.set(fresh ? session : { ...session, hidden: current?.hidden });
-  if (fresh) void holdSessionReminders(session.startedAt).catch(() => {});
   await draw();
 };
 
@@ -321,22 +314,10 @@ export const showSession = async (session: ActiveSession): Promise<void> => {
  * comes back to the foreground, in case the OS killed the service alone. */
 export const redrawSession = (): Promise<void> => draw();
 
-/** Finishing marks the day trained; a check-in afterwards would ask what is answered. */
-const isDayResolved = (startedAt: number): boolean => {
-  const userId = authSession.getUserId();
-  if (!userId) return false;
-  try {
-    return dayQuery(userId, localDateKey(new Date(startedAt))).get() !== undefined;
-  } catch {
-    return false;
-  }
-};
-
 /**
- * Workout finished or abandoned: drop the card, the records and the service,
- * and re-anchor the check-in to the real end. Callers finish/abandon the log
- * FIRST, so a finished day already reads as resolved here. The only place the
- * foreground service stops — and only when this process started it.
+ * Workout finished or abandoned: drop the card, the records and the service.
+ * The only place the foreground service stops — and only when this process
+ * started it.
  */
 export const endSession = async (): Promise<void> => {
   const ended = sessionState.get();
@@ -348,19 +329,12 @@ export const endSession = async (): Promise<void> => {
   await notifee.cancelTriggerNotification(SESSION_ID).catch(() => {});
   await notifee.cancelNotification(SESSION_ID).catch(() => {});
   await stopService();
-  if (!ended) return;
-  await releaseCheckin({
-    startedAt: ended.startedAt,
-    endedAt: Date.now(),
-    dayResolved: isDayResolved(ended.startedAt),
-  }).catch(() => {});
 };
 
 /**
  * Boot: a session record whose workout is still live gets its card (and the
  * service) back after a process death; one whose workout is no longer live
- * (killed mid-session, finished on another path) must not keep a notification
- * or the check-in hold.
+ * (killed mid-session, finished on another path) must not keep a notification.
  */
 export const reconcileSession = async (isLive: (workoutId: string) => boolean): Promise<void> => {
   const session = sessionState.get();

@@ -3,7 +3,6 @@ import type { SkipReason } from '@/db/schema';
 import { dayQuery, markTrainingDay } from './adherence.repo';
 import { daysQuery } from './authoring.repo';
 import { activeEnrollmentQuery } from './enroll';
-import { syncTrainingReminder } from './reminders';
 import { plannedSplitForDate } from './schedule';
 import { deleteWorkout, getWorkout } from './session.repo';
 
@@ -51,7 +50,6 @@ export const unskipDay = (userId: string, date: string): boolean => {
   if (!day?.workoutLogId) return false;
   const log = getWorkout(day.workoutLogId);
   if (log?.status !== 'skipped') return false;
-  const rewound = deleteWorkout(log.id);
-  if (rewound) void syncTrainingReminder(userId);
+  deleteWorkout(log.id);
   return true;
 };

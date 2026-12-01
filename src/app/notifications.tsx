@@ -3,21 +3,17 @@ import { Text, View } from 'react-native';
 
 import { BellIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Card, Screen, SectionLabel, SegmentedControl, Stepper, Switch } from '@/components/ui';
+import { Card, Screen, SectionLabel, SegmentedControl, Switch } from '@/components/ui';
 import {
-  CHECKIN_OFFSET_RANGE,
-  DEFAULT_CHECKIN_OFFSET_MIN,
   EVENT_GROUPS,
   NOTIFICATION_EVENTS,
   type EventConfig,
   type NotificationEvent,
 } from '@/features/notifications/events';
-import { useAuth } from '@/features/auth/auth-context';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
 import { getEventConfig, syncNotificationEvents } from '@/features/notifications/policies';
 import { TIP_FREQUENCIES, tipSlotsFor } from '@/features/notifications/tips';
 import { StartTimeField } from '@/features/training/components/StartTimeField';
-import { syncTrainingReminder } from '@/features/training/reminders';
 import { fromHourMinute, toHourMinute } from '@/features/training/schedule';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -28,34 +24,19 @@ type OpenPicker = number | null;
 
 const EventCard = ({ event }: { event: NotificationEvent }) => {
   const t = useT();
-  const { user } = useAuth();
   const [cfg, setCfg] = useState<EventConfig>(() => getEventConfig(event));
   const [openPicker, setOpenPicker] = useState<OpenPicker>(null);
 
-  // Patch the STORED config, never this card's copy: the training time rewrites
-  // both program events' schedules underneath, and writing a stale copy back
-  // would put the old times back.
-  const write = (patch: Partial<EventConfig>) => {
-    const next = { ...getEventConfig(event), ...patch };
+  const update = (patch: Partial<EventConfig>) => {
+    const next = { ...cfg, ...patch };
     setCfg(next);
     settings.setEventConfig(event.id, next);
-  };
-  const update = (patch: Partial<EventConfig>) => {
-    write(patch);
     void syncNotificationEvents();
-  };
-  /** The plan holds days only, so this is the hour both program events land at. */
-  const setTrainingTime = (startMinute: number) => {
-    write({ ...toHourMinute(startMinute), timeSet: true });
-    void (user ? syncTrainingReminder(user.id) : syncNotificationEvents()).then(() =>
-      setCfg(getEventConfig(event)),
-    );
   };
 
   const times = cfg.timesPerDay ?? 2;
   // A stale `slots` from a different count is ignored until the user edits again.
   const slots = cfg.slots?.length === times ? cfg.slots : tipSlotsFor(times);
-  const offset = cfg.offsetMinutes ?? DEFAULT_CHECKIN_OFFSET_MIN;
 
   const setSlot = (index: number, startMinute: number) =>
     update({
@@ -64,46 +45,6 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
 
   const detail = () => {
     switch (event.tuning) {
-      case 'program':
-        return (
-          <>
-            <Text className="text-xs leading-5 text-ink-400">
-              {cfg.schedule?.length
-                ? t('notifEvent.trainingFollowsProgram')
-                : t('notifEvent.trainingNoProgram')}
-            </Text>
-            <SectionLabel label={t('notifEvent.trainingAt')} className="mt-4" />
-            <StartTimeField
-              value={fromHourMinute(cfg.hour, cfg.minute)}
-              open={openPicker === 0}
-              onToggle={() => setOpenPicker(openPicker === 0 ? null : 0)}
-              onChange={setTrainingTime}
-            />
-          </>
-        );
-      case 'offset':
-        return (
-          <>
-            <Text className="text-xs leading-5 text-ink-400">
-              {cfg.schedule?.length
-                ? t('notifEvent.checkinFollowsProgram', {
-                    delay: t('notifEvent.hours', { n: Math.round(offset / 60) }),
-                  })
-                : t('notifEvent.trainingNoProgram')}
-            </Text>
-            <View className="mt-3">
-              <Stepper
-                label={t('notifEvent.checkinDelay')}
-                value={offset}
-                min={CHECKIN_OFFSET_RANGE.min}
-                max={CHECKIN_OFFSET_RANGE.max}
-                step={CHECKIN_OFFSET_RANGE.step}
-                format={(n) => t('notifEvent.hours', { n: Math.round(n / 60) })}
-                onChange={(offsetMinutes) => update({ offsetMinutes })}
-              />
-            </View>
-          </>
-        );
       case 'frequency':
         return (
           <>

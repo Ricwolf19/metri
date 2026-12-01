@@ -182,25 +182,12 @@ export const es: Record<TranslationKey, string> = {
   'faq.fullFaq': 'Leer todas las preguntas frecuentes',
   'faq.linksTitle': 'Enlaces útiles',
   'faq.linkWeb': 'Abrir metri.info',
-  'notifGroup.events': 'Tu entrenamiento',
   'notifGroup.knowledge': 'Conocimiento',
   'notifGroup.reminders': 'Recordatorios',
-  'notifEvent.checkinTitle': 'Check-in de sesión',
-  'notifEvent.checkinDesc':
-    'Después de cada día de entrenamiento, te pide marcar el día como entrenado, descanso o perdido.',
-  'notifEvent.trainingTitle': 'Hora de entrenar',
-  'notifEvent.trainingDesc':
-    'Te avisa los días de entrenamiento de tu programa, a la hora que elijas.',
   'notifEvent.weighTitle': 'Pesaje',
   'notifEvent.weighDesc': 'Registra tu peso corporal en las mismas condiciones cada semana.',
-  'notifEvent.caloriesTitle': 'Calorías',
-  'notifEvent.caloriesDesc': 'Un recordatorio para revisar tu ingesta contra tu objetivo de TDEE.',
-  'notif.trainingTitle': 'Hora de entrenar',
-  'notif.trainingBody': 'Tu sesión te espera. Calienta y empieza.',
   'notif.weighTitle': 'Día de pesaje',
   'notif.weighBody': 'Súbete a la báscula y registra tu peso.',
-  'notif.caloriesTitle': 'Chequeo de calorías',
-  'notif.caloriesBody': '¿Cómo va el día contra tu objetivo?',
   'profile.security': 'Seguridad',
   'profile.passwordWeb':
     'Tu contraseña se gestiona en la web — inicia sesión en metri.info para cambiarla.',
@@ -911,8 +898,6 @@ export const es: Record<TranslationKey, string> = {
   'explore.topicBasics': 'Fundamentos',
   'profile.notificationsLabel': 'Recordatorios y notificaciones',
   'profile.notificationsHint': 'Metri te avisa en el momento adecuado, como tu registro diario.',
-  'notif.checkinTitle': '¿Cómo te fue?',
-  'notif.checkinBody': 'Marca hoy como entrenado, descanso o perdido — mantiene tu racha honesta.',
 
   // Home
   'home.energy': 'Gasto energético',
@@ -1857,17 +1842,9 @@ export const es: Record<TranslationKey, string> = {
   'notifEvent.tipsWhen': 'Cuándo llegan',
   'notifEvent.tipSlot': 'Consejo {n}',
   'notifEvent.time': 'Hora',
-  'notifEvent.checkinDelay': 'Después de la hora de entrenamiento',
-  'notifEvent.checkinFollowsProgram':
-    'Uno por día de entrenamiento, {delay} después de la hora de entrenamiento.',
-  'notifEvent.trainingAt': 'Hora de entrenamiento',
-  'notifEvent.hours': '{n} h',
   'notifEvent.soonTitle': 'Más en camino',
   'notifEvent.soonBody':
     'Nutrición y métricas tendrán sus propios recordatorios cuando lleguen esos módulos.',
-  'notifEvent.trainingNoProgram': 'Empieza cuando inicies un programa con horario.',
-  'notifEvent.trainingFollowsProgram':
-    'Sigue los días de tu programa activo: un recordatorio en cada uno, a esta hora.',
 
   'common.applying': 'Aplicando…',
   'dateFormat.title': 'Formato de fecha',

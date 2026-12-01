@@ -16,7 +16,6 @@ import {
 import { db } from '@/db/client';
 import { WEEKDAY_KEY, dayDisplayName, routineDisplayName } from '@/features/training/labels';
 import { getProgram, getProgramTree } from '@/features/training/programs.repo';
-import { syncTrainingReminder } from '@/features/training/reminders';
 import {
   isPickComplete,
   isScheduleComplete,
@@ -126,7 +125,6 @@ const StartProgram = () => {
           if (enrollment) abandonEnrollment(enrollment.id);
           enrollInProgram(user.id, programId, entries, locale);
         });
-        void syncTrainingReminder(user.id, { enable: true });
         announce(t('training.enrolledToast'));
         router.dismissTo('/training');
       } catch (e) {

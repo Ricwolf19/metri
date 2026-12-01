@@ -77,14 +77,8 @@ vi.mock('@/lib/storage', () => ({
     set: (k: string, v: string) => h.store.set(k, v),
     remove: (k: string) => h.store.delete(k),
   },
-  session: { getUserId: () => null },
 }));
 vi.mock('@/lib/sounds', () => ({ startAlarm: vi.fn(), stopAlarm: vi.fn() }));
-vi.mock('@/features/training/adherence.repo', () => ({ dayQuery: vi.fn() }));
-vi.mock('./policies', () => ({
-  holdSessionReminders: vi.fn(async () => {}),
-  releaseCheckin: vi.fn(async () => {}),
-}));
 vi.mock('./session-service', () => ({ runSessionService: vi.fn(async () => {}) }));
 
 const recordSession = () =>

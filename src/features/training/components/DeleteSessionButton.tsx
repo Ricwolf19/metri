@@ -2,12 +2,10 @@ import { Pressable } from 'react-native';
 
 import { TrashIcon } from '@/components/icons';
 import { useDialog, useToast } from '@/components/ui';
-import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
-import { syncTrainingReminder } from '../reminders';
 import { deleteWorkout } from '../session.repo';
 
 type Props = {
@@ -26,7 +24,6 @@ export const DeleteSessionButton = ({ logId, compact = false, onDeleted }: Props
   const t = useT();
   const dialog = useDialog();
   const toast = useToast();
-  const { user } = useAuth();
   const { muted } = useTheme();
 
   const confirm = () =>
@@ -37,8 +34,6 @@ export const DeleteSessionButton = ({ logId, compact = false, onDeleted }: Props
       destructive: true,
       onConfirm: () => {
         const rewound = deleteWorkout(logId);
-        // Moving back a phase can change which weekdays are planned.
-        if (rewound && user) void syncTrainingReminder(user.id);
         onDeleted?.();
         // The session leaving the list is plain to see; the program moving back to its week is not.
         if (rewound) toast.success(t('training.sessionDeletedRewound'));

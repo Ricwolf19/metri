@@ -42,7 +42,6 @@ import {
   scheduleLabel,
 } from '@/features/training/labels';
 import { ownProgramsQuery, recommendedProgramsQuery } from '@/features/training/programs.repo';
-import { syncTrainingReminder } from '@/features/training/reminders';
 import { nextPendingSplit, weekdayOfDate, type ScheduledDay } from '@/features/training/schedule';
 import {
   activeWorkoutQuery,
@@ -146,7 +145,6 @@ const Training = () => {
     if (!enrollment) return;
     blocking.start('abandoning', () => {
       abandonEnrollment(enrollment.id);
-      void syncTrainingReminder(user.id);
       toast.info(t('training.abandonedToast'));
     });
   };

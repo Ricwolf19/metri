@@ -95,8 +95,9 @@ Tap the gear at the top of a tab and open **Settings**. Here you set:
 
 The same menu holds:
 
-- **Notifications**, one switch per event: daily check-in, training time, weigh-in,
-  calories. Training time follows your active program's schedule.
+- **Notifications**: a weigh-in reminder on the days and at the time you pick, and one tip
+  a day, each with its own switch. Your planned training days can also go into the phone's
+  calendar.
 - **Plan**: the full backup (everything in one .json file, out and back in, no account
   needed) and the printable body report. Training and food carry their own import and
   export at the end of their tabs.

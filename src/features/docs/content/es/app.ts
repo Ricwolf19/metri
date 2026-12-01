@@ -99,8 +99,9 @@ Toca el engrane arriba en una pestaña y abre **Ajustes**. Aquí defines:
 
 El mismo menú tiene:
 
-- **Notificaciones**, un interruptor por evento: registro diario, hora de entrenar, pesaje,
-  calorías. La hora de entrenar sigue el horario de tu programa activo.
+- **Notificaciones**: un recordatorio de pesaje los días y a la hora que elijas, y un consejo
+  al día, cada uno con su propio interruptor. Tus días de entreno planificados también pueden
+  ir al calendario del teléfono.
 - **Plan**: el respaldo completo (todo en un archivo .json, de ida y de vuelta, sin
   necesidad de cuenta) y el reporte corporal para imprimir. El entrenamiento y la comida
   tienen su propio importar y exportar al final de sus pestañas.
