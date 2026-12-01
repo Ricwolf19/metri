@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import Explore from '@/app/explore';
+import { calcShortTitle } from '@/features/calculators/registry';
 import { markDocRead } from '@/features/docs/read-marks';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
@@ -71,6 +72,19 @@ describe('the knowledge base', () => {
     await fireEvent.changeText(screen.getByPlaceholderText('Search'), 'quick ans');
     await fireEvent.press(screen.getByText('Quick answers'));
     expect(mockPush).toHaveBeenCalledWith('/faq');
+  });
+
+  // The guides' search ignores accents; the tools' did not, so "proteina" found the
+  // guides about protein and missed its calculator ("Calculadora de Proteína").
+  it('finds a calculator with the accents left out, as it finds a guide', async () => {
+    settings.setLocale('es');
+    await renderWithProviders(<Explore />);
+    await fireEvent.changeText(screen.getByPlaceholderText('Buscar'), 'proteina');
+    await fireEvent.press(screen.getByText(calcShortTitle('protein', 'es')));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/calculators/[id]',
+      params: { id: 'protein' },
+    });
   });
 
   // Owner's call, 2026-12-01: the same split as metri.info — its docs sections for the

@@ -26,6 +26,7 @@ import { KnowledgeCheckCard } from '@/features/explore/KnowledgeCheckCard';
 import { QuickAnswersCard } from '@/features/explore/QuickAnswersCard';
 import { CATEGORY_LABEL, TOOL_GROUPS } from '@/features/explore/topics';
 import { useI18n, useT } from '@/i18n';
+import { fold } from '@/lib/text';
 import { tokenHex } from '@/theme/tokens';
 
 /** The browse glyph, as strong as the bar's back chevron. */
@@ -120,16 +121,17 @@ const Explore = () => {
     };
   }, [locale, t]);
 
-  const needle = query.trim().toLowerCase();
+  // Accents folded, as `searchDocs` folds the guides: "proteina" finds "Proteína".
+  const needle = fold(query.trim());
 
   const rows = useMemo<Row[]>(() => {
     if (needle) {
       const guides = searchDocs(docs, needle);
       const tools = [
-        ...[answersTile, libraryTile].filter((tile) => tile.title.toLowerCase().includes(needle)),
-        ...CALC_META.filter((m) =>
-          CALC_CONTENT[m.id][locale].h1.toLowerCase().includes(needle),
-        ).map((m) => calcTile(m.id)),
+        ...[answersTile, libraryTile].filter((tile) => fold(tile.title).includes(needle)),
+        ...CALC_META.filter((m) => fold(CALC_CONTENT[m.id][locale].h1).includes(needle)).map((m) =>
+          calcTile(m.id),
+        ),
       ];
       if (!guides.length && !tools.length) return [{ kind: 'empty', key: 'empty' }];
       return [
