@@ -28,14 +28,12 @@ import {
 import { clampRate, suggestRate } from '@/features/body/rate';
 import { phaseTargets } from '@/features/body/targets';
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
-import { syncWeighInReminder } from '@/features/body/weigh-in-reminder';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { DAY_ORDER, WEEKDAY_KEY } from '@/features/training/labels';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { settings } from '@/lib/storage';
-import { captureError } from '@/lib/telemetry';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
 const PHASES: BodyPhase[] = ['cut', 'maintain', 'recomp', 'bulk'];
@@ -160,7 +158,6 @@ const BodyGoalEditor = () => {
       fatG: macros.fatG,
       carbsG: macros.carbsG,
     });
-    syncWeighInReminder(checkinWeekday).catch(captureError);
     announce(t('goal.started'));
     router.back();
   };

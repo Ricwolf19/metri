@@ -185,7 +185,9 @@ export const es: Record<TranslationKey, string> = {
   'notifGroup.knowledge': 'Conocimiento',
   'notifGroup.reminders': 'Recordatorios',
   'notifEvent.weighTitle': 'Pesaje',
-  'notifEvent.weighDesc': 'Registra tu peso corporal en las mismas condiciones cada semana.',
+  'notifEvent.weighDesc':
+    'Los días que elijas, a la misma hora, para que cada pesaje se tome en las mismas condiciones.',
+  'notifEvent.days': 'Días',
   'notif.weighTitle': 'Día de pesaje',
   'notif.weighBody': 'Súbete a la báscula y registra tu peso.',
   'profile.security': 'Seguridad',

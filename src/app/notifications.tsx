@@ -12,16 +12,32 @@ import {
 } from '@/features/notifications/events';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
 import { getEventConfig, syncNotificationEvents } from '@/features/notifications/policies';
+import { toggleWeekday } from '@/features/notifications/schedule-entries';
 import { TIP_WINDOW } from '@/features/notifications/tips';
 import { StartTimeField } from '@/features/training/components/StartTimeField';
+import { WeekdayChips } from '@/features/training/components/WeekdayChips';
 import { formatClockTime, fromHourMinute, toHourMinute } from '@/features/training/schedule';
 import { useT } from '@/i18n';
 import { useClockFormat } from '@/lib/useClockFormat';
 import { useTheme } from '@/theme/theme-context';
 import { settings } from '@/lib/storage';
+import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 
 /** Which inline time picker is open — only one at a time, `null` for none. */
 type OpenPicker = number | null;
+
+/** A control's name inside a card: the form fields' label, never a section heading. */
+const FieldLabel = ({ label, className }: { label: string; className?: string }) => (
+  <Text
+    maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+    className={[
+      'font-mono-medium text-xs uppercase tracking-wider text-ink-300',
+      className ?? '',
+    ].join(' ')}
+  >
+    {label}
+  </Text>
+);
 
 const EventCard = ({ event }: { event: NotificationEvent }) => {
   const t = useT();
@@ -47,10 +63,17 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
             })}
           </Text>
         );
-      case 'time':
+      case 'weekly':
         return (
           <>
-            <SectionLabel className="mt-0" label={t('notifEvent.time')} />
+            <FieldLabel label={t('notifEvent.days')} />
+            <View className="mt-2">
+              <WeekdayChips
+                selected={cfg.weekdays}
+                onPress={(weekday) => update({ weekdays: toggleWeekday(cfg.weekdays, weekday) })}
+              />
+            </View>
+            <FieldLabel label={t('notifEvent.time')} className="mt-5" />
             <StartTimeField
               value={fromHourMinute(cfg.hour, cfg.minute)}
               open={openPicker === 0}

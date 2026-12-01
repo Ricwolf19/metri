@@ -25,20 +25,22 @@ export const RETIRED_EVENT_IDS = [
 
 /**
  * What the settings card offers beyond on/off:
- * - `time`         — a single time of day.
+ * - `weekly`       — the weekdays it fires on, and one time of day.
  * - `daily-random` — nothing: once a day, at a moment of the daytime window
  *   (`TIP_WINDOW`) that changes from day to day.
  */
-type EventTuning = 'time' | 'daily-random';
+type EventTuning = 'weekly' | 'daily-random';
 
 /** Section of the settings screen: what the notification IS, not what it does. */
 export type EventGroup = 'knowledge' | 'reminders';
 
 export type EventConfig = {
   enabled: boolean;
+  /** `weekly` events: the time of day. */
   hour: number;
   minute: number;
-  /** Days it fires, expo-numbered (1 = Sun … 7 = Sat); all 7 = daily. */
+  /** `weekly` events: the days it fires, expo-numbered (1 = Sun … 7 = Sat); all 7 = daily.
+   * The lifter's own pick, never moved by anything else. */
   weekdays: number[];
 };
 
@@ -76,9 +78,9 @@ export const NOTIFICATION_EVENTS: NotificationEvent[] = [
     descKey: 'notifEvent.weighDesc',
     notifTitleKey: 'notif.weighTitle',
     notifBodyKey: 'notif.weighBody',
-    tuning: 'time',
-    // Sunday morning: same conditions every week.
-    defaults: { enabled: true, hour: 9, minute: 0, weekdays: [1] },
+    tuning: 'weekly',
+    // Twice a week, first thing: the same conditions each time (owner's call, 2026-12-01).
+    defaults: { enabled: true, hour: 7, minute: 30, weekdays: [2, 5] },
   },
 ];
 

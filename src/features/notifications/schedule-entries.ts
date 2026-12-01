@@ -22,3 +22,13 @@ export const isDailyAtOneTime = (entries: readonly FiringEntry[]): boolean => {
     entries.every((e) => e.hour === first.hour && e.minute === first.minute)
   );
 };
+
+/**
+ * A weekday chip tapped on a `weekly` event: on if it was off, off if it was on
+ * — except the last day left, which stays: a reminder on no day is what the
+ * event's own switch is for. Sorted, so the stored list reads in weekday order.
+ */
+export const toggleWeekday = (weekdays: readonly number[], weekday: number): number[] => {
+  if (!weekdays.includes(weekday)) return [...weekdays, weekday].sort((a, b) => a - b);
+  return weekdays.length > 1 ? weekdays.filter((d) => d !== weekday) : [...weekdays];
+};

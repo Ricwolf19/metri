@@ -188,7 +188,9 @@ export const en = {
   'notifGroup.knowledge': 'Knowledge',
   'notifGroup.reminders': 'Reminders',
   'notifEvent.weighTitle': 'Weigh-in',
-  'notifEvent.weighDesc': 'Track body weight under the same conditions each week.',
+  'notifEvent.weighDesc':
+    'On the days you pick, at the same time, so every weigh-in is taken under the same conditions.',
+  'notifEvent.days': 'Days',
   'notif.weighTitle': 'Weigh-in day',
   'notif.weighBody': 'Step on the scale and log your weight.',
   'profile.security': 'Security',
