@@ -433,7 +433,7 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   relaxes it takes the next touch, so a swipe on a strip right after a vertical scroll, or a field
   tapped right after reaching the bottom of a sheet, did nothing (reproduced on the emulator,
   2026-11-24). A touch during a fling still only stops it — the platform's rule.
-- **Two units.** `settings.units` is app-wide (body weight, goals, check-ins, calculators) and
+- **Two units.** `settings.units` is app-wide (body weight, goals, check-ins, a calculator's body numbers) and
   rides the account profile; `settings.equipmentUnits` is the gym's — sets, plates, bars,
   dumbbells, stacks and every number measured on them (volume, e1RM, trends, session cards) —
   read through `useEquipmentUnits` / `settings.getEquipmentUnits()`, falling back to the
