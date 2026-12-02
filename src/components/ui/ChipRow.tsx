@@ -65,8 +65,9 @@ export const ChipRow = <T extends string>({
               disabled={disabled}
               accessibilityRole="button"
               accessibilityState={{ selected: active, disabled }}
-              // A 36 dp pill; the slop brings the target to 44.
-              hitSlop={{ top: 4, bottom: 4 }}
+              // A 33.5 dp pill (rem is 14: a 17.5 dp line, `py-2` 7 dp each side and
+              // a 1 dp border); the slop brings the target to 45.5.
+              hitSlop={{ top: 6, bottom: 6 }}
               // Each chip dims itself rather than a view around the strip: a Pressable is
               // always a stacking context, so its opacity flipping never re-hosts the label
               // (the `collapsable={false}` rule), and a wrapper's dimmed layer would clip the

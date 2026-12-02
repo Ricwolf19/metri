@@ -74,9 +74,10 @@ type Props = {
   fill?: boolean;
 };
 
-/** Stops for option pickers (Select, TagPicker): half the screen, pulled up to
- * nearly full when the list is longer — a list scrolls, so it never needs to
- * open at full height the way a form with buttons does. */
+/** Stops for option pickers (Select, TagPicker): half the screen, and full
+ * height from the header's chevron when the list is longer (`computeStops`
+ * makes the top stop full whatever it says) — a list scrolls, so it never needs
+ * to open at full height the way a form with buttons does. */
 export const PICKER_STOPS = ['50%', '92%'];
 const RISE_MS = 200;
 const FALL_MS = 160;
@@ -437,7 +438,9 @@ export const Sheet = ({
                   </Text>
                 ) : null}
               </View>
-              <View className="shrink-0 flex-row items-center gap-3">
+              {/* `gap-5` (17.5 dp): each button's 8 dp slop on either side
+                  never reaches the other's, so a tap between them is not a toss-up. */}
+              <View className="shrink-0 flex-row items-center gap-5">
                 {resizable ? (
                   <IconButton
                     icon={<Chevron color={GLYPH} size={18} />}

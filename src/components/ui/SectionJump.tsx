@@ -94,8 +94,9 @@ export const JumpRow = ({ items, active, pinned, onJump, onLayout }: RowProps) =
                 accessibilityRole="button"
                 accessibilityState={{ selected: lit }}
                 accessibilityHint={t('jump.hint')}
-                // A 36 dp pill; the slop brings the target to 44.
-                hitSlop={{ top: 4, bottom: 4 }}
+                // A 33.5 dp pill (rem is 14: a 17.5 dp line, `py-2` 7 dp each side and
+                // a 1 dp border); the slop brings the target to 45.5.
+                hitSlop={{ top: 6, bottom: 6 }}
                 className={[
                   'shrink-0 rounded-full border px-4 py-2',
                   lit ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',

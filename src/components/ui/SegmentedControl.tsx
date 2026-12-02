@@ -184,9 +184,11 @@ export const SegmentedControl = <T extends string>({
                 accessibilityRole="button"
                 accessibilityLabel={seg.label}
                 accessibilityState={{ selected: active, disabled }}
-                // `sm` stays compact to the eye (it shares a line with other
-                // controls) but its target still reaches 44 dp.
-                hitSlop={small ? { top: 10, bottom: 10 } : { top: 4, bottom: 4 }}
+                // Rem is 14: `md` is a 17.5 dp line and `py-2.5` (8.75 dp each
+                // side), 35 dp; `sm` stays compact to the eye (it shares a line
+                // with other controls) at a 14 dp line and `py-1`, 21 dp. The
+                // slop brings either target to 45.
+                hitSlop={small ? { top: 12, bottom: 12 } : { top: 5, bottom: 5 }}
                 // Fitted, the segments split the track equally (a basis of 0);
                 // scrolling, each takes its label's width and they only share
                 // what is left over.

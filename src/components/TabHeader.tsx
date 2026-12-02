@@ -50,7 +50,9 @@ export const TabHeader = ({ title, subtitle }: Props) => {
         >
           {title}
         </Text>
-        <View className="shrink-0 flex-row items-center gap-3">
+        {/* gap-5 (17.5 dp) is at least both 8 dp slops: at gap-3 the targets overlapped and a
+            slightly-off tap on one button went to its neighbour (the sheet header's rule). */}
+        <View className="shrink-0 flex-row items-center gap-5">
           {/* The inbox: what metri noticed and what's new (features/inbox). */}
           <InboxBell />
           <IconButton
