@@ -515,9 +515,11 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   2026-12-01: metri.info's calculator field, ported): the label on the left with the value and
   its unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
   disabled at the ends) and a slider under it — a 10 dp ink track, a lime fill, a white thumb in
-  a lime ring. ± moves by `step` from wherever the value is; the slider snaps to the step counted
-  from `min` (Radix's rule); a typed number stays a draft until blur, then lands rounded to two
-  decimals and clamped (`parseDecimal` reads either separator) — the maths is `range-math.ts`,
+  a lime ring. ± moves by `step` from wherever the value is — the number being typed, if any, and
+  its ends follow it; the slider snaps to the step counted from `min` (Radix's rule); a typed
+  number stays a draft until blur, then lands rounded to two decimals and clamped (`parseDecimal`
+  reads either separator), and a field left as it was reports nothing (a measured field turns
+  what it shows back to kg or cm, so an unchanged 154.32 lb rewrote its 70 kg) — the maths is `range-math.ts`,
   tested on vitest. The slider is gesture-handler + reanimated, no native dependency: a tap or a
   sideways drag picks on the UI thread and reports a value only when the step changes, a
   vertical drag fails so the screen scrolls, and its resting place is laid out in PERCENTAGES
@@ -708,8 +710,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   is NO in-app setting — and needs no VIBRATE permission; the richer constants exist only from
   Android 11/14 and throw below, so every cue carries a fallback and a refused constant is never
   tried again. Calls are fire-and-forget and swallowed. Where it fires: the primitives' changes
-  (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `RangeField` ± — its
-  slider is continuous and has none —, a `WheelPicker` row passing the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
+  (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `RangeField` ± — never
+  its slider's steps —, a `WheelPicker` row passing the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
   ± steps (a tick as a hold opens the step strip, `confirm` as a preset is kept), a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
   workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
   one. Never on navigation, scrolling or keystrokes.
