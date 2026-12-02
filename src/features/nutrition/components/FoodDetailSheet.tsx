@@ -35,9 +35,8 @@ import { customFoodQuery, deleteEntry, updateEntry } from '../food-log.repo';
 import { entryLabel, fromCatalog, fromCustom, type Food } from '../foods';
 import { packagedFood, packagedProductById } from '../packaged';
 import { recipeForFoodQuery } from '../recipes.repo';
-import { useCopyToDays } from '../useCopyToDays';
 import { usePhaseTargets } from '../useDiary';
-import { CopyDaysSheet } from './CopyDaysSheet';
+import { CopyEntriesSheet } from './CopyDaysSheet';
 import { MacroStats } from './MacroStats';
 import { NutritionLabel } from './NutritionLabel';
 import { OffCredit } from './OffCredit';
@@ -108,7 +107,6 @@ const DetailForm = ({
   const { brand, muted } = useTheme();
   const [editingNumbers, setEditingNumbers] = useState(false);
   const [copying, setCopying] = useState(false);
-  const copyToDays = useCopyToDays(userId);
 
   const entry = target.kind === 'entry' ? target.entry : null;
   const foodId = target.kind === 'food' ? target.food.id : (entry?.foodId ?? null);
@@ -447,19 +445,18 @@ const DetailForm = ({
       </SheetForm>
 
       {/* Beside the form, not in its scroll: a sheet over this one (`DayDetailSheet`'s share). */}
+      {/* An entry's alone: a food about to be logged has nothing to copy yet. */}
       {entry ? (
-        <CopyDaysSheet
+        <CopyEntriesSheet
           visible={copying}
           onClose={() => setCopying(false)}
+          userId={userId}
+          entries={[entry]}
           from={entry.date}
           lead={t('foodCopy.leadEntry', {
             food: title,
             meal: t(`diary.meal.${mealOf(entry.meal)}`),
           })}
-          onCopy={(days) => {
-            copyToDays([entry], days);
-            setCopying(false);
-          }}
         />
       ) : null}
       {entry && !weighed ? (

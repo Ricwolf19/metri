@@ -12,6 +12,8 @@ import { haptic } from '@/lib/haptics';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useTheme } from '@/theme/theme-context';
 
+import type { CopySource } from '../food-copy.repo';
+import { useCopyToDays } from '../useCopyToDays';
 import {
   copyBounds,
   defaultCopyDays,
@@ -167,7 +169,7 @@ export const CopyDaysForm = ({ from, lead, onCopy }: FormProps) => {
 type SheetProps = FormProps & { visible: boolean; onClose: () => void };
 
 /** The copy on its own sheet: an entry's, or a whole day's. A fresh pick on every opening. */
-export const CopyDaysSheet = ({ visible, onClose, ...form }: SheetProps) => {
+const CopyDaysSheet = ({ visible, onClose, ...form }: SheetProps) => {
   const t = useT();
   const openKey = useOpenKey(visible);
   return (
@@ -176,5 +178,26 @@ export const CopyDaysSheet = ({ visible, onClose, ...form }: SheetProps) => {
         <CopyDaysForm key={openKey} {...form} />
       </ScrollArea>
     </Sheet>
+  );
+};
+
+type EntriesProps = Omit<SheetProps, 'onCopy'> & {
+  userId: string;
+  /** What is copied: an entry, a meal's entries or a day's. */
+  entries: readonly CopySource[];
+};
+
+/** The copy sheet that writes: the entries to every day picked, then it closes and says where. */
+export const CopyEntriesSheet = ({ userId, entries, onClose, ...sheet }: EntriesProps) => {
+  const copyToDays = useCopyToDays(userId);
+  return (
+    <CopyDaysSheet
+      {...sheet}
+      onClose={onClose}
+      onCopy={(days) => {
+        copyToDays(entries, days);
+        onClose();
+      }}
+    />
   );
 };

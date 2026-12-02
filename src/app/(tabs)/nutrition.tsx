@@ -12,7 +12,7 @@ import { TargetsRefreshCard } from '@/features/body/components/TargetsRefreshCar
 import { WeightVsTargetCard } from '@/features/body/components/WeightVsTargetCard';
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
 import { addDays } from '@/features/body/weekly';
-import { CopyDaysSheet } from '@/features/nutrition/components/CopyDaysSheet';
+import { CopyEntriesSheet } from '@/features/nutrition/components/CopyDaysSheet';
 import { DayTotalsCard } from '@/features/nutrition/components/DayTotalsCard';
 import { EnergyCard } from '@/features/nutrition/components/EnergyCard';
 import { FoodDataCard } from '@/features/nutrition/components/FoodDataCard';
@@ -26,7 +26,6 @@ import { NUTRITION_JUMPS, NUTRITION_JUMPS_NO_PHASE } from '@/features/nutrition/
 import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
 import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { buildFoodsPrompt } from '@/features/nutrition/foods-prompt';
-import { useCopyToDays } from '@/features/nutrition/useCopyToDays';
 import { useDiary } from '@/features/nutrition/useDiary';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
@@ -56,7 +55,6 @@ const Nutrition = () => {
   // The day before, for an empty meal's "Same as yesterday".
   const before = useDiary(userId, addDays(date, -1));
   const [copyingDay, setCopyingDay] = useState(false);
-  const copyToDays = useCopyToDays(userId);
 
   if (!user) return null;
 
@@ -132,15 +130,13 @@ const Nutrition = () => {
             <Button label={t('foodCopy.day')} variant="ghost" onPress={() => setCopyingDay(true)} />
           ) : null}
         </View>
-        <CopyDaysSheet
+        <CopyEntriesSheet
           visible={copyingDay}
           onClose={() => setCopyingDay(false)}
+          userId={user.id}
+          entries={diary.entries}
           from={date}
           lead={t('foodCopy.leadDay')}
-          onCopy={(days) => {
-            copyToDays(diary.entries, days);
-            setCopyingDay(false);
-          }}
         />
       </FadeInUp>
 

@@ -8,6 +8,9 @@ import { renderWithProviders } from '@/test/render';
 
 import { CopyDaysForm } from './CopyDaysSheet';
 
+// The form writes nothing itself: the sheet that copies (`CopyEntriesSheet`) holds the writer.
+jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
+
 const onCopy = jest.fn();
 const today = localDateKey();
 
