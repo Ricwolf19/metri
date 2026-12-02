@@ -255,6 +255,41 @@ describe('seedCalcValues', () => {
       'calc.result.dailySurplus',
     );
   });
+
+  // As on the web (2026-12-02): an end weight only means something at its own pace. Beside
+  // the rate field's default 0.5, a 0.07 kg-a-week bulk's end weight quoted ~550 kcal a day.
+  it("seeds a bulk's end weight only with a pace the rate field takes", () => {
+    const bulk = (rateKgPerWeek: number) =>
+      buildCalcFacts({
+        profile: null,
+        logs: {
+          weightKg: 70,
+          bodyFatPct: null,
+          tape: {},
+          goal: {
+            phase: 'bulk',
+            startWeightKg: 70,
+            rateKgPerWeek,
+            durationWeeks: 16,
+            tdeeAtStart: null,
+          },
+        },
+        saved: [],
+        now: new Date('2026-12-01T12:00:00Z'),
+      });
+    const LB: CalcUnits = { body: 'lb', equipment: 'lb' };
+
+    // Under the field's 0.1 kg: neither the pace nor the end weight, the current weight still.
+    const slow = seedCalcValues(deficit, bulk(0.07), KG);
+    expect(slow.filled).toEqual(['current']);
+    expect(slow.values).toEqual({ ...defaultCalcValues(deficit, KG), current: 70 });
+
+    // 0.105 kg is a kg field's 0.11, but under the lb field's 0.25 lb (about 0.113 kg).
+    expect(seedCalcValues(deficit, bulk(0.105), KG).filled).toEqual(['current', 'goal', 'rate']);
+    const inLb = seedCalcValues(deficit, bulk(0.105), LB);
+    expect(inLb.filled).toEqual(['current']);
+    expect(inLb.values).toEqual({ ...defaultCalcValues(deficit, LB), current: 70 });
+  });
 });
 
 describe('withDefaults', () => {

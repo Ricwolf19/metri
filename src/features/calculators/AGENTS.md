@@ -48,18 +48,25 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   a lifted load never is (1RM and the plates' target and bar, the DOTS total), nor the burned
   calories' activity (an exercise), minutes or reps, nor the lb ↔ kg converter. A resting heart
   rate comes only from a kept heart-rate run: Health Connect reads steps, energy and sleep, and
-  nothing else stores one. The app LEADS the web once (`buildCalcFacts`): weight and body fat read
-  the profile first. A BULK seeds the deficit calculator with its planned end weight and rate
-  (read there as a surplus) as a cut does, on both sides (the web mirrored it on 2026-12-02). `seedCalcValues` returns the values AND `filled`, the fields a fact landed
-  in (one it left as it was too: a profile's `male` on a `male` default is still the lifter's), so
-  the screen never guesses; `initialCalcValues` is its values alone. While any field is filled,
-  `PrefillNotice` sits above the inputs: the web's dot and sentence (`calc.profilePrefilled`, its
-  EN and Spanish), a close (hides the notice, keeps everything) and "Use defaults" (`withDefaults`:
-  the fields still filled back on the calculator's defaults in the units shown now, an edit kept;
+  nothing else stores one. Two deliberate differences from the web: the app reads weight and body
+  fat from the profile first (`buildCalcFacts`), and the web snaps a seeded number to the field's
+  step where the app keeps the fact as it is (its field takes any value in range, to the cent:
+  `toFieldPrecision`). A BULK seeds the deficit calculator with its planned end weight and rate
+  (read there as a surplus) as a cut does, on both sides (the web mirrored it on 2026-12-02). The
+  goal weight and the rate seed TOGETHER or not at all, on both sides (`SEED_TOGETHER`): a bulk
+  slower than the rate field's minimum in the lifter's unit (0.1 kg, 0.25 lb — an advanced
+  lifter's 0.07 kg a week) would otherwise land its end weight beside the default 0.5 and quote a
+  made-up surplus. `seedCalcValues` returns the values AND `filled`, the fields a fact landed in
+  (one it left as it was too: a profile's `male` on a `male` default is still the lifter's; never
+  a field held back with its group), so the screen never guesses; `initialCalcValues` is its
+  values alone. While any field is filled, `PrefillNotice` sits above the inputs: the web's dot
+  and sentence (`calc.profilePrefilled`, its EN and Spanish), a close ("Hide this note",
+  `calc.prefillHide`: hides the notice, keeps everything) and "Use defaults" (`withDefaults`: the
+  fields still filled back on the calculator's defaults in the units shown now, an edit kept;
   announced, never toasted). Neither is destructive — nothing stored changes — so neither holds.
-  Each filled field carries `PrefillTag` ("From your data": profile, logs and kept runs alike)
-  until its first edit (a press that leaves the value as it was is none); the notice goes with the
-  last tag. Both are sky (`info`, a fact, never lime's selection) and the notice's dot is the
-  tag's: the legend. The tag sits UNDER the field's chips and hint: above it, its line vanishing
-  on the first edit would pull the ± and the slider out from under the finger. Dismissal lasts
-  the visit, as on the web: each open seeds and says so again.
+  Each filled field carries `SourceTag` (`components/ui`, "From your data": profile, logs and kept
+  runs alike) until its first edit (a press that leaves the value as it was is none); the notice
+  goes with the last tag. Both are sky (`info`, a fact, never lime's selection) and the notice's
+  dot is the tag's: the legend. The tag sits UNDER the field's chips and hint: above it, its line
+  vanishing on the first edit would pull the ± and the slider out from under the finger.
+  Dismissal lasts the visit, as on the web: each open seeds and says so again.

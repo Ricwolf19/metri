@@ -87,14 +87,26 @@ const seedOf = (field: CalcField, fact: number | string, units: CalcUnits) => {
   return scale.unit === 'lb' || scale.unit === 'in' ? fact : shown;
 };
 
+/**
+ * Fields that seed together or not at all — metri.info's `SEED_TOGETHER`, 1:1.
+ * A phase's end weight only means something at its own pace: when the rate
+ * field refuses that pace (a bulk slower than its 0.1 kg or 0.25 lb minimum),
+ * the end weight must not land beside the field's default pace and quote a
+ * made-up surplus (0.07 kg a week read as ~550 kcal a day for a ~77 kcal bulk).
+ */
+const SEED_TOGETHER: Partial<Record<CalcId, readonly (readonly string[])[]>> = {
+  deficit: [['goal', 'rate']],
+};
+
 /** Seed `values` (metric) from the lifter's facts (metric too). A fact only
  * lands when the field would accept it — inside its range in the lifter's unit,
  * or one of its options — so a prefill never opens a calculator on a value its
- * own input would refuse. `filled` names every field a fact landed in, in the
- * calculator's order, so the screen marks exactly those (never guessing from
- * the values): one the fact left as it was counts too — a profile's `male` on
- * a `male` default is still the lifter's. `changed` says whether any value moved
- * (metri.info's flag). */
+ * own input would refuse; and the fields of a `SEED_TOGETHER` group land only
+ * when every one of them does. `filled` names every field a fact landed in, in
+ * the calculator's order, so the screen marks exactly those (never guessing
+ * from the values): one the fact left as it was counts too — a profile's `male`
+ * on a `male` default is still the lifter's. `changed` says whether any value
+ * moved (metri.info's flag). */
 export const applyFactsToValues = (
   config: CalcConfig,
   values: CalcValues,
@@ -104,15 +116,24 @@ export const applyFactsToValues = (
   const map = PREFILL[config.id];
   if (!map) return { values, changed: false, filled: [] };
 
-  const next = { ...values };
-  let changed = false;
-  const filled: string[] = [];
+  const seeds = new Map<string, number | string>();
   for (const field of config.fields) {
     const key = map[field.name];
     const fact = key ? facts[key] : null;
     if (fact === null || fact === undefined) continue;
     const value = seedOf(field, fact, units);
-    if (value === null) continue;
+    if (value !== null) seeds.set(field.name, value);
+  }
+  const held = new Set(
+    (SEED_TOGETHER[config.id] ?? []).filter((group) => !group.every((n) => seeds.has(n))).flat(),
+  );
+
+  const next = { ...values };
+  let changed = false;
+  const filled: string[] = [];
+  for (const field of config.fields) {
+    const value = seeds.get(field.name);
+    if (value === undefined || held.has(field.name)) continue;
     filled.push(field.name);
     if (next[field.name] === value) continue;
     next[field.name] = value;
