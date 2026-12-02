@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { bodyfat } from './configs/body';
 import { tdeeConfig } from './configs/energy';
-import { buildCalcFacts, type LogFacts, type ProfileFacts } from './facts';
+import { buildCalcFacts, type LogFacts, type ProfileFacts, type SavedCalc } from './facts';
 import type { Sex } from './math';
 import { fieldInUse } from './types';
 
@@ -122,7 +122,9 @@ describe('buildCalcFacts', () => {
     expect(facts.maintenanceKcal).toBe(2400);
   });
 
-  it('maps a bulk to its goal only, and a recomp to nothing', () => {
+  // The app leads the web here: a bulk's planned end weight is on the phone as a cut's is,
+  // and the deficit calculator reads a goal above the current weight as a surplus.
+  it('turns an active bulk into a surplus target and rate, and a recomp into nothing', () => {
     const at = (phase: string) =>
       buildCalcFacts({
         profile: PROFILE,
@@ -130,8 +132,23 @@ describe('buildCalcFacts', () => {
         saved: [],
         now: NOW,
       });
-    expect(at('bulk')).toMatchObject({ goal: 'bulk', targetWeightKg: null, rateKgPerWeek: null });
-    expect(at('recomp')).toMatchObject({ goal: null, targetWeightKg: null });
+    expect(at('bulk')).toMatchObject({ goal: 'bulk', targetWeightKg: 83, rateKgPerWeek: 0.25 });
+    expect(at('recomp')).toMatchObject({ goal: null, targetWeightKg: null, rateKgPerWeek: null });
+  });
+
+  it('leaves the target to a kept run when the phase holds no rate', () => {
+    const kept: SavedCalc = {
+      calcId: 'deficit',
+      inputs: { current: 80, goal: 76, rate: 0.4 },
+      createdAt: NOW,
+    };
+    const facts = buildCalcFacts({
+      profile: PROFILE,
+      logs: { ...NO_LOGS, goal: { ...CUT, phase: 'maintain', rateKgPerWeek: 0 } },
+      saved: [kept],
+      now: NOW,
+    });
+    expect(facts).toMatchObject({ goal: 'maintain', targetWeightKg: 76, rateKgPerWeek: 0.4 });
   });
 
   it('prefers the stored TDEE, rounded, over the phase and the estimate', () => {

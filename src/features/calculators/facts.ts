@@ -10,7 +10,7 @@ import type { CalcId } from './types';
  * Merges the lifter's profile, their latest body logs and the calculations
  * they kept into `CalcFacts`. Pure, so the precedence is tested without a
  * database; `facts.repo.ts` reads the sources. Mirrors metri.info's
- * `buildCalcFacts` with ONE deliberate difference, documented on it below.
+ * `buildCalcFacts` with TWO deliberate differences, documented on it below.
  */
 
 /** `users.bmr_formula` (the stored enum) → the calculator's formula id. */
@@ -21,6 +21,11 @@ const FORMULA_FROM_PROFILE = Object.fromEntries(
 /** Phases that mean the same as a calculator goal (`recomp` has no
  * calculator equivalent, so it seeds nothing). */
 const GOAL_FROM_PHASE: Record<string, string> = { cut: 'cut', maintain: 'maintain', bulk: 'bulk' };
+
+/** The phases that end on a planned weight, and which way they move toward it: a
+ * cut loses, a bulk gains — the deficit calculator reads a goal above the current
+ * weight as a daily surplus. */
+const PHASE_DIRECTION: Record<string, 1 | -1> = { cut: -1, bulk: 1 };
 
 export type ProfileFacts = Pick<
   User,
@@ -107,6 +112,12 @@ const estimateMaintenance = (f: CalcFacts): number | null => {
  * fills in when the profile has no value. Everything else is the web's
  * order: a dated log beats the profile, and both beat what the lifter typed
  * into a calculator last time.
+ *
+ * The second difference: a BULK seeds the deficit calculator too — its planned
+ * end weight (start + rate × weeks) and its weekly rate, which that calculator
+ * reads as a surplus. The web turns only a cut into them; a bulk's plan is on
+ * this phone just as a cut's is, and opening on a made-up 90 → 80 kg cut
+ * beside it read as the app not knowing.
  */
 export const buildCalcFacts = ({
   profile,
@@ -122,9 +133,12 @@ export const buildCalcFacts = ({
   const s = factsFromSaved(saved, now);
   const goal = logs.goal;
   const phase = goal ? (GOAL_FROM_PHASE[goal.phase] ?? null) : null;
+  // A cut's rate is stored negative, a bulk's positive: the direction comes from the phase.
+  const direction = goal ? PHASE_DIRECTION[goal.phase] : undefined;
+  const rate = direction && goal?.rateKgPerWeek ? Math.abs(goal.rateKgPerWeek) : null;
   const target =
-    goal?.phase === 'cut' && goal.startWeightKg && goal.rateKgPerWeek && goal.durationWeeks
-      ? goal.startWeightKg - Math.abs(goal.rateKgPerWeek) * goal.durationWeeks
+    direction && rate && goal?.startWeightKg && goal.durationWeeks
+      ? goal.startWeightKg + direction * rate * goal.durationWeeks
       : null;
 
   const facts: CalcFacts = {
@@ -142,10 +156,7 @@ export const buildCalcFacts = ({
     hipsCm: positive(logs.tape.hips) ?? asNum(s.hipsCm),
     goal: phase ?? asStr(s.goal),
     targetWeightKg: target ?? asNum(s.targetWeightKg),
-    rateKgPerWeek:
-      goal?.phase === 'cut' && goal.rateKgPerWeek
-        ? Math.abs(goal.rateKgPerWeek)
-        : asNum(s.rateKgPerWeek),
+    rateKgPerWeek: rate ?? asNum(s.rateKgPerWeek),
   };
   const storedKcal = positive(profile?.tdee) ?? positive(goal?.tdeeAtStart);
   facts.maintenanceKcal =
