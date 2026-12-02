@@ -160,8 +160,9 @@ describe('knowledge base parity', () => {
   // whose guides say "paused for now", so flipping the switch fails here until the web's
   // guides are rewritten and generated again.
   it('says sync is paused while it is, and never what it does when running', () => {
+    // `\s+`, not a space: a soft break inside the MDX's wrapped prose reads as one.
     const paused =
-      /paused for (?:maintenance|now)|Premium sync is paused|en pausa por (?:mantenimiento|ahora)|sincronización Premium está en pausa/;
+      /paused\s+for\s+(?:maintenance|now)|Premium\s+sync\s+is\s+paused|en\s+pausa\s+por\s+(?:mantenimiento|ahora)|sincronización\s+Premium\s+está\s+en\s+pausa/;
     const colours = /\*\*green\*\*|Green is backed up|\*\*verde\*\*|Verde es respaldado/;
     for (const d of [...en, ...es].filter((g) =>
       ['app-conventions', 'app-faq', 'metri-app'].includes(g.id),
