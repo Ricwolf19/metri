@@ -45,7 +45,7 @@ export type EventConfig = {
   /** `weekly` events: the days it fires, expo-numbered (1 = Sun … 7 = Sat); all 7 = daily.
    * The lifter's own pick, never moved by anything else. */
   weekdays: number[];
-  /** `monthly` events: the day of the month of the first (1–28, `monthDayOf`). */
+  /** `monthly` events: the starting day of the spread (1–28, `monthDayOf`). */
   monthDay: number;
   /** `monthly` events: how many times a month, 1–4 (`timesPerMonthOf`), spread from `monthDay`. */
   timesPerMonth: number;

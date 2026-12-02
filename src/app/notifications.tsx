@@ -71,7 +71,9 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
       case 'monthly': {
         const timesLabel = t('notifEvent.timesPerMonth');
         const times = timesPerMonthOf(cfg);
-        const dayLabel = t(times > 1 ? 'notifEvent.firstMonthDay' : 'notifEvent.monthDay');
+        // More than once a month, the day picked is where the spread starts: day 20 twice a
+        // month lands on the 6th and the 20th.
+        const dayLabel = t(times > 1 ? 'notifEvent.startingDay' : 'notifEvent.monthDay');
         return (
           <>
             <FieldLabel label={timesLabel} />

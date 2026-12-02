@@ -194,7 +194,7 @@ export const es: Record<TranslationKey, string> = {
   'notifEvent.measureDesc':
     'De una a cuatro veces al mes, la cinta en los mismos sitios: entre dos pesajes el cambio es demasiado pequeño para medirlo.',
   'notifEvent.timesPerMonth': 'Veces al mes',
-  'notifEvent.firstMonthDay': 'Primer día del mes',
+  'notifEvent.startingDay': 'Día de inicio',
   'notifEvent.monthDays': 'Los días {days} de cada mes.',
   'notifEvent.monthDay': 'Día del mes',
   'notif.measureTitle': 'Día de medidas',

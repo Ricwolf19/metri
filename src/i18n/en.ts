@@ -197,7 +197,7 @@ export const en = {
   'notifEvent.measureDesc':
     'One to four times a month, the tape on the same sites: between two weigh-ins the change is too small to measure.',
   'notifEvent.timesPerMonth': 'Times a month',
-  'notifEvent.firstMonthDay': 'First day of the month',
+  'notifEvent.startingDay': 'Starting day',
   'notifEvent.monthDays': 'On days {days} of each month.',
   'notifEvent.monthDay': 'Day of the month',
   'notif.measureTitle': 'Measurement day',

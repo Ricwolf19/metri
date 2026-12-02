@@ -128,7 +128,46 @@ describe('the notifications screen', () => {
       settings.getEventConfig<{ timesPerMonth: number }>('measurements', { timesPerMonth: 0 }),
     ).toEqual(expect.objectContaining({ timesPerMonth: 4 }));
     expect(screen.getByText('On days 1, 8, 15, 22 of each month.')).toBeTruthy();
-    expect(screen.getByText('First day of the month')).toBeTruthy();
+    expect(screen.getByText('Starting day')).toBeTruthy();
+  });
+
+  // Owner's call, 2026-12-01: the day picked is where the spread starts, not the month's
+  // first reminder — day 20 twice a month lands on the 6th and the 20th.
+  it('names the day picked as the starting day of the spread', async () => {
+    settings.setEventConfig('measurements', {
+      enabled: true,
+      hour: 7,
+      minute: 30,
+      weekdays: [],
+      monthDay: 20,
+      timesPerMonth: 2,
+    });
+    await renderWithProviders(<Notifications />);
+    expect(screen.getByText('Starting day')).toBeTruthy();
+    expect(screen.getByText('On days 6, 20 of each month.')).toBeTruthy();
+    expect(screen.queryByText('Day of the month')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase Starting day' }));
+    expect(settings.getEventConfig<{ monthDay: number }>('measurements', { monthDay: 0 })).toEqual(
+      expect.objectContaining({ monthDay: 21, timesPerMonth: 2 }),
+    );
+    expect(screen.getByRole('button', { name: 'Decrease Starting day' })).toBeTruthy();
+    expect(screen.getByText('On days 7, 21 of each month.')).toBeTruthy();
+  });
+
+  it('says the starting day in Spanish', async () => {
+    settings.setLocale('es');
+    settings.setEventConfig('measurements', {
+      enabled: true,
+      hour: 7,
+      minute: 30,
+      weekdays: [],
+      monthDay: 20,
+      timesPerMonth: 2,
+    });
+    await renderWithProviders(<Notifications />);
+    expect(screen.getByText('Día de inicio')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Aumentar Día de inicio' })).toBeTruthy();
+    expect(screen.getByText('Los días 6, 20 de cada mes.')).toBeTruthy();
   });
 
   it('hides every event with the master switch off, and keeps the calendar', async () => {
