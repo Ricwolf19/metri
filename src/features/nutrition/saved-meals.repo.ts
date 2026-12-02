@@ -100,7 +100,18 @@ export const insertSavedMeal = (
 export const createSavedMeal = (userId: string, name: string, items: readonly FoodLine[]): string =>
   db.transaction((tx) => insertSavedMeal(tx, userId, name, items));
 
-/** The saved meal's new name and foods, replacing what it held, in one transaction. */
+type Reader = Pick<typeof db, 'select'>;
+
+/** Whether `id` is one of the lifter's saved meals: an id that is not theirs is never written. */
+const owns = (tx: Reader, userId: string, id: string): boolean =>
+  tx
+    .select({ id: savedMeals.id })
+    .from(savedMeals)
+    .where(and(eq(savedMeals.userId, userId), eq(savedMeals.id, id)))
+    .all().length > 0;
+
+/** The saved meal's new name and foods, replacing what it held, in one transaction. Only the
+ * lifter's own: another's id changes nothing. */
 export const updateSavedMeal = (
   userId: string,
   id: string,
@@ -109,16 +120,28 @@ export const updateSavedMeal = (
 ): void => {
   const now = new Date();
   db.transaction((tx) => {
-    tx.update(savedMeals).set({ name, updatedAt: now }).where(eq(savedMeals.id, id)).run();
-    tx.delete(savedMealItems).where(eq(savedMealItems.savedMealId, id)).run();
+    if (!owns(tx, userId, id)) return;
+    tx.update(savedMeals)
+      .set({ name, updatedAt: now })
+      .where(and(eq(savedMeals.userId, userId), eq(savedMeals.id, id)))
+      .run();
+    tx.delete(savedMealItems)
+      .where(and(eq(savedMealItems.userId, userId), eq(savedMealItems.savedMealId, id)))
+      .run();
     insertItems(tx, userId, id, items, now);
   });
 };
 
-/** The saved meal and its foods. What was logged from it stays: each entry is its own row. */
-export const deleteSavedMeal = (id: string): void => {
+/** The saved meal and its foods, the lifter's own only. What was logged from it stays: each
+ * entry is its own row. */
+export const deleteSavedMeal = (userId: string, id: string): void => {
   db.transaction((tx) => {
-    tx.delete(savedMealItems).where(eq(savedMealItems.savedMealId, id)).run();
-    tx.delete(savedMeals).where(eq(savedMeals.id, id)).run();
+    if (!owns(tx, userId, id)) return;
+    tx.delete(savedMealItems)
+      .where(and(eq(savedMealItems.userId, userId), eq(savedMealItems.savedMealId, id)))
+      .run();
+    tx.delete(savedMeals)
+      .where(and(eq(savedMeals.userId, userId), eq(savedMeals.id, id)))
+      .run();
   });
 };

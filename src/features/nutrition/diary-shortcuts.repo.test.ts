@@ -22,8 +22,8 @@ const { copyEntries } = await import('./food-copy.repo');
 const { favoriteQuery, favoritesQuery, setFavorite } = await import('./favorites.repo');
 const { createSavedMeal, deleteSavedMeal, lineOf, savedMealItemsQuery, updateSavedMeal } =
   await import('./saved-meals.repo');
-const { deleteRecipe, recipeItemsQuery, saveRecipe } = await import('./recipes.repo');
-const { addEntry } = await import('./food-log.repo');
+const { deleteRecipe, recipeItemsQuery, saveRecipe, writeRecipe } = await import('./recipes.repo');
+const { addEntry, createCustomFood, deleteCustomFood } = await import('./food-log.repo');
 const { importFoodFile } = await import('./food-data.repo');
 const { readFoodFile } = await import('./food-import');
 const { FOODS_EXAMPLE } = await import('./foods-prompt');
@@ -138,6 +138,29 @@ describe('favourites', () => {
   });
 });
 
+describe('own foods', () => {
+  // A star on a deleted food was left behind: History showed nothing for it, the export kept it.
+  it('takes its star with it when deleted', () => {
+    const food = createCustomFood(A, {
+      name: 'Shake',
+      kcal: 80,
+      proteinG: 15,
+      carbsG: 3,
+      fatG: 1,
+      fiberG: 0,
+      servingG: 300,
+    });
+    setFavorite(A, food.id, true);
+    setFavorite(A, 'oats-raw', true);
+    deleteCustomFood(food.id);
+    expect(
+      favoritesQuery(A)
+        .all()
+        .map((f) => f.foodId),
+    ).toEqual(['oats-raw']);
+  });
+});
+
 describe('saved meals', () => {
   it('saves a meal with its foods as logged, edits it whole, and deletes it alone', () => {
     const logged = [entry({ name: 'Oats' }), entry({ name: 'Coffee', grams: null, kcal: 5 })];
@@ -161,11 +184,25 @@ describe('saved meals', () => {
     expect(db.select().from(savedMeals).all()).toMatchObject([{ name: 'Light breakfast' }]);
     expect(items().map((i) => i.name)).toEqual(['Coffee']);
 
-    deleteSavedMeal(id);
+    deleteSavedMeal(A, id);
     expect(db.select().from(savedMeals).all()).toEqual([]);
     expect(items()).toEqual([]);
     // What was logged from the diary is untouched.
     expect(diaryOn('2026-12-01')).toHaveLength(2);
+  });
+
+  it("never touches another lifter's saved meal", () => {
+    const id = createSavedMeal(B, 'Theirs', [entry({ name: 'Oats' })]);
+    updateSavedMeal(A, id, 'Mine now', []);
+    deleteSavedMeal(A, id);
+    expect(db.select().from(savedMeals).all()).toMatchObject([{ userId: B, name: 'Theirs' }]);
+    expect(
+      savedMealItemsQuery(B)
+        .all()
+        .map((i) => i.name),
+    ).toEqual(['Oats']);
+    // Nor are A's foods written into it.
+    expect(savedMealItemsQuery(A).all()).toEqual([]);
   });
 });
 
@@ -278,6 +315,39 @@ describe('recipes', () => {
     ).toEqual([['custom_foods', foodId]]);
     // What was eaten stays eaten.
     expect(diaryOn('2026-12-01').map((e) => e.id)).toEqual([logged.id]);
+  });
+
+  it("never rewrites another lifter's food, even under its id", () => {
+    const theirs = createCustomFood(B, {
+      name: 'Their soup',
+      kcal: 50,
+      proteinG: 2,
+      carbsG: 6,
+      fatG: 1,
+      fiberG: 1,
+      servingG: 250,
+    });
+    const id = db.transaction((tx) =>
+      writeRecipe(
+        tx,
+        A,
+        { name: 'Tinga', servings: 4, cookedG: null, items: INGREDIENTS },
+        {
+          id: null,
+          foodId: theirs.id,
+        },
+      ),
+    );
+    const foods = db.select().from(customFoods).all();
+    expect(foods.find((f) => f.id === theirs.id)).toMatchObject({
+      userId: B,
+      name: 'Their soup',
+      kcal: 50,
+    });
+    // The recipe logs through a food of A's own.
+    const [recipe] = db.select().from(recipes).where(eq(recipes.id, id)).all();
+    expect(recipe.foodId).not.toBe(theirs.id);
+    expect(foods.find((f) => f.id === recipe.foodId)).toMatchObject({ userId: A, name: 'Tinga' });
   });
 
   it("never touches another lifter's recipe", () => {

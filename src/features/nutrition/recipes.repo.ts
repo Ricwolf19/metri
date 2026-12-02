@@ -86,13 +86,19 @@ export const writeRecipe = (
   const id = at.id ?? randomId();
 
   let foodId = at.foodId;
-  const food = foodId
-    ? tx.select({ id: customFoods.id }).from(customFoods).where(eq(customFoods.id, foodId)).all()
+  const [food] = foodId
+    ? tx
+        .select({ userId: customFoods.userId })
+        .from(customFoods)
+        .where(eq(customFoods.id, foodId))
+        .all()
     : [];
-  if (label && foodId && food.length) {
+  // Another lifter's food under that id is never rewritten: the recipe gets a food of its own.
+  if (food && food.userId !== userId) foodId = null;
+  if (label && foodId && food) {
     tx.update(customFoods)
       .set({ ...label, updatedAt: now })
-      .where(eq(customFoods.id, foodId))
+      .where(and(eq(customFoods.userId, userId), eq(customFoods.id, foodId)))
       .run();
   } else if (label) {
     foodId ??= randomId();
@@ -102,7 +108,11 @@ export const writeRecipe = (
   }
 
   const row = { name: input.name, servings, cookedG: input.cookedG, foodId, updatedAt: now };
-  if (at.id) tx.update(recipes).set(row).where(eq(recipes.id, id)).run();
+  if (at.id)
+    tx.update(recipes)
+      .set(row)
+      .where(and(eq(recipes.userId, userId), eq(recipes.id, id)))
+      .run();
   else
     tx.insert(recipes)
       .values({ id, userId, ...row, createdAt: now })
