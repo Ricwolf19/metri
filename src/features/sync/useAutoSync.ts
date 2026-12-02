@@ -18,7 +18,7 @@ import { setSyncState } from './status';
 const COOLDOWN_MS = 60_000;
 /** After a failure, retries back off exponentially (30s, 1m, 2m … capped at
  * 5m) instead of re-firing on every network flap — that loop is what kept the
- * ring flashing red/blue while hammering the API. */
+ * signal flashing red/blue while hammering the API. */
 const BACKOFF_BASE_MS = 30_000;
 const BACKOFF_MAX_MS = 5 * 60_000;
 
@@ -30,12 +30,12 @@ const BACKOFF_MAX_MS = 5 * 60_000;
  * that last one matters because the common case is logging sets offline at the
  * gym and walking out into signal without ever backgrounding the app.
  *
- * Publishes to `status.ts` so the avatar ring can show what's happening;
- * failures stay silent in the UI (no toast on a flaky connection), the ring is
- * the only signal.
+ * Publishes to `status.ts` so the tab bar's sync line (and the menu's Sync row)
+ * can show what's happening; failures stay silent in the UI (no toast on a flaky
+ * connection), the line is the only signal.
  *
  * While sync is paused for maintenance (`paused.ts`) it starts nothing: no cycle,
- * no foreground or network listener, and the ring reads `paused`. A server that
+ * no foreground or network listener, and the state reads `paused`. A server that
  * answers paused stops the loop the same way, until the next launch or sign-in.
  */
 export const useAutoSync = (): void => {
@@ -76,14 +76,14 @@ export const useAutoSync = (): void => {
         const kind = classifySyncFailure(e);
         if (kind === 'paused') {
           // The server is paused for maintenance: an answer, not a failure. Stop
-          // the loop like a refusal, but the ring stays neutral and nothing reports.
+          // the loop like a refusal, but no line draws and nothing reports.
           refused.current = true;
           setSyncState('paused');
           return;
         }
         if (kind === 'refused') {
           // The session is gone, or the plan no longer includes sync. Neither
-          // heals by retrying, so stop the loop and hide the ring; `revalidate`
+          // heals by retrying, so stop the loop and turn the signal off; `revalidate`
           // clears a dead session on the next foreground and signing in again
           // re-enables this effect.
           refused.current = true;
@@ -124,7 +124,7 @@ export const useAutoSync = (): void => {
     });
     const netSub = Network.addNetworkStateListener((state) => {
       if (state.isConnected) void run();
-      // A stopped loop (a refused session, a paused server) keeps its ring: `run`
+      // A stopped loop (a refused session, a paused server) keeps its state: `run`
       // returns early on the reconnect, so nothing would ever redraw an "offline".
       else if (!refused.current) setSyncState('offline');
     });

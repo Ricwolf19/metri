@@ -2,18 +2,19 @@ import { SYNC_PAUSED } from '@/features/sync/paused';
 
 import type { DocSection, GlossaryTerm } from '../../types';
 
-/** La fila del anillo sigue el interruptor, como en `en/app-only.ts`. */
+/** La fila de la línea de sincronización sigue el interruptor, como en `en/app-only.ts`. */
 const SYNC = SYNC_PAUSED
   ? {
-      ringRow:
-        'Estado de la sincronización, con Premium. La sincronización está en pausa por mantenimiento, así que por ahora se queda como un círculo gris.',
-      ringColours:
-        'Que esté gris no es un error: todo lo que registras se queda en este teléfono y puedes exportarlo cuando quieras.',
+      lineRow:
+        'La sincronización en la nube, con Premium. Está en pausa por mantenimiento, así que por ahora no aparece ninguna línea y la fila Sincronización del menú dice que está en pausa.',
+      lineColours:
+        'Que esté en pausa no es un error: todo lo que registras se queda en este teléfono y puedes exportarlo cuando quieras.',
     }
   : {
-      ringRow: 'Estado de la sincronización. Solo aparece con Premium.',
-      ringColours:
-        'Colores del anillo: **verde** es que todo está respaldado, **azul** es que está sincronizando ahora, **gris** es sin conexión con cambios en cola, **rojo** es que la última sincronización falló. Toca el avatar para ver detalles y actividad reciente.',
+      lineRow:
+        'La sincronización en la nube, con Premium: solo aparece cuando vale la pena verla. La fila Sincronización del menú siempre dice cómo va.',
+      lineColours:
+        'Una línea **azul** que recorre las pestañas es que está sincronizando ahora; una **roja** fija es que falló la última sincronización. Sin línea, todo está respaldado o no tienes conexión y tus cambios esperan. Toca Sincronización en el menú para ver los detalles y la actividad reciente.',
     };
 
 /**
@@ -48,11 +49,10 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | Icono | Significado |
 | --- | --- |
 | **Libro** | En una pestaña: Guías y herramientas (las respuestas rápidas, Enviar comentarios, todas las guías y calculadoras). En cualquier otra pantalla: la guía de esa pantalla. |
-| **Matraz** | Estás en la versión beta. Toca para ver qué hay de nuevo. |
-| **Engrane** | El menú: Ajustes, Notificaciones, Plan, y Términos y privacidad. |
-| **Anillo alrededor del avatar** | ${SYNC.ringRow} |
+| **Engrane** | El menú: Ajustes, Sincronización y cómo va, Notificaciones, Plan, el Programa beta (qué hay de nuevo en la versión beta), y Términos y privacidad. |
+| **Línea sobre las pestañas** | ${SYNC.lineRow} |
 
-${SYNC.ringColours}
+${SYNC.lineColours}
 
 ## Calendario y tira semanal
 

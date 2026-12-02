@@ -3,21 +3,22 @@ import { SYNC_PAUSED } from '@/features/sync/paused';
 import type { DocSection, GlossaryTerm } from '../../types';
 
 /**
- * The ring's row follows the kill switch (`features/sync/paused.ts`), as the
+ * The sync line's row follows the kill switch (`features/sync/paused.ts`), as the
  * legal page's does: while sync is paused for maintenance no guide says it
- * runs, nor reads the ring's colours, which cannot show meanwhile.
+ * runs, nor reads the line's colours, which cannot show meanwhile.
  */
 const SYNC = SYNC_PAUSED
   ? {
-      ringRow:
-        'Cloud sync status, with Premium. Sync is paused for maintenance, so for now it stays a plain gray circle.',
-      ringColours:
-        'Nothing is wrong while it is gray: everything you log stays on this phone, and you can export it anytime.',
+      lineRow:
+        'Cloud sync, with Premium. Sync is paused for maintenance, so for now no line shows and the Sync row in the menu says it is paused.',
+      lineColours:
+        'Nothing is wrong while it is paused: everything you log stays on this phone, and you can export it anytime.',
     }
   : {
-      ringRow: 'Cloud sync status. Only appears with Premium sync.',
-      ringColours:
-        'The ring colours: **green** means everything is backed up, **blue** means syncing right now, **gray** means offline with changes queued, **red** means the last sync failed. Tap the avatar to see details and recent activity.',
+      lineRow:
+        'Cloud sync, with Premium: it shows only when it is worth a look. The Sync row in the menu always says where it stands.',
+      lineColours:
+        'A **blue** line sweeping over the tabs means syncing right now; a still **red** one means the last sync failed. No line means everything is backed up, or you are offline with your changes waiting. Tap Sync in the menu for the details and recent activity.',
     };
 
 /**
@@ -55,11 +56,10 @@ know them, you never have to guess what a tap will do.
 | Icon | Meaning |
 | --- | --- |
 | **Book** | On a tab: Guides & tools (the quick answers, Send feedback, every guide and calculator). On any other screen: the guide for that screen. |
-| **Flask** | You are on the beta build. Tap to see what is new. |
-| **Gear** | The menu: Settings, Notifications, Plan, and Terms & Privacy. |
-| **Ring around the avatar** | ${SYNC.ringRow} |
+| **Gear** | The menu: Settings, Sync and where it stands, Notifications, Plan, the Beta program (what is new in the beta build), and Terms & Privacy. |
+| **Line over the tabs** | ${SYNC.lineRow} |
 
-${SYNC.ringColours}
+${SYNC.lineColours}
 
 ## Calendar and week strip
 

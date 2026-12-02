@@ -31,7 +31,7 @@ jest.mock('@/components/ui/Sheet', () => ({
     visible ? children : null,
 }));
 
-const LEGEND = 'Green — everything is backed up';
+const LEGEND = 'A red line over the tabs: the last sync failed';
 
 describe('SyncPanel', () => {
   beforeEach(() => {
@@ -62,7 +62,7 @@ describe('SyncPanel', () => {
     expect(screen.getByText(/Cloud sync is paused for maintenance for now/)).toBeTruthy();
   });
 
-  it('shows the ring’s legend again once the switch is off', async () => {
+  it('shows the sync line’s legend again once the switch is off', async () => {
     mockSwitch.paused = false;
     await renderWithProviders(<SyncPanel visible onClose={jest.fn()} />);
     expect(screen.getByText(LEGEND)).toBeTruthy();

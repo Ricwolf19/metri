@@ -30,7 +30,7 @@ export const nextAnnouncement = (): Announcement | null => {
  * Shows the first undismissed announcement as a one-time full-screen notice
  * after sign-in/up (mounted on Home, next to the premium intro). Dismissals are
  * per-announcement id in MMKV, so a new id — e.g. a new release's beta note —
- * resurfaces on the next launch. The header flask stays as the permanent entry,
+ * resurfaces on the next launch. The menu's Beta program stays as the permanent entry,
  * and Home's carousel keeps a card of every announcement shipped.
  */
 export const AnnouncementModal = () => {

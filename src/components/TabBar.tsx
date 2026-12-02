@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { SyncLine } from '@/features/sync/SyncLine';
 import { tokenHex } from '@/theme/tokens';
 
 const TAB_BAR = {
@@ -31,7 +32,8 @@ const LABEL_MIN_SCALE = 0.85;
  * its top edge: nothing reserves room for it, and it never hides. The floating
  * pill it replaced slid away on scroll-down, taking the one control every tab
  * shares away from the thumb, and every tab padded its end with a guess
- * (`pb-32`) to scroll clear of it.
+ * (`pb-32`) to scroll clear of it. Its hairline doubles as cloud sync's signal
+ * (`SyncLine`): a sweep while a cycle runs, red after a failure, bare otherwise.
  */
 export const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
   const insets = useSafeAreaInsets();
@@ -43,6 +45,7 @@ export const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) =>
       style={{ paddingBottom: Math.max(insets.bottom, ROW_PAD) }}
       className="border-t border-ink-700 bg-ink-900"
     >
+      <SyncLine />
       {/* A tab list, as React Navigation's own bar declares it: a screen reader
           says which of the four a tab is, not only that it is one. */}
       <View accessibilityRole="tablist" className="flex-row px-1.5 pt-2">

@@ -31,13 +31,12 @@ export const en = {
   'input.hidePassword': 'Hide password',
   'input.outOfRange': 'Enter a value from {min} to {max}.',
   'topbar.howTo': 'How to use',
-  'topbar.sync': 'Sync status',
-  'topbar.syncState': 'Sync status: {state}',
   'sync.state.synced': 'backed up',
   'sync.state.syncing': 'syncing',
   'sync.state.offline': 'offline, changes queued',
   'sync.state.error': 'last sync failed',
   'sync.state.paused': 'paused for maintenance',
+  'sync.state.off': 'off',
   'adherence.unmarked': 'Not marked',
   'adherence.prevMonth': 'Previous month',
   'adherence.nextMonth': 'Next month',
@@ -158,18 +157,18 @@ export const en = {
   'ann.dismiss': 'Got it',
   'menu.notifications': 'Notifications',
   'sync.panelTitle': 'Sync status',
-  'sync.legendSynced': 'Green — everything is backed up',
-  'sync.legendSyncing': 'Blue — syncing right now',
-  'sync.legendOffline': 'Gray, dashed — offline, changes queued',
-  'sync.legendError': 'Red — last sync failed',
+  'sync.legendQuiet':
+    'No line: everything is backed up, or you are offline and your changes are waiting. The Sync row in the menu says which.',
+  'sync.legendSyncing': 'A blue line sweeping over the tabs: syncing right now',
+  'sync.legendError': 'A red line over the tabs: the last sync failed',
   'sync.recent': 'Recent activity',
   'sync.noActivity': 'No sync activity yet.',
   'sync.freeBody':
     'Cloud sync & backup keeps your training safe across devices. It is a Premium perk — your data still lives safely on this device.',
   'faq.title': 'Quick answers',
-  'faq.ringTitle': 'The ring around your avatar',
-  'faq.ringBody':
-    'With Premium, the ring shows your cloud sync status. Tap the avatar anytime to see details.',
+  'faq.syncTitle': 'The line over the tabs',
+  'faq.syncBody':
+    'With Premium, a line along the top of the tab bar shows cloud sync when it is worth a look: while it syncs, or after it failed. The Sync row in the menu (the gear) says where it stands, with the details.',
   'faq.plansTitle': 'Plans',
   'faq.planFreeQ': 'What does Free include?',
   'faq.planFreeA':
@@ -981,6 +980,7 @@ export const en = {
   'plan.aiPromptCopied': 'Prompt copied — paste it into your AI of choice.',
   'menu.premium': 'Plan',
   'menu.legal': 'Terms & Privacy',
+  'menu.sync': 'Sync',
   'home.widgetPromoTitle': 'Try the home screen widget',
   'home.widgetPromoBody': 'Your streak and next session, on your home screen.',
   'home.widgetPromoAdd': 'Add the widget',
@@ -1008,7 +1008,7 @@ export const en = {
   'home.widgetPromoManual': 'Long-press your home screen, open Widgets and add Metri.',
   // The knowledge base (`/explore`), opened from the book in every tab's header
   'explore.title': 'Guides & tools',
-  'explore.faqBody': 'The sync ring, the plans, the web and the app, and how to send feedback.',
+  'explore.faqBody': 'The sync status, the plans, the web and the app, and how to send feedback.',
   'explore.searchPh': 'Search',
   'explore.noResults': 'No results. Try another term.',
   // metri.info's own names: its Learn and Tools menus, its docs sections, its calculator groups
@@ -1717,14 +1717,14 @@ export const en = {
 
   // --- Sync (premium) ---
   'sync.autoHint':
-    'Your training syncs automatically. The ring around your avatar shows the current status.',
+    'Your training syncs automatically. A line over the tabs shows it working, and the Sync row in the menu says where it stands.',
   // While sync is paused for maintenance (features/sync/paused.ts).
   'sync.pausedNote':
     'Cloud sync is paused for maintenance for now. What you log stays on this phone, and you can export it anytime.',
   'sync.pausedBody':
     'Cloud sync is paused for maintenance, so nothing is sent or received for now. Nothing is wrong on your side and your Premium plan is unchanged. Everything you log stays on this phone, and you can export it anytime from your plan.',
-  'sync.pausedRing':
-    'Cloud sync is paused for maintenance, so for now, with Premium, the ring stays a plain gray circle. Nothing is wrong: everything you log stays on this phone.',
+  'sync.pausedLine':
+    'Cloud sync is paused for maintenance, so for now no line shows over the tabs and the Sync row in the menu says it is paused. Nothing is wrong: everything you log stays on this phone.',
   'beta.installNotePaused':
     'Your account is unaffected. Cloud sync is paused for maintenance, so for now nothing comes back from the cloud: your training data, progress photos and reminders live only on this device.',
 

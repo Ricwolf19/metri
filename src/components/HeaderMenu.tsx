@@ -1,25 +1,39 @@
 import { useRouter, type Href } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Modal, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scrim } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { SYNC_STATE_KEY } from '@/features/sync/sync-signal';
+import { SyncPanel } from '@/features/sync/SyncPanel';
+import { useSyncState } from '@/features/sync/useSyncState';
 import { useT, type TranslationKey } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 import { PRESS_RIPPLE, tokenHex } from '@/theme/tokens';
 
-import { BellIcon, GearIcon, LogOutIcon, ShieldIcon, StarIcon } from './icons';
+import {
+  BellIcon,
+  CloudSyncIcon,
+  FlaskIcon,
+  GearIcon,
+  LogOutIcon,
+  ShieldIcon,
+  StarIcon,
+} from './icons';
 import type { IconProps } from './icons';
 import { menuAnchor } from './menu-anchor';
 
-type Item = {
+/** One row of the dropdown: its glyph, its name and, under it, where it stands. */
+type Entry = {
   key: TranslationKey;
-  href: Href;
   Icon: React.ComponentType<IconProps>;
+  label: string;
+  detail?: string;
+  onPress: () => void;
 };
 
-/** The gear and the entries' glyphs: ink-300, quiet beside the row's brand flask. */
+/** The gear and the entries' glyphs: ink-300, quiet. */
 const GLYPH = tokenHex('--ink-300');
 
 /** Sign out's glyph, the red of its `text-red-400` label. */
@@ -28,25 +42,30 @@ const SIGN_OUT = tokenHex('--red-400');
 /** Every entry's press feedback on Android. */
 const RIPPLE = { color: PRESS_RIPPLE };
 
-/** Overflow entries: settings and the low-traffic pages that used to spend a
- * whole tab (WhatsApp-style kebab). Add here instead of widening the tab bar. */
-const ITEMS: Item[] = [
-  { key: 'menu.settings', href: '/profile', Icon: GearIcon },
-  { key: 'menu.notifications', href: '/notifications', Icon: BellIcon },
-  { key: 'menu.premium', href: '/plan', Icon: StarIcon },
-  { key: 'menu.legal', href: '/legal', Icon: ShieldIcon },
-];
+/** "paused for maintenance" → "Paused for maintenance": a state read on a line of its own. */
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** A tab's overflow menu (the gear at the end of its `TabHeader` row) — a dropdown hanging under it. */
+/**
+ * A tab's overflow menu (the gear at the end of its `TabHeader` row) — a
+ * dropdown hanging under it. It holds settings and the low-traffic pages that
+ * used to spend room in the row or a whole tab (WhatsApp-style kebab): add here
+ * instead of widening the row or the tab bar. Sync lives here as a row that says
+ * where it stands and opens its panel (owner's call, 2026-12-02: the avatar
+ * button it replaces took the row's room; the tab bar's line is the glance,
+ * `SyncLine`), and so does the beta program the row's flask used to open.
+ */
 export const HeaderMenu = () => {
   const { brand } = useTheme();
   const router = useRouter();
   const t = useT();
   const { signOut, tier, isLocalOnly } = useAuth();
+  const syncState = useSyncState();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const trigger = useRef<View>(null);
   const [open, setOpen] = useState(false);
+  // The sync panel an entry opens: `waiting` while the dropdown leaves (iOS).
+  const [syncPanel, setSyncPanel] = useState<'closed' | 'waiting' | 'open'>('closed');
   // Kept after closing, so the dropdown fades out where it hung.
   const [anchor, setAnchor] = useState(() =>
     menuAnchor({ x: 0, y: 0, width: 0, height: 0 }, width, insets.top),
@@ -71,6 +90,45 @@ export const HeaderMenu = () => {
     router.push(href);
   };
 
+  // A sheet opened from an entry: iOS cannot present it while the dropdown's own
+  // Modal is still leaving, so it waits for `onDismiss` there; Android stacks them.
+  const openSyncPanel = () => {
+    close();
+    setSyncPanel(Platform.OS === 'ios' ? 'waiting' : 'open');
+  };
+  const onDismiss = () => setSyncPanel((s) => (s === 'waiting' ? 'open' : s));
+
+  const entries: Entry[] = [
+    {
+      key: 'menu.settings',
+      Icon: GearIcon,
+      label: t('menu.settings'),
+      onPress: () => go('/profile'),
+    },
+    {
+      key: 'menu.sync',
+      Icon: CloudSyncIcon,
+      label: t('menu.sync'),
+      // Never colour alone: the line over the tabs is the glance, this is the word.
+      detail: upperFirst(t(SYNC_STATE_KEY[syncState])),
+      onPress: openSyncPanel,
+    },
+    {
+      key: 'menu.notifications',
+      Icon: BellIcon,
+      label: t('menu.notifications'),
+      onPress: () => go('/notifications'),
+    },
+    {
+      key: 'menu.premium',
+      Icon: StarIcon,
+      label: `${t('menu.premium')} · ${t(`plan.tier.${tier}`)}`,
+      onPress: () => go('/plan'),
+    },
+    { key: 'beta.title', Icon: FlaskIcon, label: t('beta.title'), onPress: () => go('/beta') },
+    { key: 'menu.legal', Icon: ShieldIcon, label: t('menu.legal'), onPress: () => go('/legal') },
+  ];
+
   return (
     <>
       <Pressable
@@ -94,6 +152,7 @@ export const HeaderMenu = () => {
         statusBarTranslucent
         navigationBarTranslucent
         onRequestClose={close}
+        onDismiss={onDismiss}
       >
         {/* Full-screen scrim closes on tap; the dropdown hangs under the gear. */}
         <Scrim depth="light">
@@ -111,10 +170,10 @@ export const HeaderMenu = () => {
               style={{ marginTop: anchor.top, marginRight: anchor.right }}
               className="self-end overflow-hidden rounded-card border border-ink-700 bg-ink-850"
             >
-              {ITEMS.map(({ key, href, Icon }, i) => (
+              {entries.map(({ key, Icon, label, detail, onPress }, i) => (
                 <Pressable
                   key={key}
-                  onPress={() => go(href)}
+                  onPress={onPress}
                   accessibilityRole="menuitem"
                   android_ripple={RIPPLE}
                   className={[
@@ -123,9 +182,10 @@ export const HeaderMenu = () => {
                   ].join(' ')}
                 >
                   <Icon color={GLYPH} size={18} />
-                  <Text className="pr-6 text-base text-ink-100">
-                    {key === 'menu.premium' ? `${t(key)} · ${t(`plan.tier.${tier}`)}` : t(key)}
-                  </Text>
+                  <View className="shrink pr-6">
+                    <Text className="text-base text-ink-100">{label}</Text>
+                    {detail ? <Text className="mt-0.5 text-sm text-ink-400">{detail}</Text> : null}
+                  </View>
                 </Pressable>
               ))}
               {isLocalOnly ? (
@@ -159,6 +219,7 @@ export const HeaderMenu = () => {
           </Pressable>
         </Scrim>
       </Modal>
+      <SyncPanel visible={syncPanel === 'open'} onClose={() => setSyncPanel('closed')} />
     </>
   );
 };

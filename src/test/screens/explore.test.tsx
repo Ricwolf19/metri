@@ -48,7 +48,7 @@ describe('the knowledge base', () => {
     expect(screen.getAllByRole('header')[0].props.children).toBe('Guides & tools');
     await fireEvent.press(screen.getByRole('button', { name: 'Go back' }));
     expect(mockBack).toHaveBeenCalledTimes(1);
-    // The tab header's controls (the sync avatar, the beta flask, the menu) are a tab's own.
+    // The tab header's controls (the guides, the menu) are a tab's own.
     expect(screen.queryByRole('button', { name: 'More options' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Guides & tools' })).toBeNull();
   });

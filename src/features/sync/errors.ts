@@ -26,7 +26,7 @@ export class SyncNoSessionError extends Error {
 /**
  * Sync is paused for maintenance: the app's own switch (`paused.ts`) or the server's
  * answer to it. Not a refused session (the account is fine) and not a failure (nothing
- * broke), so it is never reported and never retried in a loop — the ring just reads paused.
+ * broke), so it is never reported and never retried in a loop — the state just reads paused.
  */
 export class SyncPausedError extends Error {
   constructor() {

@@ -90,6 +90,7 @@ import {
   HalfMoon,
   Cookie,
   Leaf,
+  CloudSync,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -208,3 +209,5 @@ export const MoonIcon = sized(HalfMoon, 'MoonIcon');
 export const CookieIcon = sized(Cookie, 'CookieIcon');
 /** Plant-only: the meal ideas' vegan filter. */
 export const LeafIcon = sized(Leaf, 'LeafIcon');
+/** Cloud sync: the menu's Sync row, which opens its panel. */
+export const CloudSyncIcon = sized(CloudSync, 'CloudSyncIcon');

@@ -11,7 +11,8 @@ import { useTheme } from '@/theme/theme-context';
 import { getSyncLog, subscribeSyncLog } from './log';
 import { SYNC_PAUSED } from './paused';
 import { SyncPausedNote } from './SyncPausedNote';
-import { SYNC_LEGEND, SyncSwatch } from './SyncRing';
+import { SyncLineSwatch } from './SyncLine';
+import { SYNC_LEGEND } from './sync-signal';
 
 const useSyncLog = () => useSyncExternalStore(subscribeSyncLog, getSyncLog, getSyncLog);
 
@@ -21,7 +22,7 @@ const hhmm = (ts: number): string => {
 };
 
 /**
- * Bottom panel behind the avatar tap: what the ring colors mean plus the last
+ * Bottom panel behind the menu's Sync row: what the tab bar's sync line means plus the last
  * sync movements/errors — the beta-support surface (a tester screenshots this
  * instead of plugging into logcat). Free users get the premium pitch instead.
  * While sync is paused for maintenance (`paused.ts`) Premium reads the pause in
@@ -54,9 +55,9 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
           <>
             {/* Legend */}
             <View className="mt-3 gap-2">
-              {SYNC_LEGEND.map(({ state, key }) => (
+              {SYNC_LEGEND.map(({ tone, key }) => (
                 <View key={key} className="flex-row items-center gap-2.5">
-                  <SyncSwatch state={state} />
+                  <SyncLineSwatch tone={tone} />
                   <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
                 </View>
               ))}

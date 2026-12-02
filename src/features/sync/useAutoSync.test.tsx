@@ -43,9 +43,9 @@ describe('useAutoSync', () => {
     setSyncState('off');
   });
 
-  // Owner's call, 2026-12-01: sync is paused for maintenance. Premium keeps its
-  // ring, neutral, and no cycle starts — not on mount, a foreground or a reconnect.
-  it('starts no cycle while sync is paused and shows the neutral ring', async () => {
+  // Owner's call, 2026-12-01: sync is paused for maintenance. Premium reads it
+  // as paused, never an error, and no cycle starts — not on mount, a foreground or a reconnect.
+  it('starts no cycle while sync is paused and reads as paused', async () => {
     await renderHook(() => useAutoSync());
     expect(getSyncState()).toBe('paused');
     expect(mockSyncNow).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe('useAutoSync', () => {
   });
 
   // The switch back on while metri.info still pauses: its answer stops the loop
-  // quietly — no red ring, no Sentry report, no retry on every foreground.
+  // quietly — no red line, no Sentry report, no retry on every foreground.
   it('takes the server’s pause as an answer, never an error to report', async () => {
     mockSwitch.paused = false;
     mockSyncNow.mockRejectedValue(new SyncPausedError());
@@ -66,7 +66,7 @@ describe('useAutoSync', () => {
 
   // The loop stops on a pause, so a reconnect runs nothing: an "offline" drawn on
   // the way down stayed dashed until the next launch.
-  it('keeps the paused ring through a network drop and back', async () => {
+  it('stays paused through a network drop and back', async () => {
     mockSwitch.paused = false;
     mockSyncNow.mockRejectedValue(new SyncPausedError());
     await renderHook(() => useAutoSync());

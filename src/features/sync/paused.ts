@@ -3,8 +3,8 @@
  * every user's rows in a single table, and metri's SQLite gets reshaped before sync is
  * rebuilt properly for the store launch.
  *
- * While it is true no push or pull ever runs: `useAutoSync` starts no cycle (the ring
- * reads `paused`, a neutral grey) and `syncNow` refuses before it reads the session, so
+ * While it is true no push or pull ever runs: `useAutoSync` starts no cycle (the state
+ * reads `paused`: no line over the tabs, the menu's Sync row says so) and `syncNow` refuses before it reads the session, so
  * nothing leaves the phone. Every surface that offers sync says it is paused for
  * maintenance — never an error. Premium stays a plan (`can(plan, 'sync')` is unchanged),
  * accounts, profile revalidation and the release check keep working, and local users

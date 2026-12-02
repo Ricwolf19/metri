@@ -1,14 +1,14 @@
 /**
- * Observable sync status, for the ring around the avatar.
+ * Observable sync status, for the line over the tab bar (`SyncLine`) and the
+ * menu's Sync row.
  *
  * The engine is a bare async function with no state, so this is the one place
  * that knows whether a cycle is running, when the last one succeeded, and
  * whether anything is still queued. Deliberately a tiny hand-rolled store
- * rather than a context: `TopBar` renders on ~25 screens and the engine has to
- * publish from outside React.
+ * rather than a context: the engine has to publish from outside React.
  */
 export type SyncState =
-  /** Not premium, or signed out — the ring is hidden entirely. */
+  /** Not premium, or signed out — no line, and the Sync row reads "off". */
   | 'off'
   /** No connectivity. Local writes keep queueing. */
   | 'offline'
@@ -19,7 +19,7 @@ export type SyncState =
   /** The last cycle failed while online. */
   | 'error'
   /** Premium, but sync is paused for maintenance (`paused.ts`, or the server said so):
-   * a neutral ring, never an error. */
+   * no line, never an error. */
   | 'paused';
 
 type Listener = (state: SyncState) => void;
@@ -39,7 +39,7 @@ let syncingDelay: ReturnType<typeof setTimeout> | null = null;
 
 /**
  * `syncing` is debounced: an empty delta round-trips in well under a second,
- * and flashing the ring on every foreground/reconnect reads as flapping. Only
+ * and flashing the line on every foreground/reconnect reads as flapping. Only
  * cycles still running after the delay surface; any terminal state cancels it.
  */
 export const setSyncState = (next: SyncState): void => {

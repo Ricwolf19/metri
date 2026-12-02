@@ -6,7 +6,8 @@ import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
 import { SYNC_PAUSED } from '@/features/sync/paused';
 import { SyncPausedNote } from '@/features/sync/SyncPausedNote';
-import { SYNC_LEGEND, SyncSwatch } from '@/features/sync/SyncRing';
+import { SyncLineSwatch } from '@/features/sync/SyncLine';
+import { SYNC_LEGEND } from '@/features/sync/sync-signal';
 import { useRouter } from 'expo-router';
 import { useI18n, useT } from '@/i18n';
 import { WEB_URL } from '@/lib/env';
@@ -21,7 +22,7 @@ const QA = ({ q, a }: { q: string; a: string }) => (
 );
 
 /**
- * Quick answers: what the avatar ring means, what each plan includes, what
+ * Quick answers: what the sync line over the tabs means, what each plan includes, what
  * lives on the web vs in the app, and the useful links — the "how does Metri
  * fit together" screen for testers and new users.
  */
@@ -45,18 +46,18 @@ const Faq = () => {
         />
       }
     >
-      {/* Sync ring — while sync is paused for maintenance (`paused.ts`) its colours
-          never show, so the card says what the plain ring means instead. */}
-      <SectionLabel label={t('faq.ringTitle')} />
+      {/* The sync line — while sync is paused for maintenance (`paused.ts`) it never
+          draws, so the card says why instead. */}
+      <SectionLabel label={t('faq.syncTitle')} />
       <Card className="gap-2.5">
         {SYNC_PAUSED ? (
-          <SyncPausedNote textKey="sync.pausedRing" />
+          <SyncPausedNote textKey="sync.pausedLine" />
         ) : (
           <>
-            <Text className="text-sm leading-6 text-ink-300">{t('faq.ringBody')}</Text>
-            {SYNC_LEGEND.map(({ state, key }) => (
+            <Text className="text-sm leading-6 text-ink-300">{t('faq.syncBody')}</Text>
+            {SYNC_LEGEND.map(({ tone, key }) => (
               <View key={key} className="flex-row items-center gap-2.5">
-                <SyncSwatch state={state} />
+                <SyncLineSwatch tone={tone} />
                 <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
               </View>
             ))}

@@ -1,14 +1,12 @@
 import { useRouter } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { InboxBell } from '@/features/inbox/components/InboxBell';
 import { useT } from '@/i18n';
-import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
 
 import { HeaderMenu } from './HeaderMenu';
-import { BookIcon, FlaskIcon } from './icons';
-import { SyncAvatar } from './SyncAvatar';
+import { BookIcon } from './icons';
 import { IconButton } from './ui/IconButton';
 import { CONTROL_FONT_SCALE, LARGE_TITLE, LEAD_TEXT } from './ui/typography';
 
@@ -24,10 +22,12 @@ type Props = {
 
 /**
  * A tab screen's first block: its title, and beside it what a tab carries in
- * place of a top bar — the avatar in its sync ring, the beta flask, the book
- * that opens the knowledge base (`/explore`, the quick answers its first
- * entry: owner's call, 2026-12-01, when it left the tab bar) and the menu
- * (last, where its dropdown hangs). A tab has NO top bar: its navigation is
+ * place of a top bar — the inbox's bell, the book that opens the knowledge base
+ * (`/explore`, the quick answers its first entry: owner's call, 2026-12-01, when
+ * it left the tab bar) and the menu (last, where its dropdown hangs). The sync avatar and the
+ * beta flask left the row for the menu (owner's call, 2026-12-02: they cost the
+ * title its room); the glance at sync is the line over the tab bar (`SyncLine`).
+ * A tab has NO top bar: its navigation is
  * the docked bar at the bottom, and this row scrolls away with the content,
  * the way Material's and iOS's large titles do, so the page gets its height
  * back. The floating pill it replaces hid on scroll and
@@ -36,7 +36,6 @@ type Props = {
 export const TabHeader = ({ title, subtitle }: Props) => {
   const router = useRouter();
   const t = useT();
-  const { brand } = useTheme();
 
   return (
     <View className="mb-5 pt-2">
@@ -52,16 +51,6 @@ export const TabHeader = ({ title, subtitle }: Props) => {
           {title}
         </Text>
         <View className="shrink-0 flex-row items-center gap-3">
-          <SyncAvatar />
-          <Pressable
-            hitSlop={8}
-            onPress={() => router.push('/beta')}
-            accessibilityRole="button"
-            accessibilityLabel={t('beta.title')}
-            className="h-9 w-9 items-center justify-center rounded-full border border-brand/30 bg-brand/10"
-          >
-            <FlaskIcon color={brand} size={17} />
-          </Pressable>
           {/* The inbox: what metri noticed and what's new (features/inbox). */}
           <InboxBell />
           <IconButton

@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 import { type BottomTabBarProps } from 'expo-router/tabs';
 import { StyleSheet } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { setSyncState } from '@/features/sync/status';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
@@ -61,6 +62,7 @@ const barBox = () => {
 describe('TabBar', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    setSyncState('off');
     jest.clearAllMocks();
   });
 
@@ -126,5 +128,19 @@ describe('TabBar', () => {
     expect(screen.getByRole('tab', { name: 'Train' }).props.accessibilityState).toEqual({
       selected: true,
     });
+  });
+
+  // Owner's call, 2026-12-02: the sync avatar left the header; the bar's own
+  // hairline carries the signal, and only when it is worth a look.
+  it('carries the sync line on its hairline only when sync needs a look', async () => {
+    await show();
+    const line = () => screen.queryByTestId('sync-line', { includeHiddenElements: true });
+    expect(line()).toBeNull();
+    await act(() => setSyncState('error'));
+    const node = line();
+    expect(node).not.toBeNull();
+    let inBar = false;
+    for (let n = node?.parent; n; n = n.parent) inBar ||= n === barBox();
+    expect(inBar).toBe(true);
   });
 });
