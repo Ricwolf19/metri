@@ -213,7 +213,7 @@ siguiente. ¿Te quedaste corto? Bájalo un poco. Ese es todo el ciclo; mira la
 
 ## Fuentes y referencias
 
-- Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res. 2017;31(12):3508-3523.
+- Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res. 2017;31(12):3508-3523.
 - Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med. 2023;53(3):649-665.`,
   },
   {
@@ -377,7 +377,7 @@ que permite que la intensidad siga subiendo durante años.
 ## Fuentes y referencias
 
 - Haff GG, Triplett NT (eds). NSCA's Essentials of Strength Training and Conditioning. 4th ed. Human Kinetics; 2016.
-- Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med. 2015;45(4):577-585.
+- Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015;45(4):577-585.
 - Pallarés JG, Hernández-Belmonte A, Martínez-Cava A, et al. Effects of range of motion on resistance training adaptations: a systematic review and meta-analysis. Scand J Med Sci Sports. 2021;31(10):1866-1881.`,
   },
   {
@@ -452,9 +452,9 @@ la lista entera.
 - Cada fase tiene **splits** (sesiones); cada split lista ejercicios con una
   prescripción por semana (series, reps o rango de reps, RIR, descanso).
 - **Iniciar** un programa te inscribe en una copia y te pregunta qué días
-  entrenas: los splits van en esos días, en orden, y la hora la decides tú. La
-  pestaña Entrenar sabe entonces qué split toca, y solo esos días cuentan para
-  tu racha.
+  entrenas: los splits van en esos días, en orden, y la hora la decides tú.
+  Entrenar e Inicio saben entonces qué split toca, y solo esos días cuentan
+  para tu racha.
 - La pantalla de entreno recorre los ejercicios en orden, registra cada serie y
   corre el temporizador con el descanso que fijes por ejercicio. El
   temporizador arranca al terminar una serie y te dice cuál es la siguiente, así
@@ -671,5 +671,397 @@ estima lo que cuesta una sesión.
 - Wilson JM, Marin PJ, Rhea MR, Wilson SMC, Loenneke JP, Anderson JC. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res. 2012;26(8):2293-2307.
 - Schoenfeld BJ, Aragon AA, Wilborn CD, Krieger JW, Sonmez GT. Body composition changes associated with fasted versus non-fasted aerobic exercise. J Int Soc Sports Nutr. 2014;11:54.
 - Iwayama K, Kurihara R, Nabekura Y, et al. Exercise increases 24-h fat oxidation only when it is performed before breakfast. EBioMedicine. 2015;2(12):2003-2009.`,
+  },
+  {
+    id: 'records-and-suggestions',
+    category: 'training',
+    order: 8,
+    title: 'Récords, progreso y cargas sugeridas',
+    description:
+      'Cómo decide la app de metri qué es un récord, cuándo progresó de verdad un levantamiento y qué carga sugerir, a partir de un máximo estimado.',
+    tags: ['récords', 'pr', 'e1rm', 'progreso', 'sugerencia', 'rir', 'punto de partida', 'app'],
+    body: `Un récord es algo nuevo en la barra, el progreso es una tendencia de semanas y
+la carga que puede sugerir la app de metri en una serie es una estimación que
+puedes usar o no. Las tres leen el mismo número: un
+[máximo estimado](/docs/glossary) que cuenta las reps que te
+quedaban.
+
+## Qué cuenta como récord
+
+Una serie es récord cuando ninguna serie anterior del ejercicio la igualó a la
+vez en peso y en reps. Hay tres tipos, y la estrella siempre dice cuál:
+
+| Récord                       | Cuándo                                      | Ejemplo                               |
+| ---------------------------- | ------------------------------------------- | ------------------------------------- |
+| El peso más alto hasta ahora | Más peso que cualquier serie anterior       | 102.5 × 1 tras un mejor de 100 × 5    |
+| Más reps con un peso         | Más reps que nunca con ese peso o con más   | 40 × 13 tras 40 × 12                  |
+| Mejor máximo estimado        | También la serie más fuerte, por estimación | 97.5 × 8 tras 100 × 5, ambas al fallo |
+
+"Más reps" cuenta lo que podías hacer, no solo lo que hiciste: 80 × 9 al fallo
+tras 80 × 8 con 3 en reserva no es récord, porque aquel 80 × 8 tenía 11 dentro.
+Un peso que nunca habías usado, más ligero que tu mejor marca, solo es récord
+como mejor máximo estimado: tiene que ser la serie más fuerte que hayas
+registrado.
+
+Nada más es récord. Ni un empate. Ni una valoración mejor de la misma serie:
+100 × 8 al fallo una semana y 100 × 8 a RIR 2 la siguiente es la misma barra,
+valorada distinto. Tampoco el volumen: más series o más kilos totales premian
+hacer más, no levantar más. Los ejercicios con peso corporal registran reps y
+la carga añadida si van lastrados; los de banda, reps y el peso nominal de la
+banda. Ninguno reclama nunca un máximo estimado.
+
+Cada ejercicio tiene un récord por sesión, primero el motivo más fuerte: mejor
+máximo estimado, luego el peso más alto, luego más reps. La misma estrella y
+las mismas palabras salen en el resumen del entrenamiento, en la tarjeta para
+compartir y en la página del ejercicio.
+
+> **En la app:** La app estima tu 1RM a partir de las series que registras en cada ejercicio y guarda la tendencia y tus PRs en tu teléfono.
+
+## Las dos primeras sesiones son el punto de partida
+
+Las primeras sesiones de un ejercicio nuevo son sobre todo aprendizaje: el
+recorrido, la colocación, el peso que encaja. Los números saltan por motivos
+que aún no son fuerza. Por eso las dos primeras sesiones de un ejercicio marcan
+su punto de partida y los récords empiezan en la tercera.
+
+## El máximo estimado
+
+\`\`\`
+e1RM = peso × (1 + (reps + RIR) / 30)
+\`\`\`
+
+Una repetición al fallo es el propio peso, y una serie al fallo tiene 0 en
+reserva. Una serie registrada sin esfuerzo se lee como si fuera al fallo (con
+las menos reps que permite), así que solo puede quedarse corta. "5+" es solo un
+mínimo y se deja fuera.
+
+| Serie                         | Reps hasta el fallo | Máximo estimado |
+| ----------------------------- | ------------------- | --------------- |
+| 100 × 5 al fallo              | 5                   | 116.7 kg        |
+| 100 × 5 a RIR 2               | 7                   | 123.3 kg        |
+| 120 × 1 al fallo              | 1                   | 120 kg          |
+| 60 × 10, sin esfuerzo anotado | 10                  | 80 kg           |
+
+100 × 5 con 2 en reserva equivale a un máximo de 7 reps; por eso la estimación
+de un ejercicio sube cuando anotas tu reserva: la serie era más fuerte que sus
+reps. Y por eso una valoración sola nunca hace un récord: mueve la estimación,
+pero la barra llevó el mismo peso las mismas reps. El mejor máximo estimado
+solo cuenta series de hasta 12 reps hasta el fallo con 3 en reserva como mucho;
+más allá, la fórmula y la valoración se desvían demasiado para hablar de un
+máximo. El progreso y las sugerencias aceptan hasta 20 reps hasta el fallo y 4
+en reserva, porque solo comparan series parecidas.
+
+Es la fórmula de Epley, la que usa por defecto la
+[calculadora de 1RM](/calculators/onerm). Para que coincida con
+la app en una serie que dejaste antes del fallo, escribe las reps que podías
+haber hecho: reps más RIR.
+
+> **Consejo:** Anota el esfuerzo de cada serie que puedas. Una serie sin él se lee como si
+> fuera al fallo, así que solo puede bajar tus números.
+
+## Progreso, no el día
+
+Un máximo se mueve alrededor de un 3% de una sesión a otra solo por el sueño,
+la comida y el estrés, y más en principiantes. Lo que quede por debajo del 3%
+es variación normal: la app nunca lo llama progreso, ni un paso atrás.
+
+El progreso compara la mejor estimación de la sesión con la **mediana** de las
+sesiones comparables del ejercicio en las 8 semanas anteriores:
+
+| Regla                         | Valor                                         |
+| ----------------------------- | --------------------------------------------- |
+| Ventana                       | Las 8 semanas antes de la sesión              |
+| Sesiones necesarias           | Al menos 3, la más antigua de hace 3+ semanas |
+| Reps hasta el fallo parecidas | A 3 o menos de distancia                      |
+| Reserva parecida              | A 2 o menos, valoradas con valoradas          |
+| Progreso                      | Un 3% o más por encima de la mediana          |
+
+La mediana de unas cuantas sesiones a lo largo de unas semanas es donde estabas
+hace un mes o así; una sesión contra la siguiente mide sobre todo el día, y el
+mínimo de 3 semanas evita que las semanas de aprendizaje de un ejercicio nuevo
+pasen por fuerza. Comparar solo series parecidas evita que una semana de test
+al fallo "progrese" frente a semanas a RIR 3 (las valoraciones suelen quedarse
+cortas con la reserva) y deja fuera una descarga por sí sola. El ejercicio
+destacado del resumen lee el progreso así; los que más mejoran, en la pestaña
+Métricas, comparan las dos primeras y las dos últimas sesiones de 90 días a
+reps parecidas, con el mismo mínimo del 3%.
+
+## Cómo se calcula la carga sugerida
+
+La sugerencia solo aparece en un programa tuyo, cuando activas **Sugerir
+pesos** en la pantalla del programa. Empieza apagada, y la elección se guarda
+por programa, en el teléfono. Los programas listos nunca la muestran: sus
+planes progresan por reps y esfuerzo, y la carga la decides tú.
+
+Cuando está activa, la serie en la que estás muestra una línea, por ejemplo
+"≈ 62.5 kg × 8 @ RIR 2 · según tu serie 1 de hoy". **Usar** rellena el peso y
+las reps, nunca el esfuerzo. La línea nunca rellena la serie por sí sola,
+tengas activado o no "Rellenar la siguiente serie": es una pista.
+
+- **La serie 1** lee tus 3 sesiones más recientes del ejercicio a reps
+  parecidas de las últimas 16 semanas, y la más nueva pesa más. Cada una se
+  lleva primero a fresco: las series anteriores, el descanso entre ellas y el
+  trabajo que ya llevabas ese día con los mismos músculos. Después se descuenta
+  el trabajo de hoy con esos músculos.
+- **De la serie 2 en adelante** lee la serie que acabas de registrar. Si
+  cumplió el objetivo y la prescripción no cambia, el peso se queda: las series
+  fijas mantienen un peso mientras sigan cumpliendo. Más fácil de lo pedido,
+  sube; más difícil, baja.
+- **Una indicación "Mismo peso"** (una pirámide falsa) mantiene el peso de la
+  serie 1.
+- **Redondeada hacia abajo** a lo que tiene tu gimnasio (tu barra más 1.25 kg,
+  o 2.5 lb, por lado; tus mancuernas; los pines de tu máquina) con un 1% de
+  margen: 42.4 pasa a 42.5, no a 40.
+- **Si el siguiente salto es demasiado grande** (más de un 5% por debajo del
+  objetivo), propone más reps con el peso más ligero en vez de una carga que no
+  puedes levantar.
+- **Sin un esfuerzo del que partir** (la fila no pide ninguno, o tu historial
+  nunca dijo qué tan dura fue una serie): vuelve a la doble progresión. Por
+  encima del rango de reps la última vez, un salto arriba, al fondo del rango;
+  por debajo, un salto abajo, a la mitad; dentro, el mismo peso y las mismas
+  reps.
+
+| Situación                                                | La línea                                               |
+| -------------------------------------------------------- | ------------------------------------------------------ |
+| 4×6 a RIR 2–3; la semana pasada, 90 × 6 con 4 en reserva | ≈ 92.5 kg × 6 @ RIR 2-3                                |
+| Lo mismo, pero aquella serie dejó 3                      | ≈ 90 kg × 6 @ RIR 2-3                                  |
+| Series a RIR 3–4 tras un 100 × 6 al fallo                | ≈ 87.5 kg × 6 @ RIR 3-4 · según tu serie 1 de hoy      |
+| Ejercicio nunca entrenado, 8 reps a RIR 2                | Empieza con un peso que podrías levantar unas 11 veces |
+| Último entreno hace más de 16 semanas                    | La serie de la última vez y "Empieza más ligero"       |
+
+Sin historial, te dice cuántas veces deberías poder levantar tu primer peso, y
+la siguiente serie se adapta. Los ejercicios con peso corporal o con banda
+reciben reps en vez de una carga, y una semana de porcentajes parte de tu
+máximo estimado. "Estimación aproximada" marca un número que tuvo que
+estirarse: historial lejos de las reps de hoy, o de hace más de 4 semanas.
+
+## El objetivo de la semana
+
+Cuando la prescripción de un ejercicio cambia respecto a la semana pasada,
+aparece una línea bajo "Último entreno": "Esta semana RIR 2-3 (la semana pasada
+RIR 3-4): sube un poco el peso". La primera semana de una fase se compara con
+el final de la anterior ("al final de Fase 1: …").
+
+Compara solo el plan, nunca lo que hiciste: sin flechas, sin colores, sin
+nota. La dirección (mantén el peso, sube un poco el peso, sube el peso, baja un
+poco el peso, baja el peso) solo aparece mientras **Sugerir pesos** está activo
+y la sugerencia de la serie 1 va en el mismo sentido. Si tus series de la
+semana pasada ya dejaron la reserva que pide esta, el plan dice "más peso"
+mientras tus números dicen "el mismo", y la línea se queda en el cambio. En un
+programa listo, y en el tuyo mientras la sugerencia está apagada, siempre
+nombra solo el cambio.
+
+## Lo que no puede saber
+
+- **Tu forma de hoy.** El sueño, la comida y el estrés mueven un máximo
+  alrededor de un 3%. La serie 1 no puede verlo: por eso la serie 2 escucha a
+  la serie 1, y cada número lleva "≈".
+- **El error de tu valoración.** Las reps en reserva las estimas tú: alrededor
+  de una rep de error cerca del fallo, más lejos de él, y casi todo el mundo se
+  queda corto por una rep. Las estimaciones de series valoradas salen un poco
+  bajas.
+- **La fórmula es un promedio.** Una máquina, una prensa, una serie de muchas
+  reps o una persona pueden quedar unos puntos porcentuales por encima o por
+  debajo. Las reps parecidas anulan casi todo eso; un número llevado de un
+  rango de reps a otro se rebaja y se marca como aproximado.
+- **La destreza en cada rango.** Entrenar a 4 reps te hace mejor en series de
+  4: un número llevado de series de 8 a series de 4 la subestima, y al revés.
+- **Lo que no se registra.** Tempo, pausas, recorrido, agarre, otra barra,
+  máquina o gimnasio, superseries, dolor. Una pausa o un cambio de técnica
+  pueden parecer debilidad, así que un número más bajo no siempre es un paso
+  atrás.
+- **La masa corporal y las bandas.** Los ejercicios con peso corporal no tienen
+  estimación: tu peso no está en el número. Los de banda tampoco: su tensión
+  cambia a lo largo de la repetición, así que su peso nominal no es una carga
+  de la que estimar.
+- **Las primeras semanas.** Los primeros récords llegan rápido: son reales,
+  pero en parte aprendizaje. El punto de partida y el mínimo de 3 semanas
+  evitan que signifiquen más que eso.
+- **La fatiga y el orden.** Una curva por descanso y reserva, un ajuste por
+  cada serie anterior con los mismos grupos musculares: un modelo, no una
+  medición.
+- **Otros ejercicios.** Las cargas nunca pasan de una variante a otra: una
+  variante nueva empieza con "Sin historial".
+- **Los récords se mueven.** Se leen de tu historial, nunca se guardan: borra o
+  corrige una sesión y cada estrella posterior se vuelve a leer.
+
+## Relacionado
+
+- [Intensidad y cercanía al fallo](/docs/training-intensity): qué es el RIR
+  y cómo valorarlo.
+- [Cuándo probar un máximo](/docs/when-to-test-rm): dónde encaja un test de
+  verdad.
+- [Sobrecarga progresiva](/docs/progressive-overload): cómo deben moverse
+  los números.`,
+  },
+  {
+    id: 'training-at-home',
+    category: 'training',
+    order: 9,
+    title: 'Entrenar en casa: lo que puede y lo que no',
+    description:
+      'Mancuernas, banco, barra y bandas construyen músculo, no un máximo con barra: qué hace bien el entreno en casa, el equipo y cuándo pasar a un gimnasio.',
+    tags: [
+      'casa',
+      'mancuernas',
+      'bandas',
+      'peso corporal',
+      'equipo',
+      'gimnasio',
+      'entrenar en casa',
+    ],
+    body: `Unas mancuernas, un banco, una barra de dominadas y unas bandas construyen
+músculo de verdad. Lo que no construyen es una sentadilla, un press banca o un
+peso muerto máximos con barra, y las piernas son lo primero que las supera.
+Saber qué es qué te deja entrenar en casa por buenas razones, y te dice cuándo
+el siguiente paso es un gimnasio.
+
+## Lo que el entreno en casa hace bien
+
+- **Músculo.** En un rango amplio de cargas, el músculo crece casi igual con
+  pesos ligeros que con pesados, siempre que cada serie termine cerca del
+  [fallo](/docs/glossary). Ahí está la trampa en casa: una serie ligera
+  que se corta pronto construye poco, así que aquí casi todas las series
+  terminan en el fallo o muy cerca.
+- **Lagartijas.** Hechas duras, hicieron crecer pecho y tríceps como un press
+  banca con el mismo esfuerzo.
+- **Bandas, para algunas cosas.** Las bandas suben la fuerza casi tanto como
+  las pesas, sobre todo en quien empieza; sobre el tamaño del músculo hay pocos
+  datos. Sirven para remos, jalones, face pulls y pull-aparts.
+- **Una pierna a la vez.** El trabajo [unilateral](/docs/glossary)
+  hace pesado un peso ligero: una sentadilla búlgara con la mitad del peso de
+  una sentadilla con barra le exige casi lo mismo a la pierna de delante, y
+  entrenarla subió la fuerza en sentadilla tanto como entrenar sentadilla.
+
+## Lo que no puede hacer
+
+| Límite                            | Por qué                                                                                                                                                           | Qué hacen los programas en casa de la app               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Un levantamiento máximo con barra | La fuerza es específica: el 1RM crece más con cargas pesadas (80% o más) y practicando ese levantamiento; empujar mancuernas sobre todo mejora empujar mancuernas | La semana 4 prueba repeticiones con un peso fijo, no un 1RM |
+| Piernas y espalda pesadas         | Las mancuernas tienen un peso tope, y las piernas lo pasan en meses                                                                                               | Búlgaras, peso muerto rumano a una pierna, pausas, más recorrido |
+| Carga en el estiramiento          | La banda va más floja donde el músculo está más largo, y su tensión no se puede pesar                                                                             | Bandas solo para espalda alta y hombro                  |
+| Saltos pequeños                   | Las mancuernas ajustables suelen saltar 2–2.5 kg por mano, un 10% a 24 kg                                                                                         | Rangos de repeticiones: suma repeticiones antes que peso |
+| Seguros                           | Fallar un press pesado necesita ayudante o seguros                                                                                                                | Solo mancuernas: siempre puedes dejarlas en el suelo    |
+
+En un estudio de seis semanas, entrenar con material mínimo construyó tanto
+músculo como el gimnasio, pero menos fuerza en peso muerto y press banca.
+
+## El equipo
+
+| Equipo                                                                         | Para qué                                            | Costo aprox. (USD)                                   |
+| ------------------------------------------------------------------------------ | --------------------------------------------------- | ---------------------------------------------------- |
+| Mancuernas ajustables, un par                                                  | Presses, remos, búlgaras, peso muerto rumano        | 150–450 hasta ~24 kg por mano; 400–800 hasta ~40 kg  |
+| Banco ajustable, de plano a inclinado                                          | Presses, remos, búlgaras                            | 80–250                                               |
+| Barra de dominadas para puerta                                                 | Dominadas, elevaciones de rodillas                  | 20–50                                                |
+| Bandas de circuito, de ligera a fuerte, y bandas con agarres y anclaje de puerta | Face pulls, remos, pull-aparts, dominadas asistidas | 30–80                                                |
+| Kettlebell (opcional)                                                          | Swings, sentadilla goblet                           | 30–90                                                |
+
+Los precios cambian mucho según el país y la marca; todo el equipo cuesta más o
+menos lo que uno o dos años de un gimnasio económico. Compra mancuernas más
+pesadas de lo que necesitas hoy: las piernas las pedirán primero.
+
+## Cómo hacer que un peso ligero cueste
+
+Una palanca a la vez, en este orden, con la misma colocación en cada sesión
+para que el registro siga siendo comparable (mira
+[sobrecarga progresiva](/docs/progressive-overload)):
+
+1. **Repeticiones.** Sube dentro del rango; cuando llegues arriba en todas las
+   series, toma la siguiente mancuerna y vuelve a empezar desde abajo.
+2. **¿No hay mancuerna más pesada?** Sigue sumando repeticiones, hasta unas 20
+   en torso y 25 en piernas, elevaciones y bandas, con el mismo esfuerzo.
+3. **Bajada más lenta.** 3–4 s abajo: repeticiones de hasta unos 8 s siguen
+   construyendo músculo.
+4. **Pausas.** 1 s y luego 2 s abajo; los programas en casa de la app las piden
+   en las fases 1 y 2.
+5. **Un lado, o más recorrido.** Sentadilla goblet, luego desplante estático,
+   búlgara, pie delantero elevado; peso muerto rumano, luego a una pierna;
+   lagartija, luego con déficit, luego declinada.
+6. **Carga añadida.** Una mochila con peso en lagartijas y dominadas; registra
+   lo que pesa.
+
+Cuando un ejercicio ya usó todas las palancas (la variante más difícil, el tope
+del rango, todavía con el esfuerzo pedido), ese músculo ya superó lo que tu
+equipo le puede dar.
+
+En la app, describe tus mancuernas una vez en la hoja de peso (dónde empiezan,
+cuánto suben, las que no sigan la escala) para que sus botones ± recorran tu
+propio juego. Para una mochila, escribe lo que pesa como peso agregado, o toca
+los discos que metiste y la hoja los suma.
+
+> **En la app:** La hoja de carga de la app convierte cada peso de trabajo en lo que hay que cargar (discos en la barra, placas de máquina o mancuernas) sin salir del entreno.
+
+## Probar en casa
+
+Un 1RM con barra necesita barra y seguros. En casa, prueba repeticiones, una
+**prueba de repeticiones**: en la serie tope, toma el peso de tus series de la
+semana anterior y haz todas las repeticiones limpias que puedas; luego
+regístralas. En los programas en casa de
+la app, eso es la semana 4 de cada fase. El progreso es hacer más repeticiones
+con el mismo peso, así que compara eso, no máximos estimados, que se desvían
+pasadas unas diez repeticiones. Mira
+[cuándo probar un máximo](/docs/when-to-test-rm).
+
+## Los programas en casa de la app
+
+Los programas en casa entrenan con un par de mancuernas, un banco, una barra
+de puerta y bandas, 3, 4 o 5 días por semana, durante 12 semanas en tres fases
+de 4 semanas: pausas de 1 s en los levantamientos principales, luego pausas de
+2 s, luego más repeticiones. Cada ejercicio pide un rango de repeticiones, así que
+las repeticiones van antes que la carga.
+
+Los planes de 3 y 4 días son para principiantes: cada serie de trabajo llega al
+fallo, el esfuerzo se registra en palabras sencillas y cada serie abre vacía,
+para que la llenes tú. El plan de 5 días es el de nivel intermedio: el
+levantamiento principal pasa de 3–4 repeticiones en reserva a 1–2 a lo largo de
+una fase, y los accesorios llegan al fallo cada semana.
+
+## Cuándo pasar a un gimnasio
+
+- Tus piernas pasan el tope del rango con tus mancuernas más pesadas en la
+  variante más difícil: más de unas 20 repeticiones por pierna en la búlgara
+  con el esfuerzo pedido.
+- Quieres una sentadilla, un press banca o un peso muerto más grandes, o
+  competir. Eso pide barra, cargas pesadas y practicar esos levantamientos.
+- Varios ejercicios llevan 3–4 semanas estancados después de usar todas las
+  palancas de arriba.
+- Entrenarías más duro con máquinas que hacen seguro llevar la pierna al fallo
+  con peso, o con alguien que te asista.
+
+El músculo que construiste en casa se va contigo. En la app, empieza el
+programa Progresión (o Cimientos si la barra es nueva para ti) y cuenta con
+unas semanas aprendiendo los levantamientos con barra.
+
+> **Cerca de ti:** [Gimnasios](/nearby/gym). Se abre Google Maps. metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.
+
+## Relacionado
+
+- [Sobrecarga progresiva](/docs/progressive-overload): cómo deben moverse
+  los números.
+- [Intensidad y cercanía al fallo](/docs/training-intensity): juzgar qué tan
+  cerca del fallo quedó una serie.
+- [Volumen y frecuencia](/docs/volume-frequency): cuántas series y cada
+  cuánto.
+- [Cómo funciona un programa](/docs/how-a-program-works): fases, splits y el
+  horario de la semana.
+
+## Fuentes y referencias
+
+- Lopez P, et al. Resistance training load effects on muscle hypertrophy and strength gain. Med Sci Sports Exerc. 2021. doi:10.1249/MSS.0000000000002585
+- Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res. 2017. doi:10.1519/JSC.0000000000002200
+- Lasevicius T, et al. Muscle failure promotes greater muscle hypertrophy in low-load but not in high-load resistance training. J Strength Cond Res. 2022. doi:10.1519/JSC.0000000000003454
+- Currier BS, et al. ACSM position stand: resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults. Med Sci Sports Exerc. 2026. doi:10.1249/MSS.0000000000003897
+- Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit. 2017. doi:10.1016/j.jesf.2017.06.003
+- Calatayud J, et al. Bench press and push-up at comparable levels of muscle activity results in similar strength gains. J Strength Cond Res. 2015. doi:10.1519/JSC.0000000000000589
+- Ebben WP, et al. Kinetic analysis of several variations of push-ups. J Strength Cond Res. 2011. doi:10.1519/JSC.0b013e31820c8587
+- Lopes JSS, et al. Effects of training with elastic resistance versus conventional resistance on muscular strength. SAGE Open Med. 2019. doi:10.1177/2050312119831116
+- Iversen VM, et al. Multiple-joint exercises using elastic resistance bands vs. conventional resistance-training equipment. Eur J Sport Sci. 2017. doi:10.1080/17461391.2017.1337229
+- DeForest BA, et al. Muscle activity in single- vs. double-leg squats. Int J Exerc Sci. 2014. doi:10.70252/MXVZ7653
+- Speirs DE, et al. Unilateral vs. bilateral squat training for strength, sprints, and agility in academy rugby players. J Strength Cond Res. 2016. doi:10.1519/JSC.0000000000001096
+- Saeterbakken AH, et al. Resistance-training exercises with different stability requirements: time course of task specificity. Eur J Appl Physiol. 2016. doi:10.1007/s00421-016-3470-3
+- Mattocks KT, et al. Practicing the test produces strength equivalent to higher volume training. Med Sci Sports Exerc. 2017. doi:10.1249/MSS.0000000000001300
+- Cintineo HP, et al. Effects of minimal-equipment resistance training and blood flow restriction on military-relevant performance outcomes. J Strength Cond Res. 2024. doi:10.1519/JSC.0000000000004596
+- Schoenfeld BJ, et al. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015. doi:10.1007/s40279-015-0304-0
+- Reynolds JM, et al. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006. doi:10.1519/R-15304.1`,
   },
 ];

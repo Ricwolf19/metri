@@ -12,36 +12,110 @@ export const gettingStarted: DocSection[] = [
     order: 1,
     title: '¿Qué es metri?',
     description:
-      'Un recorrido rápido por el kit de fitness de código abierto: calculadoras y base de conocimiento.',
-    tags: ['intro', 'primeros pasos', 'resumen'],
-    body: `metri es un compañero de fitness de código abierto hecho para gente que de verdad
-entrena. Reúne las herramientas que usan los lifters serios (calculadoras
-basadas en evidencia y una base de conocimiento directa) en un paquete rápido,
-privado y sin anuncios.
+      'metri en una página: calculadoras y guías gratis en la web, una app de Android sin conexión para registrar, y una cuenta opcional que une las dos.',
+    tags: ['intro', 'primeros pasos', 'resumen', 'planes', 'cuenta', 'app'],
+    body: `metri es un compañero de entrenamiento de código abierto para gente que
+levanta. Tiene dos mitades: esta web, donde todas las calculadoras y guías son
+gratis y sin registro, y una app de Android, donde registras tu entrenamiento,
+tu comida y tu cuerpo y sigues tu progreso día a día. Una cuenta opcional une
+las dos.
 
-## Qué incluye
+## La promesa
 
-- **Calculadoras** que calculan mientras escribes: 1RM, TDEE, macros, grasa
-  corporal, FFMI, hidratación y más. El sitio web y la app móvil usan las mismas
-  fórmulas.
-- **Una base de conocimiento** como esta: guías cortas y prácticas, sin relleno.
-- **La app móvil**, donde registras entrenamientos, pesajes y comidas día tras
-  día. [La app de metri](/docs/metri-app) muestra lo que guarda, y
-  [qué es metri.info](/docs/metri-info) explica la mitad web.
+Todo el conocimiento en metri es gratis y está basado en evidencia: las
+calculadoras, las guías, el test de conocimientos, la ruta. No hay muro de pago
+para la información ni anuncios. El código es abierto, así que cualquiera puede
+revisar la fórmula detrás de cada número. La app funciona por completo sin
+conexión, y tus fotos de progreso y tus recordatorios nunca salen de tu
+teléfono.
 
-> **Consejo:** Todo aquí es gratis y de código abierto. La app móvil funciona totalmente sin
-> conexión, y tus fotos y recordatorios nunca salen de tu teléfono.
+## Lo que puedes hacer aquí, sin cuenta
+
+- **Calculadoras** de energía, nutrición, composición corporal y fuerza: TDEE,
+  macros, grasa corporal, 1RM, carga de discos y más. Calculan mientras
+  escribes, en tu navegador, y los valores viajan en el enlace de la página
+  para que puedas compartir un resultado. No se guarda nada a menos que tú lo
+  guardes. **Comparar** pone dos escenarios lado a lado. El sitio web y la app
+  móvil usan las mismas fórmulas.
+- **Guías** como esta, y un [glosario](/docs/glossary) con cada término que
+  usan.
+- El [test de conocimientos](/es/test): 32 preguntas que miden lo que sabes de
+  nutrición, entrenamiento, composición corporal y fundamentos, y te señalan
+  qué guías leer después. Tus resultados se quedan en este navegador.
+- La [ruta](/es/ruta): diez preguntas y un plan paso a paso (definir, mantener
+  o ganar volumen, a qué ritmo y durante cuánto tiempo), donde cada paso enlaza
+  la guía o la calculadora que lo resuelve. Sin cuenta, el plan vive solo en
+  este navegador.
+
+[Qué es metri.info](/docs/metri-info) explica la mitad web completa.
+
+## Lo que añade una cuenta gratis en la web
+
+- **Historial y favoritos.** Guarda el resultado de una calculadora en tu
+  historial (búscalo, fíltralo, borra una fila, descárgalo en CSV) y fija
+  calculadoras y guías como favoritas. Las dos cosas están en tu página de
+  actividad.
+- **Calculadoras que se llenan solas.** Tu perfil (edad, estatura, peso, grasa
+  corporal, nivel de actividad) completa los campos que pide cada calculadora.
+- **Tus intentos del test de conocimientos**, cada uno con las preguntas que
+  fallaste.
+- **Una ruta que se queda.** Guarda un plan y marca sus pasos desde cualquier
+  dispositivo; el plan que reemplaces pasa a tu historial.
+- **Correos que tú controlas**: uno cuando sale una versión nueva de la app
+  (activado por defecto, se quita con un clic) y un correo mensual que activas
+  si quieres. Cada uno está explicado en
+  [los correos que recibe una cuenta](/docs/metri-info#los-correos-que-recibe-una-cuenta).
+
+La misma cuenta inicia sesión en la app, donde restaura tu perfil si la
+reinstalas. Regístrate con correo y contraseña, o con Google o GitHub. Sin
+tarjeta y sin nada que pagar.
+
+## Lo que añade la app
+
+La app es donde ocurre el entrenamiento: sigues un programa, registras cada
+serie contra él con un temporizador de descanso, llevas un calendario de
+constancia, te pesas, tomas tus medidas con cinta, llevas una fase de nutrición
+con un diario de comidas y de agua, y guardas fotos de progreso y
+recordatorios. Trae las calculadoras, con las mismas fórmulas, y las guías, y
+todo funciona sin conexión.
+
+Funciona en modo local, sin cuenta, o con una cuenta gratis o Premium.
+[La app de metri](/docs/metri-app) muestra qué guarda cada modo y dónde
+viven tus datos.
+
+> **Nota:** La app es una beta para Android que se instala desde la [página de
+> descarga](/es/descargar). iOS todavía no está disponible.
 
 ## Para quién es
 
 Ya entrenes por **fuerza**, **hipertrofia** o salud general, metri te da los números sin adivinanzas, y te explica qué significan.
 
-## Cómo usar la documentación
+## Empieza por aquí
 
-Empieza por las guías de calculadoras si quieres entender un número concreto, o
-lee las secciones de entrenamiento y nutrición para construir un modelo mental.
-Cada artículo enlaza a la herramienta correspondiente para pasar del "qué" al
-"cómo" en un clic.
+Si eres nuevo en el entrenamiento estructurado, lee estas cuatro guías en
+orden. Cada una toma unos minutos y se conecta con algo que harás, aquí o en la
+app.
+
+1. [Medir tu progreso](/docs/measuring-progress): qué registrar y con qué
+   frecuencia.
+2. [Macros](/docs/macros): proteína, carbohidratos y grasa sin ruido.
+3. [Sobrecarga progresiva](/docs/progressive-overload): la regla que hace
+   que el entrenamiento funcione.
+4. [Cómo funciona un programa](/docs/how-a-program-works): fases, splits,
+   ejercicios y el horario de la semana.
+
+## Cómo encaja todo
+
+- [Qué es metri.info](/docs/metri-info): la mitad web, tu cuenta y los
+  correos que recibe.
+- [La app de metri](/docs/metri-app): para qué sirve la app, sus planes,
+  dónde viven tus datos, y cómo instalarla y actualizarla.
+- [Usar la app](/docs/app-guide): cada pestaña, qué hace y los pequeños
+  hábitos que ahorran tiempo.
+- [Registro corporal, fases y diario de comidas](/docs/body-and-nutrition):
+  cómo la app une lo que comes con cómo responde tu cuerpo.
+- [Preguntas frecuentes](/docs/app-faq): cuentas, datos, exportar, correos,
+  idiomas y privacidad.
 
 > **Nota:** Esto es contenido educativo, no consejo médico. Para cualquier tema de salud,
 > consulta a un profesional cualificado.`,
@@ -53,7 +127,7 @@ Cada artículo enlaza a la herramienta correspondiente para pasar del "qué" al
     title: 'Qué es metri.info',
     description:
       'La mitad web de metri: calculadoras gratis, las guías, un test de conocimientos, una ruta y una cuenta opcional, y cuándo usarla en lugar de la app.',
-    tags: ['metri.info', 'web', 'calculadoras', 'ruta', 'cuenta'],
+    tags: ['metri.info', 'web', 'calculadoras', 'ruta', 'cuenta', 'correos'],
     body: `metri.info es la mitad web de metri. Tiene lo que consultas o calculas de vez en
 cuando: las calculadoras, las guías que estás leyendo, un test de conocimientos
 y una ruta. Funciona en cualquier navegador, no te pide registrarte y no tiene
@@ -72,7 +146,7 @@ día tras día, en tu teléfono.
 | **Guías**            | Guías cortas y con fuentes en ocho secciones, de primeros pasos al glosario |
 | **Test**             | Un diagnóstico en cuatro áreas que te dice qué estudiar después            |
 | **Ruta**             | Diez preguntas que te dan tu fase, tu ritmo y los pasos a seguir, en orden |
-| **Cuenta**           | Opcional: guarda lo que guardas aquí y, con Premium, sincroniza la app     |
+| **Cuenta**           | Opcional: guarda lo que guardas aquí y el perfil que restaura la app       |
 
 ## Las calculadoras
 
@@ -117,24 +191,61 @@ calculadora que hace el trabajo. Tú marcas cada paso cuando lo terminas.
 
 ## Tu cuenta
 
-La cuenta es opcional y gratis: un correo y una contraseña. Guarda tus cálculos,
-las calculadoras y guías que fijas, tus intentos del test y tu ruta, y llena la
-siguiente calculadora con tus últimos números.
+La cuenta es opcional y gratis: un correo y una contraseña, o Google o GitHub.
+Guarda tus cálculos, las calculadoras y guías que fijas, tus intentos del test
+y tu ruta, y llena la siguiente calculadora con tus últimos números.
 
-Premium suma la sincronización automática de los datos de entrenamiento, cuerpo
-y comida de la app. Con ella, el [mapa de cuerpo y entrenamiento](/es/cuenta/cuerpo)
-muestra tus pesajes y dónde cae tu entrenamiento, leídos de lo que la app
-sincronizó. Durante la beta, Premium es gratis si lo pides.
+También guarda tu perfil: nombre, unidades, sexo, edad, estatura, peso, grasa
+corporal, nivel de actividad y fórmula de TMB, más el formato de hora y el
+idioma de la app. Lo editas en tu página de cuenta; la app lo lee al iniciar
+sesión, y sus propios check-ins mantienen al día los datos del cuerpo. Eso es
+lo que restaura la app al reinstalarla y lo que llena las calculadoras de esta
+web. Tus registros de entrenamiento, comida y cuerpo se quedan en el teléfono.
+
+Premium suma la sincronización automática de los datos de entrenamiento,
+cuerpo y comida de la app, una función en desarrollo que está
+[en pausa por ahora](/docs/metri-app#tus-datos). Con Premium, tu página de
+actividad muestra los pesajes, sesiones, diario de comidas y fase de nutrición
+recientes que sincronizó la app, y el
+[mapa corporal y de entreno](/es/cuenta/cuerpo) muestra la tendencia de tu
+peso, tus medidas y un mapa muscular, que puedes exportar en CSV, Excel o PDF.
+Mientras la sincronización esté en pausa, los dos muestran lo que la app
+sincronizó antes de la pausa. Las fases, los check-ins y los ajustes de
+calorías se cambian en la app.
+
+Durante la beta, Premium es gratis si lo pides: pídelo desde la
+[página de contacto](/es/contacto?topic=premium) con el correo de tu cuenta, o
+abre un issue en el
+[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues).
+
+## Los correos que recibe una cuenta
+
+- **Correos de la cuenta**: el enlace que verifica tu dirección y el de
+  restablecer la contraseña.
+- **Correos de versión nueva**: uno cuando sale una versión de la app, con lo
+  que cambió y un botón a la página de descarga. Vienen activados; los quitas
+  con el enlace de cualquiera de ellos, en Notificaciones dentro de tu página
+  de cuenta, o en la app, en Ajustes, Actualizaciones.
+- **El correo mensual**: lo activas tú, y se te pregunta una vez en tu página
+  de cuenta. En los primeros días de cada mes resume el mes que acaba de
+  terminar. Con Premium y suficientes datos sincronizados (cuatro sesiones,
+  cuatro pesajes o dos semanas de comidas en el mes) es un reporte: un
+  veredicto, lo que cambió, hasta dos observaciones y el siguiente paso, con
+  el reporte completo en PDF. Si no, trae tres consejos, una recomendación a
+  partir de tus cálculos guardados y del test de conocimientos, y la última
+  versión de la app.
+
+Nada más, y nada de publicidad.
 
 ## ¿Web o app?
 
-| Quieres                                          | Usa                                  |
-| ------------------------------------------------ | ------------------------------------ |
-| Calcular un número una vez (TDEE, 1RM, grasa)    | Cualquiera: las calculadoras están en las dos |
-| Leer antes de cambiar algo                       | Cualquiera: las guías están en las dos |
-| Saber por dónde empezar                          | La web: el test y la ruta            |
-| Registrar series, descansos, pesajes y comidas a diario | La app                        |
-| Ver tus datos sincronizados en una pantalla grande | La web, con Premium                |
+| Quieres                                                  | Usa                                           |
+| -------------------------------------------------------- | --------------------------------------------- |
+| Calcular un número una vez (TDEE, 1RM, grasa)            | Cualquiera: las calculadoras están en las dos |
+| Leer antes de cambiar algo                               | Cualquiera: las guías están en las dos        |
+| Saber por dónde empezar                                  | La web: el test y la ruta                     |
+| Registrar series, descansos, pesajes y comidas a diario  | La app                                        |
+| Ver lo que sincronizó la app en una pantalla más grande  | La web, con Premium                           |
 
 > **Consejo:** Nada de esto necesita cuenta. Regístrate solo cuando quieras que el sitio
 > recuerde cosas por ti.
@@ -143,6 +254,8 @@ sincronizó. Durante la beta, Premium es gratis si lo pides.
 
 - [¿Qué es metri?](/docs/welcome): el kit en una página.
 - [La app de metri](/docs/metri-app): qué guarda la app y cuándo usarla.
+- [Preguntas frecuentes](/docs/app-faq): cuentas, datos, correos y
+  privacidad.
 - [Glosario](/docs/glossary): los términos que usan las guías.`,
   },
   {
@@ -151,12 +264,23 @@ sincronizó. Durante la beta, Premium es gratis si lo pides.
     order: 3,
     title: 'La app de metri',
     description:
-      'Para qué sirve la app de metri, sus cuatro pestañas y qué guarda cada una, y cuándo usarla en lugar del sitio web.',
-    tags: ['app', 'android', 'sin conexión', 'registro de entrenamiento', 'módulos'],
+      'Para qué sirve la app de metri, sus cuatro pestañas y qué guarda cada una, cuándo usarla en lugar del sitio web, sus planes y dónde viven tus datos.',
+    tags: [
+      'app',
+      'android',
+      'sin conexión',
+      'registro de entrenamiento',
+      'módulos',
+      'cuenta',
+      'premium',
+      'sincronización',
+      'instalar',
+      'actualizar',
+    ],
     body: `La app de metri es donde un plan se vuelve días. Registra tu entrenamiento, tu
 cuerpo y tu comida en tu teléfono, funciona totalmente sin conexión y no
-necesita cuenta. Es una beta gratis para Android que instalas desde la
-[página de descarga](/es/descargar); la versión para iPhone todavía no sale.
+necesita cuenta. Es una beta gratis para Android; la versión para iPhone
+todavía no sale.
 
 ## Para qué sirve
 
@@ -165,36 +289,22 @@ promedio semanal y que muevas las calorías en pasos pequeños. La app es donde
 eso pasa: serie por serie en el gym, pesaje por pesaje en la mañana, comida por
 comida en la mesa. El sitio web explica y calcula; la app lleva el registro.
 
-## Sus módulos
+## Sus pestañas
 
-Cuatro pestañas tienen el trabajo diario, y un libro arriba de cada una abre lo
-demás.
+Cuatro pestañas tienen el trabajo diario. Arriba en cada una, un libro abre
+Guías y herramientas y un engrane abre el menú: Ajustes, Notificaciones, tu
+plan, y los términos y la privacidad.
 
-| Pestaña                     | Qué guarda                                                                                    |
-| --------------------------- | --------------------------------------------------------------------------------------------- |
-| **Inicio**                  | Tu día: TMB y TDEE, la semana de días entrenados, de descanso y perdidos, y los atajos que fijas |
-| **Entrenar**                | Programas, listos o tuyos, el entrenamiento con su temporizador de descanso y la hoja de carga, historial y récords |
-| **Métricas**                | Pesajes como promedios semanales, la cinta, fotos de progreso, constancia y volumen por músculo |
-| **Nutrición**               | Tu fase (definición, mantenimiento, recomposición o volumen), sus calorías y macros, y el diario de comida |
-| **Guías y herramientas**    | Las mismas guías y calculadoras de este sitio, sin conexión, más la biblioteca de ejercicios  |
+| Pestaña                     | Qué guarda                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Inicio**                  | Tu día: lo que comiste frente a tu fase, la sesión que sigue, el calendario de entrenos y tus fotos de progreso |
+| **Entrenar**                | Programas, listos o tuyos, el entrenamiento con su temporizador de descanso y su hoja de carga, y tu historial |
+| **Métricas**                | Dónde cae tu entrenamiento, músculo por músculo, cómo va cada levantamiento y tus pesajes junto a la cinta    |
+| **Nutrición**               | La comida y el agua del día frente a tu fase, reportes semanales, la fase y sus metas, y tus datos de alimentación |
+| **Guías y herramientas**    | Detrás del libro: las mismas guías y calculadoras de metri.info, sin conexión, más la biblioteca de ejercicios |
 
-## Entrenar
-
-Elige un programa listo o arma el tuyo: fases, splits, ejercicios y, para cada
-semana, sus series, repeticiones y esfuerzo. Empiézalo, elige los días que
-entrenas, y cada sesión abre con lo que toca, junto a lo que levantaste la
-última vez. Anota peso, repeticiones y cuántas te quedaban, y el temporizador de
-descanso arranca solo. El resumen final muestra tus récords y lo que cambió
-desde la vez pasada, y el calendario se llena conforme avanzas.
-
-## Cuerpo y comida
-
-Pésate las veces que quieras: la app juzga la semana por su promedio, nunca por
-una sola lectura, y la lee junto a tu cintura o tu cadera. Una fase fija tus
-calorías y macros a partir de tu perfil y tu ritmo, y los check-ins los ajustan
-conforme pasan las semanas. El diario de comida registra comidas de un catálogo
-bilingüe, alimentos que agregas desde su etiqueta o una entrada rápida de
-calorías.
+[Usar la app](/docs/app-guide) recorre cada una, pantalla por pantalla, con
+los hábitos que agilizan el uso diario.
 
 ## Cuándo usarla
 
@@ -209,24 +319,782 @@ ahí.
 
 > **En la app:** Sigue un programa en la app: cada semana te muestra lo que toca y ahí registras peso, repeticiones y RIR, serie por serie, en un solo teléfono.
 
+## Cuentas y planes
+
+| Modo              | Qué obtienes                                                                                                                                 | Dónde viven tus datos                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Local**         | Todas las funciones de la app: programas, registro, temporizador, calendario, diario de comidas, registro corporal, calculadoras, guías, exportar e importar | Solo en tu teléfono, más los archivos que exportes                            |
+| **Cuenta gratis** | Todo lo anterior, más recuperar tu contraseña, restaurar tu perfil al reinstalar, y tu historial, favoritos y ruta en metri.info                | En tu teléfono, más tu perfil y lo que guardes en metri.info, en tu cuenta             |
+| **Premium**       | Todo lo anterior, más sincronización y respaldo automáticos de tus datos de entrenamiento, cuerpo y comida (en pausa por ahora), y una vista de solo lectura en metri.info | En tu teléfono; las fotos y los recordatorios siempre se quedan ahí           |
+
+- **Una cuenta gratis**: regístrate en metri.info o en la app, con correo y
+  contraseña o con Google o GitHub. Sin tarjeta y sin nada que pagar. En la web
+  guarda tu historial de cálculos, tus favoritos, tus intentos del test de
+  conocimientos y tu ruta; [Qué es metri.info](/docs/metri-info#tu-cuenta)
+  tiene el resto.
+- **Premium** necesita primero una cuenta gratis, y es gratis durante la beta
+  abierta, a petición: pídelo desde la
+  [página de contacto](/es/contacto?topic=premium) con el correo de tu cuenta,
+  o abre un issue en el
+  [repositorio de GitHub](https://github.com/Ricwolf19/metri/issues).
+
 ## Tus datos
 
 Todo vive en tu teléfono. Sin cuenta, la app hace todo; una cuenta gratis
-restaura tu perfil en una instalación nueva, y Premium sincroniza tus datos de
-entrenamiento, cuerpo y comida con tu cuenta de forma automática. Las fotos, los
-clips y los recordatorios nunca salen del teléfono. Cada pestaña exporta sus
-propios datos, y un respaldo completo mueve todo en un solo archivo, con o sin
-cuenta.
+guarda tu perfil en tu cuenta, así que una instalación nueva lo recupera. Si
+pierdes el teléfono sin un archivo de respaldo, los datos se van con él. Cada
+pestaña exporta sus propios datos, y un respaldo completo mueve todo en un solo
+archivo, con o sin cuenta.
+
+**La sincronización Premium está en pausa por ahora.** Es una función de
+Premium que sigue en desarrollo, pensada para respaldar en tu cuenta los datos
+de entrenamiento, cuerpo y comida de la app y llevarlos a cada teléfono donde
+inicies sesión. Mientras está en pausa no se sincroniza nada, y lo que
+registras se queda en el teléfono donde lo registraste. Premium sigue
+disponible. Con Premium, el anillo alrededor de tu avatar muestra el estado de
+la sincronización, y mientras esté en pausa queda como un círculo gris
+uniforme.
+
+Las fotos de progreso, los clips y los recordatorios nunca salen del teléfono,
+tampoco con Premium. Si cambias de teléfono, copia tú mismo las fotos.
 
 > **Consejo:** Empieza sin cuenta. Si después creas una, la app adopta el perfil que ya
 > tienes, así que nada se copia ni se pierde.
 
+## Instalar la app
+
+La app es una beta para Android (Android 8.0 o más reciente) que se instala
+como APK desde la [página de descarga](/es/descargar), no desde una tienda.
+
+1. En tu teléfono, abre la página de descarga y toca el botón de descarga. Si
+   estás en una computadora, escanea el código QR para abrir el mismo enlace
+   en el teléfono.
+2. Android pide una sola vez permiso para instalar desde tu navegador. Acepta
+   y abre el archivo descargado. Un aviso sobre apps de fuera de la tienda es
+   normal en una instalación directa.
+3. Empieza en modo local o inicia sesión con tu cuenta.
+
+Cada versión publica el SHA-256 del archivo junto a la descarga, para que
+compruebes que el archivo que te llegó es el mismo que se compiló.
+
+> **Consejo:** Si abriste la página de descarga desde un correo, quizá estés dentro del
+> navegador de la app de correo, que no puede descargar archivos. La página te
+> ofrece **Abrir en Chrome** y un botón para copiar el enlace.
+
+## Actualizar la app
+
+La mayoría de las actualizaciones llegan por aire: la app las descarga en
+segundo plano y las aplica la próxima vez que arranca. Una versión que cambia
+código nativo necesita un APK nuevo. Con la sesión iniciada, la app busca una
+versión nueva una vez al día y muestra una tarjeta que dice de qué tipo es:
+**Reiniciar para actualizar** si ya está descargada, **Descargar
+actualización** si necesita el APK nuevo. La página de descarga siempre enlaza
+la versión más reciente. Instala un APK encima de la app actual, sin
+desinstalarla antes, y tus datos se quedan en el teléfono.
+
 ## Relacionado
 
 - [Qué es metri.info](/docs/metri-info): la mitad web y cuándo usarla.
+- [Usar la app](/docs/app-guide): cada pestaña, qué hace y los hábitos que
+  ahorran tiempo.
+- [Preguntas frecuentes](/docs/app-faq): cuentas, datos, exportar, correos
+  y privacidad.
 - [Cómo funciona un programa](/docs/how-a-program-works): la forma que sigue
   cada programa de la app.
 - [Seguimiento del peso](/docs/weight-tracking): por qué el promedio semanal
   es el número que cuenta.`,
+  },
+  {
+    id: 'app-guide',
+    category: 'getting-started',
+    order: 4,
+    title: 'Usar la app: módulos y consejos',
+    description:
+      'Un recorrido por la app de metri: Inicio, Entrenar, Métricas y Nutrición, las guías y ajustes de la barra superior y los hábitos que agilizan el día a día.',
+    tags: [
+      'app',
+      'guía',
+      'inicio',
+      'entrenar',
+      'métricas',
+      'nutrición',
+      'ajustes',
+      'notificaciones',
+      'widget',
+      'iconos',
+    ],
+    body: `La app tiene cuatro pestañas abajo: **Inicio**, **Entrenar**, **Métricas** y
+**Nutrición**. Arriba en cada una hay un **libro**, que abre Guías y
+herramientas, y un **engrane**, que abre el menú. Esta guía las recorre en el
+orden en que las vas a encontrar, y luego repasa las pocas señales que usa la
+app y los hábitos que agilizan el uso diario. Para qué sirve la app, sus planes
+y dónde viven tus datos están en [La app de metri](/docs/metri-app).
+
+## Inicio
+
+Inicio es tu día de un vistazo, en el orden en que lo usas. **Comida de hoy**
+compara las calorías que llevas con el objetivo de tu fase, con un botón por
+comida que abre la búsqueda de alimentos para ella. **Próximo entrenamiento**
+muestra el siguiente split con **Iniciar**, o **Continuar** si tienes una
+sesión abierta. El **calendario** es la tira semanal; toca **Mes** para ver el
+mes completo. Después vienen tus **fotos de progreso**.
+
+Al final, un carrusel cambia cada pocos segundos: guías para la fase en la que
+estás, el consejo del día, el widget de pantalla de inicio y, por la noche, un
+recordatorio si todavía no registras nada. Tócalo para detenerlo o deslízalo
+para recorrerlo.
+
+### El calendario
+
+Un punto por día: **lima**, entrenaste; **rojo**, un día planificado que
+faltaste; **gris**, descanso. Un día planificado que pasa sin nada registrado
+se marca como perdido por ti, y solo los días planificados pueden romper una
+racha. Si entrenas uno o dos días tarde, el día perdido de antes cuenta como
+movido, así que la racha se mantiene.
+
+Toca cualquier día para ver su detalle: cada serie que registraste, un botón
+para compartir cada sesión, la comida y el agua del día, y la opción de marcar
+a mano un día pasado. Un día rojo solo cambia con un motivo.
+
+## Entrenar
+
+En Entrenar viven los programas, una sección tras otra: tu **programa
+actual**, los **planes listos**, **Entrena en casa**, **tus programas**,
+**Calentamiento y movilidad** y tus datos de entrenamiento. Un programa es un
+árbol:
+
+| Nivel         | Qué contiene                                                          |
+| ------------- | --------------------------------------------------------------------- |
+| **Fase**      | Un bloque de semanas con un objetivo (por ejemplo, fuerza y luego volumen) |
+| **Split**     | Una sesión de la semana: Empuje, Tirón, Pierna, o AM / PM             |
+| **Ejercicio** | Series, rango de reps, RIR objetivo, descanso                         |
+
+En los editores, mantén pulsada una fila y arrástrala para reordenar fases,
+splits o ejercicios. Los cambios de estructura (añadir, borrar, reordenar) se
+guardan al momento; textos y números se guardan al pulsar Guardar.
+
+**Empezar** un programa primero lo revisa (cada fase necesita splits, cada
+split necesita ejercicios) y luego te pide **los días que entrenas**: cada fase
+con el mismo número de splits entrena esos días, en el orden de sus splits, y
+la hora la decides tú. Ese horario mueve tu calendario, y también el de tu
+teléfono si lo activas. Solo hay un programa activo a la vez; cambiar lo
+reemplaza y abandonarlo conserva todos los entrenamientos que registraste.
+[Cómo funciona un programa](/docs/how-a-program-works) explica la forma que
+hay detrás.
+
+La pantalla de un programa también guarda cómo se registran sus series (más
+abajo), **Imprimir / PDF** para una hoja con una casilla por serie donde
+anotar el peso y, en un programa tuyo, **Compartir QR**, que otro teléfono lee
+con **Escanear un programa** en Entrenar. Los planes listos ya están en cada
+teléfono.
+
+Al final de la pestaña, **Tus datos de entrenamiento** exporta tus programas,
+sesiones, series, constancia, notas y ajustes de ejercicios y tus propios
+calentamientos en un solo archivo .json, e importa uno: de la app, de un
+respaldo completo o de una IA (**Llénalo con IA** copia un prompt listo que
+escribe el archivo). Solo se lee el entrenamiento del archivo, e importar el
+mismo archivo dos veces lo duplica.
+
+### La pantalla de entrenamiento
+
+Un ejercicio por página, con una tira de chips para moverte entre ellos. Cada
+uno muestra sus series planificadas y **Último entreno**, lo que hiciste
+la vez anterior. En cada serie registras el peso, las reps y, cuando el plan lo
+pide, el esfuerzo:
+
+- **El peso**: tócalo para abrir la hoja de carga. En una barra elige los
+  discos y te dice qué va en cada lado; en una máquina, el pasador o los
+  discos; con mancuernas, una de tu rack. Todas aceptan también un peso
+  exacto. El peso agregado a un ejercicio de peso corporal, el peso de una
+  banda y una pesa rusa son números que escribes; bajo el peso agregado, la
+  hoja muestra los discos que lo forman, y al tocar discos los suma. Los **±** de la barra
+  de abajo cambian el peso sin abrir nada.
+- **El esfuerzo**: cada programa lo registra a su manera, elegida en su
+  pantalla en **Registro del esfuerzo**: **Profesional** (reps en reserva, del
+  fallo a 5+), **Sencillo** (fallo, difícil, moderado o fácil) o **Libre**
+  (solo cuando quieras). Los planes para principiantes, Cimientos y los planes
+  en casa de 3 y 4 días, empiezan en Sencillo.
+
+Añade una serie cuando el plan se queda corto, salta una, o cambia un
+ejercicio por una de sus alternativas. **Rellenar la siguiente serie**, en
+Ajustes, abre cada serie con tus últimos números; empieza apagado en los planes
+para principiantes, para que llenes cada serie tú mismo. En un programa tuyo,
+**Sugerir pesos** añade una carga sugerida a la serie en la que estás,
+explicada en
+[Récords, progreso y cargas sugeridas](/docs/records-and-suggestions).
+
+La sesión termina sola cuando registras u omites su última serie planificada;
+la palomita de arriba la termina antes. El resumen muestra volumen, series
+efectivas, duración y récords nuevos, con tu **tarjeta para compartir**
+debajo: tócala, o **Compartir** abajo, para elegir un estilo (el resumen, tus
+récords o un sticker sin fondo para ponerlo sobre tu propia foto) y un formato
+(historia o cuadrado).
+
+### El temporizador de descanso
+
+Tras una serie arranca el **temporizador de descanso** con el descanso del
+ejercicio, en la barra de abajo. **−** y **+** lo mueven 30 s (mantén uno para
+elegir otro paso, de 15 s a 2 min, una vez o como tu paso nuevo), y **Omitir**
+lo termina; ningún descanso pasa de 5:00. En Android también publica una notificación en la pantalla de
+bloqueo con cuenta regresiva en vivo y botones **Omitir**, **+30 s** y
+**+1 min**, para que el teléfono se quede en el banco. Al tocarla vuelves a la
+siguiente serie; cuando se acaba el tiempo suena y dice "Descanso terminado".
+
+> **En la app:** El temporizador de descanso de la app arranca al terminar una serie, te dice cuál sigue y corre en las notificaciones con +30 s y Omitir, así el teléfono puede quedarse bloqueado.
+
+## Métricas
+
+Métricas es lo de las semanas y los meses: dónde cae tu entrenamiento y cómo
+está cambiando tu cuerpo.
+
+- **El mapa corporal**: el trabajo que registraste, músculo por músculo, sobre
+  una figura del cuerpo, con las series de esta semana por músculo debajo.
+  Toca un músculo para ver los números detrás.
+- **Tendencias por ejercicio**: lo que entrenaste últimamente, y qué
+  levantamientos subieron más su máximo estimado en los últimos tres meses.
+- **Cuerpo**: tus pesajes como promedio semanal, siempre junto a tu zona clave
+  de la cinta, con **Pesarme** y **Check-in** debajo; mira
+  [Registro corporal, fases y diario de comidas](/docs/body-and-nutrition).
+- **Actividad y sueño**: en Android, tus pasos, tu energía activa y tu sueño,
+  leídos de Health Connect cuando lo conectas. La app no guarda nada de eso.
+
+## Nutrición
+
+Nutrición abre en **Hoy**: calorías, macros y agua frente a tu fase, y las
+comidas del día. Debajo están los **Reportes** de la semana, **Fase y metas**
+(tu definición, mantenimiento, recomp o volumen, con sus calorías, macros y
+energía) y **Tus datos de alimentación**. Todo tiene su propia guía:
+[Registro corporal, fases y diario de comidas](/docs/body-and-nutrition).
+
+## Fotos de progreso
+
+Las fotos se abren desde Inicio. Un check-in guarda una foto por pose (frente,
+espalda, lado izquierdo, lado derecho y flexionado) y clips cortos sin sonido.
+La cámara muestra tu última foto de la misma pose como guía tenue, y
+**Comparar** pone dos check-ins lado a lado, con un deslizador, en fundido o en
+cuadrícula. Las
+fotos nunca salen del teléfono salvo que tú compartas una, y el bloqueo de
+privacidad en Ajustes puede protegerlas con tu huella, tu cara o tu PIN.
+
+## Guías y herramientas
+
+Toca el **libro** arriba en cualquier pestaña. Guías y herramientas se divide
+como metri.info, con los mismos nombres. **Guías** abre con las **respuestas
+rápidas**, luego el test de conocimientos, cuya tarjeta abre el
+[test](/es/test) y la [ruta](/es/ruta) en la web, y después lista cada
+guía bajo las secciones del sitio, con una descripción de una línea y una
+palomita cuando la leíste hasta el final. **Herramientas** reúne las
+calculadoras en los tres grupos del sitio y la biblioteca de ejercicios. La
+búsqueda de arriba encuentra lo que sea, por nombre o por etiqueta.
+
+Una calculadora puede guardar su resultado en tu perfil, de donde lo toman tu
+fase y sus metas, y la calculadora de hidratación puede fijar tu meta diaria
+de agua. La **lista** arriba a la derecha abre todas las guías como un árbol:
+toca una sección para desplegarla, una guía para leerla, o la flecha junto a
+una guía para saltar directo a una de sus secciones. Cada guía muestra **En
+esta página** bajo su título, y al final las guías anterior y siguiente de su
+sección. En cualquier otra pantalla, el libro abre la guía de esa pantalla.
+
+## Ajustes y el menú
+
+El engrane abre el menú: **Ajustes**, **Notificaciones**, **Plan**, y
+**Términos y privacidad**. En **Ajustes** defines:
+
+- **Unidades**: kg o lb para toda la app (peso corporal, metas, check-ins,
+  calculadoras), y otra para el equipo de tu gym: discos, barras, mancuernas y
+  cada número de tus series.
+- **Formato de hora**: 12 o 24 horas.
+- **Formato de fecha**: sistema, día/mes/año, mes/día/año, año-mes-día, mes
+  corto o completo.
+- **Formato de números**: sistema, 1,234.5, 1.234,5 o 1 234,5.
+- **Idioma**: español o inglés.
+- **Entrenamiento**: **Rellenar la siguiente serie**.
+- **Métricas corporales**: sexo, edad, estatura, peso y actividad, de donde
+  parten las calculadoras y tu fase.
+- **Bloqueo de privacidad**: tu huella, tu cara o el PIN del teléfono antes de
+  que se abran tus fotos de progreso o los Ajustes.
+- **Actualizaciones**: la versión que tienes, la más reciente y, con cuenta,
+  los correos de versión nueva.
+- **Enviar comentarios**, que abre la página de contacto de la web.
+- **Cuenta**: crear una, cerrar sesión o ver dónde se gestiona la contraseña.
+
+**Notificaciones** tiene un interruptor para todas y luego uno por
+recordatorio, cada uno con sus propios controles:
+
+- **Pesaje**: los días y a la hora que elijas; lunes, miércoles y viernes a
+  las 07:30 hasta que los cambies, los tres pesajes por semana que necesita el
+  promedio semanal.
+- **Medidas corporales**: una vez al mes, el día y a la hora que elijas; el 1
+  a las 07:30 hasta que lo cambies.
+- **Consejo del día**: una lectura corta al día, en un momento distinto entre
+  las 09:00 y las 20:00.
+- **Calendario del teléfono**: no es una notificación. Pone las próximas
+  cuatro semanas de tus días de entreno en un calendario "metri" del teléfono,
+  como eventos de todo el día.
+
+**Plan**: el respaldo completo, todo en un solo archivo .json, de ida y de
+vuelta y sin necesidad de cuenta, y el reporte corporal para imprimir. También
+muestra en qué plan estás y cómo conseguir Premium. El entrenamiento y la
+comida tienen su propio importar y exportar al final de sus pestañas.
+
+## Señales que conviene conocer
+
+La app usa un conjunto pequeño de señales visuales y las respeta en todas
+partes:
+
+| Señal                                          | Significado                                                                         |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Botón lima**                                 | La única acción principal de la pantalla; nunca hay más de una                      |
+| **Texto lima subrayado**                       | Abre una guía: "Leer más", "Leer la guía"                                           |
+| **Botón rojo que se llena al mantenerlo**      | Irreversible (borrar, abandonar, descartar); si sueltas antes, no pasa nada         |
+| **Matraz en la barra superior**                | Estás en la versión beta; tócalo para ver qué hay de nuevo                          |
+| **Anillo alrededor de tu avatar**              | El estado de la sincronización de Premium; un círculo gris uniforme mientras está [en pausa](/docs/metri-app#tus-datos) |
+| **Aviso bajo la barra superior**               | Noticias que la pantalla no puede mostrar, como un error o un prompt copiado; deslízalo hacia arriba para cerrarlo |
+
+Nada rebota. Si algo se anima más que un parpadeo, te está pidiendo que
+esperes, por ejemplo mientras se guarda un entrenamiento.
+
+## Consejos prácticos
+
+- **Busca desde cualquier parte**: arriba en cualquier pestaña, arrastra hacia
+  abajo y mantén un segundo para buscar pantallas, ejercicios, guías y
+  calculadoras.
+- **Mantén pulsado el ícono de la app** para Entrenar, Check-in, Registrar
+  comida y Foto de progreso.
+- **Salir de un editor con cambios** pregunta Guardar y salir, Descartar o
+  Cancelar. Nada se pierde por accidente.
+- **El widget de Android** muestra tu racha y tu siguiente sesión en la
+  pantalla de inicio: mantén pulsada la pantalla de inicio, abre Widgets y
+  añade metri.
+- **El calendario sigue el horario** que fijaste al empezar el programa. Pasa
+  un split a otro día en el editor del programa y el calendario se mueve con
+  él.
+- **¿Dejaste una sesión abierta?** La próxima vez que vuelvas, la app te
+  pregunta si la guardas como completada o la descartas.
+
+## Relacionado
+
+- [La app de metri](/docs/metri-app): para qué sirve, sus planes, dónde
+  viven tus datos, y cómo instalarla y actualizarla.
+- [Preguntas frecuentes](/docs/app-faq): lo que más se pregunta.
+- [Cómo funciona un programa](/docs/how-a-program-works): fases, splits y el
+  horario de la semana.`,
+  },
+  {
+    id: 'body-and-nutrition',
+    category: 'getting-started',
+    order: 5,
+    title: 'Registro corporal, fases y diario de comidas',
+    description:
+      'Cómo une la app de metri la comida con tu cuerpo: pesajes como promedio semanal, la cinta, una fase que fija calorías y macros, y un diario de comidas con agua y reportes semanales.',
+    tags: [
+      'app',
+      'nutrición',
+      'fase',
+      'definición',
+      'volumen',
+      'peso',
+      'medidas',
+      'diario',
+      'macros',
+      'agua',
+    ],
+    body: `La app de metri une tres cosas: lo que **comes**, cómo responde tu **cuerpo** y
+la **fase** que dice qué debería estar pasando. En la app, el registro
+corporal vive en la pestaña Métricas; el diario de comidas, el agua, los
+reportes semanales y la fase viven en la pestaña Nutrición.
+
+## El registro corporal
+
+- **Pésate** tan seguido como quieras; a diario es lo mejor. La app juzga el
+  **promedio semanal**, nunca una sola lectura, y te avisa cuando un salto es
+  solo agua. Su recordatorio llega lunes, miércoles y viernes a las 07:30
+  hasta que eliges tus propios días y hora: tres pesajes son lo que necesita
+  una semana para juzgarse.
+- **Haz un check-in** con la cinta: báscula y cinta en la misma sesión. Su
+  recordatorio llega una vez al mes, el día 1, porque entre dos pesajes la
+  cinta se mueve demasiado poco para medirlo. Elige un día pasado en la
+  pantalla de check-in para corregirlo o borrarlo.
+- El peso siempre aparece junto a tu **zona clave** de la cinta (la cintura en
+  hombres, la cadera en mujeres), porque juntos dicen lo que ninguno dice
+  solo.
+
+| Pesajes en la semana | Qué hace la app                     |
+| -------------------- | ----------------------------------- |
+| 3 o más              | Promedia y juzga la semana          |
+| 1–2                  | Muestra el número, no lo juzga      |
+| 0                    | Deja la semana pendiente            |
+
+Activa más zonas en **Elegir qué zonas medir**. Agregar el cuello permite a la
+app estimar tu grasa corporal con la cinta usando el
+[método Navy](/docs/glossary): un check-in completo la guarda como
+tu grasa corporal y actualiza tu estimación de energía. Fíjate en su
+tendencia, no en un solo número. Por qué importan el promedio semanal y la
+cinta está en [seguimiento del peso](/docs/weight-tracking) y
+[medir tu progreso](/docs/measuring-progress).
+
+> **En la app:** Registra tu pesaje de cada mañana y la app calcula el promedio semanal por ti, con cada lectura guardada en tu teléfono.
+
+## La fase
+
+Elige **definir, mantener, recomp o volumen** en **Fase y metas**. Si
+guardaste tu grasa corporal, la app te sugiere una y explica por qué; siempre
+puedes cambiarla. Con tus calorías de
+[mantenimiento](/docs/glossary) y el ritmo que elijas, fija
+calorías y macros y arma un **peso objetivo semana a semana**.
+
+- Una definición empieza por dónde debe terminar. Tú pones un peso meta (la
+  app abre con uno recomendado), el ritmo se queda dentro de la banda que
+  permite tu grasa corporal (cuanto más magro, más lento), y la duración sale
+  de los dos, en bloques de hasta 12 semanas con 2 semanas en mantenimiento
+  entre ellos.
+- La proteína y la grasa se quedan fijas. Cuando las calorías deben cambiar,
+  cambian los **carbohidratos**.
+- Un ajuste de calorías solo se propone tras **dos semanas seguidas** fuera
+  del plan, y es pequeño a propósito. Después espera otras dos semanas.
+- Si un ritmo te llevara por debajo de una ingesta segura, las calorías se
+  quedan en un mínimo y la app lo dice: alcanza el ritmo con pasos y cardio,
+  no con menos comida.
+- Una fase en curso nunca se replanea sola. Cuando un TDEE nuevo movería tu
+  meta al menos un ajuste, la pestaña Nutrición te ofrece las metas nuevas y
+  tú decides.
+
+La misma sección muestra tu TMB y tu TDEE, la energía de la que parte la fase.
+El porqué de cada decisión está en
+[¿Definir, volumen o mantener?](/docs/choosing-your-phase) y en
+[salir de un estancamiento](/docs/breaking-a-plateau).
+
+## El diario de comidas
+
+**Hoy** abre en el día: las calorías en un anillo y los macros y la fibra en
+barras frente a tu fase, luego el agua y las comidas (desayuno, comida, cena,
+colaciones, y Otros para lo que no cabe en ninguna). Las flechas te llevan a
+un día anterior. Busca en los alimentos que trae la app (en español e inglés),
+reusa **Recientes**, crea tu **propio alimento** desde la etiqueta del empaque
+o usa **Registro rápido** para escribir las calorías de una comida que no
+puedes pesar. **Ideas de comidas y planes** son ejemplos para registrar y
+luego ajustar a tus metas.
+
+- Pesa la comida en **crudo** y regístrala en crudo, salvo que el nombre diga
+  cocido.
+- El número que importa es el **promedio de 7 días**, contado sobre los días
+  que registraste. Un día de más o de menos no cambia nada, por eso en el
+  diario no hay rojo.
+- Todo funciona sin conexión. Los valores nutricionales que trae la app vienen
+  de USDA FoodData Central.
+
+[Registrar la comida](/docs/tracking-food) explica cómo pesar, registrar y
+leer el diario.
+
+> **En la app:** Registra comidas desde un catálogo bilingüe, alimentos que agregas desde su etiqueta o una entrada rápida de calorías, y el día se suma solo en tu teléfono.
+
+## El agua
+
+Suma un vaso con **+250 ml**, otra cantidad, o quita el último. La meta diaria
+es el resultado que guardas en la calculadora de hidratación (**Usar como mi
+meta de agua**); sin él, la app la estima con tu peso y tu actividad, y sin
+peso todavía son ocho vasos. El agua no tiene calorías y nunca hace que un día
+cuente como registrado. [Hidratación](/docs/hydration) explica cuánta
+necesitas.
+
+## Los reportes
+
+**Reportes** lee una semana de calendario a la vez, empezando el lunes: las
+calorías de cada día con tu meta y el promedio diario, el reparto por comida,
+los macros de cada día como parte de sus calorías, y una tabla de nutrientes
+con total, meta y diferencia. Los promedios cuentan solo los días que
+registraste: un día vacío es desconocido, no cero. La meta de fibra es 14 g por
+cada 1,000 kcal de tu meta.
+
+## Tus datos de alimentación
+
+**Trae un historial** desde el final de la pestaña: un archivo CSV o JSON de
+una hoja de cálculo, otra app o una IA. La app muestra lo que leyó (los
+registros nuevos, sus días, las filas que no puede leer) antes de escribir
+nada, y omite lo que ya está registrado. El diario y su agua salen en CSV o
+JSON desde el mismo lugar.
+
+## En la web
+
+Puedes sacar los mismos números en metri.info antes de tener la app, o sin ella: tu
+mantenimiento en la [calculadora de TDEE](/calculators/tdee),
+tu grasa corporal con la cinta en la
+[calculadora de grasa corporal](/calculators/bodyfat),
+y una fase, un ritmo y la duración del bloque en la [ruta](/es/ruta).
+
+Con Premium, lo que la app sincronizó se ve en metri.info, en solo lectura: tu página
+de actividad muestra tus pesajes recientes, los últimos siete días registrados
+de comida frente a tu objetivo y tu fase actual, y el
+[mapa corporal y de entreno](/es/cuenta/cuerpo) muestra tu promedio semanal
+junto a la cinta. La sincronización está
+[en pausa por ahora](/docs/metri-app#tus-datos), así que muestran lo que la
+app sincronizó antes de la pausa. Las fases, los check-ins y los ajustes de
+calorías se cambian en la app.
+
+## Relacionado
+
+- [Medir tu progreso](/docs/measuring-progress): qué registrar y con qué
+  frecuencia.
+- [Seguimiento del peso](/docs/weight-tracking): el calendario de peso
+  objetivo y las reglas del pesaje.
+- [Interpretar tus números](/docs/reading-your-numbers): qué te dicen el peso y la
+  cinta de una semana.
+- [¿Definir, volumen o mantener?](/docs/choosing-your-phase): elegir la
+  fase.
+- [Macros](/docs/macros): proteína, carbohidratos y grasa.`,
+  },
+  {
+    id: 'app-faq',
+    category: 'getting-started',
+    order: 6,
+    title: 'Preguntas frecuentes',
+    description:
+      'Respuestas cortas sobre la web y la app de metri: cuentas y Premium, dónde viven tus datos, exportar e importar, borrar la cuenta, correos, idiomas y privacidad.',
+    tags: [
+      'preguntas frecuentes',
+      'faq',
+      'app',
+      'cuenta',
+      'premium',
+      'datos',
+      'exportar',
+      'privacidad',
+      'idioma',
+      'correos',
+      'comentarios',
+    ],
+    body: `Respuestas cortas a lo que más se pregunta. Para la versión larga, lee
+[qué es metri.info](/docs/metri-info) y [la app de metri](/docs/metri-app);
+para un recorrido por la app, [usar la app](/docs/app-guide).
+
+## La web y la app
+
+**¿Cuál es la diferencia entre metri.info y la app?**
+
+La web tiene todas las calculadoras y guías, el test de conocimientos y la
+ruta, gratis y sin registro, más tu cuenta opcional. La app es para el
+entrenamiento diario: registrar series contra un programa, el temporizador de
+descanso, el calendario de constancia, el registro corporal, el diario de
+comidas y el agua, las fotos de progreso y los recordatorios. Una sola cuenta
+sirve en las dos.
+
+**¿Necesito la app para usar la web?**
+
+No. Todo lo de la web funciona por sí solo en tu navegador. La app es un extra
+para registrar.
+
+**¿La app funciona sin conexión?**
+
+Sí, por completo. Su base de datos vive en tu teléfono y cada pantalla lee de
+ahí, así que nada en ella espera una conexión.
+
+**¿Por qué un APK y no Google Play?**
+
+metri está en beta abierta y cambia seguido. Distribuir el APK directamente
+hace que una versión nueva te llegue el mismo día, sin pasar por la revisión
+de la tienda, y la mayoría de las actualizaciones llegan por aire sin
+reinstalar. Instalar y actualizar están explicados paso a paso en
+[la app de metri](/docs/metri-app#instalar-la-app).
+
+**¿Es seguro un APK descargado?**
+
+El APK lo compila un flujo público de GitHub Actions a partir del repositorio
+de código abierto, y cada versión publica su SHA-256, para que compruebes que
+el archivo que te llegó es el mismo que se compiló. Android avisa de cualquier
+app de fuera de la tienda; es normal en una instalación directa.
+
+**¿Hay versión para iPhone?**
+
+Todavía no. Apple exige TestFlight para las betas y ese paso aún no está
+listo. El código ya corre en iOS, así que llegará cuando la beta se asiente.
+Mientras tanto, la web funciona en cualquier teléfono.
+
+## Cuentas y planes
+
+**¿Necesito una cuenta?**
+
+No. Las calculadoras, las guías, el test de conocimientos y la ruta funcionan
+sin cuenta, y el modo local de la app tiene todas las funciones.
+
+**¿Qué añade una cuenta gratis?**
+
+En la web: un historial de cálculos guardados, favoritos, calculadoras que se
+llenan con tu perfil, tus intentos del test de conocimientos, una ruta que
+guardas y marcas desde cualquier dispositivo, y los correos que elijas. En la
+app: recuperar tu contraseña y restaurar tu perfil al reinstalar.
+
+**¿Qué añade Premium y cuánto cuesta?**
+
+La sincronización Premium, pensada para respaldar en tu cuenta los datos de
+entrenamiento, cuerpo y comida de la app y mantenerlos iguales en cada
+teléfono donde inicies sesión, más una vista de solo lectura en metri.info: tu página
+de actividad y el [mapa corporal y de entreno](/es/cuenta/cuerpo). La
+sincronización sigue en desarrollo y está en pausa por ahora: no se sincroniza
+nada, y la vista web muestra lo que la app sincronizó antes de la pausa.
+Premium sigue disponible. Necesita una cuenta gratis, y es gratis durante la
+beta abierta, a petición: pídelo desde la
+[página de contacto](/es/contacto?topic=premium) con el correo de tu cuenta, o
+abre un issue en el
+[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues).
+
+**Empecé en la app sin cuenta. ¿Puedo crear una después?**
+
+Sí. Al iniciar sesión, la app adopta el perfil local que ya tienes; no se
+copia ni se duplica nada.
+
+**¿Cómo inicio sesión?**
+
+Con tu correo y una contraseña (primero confirmas la dirección), o con Google
+o GitHub. En tu página de cuenta, Cuentas vinculadas te deja conectar más de
+uno, y si te registraste con Google o GitHub también puedes crear ahí una
+contraseña.
+
+**Olvidé mi contraseña.**
+
+Usa [Recuperar contraseña](/es/recuperar-contrasena) y te enviamos un enlace
+para crear una nueva.
+
+## Tus datos
+
+**¿Dónde viven mis datos?**
+
+Lo que escribes en las calculadoras se queda en tu navegador. Tus cálculos
+guardados, favoritos, intentos del test, la ruta que guardaste y tu perfil
+viven en tu cuenta. La app guarda todo en el teléfono, y con la
+sincronización Premium en pausa, sus datos de entrenamiento, cuerpo y comida
+se quedan en el teléfono donde los registraste. Las fotos de progreso y los
+recordatorios nunca salen del teléfono, en ningún modo.
+
+**¿Se guardan los datos que pongo en las calculadoras?**
+
+No. Se calculan en tu navegador y quedan en el enlace de la página para que
+puedas compartirlo. Un resultado solo se guarda cuando lo añades a tu
+historial, con la sesión iniciada.
+
+**¿Cómo exporto mis datos?**
+
+En la web, tu historial de cálculos se descarga en CSV desde tu página de
+actividad. Con Premium, el [mapa corporal y de entreno](/es/cuenta/cuerpo)
+exporta cada pesaje, cada medida y las series semanales por músculo en CSV o
+Excel, y se imprime como PDF.
+
+En la app, cada módulo tiene su propio exportar e importar al final de su
+pestaña, y ninguno necesita cuenta:
+
+- **Entrenar** exporta tus programas, sesiones, series, constancia, notas y
+  ajustes de ejercicios, y calentamientos en un archivo .json, e importa uno.
+  Solo lee el entrenamiento del archivo, también de un respaldo completo.
+- **Nutrición** trae un historial de comidas desde un archivo CSV o JSON (una
+  hoja de cálculo, otra app, una IA o una exportación de metri). Muestra lo que
+  leyó antes de escribir nada, omite lo que ya está en tu diario y nombra las
+  filas que no puede leer. Exporta el diario y su agua en CSV o JSON y te da
+  una plantilla CSV: una fila por registro, con las columnas date
+  (AAAA-MM-DD), meal, food, grams, kcal, protein_g, carbs_g, fat_g, fiber_g y
+  water_ml (también en español). Un vaso de agua es una fila con la fecha y
+  water_ml nada más.
+- **Plan**, en el menú, guarda el respaldo completo: todo en un solo archivo
+  .json.
+
+Una importación .json añade sus filas con ids nuevos, así que importar el
+mismo archivo dos veces lo duplica; la de comida es la excepción y omite lo
+que ya está. El **Llénalo con IA** de cada pestaña copia un prompt listo:
+pégalo en cualquier asistente, describe tu historial y te escribe un archivo
+para importar.
+
+**¿Cómo me paso a un teléfono nuevo?**
+
+Exporta el respaldo completo desde Plan e impórtalo en el teléfono nuevo. Con
+la sincronización Premium en pausa, ese archivo es la forma de llevarte tus
+datos. Los archivos de las fotos se quedan en el teléfono viejo, así que
+cópialos tú.
+
+**¿Cómo borro mi cuenta?**
+
+Todavía no hay un botón para hacerlo. Pídelo por cualquiera de las dos vías
+oficiales: abre un issue en el
+[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues), o escribe
+desde la [página de contacto](/es/contacto) con el correo de tu cuenta. Se
+borra en un solo paso, junto con todo lo que guarda: tu perfil, cálculos
+guardados, favoritos, intentos del test, la ruta y, con Premium, la copia
+sincronizada de los datos de tu app. Lo que está en tu teléfono se queda ahí
+hasta que desinstales la app.
+
+**¿metri me rastrea?**
+
+No hay anuncios y no se vende nada. La web cuenta las visitas de forma
+agregada, sin cookies, y su analítica más completa solo arranca si aceptas el
+aviso de cookies. La app no envía analítica de uso. Cuando alguna de las dos
+falla, el reporte de error lleva el error, el dispositivo o navegador, la
+versión de la app y, si iniciaste sesión, el id de tu cuenta; nunca tu correo,
+tu nombre ni tus datos de entrenamiento. La
+[política de privacidad](/es/privacidad) tiene la lista completa.
+
+## Correos
+
+**¿Qué correos voy a recibir?**
+
+Los que mantienen tu cuenta funcionando (confirmar tu dirección, restablecer
+una contraseña), uno cuando sale una versión nueva de la app, y el correo
+mensual si lo activas. Lo que trae cada uno está en
+[los correos que recibe una cuenta](/docs/metri-info#los-correos-que-recibe-una-cuenta).
+
+**¿Cómo los dejo de recibir?**
+
+Los correos de versión nueva y el mensual traen cada uno un enlace para darte
+de baja, que te pide confirmar. También puedes cambiar cada uno en
+Notificaciones, dentro de tu página de cuenta, y los de versión nueva en la
+app, en Ajustes, Actualizaciones. Quitar uno nunca quita el otro.
+
+## Idiomas y unidades
+
+**¿En qué idiomas está metri?**
+
+En español e inglés, en la web y en la app. En la web, cámbialo desde el
+encabezado; cada calculadora y cada guía existe en los dos. En la app, el
+engrane abre Ajustes, donde Idioma, Formato de hora, Formato de fecha y
+Formato de números se aplican al instante. El idioma de la app que eliges en
+tu página de cuenta le llega a la app la próxima vez que inicia sesión.
+
+**¿Kilos o libras?**
+
+Cada calculadora tiene un interruptor Métrico / Imperial, y el perfil de tu
+cuenta tiene un ajuste de Unidades. Los Ajustes de la app tienen dos: una
+para toda la app (peso corporal, metas, check-ins, calculadoras) y otra para
+el equipo de tu gym (discos, barras, mancuernas y cada número de tus series).
+
+## Uso diario de la app
+
+**¿Cómo se comportan las notificaciones de descanso con el teléfono
+bloqueado?**
+
+En Android, el temporizador publica una notificación con cuenta regresiva en
+vivo dibujada por el sistema, así que sigue corriendo con la app en segundo
+plano o la pantalla apagada. Sus botones **Omitir**, **+30 s** y **+1 min**
+funcionan desde la pantalla de bloqueo, y al tocarla vuelves a la siguiente
+serie. Cuando se acaba el tiempo, suena y cambia a "Descanso terminado".
+
+**¿Qué significa el anillo alrededor de mi avatar?**
+
+Con Premium, muestra el estado de la sincronización. Mientras la
+sincronización está en pausa queda como un círculo gris uniforme: no pasa nada
+malo, y lo que registras se queda en el teléfono. Toca el avatar para ver los
+detalles.
+
+**¿Cómo envío comentarios o pregunto algo?**
+
+Hay dos vías oficiales: escribe desde la [página de contacto](/es/contacto),
+o abre un issue en el
+[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues). En la app,
+**Enviar comentarios** (en las respuestas rápidas, detrás del libro, y en
+Ajustes) abre la misma página de contacto. Las dos vías llegan a quien
+mantiene metri y definen lo que sigue.
+
+## Relacionado
+
+- [¿Qué es metri?](/docs/welcome): la versión corta.
+- [Qué es metri.info](/docs/metri-info): la web, tu cuenta y sus correos.
+- [La app de metri](/docs/metri-app): planes, dónde viven tus datos,
+  instalar y actualizar.
+- [Usar la app](/docs/app-guide): cada pestaña y qué hace.`,
   },
 ];

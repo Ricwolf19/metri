@@ -204,7 +204,7 @@ week. Fell short? Lower it a little. That is the whole loop; see
 
 ## Sources & references
 
-- Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis. J Strength Cond Res. 2017;31(12):3508-3523.
+- Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res. 2017;31(12):3508-3523.
 - Refalo MC, Helms ER, Trexler ET, Hamilton DL, Fyfe JJ. Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis. Sports Med. 2023;53(3):649-665.`,
   },
   {
@@ -363,7 +363,7 @@ intensity keep rising for years.
 ## Sources & references
 
 - Haff GG, Triplett NT (eds). NSCA's Essentials of Strength Training and Conditioning. 4th ed. Human Kinetics; 2016.
-- Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. Sports Med. 2015;45(4):577-585.
+- Schoenfeld BJ, Ogborn DI, Krieger JW. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015;45(4):577-585.
 - Pallarés JG, Hernández-Belmonte A, Martínez-Cava A, et al. Effects of range of motion on resistance training adaptations: a systematic review and meta-analysis. Scand J Med Sci Sports. 2021;31(10):1866-1881.`,
   },
   {
@@ -434,8 +434,9 @@ progressing; change **a few exercises every 4–6 months**, never the whole list
 - Each phase has **splits** (sessions); each split lists exercises with a
   prescription per week (sets, reps or a rep range, RIR, rest).
 - **Starting** a program enrolls you in a copy and asks which days you train:
-  the splits run on those days, in order, and the hour is yours. The Train tab
-  then knows which split is next, and only those days count toward your streak.
+  the splits run on those days, in order, and the hour is up to you. Train and
+  Home then know which split is next, and only those days count toward your
+  streak.
 - The workout screen walks the exercises in order, logs every set and runs the
   rest timer with the rest you set per exercise. The timer starts when you
   finish a set and names the next one, so you never lose the thread.
@@ -634,5 +635,361 @@ a session costs.
 - Wilson JM, Marin PJ, Rhea MR, Wilson SMC, Loenneke JP, Anderson JC. Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. J Strength Cond Res. 2012;26(8):2293-2307.
 - Schoenfeld BJ, Aragon AA, Wilborn CD, Krieger JW, Sonmez GT. Body composition changes associated with fasted versus non-fasted aerobic exercise. J Int Soc Sports Nutr. 2014;11:54.
 - Iwayama K, Kurihara R, Nabekura Y, et al. Exercise increases 24-h fat oxidation only when it is performed before breakfast. EBioMedicine. 2015;2(12):2003-2009.`,
+  },
+  {
+    id: 'records-and-suggestions',
+    category: 'training',
+    order: 8,
+    title: 'Records, progress and suggested loads',
+    description:
+      'How the metri app decides what counts as a record, when a lift has really progressed, and which load to suggest next, from one estimated max.',
+    tags: ['records', 'pr', 'e1rm', 'progress', 'suggestion', 'rir', 'baseline', 'app'],
+    body: `A record is something new on the bar, progress is a trend over weeks, and the
+load the metri app can suggest on a set is an estimate you can take or leave.
+All three read one number: an [estimated max](/docs/glossary) that
+counts the reps you had left.
+
+## What counts as a record
+
+A set is a record when no earlier set of the exercise matched it on both
+weight and reps. There are three kinds, and the star always says which:
+
+| Record                | When                                          | Example                                 |
+| --------------------- | --------------------------------------------- | --------------------------------------- |
+| Heaviest ever         | More weight than any earlier set              | 102.5 × 1 after a best of 100 × 5       |
+| Most reps at a weight | More reps than ever at that weight or heavier | 40 × 13 after 40 × 12                   |
+| Best estimated max    | Also the strongest set ever, by estimate      | 97.5 × 8 after 100 × 5, both to failure |
+
+"More reps" counts what you could have done, not only what you did: 80 × 9 to
+failure after 80 × 8 with 3 in reserve is no record, because that 80 × 8 had 11
+in it. A weight you've never lifted before, lighter than your best, only
+records as a best estimated max: it has to be the strongest set you've logged.
+
+Nothing else is a record. Not a tie. Not a better rating of the same set:
+100 × 8 to failure one week and 100 × 8 at RIR 2 the next is the same bar,
+rated differently. Not volume either: more sets or more total kilos reward
+doing more, not lifting more. Body-weight exercises record reps and the added
+load on a weighted one; band exercises record reps and the band's rated
+weight. Neither ever claims an estimated max.
+
+Each exercise gets one record per session, its strongest reason first: best
+estimated max, then heaviest ever, then most reps. The same star and the same
+words show on the workout summary, the share card and the exercise's page.
+
+> **In the app:** The app estimates a 1RM from the sets you log on every exercise and keeps the trend and your PRs on your phone.
+
+## The first two sessions are a baseline
+
+The first sessions of a new exercise are mostly learning: the groove, the
+setup, the weight that fits. Numbers jump for reasons that aren't strength
+yet. So an exercise's first two sessions set its baseline, and records start
+from the third.
+
+## The estimated max
+
+\`\`\`
+e1RM = weight × (1 + (reps + RIR) / 30)
+\`\`\`
+
+A single to failure is the weight itself, and a set to failure has 0 in
+reserve. A set logged without an effort is read as if it went to failure (the
+fewest reps it allows), so it can only read low. "5+" is only a lower bound
+and is left out.
+
+| Set                       | Reps to failure | Estimated max |
+| ------------------------- | --------------- | ------------- |
+| 100 × 5 to failure        | 5               | 116.7 kg      |
+| 100 × 5 at RIR 2          | 7               | 123.3 kg      |
+| 120 × 1 to failure        | 1               | 120 kg        |
+| 60 × 10, no effort logged | 10              | 80 kg         |
+
+100 × 5 with 2 in reserve reads like a 7-rep max, which is why an exercise's
+estimate rises when you log your reserve: the set was stronger than its reps.
+It's also why a rating alone never makes a record: it moves the estimate, but
+the bar held the same weight for the same reps. A best estimated max only
+counts sets of up to 12 reps to failure with at most 3 in reserve; past that,
+the formula and the rating drift too far to claim a max. Progress and
+suggestions take up to 20 reps to failure and 4 in reserve, because they only
+compare similar sets.
+
+It's the Epley formula, the default in the
+[1RM calculator](/calculators/onerm). To match the app on a set you
+stopped short of failure, enter the reps you could have done: reps plus RIR.
+
+> **Tip:** Log the effort of every set you can. A set without one is read as if it
+> went to failure, so it can only pull your numbers down.
+
+## Progress, not the day
+
+A max moves about 3% from one session to the next on sleep, food and stress
+alone, and more in beginners. Anything under 3% is normal variation: the app
+never calls it progress, or a step back.
+
+Progress compares the session's best estimate with the **median** of the
+exercise's comparable sessions in the 8 weeks before it:
+
+| Rule                    | Value                                  |
+| ----------------------- | -------------------------------------- |
+| Window                  | The 8 weeks before the session         |
+| Sessions needed         | At least 3, the oldest 3+ weeks back   |
+| Similar reps to failure | Within 3                               |
+| Similar reserve         | Within 2, rated sets with rated sets   |
+| Progress                | 3% or more above the median            |
+
+The median of a few sessions across a few weeks is where you were a month or
+so ago; one session against the next mostly measures the day, and the 3-week
+floor keeps a new exercise's learning weeks from passing for strength.
+Comparing only similar sets keeps a test week to failure from "progressing"
+against weeks at RIR 3 (ratings tend to under-call the reserve), and leaves a
+deload out on its own. The workout summary's top exercise reads progress this
+way; the most improved lifts on the Metrics tab compare the first two and the
+last two sessions of 90 days at similar reps, with the same 3% floor.
+
+## How the suggested load is worked out
+
+The suggestion only shows on a program of your own, once you turn on
+**Suggest weights** on the program's screen. It starts off, and the choice is
+kept per program, on the phone. The ready-made programs never show it: their
+plans progress by reps and effort, and the load is your call.
+
+When it's on, the set you're on shows one line, such as
+"≈ 62.5 kg × 8 @ RIR 2 · from set 1 today". **Use** fills in the weight and
+the reps, never the effort. The line itself never fills the set, whether
+"Fill in the next set" is on or off: it's a hint.
+
+- **Set 1** reads your 3 most recent sessions of the exercise at similar reps
+  from the last 16 weeks, the newest counting most. Each is first brought back
+  to fresh: the sets before it, the rest between them and the work already
+  done on the same muscles that day. Today's earlier work on those muscles is
+  then taken off again.
+- **Set 2 onwards** reads the set you just logged. On target with the same
+  prescription, the weight stays: straight sets keep one weight while they
+  keep landing. Easier than asked, it climbs; harder, it drops.
+- **A "Same weight" cue** (a false pyramid) keeps set 1's weight.
+- **Rounded down** to what your gym holds (your bar plus 1.25 kg, or 2.5 lb,
+  a side; your dumbbell rack; your machine's pins) with 1% of slack: 42.4
+  becomes 42.5, not 40.
+- **When the next step is too big** (more than 5% under the target), it offers
+  more reps at the lighter weight instead of a load you can't hit.
+- **No effort to work from** (the row names none, or your history never said
+  how hard a set was): it falls back to double progression. Above the rep
+  range last time, one step up, at the bottom of the range; below it, one
+  step down, in the middle; inside it, the same weight and reps.
+
+| Situation                                            | The line                                          |
+| ---------------------------------------------------- | ------------------------------------------------- |
+| 4×6 at RIR 2–3, after last week's 90 × 6 with 4 left | ≈ 92.5 kg × 6 @ RIR 2-3                           |
+| The same, but last week's set left 3                 | ≈ 90 kg × 6 @ RIR 2-3                             |
+| A back-off at RIR 3–4 after 100 × 6 to failure       | ≈ 87.5 kg × 6 @ RIR 3-4 · from set 1 today        |
+| Never trained, 8 reps at RIR 2                       | Start with a weight you could lift about 11 times |
+| Last trained more than 16 weeks ago                  | Last time's set, and "Start lighter"              |
+
+With no history it tells you how many times you should be able to lift your
+first weight, and the next set adapts. Body-weight and band exercises get reps
+instead of a load, and a percentage week works from your estimated max.
+"Rough estimate" marks a number that had to stretch: history far from today's
+reps, or more than 4 weeks old.
+
+## The week objective
+
+When this week's prescription for an exercise differs from last week's, one
+line sits under "Last training": "This week RIR 2-3 (last week RIR 3-4): add a
+little weight". The first week of a phase compares with the end of the one
+before ("end of Phase 1: …").
+
+It compares the plan only, never what you did: no arrows, no colour, no score.
+The direction (keep the weight, add a little weight, add weight, take a little
+off, take weight off) only shows while **Suggest weights** is on and the
+suggestion for set 1 moves the same way. When last week's sets already left
+the reserve this week asks for, the plan says "heavier" while your numbers say
+"the same", and the line keeps to the change alone. On a ready-made program,
+and on yours while the suggestion is off, it always names the change alone.
+
+## What it can't know
+
+- **Today's form.** Sleep, food and stress move a max by about 3%. Set 1 can't
+  see that, which is why set 2 listens to set 1, and every number says "≈".
+- **The rating's error.** Reps in reserve are your own call: about a rep off
+  near failure, more further out, and most lifters under-call them by about
+  one. Estimates from rated sets read a little low.
+- **The formula is an average.** A machine, a leg press, a high-rep set or a
+  person can sit a few percent off it. Similar reps cancel most of that; a
+  number carried across rep ranges is shaded and called rough.
+- **Rep-range skill.** Training at 4 reps makes you better at 4-rep sets: a
+  number carried from 8-rep sets to 4 underestimates it, and the reverse.
+- **What isn't logged.** Tempo, pauses, range of motion, grip, another bar,
+  machine or gym, supersets, pain. A pause or a technique change can read as
+  weaker, so a lower number isn't always a step back.
+- **Body mass and bands.** Body-weight exercises have no estimate: your weight
+  isn't in the number. Band exercises have none either: a band's pull changes
+  along the rep, so its rated weight is no load to estimate from.
+- **The first weeks.** Early records come fast: real, but partly learning. The
+  baseline and the 3-week floor keep them from meaning more than that.
+- **Fatigue and order.** One curve for rest and reserve, one allowance per
+  earlier set on the same muscle groups: a model, not a measurement.
+- **Other exercises.** Loads never cross variants: a new variant starts from
+  "No history yet".
+- **Records move.** They're read from your history, never stored: delete or
+  correct a session and every later star is read again.
+
+## Related
+
+- [Intensity & proximity to failure](/docs/training-intensity): what RIR
+  means and how to rate it.
+- [When to test a max](/docs/when-to-test-rm): where a real test fits.
+- [Progressive overload](/docs/progressive-overload): how the numbers are
+  supposed to move.`,
+  },
+  {
+    id: 'training-at-home',
+    category: 'training',
+    order: 9,
+    title: "Training at home: what it can and can't do",
+    description:
+      'Dumbbells, a bench, a bar and bands build real muscle, not a maximal barbell lift: what home training does well, the kit, and when to move to a gym.',
+    tags: ['home', 'dumbbells', 'bands', 'bodyweight', 'equipment', 'gym', 'home workout'],
+    body: `Dumbbells, a bench, a pull-up bar and a few bands can build real muscle. They
+can't build a maximal barbell squat, bench press or deadlift, and the legs
+outgrow them first. Knowing which is which keeps you training at home for the
+right reasons, and tells you when a gym is the next step.
+
+## What home training does well
+
+- **Muscle.** Across a wide range of loads, muscle grows about as well with
+  light weights as with heavy ones, as long as each set ends close to
+  [failure](/docs/glossary). That is the catch at home: a light set
+  stopped early builds little, so most sets here end at or near failure.
+- **Push-ups.** Taken hard, push-ups grew the chest and triceps like a bench
+  press at the same effort.
+- **Bands, for some jobs.** Bands raise strength about as much as weights,
+  mostly in people new to training; there is little data on muscle size. They
+  suit rows, pulldowns, face pulls and pull-aparts.
+- **One leg at a time.** [Unilateral](/docs/glossary) work makes
+  light weights heavy: a Bulgarian split squat with half the weight of a back
+  squat asks about as much of the front leg, and training it raised squat
+  strength as much as squatting did.
+
+## What it can't do
+
+| Limit                  | Why                                                                                                                                                  | What the app's home programs do                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| A maximal barbell lift | Strength is specific: a 1RM grows most with heavy loads (80% and up) and with practising that lift; dumbbell pressing mostly builds dumbbell pressing | Week 4 tests reps at a fixed weight, not a 1RM       |
+| Heavy legs and back    | Dumbbells have a top weight, and legs pass it within months                                                                                          | Split squats, single-leg RDLs, pauses, more range    |
+| Load at the stretch    | A band is slackest where the muscle is longest, and its pull can't be weighed                                                                        | Bands only for upper-back and shoulder work          |
+| Small jumps            | Adjustable dumbbells often jump 2–2.5 kg a hand, about 10% at 24 kg                                                                                  | Rep ranges: add reps before weight                   |
+| Safeties               | Failing a heavy press needs a spotter or safeties                                                                                                    | Dumbbells only: you can always set them down         |
+
+In a six-week trial, training with minimal equipment built as much muscle as a
+gym did, but less deadlift and bench strength.
+
+## The kit
+
+| Item                                                          | What for                                         | Approx. cost (USD)                           |
+| ------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
+| Adjustable dumbbells, a pair                                  | Presses, rows, split squats, RDLs                | 150–450 to ~24 kg a hand; 400–800 to ~40 kg  |
+| Adjustable bench, flat to incline                             | Presses, rows, split squats                      | 80–250                                       |
+| Doorway pull-up bar                                           | Chin-ups, pull-ups, knee raises                  | 20–50                                        |
+| Loop bands, light to heavy, and tube bands with a door anchor | Face pulls, rows, pull-aparts, assisted pull-ups | 30–80                                        |
+| Kettlebell (optional)                                         | Swings, goblet squats                            | 30–90                                        |
+
+Prices vary a lot by country and brand; the whole kit costs about one to two
+years of a budget gym. Buy dumbbells heavier than you need today: the legs
+will ask for them first.
+
+## Making light weights hard
+
+One lever at a time, in this order, with the same setup every session so the
+log stays comparable (see [progressive overload](/docs/progressive-overload)):
+
+1. **Reps.** Climb the rep range; at the top on every set, take the next
+   dumbbell and start again at the bottom.
+2. **No heavier dumbbell?** Keep adding reps, up to about 20 for the upper
+   body and 25 for legs, raises and bands, at the same effort.
+3. **Slower lowering.** 3–4 s down: reps lasting up to about 8 s still build
+   muscle.
+4. **Pauses.** 1 s, then 2 s at the bottom; the app's home programs prescribe
+   them in phases 1 and 2.
+5. **One side, or more range.** Goblet squat, then split squat, Bulgarian
+   split squat, front foot raised; RDL, then single-leg RDL; push-up, then
+   deficit, then feet raised.
+6. **Added load.** A loaded backpack on push-ups and chin-ups; log its weight.
+
+When a lift has used every lever (the hardest version, the top of the range,
+still at the effort asked for), that muscle has outgrown your kit.
+
+In the app, describe your dumbbells once in the weight sheet (where they
+start, how they step, any odd ones) so its ± buttons walk your own set. For a
+backpack, type its weight as the added weight, or tap the plates you packed
+and the sheet adds them up.
+
+> **In the app:** The app's load sheet turns each working weight into what to load (plates on the bar, a machine stack or dumbbells) without leaving the workout.
+
+## Testing at home
+
+A barbell 1RM needs a barbell and safeties. At home, test reps instead, a
+**rep test**: on the top set, take the weight of the previous week's sets and
+do every clean rep you can, then log it. In the app's home programs that is
+week 4 of every phase. Progress is more reps at the same weight, so compare those, not
+estimated maxes, which drift past about ten reps. See
+[when to test a max](/docs/when-to-test-rm).
+
+## The app's home programs
+
+Metri Home trains with a pair of dumbbells, a bench, a doorway bar and bands,
+3, 4 or 5 days a week, for 12 weeks in three 4-week phases: 1 s pauses on the
+main lifts, then 2 s pauses, then more reps. Every slot is a rep range, so
+reps come before load.
+
+The 3- and 4-day plans are for beginners: every working set goes to failure,
+effort is logged in plain words, and each set opens empty, so you fill it in
+yourself. The 5-day plan is the intermediate's: the main lift climbs from 3–4
+reps in reserve to 1–2 across a phase, and the accessories go to failure every
+week.
+
+## When to move to a gym
+
+- Your legs pass the top of the range with your heaviest dumbbells on the
+  hardest variation: more than about 20 reps a leg on the Bulgarian split
+  squat at the effort asked for.
+- You want a bigger squat, bench press or deadlift, or to compete. That takes
+  a barbell, heavy loads and practice of those lifts.
+- Several lifts have stalled for 3–4 weeks after using every lever above.
+- You'd train harder with machines that make heavy leg work to failure safe,
+  or with a spotter.
+
+The muscle you built at home comes with you. In the app, start the
+Progression program (or Foundations if the barbell is new to you) and expect a
+few weeks of learning the barbell lifts.
+
+> **Near you:** [Gyms](/nearby/gym). Opens Google Maps. metri doesn't see or store your location, and the results are Google's, not our picks.
+
+## Related
+
+- [Progressive overload](/docs/progressive-overload): how the numbers are
+  supposed to move.
+- [Intensity & proximity to failure](/docs/training-intensity): judging how
+  close to failure a set went.
+- [Volume & frequency](/docs/volume-frequency): how many sets, how often.
+- [How a program works](/docs/how-a-program-works): phases, splits and the
+  week's schedule.
+
+## Sources & references
+
+- Lopez P, et al. Resistance training load effects on muscle hypertrophy and strength gain. Med Sci Sports Exerc. 2021. doi:10.1249/MSS.0000000000002585
+- Schoenfeld BJ, et al. Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res. 2017. doi:10.1519/JSC.0000000000002200
+- Lasevicius T, et al. Muscle failure promotes greater muscle hypertrophy in low-load but not in high-load resistance training. J Strength Cond Res. 2022. doi:10.1519/JSC.0000000000003454
+- Currier BS, et al. ACSM position stand: resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults. Med Sci Sports Exerc. 2026. doi:10.1249/MSS.0000000000003897
+- Kikuchi N, Nakazato K. Low-load bench press and push-up induce similar muscle hypertrophy and strength gain. J Exerc Sci Fit. 2017. doi:10.1016/j.jesf.2017.06.003
+- Calatayud J, et al. Bench press and push-up at comparable levels of muscle activity results in similar strength gains. J Strength Cond Res. 2015. doi:10.1519/JSC.0000000000000589
+- Ebben WP, et al. Kinetic analysis of several variations of push-ups. J Strength Cond Res. 2011. doi:10.1519/JSC.0b013e31820c8587
+- Lopes JSS, et al. Effects of training with elastic resistance versus conventional resistance on muscular strength. SAGE Open Med. 2019. doi:10.1177/2050312119831116
+- Iversen VM, et al. Multiple-joint exercises using elastic resistance bands vs. conventional resistance-training equipment. Eur J Sport Sci. 2017. doi:10.1080/17461391.2017.1337229
+- DeForest BA, et al. Muscle activity in single- vs. double-leg squats. Int J Exerc Sci. 2014. doi:10.70252/MXVZ7653
+- Speirs DE, et al. Unilateral vs. bilateral squat training for strength, sprints, and agility in academy rugby players. J Strength Cond Res. 2016. doi:10.1519/JSC.0000000000001096
+- Saeterbakken AH, et al. Resistance-training exercises with different stability requirements: time course of task specificity. Eur J Appl Physiol. 2016. doi:10.1007/s00421-016-3470-3
+- Mattocks KT, et al. Practicing the test produces strength equivalent to higher volume training. Med Sci Sports Exerc. 2017. doi:10.1249/MSS.0000000000001300
+- Cintineo HP, et al. Effects of minimal-equipment resistance training and blood flow restriction on military-relevant performance outcomes. J Strength Cond Res. 2024. doi:10.1519/JSC.0000000000004596
+- Schoenfeld BJ, et al. Effect of repetition duration during resistance training on muscle hypertrophy. Sports Med. 2015. doi:10.1007/s40279-015-0304-0
+- Reynolds JM, et al. Prediction of one repetition maximum strength from multiple repetition maximum testing and anthropometry. J Strength Cond Res. 2006. doi:10.1519/R-15304.1`,
   },
 ];

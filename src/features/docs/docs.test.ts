@@ -46,9 +46,20 @@ describe('knowledge base parity', () => {
     expect([...new Set(en.map((d) => d.category))]).toEqual([...DOC_CATEGORIES]);
   });
 
-  it('carries both new getting-started guides from the web', () => {
-    const ids = en.filter((d) => d.category === 'getting-started').map((d) => d.id);
-    expect(ids.slice(0, 3)).toEqual(['welcome', 'metri-info', 'metri-app']);
+  // The app's manual is metri.info's (owner's call, 2026-12-01): its guides in the web's
+  // order, and only the icons guide, which the web has no use for, written here.
+  it("reads getting started in the web's order, the app's own guide last", () => {
+    for (const docs of [en, es])
+      expect(docs.filter((d) => d.category === 'getting-started').map((d) => d.id)).toEqual([
+        'welcome',
+        'metri-info',
+        'metri-app',
+        'app-guide',
+        'body-and-nutrition',
+        'app-faq',
+        'app-conventions',
+      ]);
+    expect(enAppOnly.map((d) => d.id)).toEqual(['app-conventions']);
   });
 
   it("keeps the app's own guides after the web's in their section", () => {
@@ -120,10 +131,11 @@ describe('knowledge base parity', () => {
   });
 
   // The app guide walked a "Progress" tab the app no longer has and left Nutrition out.
+  // It comes from metri.info now (`app-guide`), so the web's copy is what this holds.
   it('walks the tabs the app has, and names no other', () => {
     for (const [docs, dict, inTab] of [
-      [enAppOnly, enDict, /\((\p{L}+) tab\)/gu],
-      [esAppOnly, esDict, /\(pestaña (\p{L}+)\)/gu],
+      [en, enDict, /\((\p{L}+) tab\)/gu],
+      [es, esDict, /\(pestaña (\p{L}+)\)/gu],
     ] as const) {
       const tabs = [
         dict['tab.home'],
@@ -139,13 +151,17 @@ describe('knowledge base parity', () => {
     }
   });
 
-  // Sync is paused for maintenance (`features/sync/paused.ts`): the app's own guides follow
-  // the switch, as the legal page does, and never read out ring colours that cannot show.
+  // Sync is paused for maintenance (`features/sync/paused.ts`): the guides that explain it
+  // say so, as the legal page does, and never read out ring colours that cannot show. The
+  // icons guide is the app's own and follows the switch; the manual comes from metri.info,
+  // whose guides say "paused for now", so flipping the switch fails here until the web's
+  // guides are rewritten and generated again.
   it('says sync is paused while it is, and never what it does when running', () => {
-    const paused = /paused for maintenance|en pausa por mantenimiento/;
+    const paused =
+      /paused for (?:maintenance|now)|Premium sync is paused|en pausa por (?:mantenimiento|ahora)|sincronización Premium está en pausa/;
     const colours = /\*\*green\*\*|Green is backed up|\*\*verde\*\*|Verde es respaldado/;
-    for (const d of [...enAppOnly, ...esAppOnly].filter((g) =>
-      ['app-conventions', 'app-faq'].includes(g.id),
+    for (const d of [...en, ...es].filter((g) =>
+      ['app-conventions', 'app-faq', 'metri-app'].includes(g.id),
     )) {
       if (SYNC_PAUSED) {
         expect(d.body, d.id).toMatch(paused);
@@ -171,10 +187,9 @@ describe('knowledge base parity', () => {
     for (const [id, list] of [...Object.entries(enPlaces), ...Object.entries(esPlaces)])
       for (const place of list) expect(isNearbyPlace(place), `${id} -> ${place}`).toBe(true);
     expect(esPlaces).toEqual(enPlaces);
-    // Also proves the matcher still finds them.
-    expect(Object.values(enPlaces).flat()).toEqual(
-      expect.arrayContaining(['gym', 'sporting-goods', 'supplements']),
-    );
+    // Also proves the matcher still finds them. Every guide is the web's now, and its
+    // places are the web's: the app's own `sporting-goods` is no guide's to link.
+    expect(Object.values(enPlaces).flat()).toEqual(expect.arrayContaining(['gym', 'supplements']));
   });
 });
 

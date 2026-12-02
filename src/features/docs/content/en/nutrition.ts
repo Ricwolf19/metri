@@ -216,7 +216,7 @@ you depends on your body fat; see
 Then feed your target into the [macro calculator](/calculators/macros) to
 split it into protein, carbs and fat.
 
-> **In the app:** The app opens each day on your BMR and TDEE, worked out from your profile, so your daily energy is the first thing you see.
+> **In the app:** The app's Nutrition tab keeps your BMR and TDEE, worked out from your profile, beside the phase whose calories start from them.
 
 ## Adjust after 1–2 weeks
 

@@ -1693,13 +1693,21 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   fails the run on anything else (a lowercase tag too: JSX in MDX, and the app draws no HTML),
   and on a web guide whose id `app-only.ts` also writes (drop the hand-written copy first). The sections are the web's eight (`DOC_CATEGORIES`:
   getting-started, calculators, nutrition, training, recovery, supplements, progress, glossary);
-  the app adds none. What only the app carries lives in `content/{en,es}/app-only.ts`, written by
-  hand, each guide in a web section with an `order` after the web's (100+), its sync passages
-  following `SYNC_PAUSED` as the legal page's do (`docs.test.ts` holds both): the manual
-  (`app-guide`, `app-conventions`, `app-faq`, `body-and-nutrition`) in getting-started,
-  `records-and-suggestions` and `training-at-home` in training; the food pages sit in nutrition
-  (200+); the old `app` and `cardio` sections are gone (the web files `cardio-and-neat` under
-  training). The glossary is the web's terms plus `appGlossaryTerms` (the app's own: per hand,
+  the app adds none. **The app's manual is the web's too** (owner's call, 2026-12-01: "the same
+  info as web"): `metri-info`, `metri-app`, `app-guide`, `body-and-nutrition` and `app-faq` in
+  getting-started, `records-and-suggestions` and `training-at-home` in training, so a change to
+  what the app does is a change to those MDX guides on metri.info, then a run; the screens'
+  links to them (`faq.tsx`, the program screen, the summary) are held by `app-links.test.ts`.
+  What only the app carries lives in `content/{en,es}/app-only.ts`, written by hand, each guide
+  in a web section with an `order` after the web's (100+): today only `app-conventions` (the
+  icons and signals, last in getting-started), its ring row following `SYNC_PAUSED` as the legal
+  page's does. `docs.test.ts` pins getting-started's order, holds the manual to the app's four
+  tabs and to saying sync is paused while `SYNC_PAUSED` is on (the web's guides say "paused for
+  now", so flipping the switch fails it until they are rewritten and generated again). The
+  converter lowercases every "Metri" but "Metri Home", so the guides' copy leaves the other
+  preset names' brand out ("the Progression program", not "metri Progression"). The food pages
+  sit in nutrition (200+); the old `app` and `cardio` sections are gone (the web files
+  `cardio-and-neat` under training). The glossary is the web's terms plus `appGlossaryTerms` (the app's own: per hand,
   rep test…; a term the web defines takes the web's words), one alphabetical table
   (`glossaryDoc`). Every guide has a one-line `description`. `content/{en,es}.ts` order it all
   (`orderDocs`); `docs.test.ts` enforces identical id sequences, the web's section order,

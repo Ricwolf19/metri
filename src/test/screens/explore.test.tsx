@@ -3,6 +3,7 @@ import { fireEvent, screen } from '@testing-library/react-native';
 
 import Explore from '@/app/explore';
 import { CALC_CONTENT } from '@/features/calculators/content';
+import { en } from '@/features/docs/content/en';
 import { markDocRead } from '@/features/docs/read-marks';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
@@ -92,11 +93,9 @@ describe('the knowledge base', () => {
   it("lists the guides under the web's sections, each with its description", async () => {
     await renderWithProviders(<Explore />);
     expect(screen.getByText('Getting started')).toBeTruthy();
-    expect(
-      screen.getByText(
-        'A quick tour of the open-source fitness toolkit: calculators and a knowledge base.',
-      ),
-    ).toBeTruthy();
+    // The description is metri.info's, generated: read from the content, never pinned here.
+    const welcome = en.find((d) => d.id === 'welcome');
+    expect(screen.getByText(welcome?.description ?? 'missing welcome')).toBeTruthy();
     await fireEvent.press(screen.getByText('What is metri?'));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/docs/[id]', params: { id: 'welcome' } });
   });

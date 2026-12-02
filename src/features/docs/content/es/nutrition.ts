@@ -221,7 +221,7 @@ Después pasa tu objetivo a la
 [calculadora de macros](/calculators/macros) para repartirlo en
 proteína, carbohidratos y grasa.
 
-> **En la app:** La app abre cada día con tu TMB y tu GET, calculados con tu perfil, así tu gasto diario es lo primero que ves.
+> **En la app:** La pestaña Nutrición de la app guarda tu TMB y tu GET, calculados con tu perfil, junto a la fase cuyas calorías parten de ellos.
 
 ## Ajusta tras 1–2 semanas
 

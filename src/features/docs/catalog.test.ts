@@ -18,14 +18,14 @@ describe('orderDocs', () => {
   it("reads in the web's section order, then each guide's order", () => {
     const docs = [
       doc('glossary', 'glossary', 1),
-      doc('app-faq', 'getting-started', 103),
+      doc('app-conventions', 'getting-started', 101),
       doc('tdee', 'nutrition', 2),
       doc('welcome', 'getting-started', 1),
       doc('macros', 'nutrition', 1),
     ];
     expect(orderDocs(docs).map((d) => d.id)).toEqual([
       'welcome',
-      'app-faq',
+      'app-conventions',
       'macros',
       'tdee',
       'glossary',
