@@ -1311,6 +1311,10 @@ export const es: Record<TranslationKey, string> = {
   'program.setSuggestion': 'Sugerir pesos',
   'program.setSuggestionHint':
     'Junto a cada serie verás un peso y unas reps calculados con tus sesiones recientes; Usar los rellena.',
+  'program.aboutWho': 'Para quién es',
+  'program.aboutNeeds': 'Qué necesitas',
+  'program.aboutRuns': 'Cómo funciona',
+  'program.aboutPlainly': 'Sin rodeos',
   'editor.rmTestWeek': 'Semana de test de RM',
   'editor.rmTestNone': 'Ninguna',
   'training.enroll': 'Empezar programa',

@@ -1291,6 +1291,10 @@ export const en = {
   'program.setSuggestion': 'Suggest weights',
   'program.setSuggestionHint':
     'Beside each set, a weight and reps worked out from your recent sessions; Use fills them in.',
+  'program.aboutWho': "Who it's for",
+  'program.aboutNeeds': 'What you need',
+  'program.aboutRuns': 'How it runs',
+  'program.aboutPlainly': 'Said plainly',
   'editor.rmTestWeek': 'RM test week',
   'editor.rmTestNone': 'None',
   'training.enroll': 'Start program',

@@ -88,4 +88,32 @@ describe('ProgramSection', () => {
       params: { id: 'metri-home-3' },
     });
   });
+
+  // Owner's call, 2026-12-02: a preset's card leads short, its facts as badges,
+  // and "Read more" opens the program, where the rest is.
+  it('shows a preset as a short lead, its facts and Read more', async () => {
+    await renderWithProviders(
+      <ProgramSection label="Entrena en casa" programs={[program('metri-home-3', 'x')]} />,
+    );
+    expect(
+      screen.getByText(
+        'Powerbuilding en casa para principiantes: full body, con mancuernas y series duras.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Principiante')).toBeTruthy();
+    expect(screen.getByText('3 días por semana')).toBeTruthy();
+    expect(screen.queryByText(/Sin rodeos|Necesita/)).toBeNull();
+    await fireEvent.press(screen.getByRole('link', { name: 'Leer más' }));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/training/program/[id]',
+      params: { id: 'metri-home-3' },
+    });
+  });
+
+  it('keeps a program of the lifter’s own as its description, with no facts', async () => {
+    const mine = { ...program('mine', 'Mi plan'), description: 'Mi descripción.', isCustom: true };
+    await renderWithProviders(<ProgramSection label="Tus programas" programs={[mine]} />);
+    expect(screen.getByText('Mi descripción.')).toBeTruthy();
+    expect(screen.queryByText('Principiante')).toBeNull();
+  });
 });

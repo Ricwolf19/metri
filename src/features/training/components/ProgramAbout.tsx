@@ -1,0 +1,95 @@
+import { useState, type ReactNode } from 'react';
+import { Text, View } from 'react-native';
+
+import { BadgeRow, SCREEN_GUTTER, TextLink } from '@/components/ui';
+import { presetProgramAbout, type PresetMore } from '@/features/training/programs';
+import { useI18n, useT } from '@/i18n';
+
+type Props = {
+  programId: string;
+  /** The lead: a preset's short description, a program's own, or the "no description" line. */
+  lead: string;
+  /** The lead is that stand-in line: muted. */
+  empty?: boolean;
+};
+
+const BODY = 'text-sm leading-5 text-ink-300';
+
+/** One part of what the lead leaves out: a small heading over its text. */
+const Part = ({ title, children }: { title: string; children: ReactNode }) => (
+  <View className="gap-1">
+    <Text accessibilityRole="header" className="text-sm font-sans-semibold text-ink-50">
+      {title}
+    </Text>
+    {children}
+  </View>
+);
+
+/** The parts, each read on its own: who, the kit, how it runs (one line each), plainly. */
+const MoreParts = ({ more }: { more: PresetMore }) => {
+  const t = useT();
+  return (
+    <View testID="program-more" className="gap-4">
+      <Part title={t('program.aboutWho')}>
+        <Text className={BODY}>{more.who}</Text>
+      </Part>
+      <Part title={t('program.aboutNeeds')}>
+        <Text className={BODY}>{more.needs}</Text>
+      </Part>
+      <Part title={t('program.aboutRuns')}>
+        <View className="gap-1.5">
+          {more.runs.map((line) => (
+            <View key={line} className="flex-row gap-2">
+              {/* The bullet is drawn, not read: each line is its own sentence. */}
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                className="mt-2 h-1 w-1 rounded-full bg-ink-400"
+              />
+              <Text className={`min-w-0 flex-1 ${BODY}`}>{line}</Text>
+            </View>
+          ))}
+        </View>
+      </Part>
+      {more.plainly ? (
+        <Part title={t('program.aboutPlainly')}>
+          <Text className={BODY}>{more.plainly}</Text>
+        </Part>
+      ) : null}
+    </View>
+  );
+};
+
+/**
+ * What a program is, atop its screen (owner's call, 2026-12-02: the presets'
+ * descriptions were too long to read). A preset says it in a short lead, its
+ * key facts as badges (level, days a week, length, where, a session's length),
+ * and the rest — who it is for, what it needs, how it runs, what it cannot do —
+ * behind "Read more", in short parts that expand in place. A program of the
+ * lifter's own shows its description whole: it is theirs, and has no parts.
+ */
+export const ProgramAbout = ({ programId, lead, empty = false }: Props) => {
+  const t = useT();
+  const { locale } = useI18n();
+  const about = presetProgramAbout(programId, locale);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <View className="mb-5 gap-3">
+      <Text className={['text-base leading-6', empty ? 'text-ink-500' : 'text-ink-300'].join(' ')}>
+        {lead}
+      </Text>
+      {about ? (
+        <>
+          <BadgeRow items={about.facts.map((value) => ({ value }))} bleed={SCREEN_GUTTER} />
+          {open ? <MoreParts more={about.more} /> : null}
+          <TextLink
+            size="base"
+            label={open ? t('common.readLess') : t('common.readMore')}
+            onPress={() => setOpen((v) => !v)}
+          />
+        </>
+      ) : null}
+    </View>
+  );
+};

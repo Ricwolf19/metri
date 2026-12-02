@@ -1,9 +1,16 @@
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { Card, ClampedText, PressableScale } from '@/components/ui';
+import {
+  BadgeRow,
+  Card,
+  CARD_GUTTER,
+  ClampedText,
+  PressableScale,
+  TextLink,
+} from '@/components/ui';
 import type { Program } from '@/db/schema';
-import { presetProgramCopy } from '@/features/training/programs';
+import { presetProgramAbout, presetProgramCopy } from '@/features/training/programs';
 import { useI18n, useT } from '@/i18n';
 
 import { StartButton } from './StartButton';
@@ -12,14 +19,18 @@ type Props = { program: Program };
 
 /**
  * Program tile: the name with its Start inline beside it (to validation +
- * schedule), then the description clamped to two lines whose "Read more" opens
- * the detail, as the body does (edit/delete live there).
+ * schedule), then what the program is. A preset (owner's call, 2026-12-02: its
+ * description was too long for a card) says it in a short lead, its key facts
+ * as badges and "Read more", which opens the detail, where the rest waits; a
+ * program of the lifter's own clamps its description to two lines, whose
+ * "Read more" opens the detail too, as the body does (edit/delete live there).
  */
 export const ProgramCard = ({ program }: Props) => {
   const router = useRouter();
   const t = useT();
   const { locale } = useI18n();
   const preset = presetProgramCopy(program.id, locale);
+  const about = presetProgramAbout(program.id, locale);
   const name = preset?.name ?? program.name;
   const openDetail = () =>
     router.push({ pathname: '/training/program/[id]', params: { id: program.id } });
@@ -41,16 +52,28 @@ export const ProgramCard = ({ program }: Props) => {
             }
           />
         </View>
-        <ClampedText
-          lines={2}
-          onReadMore={openDetail}
-          className={[
-            'mt-1.5 text-sm leading-5',
-            program.description ? 'text-ink-300' : 'text-ink-500',
-          ].join(' ')}
-        >
-          {preset?.description ?? (program.description || t('training.noDescription'))}
-        </ClampedText>
+        {preset && about ? (
+          <>
+            <Text numberOfLines={3} className="mt-1.5 text-sm leading-5 text-ink-300">
+              {preset.description}
+            </Text>
+            <View className="mt-3">
+              <BadgeRow items={about.facts.map((value) => ({ value }))} bleed={CARD_GUTTER} />
+            </View>
+            <TextLink className="mt-3" label={t('common.readMore')} onPress={openDetail} />
+          </>
+        ) : (
+          <ClampedText
+            lines={2}
+            onReadMore={openDetail}
+            className={[
+              'mt-1.5 text-sm leading-5',
+              program.description ? 'text-ink-300' : 'text-ink-500',
+            ].join(' ')}
+          >
+            {program.description || t('training.noDescription')}
+          </ClampedText>
+        )}
       </Card>
     </PressableScale>
   );

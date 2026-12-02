@@ -16,8 +16,18 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   empty), warm-ups, your training data. Its start action is `StartButton`
   (`training/components`), the compact lime button inline beside what it starts — the split up
   next, a program's name — never a full-width block or a large Play (owner's call, 2026-12-01:
-  they pulled the eye from the plan). Its descriptions clamp to two lines through
-  `ClampedText`, whose "Read more" opens the program or expands in place.
+  they pulled the eye from the plan). A program of the lifter's own clamps its description to
+  two lines through `ClampedText`, whose "Read more" opens the program or expands in place.
+- **A preset says what it is in a short lead, its facts and parts on demand** (owner's call,
+  2026-12-02: the descriptions were too long to read on every card). `PresetCopy`
+  (`programs/types.ts`) holds, per language, the `description` — a lead of one or two
+  sentences, at most 110 characters, also the seed's stored EN base and the printed sheet's
+  subtitle — the `facts` (level, days a week, length, where, a session's length) and `more`:
+  who it is for, what it needs, how it runs (one short line each) and, for the home plans, what
+  dumbbells cannot build said plainly (`presetProgramAbout`). The card shows the lead, the facts
+  as a `BadgeRow` and a "Read more" that opens the program; the program screen
+  (`ProgramAbout`) shows the lead and the facts, and its "Read more" expands the parts in place.
+  `preset-copy.test.ts` holds every preset to it, the facts' days and weeks to the seed's data.
 - **Program schedule is DAYS only** (`workout_days.weekday`, on the ENROLLED copy only; templates
   stay NULL). When in the day is the lifter's call — owner's call, 2026-11-16: an exact hour per
   split was more than anyone plans. The start flow (`/training/start/[id]`) asks ONE pick of
@@ -44,8 +54,8 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   — the main lift's top set to failure at the week-3 load — not a 1RM, which a home has neither
   the load nor the safeties for (`when-to-test-rm` says so "At home"). `isHomePreset` sets them apart: the Train
   tab lists them in their own "Train at home" section after "Recommended", and their program
-  screen links the `training-at-home` guide and a gym near you under the description — the
-  description says plainly what dumbbells cannot build.
+  screen links the `training-at-home` guide and a gym near you under the description — its
+  "Said plainly" part (`more.plainly`) says what dumbbells cannot build.
 
 ## Seed ids and phase names
 

@@ -28,6 +28,7 @@ import {
 import { useAuth } from '@/features/auth/auth-context';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { canShareProgram } from '@/features/plan/program-share';
+import { ProgramAbout } from '@/features/training/components/ProgramAbout';
 import {
   ProgramQuickView,
   type QuickViewTarget,
@@ -195,14 +196,11 @@ const ProgramDetail = () => {
       }
     >
       <FadeInUp>
-        <Text
-          className={[
-            'mb-5 text-sm leading-6',
-            program.description ? 'text-ink-300' : 'text-ink-500',
-          ].join(' ')}
-        >
-          {preset?.description ?? (program.description || t('training.noDescription'))}
-        </Text>
+        <ProgramAbout
+          programId={program.id}
+          lead={preset?.description ?? (program.description || t('training.noDescription'))}
+          empty={!preset && !program.description}
+        />
         {/* A home preset says plainly what home training cannot do: the guide that
             explains it, and a gym near you for when the dumbbells stop being enough. */}
         {isHomePreset(program.id) ? (
