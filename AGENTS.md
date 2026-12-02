@@ -70,7 +70,7 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  (food diary, water, weekly reports + their CSV/JSON import), notifications, calculators, widget, legal,
                  home (the Home tab's sections + its carousel), explore (the knowledge base's
                  sections and cards),
-                 release (update check + card), quiz, docs (content/{en,es}/*: generated from
+                 release (update check, its popup + card), quiz, docs (content/{en,es}/*: generated from
                  metri.info's guides, plus app-only.ts; the topic browser), share (card models
                  + composer), spotlight (hold-at-top search), nearby ("near you" Maps searches),
                  dev (demo seed)

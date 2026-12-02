@@ -13,9 +13,12 @@ Read with the root `AGENTS.md`.
   **Calendar** (`WeekStrip`, which its title line's control swaps for `TrainingCalendar` and
   back; a day opens `DayDetailSheet`), **Photos** (`PhotosSection`, an ENTRY only: a thumbnail
   on Home would read photos from behind the privacy lock) and **For you**, the carousel. An
-  update waiting to install (`HomeUpdateCard`) stays above it all and the announcement and
-  Premium intro stay modals: an update is time-critical and a modal is read once, so neither
-  belongs in a rotation. Home reads the day and the hour through `useHomeClock`, on focus AND
+  update waiting to install (`HomeUpdate`) stays above it all as a card, and is also offered
+  ONCE as a popup when the app opens, never during a workout (owner's call, 2026-12-02:
+  `UpdatePrompt`, its rules under "The release check" in `src/features/AGENTS.md`; the card is
+  the reminder after a "Later"). The announcement and the Premium intro stay modals, and the
+  popup waits while either is up: an update is time-critical and a modal is read once, so none
+  of them belongs in a rotation. Home reads the day and the hour through `useHomeClock`, on focus AND
   on foreground: it is the tab a phone is left on overnight. The quick actions and
   `/home-customize` are gone (`settings.pinnedActions` is a retired MMKV id), and so is every
   standalone banner. **The carousel** (`Carousel` in `components/ui`, cards from the pure

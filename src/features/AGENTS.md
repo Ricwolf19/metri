@@ -79,6 +79,28 @@ index lists them); these modules are each too small for one.
   account toggle mirrored by `pushProfile` (`releaseEmails`, server default on). Local users never
   fetch — they get the installed version and the language-aware web download link only.
   `features/release/ota.ts` is the only caller of expo-updates.
+- **The update popup** (owner's call, 2026-12-02: professional, easy updates). An update is also
+  offered ONCE as a popup when the app opens, never during a workout; the Home card stays as the
+  reminder after "Later". `UpdatePrompt`, mounted on Home by `HomeUpdate` (one `useAppUpdate`
+  feeds the popup and the card) beside the announcement and the Premium intro, asks the pure
+  `updatePrompt` at every ARRIVAL — Home gaining focus, the app back in the foreground, an update
+  landing while Home is in front — and offers, the restart first: a DOWNLOADED OTA update to
+  every install, local ones too (expo-updates' own state through `usePendingUpdateId` in
+  `ota.ts`: its launch check downloads for everyone, `stageOtaUpdate` for accounts) — "Update
+  ready", Restart now (`reloadAsync` behind the `BlockingOverlay`; a refused reload toasts that
+  the update applies at the next open) and Later; else a release that needs a new APK, accounts
+  only (the release check) — "metri <version> is ready", Download (`downloadPageUrl(locale)`
+  through `openExternal`, the web's download page in the app's language) and Later. Once per
+  update id and per version (`release.updatePrompted`, `release.apkPrompted`, recorded as it
+  shows; a version older than the last offered stays quiet, `isUnannounced`). It speaks only on a
+  CALM Home: in front (focused — no other tab, no nested screen, so never mid-edit — with the app
+  in the foreground), no workout open (`activeWorkoutQuery`, a stale one included: the tabs
+  layout owns that moment), and nothing else up — a dialog (`useDialog().isOpen()`: there is one
+  dialog at a time and `show` replaces it), a sheet (`anySheetOpen`), the announcement
+  (`nextAnnouncement`) or the Premium intro (`premiumIntroDue`), each read through the rule that
+  opens it. A blocked moment records nothing, so the update waits for the next foreground or
+  Home focus. The dialog is the app's own (`useDialog().confirm`). The one local notification
+  per version is unchanged.
 
 ## The demo seed (`dev/`)
 
