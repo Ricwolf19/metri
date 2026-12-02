@@ -1025,11 +1025,11 @@ export const en = {
   'profile.language': 'Language',
   'profile.timeFormat': 'Time format',
   'profile.units': 'Units',
-  'profile.unitsHint': 'Body weight, goals, check-ins and calculators.',
+  'profile.unitsHint': "Body weight, goals, check-ins and the calculators' body numbers.",
   'profile.unitsGlobal': 'App-wide',
   'profile.unitsEquipment': 'Equipment',
   'profile.unitsEquipmentHint':
-    'Plates, bars, dumbbells and machines, and every number about your sets — volume, records, trends. Set it to your gym’s plates.',
+    'Plates, bars, dumbbells and machines, every number about your sets — volume, records, trends — and the loads in the training calculators. Set it to your gym’s plates.',
   'profile.workout': 'Workout',
   'profile.setPrefill': 'Fill in the next set',
   'profile.setPrefillHint':

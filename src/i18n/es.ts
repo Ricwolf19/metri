@@ -1042,11 +1042,12 @@ export const es: Record<TranslationKey, string> = {
   'profile.language': 'Idioma',
   'profile.timeFormat': 'Formato de hora',
   'profile.units': 'Unidades',
-  'profile.unitsHint': 'Peso corporal, objetivos, chequeos y calculadoras.',
+  'profile.unitsHint':
+    'Peso corporal, objetivos, chequeos y los números del cuerpo en las calculadoras.',
   'profile.unitsGlobal': 'En toda la app',
   'profile.unitsEquipment': 'Equipo',
   'profile.unitsEquipmentHint':
-    'Discos, barras, mancuernas y máquinas, y cada número de tus series: volumen, récords, tendencias. Ponla según los discos de tu gimnasio.',
+    'Discos, barras, mancuernas y máquinas, cada número de tus series (volumen, récords, tendencias) y las cargas de las calculadoras de entrenamiento. Ponla según los discos de tu gimnasio.',
   'profile.workout': 'Entrenamiento',
   'profile.setPrefill': 'Rellenar la siguiente serie',
   'profile.setPrefillHint':

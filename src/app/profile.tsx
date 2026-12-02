@@ -343,9 +343,10 @@ const ProfileContent = () => {
         <SegmentedControl segments={clockSegments} value={clock} onChange={onClockChange} />
       </Card>
 
-      {/* Units, two of them: the app-wide one (body weight, goals, calculators)
-          rides the account profile; the equipment one (sets, plates, training
-          volume) is the gym's, the same key the workout screen's toggle writes. */}
+      {/* Units, two of them: the app-wide one (body weight, goals, a calculator's
+          body numbers) rides the account profile; the equipment one (sets, plates,
+          training volume, a calculator's load on the bar) is the gym's, the same
+          key the workout screen's toggle writes. */}
       <SectionLabel label={t('profile.units')} />
       <Card>
         <Text className="mb-2 text-sm font-sans-semibold text-ink-100">
