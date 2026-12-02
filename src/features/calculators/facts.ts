@@ -27,6 +27,13 @@ const GOAL_FROM_PHASE: Record<string, string> = { cut: 'cut', maintain: 'maintai
  * weight as a daily surplus. */
 const PHASE_DIRECTION: Record<string, 1 | -1> = { cut: -1, bulk: 1 };
 
+/**
+ * `record[key]` for a key it holds itself: a stored string is untrusted, and
+ * indexing a plain object with `constructor` finds `Object` (`mealOf`'s lesson).
+ */
+const own = <T>(record: Record<string, T>, key: string): T | undefined =>
+  Object.hasOwn(record, key) ? record[key] : undefined;
+
 export type ProfileFacts = Pick<
   User,
   'sex' | 'age' | 'heightCm' | 'weightKg' | 'bodyFatPct' | 'activityLevel' | 'bmrFormula' | 'tdee'
@@ -131,9 +138,9 @@ export const buildCalcFacts = ({
 }): CalcFacts => {
   const s = factsFromSaved(saved, now);
   const goal = logs.goal;
-  const phase = goal ? (GOAL_FROM_PHASE[goal.phase] ?? null) : null;
+  const phase = goal ? (own(GOAL_FROM_PHASE, goal.phase) ?? null) : null;
   // A cut's rate is stored negative, a bulk's positive: the direction comes from the phase.
-  const direction = goal ? PHASE_DIRECTION[goal.phase] : undefined;
+  const direction = goal ? own(PHASE_DIRECTION, goal.phase) : undefined;
   const rate = direction && goal?.rateKgPerWeek ? Math.abs(goal.rateKgPerWeek) : null;
   const target =
     direction && rate && goal?.startWeightKg && goal.durationWeeks
@@ -147,7 +154,7 @@ export const buildCalcFacts = ({
     weightKg: positive(profile?.weightKg) ?? positive(logs.weightKg) ?? asNum(s.weightKg),
     bodyFatPct: positive(profile?.bodyFatPct) ?? positive(logs.bodyFatPct) ?? asNum(s.bodyFatPct),
     activity: known(profile?.activityLevel) ?? asStr(s.activity),
-    bmrFormula: FORMULA_FROM_PROFILE[profile?.bmrFormula ?? ''] ?? asStr(s.bmrFormula),
+    bmrFormula: own(FORMULA_FROM_PROFILE, profile?.bmrFormula ?? '') ?? asStr(s.bmrFormula),
     maintenanceKcal: null,
     restingHr: asNum(s.restingHr),
     waistCm: positive(logs.tape.waist) ?? asNum(s.waistCm),

@@ -136,6 +136,19 @@ describe('buildCalcFacts', () => {
     expect(at('recomp')).toMatchObject({ goal: null, targetWeightKg: null, rateKgPerWeek: null });
   });
 
+  // A stored phase is untrusted text: on a plain object `constructor` found `Object`, a
+  // function for a goal and NaN for the end weight.
+  it('reads a phase it does not know as none, `constructor` included', () => {
+    const facts = buildCalcFacts({
+      profile: { ...PROFILE, bmrFormula: 'constructor' as string as ProfileFacts['bmrFormula'] },
+      logs: { ...NO_LOGS, goal: { ...CUT, phase: 'constructor' } },
+      saved: [],
+      now: NOW,
+    });
+    expect(facts).toMatchObject({ goal: null, targetWeightKg: null, rateKgPerWeek: null });
+    expect(facts.bmrFormula).toBeNull();
+  });
+
   it('leaves the target to a kept run when the phase holds no rate', () => {
     const kept: SavedCalc = {
       calcId: 'deficit',
