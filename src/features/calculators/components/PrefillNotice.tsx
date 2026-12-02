@@ -1,7 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { XIcon } from '@/components/icons';
-import { Button } from '@/components/ui';
+import { Button, IconButton } from '@/components/ui';
 import { HINT_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -12,7 +12,7 @@ import { useTheme } from '@/theme/theme-context';
  * which puts the fields the facts filled back on the calculator's defaults. Sky
  * (`info`), the app's informational tone, where the web draws its brand dot: lime
  * here is a selection or an active state, and the slider's fill right under it.
- * The dot is the legend of the tag each filled field carries (`PrefillTag`).
+ * The dot is the legend of the tag each filled field carries (`SourceTag`).
  * Neither action is destructive (nothing stored changes), so both are a tap.
  */
 export const PrefillNotice = ({
@@ -44,14 +44,15 @@ export const PrefillNotice = ({
           onPress={onUseDefaults}
         />
       </View>
-      <Pressable
-        onPress={onDismiss}
-        accessibilityRole="button"
-        accessibilityLabel={t('common.close')}
-        className="absolute right-0 top-0 min-h-11 min-w-11 items-center justify-center"
-      >
-        <XIcon color={muted} size={14} />
-      </Pressable>
+      {/* The corner's full 44 dp: the button's slop reaches past it, never short of it. */}
+      <View className="absolute right-0 top-0 min-h-11 min-w-11 items-center justify-center">
+        <IconButton
+          tone="ghost"
+          icon={<XIcon color={muted} size={14} />}
+          accessibilityLabel={t('calc.prefillHide')}
+          onPress={onDismiss}
+        />
+      </View>
     </View>
   );
 };

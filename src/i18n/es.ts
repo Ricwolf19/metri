@@ -1909,6 +1909,7 @@ export const es: Record<TranslationKey, string> = {
   'calc.prefilledField': 'De tus datos',
   'calc.prefillUseDefaults': 'Usar valores predeterminados',
   'calc.prefillCleared': 'Los campos volvieron a sus valores predeterminados.',
+  'calc.prefillHide': 'Ocultar este aviso',
 
   // --- Training: schedule, editors, sheets, sharing, date format ---
   // Un lector de pantalla confirma un botón de mantener con dos activaciones.

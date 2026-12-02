@@ -133,7 +133,8 @@ describe('a calculator opened on the lifter data', () => {
 
   it('hides the notice on close and keeps every value and tag', async () => {
     await open('bmi');
-    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    // Named for what it does: a bare "Close" read as closing the calculator.
+    await fireEvent.press(screen.getByRole('button', { name: 'Hide this note' }));
     expect(screen.queryByText(NOTICE)).toBeNull();
     expect(screen.getAllByText(TAG)).toHaveLength(2);
     expect(sliders()).toEqual([

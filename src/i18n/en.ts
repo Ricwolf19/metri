@@ -1879,6 +1879,7 @@ export const en = {
   'calc.prefilledField': 'From your data',
   'calc.prefillUseDefaults': 'Use defaults',
   'calc.prefillCleared': 'The fields are back on their defaults.',
+  'calc.prefillHide': 'Hide this note',
 
   // --- Training: schedule, editors, sheets, sharing, date format ---
   // A screen reader confirms a hold button with two activations, never a hold.
