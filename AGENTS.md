@@ -710,38 +710,6 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   the quota) or a grant revoked mid-read (`PERMISSION_ERROR`) is an answer, never a
   `captureError` (`isExpectedRefusal`); each metric is read on its own, so one refusal blanks
   only its own number.
-- **Sharing a program by QR** (`features/plan/program-share-codec.ts`, pure, and
-  `program-share.ts`, the db side). **Only the lifter's OWN programs are sent**
-  (`canShareProgram`: `isCustom` and no preset id, `isPresetProgram`) — owner's call,
-  2026-12-01: every install already has the built-in programs, so the program screen offers no
-  Share on a preset, enrolled or not (its enrolled copy shows under the preset's own id), a link
-  to a preset's share screen leaves for the program (`LeaveTo`), and `buildSharedProgram`
-  refuses one. The RECEIVER is unchanged: it still parses every payload version, and catalog
-  exercises still travel by seed id. ONE program tree — phases, splits, slots, week prescriptions
-  and the full definition of every CUSTOM exercise it names (catalog ones travel as their seed
-  id; a custom one is `#<n>` into `exercises`) — and nothing about the sender: no logs, no
-  enrollment, no weekdays/start minute, no swap countdown. It reads the tree the program screen
-  shows (the enrolled copy when it runs there), names as stored (a custom tree has no preset
-  copy to resolve), and the builder runs its output through the receiver's parser, so what can
-  be sent can be read. JSON → deflate (fflate) → base64url → codes of `FRAME_CHARS` (700, error correction L:
-  a ~v19 symbol a phone reads off another screen) shaped `metri:p<version>:<crc32>:<i>/<n>:<chunk>`;
-  the CRC of the whole text is the share id, so two programs' codes never stitch together. The
-  payload keys are WIRE FORMAT: add, never rename; anything an older build would misread bumps
-  `SHARE_VERSION` (2 since the `band` equipment), and that build answers "update metri" (`newer`),
-  as it does for a catalog id it lacks (`missingCatalogExercises`). A payload is stamped with the
-  LOWEST version that reads it (`payloadVersion`: p2 only when a custom exercise uses a band), so a
-  program with nothing new still reaches older builds; equipment a reader does not know reads as
-  none rather than failing the parse. Scanned text is untrusted: `parseSharedProgram` rebuilds
-  every field (enums, ranges, slug-shaped catalog ids, badge limits from `badge-limits.ts`, unknown
-  keys dropped) and inflate stops at 1 MB. Import writes a NEW custom template of the scanner's
-  through `importRows` (the export importer: fresh ids, ownership forced, `updatedAt` stamped so
-  sync pushes it, `validateImport` as a second gate) and is NEVER enrolled. A custom exercise is
-  reused only when the scanner already has one with the same folded name, category, equipment and
-  primary muscles; anything less is a new row. The share screen cycles codes every 400 ms under
-  its OWN keep-awake tag (a session's must survive it closing); the scanner (`/training/scan`, on
-  the Train tab) collects them in any order through `addScannedCode`. `buildSharedProgram` returns
-  null only when there is nothing to share (or a preset); a sender tree that fails the receiver's
-  parser throws (a defect, reported, `programShare.buildFailed`).
 - **Printed documents** (`features/print/`, `expo-print` only in `pdf.ts`). The format is
   metri.info's body page in print (`@media print` in its `globals.css`): ink on white, an eyebrow +
   title + subtitle header, a "Printed on" mono line, stat tiles, sections of title + hint that never
