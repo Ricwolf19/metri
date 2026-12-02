@@ -200,7 +200,7 @@ export const BarChart = ({
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
             className={[
               'flex-1 text-center text-[10px]',
-              i === lit ? 'text-ink-200' : 'text-ink-500',
+              i === lit ? 'text-ink-200' : 'text-ink-400',
             ].join(' ')}
           >
             {showsLabel(i, bars.length, stride) ? b.label : ''}

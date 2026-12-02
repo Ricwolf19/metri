@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, META_TEXT, VALUE_TEXT } from './typography';
 
 /**
  * The line above a chart that says what the finger is on: the value with its
@@ -21,7 +21,7 @@ export const ChartReadout = ({
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        className="shrink text-xl font-sans-bold text-ink-50"
+        className={`shrink text-xl ${VALUE_TEXT}`}
       >
         {value}
       </Text>
@@ -38,7 +38,7 @@ export const ChartReadout = ({
     <Text
       numberOfLines={1}
       maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-      className="mt-0.5 text-xs text-ink-400"
+      className={`mt-0.5 ${META_TEXT}`}
     >
       {caption || ' '}
     </Text>

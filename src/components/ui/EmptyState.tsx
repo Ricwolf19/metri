@@ -1,5 +1,7 @@
 import { Text, View } from 'react-native';
 
+import { HINT_TEXT } from './typography';
+
 /**
  * The "this widget has nothing to show yet" block.
  *
@@ -10,6 +12,6 @@ import { Text, View } from 'react-native';
  */
 export const EmptyState = ({ hint }: { hint: string }) => (
   <View className="min-h-16 items-center justify-center rounded-field border border-dashed border-ink-700 px-4 py-5">
-    <Text className="text-center text-xs leading-5 text-ink-500">{hint}</Text>
+    <Text className={`text-center ${HINT_TEXT}`}>{hint}</Text>
   </View>
 );

@@ -26,7 +26,7 @@ import {
   valueAt,
   type Range,
 } from './range-math';
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT } from './typography';
 
 /** The web slider's geometry (`components/ui/slider.tsx`): a 10 px track, a 24 px thumb. */
 const THUMB = 24;
@@ -346,9 +346,7 @@ export const RangeField = ({
           <PlusIcon color={GLYPH} size={18} />
         </Pressable>
       </View>
-      {clamped !== null ? (
-        <Text className="mt-1.5 text-xs leading-5 text-ink-400">{outOfRange}</Text>
-      ) : null}
+      {clamped !== null ? <Text className={`mt-1.5 ${HINT_TEXT}`}>{outOfRange}</Text> : null}
       <View className="mt-1">
         <RangeSlider
           value={value}

@@ -9,7 +9,7 @@ import { revealOffset } from './reveal-offset';
 import { ScrollArea } from './ScrollArea';
 import { PICKER_STOPS, Sheet } from './Sheet';
 
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT, LABEL_TEXT } from './typography';
 
 type TagItem = { value: string; label: string };
 export type TagSection = { title: string; items: TagItem[] };
@@ -76,7 +76,7 @@ export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }:
           // The trigger below carries this as its name; read once, not twice.
           importantForAccessibility="no"
           accessibilityElementsHidden
-          className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300"
+          className={`mb-1.5 ${LABEL_TEXT}`}
         >
           {label}
         </Text>
@@ -108,7 +108,7 @@ export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }:
         <ChevronDownIcon color={muted} size={18} />
       </Pressable>
 
-      {hint ? <Text className="mt-1.5 text-xs text-ink-400">{hint}</Text> : null}
+      {hint ? <Text className={`mt-1.5 ${HINT_TEXT}`}>{hint}</Text> : null}
 
       <Sheet visible={open} onClose={() => setOpen(false)} snapPoints={PICKER_STOPS} title={label}>
         <ScrollArea inSheet ref={listRef}>
@@ -121,9 +121,7 @@ export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }:
                 reveal();
               }}
             >
-              <Text className="mb-1 mt-2 px-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-                {section.title}
-              </Text>
+              <Text className={`mb-1 mt-2 px-2 ${LABEL_TEXT}`}>{section.title}</Text>
               {section.items.map((item) => {
                 const active = draft.includes(item.value);
                 return (

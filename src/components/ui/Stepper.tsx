@@ -6,7 +6,7 @@ import { haptic } from '@/lib/haptics';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, LABEL_TEXT, VALUE_TEXT } from './typography';
 
 type Props = {
   label?: string;
@@ -54,7 +54,7 @@ export const Stepper = ({
       {label ? (
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="mb-1.5 text-center font-mono-medium text-xs uppercase tracking-wider text-ink-300"
+          className={`mb-1.5 text-center ${LABEL_TEXT}`}
         >
           {label}
         </Text>
@@ -81,7 +81,7 @@ export const Stepper = ({
         <View className="w-5 shrink" />
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="min-w-14 text-center text-xl font-sans-bold text-ink-50"
+          className={`min-w-14 text-center text-xl ${VALUE_TEXT}`}
           accessibilityLabel={label ? `${label}: ${a11yValue.text}` : a11yValue.text}
         >
           {shown}

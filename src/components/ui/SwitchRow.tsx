@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Switch } from './Switch';
+import { CARD_TITLE, HINT_TEXT } from './typography';
 
 type Props = {
   title: string;
@@ -18,8 +19,8 @@ type Props = {
 export const SwitchRow = ({ title, body, value, onValueChange, disabled }: Props) => (
   <View className="flex-row items-center justify-between">
     <View className="flex-1 pr-4">
-      <Text className="text-base font-sans-semibold text-ink-50">{title}</Text>
-      <Text className="mt-0.5 text-xs leading-5 text-ink-400">{body}</Text>
+      <Text className={CARD_TITLE}>{title}</Text>
+      <Text className={`mt-0.5 ${HINT_TEXT}`}>{body}</Text>
     </View>
     <Switch
       value={value}

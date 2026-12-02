@@ -5,7 +5,7 @@ import { ChevronDownIcon } from '@/components/icons';
 import { useTheme } from '@/theme/theme-context';
 
 import { OptionSheet } from './OptionSheet';
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT } from './typography';
 
 export type SelectItem<T extends string> = { value: T; label: string };
 
@@ -87,7 +87,7 @@ export const Select = <T extends string>({
         </View>
       </Pressable>
 
-      {hint ? <Text className="mt-1.5 text-xs text-ink-400">{hint}</Text> : null}
+      {hint ? <Text className={`mt-1.5 ${HINT_TEXT}`}>{hint}</Text> : null}
 
       <OptionSheet
         visible={open}

@@ -7,6 +7,7 @@ import { Button } from './Button';
 import { cancelLast, type DialogAction } from './dialog-actions';
 import { HoldButton } from './HoldButton';
 import { Scrim } from './Scrim';
+import { BODY_TEXT } from './typography';
 
 export type { DialogAction };
 
@@ -120,7 +121,7 @@ export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
                     {options.title}
                   </Text>
                   {options.message ? (
-                    <Text className="mt-2 text-sm leading-6 text-ink-300">{options.message}</Text>
+                    <Text className={`mt-2 ${BODY_TEXT}`}>{options.message}</Text>
                   ) : null}
                   <View className="mt-5 gap-2">
                     {cancelLast(options.actions).map((action) =>

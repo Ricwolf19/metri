@@ -75,7 +75,7 @@ export const TopBar = ({ showBack, onBack, title, subtitle, right, docId }: Prop
           <Text
             numberOfLines={1}
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="text-[12px] leading-[15px] text-ink-400"
+            className="text-[12px] leading-[15px] text-ink-300"
           >
             {subtitle}
           </Text>

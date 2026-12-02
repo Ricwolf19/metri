@@ -5,6 +5,8 @@ import { ChevronRightIcon, DragHandleIcon } from '@/components/icons';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
+import { CARD_TITLE, META_TEXT } from './typography';
+
 type Props = {
   title: string;
   subtitle?: string;
@@ -116,11 +118,11 @@ export const ReorderRow = ({
         onAccessibilityAction={onAccessibilityAction}
         onAccessibilityTap={opens ? onPress : undefined}
       >
-        <Text className="text-base font-sans-semibold text-ink-50" numberOfLines={1}>
+        <Text className={CARD_TITLE} numberOfLines={1}>
           {title}
         </Text>
         {subtitle ? (
-          <Text className="mt-0.5 text-xs text-ink-400" numberOfLines={1}>
+          <Text className={`mt-0.5 ${META_TEXT}`} numberOfLines={1}>
             {subtitle}
           </Text>
         ) : null}

@@ -23,7 +23,7 @@ type Props = {
  * room above it, so a section reads as one rather than as another line of the
  * card before it (owner's call, 2026-12-01: the 10.5 dp mono label was too small
  * to read or to tell sections apart). The optional hint always stacks BELOW the
- * label, in the lead's muted 12.25 dp — never beside it, so long ES copy cannot
+ * label, in the lead's 12.25 dp ink-300 — never beside it, so long ES copy cannot
  * push it off-screen. The title wraps rather than clips; like the page title it
  * is capped against the OS font size, while the hint is body copy and never is.
  */

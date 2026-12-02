@@ -6,7 +6,7 @@ import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT, LABEL_TEXT } from './typography';
 
 /**
  * No `placeholder`: a field's name is its `label` and guidance or an example
@@ -103,7 +103,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
           // The field below carries this as its name; read once, not twice.
           importantForAccessibility="no"
           accessibilityElementsHidden
-          className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300"
+          className={`mb-1.5 ${LABEL_TEXT}`}
         >
           {label}
         </Text>
@@ -184,7 +184,7 @@ export const Input = forwardRef<TextInput, Props>(function Input(
       {error ? (
         <Text className="mt-1.5 text-xs text-red-400">{error}</Text>
       ) : hint ? (
-        <Text className="mt-1.5 text-xs text-ink-400">{hint}</Text>
+        <Text className={`mt-1.5 ${HINT_TEXT}`}>{hint}</Text>
       ) : null}
     </View>
   );

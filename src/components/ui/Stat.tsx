@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { CONTROL_FONT_SCALE } from './typography';
+import { CONTROL_FONT_SCALE, LABEL_TEXT, VALUE_TEXT } from './typography';
 
 /**
  * A single headline number with its label above and an optional unit beside it
@@ -30,7 +30,7 @@ export const Stat = ({
       adjustsFontSizeToFit
       minimumFontScale={0.75}
       maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-      className="font-mono-medium text-xs uppercase tracking-wider text-ink-400"
+      className={LABEL_TEXT}
     >
       {label}
     </Text>
@@ -38,7 +38,7 @@ export const Stat = ({
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        className="shrink text-2xl font-sans-bold text-ink-50"
+        className={`shrink text-2xl ${VALUE_TEXT}`}
       >
         {value}
       </Text>
@@ -52,6 +52,6 @@ export const Stat = ({
         </Text>
       ) : null}
     </View>
-    {note ? <Text className="mt-0.5 text-sm text-ink-400">{note}</Text> : null}
+    {note ? <Text className="mt-0.5 text-sm text-ink-300">{note}</Text> : null}
   </View>
 );
