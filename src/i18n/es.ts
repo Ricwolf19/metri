@@ -81,7 +81,7 @@ export const es: Record<TranslationKey, string> = {
   'premium.exportCta': 'Exportar mi información',
   'premium.howTitle': 'Premium está en desarrollo',
   'premium.howBody':
-    'Premium — tus datos sincronizados entre dispositivos — todavía se está construyendo, así que aún no hay nada que solicitar. Cuando abra su primera fase de prueba, podrás pedir unirte desde aquí. Todo lo demás en metri es gratis.',
+    'Premium — tus datos sincronizados entre dispositivos — se está reconstruyendo y, mientras tanto, la sincronización está en pausa por mantenimiento, así que aún no hay nada que solicitar. Cuando abra su primera fase de prueba, podrás pedir unirte desde aquí. Todo lo demás en metri es gratis.',
   'premium.betaBody':
     'Metri está en beta activa. Publicamos funciones con frecuencia; únete para ayudar a definir la sincronización y lo que viene.',
   'premium.introTitle': 'Tu información, tú decides',

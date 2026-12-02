@@ -83,7 +83,7 @@ export const en = {
   'premium.exportCta': 'Export my data',
   'premium.howTitle': 'Premium is a work in progress',
   'premium.howBody':
-    "Premium — your data synced across devices — is still being built, so there is nothing to request yet. When its first test phase opens, you'll be able to ask to join it here. Everything else in metri is free.",
+    "Premium — your data synced across devices — is being rebuilt, and sync is paused for maintenance meanwhile, so there is nothing to request yet. When its first test phase opens, you'll be able to ask to join it here. Everything else in metri is free.",
   'premium.betaBody':
     'Metri is in active beta. New features land often — join in to help shape sync and what comes next.',
   'premium.introTitle': 'Your data, your call',
