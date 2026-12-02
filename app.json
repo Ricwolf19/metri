@@ -83,14 +83,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Metri uses your photos to save progress pictures.",
-          "cameraPermission": "Metri uses the camera for progress photos and to scan a shared program's code."
+          "photosPermission": "Metri uses your photos to save progress pictures and to read a nutrition label you pick.",
+          "cameraPermission": "Metri uses the camera for progress photos, to scan a shared program's code and to read a food's nutrition label."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Metri uses the camera for progress photos and to scan a shared program's code.",
+          "cameraPermission": "Metri uses the camera for progress photos, to scan a shared program's code and to read a food's nutrition label.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
