@@ -1829,6 +1829,12 @@ export const es: Record<TranslationKey, string> = {
   'calc.howTitle': 'Cómo se calcula',
   'calc.interpretTitle': 'Cómo leer tu resultado',
   'calc.faqTitle': 'Preguntas frecuentes',
+  // El prellenado (el aviso de metri.info, más la etiqueta por campo y "Usar valores predeterminados").
+  'calc.profilePrefilled':
+    'Rellenado con tu perfil y tus últimos registros. Edita lo que quieras abajo.',
+  'calc.prefilledField': 'De tus datos',
+  'calc.prefillUseDefaults': 'Usar valores predeterminados',
+  'calc.prefillCleared': 'Los campos volvieron a sus valores predeterminados.',
 
   // --- Training: schedule, editors, sheets, sharing, date format ---
   // Un lector de pantalla confirma un botón de mantener con dos activaciones.

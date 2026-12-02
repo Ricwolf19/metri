@@ -1805,6 +1805,11 @@ export const en = {
   'calc.howTitle': "How it's calculated",
   'calc.interpretTitle': 'How to read your result',
   'calc.faqTitle': 'Frequently asked questions',
+  // The prefill (metri.info's notice, plus the app's per-field tag and "Use defaults").
+  'calc.profilePrefilled': 'Filled in from your profile and latest logs. Edit anything below.',
+  'calc.prefilledField': 'From your data',
+  'calc.prefillUseDefaults': 'Use defaults',
+  'calc.prefillCleared': 'The fields are back on their defaults.',
 
   // --- Training: schedule, editors, sheets, sharing, date format ---
   // A screen reader confirms a hold button with two activations, never a hold.

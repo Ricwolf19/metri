@@ -20,6 +20,7 @@ import {
 import { SCREEN_GUTTER } from '@/components/ui/gutter';
 import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useEquipmentUnits, useUnits } from '@/lib/useUnits';
@@ -30,7 +31,7 @@ import { energySnapshot } from '../energy-snapshot';
 import { storeEnergySnapshot } from '../energy-snapshot.repo';
 import { readCalcFacts } from '../facts.repo';
 import { calculationHistoryQuery, keptValue, recordCalculation } from '../history.repo';
-import { initialCalcValues } from '../prefill';
+import { seedCalcValues, withDefaults } from '../prefill';
 import { type ActivityLevel, type BmrFormula, type Sex, bodyFatNavy } from '../math';
 import { type CalcUnits, metricValue, scaleOf, shownValue, valuesIn } from '../measures';
 import { CALCULATORS } from '../registry';
@@ -43,6 +44,8 @@ import {
   fieldInUse,
 } from '../types';
 import { CalcChart } from './CalcChart';
+import { PrefillNotice } from './PrefillNotice';
+import { PrefillTag } from './PrefillTag';
 
 /** Reserved height per chart kind (size="lg") — the plate stack, bar rows or
  * gauge can redraw with every input without ever resizing the layout. */
@@ -139,17 +142,21 @@ const FieldControl = ({
  * but disabled, with one line saying why, rather than disappearing: the form
  * keeps its shape when the formula or sex changes. Under a number field, as on
  * metri.info: its quick values as chips, and its hint — what the value is, the
- * calculator that finds it, or a one-tap switch of a sibling field. */
+ * calculator that finds it, or a one-tap switch of a sibling field. Last, while it
+ * still holds what the lifter's data filled in, the tag that says so. */
 const Field = ({
   field,
   values,
   units,
+  prefilled,
   onChange,
   onSet,
 }: {
   field: CalcField;
   values: CalcValues;
   units: CalcUnits;
+  /** Still the value the lifter's data filled in (`seedCalcValues`), untouched since. */
+  prefilled: boolean;
   /** The field's new value, in kg and cm. */
   onChange: (v: number | string) => void;
   /** A hint's one-tap change to another field. */
@@ -210,6 +217,7 @@ const Field = ({
           ) : null}
         </View>
       ) : null}
+      {prefilled ? <PrefillTag /> : null}
     </View>
   );
 };
@@ -247,11 +255,33 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
   // Seeded once, on open, from what the phone knows (profile, latest logs,
   // the active phase, kept runs); nothing re-seeds under the lifter's edits.
   // Held in kg and cm, so a unit switch meanwhile only rewrites the fields.
-  const [held, setHeld] = useState<CalcValues>(() =>
-    initialCalcValues(config, user ? readCalcFacts(user, CALCULATORS) : null, units),
-  );
+  // `prefilled` names the fields that still hold what those facts filled in:
+  // a field's first edit takes it off, and the notice goes with the last one.
+  const [form, setForm] = useState<{ held: CalcValues; prefilled: readonly string[] }>(() => {
+    const seed = seedCalcValues(config, user ? readCalcFacts(user, CALCULATORS) : null, units);
+    return { held: seed.values, prefilled: seed.filled };
+  });
+  const { held, prefilled } = form;
+  const [noticeDismissed, setNoticeDismissed] = useState(false);
   const setValue = (name: string, v: number | string) =>
-    setHeld((prev) => ({ ...prev, [name]: v }));
+    setForm((prev) =>
+      // A press that leaves the value as it was is no edit: the field is still the lifter's data.
+      prev.held[name] === v
+        ? prev
+        : {
+            held: { ...prev.held, [name]: v },
+            prefilled: prev.prefilled.filter((n) => n !== name),
+          },
+    );
+  // "Use defaults": what the facts filled (and nothing the lifter edited) back on the
+  // calculator's defaults in the units shown now. Nothing stored changes.
+  const restoreDefaults = () => {
+    setForm((prev) => ({
+      held: withDefaults(config, prev.held, prev.prefilled, units),
+      prefilled: [],
+    }));
+    announce(t('calc.prefillCleared'));
+  };
   // What the fields show and the maths reads: in range for the unit shown now.
   const values = useMemo(() => valuesIn(config, held, units), [config, held, units]);
 
@@ -384,6 +414,17 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
         </View>
       )}
 
+      {/* Above the inputs it speaks for, as on metri.info; gone once dismissed, used or
+          left with nothing to speak for (every filled field edited). */}
+      {prefilled.length > 0 && !noticeDismissed ? (
+        <View className="mt-6">
+          <PrefillNotice
+            onDismiss={() => setNoticeDismissed(true)}
+            onUseDefaults={restoreDefaults}
+          />
+        </View>
+      ) : null}
+
       {/* Inputs */}
       <View className="mt-6 gap-6">
         {config.fields.map((field) => (
@@ -392,6 +433,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
             field={field}
             values={values}
             units={units}
+            prefilled={prefilled.includes(field.name)}
             onChange={(v) => setValue(field.name, v)}
             onSet={setValue}
           />
