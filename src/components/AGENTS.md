@@ -41,8 +41,26 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   invisible, that layout effect is the first suspect. The slide travels the sheet's height CAP
   (`sheetTranslate`: it can never be taller, so nothing waits on a measurement) and the scrim
   follows `shown` alone (`scrimOpacity`) — dividing by the measured height, which lands a frame
-  late, dimmed, cleared and re-dimmed every first open. The handle is a static lime bar (the
-  sweep it played on open is gone, owner's call 2026-11-12).
+  late, dimmed, cleared and re-dimmed every first open.
+- **The sheet's header, not a grip** (owner's call, 2026-12-02, after FatSecret: dragging a grip
+  was the hard way). Every sheet opens with ONE header row: its optional `title` on the left (the
+  body's gutter, so it lines up with the body), and in the corner the X (`IconButton`, "Close")
+  and, on a sheet that can grow, a chevron beside it — ^ takes it to FULL height, up to the status
+  bar (the safe area kept, the same 28 dp top radius, no gap), v back to its first stop. "Can grow"
+  is `computeStops`'s: two or more `snapPoints`, `expandable`, and content that overflows the
+  first stop (the latch), so a short picker never shows a chevron that would stretch nothing; the
+  top stop of such a sheet is always full height, whatever percentage the caller wrote. The
+  chevron's direction is JS state keyed on the open counter, told by every resize (`toggleTarget`
+  / `isExpanded` / `nearestStop`, `sheet-math.ts`). The resize is a timing (`SNAP_MS`), which
+  follows the system's reduced motion. The X, the scrim and hardware back close it; a drag on the
+  header still resizes and a pull down closes, as secondary gestures that cost nothing (the pan
+  leaves short movements to the buttons). Content-sized sheets keep their size — a small one
+  stays small; only its grip became the X row. Callers that head their own body still do, under
+  the header (a new sheet passes `title` instead, as the pickers do: `OptionSheet` and `TagPicker`
+  head theirs with the field's name, which used to scroll away with the options); a caller's own
+  Close button duplicates the X
+  and goes (the load preview's did). A form's Cancel beside its Apply stays: it is the form's
+  pair, not the sheet's.
 - The sheet's LAST scroll body (`ScrollArea inSheet`, so `SheetForm`, and `ExerciseList inSheet`) runs through the
   sheet's bottom safe area to the physical edge — ONE rule, `useSheetBleed` (`sheet-bottom.tsx`):
   a negative margin of the inset, a trailing spacer as tall after `SHEET_END`, the bottom fade
@@ -64,7 +82,7 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   Android sat the sheet above the bar and could shift the screen behind at the end of its scroll.
   A sheet with no `snapPoints` fits its WHOLE content up to 92% of the screen
   (a form must never hide its own buttons below the fold); option pickers pass `PICKER_STOPS`
-  (half, pull up to 92%). The rise starts in a layout effect — a plain effect drew the first open
+  (half, and full height from the header's chevron when the list is longer). The rise starts in a layout effect — a plain effect drew the first open
   fully shown for a frame, then jumped away to rise. With the keyboard up a sheet rides it at its
   own height while that fits under the ceiling and shrinks only past it (`keyboardLimit`). A sheet
   holding a form uses `<SheetForm>` (not a bare `ScrollArea inSheet`): once the keyboard settles, a
@@ -124,6 +142,20 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   spent it on dismissing the keyboard, so a "Last training" weight needed a second tap after typing. `ScrollRow` and `ScrollArea` re-read their geometry on `onScrollEndDrag` and
   `onMomentumScrollEnd` as well as `onScroll`, because a throttled `onScroll` misses the last frame
   of a fling and leaves the fade over the very item just scrolled to.
+- **Selectors draw every label at ONE size** (owner's report 2026-12-02: the meal ideas' filter
+  drew "Breakfast" smaller than its neighbours, each label shrinking to fit on its own, and
+  nothing said more options were there). A `SegmentedControl` shares its track equally while the
+  widest label, at its natural width, fits its share (`segmentsFit`, `segment-fit.ts`: measured
+  off screen by an invisible column of the faces, hidden from touch and screen readers, fitted
+  until both widths land so two or three short options draw right on the first frame); past that
+  the track becomes a strip that scrolls (`ScrollRow fill`, the track's padding as its bleed, the
+  fades in the track's ink-800, the track clipping them inside its border), each segment as wide
+  as its label, and it opens on the chosen one (`centerX`; `ScrollRow` spends that one shot only
+  once the row overflows). No caller picks: the rule is the primitive's, so a Spanish label or a
+  large font scrolls where English fits. The chosen segment stays a light pill (a shape, never
+  colour alone), every target 44 dp. A `Segment` and a `ChipItem` take an optional `icon`
+  (Iconoir, from the barrel) drawn before the label in its ink — for options a glyph says faster,
+  like the meals (`nutrition/meal-glyphs.ts`); never decoration on every row.
 
 ## Fields and feedback
 

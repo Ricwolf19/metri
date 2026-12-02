@@ -290,8 +290,9 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   hides without letting anyone see it. The fades do not animate: these rows repeat down a list.
   A fade's surface and a strip's bleed to the edge: `src/components/AGENTS.md`.
 - **Motion**: no springs, no bounce. Dialogs only fade (the Modal's own fade); sheets are `<Sheet>`,
-  a plain RN `Modal` with a timing rise + scrim fade; the handle drags between `snapPoints` (pull
-  down to close), scrim/handle tap/back close too. No third-party sheet: `@gorhom/bottom-sheet` was
+  a plain RN `Modal` with a timing rise + scrim fade, headed by an X (and a ^ / v to full height
+  where it can grow), never a grip (`src/components/AGENTS.md`); the X, the scrim and back
+  close it. No third-party sheet: `@gorhom/bottom-sheet` was
   removed after its content-sized modals opened invisible on device, and Select/TagPicker/the
   session's effort picker cannot afford a surface that sometimes fails. **An overlay's resting
   state must be visible without any animation running**: shared values start at the shown
