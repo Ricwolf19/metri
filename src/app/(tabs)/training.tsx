@@ -366,7 +366,11 @@ const Training = () => {
       <SectionLabel label={t('trainingData.title')} anchor="trainingData" />
       <View className="gap-3">
         <TrainingDataCard userId={user.id} />
-        <AiPromptCard body={t('trainingData.aiPromptBody')} prompt={buildTrainingPrompt} />
+        <AiPromptCard
+          tell={t('trainingData.aiStepTell')}
+          bring={t('trainingData.aiStepImport', { button: t('plan.importPick') })}
+          prompt={buildTrainingPrompt}
+        />
       </View>
       <SplitPreviewSheet
         split={

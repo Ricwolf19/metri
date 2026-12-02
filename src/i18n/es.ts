@@ -803,19 +803,19 @@ export const es: Record<TranslationKey, string> = {
     'Programas, sesiones, series, adherencia, notas y ajustes de ejercicios y tus calentamientos en un solo archivo .json. Al importar se lee solo el entrenamiento de un archivo (también de un respaldo completo) y se agrega con ids nuevos, así que el mismo archivo dos veces lo duplica.',
   'trainingData.export': 'Exportar entrenamiento (.json)',
   'trainingData.importEmpty': 'Ese archivo no tiene datos de entrenamiento.',
-  'trainingData.aiPromptBody':
-    'Copia un prompt listo, pégalo en cualquier asistente de IA, describe tu historial de entrenamiento y escribirá un archivo .json para importar aquí.',
+  'trainingData.aiStepTell':
+    'Pégalo en cualquier chat de IA y descríbele tu entrenamiento: programas, ejercicios y las sesiones que hiciste con sus pesos y repeticiones.',
+  'trainingData.aiStepImport':
+    'Guarda su respuesta como archivo .json y elígelo con “{button}”, más arriba.',
   'foodData.title': 'Tus datos de alimentación',
   'foodData.body':
-    'Trae tu historial de comidas desde una hoja de cálculo, otra app o una IA, o saca tu diario. Lo que ya está en tu diario se omite, así que importar el mismo archivo dos veces no agrega nada.',
+    'Desde una hoja de cálculo, otra app, un chat de IA o una exportación de metri. Lo que ya está en tu diario se omite, así que importar el mismo archivo dos veces no agrega nada.',
   'foodData.import': 'Importar historial (.csv o .json)',
   'foodData.exportCsv': 'Exportar CSV',
   'foodData.exportJson': 'Exportar JSON',
   'foodData.template': 'Obtener la plantilla CSV',
   'foodData.columns':
     'Una fila por registro: fecha (AAAA-MM-DD), comida (desayuno, comida, cena, colación u otros), alimento, gramos (opcional), kcal, proteína, carbohidratos, grasa y fibra (opcional) en gramos. Un vaso de agua es una fila con la fecha y water_ml nada más. La plantilla trae los encabezados en inglés; también sirven en español, con punto y coma y coma decimal.',
-  'foodData.aiPromptBody':
-    'Copia un prompt listo, pégalo en cualquier asistente de IA, cuéntale qué comiste y escribirá el CSV para importar aquí.',
   'foodData.confirmTitle': '¿Importar historial de comidas?',
   'foodData.confirmNew': 'Registros nuevos: {n}',
   'foodData.confirmWater': 'Registros de agua: {n}',
@@ -838,6 +838,17 @@ export const es: Record<TranslationKey, string> = {
   'foodData.errColumns':
     'Ese CSV necesita al menos las columnas de fecha, comida, alimento y kcal, o la fecha y water_ml.',
   'foodData.errEmpty': 'Ese archivo no tiene registros de comida.',
+  'foodData.hint':
+    'Tu diario es tuyo y lo puedes mover: trae lo que registraste en otro lado, guarda una copia o ábrelo en una hoja de cálculo.',
+  'foodData.inTitle': 'Trae tu historial',
+  'foodData.outTitle': 'Saca tu diario',
+  'foodData.outBody':
+    'Cada registro y cada vaso de agua. El CSV se abre en cualquier hoja de cálculo; el JSON además guarda tus propios alimentos. Los dos se vuelven a importar con el botón de arriba.',
+  'foodData.columnsTitle': 'El CSV, columna por columna',
+  'foodData.aiStepTell':
+    'Pégalo en cualquier chat de IA y cuéntale qué comiste y bebiste. Te pregunta día por día y comida por comida, y estima los números que no sepas.',
+  'foodData.aiStepImport':
+    'Guarda su respuesta como archivo .csv y elígelo con “{button}”, más arriba.',
 
   // Documentos imprimibles (expo-print) — el formato de impresión de la página de cuerpo de metri.info
   'print.bodyTitle': 'Informe corporal y de entreno',
@@ -2289,4 +2300,8 @@ export const es: Record<TranslationKey, string> = {
   'foodLog.foodGone': 'Ese alimento ya no está: se eliminó.',
   'foodLog.editNote':
     'Los registros que ya hiciste conservan sus números, y borrar el alimento tampoco los toca.',
+  'plan.aiPromptLead':
+    '¿No tienes un archivo? Un chat de IA puede escribirlo con lo que recuerdes, en tres pasos.',
+  'plan.aiStepCopy': 'Copia el prompt. Le dice a la IA exactamente qué puede leer metri.',
+  'plan.aiStep': 'Paso {n}: {text}',
 };

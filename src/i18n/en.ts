@@ -791,19 +791,18 @@ export const en = {
     'Programs, sessions, sets, adherence, exercise notes and settings, and your warm-ups as one .json file. Importing reads only the training in a file (a full backup included) and adds it with fresh ids, so the same file twice duplicates it.',
   'trainingData.export': 'Export training (.json)',
   'trainingData.importEmpty': 'That file has no training data.',
-  'trainingData.aiPromptBody':
-    'Copy a ready-made prompt, paste it into any AI assistant, describe your training history, and it will write a .json file to import here.',
+  'trainingData.aiStepTell':
+    'Paste it into any AI chat and describe your training: programs, exercises, and the sessions you did with their weights and reps.',
+  'trainingData.aiStepImport': 'Save its answer as a .json file and pick it with “{button}” above.',
   'foodData.title': 'Your food data',
   'foodData.body':
-    'Bring your food history in from a spreadsheet, another app or an AI, or take your diary out. Entries already in your diary are skipped, so importing the same file twice adds nothing.',
+    'From a spreadsheet, another app, an AI chat or a metri export. Entries already in your diary are skipped, so importing the same file twice adds nothing.',
   'foodData.import': 'Import food history (.csv or .json)',
   'foodData.exportCsv': 'Export CSV',
   'foodData.exportJson': 'Export JSON',
   'foodData.template': 'Get the CSV template',
   'foodData.columns':
     'One row per entry: date (YYYY-MM-DD), meal (breakfast, lunch, dinner, snack or other), food, grams (optional), kcal, protein_g, carbs_g, fat_g, fiber_g (optional). A drink of water is a row with the date and water_ml alone. Spanish headers, semicolons and decimal commas work too.',
-  'foodData.aiPromptBody':
-    'Copy a ready-made prompt, paste it into any AI assistant, tell it what you ate, and it will write the CSV to import here.',
   'foodData.confirmTitle': 'Import food history?',
   'foodData.confirmNew': 'New entries: {n}',
   'foodData.confirmWater': 'Water entries: {n}',
@@ -826,6 +825,16 @@ export const en = {
   'foodData.errColumns':
     'That CSV needs at least the date, meal, food and kcal columns, or the date and water_ml.',
   'foodData.errEmpty': 'That file has no food entries.',
+  'foodData.hint':
+    'Your diary is yours to move: bring in what you logged somewhere else, keep a copy, or open it in a spreadsheet.',
+  'foodData.inTitle': 'Bring your history in',
+  'foodData.outTitle': 'Take your diary out',
+  'foodData.outBody':
+    'Every entry and every glass of water. The CSV opens in any spreadsheet; the JSON also keeps your own foods. Both come back in with the import above.',
+  'foodData.columnsTitle': 'The CSV, column by column',
+  'foodData.aiStepTell':
+    "Paste it into any AI chat and tell it what you ate and drank. It asks day by day, meal by meal, and estimates the numbers you don't know.",
+  'foodData.aiStepImport': 'Save its answer as a .csv file and pick it with “{button}” above.',
 
   // Printable documents (expo-print) — the metri.info body page's print format
   'print.bodyTitle': 'Body & training report',
@@ -2254,6 +2263,10 @@ export const en = {
   'foodLog.foodGone': 'That food is no longer here: it was deleted.',
   'foodLog.editNote':
     'Entries you already logged keep the numbers they had, and deleting the food never touches them either.',
+  'plan.aiPromptLead':
+    'No file to bring? An AI chat can write one from what you remember, in three steps.',
+  'plan.aiStepCopy': 'Copy the prompt. It tells the AI exactly what metri can read.',
+  'plan.aiStep': 'Step {n}: {text}',
 } as const;
 
 export type TranslationKey = keyof typeof en;

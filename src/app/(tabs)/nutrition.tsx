@@ -151,10 +151,14 @@ const Nutrition = () => {
 
       {/* The diary in and out: a tool, kept out of the day's way. */}
       <Deferred order={1} fallback={null}>
-        <SectionLabel label={t('foodData.title')} anchor="foodData" />
+        <SectionLabel label={t('foodData.title')} hint={t('foodData.hint')} anchor="foodData" />
         <View className="gap-3">
           <FoodDataCard userId={user.id} />
-          <AiPromptCard body={t('foodData.aiPromptBody')} prompt={buildFoodPrompt} />
+          <AiPromptCard
+            tell={t('foodData.aiStepTell')}
+            bring={t('foodData.aiStepImport', { button: t('foodData.import') })}
+            prompt={buildFoodPrompt}
+          />
         </View>
       </Deferred>
 
