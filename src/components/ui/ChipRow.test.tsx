@@ -1,7 +1,9 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import type { IconProps } from '@/components/icons';
 import { renderWithProviders } from '@/test/render';
+import { tokenHex } from '@/theme/tokens';
 
 import { ChipRow } from './ChipRow';
 
@@ -57,6 +59,26 @@ describe('ChipRow', () => {
     );
     expect(screen.getByLabelText('Quick values for Weight')).toBeTruthy();
     // The chips keep their own names.
+    expect(chip('60 kg')).toBeTruthy();
+  });
+
+  it('draws a glyph before a label in the label ink, the chip keeping its name', async () => {
+    const colors: string[] = [];
+    const Glyph = ({ color }: IconProps) => {
+      colors.push(String(color));
+      return null;
+    };
+    await renderWithProviders(
+      <ChipRow
+        items={[
+          { ...items[0], icon: Glyph },
+          { ...items[1], icon: Glyph },
+        ]}
+        value="60"
+        onChange={() => {}}
+      />,
+    );
+    expect(colors).toEqual([tokenHex('--brand'), tokenHex('--ink-300')]);
     expect(chip('60 kg')).toBeTruthy();
   });
 });
