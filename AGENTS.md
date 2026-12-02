@@ -22,9 +22,13 @@ with no profile.
 How a JSON import writes (fresh ids, the importer as owner, stamped timestamps) and what each
 `EXPORT_VERSION` added: `src/features/plan/AGENTS.md`.
 Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
-(the note in `src/features/sync/AGENTS.md`). `README.md` is the presentation card only; this file and
-the nested `AGENTS.md` files it indexes hold the rules
-(the sync protocol's server half lives in the web repo's `docs/sync.md`).
+(the note in `src/features/sync/AGENTS.md`). Premium itself is a WORK IN PROGRESS (owner's call,
+2026-12-01): `/plan` says there is nothing to request yet and that its first test phase will be
+requested from there, with no email or web link to ask through — metri.info says the same. An
+account is deleted on request through metri.info's contact page only (`legal/content.ts`; never a
+public GitHub issue, which would show the account's email). `README.md` and `README.es.md` (each
+linking the other) are the presentation card only; this file and the nested `AGENTS.md` files it
+indexes hold the rules (the sync protocol's server half lives in the web repo's `docs/sync.md`).
 
 ## Where the rules live
 
@@ -170,25 +174,28 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   `const Screen = () => {}; export default Screen;`.
 - Imports via `@/` (src) and `@/assets/*`. SVGs import as components; `.sql` imports are wired in
   metro/babel config — don't remove that config.
-- **NativeWind tokens, never raw hex** in components: `ink-*`/`accent` come from ONE (dark)
-  table in `theme/tokens.ts` — the light scale and the system/light/dark picker were removed on
+- **NativeWind tokens, never raw hex** in components: `ink-*`/`accent` come from ONE (dark) table
+  in `theme/tokens.ts` — the light scale and the system/light/dark picker were removed on
   2026-10-20 (`settings.theme` is a retired key), so `useTheme()` carries no scheme; `ink-950`
-  stays constant; accent text = `text-accent`, accent fills = `bg-lime-400`; icon `color=` props use
-  `useTheme()` values, or `tokenHex` of a token: Tailwind's own reds the classes paint are listed
-  (`--red-500`, `--red-400`, held to Tailwind by `tokens.test.ts`) so a glyph is its label's red,
-  and Android's row ripple is `PRESS_RIPPLE`. `info` (sky) is the one informational tone — a per-side tag, "a load
-  detail is saved", the swap-variant glyph (alternatives exist) — never a selection or an active state, which stay lime. The sole hex
-  exceptions are `components/BarGraphic.tsx` (plate colours are the plate's identity, data
-  not theme: Olympic kg, and metri.info's lb rack picked by its required `unit` — a 25 lb plate
-  painted as a red 25 kg one named the wrong plate), `components/ui/share/palette.ts` (a share card is a PNG, always dark, never a
+  stays constant; accent text = `text-accent`, accent fills = `bg-lime-400`; icon `color=` props
+  use `useTheme()` values, or `tokenHex` of a token: Tailwind's own reds the classes paint are
+  listed (`--red-500`, `--red-400`, held to Tailwind by `tokens.test.ts`) so a glyph is its
+  label's red, and Android's row ripple is `PRESS_RIPPLE`. `info` (sky) is the one informational
+  tone — a per-side tag, "a load detail is saved", the swap-variant glyph (alternatives exist) —
+  never a selection or an active state, which stay lime. The sole hex exceptions are
+  `components/BarGraphic.tsx` (plate colours are the plate's identity, data not theme: Olympic kg,
+  and the colour-coded lb bumpers picked by its required `unit` — 55 red, 45 blue, 35 yellow, 25
+  green, 10 white, each the colour of the kg plate it stands in for, the 5 and 2.5 neutral change
+  plates; the 45 stands tallest, so a 55 draws at its height; metri.info's `CalcChart` paints the
+  same table), `components/ui/share/palette.ts` (a share card is a PNG, always dark, never a
   themed surface), `features/print/palette.ts` (a PDF is paper, always light) and
-  `features/plan/qr-colors.ts` (a QR code is black on white whatever the theme — a camera
-  needs the contrast). Nutrition's SERIES colours — a meal, a macro, water — are tokens too
-  (`--meal-*`, `--macro-*`, `--water` in `tokens.ts`, mapped once in `nutrition/colors.ts`,
-  owner's call 2026-12-01: a meal keeps one colour from Today to the week's split), Tailwind
-  stock tones that clear 3:1 on the card and never a state colour (lime, sky, red);
-  `colors.test.ts` holds them to it. Icons come from the `@/components/icons` Iconoir barrel — add by mapping
-  there, don't import `iconoir-react-native` in screens.
+  `features/plan/qr-colors.ts` (a QR code is black on white whatever the theme — a camera needs
+  the contrast). Nutrition's SERIES colours — a meal, a macro, water — are tokens too (`--meal-*`,
+  `--macro-*`, `--water` in `tokens.ts`, mapped once in `nutrition/colors.ts`, owner's call
+  2026-12-01: a meal keeps one colour from Today to the week's split), Tailwind stock tones that
+  clear 3:1 on the card and never a state colour (lime, sky, red); `colors.test.ts` holds them to
+  it. Icons come from the `@/components/icons` Iconoir barrel — add by mapping there, don't import
+  `iconoir-react-native` in screens.
 - **i18n**: flat dotted keys in `src/i18n/{en,es}.ts` — add to BOTH (tsc + `i18n:check` enforce).
 - **Server/technical strings never reach the UI.** A caught error shows a translated message and
   goes to `captureError` (`lib/telemetry.ts`); raw API text is EN-only and leaks internals.

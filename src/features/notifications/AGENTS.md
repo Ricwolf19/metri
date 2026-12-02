@@ -78,44 +78,46 @@ Read with the root `AGENTS.md`. The session these serve is in `src/features/trai
 
 ## Scheduled reminders
 
-- **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user tunes
-  but never extends. Each carries a `group` (`body` | `learning`, the settings sections) and a
-  `tuning` that decides its controls: `weekly` (the weekdays it fires on, at least
-  one, and one time of day), `daily-random` (nothing but on/off), `monthly` (how many times a
-  month, 1–4 — `timesPerMonthOf` — the day of the month of the first, 1–28 so no month skips it
-  — `monthDayOf` clamps a stored value — with the rest spread evenly over 28 days from it,
-  `monthDaysOf`: twice is the 1st and 15th, four times the 1st, 8th, 15th and 22nd — and one
-  time of day; one OS `MONTHLY` trigger per day). Every event defaults ON, like
-  the master switch (owner's call, 2026-12-01); the OS permission is still asked only when one is
-  first due. The weigh-in is `weekly`, Monday, Wednesday and Friday at 07:30 by default — three,
-  the weigh-ins a week the weekly average needs to be judged (owner's call, 2026-12-01) — and its
-  days are the lifter's own pick: starting a nutrition phase no longer moves them to its check-in
-  weekday; a config saved earlier keeps its own days. Body measurements is `monthly`, once on the 1st at
-  07:30 by default and up to four times a month (owner's call, 2026-12-01: the tape changes too
-  slowly to read between weigh-ins).
-  The notifications screen is one section per subject (owner's call, 2026-12-01: the screen read
-  as one undivided list): "All notifications" (the master switch), each `EVENT_GROUPS` entry
-  (`SectionLabel` + its hint), then "Phone calendar", which is no notification and outlives the
-  master switch. Every section heading is a `SectionLabel`; a control INSIDE a card is named by a
-  field label (the form fields' small mono caption), never a `SectionLabel`, which is a heading.
-  Titles are sentence case and never open on the lowercase brand ("Daily tip", not "metri tips"). The training-time reminder, the
+- **Notification events** (`features/notifications/events.ts`) are a fixed catalogue the user
+  tunes but never extends. Each carries a `group` (`body` | `learning`, the settings sections) and
+  a `tuning` that decides its controls: `weekly` (the weekdays it fires on, at least one, and one
+  time of day), `daily-random` (nothing but on/off), `monthly` (how many times a month, 1–4 —
+  `timesPerMonthOf` — the day the spread starts from, 1–28 so no month skips it — `monthDayOf`
+  clamps a stored value; named "Day of the month" while once and "Starting day" past that (owner's
+  call, 2026-12-01: it is not the month's first reminder) — with the rest spread evenly over 28
+  days from it, `monthDaysOf`: twice is the 1st and 15th, four times the 1st, 8th, 15th and 22nd,
+  twice from the 20th the 6th and 20th — and one time of day; one OS `MONTHLY` trigger per day).
+  Every event defaults ON, like the master switch (owner's call, 2026-12-01); the OS permission is
+  still asked only when one is first due. The weigh-in is `weekly`, Monday, Wednesday and Friday
+  at 07:30 by default — three, the weigh-ins a week the weekly average needs to be judged (owner's
+  call, 2026-12-01) — and its days are the lifter's own pick: starting a nutrition phase no longer
+  moves them to its check-in weekday; a config saved earlier keeps its own days. Body measurements
+  is `monthly`, once on the 1st at 07:30 by default and up to four times a month (owner's call,
+  2026-12-01: the tape changes too slowly to read between weigh-ins). The notifications screen is
+  one section per subject (owner's call, 2026-12-01: the screen read as one undivided list): "All
+  notifications" (the master switch), each `EVENT_GROUPS` entry (`SectionLabel` + its hint), then
+  "Phone calendar", which is no notification and outlives the master switch. Every section heading
+  is a `SectionLabel`; a control INSIDE a card is named by a field label (the form fields' small
+  mono caption), never a `SectionLabel`, which is a heading. Titles are sentence case and never
+  open on the lowercase brand ("Daily tip", not "metri tips"). The training-time reminder, the
   session check-in and the calorie nudge are RETIRED (owner's call, 2026-12-01: the calendar marks
   the days itself, so asking was inconsistent; the calorie nudge moved to Home's cards), and
-  nothing derives a reminder from the program any more. The tip is ONE a day at a random moment
-  of `TIP_WINDOW` (09:00–20:00), no count and no times to set (owner's call, 2026-12-01: tuning a
-  tip was more than it is worth): the moment is SEEDED by the date (`tipMinuteFor`), so every
+  nothing derives a reminder from the program any more. The tip is ONE a day at a random moment of
+  `TIP_WINDOW` (09:00–20:00), no count and no times to set (owner's call, 2026-12-01: tuning a tip
+  was more than it is worth): the moment is SEEDED by the date (`tipMinuteFor`), so every
   reconcile books a day where the last one did and nothing doubles or reshuffles, and since a
   repeating trigger would land at one time every week each day is a one-shot, `TIP_DAYS_AHEAD`
   (14) booked ahead from today (`upcomingTips`) — a lifter who stops opening metri stops getting
   tips. A launch books the run and so does the first return to the foreground of each day
   (`topUpNotificationEvents`, which never asks for the permission): a process can outlive a
-  fortnight, and the tips stopped while the lifter kept using the app. Consecutive days walk the rotating pool in `tips.ts` (`tipForDate`), so both locale pools
-  must hold at least `TIP_DAYS_AHEAD` entries, in the same order (`tips.test.ts` enforces it).
-  The reconciler **records each OS id as it is created** (an id it forgets can
-  never be cancelled again) and runs **one at a time** — two overlapping reconciles cancel ids
-  the other has not stored yet. **Removing an event means adding its id to `RETIRED_EVENT_IDS`** — the OS keeps
-  firing notifications the catalogue no longer knows how to cancel. Budget matters: iOS caps a
-  process at 64 pending requests, and tips alone take `TIP_DAYS_AHEAD`.
+  fortnight, and the tips stopped while the lifter kept using the app. Consecutive days walk the
+  rotating pool in `tips.ts` (`tipForDate`), so both locale pools must hold at least
+  `TIP_DAYS_AHEAD` entries, in the same order (`tips.test.ts` enforces it). The reconciler
+  **records each OS id as it is created** (an id it forgets can never be cancelled again) and runs
+  **one at a time** — two overlapping reconciles cancel ids the other has not stored yet.
+  **Removing an event means adding its id to `RETIRED_EVENT_IDS`** — the OS keeps firing
+  notifications the catalogue no longer knows how to cancel. Budget matters: iOS caps a process at
+  64 pending requests, and tips alone take `TIP_DAYS_AHEAD`.
 
 ## Notification taps
 

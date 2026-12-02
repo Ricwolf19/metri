@@ -136,21 +136,24 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   A `Select` or `TagPicker` is named by its `label` (`Select` takes `accessibilityLabel` when a
   section label names it) and speaks its choice with it ("Equipment: Barbell").
 - **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
-  2026-12-01: metri.info's calculator field, ported): the label on the left with the value and
-  its unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
-  disabled at the ends) and a slider under it — a 10 dp ink track, a lime fill, a white thumb in
-  a lime ring. ± moves by `step` from wherever the value is — the number being typed, if any, and
+  2026-12-01: metri.info's calculator field, ported): the label on the left with the value and its
+  unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
+  disabled at the ends) and a slider under it — a 10 dp ink track, a lime fill, a white thumb in a
+  lime ring. ± moves by `step` from wherever the value is — the number being typed, if any, and
   its ends follow it; the slider snaps to the step counted from `min` (Radix's rule); a typed
   number stays a draft until blur, then lands rounded to two decimals and clamped (`parseDecimal`
-  reads either separator), and a field left as it was reports nothing (a measured field turns
-  what it shows back to kg or cm, so an unchanged 154.32 lb rewrote its 70 kg) — the maths is `range-math.ts`,
-  tested on vitest. The slider is gesture-handler + reanimated, no native dependency: a tap or a
-  sideways drag picks on the UI thread and reports a value only when the step changes, a
-  vertical drag fails so the screen scrolls, and its resting place is laid out in PERCENTAGES
-  from the value, so it draws right on the first frame with nothing measured or running (the
-  measured width only turns a touch into a value). A screen reader hears one `adjustable`
-  control (the label, the value with its unit, `increment` / `decrement` a step) and the two
-  buttons.
+  reads either separator) — never silently: a clamp writes metri.info's "Enter a value from {min}
+  to {max}." under the field (`input.outOfRange`, the ends with the unit in the lifter's number
+  style) and `announce`s it once, until the next valid edit (a ±, the slider, a number typed in
+  range, a value set from outside; `typedInRange`) — and a field left as it was reports nothing (a
+  measured field turns what it shows back to kg or cm, so an unchanged 154.32 lb rewrote its 70
+  kg) — the maths is `range-math.ts`, tested on vitest. The slider is gesture-handler +
+  reanimated, no native dependency: a tap or a sideways drag picks on the UI thread and reports a
+  value only when the step changes, a vertical drag fails so the screen scrolls, and its resting
+  place is laid out in PERCENTAGES from the value, so it draws right on the first frame with
+  nothing measured or running (the measured width only turns a touch into a value). A screen
+  reader hears one `adjustable` control (the label, the value with its unit, `increment` /
+  `decrement` a step) and the two buttons.
 - **Touch feedback** (root: `lib/haptics.ts`, a named cue). Android plays through `performAndroidHapticsAsync`
   (`View.performHapticFeedback`), which follows the system's own touch-feedback switch — so there
   is NO in-app setting — and needs no VIBRATE permission; the richer constants exist only from
