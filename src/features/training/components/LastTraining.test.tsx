@@ -55,7 +55,7 @@ describe('LastTraining', () => {
     await renderWithProviders(
       <LastTraining previous={previous({ name: '', orderIndex: 0 })} unit="kg" effortMode="rir" />,
     );
-    expect(screen.getByText(/^Último entreno · fase-1 · \S/)).toBeTruthy();
+    expect(screen.getByText(/^La última vez · fase-1 · \S/)).toBeTruthy();
   });
 
   // Another plan's "Phase 3" read as this plan's phase 3: from another enrollment
@@ -74,7 +74,7 @@ describe('LastTraining', () => {
     await renderWithProviders(
       <LastTraining previous={previous(null, true)} unit="kg" effortMode="rir" />,
     );
-    expect(screen.getByText(/^Último entreno · plan anterior · [^·]+$/)).toBeTruthy();
+    expect(screen.getByText(/^La última vez · plan anterior · [^·]+$/)).toBeTruthy();
   });
 
   it('from the session’s own phase it says only when', async () => {
