@@ -64,11 +64,11 @@ export const PREFILL: Partial<Record<CalcId, Record<string, FactKey>>> = {
 };
 
 /**
- * The precision a number field commits at (`RangeField` rounds to 0.01), in
- * the unit it shows. The web snaps a fact to the field's step because its
- * sliders live on that grid; the app's field takes any value in range (only its
- * slider snaps), so a tape of 71.3 cm stays 71.3 — snapping it to a step would make this
- * calculator disagree with the check-in's Navy estimate (C1).
+ * The precision a number field commits at (`RangeField` rounds to 0.01). The
+ * web snaps a fact to the field's step because its sliders live on that grid;
+ * the app's field takes any value in range (only its slider snaps), so a tape
+ * of 71.3 cm stays 71.3 — snapping it to a step would make this calculator
+ * disagree with the check-in's Navy estimate (C1).
  */
 const toFieldPrecision = (value: number) => Math.round(value * 100) / 100;
 
@@ -76,10 +76,15 @@ const toFieldPrecision = (value: number) => Math.round(value * 100) / 100;
 const seedOf = (field: CalcField, fact: number | string, units: CalcUnits) => {
   if (field.kind === 'select') return field.options.some((o) => o.value === fact) ? fact : null;
   if (typeof fact !== 'number' || !Number.isFinite(fact)) return null;
-  // Judged and rounded as the field shows it: 80 kg opens an lb field on 176.37.
+  // Judged as the field shows it: 80 kg opens an lb field on 176.37.
+  const scale = scaleOf(field, units);
   const shown = toFieldPrecision(shownValue(field, fact, units));
-  const { min, max } = scaleOf(field, units);
-  return shown >= min && shown <= max ? metricValue(field, shown, units) : null;
+  if (shown < scale.min || shown > scale.max) return null;
+  // In lb or inches the field never shows the number the maths reads, so it holds
+  // the fact itself. Taken back from the inch field's cent, a 30 cm neck and a
+  // 74.8 cm waist read 14.7 % where the check-in said 14.6 (C1); rounded to the
+  // kg's cent, a run kept from 177 lb reopened on 177.01.
+  return scale.unit === 'lb' || scale.unit === 'in' ? fact : shown;
 };
 
 /** Seed `values` (metric) from the lifter's facts (metric too). A fact only

@@ -9,10 +9,10 @@ import { lbkgConfig } from './configs/units';
 import { waterTarget } from '@/features/nutrition/water';
 
 import { buildCalcFacts, type SavedCalc } from './facts';
-import { bodyFatNavy } from './math';
+import { KG_PER_LB, bodyFatNavy } from './math';
 import { type CalcUnits, shownValue, valuesIn } from './measures';
 import { applyFactsToValues, type CalcFacts, initialCalcValues, PREFILL } from './prefill';
-import type { CalcConfig, CalcId, NumberField } from './types';
+import type { CalcConfig, CalcId, CalcValues, NumberField } from './types';
 
 const KG: CalcUnits = { body: 'kg', equipment: 'kg' };
 
@@ -226,6 +226,40 @@ describe('a run kept in kg, opened in lb', () => {
     expect(tdeeConfig.compute(lb, fmt, LB)?.primaryValue).toBe(
       tdeeConfig.compute(initialCalcValues(tdeeConfig, facts, KG), fmt, KG)?.primaryValue,
     );
+  });
+
+  // C1 in inches: taken back from the inch field's cent, this neck and waist read 14.7 %
+  // where the check-in's estimate of the same tape said 14.6.
+  it('agrees with the check-in on a tape shown in inches', () => {
+    const tape = { sex: 'male', heightCm: 178.3, neckCm: 30, waistCm: 74.8 };
+    const values = initialCalcValues(bodyfat, { ...FACTS, ...tape }, LB);
+    expect(values).toMatchObject({ height: 178.3, neck: 30, waist: 74.8 });
+    expect(shownValue(field(bodyfat, 'waist'), Number(values.waist), LB)).toBe(29.45);
+    const checkin = bodyFatNavy({
+      sex: 'male',
+      heightCm: tape.heightCm,
+      neckCm: tape.neckCm,
+      waistCm: tape.waistCm,
+      hipCm: 0,
+    });
+    expect(bodyfat.compute(values, fmt, LB)?.primaryValue).toBe(fmt(checkin));
+  });
+
+  // Rounded to the kg's cent on the way back in, a run kept from 177 lb reopened on 177.01.
+  it('reopens a run kept in pounds on the pounds it was kept at', () => {
+    const inputs = { ...(tdee.inputs as CalcValues), weight: 177 * KG_PER_LB };
+    const typed = valuesIn(tdeeConfig, inputs, LB);
+    const reopened = initialCalcValues(
+      tdeeConfig,
+      buildCalcFacts({
+        profile: null,
+        logs: { weightKg: null, bodyFatPct: null, tape: {}, goal: null },
+        saved: [{ ...tdee, inputs: typed }],
+        now: NOW,
+      }),
+      LB,
+    );
+    expect(shownValue(field(tdeeConfig, 'weight'), Number(reopened.weight), LB)).toBe(177);
   });
 
   it('keeps an lb run in kg, so the water card reads the target it set', () => {
