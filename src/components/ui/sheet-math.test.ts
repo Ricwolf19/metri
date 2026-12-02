@@ -4,13 +4,16 @@ import {
   FIT_CAP,
   MIN_LIMIT,
   computeStops,
+  isExpanded,
   keyboardCover,
   keyboardLift,
   keyboardLimit,
+  nearestStop,
   pct,
   scrimOpacity,
   sheetSize,
   sheetTranslate,
+  toggleTarget,
 } from './sheet-math';
 
 const WINDOW = 1000;
@@ -28,11 +31,23 @@ describe('pct', () => {
 });
 
 describe('computeStops', () => {
-  it('dedupes and sorts explicit stops', () => {
+  // The header's ^ means "full screen" on every sheet that can grow: a picker's
+  // 92 % stopped short of it, with the screen behind showing above.
+  it('dedupes and sorts explicit stops, the top one taken to full height', () => {
     const b = computeStops(['92%', '50%', '50%'], WINDOW, true, true, CEILING);
-    expect(b.stops).toEqual([500, 920]);
+    expect(b.stops).toEqual([500, CEILING]);
     expect(b.min).toBe(500);
-    expect(b.max).toBe(920);
+    expect(b.max).toBe(CEILING);
+  });
+
+  it('keeps the stops between the first and the top as written', () => {
+    const b = computeStops(['30%', '60%', '80%'], WINDOW, true, true, CEILING);
+    expect(b.stops).toEqual([300, 600, CEILING]);
+  });
+
+  it('never grows a sheet with a single stop', () => {
+    const b = computeStops(['92%'], WINDOW, true, true, CEILING);
+    expect(b).toEqual({ min: 920, max: 920, stops: [920] });
   });
 
   it('caps every stop at the ceiling', () => {
@@ -150,5 +165,42 @@ describe('scrimOpacity', () => {
   it('clears as a drag pulls the open sheet away', () => {
     expect(scrimOpacity(1, 150, 300, 0.6)).toBeCloseTo(0.3);
     expect(scrimOpacity(1, 600, 300, 0.6)).toBe(0);
+  });
+});
+
+describe('toggleTarget', () => {
+  const bounds = { min: 500, max: CEILING, stops: [500, CEILING] };
+
+  it('takes a sheet at its first stop to full height, and a full one back', () => {
+    expect(toggleTarget(500, bounds)).toBe(CEILING);
+    expect(toggleTarget(CEILING, bounds)).toBe(500);
+  });
+
+  // A drag on the header may leave the sheet between stops: the chevron reads
+  // where it is, not where it was sent last.
+  it('reads where the sheet is after a drag', () => {
+    expect(toggleTarget(600, bounds)).toBe(CEILING);
+    expect(toggleTarget(800, bounds)).toBe(500);
+  });
+});
+
+describe('isExpanded', () => {
+  const bounds = { min: 500, max: CEILING, stops: [500, CEILING] };
+
+  it('points the chevron down only in the upper half of the range', () => {
+    expect(isExpanded(CEILING, bounds)).toBe(true);
+    expect(isExpanded(500, bounds)).toBe(false);
+  });
+
+  it('never reads a sheet with one stop as expanded', () => {
+    expect(isExpanded(500, { min: 500, max: 500, stops: [500] })).toBe(false);
+  });
+});
+
+describe('nearestStop', () => {
+  it('rests a drag on the stop nearest where it was let go', () => {
+    expect(nearestStop(560, [500, CEILING])).toBe(500);
+    expect(nearestStop(800, [500, CEILING])).toBe(CEILING);
+    expect(nearestStop(100, [500, CEILING])).toBe(500);
   });
 });

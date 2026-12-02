@@ -12,7 +12,7 @@ export type Bounds = { min: number; max: number; stops: number[] };
  * below the fold on first open (the plate calculator's Cancel / Apply). */
 export const FIT_CAP = 0.92;
 
-/** The least height the keyboard may squeeze a sheet to: the handle plus a
+/** The least height the keyboard may squeeze a sheet to: the header plus a
  * couple of rows, so a field stays reachable above a tall keyboard. */
 export const MIN_LIMIT = 160;
 
@@ -24,9 +24,13 @@ export const pct = (stop: string): number => Math.min(1, Math.max(0.2, parseFloa
  * cap alone (one stop: the sheet already hugs its content up to it).
  *
  * Taller stops are only offered once the content is known to overflow the
- * first one: the sheet sizes to its content, so on a short list dragging up
- * would stretch nothing. Gating here is what keeps the handle's
- * tap-to-toggle honest.
+ * first one: the sheet sizes to its content, so on a short list growing would
+ * stretch nothing. Gating here is what keeps the header's chevron honest — it
+ * shows only when there is something to grow into.
+ *
+ * The top stop of a sheet that can grow is FULL height, `ceiling` (the status
+ * bar's edge), whatever percentage the caller wrote for it: the chevron's ^
+ * means "full screen" on every sheet (owner's call, 2026-12-02).
  */
 export const computeStops = (
   snapPoints: string[] | undefined,
@@ -42,8 +46,32 @@ export const computeStops = (
       )
     : [cap(Math.round(windowHeight * FIT_CAP))];
   const min = stops[0];
-  if (!expandable || !overflows) return { min, max: min, stops: [min] };
-  return { min, max: stops[stops.length - 1], stops };
+  if (!expandable || !overflows || stops.length < 2) return { min, max: min, stops: [min] };
+  return { min, max: ceiling, stops: [...stops.slice(0, -1), ceiling] };
+};
+
+/**
+ * Where the header's chevron sends the sheet: down to the first stop from the
+ * upper half of its range, else up to full height. Read from where the sheet
+ * IS, so a drag on the header that left it anywhere still toggles the right way.
+ */
+export const toggleTarget = (limit: number, { min, max }: Bounds): number => {
+  'worklet';
+  return limit > (min + max) / 2 ? min : max;
+};
+
+/** Whether a resting height reads as expanded — the chevron then points down. */
+export const isExpanded = (limit: number, { min, max }: Bounds): boolean => {
+  'worklet';
+  return max > min && limit > (min + max) / 2;
+};
+
+/** The stop nearest a height: where a drag on the header comes to rest. */
+export const nearestStop = (height: number, stops: number[]): number => {
+  'worklet';
+  let target = stops[0];
+  for (const s of stops) if (Math.abs(s - height) < Math.abs(target - height)) target = s;
+  return target;
 };
 
 /**

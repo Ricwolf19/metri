@@ -145,6 +145,99 @@ describe('Sheet bottom', () => {
   });
 });
 
+/** The sheet's own surface as a host, to report the height it took. */
+const sheetHost = () => hosts((n) => typeof flat(n.props.style).maxHeight === 'number')[0];
+
+/** The sheet lays out as tall as its first stop: its content runs past it. */
+const overflow = async () => {
+  await fireEvent(sheetHost() as never, 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 2000 } },
+  });
+};
+
+describe('Sheet header', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  // Owner's call, 2026-12-02: an X in the corner, not a grip to drag.
+  it('closes from the X in its corner, after the fall', async () => {
+    jest.useFakeTimers();
+    const onClose = jest.fn();
+    await open(
+      <Sheet visible onClose={onClose}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    // The scrim behind is a "Close" button too: the X is the header's, the last one.
+    const x = screen.getAllByRole('button', { name: 'Close' }).at(-1);
+    await fireEvent.press(x as never);
+    // It plays the fall first, then hands the close to the parent.
+    expect(onClose).not.toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('heads itself with its title, beside the X', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} title="Sync">
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    expect(screen.getByRole('header', { name: 'Sync' })).toBeTruthy();
+  });
+
+  it('offers no size toggle on a sheet with one stop', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await overflow();
+    expect(screen.queryByRole('button', { name: 'Expand to full screen' })).toBeNull();
+  });
+
+  // A short list in a picker has nothing to grow into: the chevron would stretch nothing.
+  it('offers the toggle only once the content runs past the first stop', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '92%']}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    expect(screen.queryByRole('button', { name: 'Expand to full screen' })).toBeNull();
+    await overflow();
+    expect(screen.getByRole('button', { name: 'Expand to full screen' })).toBeTruthy();
+  });
+
+  // Where it lands is `computeStops` / `toggleTarget` (sheet-math.test.ts): the
+  // mocked shared values here are fresh on every render, so the chevron's
+  // direction is what this checks.
+  it('points the chevron up to expand and down to collapse back', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '92%']}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await overflow();
+    await fireEvent.press(screen.getByRole('button', { name: 'Expand to full screen' }));
+    expect(screen.queryByRole('button', { name: 'Expand to full screen' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Collapse' }));
+    expect(screen.getByRole('button', { name: 'Expand to full screen' })).toBeTruthy();
+  });
+
+  it('never grows when it is not expandable', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '92%']} expandable={false}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await overflow();
+    expect(screen.queryByRole('button', { name: 'Expand to full screen' })).toBeNull();
+  });
+});
+
 describe('Sheet and the keyboard of the screen behind it', () => {
   afterEach(() => {
     jest.useRealTimers();

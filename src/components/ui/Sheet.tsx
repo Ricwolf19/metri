@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
+import { Modal, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
@@ -13,21 +13,29 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChevronDownIcon, ChevronUpIcon, XIcon } from '@/components/icons';
 import { useT } from '@/i18n';
+import { tokenHex } from '@/theme/tokens';
 
+import { SHEET_GUTTER, TIGHT_GUTTER } from './gutter';
+import { IconButton } from './IconButton';
 import { Scrim } from './Scrim';
 import { SheetBottomProvider } from './sheet-bottom';
 import { holdSheetOpen } from './sheet-open';
 import {
   computeStops,
+  isExpanded,
   keyboardCover,
   keyboardLift,
+  nearestStop,
   scrimOpacity,
   sheetSize,
   sheetTranslate,
+  toggleTarget,
   type Bounds,
 } from './sheet-math';
 import { OnSurface } from './surface';
+import { CONTROL_FONT_SCALE } from './typography';
 
 type Props = {
   visible: boolean;
@@ -39,13 +47,21 @@ type Props = {
    */
   children: React.ReactNode;
   /**
+   * What the sheet is, drawn in its header on the left of the close button
+   * (and the size toggle). Optional: a sheet that heads its own body keeps
+   * doing so, under the header.
+   */
+  title?: string;
+  /**
    * Explicit height stops as window percentages, e.g. `['55%', '92%']`. Omit for
    * the default: the sheet takes its CONTENT's height, up to nearly full screen.
    */
   snapPoints?: string[];
   /**
-   * Whether the handle can be dragged/tapped up to the last snap point. Only
-   * meaningful with `snapPoints`: a content-sized sheet has a single stop.
+   * Whether a sheet with two or more `snapPoints` may grow past the first: the
+   * header's chevron then takes it to FULL height (up to the status bar —
+   * the last stop always reads as full) and back. Only meaningful with
+   * `snapPoints`: a content-sized sheet has a single stop.
    */
   expandable?: boolean;
   /**
@@ -70,7 +86,8 @@ const SCRIM_OPACITY = 0.6;
 const CLOSE_RATIO = 0.25;
 const FLING_VELOCITY = 900;
 const EASE_OUT = Easing.out(Easing.cubic);
-const HANDLE_WIDTH = 40;
+/** The header's glyphs, as the top bar's (`explore.tsx`, `docs/[id].tsx`). */
+const GLYPH = tokenHex('--ink-100');
 
 // Shared-value writes stay in module-scope factories (AGENTS.md#architecture-invariants).
 // `limit` is the sheet's MAX height: short content renders shorter than it and the
@@ -87,6 +104,8 @@ const makeController = (
   /** When the running fall comes to rest, so a second close path waits it out. */
   let restsAt = 0;
   let onClose = () => {};
+  /** Told where a resize lands (the chevron, or a drag on the header), so the chevron points the right way. */
+  let onResize = (_expanded: boolean) => {};
   // Every close path ends here: `shown` rests at 0, so the next mount's first
   // frame is below the edge.
   const fall = () => {
@@ -98,6 +117,13 @@ const makeController = (
   return {
     setOnClose: (next: () => void) => {
       onClose = next;
+    },
+    setOnResize: (next: (expanded: boolean) => void) => {
+      onResize = next;
+    },
+    /** A resize came to rest: the pan reports here through `runOnJS`. */
+    resized: (expanded: boolean) => {
+      onResize(expanded);
     },
     setBounds: (next: Bounds) => {
       bounds.value = next;
@@ -129,16 +155,20 @@ const makeController = (
       if (!closing) fall();
       return afterFall(unmount);
     },
+    /** The header's chevron: full height from below the middle, else back to the first stop. */
     toggle: () => {
-      const { min, max } = bounds.value;
-      const target = limit.value > (min + max) / 2 ? min : max;
+      const target = toggleTarget(limit.value, bounds.value);
+      // A timing, never a spring; `withTiming` follows the system's reduced
+      // motion (`ReduceMotion.System`), landing at once when it is on.
       limit.value = withTiming(target, { duration: SNAP_MS, easing: EASE_OUT });
+      onResize(isExpanded(target, bounds.value));
     },
   };
 };
 
-// Pan on the handle: up/down resizes between the stops, below the sheet's own
-// height it follows the finger and a long enough pull (or a fling) closes it.
+// Pan on the header, the secondary gesture beside its buttons: up/down resizes
+// between the stops, below the sheet's own height it follows the finger and a
+// long enough pull (or a fling) closes it.
 const makePan = (
   limit: SharedValue<number>,
   drag: SharedValue<number>,
@@ -146,9 +176,10 @@ const makePan = (
   startLimit: SharedValue<number>,
   sheetHeight: SharedValue<number>,
   requestClose: () => void,
+  resized: (expanded: boolean) => void,
 ) =>
   Gesture.Pan()
-    // Leave short movements to the handle's own press.
+    // Leave short movements to the header's buttons.
     .activeOffsetY([-8, 8])
     .onStart(() => {
       startLimit.value = limit.value;
@@ -173,16 +204,19 @@ const makePan = (
       }
       drag.value = withTiming(0, { duration: SNAP_MS, easing: EASE_OUT });
       // Snap to the nearest stop, nudged by the fling direction.
-      const biased = limit.value - e.velocityY * 0.08;
-      let target = stops[0];
-      for (const s of stops) if (Math.abs(s - biased) < Math.abs(target - biased)) target = s;
+      const target = nearestStop(limit.value - e.velocityY * 0.08, stops);
       limit.value = withTiming(target, { duration: SNAP_MS, easing: EASE_OUT });
+      runOnJS(resized)(isExpanded(target, bounds.value));
     });
 
 /**
  * The one bottom-sheet primitive, on a plain RN `Modal` so it opens every time on
- * every device: scrim fade + timing rise (no spring), drag the handle to resize
- * or pull it down to close; scrim tap, handle tap and hardware back close too.
+ * every device: scrim fade + timing rise (no spring). Every sheet heads itself
+ * with ONE header row — its optional `title` on the left, an X on the right
+ * (owner's call, 2026-12-02: buttons, not a grip to drag) — and a sheet with
+ * room to grow adds a chevron beside the X: ^ takes it to full height, v back
+ * to its first stop. The X, the scrim and hardware back close it; pulling the
+ * header down closes it too, and dragging it resizes, as secondary gestures.
  *
  * By default the sheet is **content-sized** — a five-option picker is five options
  * tall, a form shows every field and its buttons — up to nearly the full
@@ -207,6 +241,7 @@ export const Sheet = ({
   visible,
   onClose,
   children,
+  title,
   snapPoints,
   expandable = true,
   fill = false,
@@ -214,8 +249,8 @@ export const Sheet = ({
   const t = useT();
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  /** A full-height sheet still stops below the status bar. */
-  const ceiling = windowHeight - insets.top - 8;
+  /** Full height: up to the status bar, never under it. */
+  const ceiling = windowHeight - insets.top;
   /**
    * The open boundary, derived during render from a `visible` flip (the React
    * "adjust state on prop change" shape — not a layout measurement, so no
@@ -252,6 +287,13 @@ export const Sheet = ({
   const overflows = latch.gen === gen ? latch.overflows : false;
   const bounded = computeStops(snapPoints, windowHeight, expandable, overflows, ceiling);
   const resizable = bounded.stops.length > 1;
+  /**
+   * Where the last resize left the sheet, for the chevron's direction. It too
+   * belongs to one OPEN (every open rises at the first stop), so it is keyed on
+   * the open counter like the latch, and set only by a resize — never an effect.
+   */
+  const [size, setSize] = useState({ gen, expanded: false });
+  const expanded = resizable && size.gen === gen && size.expanded;
 
   const limit = useSharedValue(bounded.min);
   // Starts CLOSED: `Animated.View` paints its first frame from the shared
@@ -272,11 +314,17 @@ export const Sheet = ({
   // (`app/_layout.tsx`).
   const { height: kb, progress: kbProgress } = useReanimatedKeyboardAnimation();
   const [ctl] = useState(() => makeController(limit, shown, drag, bounds, sheetHeight));
-  const [pan] = useState(() => makePan(limit, drag, bounds, startLimit, sheetHeight, ctl.close));
+  const [pan] = useState(() =>
+    makePan(limit, drag, bounds, startLimit, sheetHeight, ctl.close, ctl.resized),
+  );
 
   useEffect(() => {
     ctl.setOnClose(onClose);
   }, [ctl, onClose]);
+
+  useEffect(() => {
+    ctl.setOnResize((next) => setSize({ gen, expanded: next }));
+  }, [ctl, gen]);
 
   useEffect(() => {
     ctl.setBounds(computeStops(snapPoints, windowHeight, expandable, overflows, ceiling));
@@ -326,10 +374,7 @@ export const Sheet = ({
   const covered = useDerivedValue(() => keyboardCover(bottomInset, kbProgress.value));
   const bottom = useMemo(() => ({ inset: bottomInset, covered }), [bottomInset, covered]);
 
-  const onHandlePress = () => {
-    if (resizable) ctl.toggle();
-    else ctl.close();
-  };
+  const Chevron = expanded ? ChevronDownIcon : ChevronUpIcon;
 
   return (
     <Modal
@@ -368,18 +413,43 @@ export const Sheet = ({
           style={[{ paddingBottom: insets.bottom }, sheetStyle]}
           className="overflow-hidden rounded-t-[28px] border-t border-ink-700 bg-ink-900"
         >
+          {/* The header: what the sheet is, and its buttons in the corner — the
+              X always, the chevron once there is room to grow. Buttons, not a
+              grip: dragging was the hard way (owner's call, 2026-12-02), so the
+              pan on this row stays only as a secondary gesture. The body's
+              gutter on the left, so a title lines up with the body under it. */}
           <GestureDetector gesture={pan}>
-            <Pressable
-              onPress={onHandlePress}
-              accessibilityRole="button"
-              accessibilityLabel={resizable ? t('sheet.resize') : t('common.close')}
-              hitSlop={10}
-              className="items-center pb-3 pt-3"
+            <View
+              style={{ paddingLeft: SHEET_GUTTER, paddingRight: TIGHT_GUTTER }}
+              className="flex-row items-center gap-3 pb-1 pt-3"
             >
-              {/* Always lime, never animated: the sweep it used to play on open
-                  was one more thing drawing during the rise. */}
-              <View style={{ width: HANDLE_WIDTH }} className="h-1 rounded-full bg-brand" />
-            </Pressable>
+              <View className="min-w-0 flex-1">
+                {title ? (
+                  <Text
+                    numberOfLines={2}
+                    maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                    accessibilityRole="header"
+                    className="text-lg font-sans-bold text-ink-50"
+                  >
+                    {title}
+                  </Text>
+                ) : null}
+              </View>
+              <View className="shrink-0 flex-row items-center gap-3">
+                {resizable ? (
+                  <IconButton
+                    icon={<Chevron color={GLYPH} size={18} />}
+                    onPress={ctl.toggle}
+                    accessibilityLabel={expanded ? t('sheet.collapse') : t('sheet.expand')}
+                  />
+                ) : null}
+                <IconButton
+                  icon={<XIcon color={GLYPH} size={18} />}
+                  onPress={ctl.close}
+                  accessibilityLabel={t('common.close')}
+                />
+              </View>
+            </View>
           </GestureDetector>
           {/* A sheet opened from inside a card is still drawn on ink-900. */}
           <OnSurface surface="base">
