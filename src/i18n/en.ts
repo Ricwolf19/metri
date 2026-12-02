@@ -28,6 +28,7 @@ export const en = {
   'input.hide': 'Hide',
   'input.showPassword': 'Show password',
   'input.hidePassword': 'Hide password',
+  'input.outOfRange': 'Enter a value from {min} to {max}.',
   'topbar.howTo': 'How to use',
   'topbar.sync': 'Sync status',
   'topbar.syncState': 'Sync status: {state}',

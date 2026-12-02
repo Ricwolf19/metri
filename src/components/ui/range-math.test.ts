@@ -5,6 +5,7 @@ import {
   fractionOf,
   snapToRange,
   stepFrom,
+  typedInRange,
   typedValue,
   valueAt,
   type Range,
@@ -112,5 +113,28 @@ describe('typedValue', () => {
 
   it('holds a typed value inside the range with clampTo', () => {
     expect(clampTo(-4, RATE)).toBe(0.1);
+  });
+});
+
+// A clamped number says why it changed (metri.info's "Enter a value from … to …").
+describe('typedInRange', () => {
+  it('says whether a typed number stays as typed', () => {
+    expect(typedInRange('80,5', WEIGHT)).toBe(true);
+    expect(typedInRange('25', WEIGHT)).toBe(true);
+    expect(typedInRange('350', WEIGHT)).toBe(true);
+    expect(typedInRange('9999', WEIGHT)).toBe(false);
+    expect(typedInRange('3', WEIGHT)).toBe(false);
+  });
+
+  it('reads the number as it commits, to the cent', () => {
+    // 350.004 commits as 350: nothing to say.
+    expect(typedInRange('350.004', WEIGHT)).toBe(true);
+    expect(typedInRange('350.01', WEIGHT)).toBe(false);
+  });
+
+  it('says nothing of nothing readable', () => {
+    expect(typedInRange('', WEIGHT)).toBeNull();
+    expect(typedInRange('abc', WEIGHT)).toBeNull();
+    expect(typedInRange(null, WEIGHT)).toBeNull();
   });
 });

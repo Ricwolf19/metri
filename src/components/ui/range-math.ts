@@ -68,13 +68,29 @@ const settle = (n: number, step: number): number => trimFloat(n, Math.max(2, dec
 export const stepFrom = (value: number, direction: 1 | -1, range: Range): number =>
   clampTo(settle(value + direction * range.step, range.step), range);
 
+/** A typed number as it commits, before the range holds it: either decimal separator, to the
+ * cent. Nothing readable (an empty field, "abc") is null. */
+const typedNumber = (text: string | null): number | null => {
+  const typed = text === null ? null : parseDecimal(text);
+  return typed === null ? null : Math.round(typed * 100) / 100;
+};
+
 /**
  * A typed number committed (on blur, or before a ± step): read with either
  * decimal separator, rounded to two decimals and held inside the range. Nothing
  * readable (an empty field, "abc") keeps `fallback`, the value before typing.
  */
 export const typedValue = (text: string | null, fallback: number, range: Range): number => {
-  if (text === null) return fallback;
-  const typed = parseDecimal(text);
-  return typed === null ? fallback : clampTo(Math.round(typed * 100) / 100, range);
+  const typed = typedNumber(text);
+  return typed === null ? fallback : clampTo(typed, range);
+};
+
+/**
+ * Whether a typed number lies in the range as it commits: false when committing
+ * it moves it to an end (9999 on a range to 350 lands on 350), null when nothing
+ * readable was typed.
+ */
+export const typedInRange = (text: string | null, range: Range): boolean | null => {
+  const typed = typedNumber(text);
+  return typed === null ? null : typed >= range.min && typed <= range.max;
 };

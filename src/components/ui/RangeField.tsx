@@ -10,13 +10,22 @@ import Animated, {
 
 import { MinusIcon, PlusIcon } from '@/components/icons';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { formatNumber } from '@/lib/numbers';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { tokenHex } from '@/theme/tokens';
 
 import { Input } from './Input';
-import { fractionOf, snapToRange, stepFrom, typedValue, valueAt, type Range } from './range-math';
+import {
+  fractionOf,
+  snapToRange,
+  stepFrom,
+  typedInRange,
+  typedValue,
+  valueAt,
+  type Range,
+} from './range-math';
 import { CONTROL_FONT_SCALE } from './typography';
 
 /** The web slider's geometry (`components/ui/slider.tsx`): a 10 px track, a 24 px thumb. */
@@ -188,9 +197,11 @@ type Props = {
  * typed number (either decimal separator) stays a draft until the field loses
  * focus, then lands rounded to two decimals and clamped to the range — so a
  * result never recomputes under the thumb mid-typing — unless the ±, the slider
- * or a value set from outside replaces it first. A screen reader hears one
- * adjustable control (its name, the value with its unit, a swipe per step) and
- * two 44 dp step buttons; numbers are written in the lifter's style.
+ * or a value set from outside replaces it first. A clamped number says why it
+ * changed, as metri.info does ("Enter a value from 25 kg to 350 kg."): under the
+ * field and once to a screen reader, until the next valid edit. A screen reader
+ * hears one adjustable control (its name, the value with its unit, a swipe per
+ * step) and two 44 dp step buttons; numbers are written in the lifter's style.
  */
 export const RangeField = ({
   label,
@@ -206,6 +217,9 @@ export const RangeField = ({
   const { num } = useNumberFormat();
   const range = useMemo(() => ({ min, max, step }), [min, max, step]);
   const [draft, setDraft] = useState<string | null>(null);
+  // The value a typed number was clamped to, while the field says why it changed: a ±, the
+  // slider, a number typed in range or a value moved from outside (a chip) clears it.
+  const [clamped, setClamped] = useState<number | null>(null);
   // A value set from outside while a number is being typed (a quick-value chip keeps the field
   // focused) replaces the draft: left in place, the blur wrote the typed number back over it.
   // `Object.is`, so a NaN from a caller is the same value twice, not a render loop.
@@ -213,12 +227,17 @@ export const RangeField = ({
   if (!Object.is(value, held)) {
     setHeld(value);
     setDraft(null);
+    // The clamp's own report lands here too, and keeps the caption.
+    if (clamped !== null && !Object.is(value, clamped)) setClamped(null);
   }
 
   const machine = formatNumber(value);
-  const shown = num(value, { maxDecimals: 2 });
-  const spoken = unit ? `${shown} ${unit}` : shown;
+  const written = (n: number) => num(n, { maxDecimals: 2 });
+  const withUnit = (n: number) => (unit ? `${written(n)} ${unit}` : written(n));
+  const shown = written(value);
+  const spoken = withUnit(value);
   const named = unit ? `${label} (${unit})` : label;
+  const outOfRange = t('input.outOfRange', { min: withUnit(min), max: withUnit(max) });
   // What a ± steps from, and so where it stops: the number being typed, else the value —
   // a 100 typed over the top of the range can still go up.
   const current = typedValue(draft, value, range);
@@ -229,15 +248,26 @@ export const RangeField = ({
   // kg or cm, so even an unchanged 154.32 lb would rewrite the 70 kg it was read from.
   const commit = () => {
     setDraft(null);
+    // Type 9999, see 350: said, never silent.
+    if (typedInRange(draft, range) === false) {
+      setClamped(current);
+      announce(outOfRange);
+    }
     if (current !== value) onChange(current);
+  };
+  const edit = (text: string) => {
+    setDraft(text);
+    if (typedInRange(text, range)) setClamped(null);
   };
   const nudge = (direction: 1 | -1) => {
     haptic('tap');
     onChange(stepFrom(current, direction, range));
     setDraft(null);
+    setClamped(null);
   };
   const pick = (next: number) => {
     setDraft(null);
+    setClamped(null);
     onChange(snapToRange(next, range));
   };
 
@@ -282,7 +312,7 @@ export const RangeField = ({
         <View className="flex-1">
           <Input
             value={draft ?? machine}
-            onChangeText={setDraft}
+            onChangeText={edit}
             onFocus={() => setDraft(machine)}
             onBlur={commit}
             keyboardType="decimal-pad"
@@ -304,6 +334,9 @@ export const RangeField = ({
           <PlusIcon color={GLYPH} size={18} />
         </Pressable>
       </View>
+      {clamped !== null ? (
+        <Text className="mt-1.5 text-xs leading-5 text-ink-400">{outOfRange}</Text>
+      ) : null}
       <View className="mt-1">
         <RangeSlider
           value={value}

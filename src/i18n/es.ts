@@ -26,6 +26,7 @@ export const es: Record<TranslationKey, string> = {
   'input.hide': 'Ocultar',
   'input.showPassword': 'Mostrar contraseña',
   'input.hidePassword': 'Ocultar contraseña',
+  'input.outOfRange': 'Ingresa un valor de {min} a {max}.',
   'topbar.howTo': 'Cómo se usa',
   'topbar.sync': 'Estado de sincronización',
   'topbar.syncState': 'Estado de sincronización: {state}',
