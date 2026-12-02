@@ -95,8 +95,8 @@ const keyOf = (row: Row): string => (row.kind === 'food' ? row.food.id : `meal:$
  * the search, the ways to log without a list (`actions`), then History (the lifter's favorites
  * first, starred, then what they logged, newest first, at the amount they had), Search (the
  * catalogue and their own foods, A to Z until a word is typed) and My foods — their own foods,
- * their saved meals or their recipes, picked by a chip row under the tabs (owner's brief,
- * 2026-12-02: three tabs stay three; a fourth and fifth segment would not fit "Mis alimentos" in
+ * their saved meals or their recipes, picked by a chip row under the tabs (2026-12-02:
+ * three tabs stay three, uncluttered; a fourth and fifth segment would not fit "Mis alimentos" in
  * Spanish). Everything under the search is ONE virtualized list, so the picker must sit in a
  * bounded parent: a non-scroll `Screen` or a `<Sheet fill>` (`inSheet`).
  */

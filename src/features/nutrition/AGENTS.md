@@ -97,11 +97,11 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   and Recipes (2026-12-02: the three tabs stay three, uncluttered — a fourth and fifth segment
   would not fit "Mis alimentos" — and favorites lead the tab the sheet opens on, so they need no
   tab of their own), one `FlashList`. A row is the name with its variant in parentheses
-  (`foodTitle`: the text after
-  the first comma), the amount in lime with a ▾ cycling `servingsFor` (the last amount, the food's
-  serving, its first four household portions, 100 g — an amount a portion weighs reads as that
-  portion, "1 cup (158 g)"), its kcal and their share of the phase's target (`targetShare`; no phase, no
-  share), and a + that logs and stays. Leaving for a screen closes the sheet first.
+  (`foodTitle`: the text after the first comma), the amount in lime with a ▾ cycling
+  `servingsFor` (the last amount, the food's serving, its first four household portions, 100 g —
+  an amount a portion weighs reads as that portion, "1 cup (158 g)"), its kcal and their share
+  of the phase's target (`targetShare`; no phase, no share), and a + that logs and stays. Leaving
+  for a screen closes the sheet first.
 - **The food detail** (`FoodDetailSheet`, full height, over the search or over the diary) is one
   food or one logged entry: the amount in servings, household portions (a `Select` listing them
   when the food has any, the serving left out when a portion weighs as much) or grams
