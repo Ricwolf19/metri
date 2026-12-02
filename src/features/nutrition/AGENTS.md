@@ -89,8 +89,9 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   plural reads as its singular — "huevos" finds "Huevo", "tamales" "Tamal" — and a catalogue food
   also answers by its name in the OTHER language, after every match in the app's and by whole
   words only, so "egg" finds the eggs in Spanish and "pan" never brings "Spanish rice"),
-  the quick-action tiles (Quick add, New food, Meal ideas, Describe your meal, Scan barcode — ONE
-  `actions` list, built in `FoodLogger`), then History (`recentFoodIds`, at the amount last
+  the quick-action tiles (Scan barcode, Describe your meal, Quick add, New food, Meal ideas — ONE
+  `actions` list, built in `FoodLogger`, three to a row; a search with no result offers New food
+  and Quick add), then History (`recentFoodIds`, at the amount last
   logged) | Search (A to Z until a word is typed; typing on History moves to Search) | My foods,
   one `FlashList`. A row is the name with its variant in parentheses (`foodTitle`: the text after
   the first comma), the amount in lime with a ▾ cycling `servingsFor` (the last amount, the food's

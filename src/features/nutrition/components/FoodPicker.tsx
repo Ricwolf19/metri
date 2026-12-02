@@ -29,6 +29,9 @@ import { fromCustom, searchFoods, sortFoods, type Food } from '../foods';
 import { packagedFoodById } from '../packaged';
 import { FoodRow } from './FoodRow';
 
+/** The tiles a search with no result offers: make the missing food, or log its numbers. */
+const NO_RESULT_ACTIONS: ReadonlySet<string> = new Set(['new', 'quick']);
+
 /** A tile over the list: a way to log that is not a food from the list. */
 export type QuickAction = {
   key: string;
@@ -160,11 +163,14 @@ export const FoodPicker = ({
       <View className="gap-3">
         <EmptyState hint={t('diary.noResults')} />
         <View className="flex-row gap-2">
-          {actions.slice(0, 2).map((a) => (
-            <View key={a.key} className="flex-1">
-              <Button label={a.label} variant="secondary" onPress={a.onPress} />
-            </View>
-          ))}
+          {/* Nothing matched: what makes the food that is missing, or logs its numbers. */}
+          {actions
+            .filter((a) => NO_RESULT_ACTIONS.has(a.key))
+            .map((a) => (
+              <View key={a.key} className="flex-1">
+                <Button label={a.label} variant="secondary" onPress={a.onPress} />
+              </View>
+            ))}
         </View>
       </View>
     );
@@ -245,14 +251,15 @@ export const FoodPicker = ({
           searching ? (
             <View className="h-3" />
           ) : (
-            // The ways to log without the list (`actions`, built by `FoodLogger`).
-            <View className="mb-3 mt-3 flex-row gap-2">
+            // The ways to log without the list (`actions`, built by `FoodLogger`), three to a
+            // row: a sixth tile lands on a second row instead of squeezing the labels.
+            <View className="mb-3 mt-3 flex-row flex-wrap gap-2">
               {actions.map(({ key, label, Icon, onPress }) => (
                 <Pressable
                   key={key}
                   onPress={onPress}
                   accessibilityRole="button"
-                  className="min-h-16 flex-1 items-center justify-center rounded-card border border-ink-600 bg-ink-800 px-2 py-3 active:bg-ink-700"
+                  className="min-h-16 grow basis-[30%] items-center justify-center rounded-card border border-ink-600 bg-ink-800 px-2 py-3 active:bg-ink-700"
                 >
                   <Icon color={brand} size={22} />
                   <Text

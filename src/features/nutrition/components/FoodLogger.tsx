@@ -73,16 +73,16 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
     onLeave(href);
   };
 
-  // The tiles over the list. The barcode scan looks up OFFLINE (the bundled Open Food Facts
-  // extract); an online lookup would join only as a disclosed opt-in (`features/nutrition/AGENTS.md`).
+  // The tiles over the list, the quickest ways first (owner's call, 2026-12-02, after
+  // FatSecret's scan tiles): a package's barcode, then a meal said in words. The barcode scan
+  // looks up OFFLINE (the bundled Open Food Facts extract); an online lookup would join only as
+  // a disclosed opt-in (`features/nutrition/AGENTS.md`).
   const actions: QuickAction[] = [
-    { key: 'quick', label: t('diary.quickAdd'), Icon: ZapIcon, onPress: () => setQuick(true) },
-    { key: 'new', label: t('diary.newFood'), Icon: EditIcon, onPress: () => leave('/food/new') },
     {
-      key: 'ideas',
-      label: t('foodLog.ideas'),
-      Icon: CutleryIcon,
-      onPress: () => leave('/food/ideas'),
+      key: 'scan',
+      label: t('barcode.action'),
+      Icon: ScanBarcodeIcon,
+      onPress: () => leave({ pathname: '/food/scan', params: { meal, date } }),
     },
     {
       key: 'describe',
@@ -90,11 +90,13 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
       Icon: ChatIcon,
       onPress: () => setDescribing(true),
     },
+    { key: 'quick', label: t('diary.quickAdd'), Icon: ZapIcon, onPress: () => setQuick(true) },
+    { key: 'new', label: t('diary.newFood'), Icon: EditIcon, onPress: () => leave('/food/new') },
     {
-      key: 'scan',
-      label: t('barcode.action'),
-      Icon: ScanBarcodeIcon,
-      onPress: () => leave({ pathname: '/food/scan', params: { meal, date } }),
+      key: 'ideas',
+      label: t('foodLog.ideas'),
+      Icon: CutleryIcon,
+      onPress: () => leave('/food/ideas'),
     },
   ];
 
