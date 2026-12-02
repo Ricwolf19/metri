@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronDownIcon } from '@/components/icons';
 import { ScrollRow } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, ITEM_TITLE } from '@/components/ui/typography';
 import { useTheme } from '@/theme/theme-context';
 
 import type { LoadSummary } from '../load-summary';
@@ -34,7 +34,7 @@ export const LoadSummaryLine = ({
   const { muted } = useTheme();
   const { kit, detail } = summary;
   const detailText = detail ? (
-    <Text numberOfLines={1} className="text-sm tabular-nums text-ink-100">
+    <Text numberOfLines={1} className="text-sm tabular-nums text-ink-50">
       {detail.label ? <Text className="text-ink-400">{detail.label}: </Text> : null}
       {detail.value}
     </Text>
@@ -57,7 +57,7 @@ export const LoadSummaryLine = ({
               <Text
                 numberOfLines={1}
                 maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                className="shrink text-sm font-sans-semibold text-ink-100"
+                className={`shrink ${ITEM_TITLE}`}
               >
                 {kit}
               </Text>

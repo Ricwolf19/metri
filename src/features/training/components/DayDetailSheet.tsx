@@ -17,7 +17,7 @@ import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 
 import { adherenceDot } from '../adherence-colors';
 import { isAutoMissed } from '../auto-adherence';
@@ -175,10 +175,10 @@ export const DayDetailSheet = ({
           </View>
         ) : null}
         {isAutoMissed(adherence ?? undefined) ? (
-          <Text className="mt-1.5 text-xs text-ink-400">{t('dayDetail.autoMissed')}</Text>
+          <Text className="mt-1.5 text-xs text-ink-300">{t('dayDetail.autoMissed')}</Text>
         ) : null}
         {markedSplit && !skippedLogId ? (
-          <Text className="mt-1.5 text-xs text-ink-400">
+          <Text className="mt-1.5 text-xs text-ink-300">
             {t('dayDetail.carriedOver', { split: dayDisplayName(markedSplit, t) })}
           </Text>
         ) : null}
@@ -187,12 +187,12 @@ export const DayDetailSheet = ({
           {skippedLogId ? (
             <View className="mb-3 flex-row items-center gap-3 rounded-card border border-ink-700 bg-ink-850 p-4">
               <View className="flex-1">
-                <Text className="text-sm font-sans-semibold text-ink-50">
+                <Text className={ITEM_TITLE}>
                   {t('dayDetail.skippedSplit', {
                     split: skippedSplit ? dayDisplayName(skippedSplit, t) : t('editor.splits'),
                   })}
                 </Text>
-                <Text className="mt-0.5 text-xs text-ink-400">{t('dayDetail.skippedHint')}</Text>
+                <Text className="mt-0.5 text-xs text-ink-300">{t('dayDetail.skippedHint')}</Text>
               </View>
               <DeleteSessionButton logId={skippedLogId} compact />
             </View>
@@ -204,8 +204,8 @@ export const DayDetailSheet = ({
                   <DumbbellIcon color={brand} size={18} />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-sm font-sans-semibold text-ink-50">{splitName(w)}</Text>
-                  <Text className="mt-0.5 text-xs text-ink-400">
+                  <Text className={ITEM_TITLE}>{splitName(w)}</Text>
+                  <Text className={`mt-0.5 ${META_TEXT}`}>
                     {t('dayDetail.setsLine', {
                       count: w.setCount,
                       volume: fromKgHalf(w.volumeKg, unit),
@@ -266,7 +266,7 @@ export const DayDetailSheet = ({
                 <View className="mt-3 gap-2 border-t border-ink-800 pt-3">
                   {w.exercises.map((ex) => (
                     <View key={ex.exerciseId}>
-                      <Text className="text-sm font-sans-medium text-ink-100">
+                      <Text className="text-sm font-sans-medium text-ink-50">
                         {displayName(ex)}
                       </Text>
                       <View className="mt-1">
@@ -293,7 +293,7 @@ export const DayDetailSheet = ({
               <View className="h-9 w-9 items-center justify-center rounded-field bg-ink-800">
                 <FlameIcon color={brand} size={18} />
               </View>
-              <Text className="text-sm font-sans-semibold text-ink-50">{t('dayDetail.tdee')}</Text>
+              <Text className={ITEM_TITLE}>{t('dayDetail.tdee')}</Text>
             </View>
           ) : null}
 
@@ -301,7 +301,7 @@ export const DayDetailSheet = ({
           <DayFoodSummary entries={food.entries} drinks={food.drinks} />
 
           {empty ? (
-            <Text className="mt-4 text-center text-sm text-ink-400">{t('dayDetail.empty')}</Text>
+            <Text className="mt-4 text-center text-sm text-ink-300">{t('dayDetail.empty')}</Text>
           ) : null}
 
           {/* Manual adherence mark — useful with no enrollment or to fix a day. An

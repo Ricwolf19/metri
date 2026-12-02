@@ -3,6 +3,7 @@ import { Text, View, useWindowDimensions } from 'react-native';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { Button, ChipRow, IconButton, SCREEN_GUTTER, ScrollArea, Sheet } from '@/components/ui';
+import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -123,7 +124,7 @@ export const ProgramQuickView = ({
                 onPress={() => goPhase(routineIndex - 1)}
               />
               <Text
-                className="min-w-0 flex-1 text-center font-mono-medium text-xs uppercase tracking-wider text-ink-400"
+                className={`min-w-0 flex-1 text-center ${LABEL_TEXT}`}
                 numberOfLines={1}
                 accessibilityRole="header"
               >
@@ -138,7 +139,7 @@ export const ProgramQuickView = ({
             </View>
           ) : null}
           <Text className="mt-2 text-lg font-sans-bold text-ink-50">{phaseName}</Text>
-          {meta ? <Text className="mt-0.5 text-xs text-ink-400">{meta}</Text> : null}
+          {meta ? <Text className={`mt-0.5 ${META_TEXT}`}>{meta}</Text> : null}
 
           {routine && routine.days.length ? (
             <View className="mt-4">
@@ -178,14 +179,14 @@ export const ProgramQuickView = ({
         </View>
 
         <ScrollArea inSheet className="mt-4">
-          {schedule ? <Text className="mb-2 text-xs text-ink-400">{schedule}</Text> : null}
+          {schedule ? <Text className={`mb-2 ${META_TEXT}`}>{schedule}</Text> : null}
           {day ? (
             <SplitExercises
               rows={rows}
               onOpenExercise={() => onOpenExercise({ routineId: routine?.id ?? '', dayId, week })}
             />
           ) : (
-            <Text className="text-center text-sm text-ink-400">{t('program.noSplits')}</Text>
+            <Text className="text-center text-sm text-ink-300">{t('program.noSplits')}</Text>
           )}
           {onEditDay && day ? (
             <View className="mt-4">

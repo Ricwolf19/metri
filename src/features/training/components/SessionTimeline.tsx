@@ -6,6 +6,7 @@ import { useClockFormat } from '@/lib/useClockFormat';
 import type { LoggedSet } from '../day-events';
 import { formatClockTime } from '../schedule';
 import { buildTimeline, formatRest } from '../session-timeline';
+import { META_TEXT } from '@/components/ui/typography';
 
 /**
  * A session's sets as one chronological rail: clock time, exercise + set, what
@@ -30,20 +31,20 @@ export const SessionTimeline = ({
         const d = new Date(s.loggedAt);
         return (
           <View key={`${s.exerciseId}-${s.setNumber}-${s.loggedAt}`} className="flex-row">
-            <Text className="w-16 pt-0.5 font-mono text-xs text-ink-500" numberOfLines={1}>
+            <Text className={`w-16 pt-0.5 font-mono ${META_TEXT}`} numberOfLines={1}>
               {formatClockTime(d.getHours() * 60 + d.getMinutes(), clock)}
             </Text>
             <View className="mr-3 w-px bg-ink-700" />
             <View className="flex-1 pb-3">
               <View className="flex-row items-baseline justify-between">
-                <Text className="shrink text-sm font-sans-medium text-ink-100" numberOfLines={1}>
-                  <Text className="text-ink-500">{s.setNumber}. </Text>
+                <Text className="shrink text-sm font-sans-medium text-ink-50" numberOfLines={1}>
+                  <Text className="text-ink-400">{s.setNumber}. </Text>
                   {s.exerciseName}
                 </Text>
-                <Text className="ml-2 font-mono text-xs text-ink-300">{formatSet(s)}</Text>
+                <Text className="ml-2 font-mono text-xs text-ink-200">{formatSet(s)}</Text>
               </View>
               {s.restSeconds != null ? (
-                <Text className="mt-0.5 font-mono text-[11px] text-ink-500">
+                <Text className="mt-0.5 font-mono text-[11px] text-ink-400">
                   {t('dayDetail.restTaken', { time: formatRest(s.restSeconds) })}
                 </Text>
               ) : null}

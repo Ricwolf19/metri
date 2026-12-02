@@ -11,6 +11,7 @@ import {
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { ExpandIcon, PauseIcon, PlaySolidIcon } from '@/components/icons';
+import { META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -524,10 +525,10 @@ const FramePlayer = ({
             style={{ width: '100%', height: '70%' }}
             resizeMode="contain"
           />
-          <Text className="mt-4 text-center text-base font-sans-semibold text-ink-100">
+          <Text className="mt-4 text-center text-base font-sans-semibold text-ink-50">
             {accessibilityLabel}
           </Text>
-          <Text className="mt-1 text-xs text-ink-500">{t('training.artClose')}</Text>
+          <Text className={`mt-1 ${META_TEXT}`}>{t('training.artClose')}</Text>
         </Pressable>
       </Modal>
     </View>

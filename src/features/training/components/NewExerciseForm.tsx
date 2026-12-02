@@ -102,8 +102,8 @@ export const NewExerciseForm = ({
       />
       <View className="flex-row items-center gap-4">
         <View className="flex-1">
-          <Text className="text-sm font-sans-medium text-ink-100">{t('editor.unilateral')}</Text>
-          <Text className="mt-0.5 text-[11px] leading-4 text-ink-500">
+          <Text className="text-sm font-sans-medium text-ink-50">{t('editor.unilateral')}</Text>
+          <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
             {t('editor.unilateralHint')}
           </Text>
         </View>

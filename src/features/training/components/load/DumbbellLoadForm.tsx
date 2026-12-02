@@ -77,7 +77,7 @@ export const DumbbellLoadForm = ({
       {/* Never first: the sheet's field — a kettlebell's number, or the exact weight — sits above. */}
       <LoadSectionLabel label={t('load.dumbbellPresets')} />
       {!typed && missing ? (
-        <Text className="mb-2 text-xs leading-4 text-ink-400">{t('load.pickDumbbell')}</Text>
+        <Text className="mb-2 text-xs leading-4 text-ink-300">{t('load.pickDumbbell')}</Text>
       ) : null}
       <LoadGrid
         loads={weights}
@@ -133,7 +133,7 @@ export const DumbbellLoadForm = ({
             adding ? 'mb-2' : '',
           ].join(' ')}
         >
-          <Text className="mb-3 text-xs leading-4 text-ink-400">{t('load.rackHint')}</Text>
+          <Text className="mb-3 text-xs leading-4 text-ink-300">{t('load.rackHint')}</Text>
           <View className="flex-row gap-3">
             <View className="flex-1">
               <Input

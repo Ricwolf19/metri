@@ -5,6 +5,7 @@ import { Linking, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { BlockingOverlay, Button, Card, ClampedText, Screen, useToast } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { importSharedProgram, missingCatalogExercises } from '@/features/plan/program-share';
 import {
@@ -127,7 +128,7 @@ const ScanProgram = () => {
     if (blocked) {
       return (
         <Card>
-          <Text className="text-sm leading-6 text-ink-200">{t(blocked)}</Text>
+          <Text className={BODY_TEXT}>{t(blocked)}</Text>
           <View className="mt-4">
             <Button label={t('programShare.scanAgain')} variant="secondary" onPress={reset} />
           </View>
@@ -138,20 +139,18 @@ const ScanProgram = () => {
       const counts = programCounts(received);
       return (
         <Card>
-          <Text className="text-base font-sans-semibold text-ink-50">
+          <Text className={CARD_TITLE}>
             {t('programShare.confirmTitle', { name: received.name })}
           </Text>
-          <Text className="mt-1 font-mono-medium text-xs text-ink-400">
+          <Text className={`mt-1 font-mono-medium ${META_TEXT}`}>
             {t('programShare.confirmCounts', counts)}
           </Text>
           {received.description ? (
-            <ClampedText className="mt-3 text-sm leading-6 text-ink-300" lines={3}>
+            <ClampedText className={`mt-3 ${BODY_TEXT}`} lines={3}>
               {received.description}
             </ClampedText>
           ) : null}
-          <Text className="mt-3 text-xs leading-5 text-ink-500">
-            {t('programShare.confirmBody')}
-          </Text>
+          <Text className={`mt-3 ${HINT_TEXT}`}>{t('programShare.confirmBody')}</Text>
           <View className="mt-4 gap-2">
             <Button label={t('programShare.add')} variant="brand" onPress={() => onAdd(received)} />
             <Button label={t('programShare.scanAgain')} variant="ghost" onPress={reset} />
@@ -164,10 +163,8 @@ const ScanProgram = () => {
       const canAsk = permission.canAskAgain;
       return (
         <Card>
-          <Text className="text-base font-sans-semibold text-ink-50">
-            {t('programShare.permTitle')}
-          </Text>
-          <Text className="mt-1 text-sm leading-6 text-ink-300">{t('programShare.permBody')}</Text>
+          <Text className={CARD_TITLE}>{t('programShare.permTitle')}</Text>
+          <Text className={`mt-1 ${BODY_TEXT}`}>{t('programShare.permBody')}</Text>
           <View className="mt-4">
             <Button
               label={t(canAsk ? 'programShare.permAllow' : 'programShare.permSettings')}
@@ -181,7 +178,7 @@ const ScanProgram = () => {
     return (
       <>
         {camera}
-        <Text className="mt-4 text-sm leading-6 text-ink-300">{t('programShare.scanHint')}</Text>
+        <Text className={`mt-4 ${BODY_TEXT}`}>{t('programShare.scanHint')}</Text>
         {progress ? (
           <View className="mt-3">
             <View className="h-1.5 w-full overflow-hidden rounded-full bg-ink-800">

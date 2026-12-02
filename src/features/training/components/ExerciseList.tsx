@@ -13,6 +13,7 @@ import {
   useSheetBleed,
   SHEET_END,
 } from '@/components/ui';
+import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { Exercise } from '@/db/schema';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { exercisesQuery } from '@/features/training/exercises.repo';
@@ -135,10 +136,10 @@ export const ExerciseList = ({
           <PressableScale onPress={() => onPick(e)}>
             <Card className="flex-row items-center py-3">
               <View className="min-w-0 flex-1">
-                <Text className="text-base font-sans-semibold text-ink-50" numberOfLines={2}>
+                <Text className={CARD_TITLE} numberOfLines={2}>
                   {exerciseDisplayName(e, locale)}
                 </Text>
-                <Text className="mt-0.5 text-xs text-ink-400" numberOfLines={1}>
+                <Text className={`mt-0.5 ${META_TEXT}`} numberOfLines={1}>
                   {exerciseHeads(e)
                     .slice(0, 3)
                     .map((h) => t(muscleHeadKey(h)))

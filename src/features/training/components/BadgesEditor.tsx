@@ -75,7 +75,7 @@ export const BadgesEditor = ({
             <Button label={t('editor.addBadge')} fullWidth={false} onPress={add} />
           </View>
           {/* Under the row, not the field's own hint: the button lines up with the box. */}
-          <Text className="mt-1.5 text-xs text-ink-400">{t('editor.badgeExample')}</Text>
+          <Text className="mt-1.5 text-xs text-ink-300">{t('editor.badgeExample')}</Text>
         </View>
       ) : null}
     </View>

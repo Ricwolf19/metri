@@ -20,6 +20,7 @@ import {
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
+import { LABEL_TEXT } from '@/components/ui/typography';
 import type { IntensityType } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { BadgesEditor } from '@/features/training/components/BadgesEditor';
@@ -189,7 +190,7 @@ const EditSlot = () => {
       footer={
         <View>
           {unsaved && !allComplete ? (
-            <Text className="mb-2 text-center text-xs text-ink-400">
+            <Text className="mb-2 text-center text-xs text-ink-300">
               {t('editor.completeWeeksHint')}
             </Text>
           ) : null}
@@ -240,9 +241,7 @@ const EditSlot = () => {
       {cfg ? (
         <Card>
           {/* 1 — effort method: the measurement decision comes first. */}
-          <Text className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('editor.intensity')}
-          </Text>
+          <Text className={`mb-2 ${LABEL_TEXT}`}>{t('editor.intensity')}</Text>
           <ChipRow
             items={methodItems}
             value={cfg.method}
@@ -299,9 +298,7 @@ const EditSlot = () => {
           <View className="my-4 h-px bg-ink-800" />
 
           {/* 2 — prescription: sets and reps share a row instead of one long column. */}
-          <Text className="mb-1 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('editor.prescription')}
-          </Text>
+          <Text className={`mb-1 ${LABEL_TEXT}`}>{t('editor.prescription')}</Text>
           <View className="flex-row">
             <View className="flex-1">
               <Stepper
@@ -332,9 +329,7 @@ const EditSlot = () => {
 
           {/* 3 — rest, per week (apply-to-all copies it with everything else). */}
           <View className="flex-row items-center justify-between">
-            <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-              {t('editor.rest')}
-            </Text>
+            <Text className={LABEL_TEXT}>{t('editor.rest')}</Text>
             <Pressable
               onPress={() => setRestOpen((v) => !v)}
               accessibilityRole="button"
@@ -395,7 +390,7 @@ const EditSlot = () => {
             })}
           </View>
         ) : (
-          <Text className="mb-3 text-xs text-ink-400">{t('editor.alternativesHint')}</Text>
+          <Text className="mb-3 text-xs text-ink-300">{t('editor.alternativesHint')}</Text>
         )}
         <Button
           label={t('editor.addAlternative')}
@@ -411,7 +406,7 @@ const EditSlot = () => {
       </Card>
 
       <SectionLabel label={t('editor.badges')} className="mb-1 mt-7" />
-      <Text className="mb-2 text-[11px] text-ink-500">{t('editor.badgesHint')}</Text>
+      <Text className="mb-2 text-[11px] text-ink-300">{t('editor.badgesHint')}</Text>
       <Card>
         <Controller
           control={draft.control}
@@ -421,7 +416,7 @@ const EditSlot = () => {
       </Card>
 
       <SectionLabel label={t('editor.notes')} className="mb-1 mt-7" />
-      <Text className="mb-2 text-[11px] text-ink-500">{t('editor.notesHint')}</Text>
+      <Text className="mb-2 text-[11px] text-ink-300">{t('editor.notesHint')}</Text>
       <Card>
         <ControlledInput
           control={draft.control}

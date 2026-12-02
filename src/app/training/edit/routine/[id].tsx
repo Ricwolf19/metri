@@ -175,7 +175,7 @@ const EditRoutine = () => {
       <SectionLabel label={t('editor.splits')} hint={t('editor.splitsSub')} />
       {items.length === 0 ? (
         <Card className="mb-2 items-center py-6">
-          <Text className="text-sm text-ink-400">{t('editor.noSplits')}</Text>
+          <Text className="text-sm text-ink-300">{t('editor.noSplits')}</Text>
         </Card>
       ) : null}
     </View>

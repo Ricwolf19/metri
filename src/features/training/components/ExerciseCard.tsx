@@ -21,7 +21,7 @@ import {
   useDialog,
   useToast,
 } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CARD_TITLE, CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import type {
   EffortMode,
   Equipment,
@@ -934,7 +934,7 @@ export const ExerciseCard = ({
           accessibilityRole="button"
           className="flex-1 pr-2"
         >
-          <Text className="text-base font-sans-semibold text-ink-50">{planned.name}</Text>
+          <Text className={CARD_TITLE}>{planned.name}</Text>
         </Pressable>
         {/* Each glyph owns a real 40 dp box, side by side with no slop: at the
             old 36 dp pitch their slops overlapped and a tap could land on the
@@ -1072,7 +1072,7 @@ export const ExerciseCard = ({
         </View>
       ) : loadHint ? (
         <View className="mt-3 flex-row flex-wrap items-center gap-x-1.5">
-          <Text className="text-xs text-ink-400">{t('training.loadTypeSaved')}</Text>
+          <Text className={META_TEXT}>{t('training.loadTypeSaved')}</Text>
           <TextLink
             label={t('training.loadTypeChange')}
             onPress={() =>

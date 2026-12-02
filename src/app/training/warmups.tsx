@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { ChevronRightIcon, PlusIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Card, FadeInUp, PressableScale, Screen, SectionLabel } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { warmupCopy } from '@/features/training/warmup-content';
 import { warmupsQuery } from '@/features/training/warmups.repo';
@@ -41,7 +42,7 @@ const Warmups = () => {
       header={<TopBar showBack title={t('warmup.title')} subtitle={t('warmup.sub')} />}
     >
       <Card className="mb-2 border-brand/25 bg-brand/5">
-        <Text className="text-sm leading-6 text-ink-200">{t('warmup.why')}</Text>
+        <Text className={BODY_TEXT}>{t('warmup.why')}</Text>
       </Card>
 
       {groups.map((group) => {
@@ -60,13 +61,11 @@ const Warmups = () => {
                   >
                     <Card className="flex-row items-center">
                       <View className="flex-1 pr-3">
-                        <Text className="text-base font-sans-semibold text-ink-50">
-                          {copy.name}
-                        </Text>
-                        <Text className="mt-0.5 text-xs leading-5 text-ink-400" numberOfLines={2}>
+                        <Text className={CARD_TITLE}>{copy.name}</Text>
+                        <Text className={`mt-0.5 ${HINT_TEXT}`} numberOfLines={2}>
                           {copy.description}
                         </Text>
-                        <Text className="mt-1 font-mono-medium text-[11px] uppercase tracking-wider text-ink-500">
+                        <Text className="mt-1 font-mono-medium text-[11px] uppercase tracking-wider text-ink-400">
                           {t('warmup.stepCount', { count: copy.steps.length })}
                         </Text>
                       </View>
@@ -86,8 +85,8 @@ const Warmups = () => {
             <PlusIcon color={brand} size={22} />
           </View>
           <View className="flex-1 pr-2">
-            <Text className="text-base font-sans-semibold text-ink-50">{t('warmup.create')}</Text>
-            <Text className="mt-0.5 text-sm text-ink-400">{t('warmup.createSub')}</Text>
+            <Text className={CARD_TITLE}>{t('warmup.create')}</Text>
+            <Text className="mt-0.5 text-sm text-ink-300">{t('warmup.createSub')}</Text>
           </View>
           <ChevronRightIcon color={brand} />
         </Card>

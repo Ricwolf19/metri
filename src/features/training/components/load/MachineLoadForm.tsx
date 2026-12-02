@@ -94,7 +94,7 @@ export const MachineLoadForm = ({
           onExpandedChange={onExpandedChange}
         />
       ) : (
-        <Text className="min-h-11 text-xs leading-4 text-ink-500">{t('load.pinsHint')}</Text>
+        <Text className="min-h-11 text-xs leading-4 text-ink-300">{t('load.pinsHint')}</Text>
       )}
     </>
   );

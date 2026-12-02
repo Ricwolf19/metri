@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { EditIcon, TrashIcon } from '@/components/icons';
 import { Button, HoldButton, TextLink } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
@@ -75,7 +76,7 @@ export const ExerciseNote = ({
       accessibilityLabel={t('exNote.edit')}
       className={`flex-row items-start gap-2 rounded-field bg-ink-850 px-3 py-2 ${className}`}
     >
-      <Text className="flex-1 text-xs leading-5 text-ink-300">{note}</Text>
+      <Text className={`flex-1 ${HINT_TEXT}`}>{note}</Text>
       <EditIcon color={muted} size={14} />
     </Pressable>
   );

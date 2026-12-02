@@ -25,6 +25,7 @@ import {
   useToast,
   SectionLabel,
 } from '@/components/ui';
+import { CARD_TITLE, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
@@ -173,7 +174,7 @@ const Training = () => {
               </View>
               <View className="flex-1">
                 <Text className="text-base font-sans-bold text-brand">{t('training.resume')}</Text>
-                <Text className="mt-0.5 text-sm text-ink-400">{t('training.resumeBody')}</Text>
+                <Text className="mt-0.5 text-sm text-ink-300">{t('training.resumeBody')}</Text>
               </View>
               <ChevronRightIcon color={brand} />
             </View>
@@ -200,7 +201,7 @@ const Training = () => {
             <Text className="text-xl font-sans-bold text-ink-50">
               {presetProgramCopy(structure.program.id, locale)?.name ?? structure.program.name}
             </Text>
-            <Text className="mt-0.5 text-sm text-ink-400">
+            <Text className="mt-0.5 text-sm text-ink-300">
               {structure.currentRoutine
                 ? `${routineDisplayName(structure.currentRoutine, t)} · `
                 : ''}
@@ -243,15 +244,10 @@ const Training = () => {
 
             {ordered.length > 1 ? (
               <>
-                <Text
-                  accessibilityRole="header"
-                  className="mt-5 text-base font-sans-semibold text-ink-100"
-                >
+                <Text accessibilityRole="header" className={`mt-5 ${CARD_TITLE}`}>
                   {t('training.thisWeek')}
                 </Text>
-                <Text className="mb-2 mt-0.5 text-sm leading-5 text-ink-400">
-                  {t('training.inOrderHint')}
-                </Text>
+                <Text className={`mb-2 mt-0.5 ${LEAD_TEXT}`}>{t('training.inOrderHint')}</Text>
                 <View className="gap-2">
                   {ordered
                     .filter((day) => day.id !== pending?.id)
@@ -273,10 +269,8 @@ const Training = () => {
               <View className="mt-5 flex-row items-center rounded-field border border-ink-700 bg-ink-850 py-3 pl-4 pr-3">
                 <HistoryIcon color={muted} size={18} />
                 <View className="ml-3 flex-1">
-                  <Text className="text-sm font-sans-semibold text-ink-50">
-                    {t('training.sessions')}
-                  </Text>
-                  <Text className="mt-0.5 text-xs text-ink-400">{t('training.sessionsSub')}</Text>
+                  <Text className={ITEM_TITLE}>{t('training.sessions')}</Text>
+                  <Text className="mt-0.5 text-xs text-ink-300">{t('training.sessionsSub')}</Text>
                 </View>
                 <ChevronRightIcon color={muted} size={18} />
               </View>
@@ -320,10 +314,8 @@ const Training = () => {
               <PlusIcon color={brand} size={22} />
             </View>
             <View className="flex-1 pr-2">
-              <Text className="text-base font-sans-semibold text-ink-50">
-                {t('editor.createOwn')}
-              </Text>
-              <Text className="mt-0.5 text-sm text-ink-400">{t('editor.createOwnSub')}</Text>
+              <Text className={CARD_TITLE}>{t('editor.createOwn')}</Text>
+              <Text className="mt-0.5 text-sm text-ink-300">{t('editor.createOwnSub')}</Text>
             </View>
             <ChevronRightIcon color={brand} />
           </Card>
@@ -335,10 +327,8 @@ const Training = () => {
               <ScanQrIcon color={muted} size={20} />
             </View>
             <View className="flex-1 pr-2">
-              <Text className="text-base font-sans-semibold text-ink-50">
-                {t('programShare.scan')}
-              </Text>
-              <Text className="mt-0.5 text-sm text-ink-400">{t('programShare.scanSub')}</Text>
+              <Text className={CARD_TITLE}>{t('programShare.scan')}</Text>
+              <Text className="mt-0.5 text-sm text-ink-300">{t('programShare.scanSub')}</Text>
             </View>
             <ChevronRightIcon color={muted} />
           </Card>
@@ -353,8 +343,8 @@ const Training = () => {
             <SparksIcon color={muted} size={20} />
           </View>
           <View className="flex-1 pr-2">
-            <Text className="text-base font-sans-semibold text-ink-50">{t('warmup.sub')}</Text>
-            <ClampedText lines={2} onReadMore={openWarmups} className="mt-0.5 text-sm text-ink-400">
+            <Text className={CARD_TITLE}>{t('warmup.sub')}</Text>
+            <ClampedText lines={2} onReadMore={openWarmups} className="mt-0.5 text-sm text-ink-300">
               {t('warmup.trainHint')}
             </ClampedText>
           </View>

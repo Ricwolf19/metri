@@ -14,6 +14,7 @@ import {
   ScreenLead,
   TextLink,
 } from '@/components/ui';
+import { BODY_TEXT, ITEM_TITLE, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { ExerciseFrames } from '@/features/training/components/ExerciseFrames';
@@ -75,17 +76,17 @@ const fmtSession = (
  */
 const CueList = ({ title, items }: { title: string; items: string[] }) => (
   <View className="mt-4">
-    <Text className="mb-1.5 text-xs font-sans-semibold uppercase tracking-wide text-ink-400">
+    <Text className="mb-1.5 text-xs font-sans-semibold uppercase tracking-wide text-ink-300">
       {title}
     </Text>
     <View className="gap-2">
       {items.map((item, i) => (
         <View key={i} className="flex-row gap-2">
           <Text className="text-sm leading-6 text-ink-500">•</Text>
-          <Text className="flex-1 text-sm leading-6 text-ink-300">
+          <Text className={`flex-1 ${BODY_TEXT}`}>
             {item.split('**').map((part, j) =>
               j % 2 === 1 ? (
-                <Text key={j} className="font-sans-semibold text-ink-100">
+                <Text key={j} className="font-sans-semibold text-ink-50">
                   {part}
                 </Text>
               ) : (
@@ -171,7 +172,7 @@ const ExerciseHistory = () => {
       <ScreenLead text={t('exHistory.subtitle')} />
       {historyFirst && exercise ? (
         <View className="mb-4 flex-row items-center justify-between">
-          <Text className="text-sm font-sans-semibold text-ink-200">{t('exHistory.sessions')}</Text>
+          <Text className={ITEM_TITLE}>{t('exHistory.sessions')}</Text>
           <ExerciseDocButton exerciseId={exercise.id} />
         </View>
       ) : null}
@@ -198,16 +199,14 @@ const ExerciseHistory = () => {
       {!historyFirst && exercise && user ? (
         <FadeInUp>
           <Card className="mb-4">
-            <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-              {t('exercise.defaultsTitle')}
-            </Text>
-            <Text className="mt-1 text-xs text-ink-500">{t('exercise.defaultsHint')}</Text>
+            <Text className={LABEL_TEXT}>{t('exercise.defaultsTitle')}</Text>
+            <Text className="mt-1 text-xs text-ink-300">{t('exercise.defaultsHint')}</Text>
 
             <View className="mt-3 flex-row items-center justify-between">
               <View className="flex-1 pr-3">
                 <Text className="text-sm text-ink-200">{t('editor.rest')}</Text>
                 {restIsSuggested ? (
-                  <Text className="mt-0.5 text-xs text-ink-500">{t('exercise.restSuggested')}</Text>
+                  <Text className={`mt-0.5 ${META_TEXT}`}>{t('exercise.restSuggested')}</Text>
                 ) : null}
               </View>
               <Pressable
@@ -252,10 +251,8 @@ const ExerciseHistory = () => {
       {exercise && user ? (
         <FadeInUp>
           <Card className="mb-4">
-            <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-              {t('exNote.title')}
-            </Text>
-            <Text className="mb-3 mt-1 text-xs text-ink-500">{t('exNote.hint')}</Text>
+            <Text className={LABEL_TEXT}>{t('exNote.title')}</Text>
+            <Text className="mb-3 mt-1 text-xs text-ink-300">{t('exNote.hint')}</Text>
             <ExerciseNote userId={user.id} exerciseId={exercise.id} />
           </Card>
         </FadeInUp>
@@ -268,7 +265,7 @@ const ExerciseHistory = () => {
             <Text className="font-mono-medium text-xs uppercase tracking-wider text-brand">
               {t('exercise.techniqueTitle')}
             </Text>
-            <Text className="mt-2 text-sm leading-6 text-ink-200">{content.summary}</Text>
+            <Text className={`mt-2 ${BODY_TEXT}`}>{content.summary}</Text>
             {content.setup?.length ? (
               <CueList title={t('exercise.setup')} items={content.setup} />
             ) : null}
@@ -287,7 +284,7 @@ const ExerciseHistory = () => {
 
       {points.length === 0 ? (
         <Card>
-          <Text className="text-sm text-ink-400">{t('exHistory.empty')}</Text>
+          <Text className="text-sm text-ink-300">{t('exHistory.empty')}</Text>
         </Card>
       ) : (
         <>
@@ -298,24 +295,20 @@ const ExerciseHistory = () => {
           ) : null}
 
           {historyFirst ? null : (
-            <Text className="mb-2 mt-7 text-sm font-sans-semibold text-ink-200">
-              {t('exHistory.sessions')}
-            </Text>
+            <Text className={`mb-2 mt-7 ${ITEM_TITLE}`}>{t('exHistory.sessions')}</Text>
           )}
           <View className="gap-2">
             {newestFirst.map((s, i) => (
               <FadeInUp key={s.logId} delay={Math.min(i, 6) * 40}>
                 <Card className="flex-row items-center py-3">
-                  <Text className="w-16 shrink-0 text-xs text-ink-400">
-                    {dateLabel(new Date(s.at))}
-                  </Text>
+                  <Text className={`w-16 shrink-0 ${META_TEXT}`}>{dateLabel(new Date(s.at))}</Text>
                   <View className="min-w-0 flex-1">
-                    <Text className="font-mono text-sm text-ink-100" numberOfLines={2}>
+                    <Text className="font-mono text-sm text-ink-50" numberOfLines={2}>
                       {fmtSession(s.sets, unit, style)}
                     </Text>
                     {/* The first two sessions set the baseline: a line under the sets, never a column. */}
                     {s.baseline ? (
-                      <Text className="mt-0.5 text-xs text-ink-400">{t('exHistory.baseline')}</Text>
+                      <Text className={`mt-0.5 ${META_TEXT}`}>{t('exHistory.baseline')}</Text>
                     ) : null}
                   </View>
                   {/* The star is the same record the summary announced, and says why. */}

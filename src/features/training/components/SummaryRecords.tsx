@@ -35,7 +35,7 @@ export const SummaryRecords = ({
           <View key={r.exerciseId} className="flex-row items-center gap-3">
             <StarIcon color={brand} size={14} />
             <View className="min-w-0 flex-1">
-              <Text numberOfLines={2} className="text-sm font-sans-medium text-ink-100">
+              <Text numberOfLines={2} className="text-sm font-sans-medium text-ink-50">
                 {r.name}
               </Text>
               {/* The record set and why it is one — the reason the exercise page gives. */}

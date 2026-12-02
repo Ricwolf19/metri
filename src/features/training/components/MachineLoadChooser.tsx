@@ -48,7 +48,7 @@ export const MachineLoadChooser = ({
       />
       {family === 'plates' ? (
         <>
-          <Text className="text-xs text-ink-400">{t('load.platesHow')}</Text>
+          <Text className="text-xs font-sans-semibold text-ink-200">{t('load.platesHow')}</Text>
           <ChipRow<MachineKind>
             items={[
               { value: 'plates', label: t('load.platesPerSide') },

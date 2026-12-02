@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { BadgeRow, OnSurface } from '@/components/ui';
+import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import { useI18n, useT } from '@/i18n';
 
 import { setGroupLine } from '../labels';
@@ -27,7 +28,7 @@ export const SplitExercises = ({
   const t = useT();
   const { locale } = useI18n();
   if (!rows.length) {
-    return <Text className="text-center text-sm text-ink-400">{t('training.empty')}</Text>;
+    return <Text className="text-center text-sm text-ink-300">{t('training.empty')}</Text>;
   }
   return (
     <View className="gap-2">
@@ -38,12 +39,10 @@ export const SplitExercises = ({
             key={`${row.exerciseId}-${i}`}
             className="flex-row gap-3 rounded-field bg-ink-850 px-3 py-3"
           >
-            <Text className="w-5 pt-0.5 font-mono-medium text-xs text-ink-500">{i + 1}</Text>
+            <Text className={`w-5 pt-0.5 font-mono-medium ${META_TEXT}`}>{i + 1}</Text>
             <View className="min-w-0 flex-1">
               <View className="flex-row items-start gap-3">
-                <Text className="min-w-0 flex-1 pt-1.5 text-sm font-sans-semibold text-ink-100">
-                  {row.name}
-                </Text>
+                <Text className={`min-w-0 flex-1 pt-1.5 ${ITEM_TITLE}`}>{row.name}</Text>
                 <ExerciseDocButton exerciseId={row.exerciseId} size={16} onOpen={onOpenExercise} />
               </View>
               {row.groups.map((g, gi) => (
@@ -56,7 +55,7 @@ export const SplitExercises = ({
                 </Text>
               ))}
               {row.restSeconds ? (
-                <Text className="mt-1 text-xs text-ink-400">
+                <Text className={`mt-1 ${META_TEXT}`}>
                   {t('training.rest')} {formatRest(row.restSeconds)}
                 </Text>
               ) : null}

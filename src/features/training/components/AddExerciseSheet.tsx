@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Sheet } from '@/components/ui';
+import { LEAD_TEXT } from '@/components/ui/typography';
 import type { Exercise } from '@/db/schema';
 import { useT } from '@/i18n';
 
@@ -34,7 +35,7 @@ export const AddExerciseSheet = ({ visible, onClose, userId, exclude, onPick }: 
           (and shrinks with it to the keyboard) to give it the room. */}
       <View className="px-5" style={{ flex: 1 }}>
         <Text className="mb-1 text-lg font-sans-bold text-ink-50">{t('training.addExercise')}</Text>
-        <Text className="mb-3 text-sm leading-5 text-ink-400">{t('training.addExerciseHint')}</Text>
+        <Text className={`mb-3 ${LEAD_TEXT}`}>{t('training.addExerciseHint')}</Text>
         {opened ? (
           <ExerciseList
             inSheet

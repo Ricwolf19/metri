@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
 import { Card } from '@/components/ui';
+import { ITEM_TITLE } from '@/components/ui/typography';
 import type { TrainingDayStatus } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT, type TranslationKey } from '@/i18n';
@@ -141,7 +142,7 @@ export const TrainingCalendar = ({ today }: { today: string }) => {
           <ChevronLeftIcon color="#a1a1aa" size={18} />
         </Pressable>
         {/* Live: paging speaks the month it landed on. */}
-        <Text accessibilityLiveRegion="polite" className="text-sm font-sans-semibold text-ink-100">
+        <Text accessibilityLiveRegion="polite" className={ITEM_TITLE}>
           {months[month - 1]} {year}
         </Text>
         <Pressable
@@ -167,7 +168,7 @@ export const TrainingCalendar = ({ today }: { today: string }) => {
       >
         {weekdays.map((w, i) => (
           <View key={i} className="items-center" style={{ width: `${100 / 7}%` }}>
-            <Text className="font-mono-medium text-[10px] uppercase text-ink-500">{w}</Text>
+            <Text className="font-mono-medium text-[10px] uppercase text-ink-400">{w}</Text>
           </View>
         ))}
       </View>

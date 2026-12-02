@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { BarGraphic } from '@/components/BarGraphic';
 import { DumbbellIcon } from '@/components/icons';
 import { ScrollArea, Sheet } from '@/components/ui';
+import { LABEL_TEXT, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import type { EffortMode, Equipment } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -59,8 +60,8 @@ const pictureOf = (
 
 const Line = ({ label, value }: { label: string; value: string }) => (
   <View className="flex-row items-baseline justify-between gap-3 py-1.5">
-    <Text className="text-sm text-ink-400">{label}</Text>
-    <Text className="flex-1 text-right text-sm font-sans-semibold tabular-nums text-ink-100">
+    <Text className="text-sm text-ink-300">{label}</Text>
+    <Text className="flex-1 text-right text-sm font-sans-semibold tabular-nums text-ink-50">
       {value}
     </Text>
   </View>
@@ -86,9 +87,7 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
   return (
     <Sheet visible={set !== null} onClose={onClose}>
       <ScrollArea inSheet>
-        <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-          {t('loadView.title')}
-        </Text>
+        <Text className={LABEL_TEXT}>{t('loadView.title')}</Text>
         <View className="mt-2 flex-row items-baseline justify-between">
           <Text className="min-w-0 flex-1 text-2xl font-sans-bold tabular-nums text-ink-50">
             {total} {unit}
@@ -100,7 +99,7 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
               </Text>
             ) : null}
           </Text>
-          <Text className="ml-3 shrink-0 text-xs text-ink-500">
+          <Text className={`ml-3 shrink-0 ${META_TEXT}`}>
             {t('training.totalEquivalent', {
               value: set ? equivalentIn(weightValue(set.weightKg, unit), unit) : 0,
               unit: other,
@@ -129,7 +128,7 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
               />
             </View>
             {!set?.load ? (
-              <Text className="mt-2 text-xs leading-4 text-ink-500">{t('loadView.derived')}</Text>
+              <Text className="mt-2 text-xs leading-4 text-ink-300">{t('loadView.derived')}</Text>
             ) : null}
           </View>
         ) : null}
@@ -161,21 +160,19 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
               {Array.from({ length: load.hands }, (_, i) => (
                 <View key={i} className="items-center">
                   <DumbbellIcon color={info} size={32} />
-                  <Text className="mt-1 text-sm font-sans-semibold tabular-nums text-ink-100">
+                  <Text className="mt-1 text-sm font-sans-semibold tabular-nums text-ink-50">
                     {num(kgToUnit(load.perHandKg, unit))} {unit}
                   </Text>
                 </View>
               ))}
             </View>
-            <Text className="mt-2 text-xs text-ink-500">
+            <Text className={`mt-2 ${META_TEXT}`}>
               {t(load.hands === 2 ? 'loadView.twoDumbbells' : 'loadView.oneDumbbell')}
             </Text>
           </View>
         ) : null}
 
-        {!load ? (
-          <Text className="mt-4 text-sm leading-5 text-ink-400">{t('loadView.noDetail')}</Text>
-        ) : null}
+        {!load ? <Text className={`mt-4 ${LEAD_TEXT}`}>{t('loadView.noDetail')}</Text> : null}
       </ScrollArea>
     </Sheet>
   );

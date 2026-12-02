@@ -41,7 +41,7 @@ export const RackExtrasEditor = ({ unit, extras }: { unit: Units; extras: RackEx
 
   return (
     <View className="rounded-field border border-ink-700 px-3 pb-3 pt-3">
-      <Text className="mb-3 text-xs leading-4 text-ink-400">{t('load.extraHint')}</Text>
+      <Text className="mb-3 text-xs leading-4 text-ink-300">{t('load.extraHint')}</Text>
       <View className="flex-row items-end gap-2">
         <View className="flex-1">
           <Input

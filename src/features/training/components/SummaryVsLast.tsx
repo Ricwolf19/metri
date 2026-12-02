@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
+import { LEAD_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -41,7 +42,7 @@ export const SummaryVsLast = ({ report, unit }: { report: FullSessionReport; uni
   if (!vs) {
     return (
       <Card>
-        <Text className="text-sm leading-5 text-ink-300">{t('training.summaryVsLastNone')}</Text>
+        <Text className={LEAD_TEXT}>{t('training.summaryVsLastNone')}</Text>
       </Card>
     );
   }
@@ -66,7 +67,7 @@ export const SummaryVsLast = ({ report, unit }: { report: FullSessionReport; uni
       ) : null}
       {compared.map((e) => (
         <View key={e.exerciseId} className="border-t border-ink-700 pt-3">
-          <Text numberOfLines={2} className="text-sm font-sans-medium text-ink-100">
+          <Text numberOfLines={2} className="text-sm font-sans-medium text-ink-50">
             {e.name}
           </Text>
           {/* Then → now on its own line under the name; the e1RM change closes it. */}

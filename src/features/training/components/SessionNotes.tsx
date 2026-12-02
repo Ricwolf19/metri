@@ -29,10 +29,10 @@ export const SessionNotes = ({
     <View>
       {slotNote ? (
         <View className="mt-2 rounded-field border border-ink-700 px-3 py-2">
-          <Text className="font-mono-medium text-[10px] tracking-wider text-ink-500">
+          <Text className="font-mono-medium text-[10px] tracking-wider text-ink-300">
             {t('editor.notes')}
           </Text>
-          <Text className="mt-0.5 text-xs leading-5 text-ink-300">{slotNote}</Text>
+          <Text className="mt-0.5 text-xs leading-5 text-ink-200">{slotNote}</Text>
         </View>
       ) : null}
       {user ? (

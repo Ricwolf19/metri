@@ -25,6 +25,7 @@ import {
   TextLink,
   useDialog,
 } from '@/components/ui';
+import { CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { canShareProgram } from '@/features/plan/program-share';
@@ -232,7 +233,7 @@ const ProgramDetail = () => {
                 className="-m-1 flex-row items-center rounded-field p-1 active:bg-ink-800"
               >
                 <View className="min-w-0 flex-1">
-                  <Text className="text-base font-sans-semibold text-ink-50">
+                  <Text className={CARD_TITLE}>
                     {routineDisplayName(
                       {
                         name: presetRoutineName(program.id, routine.id, routine.name, locale),
@@ -241,7 +242,7 @@ const ProgramDetail = () => {
                       t,
                     )}
                   </Text>
-                  <Text className="mt-0.5 text-xs text-ink-400">{phaseMeta(routine, t)}</Text>
+                  <Text className={`mt-0.5 ${META_TEXT}`}>{phaseMeta(routine, t)}</Text>
                 </View>
                 <View className="ml-2 shrink-0">
                   <ChevronRightIcon color={muted} size={18} />
@@ -261,7 +262,7 @@ const ProgramDetail = () => {
                       accessibilityHint={t('program.quickViewHint')}
                       className="min-h-11 flex-row items-center rounded-field bg-ink-850 px-3 py-2 active:bg-ink-800"
                     >
-                      <Text className="min-w-0 flex-1 text-sm text-ink-100">
+                      <Text className="min-w-0 flex-1 text-sm text-ink-50">
                         {dayDisplayName(
                           {
                             name: presetDayName(program.id, routine.id, day.id, day.name, locale),
@@ -271,7 +272,7 @@ const ProgramDetail = () => {
                         )}
                       </Text>
                       {schedule ? (
-                        <Text className="ml-2 shrink-0 text-xs text-ink-400">{schedule}</Text>
+                        <Text className={`ml-2 shrink-0 ${META_TEXT}`}>{schedule}</Text>
                       ) : null}
                       <View className="ml-1 shrink-0">
                         <ChevronRightIcon color={muted} size={16} />
@@ -319,9 +320,7 @@ const ProgramDetail = () => {
             onChange={(mode) => setEffortMode(user.id, enrollment.id, mode)}
             bleed={SCREEN_GUTTER}
           />
-          <Text className="mt-3 text-xs leading-5 text-ink-400">
-            {t(EFFORT_MODE_COPY[effortMode].description)}
-          </Text>
+          <Text className={`mt-3 ${HINT_TEXT}`}>{t(EFFORT_MODE_COPY[effortMode].description)}</Text>
         </View>
       ) : null}
 
@@ -330,10 +329,10 @@ const ProgramDetail = () => {
         <Card className="mt-6">
           <View className="flex-row items-center gap-4">
             <View className="min-w-0 flex-1">
-              <Text className="text-sm font-sans-medium text-ink-100">
+              <Text className="text-sm font-sans-medium text-ink-50">
                 {t('program.setSuggestion')}
               </Text>
-              <Text className="mt-0.5 text-[11px] leading-4 text-ink-500">
+              <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
                 {t('program.setSuggestionHint')}
               </Text>
             </View>

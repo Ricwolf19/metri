@@ -14,6 +14,7 @@ import {
   TOP_BAR_GAP,
   useScrollEdge,
 } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { DayDetailSheet } from '@/features/training/components/DayDetailSheet';
 import { DeleteSessionButton } from '@/features/training/components/DeleteSessionButton';
@@ -97,7 +98,7 @@ const History = () => {
         contentContainerStyle={{ paddingTop: TOP_BAR_GAP, paddingBottom: 40 }}
         ListHeaderComponent={
           <Card className="mb-2 border-brand/25 bg-brand/5">
-            <Text className="text-sm leading-6 text-ink-200">{t('training.sessionsHint')}</Text>
+            <Text className={BODY_TEXT}>{t('training.sessionsHint')}</Text>
           </Card>
         }
         ListEmptyComponent={<EmptyState hint={t('training.sessionsEmpty')} />}
@@ -111,7 +112,7 @@ const History = () => {
             >
               <Card className="flex-row items-center">
                 <View className="min-w-0 flex-1 pr-3">
-                  <Text className="text-base font-sans-semibold text-ink-50" numberOfLines={1}>
+                  <Text className={CARD_TITLE} numberOfLines={1}>
                     {s.dayName != null && s.dayOrder != null
                       ? dayDisplayName({ name: s.dayName, orderIndex: s.dayOrder }, t)
                       : '—'}
@@ -119,11 +120,11 @@ const History = () => {
                   {/* Date and totals on their own lines: one joined line clipped on a
                       small phone, mid-number. */}
                   {s.completedAt ? (
-                    <Text className="mt-0.5 text-xs text-ink-400" numberOfLines={1}>
+                    <Text className={`mt-0.5 ${META_TEXT}`} numberOfLines={1}>
                       {date(s.completedAt)}
                     </Text>
                   ) : null}
-                  <Text className="mt-0.5 text-xs text-ink-400" numberOfLines={1}>
+                  <Text className={`mt-0.5 ${META_TEXT}`} numberOfLines={1}>
                     {t('dayDetail.setsLine', {
                       count: s.setCount,
                       volume: fromKgHalf(s.volumeKg, unit),

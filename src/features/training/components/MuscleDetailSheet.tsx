@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { ScrollArea, Sheet } from '@/components/ui';
+import { CARD_TITLE, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { kgToUnit } from '@/features/training/load';
 import { muscleHeadKey, type MuscleHead } from '@/features/training/muscles';
@@ -29,10 +30,10 @@ type Props = {
 
 const Row = ({ label, value }: { label: string; value: string }) => (
   <View className="flex-row items-center justify-between py-1">
-    <Text className="min-w-0 flex-1 pr-3 text-xs text-ink-400" numberOfLines={1}>
+    <Text className="min-w-0 flex-1 pr-3 text-xs text-ink-300" numberOfLines={1}>
       {label}
     </Text>
-    <Text className="shrink-0 text-xs font-sans-semibold text-ink-100">{value}</Text>
+    <Text className="shrink-0 text-xs font-sans-semibold text-ink-50">{value}</Text>
   </View>
 );
 
@@ -58,9 +59,7 @@ const HeadBlock = ({
           className="h-3 w-3 rounded-full"
           style={{ backgroundColor: balanceFill(theme, balance.status) }}
         />
-        <Text className="shrink text-base font-sans-semibold text-ink-50">
-          {t(muscleHeadKey(head))}
-        </Text>
+        <Text className={`shrink ${CARD_TITLE}`}>{t(muscleHeadKey(head))}</Text>
       </View>
 
       <Row label={t('stats.weeklySets')} value={num(balance.sets)} />
@@ -88,15 +87,15 @@ const HeadBlock = ({
 
       {exercises.length ? (
         <View className="mt-3">
-          <Text className="mb-1 font-mono-medium text-[10px] uppercase tracking-wider text-ink-500">
+          <Text className="mb-1 font-mono-medium text-[10px] uppercase tracking-wider text-ink-300">
             {t('stats.viaExercises')}
           </Text>
           {exercises.slice(0, 5).map((e) => (
             <View key={e.id} className="flex-row items-center justify-between py-0.5">
-              <Text className="flex-1 text-xs text-ink-300" numberOfLines={1}>
+              <Text className="flex-1 text-xs text-ink-200" numberOfLines={1}>
                 {e.name}
               </Text>
-              <Text className="ml-3 text-xs text-ink-500">{num(e.sets)}</Text>
+              <Text className={`ml-3 ${META_TEXT}`}>{num(e.sets)}</Text>
             </View>
           ))}
         </View>
@@ -115,9 +114,7 @@ export const MuscleDetailSheet = ({ heads, details, onClose }: Props) => {
         {/* The end room inside the list, not under it: padding below the list
             stopped it short of the sheet's edge. */}
         <View className="pb-6">
-          <Text className="mb-4 mt-1 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('stats.muscleDetail')}
-          </Text>
+          <Text className={`mb-4 mt-1 ${LABEL_TEXT}`}>{t('stats.muscleDetail')}</Text>
           {heads.map((head) => {
             const detail = details.get(head);
             return detail ? <HeadBlock key={head} head={head} detail={detail} unit={unit} /> : null;

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { BadgeRow, SCREEN_GUTTER, TextLink } from '@/components/ui';
+import { ITEM_TITLE } from '@/components/ui/typography';
 import { presetProgramAbout, type PresetMore } from '@/features/training/programs';
 import { useI18n, useT } from '@/i18n';
 
@@ -13,12 +14,13 @@ type Props = {
   empty?: boolean;
 };
 
-const BODY = 'text-sm leading-5 text-ink-300';
+/** A part's text: body copy (`BODY_TEXT`'s ink) at the tighter leading of the lead. */
+const BODY = 'text-sm leading-5 text-ink-200';
 
 /** One part of what the lead leaves out: a small heading over its text. */
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
   <View className="gap-1">
-    <Text accessibilityRole="header" className="text-sm font-sans-semibold text-ink-50">
+    <Text accessibilityRole="header" className={ITEM_TITLE}>
       {title}
     </Text>
     {children}
@@ -76,7 +78,7 @@ export const ProgramAbout = ({ programId, lead, empty = false }: Props) => {
 
   return (
     <View className="mb-5 gap-3">
-      <Text className={['text-base leading-6', empty ? 'text-ink-500' : 'text-ink-300'].join(' ')}>
+      <Text className={['text-base leading-6', empty ? 'text-ink-400' : 'text-ink-300'].join(' ')}>
         {lead}
       </Text>
       {about ? (

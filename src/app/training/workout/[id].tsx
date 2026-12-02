@@ -18,6 +18,7 @@ import {
   useDialog,
   useSheetOwnsKeyboard,
 } from '@/components/ui';
+import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { Exercise, PlannedSlot, SetLog, WorkoutLog } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
@@ -891,10 +892,8 @@ const WorkoutSession = () => {
          * session; no per-exercise warm-up sets to log any more. */}
         {log.warmupDone == null ? (
           <Card className="mb-3 border-brand/25 bg-brand/5">
-            <Text className="text-sm font-sans-semibold text-ink-50">
-              {t('warmup.sessionTitle')}
-            </Text>
-            <Text className="mt-0.5 text-xs leading-4 text-ink-400">{t('warmup.ask')}</Text>
+            <Text className={ITEM_TITLE}>{t('warmup.sessionTitle')}</Text>
+            <Text className="mt-0.5 text-xs leading-4 text-ink-300">{t('warmup.ask')}</Text>
             <View className="mt-3 flex-row gap-2">
               <View className="flex-1">
                 <Button
@@ -922,7 +921,7 @@ const WorkoutSession = () => {
           </Card>
         ) : (
           <View className="mb-3 flex-row items-center justify-between px-1">
-            <Text className="text-xs text-ink-400">
+            <Text className={META_TEXT}>
               {t(log.warmupDone ? 'warmup.done' : 'warmup.skipped')}
             </Text>
             <TextLink
@@ -934,7 +933,7 @@ const WorkoutSession = () => {
         )}
 
         {planned.length === 0 ? (
-          <Text className="mt-10 text-center text-sm text-ink-400">{t('training.empty')}</Text>
+          <Text className="mt-10 text-center text-sm text-ink-300">{t('training.empty')}</Text>
         ) : current ? (
           <>
             <ExerciseCard

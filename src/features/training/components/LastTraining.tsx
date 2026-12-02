@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { FlameIcon } from '@/components/icons';
 import { CARD_GUTTER, ScrollRow } from '@/components/ui';
+import { META_TEXT } from '@/components/ui/typography';
 import type { EffortMode, SetLog } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -56,7 +57,7 @@ export const LastTraining = ({
   ];
   return (
     <View className="mt-2">
-      <Text className="text-xs text-ink-400">{caption.filter(Boolean).join(' · ')}</Text>
+      <Text className={META_TEXT}>{caption.filter(Boolean).join(' · ')}</Text>
       <View className="mt-1">
         {/* It sits straight on the session's exercise Card: through its p-5. */}
         <ScrollRow className="gap-1.5" bleed={CARD_GUTTER}>
@@ -86,9 +87,9 @@ export const LastTraining = ({
                 accessibilityHint={onSetPress ? t('training.tapToSeeLoad') : undefined}
                 className="min-h-11 shrink-0 flex-row items-center rounded-field bg-ink-850 px-2.5 active:bg-ink-750"
               >
-                {twoDumbbells ? <Text className="text-xs text-ink-400">2 × </Text> : null}
+                {twoDumbbells ? <Text className={META_TEXT}>2 × </Text> : null}
                 <WeightText kg={s.weightKg} unit={unit} tappable={!!onSetPress} />
-                <Text className="text-xs text-ink-400"> × {s.reps}</Text>
+                <Text className={META_TEXT}> × {s.reps}</Text>
                 {/* The effort rides on the same line, so the chip never grows. */}
                 {effort?.failure ? (
                   <View className="ml-1">
@@ -103,7 +104,7 @@ export const LastTraining = ({
         </ScrollRow>
       </View>
       {withLoad?.load ? (
-        <Text className="mt-1 text-xs text-ink-500">
+        <Text className={`mt-1 ${META_TEXT}`}>
           {describeLoad(withLoad.load, unit, style).parts}
         </Text>
       ) : null}

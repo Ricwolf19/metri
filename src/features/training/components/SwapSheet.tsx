@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { CheckIcon } from '@/components/icons';
 import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
+import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -45,7 +46,7 @@ const Row = ({
           {option.label}
         </Text>
         {option.hint ? (
-          <Text numberOfLines={1} className="mt-0.5 text-xs text-ink-500">
+          <Text numberOfLines={1} className={`mt-0.5 ${META_TEXT}`}>
             {option.hint}
           </Text>
         ) : null}
@@ -70,22 +71,18 @@ export const SwapSheet = ({ visible, onClose, current, variants, others, onPick 
   return (
     <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS}>
       <ScrollArea inSheet>
-        <Text className="mb-1 px-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-          {t('training.swapVariants')}
-        </Text>
+        <Text className={`mb-1 px-2 ${LABEL_TEXT}`}>{t('training.swapVariants')}</Text>
         <Row option={current} active onPress={() => pick(current.id)} />
         {variants.map((o) => (
           <Row key={o.id} option={o} active={false} onPress={() => pick(o.id)} />
         ))}
         {variants.length === 0 ? (
-          <Text className="px-3 py-2 text-xs text-ink-500">{t('training.swapNoVariants')}</Text>
+          <Text className="px-3 py-2 text-xs text-ink-300">{t('training.swapNoVariants')}</Text>
         ) : null}
         {others.length ? (
           <View className="mt-4 border-t border-ink-700 pt-3">
-            <Text className="px-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-              {t('training.swapOthers')}
-            </Text>
-            <Text className="mb-1 mt-1 px-2 text-xs leading-4 text-ink-500">
+            <Text className={`px-2 ${LABEL_TEXT}`}>{t('training.swapOthers')}</Text>
+            <Text className="mb-1 mt-1 px-2 text-xs leading-4 text-ink-300">
               {t('training.swapOthersHint')}
             </Text>
             {others.map((o) => (

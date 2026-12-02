@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Card, CARD_GUTTER, ScrollRow, SegmentedControl, Stat, TrendChart } from '@/components/ui';
+import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -99,9 +100,7 @@ export const ExerciseTrendCard = ({
       />
       {weeks.length > 1 ? (
         <View className="mt-4 border-t border-ink-800 pt-3">
-          <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('exHistory.byWeek')}
-          </Text>
+          <Text className={LABEL_TEXT}>{t('exHistory.byWeek')}</Text>
           <View className="mt-1.5">
             <ScrollRow className="gap-1.5" bleed={CARD_GUTTER}>
               {/* The numbers alone: an up/down arrow judged a lighter week as worse,
@@ -111,13 +110,13 @@ export const ExerciseTrendCard = ({
                   key={w.weekStart}
                   className="shrink-0 flex-row items-center gap-1.5 rounded-field bg-ink-850 px-2 py-1"
                 >
-                  <Text className="text-xs text-ink-400">{dayMonth(new Date(w.weekStart))}</Text>
-                  <Text className="font-mono text-sm text-ink-100">{shownText(w.topKg)}</Text>
+                  <Text className={META_TEXT}>{dayMonth(new Date(w.weekStart))}</Text>
+                  <Text className="font-mono text-sm text-ink-50">{shownText(w.topKg)}</Text>
                 </View>
               ))}
             </ScrollRow>
           </View>
-          <Text className="mt-2 text-xs leading-4 text-ink-500">{t('exHistory.dropNote')}</Text>
+          <Text className="mt-2 text-xs leading-4 text-ink-300">{t('exHistory.dropNote')}</Text>
         </View>
       ) : null}
       {/* Two by two: four stats in one row left ~70dp a column on a small phone,
@@ -141,15 +140,13 @@ export const ExerciseTrendCard = ({
       </View>
       {records.length ? (
         <View className="mt-3 border-t border-ink-800 pt-3">
-          <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t('exHistory.records')}
-          </Text>
+          <Text className={LABEL_TEXT}>{t('exHistory.records')}</Text>
           {/* One line each, date · set · reason, wrapping rather than a third column. */}
           <View className="mt-1.5 gap-1">
             {records.map((r) => (
               <Text key={r.logId} className="text-xs leading-5 text-ink-400">
                 {dayMonth(new Date(r.at))} ·{' '}
-                <Text className="font-mono text-sm text-ink-100">
+                <Text className="font-mono text-sm text-ink-50">
                   {setText(r.record, unit, style)}
                 </Text>{' '}
                 · {recordReason(r.record, unit, t, style)}

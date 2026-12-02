@@ -20,7 +20,7 @@ export const WeightText = ({
   return (
     <Text
       className={[
-        'text-sm font-sans-medium text-ink-100',
+        'text-sm font-sans-medium text-ink-50',
         tappable ? 'underline decoration-dotted' : '',
       ].join(' ')}
     >

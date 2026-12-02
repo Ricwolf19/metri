@@ -193,7 +193,7 @@ export const LoggedRow = ({
           {/* The effort in the plan's own notation ("12 reps @ RIR 2"): "× 8 @ RIR 2",
               "× 8 @ Failure" — a failure set stores RIR 0, which never reads. Simple
               mode reads the band: "× 8 @ Hard". */}
-          <Text numberOfLines={1} className="text-sm font-sans-medium text-ink-100">
+          <Text numberOfLines={1} className="text-sm font-sans-medium text-ink-50">
             {' '}
             × {logged.reps}
             {effort ? ` @ ${effort}` : ''}

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
 import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
+import { META_TEXT } from '@/components/ui/typography';
 import { useI18n, useT } from '@/i18n';
 
 import { splitPreview } from '../session.repo';
@@ -34,9 +35,9 @@ export const SplitPreviewSheet = ({ split, onClose }: Props) => {
       <ScrollArea inSheet>
         <Text className="text-lg font-sans-bold text-ink-50">{split?.title ?? ''}</Text>
         {split?.subtitle ? (
-          <Text className="mt-1 text-sm text-ink-400">{split.subtitle}</Text>
+          <Text className="mt-1 text-sm text-ink-300">{split.subtitle}</Text>
         ) : null}
-        <Text className="mt-1 text-xs text-ink-500">{t('training.previewHint')}</Text>
+        <Text className={`mt-1 ${META_TEXT}`}>{t('training.previewHint')}</Text>
         <View className="mt-4">
           <SplitExercises rows={rows} onOpenExercise={onClose} />
         </View>

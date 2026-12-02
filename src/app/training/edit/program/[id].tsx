@@ -121,7 +121,7 @@ const EditProgram = () => {
       <SectionLabel label={t('editor.phases')} hint={t('editor.phasesSub')} />
       {items.length === 0 ? (
         <Card className="mb-2 items-center py-6">
-          <Text className="text-sm text-ink-400">{t('editor.noPhases')}</Text>
+          <Text className="text-sm text-ink-300">{t('editor.noPhases')}</Text>
         </Card>
       ) : null}
     </View>

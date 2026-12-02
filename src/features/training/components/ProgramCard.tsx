@@ -9,6 +9,7 @@ import {
   PressableScale,
   TextLink,
 } from '@/components/ui';
+import { CARD_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import type { Program } from '@/db/schema';
 import { presetProgramAbout, presetProgramCopy } from '@/features/training/programs';
 import { useI18n, useT } from '@/i18n';
@@ -39,10 +40,7 @@ export const ProgramCard = ({ program }: Props) => {
     <PressableScale onPress={openDetail}>
       <Card>
         <View className="flex-row items-center gap-3">
-          <Text
-            className="min-w-0 flex-1 text-base font-sans-semibold text-ink-50"
-            numberOfLines={2}
-          >
+          <Text className={`min-w-0 flex-1 ${CARD_TITLE}`} numberOfLines={2}>
             {name}
           </Text>
           <StartButton
@@ -54,7 +52,7 @@ export const ProgramCard = ({ program }: Props) => {
         </View>
         {preset && about ? (
           <>
-            <Text numberOfLines={3} className="mt-1.5 text-sm leading-5 text-ink-300">
+            <Text numberOfLines={3} className={`mt-1.5 ${LEAD_TEXT}`}>
               {preset.description}
             </Text>
             <View className="mt-3">
@@ -68,7 +66,7 @@ export const ProgramCard = ({ program }: Props) => {
             onReadMore={openDetail}
             className={[
               'mt-1.5 text-sm leading-5',
-              program.description ? 'text-ink-300' : 'text-ink-500',
+              program.description ? 'text-ink-300' : 'text-ink-400',
             ].join(' ')}
           >
             {program.description || t('training.noDescription')}

@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { StarIcon } from '@/components/icons';
 import { Card } from '@/components/ui';
+import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { EffortMode } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -34,10 +35,7 @@ export const SummaryExerciseSets = ({
       {exercises.map((e, i) => (
         <View key={e.exerciseId} className={i > 0 ? 'border-t border-ink-700 pt-4' : ''}>
           <View className="flex-row items-center gap-2">
-            <Text
-              numberOfLines={2}
-              className="min-w-0 flex-1 text-sm font-sans-semibold text-ink-50"
-            >
+            <Text numberOfLines={2} className={`min-w-0 flex-1 ${ITEM_TITLE}`}>
               {e.name}
             </Text>
             {e.record ? (
@@ -50,7 +48,7 @@ export const SummaryExerciseSets = ({
             <View className="mt-1.5 gap-1">
               {e.sets.map((s, n) => (
                 <View key={s.id} className="flex-row items-baseline gap-3">
-                  <Text className="w-5 font-mono text-xs text-ink-500">{n + 1}</Text>
+                  <Text className={`w-5 font-mono ${META_TEXT}`}>{n + 1}</Text>
                   <Text className="min-w-0 flex-1 text-sm text-ink-200">
                     {loggedSetText(s, unit, t, mode, style)}
                   </Text>

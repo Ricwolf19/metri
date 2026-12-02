@@ -58,7 +58,7 @@ export const SwapScopeSheet = ({ visible, exerciseName, onClose, onConfirm }: Pr
         <Text className="text-lg font-sans-bold text-ink-50">
           {t('training.swapScopeTitle', { name: exerciseName })}
         </Text>
-        <Text className="mt-4 text-xs font-sans-semibold uppercase tracking-wider text-ink-400">
+        <Text className="mt-4 text-xs font-sans-semibold uppercase tracking-wider text-ink-300">
           {t('training.swapReason')}
         </Text>
         <View className="mt-2">
@@ -72,7 +72,7 @@ export const SwapScopeSheet = ({ visible, exerciseName, onClose, onConfirm }: Pr
             bleed={SCREEN_GUTTER}
           />
         </View>
-        <Text className="mt-4 text-xs font-sans-semibold uppercase tracking-wider text-ink-400">
+        <Text className="mt-4 text-xs font-sans-semibold uppercase tracking-wider text-ink-300">
           {t('training.swapHowLong')}
         </Text>
         <View className="mt-2">
@@ -86,7 +86,7 @@ export const SwapScopeSheet = ({ visible, exerciseName, onClose, onConfirm }: Pr
             bleed={SCREEN_GUTTER}
           />
         </View>
-        <Text className="mt-2 min-h-10 text-xs leading-4 text-ink-500">
+        <Text className="mt-2 min-h-10 text-xs leading-4 text-ink-300">
           {scope === 'cycle'
             ? t('training.swapCycleHint')
             : scope === 'session'

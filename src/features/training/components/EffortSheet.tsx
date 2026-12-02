@@ -52,7 +52,7 @@ const RirOptions = ({ onPick }: { onPick: (effort: Effort) => void }) => {
           <View className="h-7 w-7 items-center justify-center rounded-full bg-brand/15">
             <Text className="text-sm font-sans-bold text-brand">{n}</Text>
           </View>
-          <Text className="flex-1 text-sm font-sans-medium text-ink-100">
+          <Text className="flex-1 text-sm font-sans-medium text-ink-50">
             {t('training.effortRir')}
           </Text>
         </Pressable>
@@ -66,7 +66,7 @@ const RirOptions = ({ onPick }: { onPick: (effort: Effort) => void }) => {
         <View className="h-7 w-7 items-center justify-center rounded-full bg-ink-700">
           <Text className="text-sm font-sans-bold text-ink-200">{rirText(RIR_OPEN_END)}</Text>
         </View>
-        <Text className="flex-1 text-sm font-sans-medium text-ink-100">
+        <Text className="flex-1 text-sm font-sans-medium text-ink-50">
           {t('training.effortRir5')}
         </Text>
       </Pressable>
@@ -103,7 +103,7 @@ const BandOptions = ({ onPick }: { onPick: (effort: Effort) => void }) => {
               >
                 {t(copy.label)}
               </Text>
-              <Text className="mt-0.5 text-xs text-ink-400">{t(copy.line)}</Text>
+              <Text className="mt-0.5 text-xs text-ink-300">{t(copy.line)}</Text>
             </View>
           </Pressable>
         );

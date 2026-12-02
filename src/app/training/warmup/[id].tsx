@@ -15,6 +15,7 @@ import {
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
+import { BODY_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { WarmupStepDemo } from '@/features/training/components/WarmupStepDemo';
 import { warmupCopy } from '@/features/training/warmup-content';
@@ -189,7 +190,7 @@ const WarmupDetail = () => {
         </Card>
       ) : (
         <Card>
-          <Text className="text-sm leading-6 text-ink-200">{copy?.description}</Text>
+          <Text className={BODY_TEXT}>{copy?.description}</Text>
         </Card>
       )}
 
@@ -220,9 +221,9 @@ const WarmupDetail = () => {
                 <Text className="text-[11px] font-sans-bold text-brand">{i + 1}</Text>
               </View>
               <View className="flex-1">
-                <Text className="text-sm font-sans-medium text-ink-100">{step.name}</Text>
+                <Text className="text-sm font-sans-medium text-ink-50">{step.name}</Text>
                 {step.detail ? (
-                  <Text className="mt-0.5 text-xs text-ink-400">{step.detail}</Text>
+                  <Text className="mt-0.5 text-xs text-ink-300">{step.detail}</Text>
                 ) : null}
                 <WarmupStepDemo name={step.name} />
               </View>

@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { useOpenKey, useSaveForm } from '@/components/form';
 import { Button, ChipRow, SHEET_GUTTER, Sheet, SheetForm } from '@/components/ui';
+import { LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import type { Equipment } from '@/db/schema';
 import { useT } from '@/i18n';
 import { formatNumber, parseDecimal } from '@/lib/numbers';
@@ -407,7 +408,7 @@ const LoadSheetForm = ({
       <Text className="mb-1 text-lg font-sans-bold text-ink-50">{title}</Text>
       {/* Nothing to choose in a typed mode's own sheet: its field's hint says it all. */}
       {typed && modes.length === 1 ? null : (
-        <Text className="mb-4 text-sm leading-5 text-ink-400">{t('load.sheetHint')}</Text>
+        <Text className={`mb-4 ${LEAD_TEXT}`}>{t('load.sheetHint')}</Text>
       )}
 
       {modes.length > 1 ? (
@@ -518,7 +519,7 @@ const LoadSheetForm = ({
 
       <View className="mt-5 rounded-field bg-ink-800 px-4 py-3">
         <View className="flex-row items-baseline justify-between">
-          <Text className="min-w-0 flex-1 pr-3 text-sm text-ink-400">
+          <Text className="min-w-0 flex-1 pr-3 text-sm text-ink-300">
             {dumbbells
               ? hands === 2
                 ? t('load.eachDumbbell')
@@ -533,14 +534,14 @@ const LoadSheetForm = ({
             {nf.num(total)} {unit}
           </Text>
         </View>
-        <Text className="mt-0.5 text-right text-xs text-ink-500">
+        <Text className={`mt-0.5 text-right ${META_TEXT}`}>
           {t('training.totalEquivalent', {
             value: equivalentIn(total, unit),
             unit: unit === 'kg' ? 'lb' : 'kg',
           })}
         </Text>
         {v.mode !== 'none' ? (
-          <Text className="mt-1.5 text-xs text-ink-500">{t('load.savedHint')}</Text>
+          <Text className="mt-1.5 text-xs text-ink-300">{t('load.savedHint')}</Text>
         ) : null}
       </View>
 

@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
+import { ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useT, type TFunction, type TranslationKey } from '@/i18n';
 
 import { durationText } from '../session-report';
@@ -68,7 +69,7 @@ export const SessionTimeCard = ({
 
   return (
     <Card>
-      <Text className="text-sm font-sans-semibold text-ink-100">
+      <Text className={ITEM_TITLE}>
         {t('training.timeTotal', { duration: durationText(timing.totalSeconds) })}
       </Text>
       {timing.reliable ? (
@@ -111,7 +112,7 @@ export const SessionTimeCard = ({
           </View>
           {verdict ? <Text className="mt-3 text-sm leading-5 text-ink-100">{verdict}</Text> : null}
           {pause ? (
-            <Text className="mt-1.5 text-sm leading-5 text-ink-300">
+            <Text className={`mt-1.5 ${LEAD_TEXT}`}>
               {t('training.timeLongestPause', {
                 duration: durationText(pause.seconds),
                 name: nameOf(pause.exerciseId),
@@ -119,14 +120,14 @@ export const SessionTimeCard = ({
               })}
             </Text>
           ) : null}
-          <Text className="mt-1.5 text-sm leading-5 text-ink-300">
+          <Text className={`mt-1.5 ${LEAD_TEXT}`}>
             {t('training.timeLeadIn', { duration: durationText(timing.leadInSeconds) })}
           </Text>
         </>
       ) : (
-        <Text className="mt-2 text-sm leading-5 text-ink-300">{t('training.timeBatched')}</Text>
+        <Text className={`mt-2 ${LEAD_TEXT}`}>{t('training.timeBatched')}</Text>
       )}
-      {rest ? <Text className="mt-1.5 text-sm leading-5 text-ink-300">{rest}</Text> : null}
+      {rest ? <Text className={`mt-1.5 ${LEAD_TEXT}`}>{rest}</Text> : null}
     </Card>
   );
 };

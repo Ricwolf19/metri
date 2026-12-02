@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { ScrollRow } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import type { EffortMode } from '@/db/schema';
 import { useT, type TFunction } from '@/i18n';
 import { announce } from '@/lib/announce';
@@ -122,7 +122,7 @@ export const SetSuggestionLine = ({
         <ScrollRow className="items-center pr-2" surface="sunken">
           <Text numberOfLines={1} className="font-mono-medium text-sm text-ink-100">
             {value}
-            <Text className="font-sans text-xs text-ink-400">{` · ${basis}`}</Text>
+            <Text className={`font-sans ${META_TEXT}`}>{` · ${basis}`}</Text>
           </Text>
         </ScrollRow>
       </View>

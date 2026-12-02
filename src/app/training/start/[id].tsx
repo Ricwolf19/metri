@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { BlockingOverlay, Button, Card, Screen, useDialog, useToast } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { WeekdayChips } from '@/features/training/components/WeekdayChips';
 import {
@@ -159,7 +160,7 @@ const StartProgram = () => {
   if (problems.length) {
     return (
       <Screen scroll edges={['top']} contentClassName="px-5 pb-10" header={header}>
-        <Text className="mb-4 text-sm leading-6 text-ink-300">{t('start.problemsBody')}</Text>
+        <Text className={`mb-4 ${BODY_TEXT}`}>{t('start.problemsBody')}</Text>
         <View className="gap-3">
           {problems.map((p, i) => (
             <Card key={`${p.kind}-${i}`} className="flex-row items-center">
@@ -189,7 +190,7 @@ const StartProgram = () => {
         <Button variant="brand" label={t('start.confirm')} disabled={!complete} onPress={confirm} />
       }
     >
-      <Text className="mb-3 text-sm leading-6 text-ink-300">{t('start.scheduleBody')}</Text>
+      <Text className={`mb-3 ${BODY_TEXT}`}>{t('start.scheduleBody')}</Text>
 
       {counts.map((count) => {
         const phases = tree.routines.filter((r) => r.days.length === count);
@@ -198,10 +199,8 @@ const StartProgram = () => {
         const sample = [...(phases[0]?.days ?? [])].sort((a, b) => a.orderIndex - b.orderIndex);
         return (
           <Card key={count} className="mb-4">
-            <Text className="text-base font-sans-semibold text-ink-50">
-              {t('start.daysPerWeek', { count })}
-            </Text>
-            <Text className="mt-0.5 text-xs leading-5 text-ink-400">
+            <Text className={CARD_TITLE}>{t('start.daysPerWeek', { count })}</Text>
+            <Text className={`mt-0.5 ${HINT_TEXT}`}>
               {phases.length === tree.routines.length
                 ? t('start.everyPhase')
                 : phases.map((r) => routineDisplayName(r, t)).join(' · ')}
@@ -209,7 +208,7 @@ const StartProgram = () => {
             <View className="mt-3">
               <WeekdayChips selected={days} onPress={(weekday) => toggleDay(count, weekday)} />
             </View>
-            <Text className="mt-2 text-xs text-ink-400">
+            <Text className={`mt-2 ${META_TEXT}`}>
               {t('start.daysPicked', { n: days.length, total: Math.min(count, 7) })}
             </Text>
             {isPickComplete(count, days) ? (
@@ -224,7 +223,7 @@ const StartProgram = () => {
                       >
                         {weekday == null ? '—' : t(WEEKDAY_KEY[weekday])}
                       </Text>
-                      <Text className="min-w-0 flex-1 text-sm text-ink-100" numberOfLines={1}>
+                      <Text className="min-w-0 flex-1 text-sm text-ink-50" numberOfLines={1}>
                         {dayDisplayName(day, t)}
                       </Text>
                     </View>
@@ -235,7 +234,7 @@ const StartProgram = () => {
           </Card>
         );
       })}
-      <Text className="mt-1 text-xs leading-5 text-ink-500">{t('start.calendarHint')}</Text>
+      <Text className={`mt-1 ${HINT_TEXT}`}>{t('start.calendarHint')}</Text>
       <BlockingOverlay
         visible={blocking.busy !== null}
         onShow={blocking.onShow}

@@ -22,6 +22,7 @@ import {
   useScrollEdge,
   useUnsavedGuard,
 } from '@/components/ui';
+import { LABEL_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import {
   deleteDay,
@@ -132,9 +133,7 @@ const EditDay = () => {
         />
         {muscles.length ? (
           <View>
-            <Text className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300">
-              {t('editor.muscles')}
-            </Text>
+            <Text className={`mb-1.5 ${LABEL_TEXT}`}>{t('editor.muscles')}</Text>
             <BadgeRow
               items={muscles.map((h) => ({ value: h, label: t(muscleHeadKey(h)) }))}
               bleed={CARD_GUTTER}
@@ -143,9 +142,7 @@ const EditDay = () => {
         ) : null}
         {live ? (
           <View>
-            <Text className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300">
-              {t('editor.schedule')}
-            </Text>
+            <Text className={`mb-1.5 ${LABEL_TEXT}`}>{t('editor.schedule')}</Text>
             <WeekdayChips
               selected={draft.weekday == null ? [] : [draft.weekday]}
               onPress={(weekday) => patch({ weekday })}
@@ -157,7 +154,7 @@ const EditDay = () => {
       <SectionLabel label={t('editor.exercises')} hint={t('editor.exercisesSub')} />
       {items.length === 0 ? (
         <Card className="mb-2 items-center py-6">
-          <Text className="text-sm text-ink-400">{t('editor.noExercises')}</Text>
+          <Text className="text-sm text-ink-300">{t('editor.noExercises')}</Text>
         </Card>
       ) : null}
     </View>

@@ -6,6 +6,7 @@ import QRCode from 'react-native-qrcode-svg';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, Screen } from '@/components/ui';
+import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
 import { buildSharedProgram, canShareProgram } from '@/features/plan/program-share';
 import { encodeProgramShare, ShareTooLargeError } from '@/features/plan/program-share-codec';
@@ -104,12 +105,12 @@ const ShareProgram = () => {
               {t('programShare.codeOf', { i: frame + 1, n: total })}
             </Text>
           </Card>
-          <Text className="mt-4 text-sm leading-6 text-ink-300">{t('programShare.body')}</Text>
-          <Text className="mt-2 text-xs leading-5 text-ink-500">{t('programShare.onlyPlan')}</Text>
+          <Text className={`mt-4 ${BODY_TEXT}`}>{t('programShare.body')}</Text>
+          <Text className={`mt-2 ${HINT_TEXT}`}>{t('programShare.onlyPlan')}</Text>
         </>
       ) : (
         <Card>
-          <Text className="text-sm leading-6 text-ink-300">{t(built.error)}</Text>
+          <Text className={BODY_TEXT}>{t(built.error)}</Text>
         </Card>
       )}
     </Screen>
