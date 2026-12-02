@@ -94,6 +94,22 @@ describe('monthDaysOf', () => {
     expect(monthDaysOf({ monthDay: 28, timesPerMonth: 4 })).toEqual([7, 14, 21, 28]);
   });
 
+  // Each day is one OS trigger: a repeat would ring twice on the same morning.
+  it('names as many distinct days as times, always the first among them', () => {
+    for (let monthDay = 1; monthDay <= 28; monthDay++)
+      for (let timesPerMonth = 1; timesPerMonth <= 4; timesPerMonth++) {
+        const days = monthDaysOf({ monthDay, timesPerMonth });
+        expect(new Set(days).size).toBe(timesPerMonth);
+        expect(days).toContain(monthDay);
+        expect(days.every((d) => d >= 1 && d <= 28)).toBe(true);
+        expect([...days].sort((a, b) => a - b)).toEqual(days);
+      }
+  });
+
+  it('clamps a stored day past the 28th before spreading from it', () => {
+    expect(monthDaysOf({ monthDay: 31, timesPerMonth: 2 })).toEqual([14, 28]);
+  });
+
   it('clamps the count to 1–4 and falls back to once on a broken value', () => {
     expect(timesPerMonthOf({ timesPerMonth: 9 })).toBe(4);
     expect(timesPerMonthOf({ timesPerMonth: 0 })).toBe(1);
