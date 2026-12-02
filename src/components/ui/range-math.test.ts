@@ -34,6 +34,12 @@ describe('snapToRange', () => {
     expect(snapToRange(400, WEIGHT)).toBe(350);
     expect(snapToRange(60, BODY_FAT)).toBe(59.5);
   });
+
+  it('reaches a max off the grid only from nearer the step past it, as Radix does', () => {
+    const odd = { min: 0, max: 10.3, step: 1 };
+    expect(snapToRange(10.3, odd)).toBe(10);
+    expect(snapToRange(10.6, odd)).toBe(10.3);
+  });
 });
 
 describe('fractionOf', () => {

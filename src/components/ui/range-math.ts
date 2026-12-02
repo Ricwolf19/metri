@@ -25,8 +25,9 @@ export const clampTo = (value: number, range: Range): number => {
 
 /**
  * The nearest step, counted from the start of the range as the web's slider
- * (Radix) counts it, held inside the range: a max off the grid is reached, never
- * passed.
+ * (Radix) counts it, held inside the range: a max off the grid is never passed,
+ * and reached only by a value nearer the step after it (the slider's end on 0…10.3
+ * by 1 picks 10). Every calculator's range sits on its grid.
  */
 export const snapToRange = (value: number, range: Range): number => {
   'worklet';
