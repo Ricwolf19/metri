@@ -39,6 +39,32 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   amend the "local users never hit the network" rule when it does. Attribution:
   `features/nutrition/ATTRIBUTION.md`.
 
+## Logging a food
+
+- **A meal's + opens the food search OVER the diary** (`AddFoodSheet`, a `fill` sheet; owner's
+  call 2026-12-02, after FatSecret). Home's meal buttons and the "Log food" shortcut open the same
+  `FoodLogger` as the `/food/add` screen. Top to bottom: the meal it goes to (▾ switches it), the
+  search (`useDebounced`, 150 ms; `searchFoods` puts the name that IS the query first, then names
+  starting with it, then a later word starting with it, the lifter's own foods first in a tier),
+  the quick-action tiles (Quick add, New food, Meal ideas — a barcode scan joins that list once a
+  lookup exists, as a disclosed opt-in), then History (`recentFoodIds`, at the amount last
+  logged) | Search (A to Z until a word is typed; typing on History moves to Search) | My foods,
+  one `FlashList`. A row is the name with its variant in parentheses (`foodTitle`: the text after
+  the first comma), the amount in lime with a ▾ cycling `servingsFor` (the last amount, the food's
+  serving, 100 g), its kcal and their share of the phase's target (`targetShare`; no phase, no
+  share), and a + that logs and stays. Leaving for a screen closes the sheet first.
+- **The food detail** (`FoodDetailSheet`, full height, over the search or over the diary) is one
+  food or one logged entry: the amount in servings or grams (`gramsFor`; switching the unit keeps
+  the grams), Add or Save, `MacroStats` with each share of its target, and the `NutritionLabel`
+  (also on the knowledge base's `/food/[id]`): kcal with kJ (× 4.184), protein, carbohydrates
+  with fiber under them, fat, for the amount and per 100 g — NOTHING metri does not record (no
+  sugar, saturated fat or sodium), and a quick add's unasked fiber reads "—" (`knownFiber`). An
+  entry changes its amount (rescaled from its food while known, else from its own snapshot,
+  `entryBasis`) or its meal (`updateEntry`, `updatedAt` stamped), or goes by a hold; a quick add
+  keeps its typed numbers, corrected in the quick-add sheet. A label is edited where it lives:
+  the lifter's own food on `/food/new?id=`, a catalogue food only as a copy (`?from=<slug>`) —
+  the USDA rows stay as published — and an entry already logged keeps its snapshot either way.
+
 ## The food import
 
 - **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,
