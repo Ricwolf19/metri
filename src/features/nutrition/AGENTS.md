@@ -1,0 +1,85 @@
+# Nutrition (`src/features/nutrition/`)
+
+Read with the root `AGENTS.md`, whose "What this is" holds the export/import promise the food
+data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
+
+## The food diary
+
+- **Food diary** (`features/nutrition/`). The catalogue is a GENERATED module (`foods.data.ts`,
+  built by `scripts/build-foods.ts` from USDA FoodData Central — never hand-edit a value; food
+  slugs are written into `food_logs.foodId`, never rename one). Only user-made foods live in the
+  DB (`custom_foods`). A `food_logs` row SNAPSHOTS its totals, so regenerating the catalogue or
+  deleting a custom food never rewrites what was eaten; catalogue entries re-resolve their name
+  at render so the language follows the app. Meals are `MEALS` in that order — breakfast, lunch,
+  dinner, snack, `other` (the catch-all, owner's call 2026-12-01); `meal` is stored text, so a
+  reader meets one it does not know as Other (`mealOf`, checked against `MEALS`: indexing an
+  object found `constructor`), never drops it. **The tab has four
+  sections** (owner's call 2026-12-01, after FatSecret's reports, read on one screen): TODAY (its
+  title IS the day, with the stepper beside it; the calories as a ring and the macros and fiber
+  as bars against the phase, `DayTotalsCard`; water; the meals), REPORTS (`NutritionReports`, a
+  calendar week at a time, Monday first: calories per day with the goal dashed and the daily
+  average solid, the split by meal with %, macros per day as shares of their energy, and a
+  nutrients table of Total / Goal / ±), PHASE & TARGETS (the phase, its weekly weight check, the
+  energy card) and YOUR FOOD DATA. The judged number is the week's average over LOGGED days (an
+  unlogged day is unknown, not zero: it draws no bar and joins no average or goal — the table's
+  goal is the daily target times the days logged), and the reports' percents add up to 100
+  (`percentages`, largest remainder). Fiber's goal is 14 g per 1,000 kcal of the target (the
+  DRI's adequate intake), the phase setting none. No red, no "failed" states on food: over or
+  under is said in words or signed, never coloured. **Water** is its own table, `water_logs`
+  (one synced row per drink: an add is undone by deleting its row and two devices' adds both
+  count), deliberately NOT a `food_logs` kind — water has no meal, name or energy, and every
+  food reader (totals, the logged-days average, the meals, the import's duplicate key) would have
+  to skip it; a water-only day read as a logged day of 0 kcal. `WaterQuickAdd` is
+  self-contained (a user and a day) so any screen can host it: +250 ml, any amount up to
+  `MAX_WATER_ML`, undo the last. Its target is the hydration calculator's KEPT run, re-read from
+  its inputs (that calculator now keeps one, "Use as my water target"), else the same formula on
+  the lifter's weight, else 2 L. The day sheet shows the day's food and water under the training
+  (`DayFoodSummary`). It is fully
+  offline — any future online food lookup must ship as an explicit, disclosed opt-in and
+  amend the "local users never hit the network" rule when it does. Attribution:
+  `features/nutrition/ATTRIBUTION.md`.
+
+## The food import
+
+- **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,
+  pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `useFoodImport`
+  asks and reports, as `useJsonImport` does for the JSON cards, its confirm written by the pure
+  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Three shapes: the CSV, a plain JSON list with the CSV's keys (what an
+  assistant writes), and any metri export, of which only `customFoods`, `foodLogs` and `waterLogs`
+  are read. The CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams`
+  (optional), `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (optional; any missing macro is
+  0, like a quick add), `water_ml` (2026-12-01: a drink is a row with the date and `water_ml`
+  alone — a `food` of water and no energy read the same — written after its day's food; a row
+  that fills both a food's energy and `water_ml` is unreadable, never guessed; a file of the
+  date and `water_ml` alone imports) — READ forgivingly (English or Spanish headers and meal words, `,` or `;`, decimal commas, RFC
+  4180 quotes, a BOM; lookups are Maps, so a cell reading `constructor` finds nothing) and WRITTEN
+  strictly (comma, CRLF, the English header, dot decimals, a BOM so spreadsheets read accents).
+  Every row is untrusted: a real day not after today, a known meal, a name of at most 120
+  characters, finite numbers under `LIMIT`; a bad row is named by its spreadsheet row number
+  (blank lines count, a quoted line break does not) and never sinks the rest. The confirm — new
+  entries, their days, what is skipped, the lifter's own foods it adds, the unreadable rows as
+  spans — comes before any write, and a new own food is news by itself: a file whose entries are
+  all logged already, or that holds only foods, still imports them (it used to answer "Nothing
+  new" over "Your own foods added: 1", or refuse the file as having no entries). The write is ONE
+  transaction, planned again inside it, behind the overlay. An entry is a
+  snapshot like a quick add (`food_id` NULL; an export's link to a catalogue food or to one of the
+  file's own foods survives), with a fresh id, the importer as owner, `updatedAt` now and
+  `createdAt` on its own day in file order. Duplicates (same user, date, meal, folded name, grams,
+  kcal) are COUNTED, never collapsed: an entry is skipped while the diary holds as many copies as
+  the file does, so a re-import adds nothing and two eggs logged one by one survive an export
+  round trip (collapsing lost one); the file's own foods reuse an identical one. Water is counted
+  the same way by (date, ml). Both AI prompts
+  (`plan/import-prompt.ts`, `nutrition/food-prompt.ts`) end on an example a test imports, so a
+  prompt can never drift from its importer. Training imports JSON only.
+
+## Meal ideas and day plans
+
+- **Meal ideas and day plans** (`meals.ts`, `plans.ts`) are CONTENT, not tables: read-only presets
+  in code, bilingual copy beside the data (never the i18n dictionaries), ids a contract. Logging a
+  meal expands it into its INGREDIENT rows so the lifter can drop or change one part. They are
+  examples and the copy must keep saying so — the amounts come from the source recipes, not from
+  anyone's targets. The knowledge base's food pages are GENERATED from the catalogue
+  (`food-docs.ts`, one per `FoodCategory`, in the nutrition section after the web's guides) and
+  their rows link to `/food/<id>`, which
+  `openContentLink` routes into the app; adding a category needs an i18n key, a title/lead entry
+  there, and nothing else.
