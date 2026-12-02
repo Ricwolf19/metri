@@ -205,6 +205,8 @@ const DetailForm = ({
   };
 
   const title = entry ? entryLabel(entry, catalogFood, locale) : (food?.name ?? '');
+  // The label's sugars, saturated fat and sodium: the catalogue's, for an amount that has a weight.
+  const extras = basis ? (food?.extras ?? null) : null;
   const source = catalog
     ? t(`food.category.${catalog.category}`)
     : food?.source === 'custom'
@@ -331,6 +333,7 @@ const DetailForm = ({
             totals={totals}
             fiber={fiber}
             per100={basis}
+            extras={extras}
           />
         ) : null}
 

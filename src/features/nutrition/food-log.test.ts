@@ -14,6 +14,7 @@ import {
   kilojoules,
   knownFiber,
   portionLabels,
+  scaleExtras,
   servingsFor,
   servingText,
   targetShare,
@@ -130,6 +131,21 @@ describe('servingsFor with household portions', () => {
 
   it('keeps the old shape without portions', () => {
     expect(servingsFor(158, null, [])).toEqual(servingsFor(158));
+  });
+});
+
+describe('scaleExtras', () => {
+  it('scales what is known and leaves the unknown unknown', () => {
+    expect(scaleExtras({ sugarsG: 4.8, satFatG: 1.9, sodiumMg: 38 }, 250)).toEqual({
+      sugarsG: 12,
+      satFatG: 4.8,
+      sodiumMg: 95,
+    });
+    expect(scaleExtras({ sugarsG: null, satFatG: 0, sodiumMg: null }, 50)).toEqual({
+      sugarsG: null,
+      satFatG: 0,
+      sodiumMg: null,
+    });
   });
 });
 

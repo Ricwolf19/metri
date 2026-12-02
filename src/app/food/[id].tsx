@@ -84,7 +84,13 @@ const FoodDetail = () => {
         accessibilityLabel={t('food.portion')}
       />
       <View className="mt-3">
-        <NutritionLabel grams={grams} totals={portion} fiber={portion.fiberG} per100={view} />
+        <NutritionLabel
+          grams={grams}
+          totals={portion}
+          fiber={portion.fiberG}
+          per100={view}
+          extras={view.extras}
+        />
       </View>
 
       <SectionLabel label={t('food.energySplit')} hint={t('food.energySplitHint')} />

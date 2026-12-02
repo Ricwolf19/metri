@@ -2,7 +2,7 @@ import type { FoodLog } from '@/db/schema';
 import type { TFunction } from '@/i18n';
 import type { LocaleCode } from '@/lib/storage';
 
-import type { Per100, Portion } from './foods';
+import type { LabelExtras, Per100, Portion } from './foods';
 import { portionText } from './portions';
 
 /**
@@ -95,6 +95,20 @@ export const gramsFor = (
   if (amount == null || !Number.isFinite(amount) || amount <= 0) return null;
   const grams = tenth(unit === 'serving' ? amount * servingG : amount);
   return grams > 0 ? grams : null;
+};
+
+/**
+ * The label's extras for an amount: each known value scaled from its per-100 g (sugars and
+ * saturated fat to a tenth of a gram, sodium to the milligram); unknown stays null.
+ */
+export const scaleExtras = (per100: LabelExtras, grams: number): LabelExtras => {
+  const k = Math.max(0, grams) / 100;
+  const at = (v: number | null, round: (n: number) => number) => (v == null ? null : round(v * k));
+  return {
+    sugarsG: at(per100.sugarsG, tenth),
+    satFatG: at(per100.satFatG, tenth),
+    sodiumMg: at(per100.sodiumMg, Math.round),
+  };
 };
 
 /** Energy as a label prints it beside the calories: kJ, 4.184 to the kcal. */

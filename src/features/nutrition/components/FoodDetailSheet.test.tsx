@@ -101,8 +101,30 @@ describe('FoodDetailSheet', () => {
       expect(screen.getByText('130 kcal')).toBeTruthy();
       expect(screen.getByText('544 kJ')).toBeTruthy();
       expect(screen.getByText('Carbohydrates')).toBeTruthy();
-      // Nothing metri does not record.
+      // The catalogue's extras: 0.1 g sugars and 1 mg sodium per 100 g, scaled to 158 g.
+      expect(screen.getByText('Sugars')).toBeTruthy();
+      expect(screen.getByText('Saturated fat')).toBeTruthy();
+      expect(screen.getByText('Sodium')).toBeTruthy();
+      expect(screen.getByText('2 mg')).toBeTruthy();
+      expect(screen.getByText('1 mg')).toBeTruthy();
+    });
+
+    // The lifter's own foods carry no sugars, saturated fat or sodium: an invented 0 would read
+    // as a measured one.
+    it("prints only what a food's source knows", async () => {
+      const mine = {
+        ...RICE,
+        id: 'own-1',
+        name: 'Licuado',
+        source: 'custom' as const,
+        portions: undefined,
+        extras: undefined,
+      };
+      await open({ kind: 'food', food: mine, grams: 158 });
+      expect(screen.getByText('Carbohydrates')).toBeTruthy();
       expect(screen.queryByText(/sodium|sugar|saturated/i)).toBeNull();
+      // No household portions: servings or grams.
+      expect(screen.getByRole('button', { name: 'Servings (158 g)', selected: true })).toBeTruthy();
     });
 
     it('lists the household portions as units, and keeps the amount when the unit changes', async () => {
