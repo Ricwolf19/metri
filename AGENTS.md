@@ -48,7 +48,7 @@ it; read it before working there.
 | Export, import, QR | `src/features/plan/AGENTS.md`          | How a JSON import writes, each `EXPORT_VERSION`, sharing a program by QR                    |
 | Print              | `src/features/print/AGENTS.md`         | The PDF format, paper that never cuts a word, the program sheet's grid                      |
 | Share cards        | `src/features/share/AGENTS.md`         | The session card's styles and formats, the progress card                                    |
-| Calculators        | `src/features/calculators/AGENTS.md`   | Their two units, parity with metri.info                                                     |
+| Calculators        | `src/features/calculators/AGENTS.md`   | Their two units, parity with metri.info, the prefill and its notice                         |
 | Home               | `src/features/home/AGENTS.md`          | The Home tab's order, the carousel                                                          |
 | Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                     |
 | Smaller modules    | `src/features/AGENTS.md`               | Widget, app-icon shortcuts, phone calendar, privacy lock, release check, Near you           |

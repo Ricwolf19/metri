@@ -40,3 +40,27 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   by the quarter inch, a pound rack by 5 lb with 135 / 225 / 315 among its chips and the load
   sheet's lb bars (`barsFor`) as the bar's. `measures.test.ts` puts every default and chip of both
   on its slider's grid.
+- **The prefill** (owner's call, 2026-12-02: open on the lifter's own numbers and say so, as
+  metri.info does). On open a calculator is seeded once from `readCalcFacts` (`facts.ts` sets the
+  precedence: profile, latest weigh-in / body fat / tape, the active phase, kept runs) through
+  `PREFILL`, metri.info's map 1:1; nothing re-seeds under an edit. Every field that means a fact
+  about the lifter is mapped (audited 2026-12-02, `prefill.test.ts` holds the map to the fields);
+  a lifted load never is (1RM and the plates' target and bar, the DOTS total), nor the burned
+  calories' activity (an exercise), minutes or reps, nor the lb ↔ kg converter. A resting heart
+  rate comes only from a kept heart-rate run: Health Connect reads steps, energy and sleep, and
+  nothing else stores one. The app LEADS the web twice (`buildCalcFacts`): weight and body fat read
+  the profile first, and a BULK seeds the deficit calculator with its planned end weight and rate
+  (read there as a surplus) where the web turns only a cut into them — mirror it there before
+  calling them equal. `seedCalcValues` returns the values AND `filled`, the fields a fact landed
+  in (one it left as it was too: a profile's `male` on a `male` default is still the lifter's), so
+  the screen never guesses; `initialCalcValues` is its values alone. While any field is filled,
+  `PrefillNotice` sits above the inputs: the web's dot and sentence (`calc.profilePrefilled`, its
+  EN and Spanish), a close (hides the notice, keeps everything) and "Use defaults" (`withDefaults`:
+  the fields still filled back on the calculator's defaults in the units shown now, an edit kept;
+  announced, never toasted). Neither is destructive — nothing stored changes — so neither holds.
+  Each filled field carries `PrefillTag` ("From your data": profile, logs and kept runs alike)
+  until its first edit (a press that leaves the value as it was is none); the notice goes with the
+  last tag. Both are sky (`info`, a fact, never lime's selection) and the notice's dot is the
+  tag's: the legend. The tag sits UNDER the field's chips and hint: above it, its line vanishing
+  on the first edit would pull the ± and the slider out from under the finger. Dismissal lasts
+  the visit, as on the web: each open seeds and says so again.
