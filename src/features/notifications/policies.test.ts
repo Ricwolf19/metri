@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   once: [] as { at: Date; title: string; event?: string }[],
   /** The 1-based one-shot that throws (the OS refusing past its cap), or null. */
   failOnce: null as number | null,
+  /** The 1-based monthly trigger that throws, or null. */
+  failMonthly: null as number | null,
   /** How many times a reconcile asked the OS for the permission. */
   prompts: 0,
 }));
@@ -66,6 +68,7 @@ vi.mock('./service', () => ({
     minute: number,
     c: { title: string },
   ) => {
+    if (mocks.monthly.length + 1 === mocks.failMonthly) throw new Error('too many pending');
     mocks.monthly.push({ day, hour, minute, title: c.title });
     return `os-${++mocks.next}`;
   },
@@ -101,6 +104,7 @@ beforeEach(() => {
   mocks.monthly = [];
   mocks.once = [];
   mocks.failOnce = null;
+  mocks.failMonthly = null;
   mocks.prompts = 0;
   // Only the event under test speaks.
   mocks.configs.set('metri-tips', { enabled: false });
@@ -202,6 +206,23 @@ describe('body measurements', () => {
     await syncNotificationEvents();
     expect(mocks.monthly.map((m) => m.day)).toEqual([1, 8, 15, 22]);
     expect(mocks.ids.get('measurements')).toHaveLength(4);
+  });
+
+  // A config saved before the count existed reads as once; its single trigger must go.
+  it('replaces the one trigger an earlier build left with one per day', async () => {
+    mocks.ids.set('measurements', ['old-m']);
+    mocks.configs.set('measurements', { monthDay: 5, timesPerMonth: 2 });
+    await syncNotificationEvents();
+    expect(mocks.cancelled).toContain('old-m');
+    expect(mocks.monthly.map((m) => m.day)).toEqual([5, 19]);
+    expect(mocks.ids.get('measurements')).toEqual(['os-1', 'os-2']);
+  });
+
+  it('keeps the triggers the OS took when a later one is refused', async () => {
+    mocks.configs.set('measurements', { timesPerMonth: 4 });
+    mocks.failMonthly = 3;
+    await expect(syncNotificationEvents()).rejects.toThrow('too many pending');
+    expect(mocks.ids.get('measurements')).toEqual(['os-1', 'os-2']);
   });
 
   it('schedules nothing when switched off, and cancels what it had', async () => {
