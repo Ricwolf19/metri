@@ -79,10 +79,13 @@ jobs:
       fail-fast: false
       matrix:
         tag: ${{ fromJSON(needs.scan.outputs.tags) }}
-    # Same group as release-apk.yml's job: two checks never upload the same tag
-    # at once, and none uploads while a build of it is being queued.
+    # Two checks never upload the same tag at once. Its own group, never
+    # release-apk.yml's: GitHub cancels a PENDING job when a newer one joins
+    # its group, so a check sharing it could cancel the release-apk.yml run it
+    # had just dispatched, and that run left no build. resolve.sh waits while
+    # a release-apk.yml run of the tag is under way instead.
     concurrency:
-      group: release-apk-${{ matrix.tag }}
+      group: release-finish-${{ matrix.tag }}
       cancel-in-progress: false
     permissions:
       contents: write # upload the files to the release

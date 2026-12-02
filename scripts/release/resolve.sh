@@ -9,8 +9,8 @@
 # Outputs `version`, and `action`:
 #   attach  the newest EAS build of the tagged commit has finished; `build` is
 #           the path of its JSON
-#   wait    that build is still queued or building, or release-apk.yml is still
-#           queueing it; the next check looks again
+#   wait    that build is still queued or building, or a release-apk.yml run of
+#           the tag is still under way; the next check looks again
 #   queue   there is no build, and release-apk.yml was never dispatched for the
 #           tag: the workflow dispatches it, once
 #   stuck   only a rebuild helps: the newest build errored, was cancelled or
@@ -42,6 +42,16 @@ stuck() {
     say "The next check attaches the new build once EAS has finished it. Until then every check repeats this warning, and none of them fails."
   fi
   output action stuck
+  exit 0
+}
+
+# Nothing to do yet; the next 15-minute check looks again.
+waiting() {
+  say "\`$TAG\`: waiting. $1"
+  if [ "${FORCE:-0}" = 1 ]; then
+    say "The 15-minute check skips a release that already has its files: dispatch release-finish.yml with \`$TAG\` again once its build has finished."
+  fi
+  output action wait
   exit 0
 }
 
@@ -81,6 +91,22 @@ app_version=$(jq -r '.expo.version // empty' <<<"$app_json")
 owner=$(jq -r '.expo.owner // empty' <<<"$app_json")
 slug=$(jq -r '.expo.slug // empty' <<<"$app_json")
 
+# The newest release-apk.yml run dispatched for the tag (this workflow's, or a
+# rebuild by hand). While it is under way it is about to queue a newer build
+# than any EAS lists, so the build it replaces is not judged: an errored one
+# would warn, a finished one would be attached. The two workflows' jobs used
+# to share a concurrency group for this, but GitHub cancels a PENDING job when
+# a newer one joins its group, so a check could cancel the very run it had
+# just dispatched, and that run left no build.
+runs=$(gh run list --repo "$REPO" --workflow release-apk.yml --event workflow_dispatch \
+  --limit 100 --json displayTitle,status,conclusion,url,createdAt) ||
+  fail "Cannot list the release-apk.yml runs of $REPO."
+run=$(jq -c --arg title "$RELEASE_APK_TITLE $TAG" \
+  '[.[] | select(.displayTitle == $title)] | sort_by(.createdAt) | last // empty' <<<"$runs")
+if [ -n "$run" ] && [ "$(jq -r .status <<<"$run")" != completed ]; then
+  waiting "release-apk.yml is queueing a build ($(jq -r .url <<<"$run"))."
+fi
+
 # Listing builds needs only the project id. The real app config resolves its
 # plugins from node_modules, which would cost a full install on every check,
 # so eas-cli reads a stub project that names the same id.
@@ -109,27 +135,15 @@ jq --arg commit "$commit" --arg version "$VERSION" --arg profile "$EAS_PROFILE" 
 if [ ! -s "$work/build.json" ]; then
   age=$(jq -r 'now - (.published_at | fromdateiso8601) | floor' <<<"$release")
   if [ "$age" -lt $((GRACE_MINUTES * 60)) ]; then
-    say "\`$TAG\`: waiting. Published $((age / 60)) min ago, and release-apk.yml has not queued its build of $commit yet."
-    output action wait
-    exit 0
+    waiting "Published $((age / 60)) min ago, and release-apk.yml has not queued its build of $commit yet."
   fi
-  runs=$(gh run list --repo "$REPO" --workflow release-apk.yml --event workflow_dispatch \
-    --limit 100 --json displayTitle,status,conclusion,url,createdAt) ||
-    fail "Cannot list the release-apk.yml runs of $REPO."
-  run=$(jq -c --arg title "$RELEASE_APK_TITLE $TAG" \
-    '[.[] | select(.displayTitle == $title)] | sort_by(.createdAt) | last // empty' <<<"$runs")
   if [ -z "$run" ]; then
     say "\`$TAG\`: no EAS build of $commit, and release-apk.yml was never dispatched for it: queueing one."
     output action queue
     exit 0
   fi
-  run_url=$(jq -r .url <<<"$run")
-  if [ "$(jq -r .status <<<"$run")" != completed ]; then
-    say "\`$TAG\`: waiting. release-apk.yml is queueing the build ($run_url)."
-    output action wait
-    exit 0
-  fi
-  stuck "\`$TAG\`: release-apk.yml ran ($run_url, $(jq -r .conclusion <<<"$run")) but EAS has no \`$EAS_PROFILE\` build of $commit for $VERSION. Read that run."
+  # The run is over (one under way was waited on above) and left nothing.
+  stuck "\`$TAG\`: release-apk.yml ran ($(jq -r .url <<<"$run"), $(jq -r .conclusion <<<"$run")) but EAS has no \`$EAS_PROFILE\` build of $commit for $VERSION. Read that run."
 fi
 
 id=$(jq -r .id "$work/build.json")
@@ -149,11 +163,7 @@ case "$status" in
     output action attach
     ;;
   NEW | IN_QUEUE | IN_PROGRESS)
-    say "\`$TAG\`: waiting. EAS build [$id]($link) is $status; the next check picks it up."
-    if [ "${FORCE:-0}" = 1 ]; then
-      say "The 15-minute check skips a release that already has its files: dispatch release-finish.yml with \`$TAG\` again once this build has finished."
-    fi
-    output action wait
+    waiting "EAS build [$id]($link) is $status; the next check picks it up."
     ;;
   ERRORED | CANCELED | CANCELLED | PENDING_CANCEL)
     stuck "\`$TAG\`: the newest EAS build of $commit is $status: $link. Read its logs."

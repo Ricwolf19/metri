@@ -1,7 +1,7 @@
 name: Release APK
-# release-finish.yml finds the runs it dispatched by this title (lib.sh's
-# RELEASE_APK_TITLE), so it never queues a tag twice. A workflow_call run takes
-# its caller's title instead.
+# release-finish.yml finds a tag's dispatched runs by this title (lib.sh's
+# RELEASE_APK_TITLE): it waits while one is under way and never queues a tag
+# twice. A workflow_call run takes its caller's title instead.
 run-name: Release APK ${{ inputs.tag }}
 
 # Queues the EAS build of a release's sideloadable APK, then ends. It never
@@ -51,8 +51,11 @@ jobs:
     # Install, upload the project and queue: about a minute for 1.25.0. The
     # build itself runs on EAS, on no runner's clock.
     timeout-minutes: 15
-    # One job per tag at a time, shared with release-finish.yml's attach job:
-    # a finisher never uploads while this queues a build of the same tag.
+    # One job per tag at a time. Not shared with release-finish.yml's attach
+    # job (its group is release-finish-<tag>): GitHub cancels a PENDING job
+    # when a newer one joins its group, so a check joining this one could
+    # cancel the very run it had just dispatched. The finisher waits on this
+    # run by its title instead (resolve.sh).
     concurrency:
       group: release-apk-${{ inputs.tag }}
       cancel-in-progress: false
