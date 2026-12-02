@@ -26,8 +26,8 @@ import { useTheme } from '@/theme/theme-context';
 import { catalogFoodsFor } from '../catalog';
 import { MEALS } from '../diary';
 import { favoritesQuery } from '../favorites.repo';
-import { portionLabels, servingsFor } from '../food-log';
-import { customFoodsQuery, recentFoodIds } from '../food-log.repo';
+import { portionLabels, recentFoods, servingsFor } from '../food-log';
+import { customFoodsQuery, recentEntriesQuery } from '../food-log.repo';
 import { fromCustom, searchFoods, sortFoods, type Food } from '../foods';
 import { packagedFoodById } from '../packaged';
 import { recipesQuery } from '../recipes.repo';
@@ -126,16 +126,20 @@ export const FoodPicker = ({
   const { data: recipes } = useLiveQuery(recipesQuery(userId), [userId]);
   const { data: saved } = useLiveQuery(savedMealsQuery(userId), [userId]);
   const { data: savedItems } = useLiveQuery(savedMealItemsQuery(userId), [userId]);
+  // Live: a row's + logs and stays, and History must show it at once.
+  const { data: latest } = useLiveQuery(recentEntriesQuery(userId, HISTORY_SIZE), [userId]);
+  const recent = useMemo(() => recentFoods(latest, HISTORY_SIZE), [latest]);
 
   const mine = useMemo(() => custom.map(fromCustom), [custom]);
   const recipeFoods = useMemo(() => new Set(recipes.flatMap((r) => r.foodId ?? [])), [recipes]);
   // The whole catalogue, loaded on the picker's first open and kept (`catalog.ts`).
   const foods = useMemo<Food[]>(() => [...mine, ...catalogFoodsFor(locale)], [mine, locale]);
+  // A to Z once per list: re-sorting five thousand foods on every rows change stalled the tabs.
+  const az = useMemo(() => sortFoods(foods), [foods]);
   const history = useMemo<Row[]>(() => {
     const byId = new Map(foods.map((f) => [f.id, f]));
     // A scanned product (`off:<code>`) is in no list: the extract resolves it.
     const find = (id: string) => byId.get(id) ?? packagedFoodById(id);
-    const recent = recentFoodIds(userId, HISTORY_SIZE);
     const lastOf = new Map(recent.map((r) => [r.foodId, r.grams]));
     // The favorites lead, each once; a star on a food that is gone shows nothing.
     const starred = stars.flatMap(({ foodId }): Row[] => {
@@ -148,7 +152,7 @@ export const FoodPicker = ({
       return food && !shown.has(r.foodId) ? [{ kind: 'food', food, last: r.grams }] : [];
     });
     return [...starred, ...rest];
-  }, [foods, userId, stars]);
+  }, [foods, recent, stars]);
   const meals = useMemo<Row[]>(
     () =>
       saved.flatMap((m): Row[] => {
@@ -194,8 +198,8 @@ export const FoodPicker = ({
       const pool = mine.filter((f) => recipeFoods.has(f.id) === (kind === 'recipes'));
       return asRows(settled ? searchFoods(pool, settled) : pool);
     }
-    return asRows(settled ? searchFoods(foods, settled) : sortFoods(foods));
-  }, [tab, kind, settled, history, meals, mine, recipeFoods, foods]);
+    return asRows(settled ? searchFoods(foods, settled) : az);
+  }, [tab, kind, settled, history, meals, mine, recipeFoods, foods, az]);
 
   const type = (text: string) => {
     // Typing is looking for something new: History holds only what was eaten before.

@@ -23,6 +23,23 @@ export const foodTitle = (name: string): { name: string; variant: string | null 
 };
 
 /**
+ * Food ids most recently logged, newest first, each once at the amount last logged (100 g when
+ * none was) — what people eat is mostly what they ate last week, so this list is the fastest path
+ * to an entry. `rows` are `recentEntriesQuery`'s, newest first.
+ */
+export const recentFoods = (
+  rows: readonly { foodId: string | null; grams: number | null }[],
+  limit: number,
+): { foodId: string; grams: number }[] => {
+  const seen = new Map<string, number>();
+  for (const r of rows) {
+    if (seen.size >= limit) break;
+    if (r.foodId && !seen.has(r.foodId)) seen.set(r.foodId, r.grams ?? 100);
+  }
+  return [...seen].map(([foodId, grams]) => ({ foodId, grams }));
+};
+
+/**
  * An amount a row offers: the food's own serving ("1 serving (158 g)"), one of its household
  * portions ("1 cup (240 g)", `label` in the app's language) or plain grams.
  */

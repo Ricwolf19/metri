@@ -29,7 +29,7 @@ let mockGoal: { targetKcal: number; proteinG: number; carbsG: number; fatG: numb
 let mockReads: Record<string, object[]> = {};
 jest.mock('@/db/useLiveQuery', () => ({
   useLiveQuery: (query: string) => ({
-    data: query === 'goal' ? mockGoal : (mockReads[query] ?? []),
+    data: query === 'goal' ? mockGoal : query === 'recent' ? mockRecent : (mockReads[query] ?? []),
   }),
 }));
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
@@ -40,7 +40,7 @@ const mockAddMeal = jest.fn();
 jest.mock('../food-log.repo', () => ({
   customFoodsQuery: () => 'custom',
   customFoodQuery: () => 'own',
-  recentFoodIds: () => mockRecent,
+  recentEntriesQuery: () => 'recent',
   addEntry: (...args: unknown[]) => mockAdd(...args),
   addMealEntries: (...args: unknown[]) => mockAddMeal(...args),
   updateEntry: () => {},
@@ -174,6 +174,18 @@ describe('FoodLogger', () => {
       fiberG: 0.8,
     });
     expect(mockAnnounce).toHaveBeenCalledWith('Added to Lunch.');
+  });
+
+  // History was read once when the sheet opened: what the + had just logged never showed.
+  it('shows in History what was just logged, the sheet still open', async () => {
+    mockAdd.mockImplementationOnce(() => {
+      // The write, as the live read sees it next.
+      mockRecent = [{ foodId: 'banana', grams: 126 }, ...mockRecent];
+    });
+    await render();
+    expect(screen.queryByText('Banana')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Log 200 g of White rice, cooked' }));
+    expect(screen.getByText('Banana')).toBeTruthy();
   });
 
   it('switches the meal the entries go to', async () => {

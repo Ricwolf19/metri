@@ -64,7 +64,11 @@ const load = (): Loaded => {
   if (!loaded) {
     const all = [...FOODS, ...fnddsRows().map(fromRow)];
     loaded = { all, byId: new Map(all.map((f) => [f.id, f])) };
-    for (const l of listeners) l();
+    // Told after the caller's render, never during it: the first load happens inside one (the
+    // food search's), and a store change mid-render updated another component while rendering.
+    queueMicrotask(() => {
+      for (const l of listeners) l();
+    });
   }
   return loaded;
 };
