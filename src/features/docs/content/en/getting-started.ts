@@ -332,9 +332,9 @@ without an account.
 **Premium sync is paused for now.** It is a Premium feature and a work in
 progress, meant to back up the app's training, body and food data to your
 account and bring it to every phone you sign in on. While it's paused,
-nothing syncs, and what you log stays on the phone you logged it on. Premium
-stays on offer. With Premium, the ring around your avatar shows sync's state,
-and while it's paused it stays a plain gray circle.
+nothing syncs, and what you log stays on the phone you logged it on. With
+Premium, the ring around your avatar shows sync's state, and while it's paused
+it stays a plain gray circle.
 
 Progress photos, clips and reminders never leave the phone, Premium included.
 To keep photos when you change phones, copy them yourself.

@@ -346,10 +346,9 @@ archivo, con o sin cuenta.
 Premium que sigue en desarrollo, pensada para respaldar en tu cuenta los datos
 de entrenamiento, cuerpo y comida de la app y llevarlos a cada teléfono donde
 inicies sesión. Mientras está en pausa no se sincroniza nada, y lo que
-registras se queda en el teléfono donde lo registraste. Premium sigue
-disponible. Con Premium, el anillo alrededor de tu avatar muestra el estado de
-la sincronización, y mientras esté en pausa queda como un círculo gris
-uniforme.
+registras se queda en el teléfono donde lo registraste. Con Premium, el anillo
+alrededor de tu avatar muestra el estado de la sincronización, y mientras esté
+en pausa queda como un círculo gris uniforme.
 
 Las fotos de progreso, los clips y los recordatorios nunca salen del teléfono,
 tampoco con Premium. Si cambias de teléfono, copia tú mismo las fotos.
