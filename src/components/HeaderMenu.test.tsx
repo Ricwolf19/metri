@@ -25,6 +25,19 @@ jest.mock('@/features/sync/SyncPanel', () => ({
     return null;
   },
 }));
+const mockOpenSpotlight = jest.fn();
+jest.mock('@/features/spotlight/context', () => ({
+  useSpotlight: () => ({ open: mockOpenSpotlight }),
+}));
+// Kept mounted while hidden, as iOS keeps a Modal until it reports `onDismiss`,
+// so a test can play that moment (the preset's mock unmounts it at once).
+jest.mock('react-native/Libraries/Modal/Modal', () => {
+  const { View: MockView } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MockModal = ({ visible, children, ...props }: { visible: boolean; children?: unknown }) => (
+    <MockView {...props}>{visible ? (children as React.ReactNode) : null}</MockView>
+  );
+  return { __esModule: true, default: MockModal };
+});
 jest.mock(
   'react-native-safe-area-context',
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
@@ -36,6 +49,14 @@ type Measure = (cb: (x: number, y: number, w: number, h: number) => void) => voi
 const { default: mockNativeMethods } = jest.requireActual<{
   default: { measureInWindow: jest.Mock<Measure> };
 }>('@react-native/jest-preset/jest/MockNativeMethods');
+
+/** The dropdown's Modal, as the menu last rendered it. */
+const dropdown = () => {
+  const [modal] = screen.container.queryAll(
+    (n) => typeof n.type === 'string' && 'statusBarTranslucent' in n.props,
+  );
+  return modal;
+};
 
 const open = async () => {
   mockNativeMethods.measureInWindow.mockImplementation((cb) => cb(311, 40, 31.5, 31.5));
@@ -67,9 +88,7 @@ describe('HeaderMenu', () => {
   // share that space on every Android, status bar included.
   it('opens edge to edge, in the space the gear was measured in', async () => {
     await open();
-    const [modal] = screen.container.queryAll(
-      (n) => typeof n.type === 'string' && 'statusBarTranslucent' in n.props,
-    );
+    const modal = dropdown();
     expect(modal?.props.statusBarTranslucent).toBe(true);
     expect(modal?.props.navigationBarTranslucent).toBe(true);
   });
@@ -88,20 +107,31 @@ describe('HeaderMenu', () => {
     await act(() => setSyncState('paused'));
     expect(screen.getByRole('menuitem', { name: /Sync.*Paused for maintenance/ })).toBeTruthy();
     expect(mockPanel).toHaveBeenLastCalledWith(false);
-    const [modal] = screen.container.queryAll(
-      (n) => typeof n.type === 'string' && 'statusBarTranslucent' in n.props,
-    );
-    const dismissed = modal?.props.onDismiss as () => void;
     await fireEvent.press(screen.getByRole('menuitem', { name: /Sync/ }));
     // Jest runs as iOS, which presents one modal at a time: the panel waits for
     // the dropdown's Modal to report it is gone.
     expect(mockPanel).toHaveBeenLastCalledWith(false);
-    await act(() => dismissed());
+    await act(() => dropdown()?.props.onDismiss());
     expect(mockPanel).toHaveBeenLastCalledWith(true);
   });
 
   it('says sync is off for a lifter it does not run for', async () => {
     await open();
     expect(screen.getByRole('menuitem', { name: /Sync.*Off/ })).toBeTruthy();
+  });
+
+  // The spotlight's other way in: a screen reader cannot pull at the top of a
+  // tab, and a short tab never lets one start on Android.
+  it('opens the search first in the menu, once the dropdown is gone', async () => {
+    await open();
+    const first = screen.getAllByRole('menuitem')[0];
+    expect(first).toBe(screen.getByRole('menuitem', { name: /Search/ }));
+    await fireEvent.press(first);
+    expect(mockOpenSpotlight).not.toHaveBeenCalled();
+    await act(() => dropdown()?.props.onDismiss());
+    expect(mockOpenSpotlight).toHaveBeenCalledTimes(1);
+    // A later dismissal on its own opens nothing more.
+    await act(() => dropdown()?.props.onDismiss());
+    expect(mockOpenSpotlight).toHaveBeenCalledTimes(1);
   });
 });

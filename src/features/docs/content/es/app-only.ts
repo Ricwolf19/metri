@@ -51,6 +51,7 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | **Libro** | En una pestaña: Guías y herramientas (las respuestas rápidas, Enviar comentarios, todas las guías y calculadoras). En cualquier otra pantalla: la guía de esa pantalla. |
 | **Engrane** | El menú: Ajustes, Sincronización y cómo va, Notificaciones, Plan, el Programa beta (qué hay de nuevo en la versión beta), y Términos y privacidad. |
 | **Línea sobre las pestañas** | ${SYNC.lineRow} |
+| **Deslizar hacia abajo arriba de una pestaña** | Buscar: acciones rápidas, pantallas, ejercicios, guías y calculadoras. Suelta cuando diga "Suelta para buscar", o elige Buscar en el menú. |
 
 ${SYNC.lineColours}
 

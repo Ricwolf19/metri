@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scrim } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { useSpotlight } from '@/features/spotlight/context';
 import { SYNC_STATE_KEY } from '@/features/sync/sync-signal';
 import { SyncPanel } from '@/features/sync/SyncPanel';
 import { useSyncState } from '@/features/sync/useSyncState';
@@ -18,6 +19,7 @@ import {
   FlaskIcon,
   GearIcon,
   LogOutIcon,
+  SearchIcon,
   ShieldIcon,
   StarIcon,
 } from './icons';
@@ -32,6 +34,9 @@ type Entry = {
   detail?: string;
   onPress: () => void;
 };
+
+/** The sheets an entry opens over the screen, rather than a screen it pushes. */
+type Sheet = 'sync' | 'search';
 
 /** The gear and the entries' glyphs: ink-300, quiet. */
 const GLYPH = tokenHex('--ink-300');
@@ -64,8 +69,10 @@ export const HeaderMenu = () => {
   const { width } = useWindowDimensions();
   const trigger = useRef<View>(null);
   const [open, setOpen] = useState(false);
-  // The sync panel an entry opens: `waiting` while the dropdown leaves (iOS).
-  const [syncPanel, setSyncPanel] = useState<'closed' | 'waiting' | 'open'>('closed');
+  const spotlight = useSpotlight();
+  const [syncPanel, setSyncPanel] = useState(false);
+  // The sheet an entry opens, waiting for the dropdown to be gone (iOS).
+  const [after, setAfter] = useState<Sheet | null>(null);
   // Kept after closing, so the dropdown fades out where it hung.
   const [anchor, setAnchor] = useState(() =>
     menuAnchor({ x: 0, y: 0, width: 0, height: 0 }, width, insets.top),
@@ -92,13 +99,33 @@ export const HeaderMenu = () => {
 
   // A sheet opened from an entry: iOS cannot present it while the dropdown's own
   // Modal is still leaving, so it waits for `onDismiss` there; Android stacks them.
-  const openSyncPanel = () => {
-    close();
-    setSyncPanel(Platform.OS === 'ios' ? 'waiting' : 'open');
+  const openSheet = (sheet: Sheet) => {
+    if (sheet === 'sync') setSyncPanel(true);
+    else spotlight?.open();
   };
-  const onDismiss = () => setSyncPanel((s) => (s === 'waiting' ? 'open' : s));
+  const closeThen = (sheet: Sheet) => {
+    close();
+    if (Platform.OS === 'ios') setAfter(sheet);
+    else openSheet(sheet);
+  };
+  const onDismiss = () => {
+    if (after) openSheet(after);
+    setAfter(null);
+  };
 
   const entries: Entry[] = [
+    // The spotlight, for whoever does not pull at the top of a tab (a screen
+    // reader cannot): only where the tab shell provides it.
+    ...(spotlight
+      ? [
+          {
+            key: 'menu.search' as const,
+            Icon: SearchIcon,
+            label: t('menu.search'),
+            onPress: () => closeThen('search'),
+          },
+        ]
+      : []),
     {
       key: 'menu.settings',
       Icon: GearIcon,
@@ -111,7 +138,7 @@ export const HeaderMenu = () => {
       label: t('menu.sync'),
       // Never colour alone: the line over the tabs is the glance, this is the word.
       detail: upperFirst(t(SYNC_STATE_KEY[syncState])),
-      onPress: openSyncPanel,
+      onPress: () => closeThen('sync'),
     },
     {
       key: 'menu.notifications',
@@ -219,7 +246,7 @@ export const HeaderMenu = () => {
           </Pressable>
         </Scrim>
       </Modal>
-      <SyncPanel visible={syncPanel === 'open'} onClose={() => setSyncPanel('closed')} />
+      <SyncPanel visible={syncPanel} onClose={() => setSyncPanel(false)} />
     </>
   );
 };

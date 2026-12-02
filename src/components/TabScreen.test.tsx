@@ -12,10 +12,10 @@ import { JumpRow } from './ui/SectionJump';
 // captured by a factory, and only read lazily (inside the returned functions).
 const mockOpen = jest.fn();
 const mockScreen = jest.fn();
-jest.mock('@/features/spotlight/SpotlightProvider', () => ({
+jest.mock('@/features/spotlight/context', () => ({
   useSpotlight: () => ({ open: mockOpen }),
 }));
-// The frame's own behaviour (keyboard, bar, hold-at-top) is `Screen`'s, tested
+// The frame's own behaviour (keyboard, bar, pull at the top) is `Screen`'s, tested
 // there; here only what a tab hands it matters.
 jest.mock('./ui/Screen', () => ({
   Screen: (props: { children: React.ReactNode }) => {
@@ -40,7 +40,7 @@ describe('TabScreen', () => {
   });
 
   // Every tab is the same frame: a scroll screen under the status bar only (the
-  // docked bar holds the bottom inset) that opens the spotlight on a hold at its top.
+  // docked bar holds the bottom inset) that opens the spotlight on a pull at its top.
   it('frames a tab as a scroll screen that opens the spotlight', async () => {
     await renderWithProviders(
       <TabScreen title="Nutrition" subtitle="What you ate today.">

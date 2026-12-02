@@ -1,4 +1,4 @@
-import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
+import { useSpotlight } from '@/features/spotlight/context';
 
 import { TabHeader } from './TabHeader';
 import { Screen } from './ui/Screen';
@@ -23,7 +23,7 @@ type Props = {
  * The frame every tab screen shares, so the four never drift apart: a scroll
  * `Screen` that pads the status bar only (the docked `TabBar` under it holds
  * the bottom inset), the screen gutter and the room after the last block, the
- * hold-at-top that opens the spotlight (only tabs opt in, src/components/AGENTS.md "Spotlight"),
+ * pull at the top that opens the spotlight (only tabs opt in, src/components/AGENTS.md "Spotlight"),
  * and its `TabHeader` title row as the first block. A tab that names its
  * sections (`jump`) gets the jump row under the title, pinned once the title
  * scrolls away (`SectionJump.tsx`).
