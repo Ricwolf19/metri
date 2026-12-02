@@ -18,7 +18,17 @@ food diary in `src/features/nutrition/AGENTS.md`.
   from both in blocks of `CUT_BLOCK_WEEKS` with `BREAK_WEEKS` at maintenance between them — the
   phase saved is the first block; a length is never picked first for a cut. Calories derive from the
   pace (`energyTarget`), floored near BMR — the floor raises a notice, it never silently changes
-  the pace; the editor and a refresh share one computation (`phaseTargets`). **A running phase
+  the pace; the editor and a refresh share one computation (`phaseTargets`). **The editor is four
+  steps** (`/body/goal`, `phase-steps.ts`; owner's call 2026-12-02: the one long form did not say
+  what was being chosen): the phase (`PhasePicker`, the suggestion tagged in sky), how it moves (a
+  cut's goal, pace and derived length; a bulk's experience, pace and length; a hold's length
+  alone), the targets that follow (with where the number comes from: maintenance, moved by the
+  pace), and a review with the check-in day. "Step n of 4" and a segment per step lead the page
+  (`StepProgress`: a done step carries a check, any step reached opens with a tap), every later
+  step shows the choices before it (`PhaseSummary`, a tap goes back there), and each ends on the
+  guides for its usual doubts (`stepGuides`, held to both languages by `app-links.test.ts`). The
+  steps are presentation only: what is computed and what `startGoal` writes are the form's.
+  **A running phase
   never re-plans itself**: its `*AtStart` inputs are frozen, so a re-run TDEE (or a check-in that
   refreshed it) is OFFERED on the Nutrition tab (`TargetsRefreshCard`, from `refreshedTargets`)
   once the target would move at least one adjustment step — the carb steps already taken are

@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Text, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import {
@@ -8,16 +8,21 @@ import {
   Card,
   Screen,
   SectionLabel,
-  SegmentedControl,
   Select,
   Stepper,
-  type Segment,
+  TOP_BAR_GAP,
+  useScrollEdge,
   type SelectItem,
 } from '@/components/ui';
 import type { BodyPhase, TrainingLevel } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { startGoal } from '@/features/body/body-goals.repo';
+import { PhasePicker } from '@/features/body/components/PhasePicker';
+import { PhaseSummary, type SummaryRow } from '@/features/body/components/PhaseSummary';
+import { StepGuides } from '@/features/body/components/StepGuides';
+import { StepProgress } from '@/features/body/components/StepProgress';
 import { suggestPhase } from '@/features/body/phase';
+import { paceStepKind, PHASE_STEPS, phaseMoves, stepGuides } from '@/features/body/phase-steps';
 import {
   BREAK_WEEKS,
   BULK_END_PCT,
@@ -36,23 +41,45 @@ import { announce } from '@/lib/announce';
 import { settings } from '@/lib/storage';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
-const PHASES: BodyPhase[] = ['cut', 'maintain', 'recomp', 'bulk'];
 const LEVELS: TrainingLevel[] = ['beginner', 'intermediate', 'advanced'];
 const RATE_STEP = 0.05;
 /** The goal weight steps by half a kilo (≈1 lb). */
 const GOAL_STEP = 0.5;
+const LAST_STEP = PHASE_STEPS.length - 1;
 
 const clamp = (n: number, min: number, max: number): number => Math.min(max, Math.max(min, n));
 const roundHalf = (n: number): number => Math.round(n * 2) / 2;
+const roundTo10 = (n: number): number => Math.round(n / 10) * 10;
+
+/** One choice inside a step: its name, what it means, then the control. */
+const Block = ({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  children: React.ReactNode;
+}) => (
+  <Card className="gap-4">
+    <View>
+      <Text className="text-base font-sans-semibold text-ink-50">{title}</Text>
+      {hint ? <Text className="mt-1 text-sm leading-5 text-ink-400">{hint}</Text> : null}
+    </View>
+    {children}
+  </Card>
+);
 
 /**
- * Start a nutrition phase: what, how fast, and the targets that follow. The
- * phase is pre-selected from body fat when it is known, with the reason shown —
- * a suggestion to overrule, never a gate. A cut is planned from its GOAL: metri
- * recommends where to stop (`cutGoal`), the pace stays in the healthy band for
- * that body fat (`suggestRate`), and the length follows from both — in blocks
- * with maintenance breaks (`cutDuration`) — instead of a length picked first
- * and a pace forced to fit it.
+ * Start a nutrition phase, one step at a time (owner's call, 2026-12-02: `phase-steps.ts`):
+ * 1 the phase, 2 how it moves, 3 the targets that follow, 4 a review with the check-in day.
+ * Each later step shows what was chosen before it (a tap goes back there), and each ends on
+ * the guides that answer its usual doubts. The phase is pre-selected from body fat when it is
+ * known, with the reason shown — a suggestion to overrule, never a gate. A cut is planned
+ * from its GOAL: metri recommends where to stop (`cutGoal`), the pace stays in the healthy
+ * band for that body fat (`suggestRate`), and the length follows from both — in blocks with
+ * maintenance breaks (`cutDuration`) — instead of a length picked first and a pace forced to
+ * fit it. The maths and the row saved are unchanged by the steps.
  */
 const BodyGoalEditor = () => {
   const t = useT();
@@ -61,6 +88,8 @@ const BodyGoalEditor = () => {
   const { user } = useAuth();
   const units = settings.getUnits();
   const log = useBodyLog(user?.id ?? '', user?.sex ?? null);
+  const edge = useScrollEdge();
+  const scrollRef = useRef<ScrollView>(null);
 
   const weightKg = bodyweightNow(log, user?.weightKg ?? null);
   const suggestion = useMemo(
@@ -74,6 +103,9 @@ const BodyGoalEditor = () => {
   const [weeks, setWeeks] = useState(12);
   const [goalKg, setGoalKg] = useState<number | null>(null);
   const [weekday, setWeekday] = useState('2');
+  const [stepIndex, setStepIndex] = useState(0);
+  // The furthest step reached: the progress bar opens any step up to it.
+  const [reached, setReached] = useState(0);
 
   if (!user) return null;
 
@@ -85,7 +117,7 @@ const BodyGoalEditor = () => {
     sex,
     bodyFatPct: user.bodyFatPct,
   });
-  const moves = phase === 'cut' || phase === 'bulk';
+  const moves = phaseMoves(phase);
   // The stepper edits a magnitude; the sign comes from the phase. A remembered
   // pace never leaves the band (a new body-fat reading can move it).
   const magnitude = clamp(rate ?? Math.abs(band.kgPerWeek), band.minKg, band.maxKg);
@@ -127,10 +159,23 @@ const BodyGoalEditor = () => {
         })
       : null;
 
-  const phaseSegments: Segment<BodyPhase>[] = PHASES.map((p) => ({
-    value: p,
-    label: t(`goal.phase.${p}`),
-  }));
+  // Targets are whole tens (`energyTarget`): a hold reads as at maintenance, not "4 kcal below".
+  const kcalGap = macros && user.tdee != null ? macros.kcal - roundTo10(user.tdee) : 0;
+
+  const step = PHASE_STEPS[stepIndex];
+  const kind = paceStepKind(phase);
+  const stepLabels = [
+    t('goal.step.phase'),
+    t(kind === 'hold' ? 'goal.step.length' : 'goal.step.pace'),
+    t('goal.step.targets'),
+    t('goal.step.review'),
+  ];
+  const guides = stepGuides(step, {
+    phase,
+    hasBodyFat: user.bodyFatPct != null,
+    hasTdee: user.tdee != null,
+  });
+
   const levelItems: SelectItem<TrainingLevel>[] = LEVELS.map((l) => ({
     value: l,
     label: t(`goal.level.${l}`),
@@ -139,6 +184,45 @@ const BodyGoalEditor = () => {
     value: String(w),
     label: t(WEEKDAY_KEY[w]),
   }));
+
+  /** Every step opens at its top, and a screen reader hears which one it is. */
+  const go = (index: number) => {
+    const next = clamp(index, 0, LAST_STEP);
+    setStepIndex(next);
+    setReached((r) => Math.max(r, next));
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    announce(
+      t('goal.stepName', { n: next + 1, total: PHASE_STEPS.length, name: stepLabels[next] }),
+    );
+  };
+
+  // What each step settled, a line each: the later steps show the ones before them.
+  const paceValue = [
+    goalWeight != null ? t('goal.summaryGoal', { n: inUnits(goalWeight), unit: units }) : null,
+    moves
+      ? t(phase === 'cut' ? 'goal.losing' : 'goal.gaining', { n: inUnits(magnitude), unit: units })
+      : null,
+    t('goal.weeks', { n: durationWeeks }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const summary: SummaryRow[] = [
+    { step: 0, label: stepLabels[0], value: t(`goal.phase.${phase}`) },
+    { step: 1, label: stepLabels[1], value: paceValue },
+    ...(macros
+      ? [
+          {
+            step: 2,
+            label: stepLabels[2],
+            value: `${num(macros.kcal)} kcal · ${t('diary.macroLine', {
+              p: Math.round(macros.proteinG),
+              c: Math.round(macros.carbsG),
+              f: Math.round(macros.fatG),
+            })}`,
+          },
+        ]
+      : []),
+  ];
 
   const onStart = () => {
     if (!macros || weightKg == null) return;
@@ -162,179 +246,264 @@ const BodyGoalEditor = () => {
     router.back();
   };
 
+  const needsTdee = (
+    <Card>
+      <Text className="text-sm leading-6 text-ink-300">{t('goal.needsTdee')}</Text>
+      <View className="mt-4">
+        <Button
+          label={t('home.openBmr')}
+          variant="secondary"
+          onPress={() => router.push('/calculators/tdee')}
+        />
+      </View>
+    </Card>
+  );
+
+  const titleKey =
+    step === 'pace' ? (`goal.stepTitle.${kind}` as const) : (`goal.stepTitle.${step}` as const);
+  const hintKey =
+    step === 'pace' ? (`goal.stepHint.${kind}` as const) : (`goal.stepHint.${step}` as const);
+
   return (
     <Screen
-      scroll
-      contentClassName="px-5 pb-10"
+      scrollEdge={edge}
       header={<TopBar showBack title={t('goal.title')} subtitle={t('goal.subtitle')} />}
       footer={
-        <Button
-          label={t('goal.start')}
-          variant="brand"
-          fullWidth
-          disabled={!macros}
-          onPress={onStart}
-        />
+        <View className="flex-row gap-2">
+          {stepIndex > 0 ? (
+            <View className="flex-1">
+              <Button
+                label={t('goal.prevStep')}
+                variant="secondary"
+                fullWidth
+                onPress={() => go(stepIndex - 1)}
+              />
+            </View>
+          ) : null}
+          <View className="flex-1">
+            {stepIndex === LAST_STEP ? (
+              <Button
+                label={t('goal.start')}
+                variant="brand"
+                fullWidth
+                disabled={!macros}
+                onPress={onStart}
+              />
+            ) : (
+              <Button
+                label={t('goal.nextStep')}
+                variant="brand"
+                fullWidth
+                // The review needs targets, and targets need maintenance calories.
+                disabled={step === 'targets' && !macros}
+                onPress={() => go(stepIndex + 1)}
+              />
+            )}
+          </View>
+        </View>
       }
     >
-      {!ready ? (
-        <Card className="mt-2">
-          <Text className="text-sm leading-6 text-ink-300">{t('goal.needsTdee')}</Text>
-          <View className="mt-4">
-            <Button
-              label={t('home.openBmr')}
-              variant="secondary"
-              onPress={() => router.push('/calculators/tdee')}
-            />
-          </View>
-        </Card>
-      ) : null}
+      <ScrollView
+        ref={scrollRef}
+        onScroll={edge.onScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        // Android 12+'s stretch overscroll takes the next touch while it relaxes
+        // (AGENTS "No overscroll stretch").
+        overScrollMode="never"
+        contentContainerClassName="px-5 pb-10"
+      >
+        <View style={{ height: TOP_BAR_GAP }} />
+        <StepProgress labels={stepLabels} current={stepIndex} reached={reached} onJump={go} />
 
-      <SectionLabel label={t('goal.phaseLabel')} className="mt-4" />
-      <Card>
-        <SegmentedControl
-          value={phase}
-          segments={phaseSegments}
-          onChange={(p) => {
-            setPhase(p);
-            setRate(null);
-            setGoalKg(null);
-          }}
-        />
-        <Text className="mt-3 text-sm leading-6 text-ink-300">{t(`goal.about.${phase}`)}</Text>
-        {suggestion ? (
-          <Text className="mt-2 text-xs leading-5 text-ink-500">{t(suggestion.reasonKey)}</Text>
-        ) : (
-          <Text className="mt-2 text-xs leading-5 text-ink-500">{t('goal.noSuggestion')}</Text>
-        )}
-      </Card>
-
-      {goalWeight != null ? (
-        <>
-          <SectionLabel label={t('goal.goalLabel')} hint={t('goal.goalHint')} />
-          <Card className="gap-3">
-            <Stepper
-              label={t('goal.goalWeight', { unit: units })}
-              value={goalWeight}
-              onChange={setGoalKg}
-              min={goalMin}
-              max={goalMax}
-              step={GOAL_STEP}
-              format={inUnits}
-            />
-            <Text className="text-xs leading-5 text-ink-400">
-              {!goal
-                ? t('goal.goalNoData')
-                : goal.alreadyLean
-                  ? t(goal.basis === 'bodyFat' ? 'goal.alreadyLeanFat' : 'goal.alreadyLeanBmi')
-                  : goal.basis === 'bodyFat'
-                    ? t('goal.recommendFat', {
-                        min: inUnits(goal.minKg),
-                        max: inUnits(goal.maxKg),
-                        unit: units,
-                      })
-                    : t('goal.recommendBmi', { max: inUnits(goal.maxKg), unit: units })}
-            </Text>
-            {goal && goalWeight <= goalMin ? (
-              <Text className="text-xs leading-5 text-amber-500">{t('goal.atFloor')}</Text>
-            ) : null}
-          </Card>
-        </>
-      ) : null}
-
-      {moves ? (
-        <>
-          <SectionLabel label={t('goal.rateLabel')} hint={t(`goal.rateHint.${phase}`)} />
-          <Card className="gap-4">
-            {phase === 'bulk' ? (
-              <Select
-                label={t('goal.levelLabel')}
-                items={levelItems}
-                value={level}
-                onChange={(l) => {
-                  setLevel(l);
-                  setRate(null);
-                }}
-              />
-            ) : null}
-            <Stepper
-              label={t('goal.perWeek', { unit: units })}
-              value={magnitude}
-              onChange={setRate}
-              min={band.minKg}
-              max={band.maxKg}
-              step={RATE_STEP}
-              format={inUnits}
-            />
-            <Text className="text-xs leading-5 text-ink-400">
-              {t('goal.rateRange', {
-                min: inUnits(band.minKg),
-                max: inUnits(band.maxKg),
-                unit: units,
-              })}
-              {phase === 'bulk' && sex ? ` ${t('goal.bulkEnd', { pct: BULK_END_PCT[sex] })}` : ''}
-            </Text>
-          </Card>
-        </>
-      ) : null}
-
-      <SectionLabel label={t('goal.scheduleLabel')} hint={t('goal.scheduleHint')} />
-      <Card className="gap-4">
-        <Select
-          label={t('goal.checkinDay')}
-          items={weekdayItems}
-          value={weekday}
-          onChange={setWeekday}
-        />
-        {phase === 'cut' && plan ? (
-          // Derived, never picked: the goal and the pace decide the length.
-          <View>
-            <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-300">
-              {t('goal.duration')}
-            </Text>
-            <Text className="mt-1 text-xl font-sans-bold text-ink-50">
-              {t('goal.weeks', { n: plan.firstBlockWeeks })}
-            </Text>
-            <Text className="mt-1 text-xs leading-5 text-ink-400">
-              {plan.blocks > 1
-                ? t('goal.blocks', {
-                    total: plan.totalWeeks,
-                    blocks: plan.blocks,
-                    block: CUT_BLOCK_WEEKS,
-                    rest: BREAK_WEEKS,
-                    calendar: plan.calendarWeeks,
-                  })
-                : t('goal.toGoal', { n: plan.totalWeeks })}
-            </Text>
-          </View>
-        ) : (
-          <Stepper
-            label={t('goal.duration')}
-            value={weeks}
-            onChange={setWeeks}
-            min={4}
-            max={24}
-            format={(n) => t('goal.weeks', { n })}
+        {/* The choices this step follows from; the review lists them all below instead. */}
+        {step === 'pace' || step === 'targets' ? (
+          <PhaseSummary
+            className="mt-5"
+            rows={summary.filter((row) => row.step < stepIndex)}
+            onJump={go}
           />
-        )}
-      </Card>
+        ) : null}
 
-      {macros ? (
-        <>
-          <SectionLabel label={t('goal.targets')} />
-          <Card>
-            <MacroStats macros={macros} wholeGrams />
-            <Text className="mt-4 text-xs leading-5 text-ink-500">
-              {t(macros.basis === 'lean' ? 'goal.basisLean' : 'goal.basisBodyweight')}
+        <SectionLabel className="mt-7" label={t(titleKey)} hint={t(hintKey)} />
+
+        {step === 'phase' ? (
+          <View className="gap-3">
+            {!ready ? needsTdee : null}
+            <PhasePicker
+              value={phase}
+              suggested={suggestion?.phase ?? null}
+              onChange={(p) => {
+                setPhase(p);
+                setRate(null);
+                setGoalKg(null);
+              }}
+            />
+            <Text className="text-xs leading-5 text-ink-400">
+              {suggestion ? t(suggestion.reasonKey) : t('goal.noSuggestion')}
             </Text>
-            {macros.floored ? (
-              <Text className="mt-2 text-xs leading-5 text-amber-500">{t('goal.floored')}</Text>
-            ) : macros.outsideBand ? (
-              <Text className="mt-2 text-xs leading-5 text-amber-500">{t('goal.outsideBand')}</Text>
+          </View>
+        ) : null}
+
+        {step === 'pace' ? (
+          <View className="gap-3">
+            {goalWeight != null ? (
+              <Block title={t('goal.goalLabel')} hint={t('goal.goalHint')}>
+                <Stepper
+                  label={t('goal.goalWeight', { unit: units })}
+                  value={goalWeight}
+                  onChange={setGoalKg}
+                  min={goalMin}
+                  max={goalMax}
+                  step={GOAL_STEP}
+                  format={inUnits}
+                />
+                <Text className="text-xs leading-5 text-ink-400">
+                  {!goal
+                    ? t('goal.goalNoData')
+                    : goal.alreadyLean
+                      ? t(goal.basis === 'bodyFat' ? 'goal.alreadyLeanFat' : 'goal.alreadyLeanBmi')
+                      : goal.basis === 'bodyFat'
+                        ? t('goal.recommendFat', {
+                            min: inUnits(goal.minKg),
+                            max: inUnits(goal.maxKg),
+                            unit: units,
+                          })
+                        : t('goal.recommendBmi', { max: inUnits(goal.maxKg), unit: units })}
+                </Text>
+                {goal && goalWeight <= goalMin ? (
+                  <Text className="text-xs leading-5 text-amber-500">{t('goal.atFloor')}</Text>
+                ) : null}
+              </Block>
             ) : null}
-          </Card>
-        </>
-      ) : null}
+
+            {moves ? (
+              <Block
+                title={t('goal.rateLabel')}
+                hint={t(`goal.rateHint.${phase as 'cut' | 'bulk'}`)}
+              >
+                {phase === 'bulk' ? (
+                  <Select
+                    label={t('goal.levelLabel')}
+                    items={levelItems}
+                    value={level}
+                    onChange={(l) => {
+                      setLevel(l);
+                      setRate(null);
+                    }}
+                  />
+                ) : null}
+                <Stepper
+                  label={t('goal.perWeek', { unit: units })}
+                  value={magnitude}
+                  onChange={setRate}
+                  min={band.minKg}
+                  max={band.maxKg}
+                  step={RATE_STEP}
+                  format={inUnits}
+                />
+                <Text className="text-xs leading-5 text-ink-400">
+                  {t('goal.rateRange', {
+                    min: inUnits(band.minKg),
+                    max: inUnits(band.maxKg),
+                    unit: units,
+                  })}
+                  {phase === 'bulk' && sex
+                    ? ` ${t('goal.bulkEnd', { pct: BULK_END_PCT[sex] })}`
+                    : ''}
+                </Text>
+              </Block>
+            ) : null}
+
+            {phase === 'cut' && plan ? (
+              // Derived, never picked: the goal and the pace decide the length.
+              <Block title={t('goal.duration')}>
+                <View>
+                  <Text className="text-xl font-sans-bold text-ink-50">
+                    {t('goal.weeks', { n: plan.firstBlockWeeks })}
+                  </Text>
+                  <Text className="mt-1 text-xs leading-5 text-ink-400">
+                    {plan.blocks > 1
+                      ? t('goal.blocks', {
+                          total: plan.totalWeeks,
+                          blocks: plan.blocks,
+                          block: CUT_BLOCK_WEEKS,
+                          rest: BREAK_WEEKS,
+                          calendar: plan.calendarWeeks,
+                        })
+                      : t('goal.toGoal', { n: plan.totalWeeks })}
+                  </Text>
+                </View>
+              </Block>
+            ) : (
+              <Block title={t('goal.duration')}>
+                {/* The block's title names it on screen; the buttons still say what they move. */}
+                <Stepper
+                  value={weeks}
+                  onChange={setWeeks}
+                  min={4}
+                  max={24}
+                  format={(n) => t('goal.weeks', { n })}
+                  decLabel={t('common.decreaseNamed', { label: t('goal.duration') })}
+                  incLabel={t('common.increaseNamed', { label: t('goal.duration') })}
+                />
+              </Block>
+            )}
+          </View>
+        ) : null}
+
+        {step === 'targets' ? (
+          macros && user.tdee != null ? (
+            <Card>
+              <MacroStats macros={macros} wholeGrams />
+              {/* Where the number comes from: maintenance, moved by what the pace costs. */}
+              <Text className="mt-4 text-sm leading-5 text-ink-300">
+                {kcalGap === 0
+                  ? t('goal.atMaintenance', { kcal: num(macros.kcal) })
+                  : t('goal.fromMaintenance', {
+                      tdee: num(roundTo10(user.tdee)),
+                      diff: num(Math.abs(kcalGap)),
+                      direction: t(kcalGap < 0 ? 'goal.below' : 'goal.above'),
+                    })}
+              </Text>
+              <Text className="mt-2 text-xs leading-5 text-ink-400">
+                {t(macros.basis === 'lean' ? 'goal.basisLean' : 'goal.basisBodyweight')}{' '}
+                {t('goal.carbsLever')}
+              </Text>
+              {macros.floored ? (
+                <Text className="mt-2 text-xs leading-5 text-amber-500">{t('goal.floored')}</Text>
+              ) : macros.outsideBand ? (
+                <Text className="mt-2 text-xs leading-5 text-amber-500">
+                  {t('goal.outsideBand')}
+                </Text>
+              ) : null}
+            </Card>
+          ) : (
+            needsTdee
+          )
+        ) : null}
+
+        {step === 'review' ? (
+          <View className="gap-3">
+            <PhaseSummary rows={summary} onJump={go} />
+            <Block title={t('goal.scheduleLabel')} hint={t('goal.scheduleHint')}>
+              <Select
+                label={t('goal.checkinDay')}
+                items={weekdayItems}
+                value={weekday}
+                onChange={setWeekday}
+              />
+            </Block>
+            {log.goal ? (
+              <Text className="text-xs leading-5 text-ink-400">
+                {t('goal.replaces', { phase: t(`goal.phase.${log.goal.phase}`) })}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
+        <StepGuides ids={guides} />
+      </ScrollView>
     </Screen>
   );
 };

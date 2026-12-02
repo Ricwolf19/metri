@@ -32,6 +32,22 @@ vi.mock('@/components/icons', () => ({
 
 const { CALC_DOC } = await import('@/features/calculators/registry');
 const { PHASE_GUIDES } = await import('@/features/home/guides');
+const { PHASE_STEPS, stepGuides } = await import('@/features/body/phase-steps');
+
+/** Every guide the phase setup can suggest, step by step, in every context it reads. */
+const phaseStepLinks = () =>
+  PHASE_STEPS.flatMap((step) =>
+    (['cut', 'maintain', 'recomp', 'bulk'] as const).flatMap((phase) =>
+      [true, false].flatMap((hasBodyFat) =>
+        [true, false].flatMap((hasTdee) =>
+          stepGuides(step, { phase, hasBodyFat, hasTdee }).map((id) => ({
+            at: `stepGuides(${step}, ${phase})`,
+            id,
+          })),
+        ),
+      ),
+    ),
+  );
 
 /** `src/`, from this file. */
 const SRC = fileURLToPath(new URL('../../', import.meta.url));
@@ -80,6 +96,8 @@ describe('doc links in app code', () => {
       ...Object.entries(PHASE_GUIDES).flatMap(([phase, ids]) =>
         ids.map((id) => ({ at: `PHASE_GUIDES.${phase}`, id })),
       ),
+      // The guides each step of starting a phase suggests.
+      ...phaseStepLinks(),
     ];
     for (const { at, id } of links) {
       expect(enIds.has(id), `${at} -> /docs/${id}`).toBe(true);
