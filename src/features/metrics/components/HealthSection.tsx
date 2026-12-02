@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Button, Card, SectionLabel, Skeleton, Stat, TextLink } from '@/components/ui';
+import { CARD_TITLE, HINT_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import { installHealthProvider, openHealthSettings } from '@/features/health/health-connect';
 import { HEALTH_METRICS, sleepParts, type HealthMetric } from '@/features/health/health-summary';
 import { useHealthData } from '@/features/health/useHealthData';
@@ -39,13 +40,13 @@ export const HealthSection = () => {
       case 'loading':
         return <Skeleton className="h-16 rounded-field" />;
       case 'unsupported':
-        return <Text className="text-sm leading-5 text-ink-400">{t('health.unsupported')}</Text>;
+        return <Text className={LEAD_TEXT}>{t('health.unsupported')}</Text>;
       case 'unavailable':
-        return <Text className="text-sm leading-5 text-ink-400">{t('health.unavailable')}</Text>;
+        return <Text className={LEAD_TEXT}>{t('health.unavailable')}</Text>;
       case 'needsProvider':
         return (
           <>
-            <Text className="text-sm leading-5 text-ink-400">{t('health.needsProvider')}</Text>
+            <Text className={LEAD_TEXT}>{t('health.needsProvider')}</Text>
             <View className="mt-3">
               <Button
                 label={t('health.install')}
@@ -58,10 +59,8 @@ export const HealthSection = () => {
       case 'off':
         return (
           <>
-            <Text className="text-base font-sans-semibold text-ink-50">
-              {t('health.connectTitle')}
-            </Text>
-            <Text className="mt-1 text-sm leading-5 text-ink-400">{t('health.connectBody')}</Text>
+            <Text className={CARD_TITLE}>{t('health.connectTitle')}</Text>
+            <Text className={`mt-1 ${LEAD_TEXT}`}>{t('health.connectBody')}</Text>
             <View className="mt-3">
               <Button label={t('health.connect')} variant="brand" onPress={() => void connect()} />
             </View>
@@ -100,11 +99,11 @@ export const HealthSection = () => {
                 unit="h"
               />
             </View>
-            <Text className="mt-3 text-xs leading-5 text-ink-400">
+            <Text className={`mt-3 ${HINT_TEXT}`}>
               {avg.length ? t('health.average', { parts: avg.join(' · ') }) : t('health.noData')}
             </Text>
             {missing.length ? (
-              <Text className="mt-1 text-xs leading-5 text-ink-500">
+              <Text className={`mt-1 ${HINT_TEXT}`}>
                 {t('health.notShared', { list: missing.map((m) => t(METRIC_NAME[m])).join(', ') })}
               </Text>
             ) : null}
@@ -129,7 +128,7 @@ export const HealthSection = () => {
       <Card>
         {body}
         <View className="mt-4 border-t border-ink-700 pt-3">
-          <Text className="text-xs leading-5 text-ink-500">{t('health.manualNote')}</Text>
+          <Text className={HINT_TEXT}>{t('health.manualNote')}</Text>
           <TextLink label={t('health.openCheckin')} onPress={() => router.push('/body/checkin')} />
         </View>
       </Card>

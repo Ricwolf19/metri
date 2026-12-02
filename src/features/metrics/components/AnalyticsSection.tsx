@@ -20,6 +20,7 @@ import {
   type ChoiceCard,
   type Segment,
 } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { BodyMap } from '@/features/training/components/BodyMap';
 import { MapLegend, type MapView } from '@/features/training/components/MapLegend';
@@ -197,7 +198,7 @@ export const AnalyticsSection = () => {
       <Card>
         <ChoiceCarousel items={viewCards} value={view} onChange={setView} bleed={CARD_GUTTER} />
         {/* What the chosen view reads, right under the choice. */}
-        <Text className="mt-3 text-xs leading-5 text-ink-400">
+        <Text className={`mt-3 ${HINT_TEXT}`}>
           {view === 'balance'
             ? t('stats.balanceHint', { min: WEEKLY_SET_TARGET.min, max: WEEKLY_SET_TARGET.max })
             : view === 'fatigue'

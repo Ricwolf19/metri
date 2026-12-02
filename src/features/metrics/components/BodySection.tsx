@@ -11,6 +11,7 @@ import {
   TextLink,
   TrendChart,
 } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { WeighInSheet } from '@/features/body/components/WeighInSheet';
 import { siteLabelKey } from '@/features/body/sites';
@@ -118,9 +119,7 @@ export const BodySection = () => {
         </View>
 
         {points.length > 0 && missing > 0 ? (
-          <Text className="mt-3 text-xs leading-5 text-ink-500">
-            {t('body.needMore', { n: missing })}
-          </Text>
+          <Text className={`mt-3 ${HINT_TEXT}`}>{t('body.needMore', { n: missing })}</Text>
         ) : null}
 
         {log.reading ? (
@@ -134,7 +133,7 @@ export const BodySection = () => {
             />
           </View>
         ) : points.length > 0 ? (
-          <Text className="mt-3 text-xs leading-5 text-ink-500">{t('body.needTape')}</Text>
+          <Text className={`mt-3 ${HINT_TEXT}`}>{t('body.needTape')}</Text>
         ) : null}
 
         <View className="mt-4 flex-row gap-2">

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronRightIcon, XIcon, type IconProps } from '@/components/icons';
 import { Card } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CARD_TITLE, CONTROL_FONT_SCALE, LABEL_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -38,13 +38,13 @@ export const CarouselCard = ({ kicker, Icon, title, body, action, onDismiss }: P
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="shrink font-mono-medium text-xs uppercase tracking-wider text-ink-400"
+          className={`shrink ${LABEL_TEXT}`}
         >
           {kicker}
         </Text>
       </View>
-      <Text className="mt-3 text-base font-sans-semibold text-ink-50">{title}</Text>
-      {body ? <Text className="mt-1 text-sm leading-5 text-ink-400">{body}</Text> : null}
+      <Text className={`mt-3 ${CARD_TITLE}`}>{title}</Text>
+      {body ? <Text className={`mt-1 ${LEAD_TEXT}`}>{body}</Text> : null}
       {action ? (
         // At the foot whatever the copy above runs to, so every card's action sits on one line.
         <View className="mt-auto flex-row items-center gap-1 pt-3">

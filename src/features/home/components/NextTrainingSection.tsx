@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { PlaySolidIcon } from '@/components/icons';
 import { BlockingOverlay, Button, Card, SectionLabel, Skeleton } from '@/components/ui';
+import { CARD_TITLE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { dateFromKey } from '@/features/training/adherence.repo';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
@@ -112,7 +113,7 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
                 {t(day.weekday === weekday ? 'training.today' : 'training.upNext')}
               </Text>
               <Text className="mt-1 text-lg font-sans-bold text-ink-50">{name}</Text>
-              {program ? <Text className="mt-0.5 text-xs text-ink-400">{program}</Text> : null}
+              {program ? <Text className={`mt-0.5 ${META_TEXT}`}>{program}</Text> : null}
               {carried ? <Text className="mt-0.5 text-xs text-info">{carried}</Text> : null}
             </Pressable>
             <View>
@@ -134,11 +135,9 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
       case 'weekDone':
         return (
           <Card>
-            <Text className="text-base font-sans-semibold text-ink-50">
-              {t('home.weekDoneTitle')}
-            </Text>
-            {program ? <Text className="mt-0.5 text-xs text-ink-400">{program}</Text> : null}
-            <Text className="mt-2 text-sm leading-5 text-ink-400">{t('home.weekDoneBody')}</Text>
+            <Text className={CARD_TITLE}>{t('home.weekDoneTitle')}</Text>
+            {program ? <Text className={`mt-0.5 ${META_TEXT}`}>{program}</Text> : null}
+            <Text className={`mt-2 ${LEAD_TEXT}`}>{t('home.weekDoneBody')}</Text>
             <View className="mt-4">
               <Button label={t('home.openTrain')} variant="secondary" onPress={toTrain} />
             </View>
@@ -147,10 +146,8 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
       case 'none':
         return (
           <Card>
-            <Text className="text-base font-sans-semibold text-ink-50">
-              {t('home.noProgramTitle')}
-            </Text>
-            <Text className="mt-1 text-sm leading-5 text-ink-400">{t('home.noProgramBody')}</Text>
+            <Text className={CARD_TITLE}>{t('home.noProgramTitle')}</Text>
+            <Text className={`mt-1 ${LEAD_TEXT}`}>{t('home.noProgramBody')}</Text>
             <View className="mt-4">
               <Button label={t('home.choosePlan')} variant="brandSoft" onPress={toTrain} />
             </View>

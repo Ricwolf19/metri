@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { PlusIcon } from '@/components/icons';
 import { Card, TextLink } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { Meal } from '@/db/schema';
 import { MEALS, progress, sumTotals, type Totals } from '@/features/nutrition/diary';
 import { useT } from '@/i18n';
@@ -44,7 +44,7 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
           </Text>
         </View>
         {left != null ? (
-          <Text className="text-xs text-ink-400">
+          <Text className={META_TEXT}>
             {left >= 0 ? t('diary.left', { n: left }) : t('diary.over', { n: -left })}
           </Text>
         ) : (
@@ -84,14 +84,14 @@ export const FoodTodayCard = ({ meals, targetKcal, onAdd, onSetTarget }: Props) 
                 <Text
                   numberOfLines={1}
                   maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                  className="text-sm font-sans-semibold text-ink-50"
+                  className={ITEM_TITLE}
                 >
                   {name}
                 </Text>
                 <Text
                   numberOfLines={1}
                   maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                  className="text-xs text-ink-400"
+                  className={META_TEXT}
                 >
                   {logged ? `${num(mealKcal)} ${kcal}` : t('home.mealEmpty')}
                 </Text>

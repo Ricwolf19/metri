@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/icons';
 import { Card, EmptyState, PressableScale, SectionLabel } from '@/components/ui';
+import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { activeExercises, mostImproved } from '@/features/training/exercise-trend';
@@ -84,10 +85,8 @@ export const ExerciseTrendsSection = () => {
             })}
           </Text>
           <View className="border-t border-ink-800 py-3">
-            <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-              {t('metrics.trendsImproved')}
-            </Text>
-            <Text className="mt-0.5 text-xs text-ink-500">{t('metrics.trendsImprovedHint')}</Text>
+            <Text className={LABEL_TEXT}>{t('metrics.trendsImproved')}</Text>
+            <Text className="mt-0.5 text-xs text-ink-300">{t('metrics.trendsImprovedHint')}</Text>
           </View>
           {improved.length ? (
             improved.map((r) => (
@@ -104,7 +103,7 @@ export const ExerciseTrendsSection = () => {
                 {/* The session count rides under the name: as a third column it
                     squeezed long (Spanish) names to a few letters. */}
                 <View className="min-w-0 flex-1 pr-2">
-                  <Text className="text-sm font-sans-medium text-ink-100" numberOfLines={2}>
+                  <Text className="text-sm font-sans-medium text-ink-50" numberOfLines={2}>
                     {nameOf(r.exerciseId)}
                   </Text>
                   <View className="mt-0.5 flex-row flex-wrap gap-x-2">
@@ -115,7 +114,7 @@ export const ExerciseTrendsSection = () => {
                         pct: Math.round(r.deltaPct),
                       })}
                     </Text>
-                    <Text className="text-xs text-ink-400" numberOfLines={1}>
+                    <Text className={META_TEXT} numberOfLines={1}>
                       {t('metrics.exSessions', { n: r.sessions })}
                     </Text>
                   </View>
@@ -124,7 +123,7 @@ export const ExerciseTrendsSection = () => {
               </PressableScale>
             ))
           ) : (
-            <Text className="border-t border-ink-800 py-3 text-xs text-ink-500">
+            <Text className="border-t border-ink-800 py-3 text-xs text-ink-300">
               {t('metrics.trendsEmpty')}
             </Text>
           )}

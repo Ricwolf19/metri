@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ExternalLinkIcon, XIcon } from '@/components/icons';
 import { ClampedText, IconButton } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 import { PRESS_RIPPLE } from '@/theme/tokens';
@@ -75,13 +75,13 @@ export const InboxRow = ({
         >
           {title}
         </Text>
-        <ClampedText lines={2} className="mt-1 text-sm leading-5 text-ink-400">
+        <ClampedText lines={2} className={`mt-1 ${LEAD_TEXT}`}>
           {body}
         </ClampedText>
         {external ? (
           <View className="mt-1.5 flex-row items-center gap-1.5">
             <ExternalLinkIcon color={muted} size={13} />
-            <Text className="text-xs text-ink-400">{t('inbox.opensWeb')}</Text>
+            <Text className={META_TEXT}>{t('inbox.opensWeb')}</Text>
           </View>
         ) : null}
       </View>
