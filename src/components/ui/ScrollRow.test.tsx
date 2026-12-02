@@ -77,3 +77,41 @@ describe('ScrollRow bleed', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ x: 100, animated: true });
   });
 });
+
+describe('ScrollRow fill and centring', () => {
+  beforeEach(() => {
+    scrollTo.mockClear();
+  });
+
+  // A segmented track: its segments share the frame while they fit.
+  it('stretches its row to the frame when told to fill', async () => {
+    await renderWithProviders(
+      <ScrollRow fill bleed={3.5}>
+        <Text>Segment</Text>
+      </ScrollRow>,
+    );
+    const frame = scroller();
+    expect(flat(frame.props.contentContainerStyle)).toEqual({
+      paddingHorizontal: 3.5,
+      flexGrow: 1,
+    });
+    const [row] = screen.container.queryAll(
+      (n) => flat(n.props.style).flexGrow === 1 && n.type === 'View',
+    );
+    expect(row).toBeDefined();
+  });
+
+  // A segmented track lays out fitted first and scrolls only once its labels
+  // are measured: centring the fitted row spent the one shot on nothing.
+  it('waits to centre an item until the row overflows its frame', async () => {
+    await renderWithProviders(
+      <ScrollRow centerX={500}>
+        <Text>Chip</Text>
+      </ScrollRow>,
+    );
+    await measure(400, 400);
+    expect(scrollTo).not.toHaveBeenCalled();
+    await measure(400, 900);
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 500 - 400 / 2, animated: false });
+  });
+});

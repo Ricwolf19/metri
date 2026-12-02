@@ -36,6 +36,12 @@ type Props = {
    * its line with something else, nor one inside a nested inset box.
    */
   bleed?: number;
+  /**
+   * Stretch the item row to the frame while its items fit, so items that grow
+   * (`flexGrow`) share the whole width — a segmented track — and scroll at
+   * their own width only once they overflow it.
+   */
+  fill?: boolean;
 };
 
 /**
@@ -59,19 +65,30 @@ const centredOn = (x: number, frame: number, content: number): number =>
  * push the content the screen is about below the fold. The fade takes no room
  * of its own, so the row keeps its full width for content.
  */
-export const ScrollRow = ({ children, className, centerX, focusX, surface, bleed = 0 }: Props) => {
+export const ScrollRow = ({
+  children,
+  className,
+  centerX,
+  focusX,
+  surface,
+  bleed = 0,
+  fill = false,
+}: Props) => {
   const ref = useRef<ScrollView>(null);
   const [frame, setFrame] = useState(0);
   const [content, setContent] = useState(0);
   const [offset, setOffset] = useState(0);
   const centered = useRef(false);
 
-  // Once per mount, as soon as both sizes are known: the row is a native
-  // scroll view, so the initial position is an imperative call, not a prop.
-  // The scroll event it emits updates the fades like any other scroll. Callers
-  // measure x inside the item row, which starts `bleed` into the content.
+  // Once per mount, as soon as both sizes are known and the row overflows: the
+  // row is a native scroll view, so the initial position is an imperative call,
+  // not a prop. The scroll event it emits updates the fades like any other
+  // scroll. Callers measure x inside the item row, which starts `bleed` into
+  // the content. A row that still fits has nothing to centre yet, so the one
+  // shot waits — a segmented track lays out fitted first and only then, its
+  // labels measured, as a strip that scrolls.
   useEffect(() => {
-    if (centered.current || centerX == null || !frame || !content) return;
+    if (centered.current || centerX == null || !frame || content <= frame + 1) return;
     centered.current = true;
     ref.current?.scrollTo({ x: centredOn(bleed + centerX, frame, content), animated: false });
   }, [centerX, frame, content, bleed]);
@@ -115,9 +132,18 @@ export const ScrollRow = ({ children, className, centerX, focusX, surface, bleed
         scrollEventThrottle={16}
         onLayout={(e) => setFrame(e.nativeEvent.layout.width)}
         onContentSizeChange={(w) => setContent(w)}
-        contentContainerStyle={bleed ? { paddingHorizontal: bleed } : undefined}
+        contentContainerStyle={
+          fill
+            ? { paddingHorizontal: bleed, flexGrow: 1 }
+            : bleed
+              ? { paddingHorizontal: bleed }
+              : undefined
+        }
       >
-        <View className={['flex-row items-center', className ?? 'gap-2'].join(' ')}>
+        <View
+          style={fill ? { flexGrow: 1 } : undefined}
+          className={['flex-row items-center', className ?? 'gap-2'].join(' ')}
+        >
           {children}
         </View>
       </ScrollView>
