@@ -255,7 +255,7 @@ const RecipeForm = ({
 
       {recipe ? (
         <>
-          <Text className={`mt-6 ${LEAD_TEXT}`}>{t('recipe.deleteNote')}</Text>
+          <Text className={`mt-6 ${LEAD_TEXT}`}>{t('foodLines.deleteNote')}</Text>
           <View className="mt-4">
             <HoldButton
               label={t('recipe.delete')}

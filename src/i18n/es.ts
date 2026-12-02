@@ -2667,7 +2667,7 @@ export const es: Record<TranslationKey, string> = {
   'recipe.saved': 'Receta guardada. La encuentras en Mis alimentos, en Recetas.',
   'recipe.updated': 'Receta guardada.',
   'recipe.delete': 'Mantén presionado para borrar esta receta',
-  'recipe.deleteNote': 'Lo que registraste con ella se queda en tu diario.',
+  'foodLines.deleteNote': 'Lo que registraste con ella se queda en tu diario.',
   'recipe.deleted': 'Receta borrada.',
   'recipe.gone': 'Esa receta ya no está aquí: se borró.',
   'recipe.source': 'Mi receta',

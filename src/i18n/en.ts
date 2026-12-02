@@ -2625,7 +2625,7 @@ export const en = {
   'recipe.saved': 'Recipe saved. Find it under My foods, Recipes.',
   'recipe.updated': 'Recipe saved.',
   'recipe.delete': 'Hold to delete this recipe',
-  'recipe.deleteNote': 'What you logged from it stays in your diary.',
+  'foodLines.deleteNote': 'What you logged from it stays in your diary.',
   'recipe.deleted': 'Recipe deleted.',
   'recipe.gone': 'That recipe is no longer here: it was deleted.',
   'recipe.source': 'My recipe',

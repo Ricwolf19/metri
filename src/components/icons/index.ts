@@ -98,6 +98,7 @@ import {
   Star,
   MoreHoriz,
   Copy,
+  Bookmark,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -228,3 +229,5 @@ export const StarOutlineIcon = sized(Star, 'StarOutlineIcon');
 export const MoreIcon = sized(MoreHoriz, 'MoreIcon');
 /** A copy to other days: an entry, a meal, a day. */
 export const CopyIcon = sized(Copy, 'CopyIcon');
+/** Kept under a name to use again: a logged meal saved as a meal (the star is a favourite). */
+export const BookmarkIcon = sized(Bookmark, 'BookmarkIcon');

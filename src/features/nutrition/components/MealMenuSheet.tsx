@@ -2,7 +2,7 @@ import { useState, type ComponentType } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
-import { CopyIcon, StarIcon, type IconProps } from '@/components/icons';
+import { BookmarkIcon, CopyIcon, type IconProps } from '@/components/icons';
 import { Button, ScrollArea, Sheet, SheetForm, useToast } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { FoodLog, Meal } from '@/db/schema';
@@ -67,7 +67,11 @@ const MenuBody = ({ onClose, userId, date, meal, entries }: Omit<Props, 'visible
       ) : (
         <View className="gap-1">
           <MenuRow Icon={CopyIcon} label={t('foodCopy.action')} onPress={() => setMode('copy')} />
-          <MenuRow Icon={StarIcon} label={t('savedMeal.save')} onPress={() => setMode('save')} />
+          <MenuRow
+            Icon={BookmarkIcon}
+            label={t('savedMeal.save')}
+            onPress={() => setMode('save')}
+          />
         </View>
       )}
     </ScrollArea>
