@@ -102,8 +102,21 @@ describe('RangeField', () => {
     await fireEvent(field(), 'focus');
     await fireEvent.changeText(field(), '');
     await fireEvent(field(), 'blur');
-    expect(onChange).toHaveBeenLastCalledWith(80);
+    expect(onChange).not.toHaveBeenCalled();
     expect(field().props.value).toBe('80');
+  });
+
+  // A measured field turns what it reports back to kg or cm: an unchanged 154.32 lb reported
+  // on blur rewrote the 70 kg it was read from as 69.9999 kg.
+  it('reports nothing when the field is left as it was', async () => {
+    const onChange = jest.fn();
+    await renderWithProviders(<Weight initial={80.25} onChange={onChange} />);
+    await fireEvent(field(), 'focus');
+    await fireEvent(field(), 'blur');
+    await fireEvent(field(), 'focus');
+    await fireEvent.changeText(field(), '80.250');
+    await fireEvent(field(), 'blur');
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('is one adjustable slider to a screen reader: its name, the value with its unit, a swipe a step', async () => {

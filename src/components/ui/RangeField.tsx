@@ -213,9 +213,12 @@ export const RangeField = ({
   const atMin = value <= min;
   const atMax = value >= max;
 
+  // Left as it was, the field reports nothing: a measured field turns what it shows back to
+  // kg or cm, so even an unchanged 154.32 lb would rewrite the 70 kg it was read from.
   const commit = () => {
-    onChange(typedValue(draft, value, range));
+    const next = typedValue(draft, value, range);
     setDraft(null);
+    if (next !== value) onChange(next);
   };
   const nudge = (direction: 1 | -1) => {
     haptic('tap');
