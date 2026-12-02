@@ -136,7 +136,8 @@ APK yourself. iOS isn't available yet.
 
 The download page is the one place to get metri: it always points at a finished build and shows
 its SHA-256. Each version is also a [GitHub release](https://github.com/Ricwolf19/metri/releases)
-with its notes, but a release goes up before its APK is attached, so get the APK from the website.
+with its notes, but not every release carries an APK (one that changes only the app's code ships
+as an update the app installs itself), so get the APK from the website.
 
 **Accounts are optional and free.** Create one in the app or at
 [metri.info/sign-up](https://metri.info/sign-up); signing in later keeps everything you logged.
@@ -211,8 +212,9 @@ metri is two open-source repos:
   guides into the app's knowledge base, and the calculators carry the web's formulas 1:1.
 - **The sync server lives in the web repo**, with its protocol in
   [`docs/sync.md`](https://github.com/Ricwolf19/metri.info/blob/main/docs/sync.md).
-- **Releases flow from here to there.** Each tagged release of this repo carries the APK, and the
-  website's download page serves it.
+- **Releases flow from here to there.** Each tagged release of this repo is either a new APK (a
+  native change) or an over-the-air update the installed app takes by itself (the same native
+  runtime), decided in CI; the website's download page serves the newest APK either way.
 
 ## Community and contact
 

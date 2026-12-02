@@ -144,8 +144,9 @@ así que el APK lo instalas tú. Para iPhone aún no hay versión.
 
 La página de descarga es el único lugar para bajar metri: siempre apunta a una compilación
 terminada y muestra su SHA-256. Cada versión también es un
-[release en GitHub](https://github.com/Ricwolf19/metri/releases) con sus notas, pero el release se
-publica antes de que se adjunte su APK, así que baja el APK desde el sitio.
+[release en GitHub](https://github.com/Ricwolf19/metri/releases) con sus notas, pero no todos
+llevan un APK (uno que solo cambia el código de la app llega como una actualización que la app
+instala sola), así que baja el APK desde el sitio.
 
 **La cuenta es opcional y gratis.** Créala en la app o en
 [metri.info/es/registrarse](https://metri.info/es/registrarse); si inicias sesión después, se
@@ -222,8 +223,9 @@ metri son dos repositorios de código abierto:
   tal cual.
 - **El servidor de sincronización vive en el repo web**, con su protocolo en
   [`docs/sync.md`](https://github.com/Ricwolf19/metri.info/blob/main/docs/sync.md).
-- **Las versiones van de aquí para allá.** Cada release etiquetado de este repo lleva el APK, y la
-  página de descarga del sitio lo sirve.
+- **Las versiones van de aquí para allá.** Cada release etiquetado de este repo es un APK nuevo (un
+  cambio nativo) o una actualización que la app instalada toma sola (el mismo runtime nativo); lo
+  decide CI, y la página de descarga del sitio sirve siempre el APK más reciente.
 
 ## Comunidad y contacto
 
