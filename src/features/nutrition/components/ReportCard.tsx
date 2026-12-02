@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CARD_TITLE, CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
 
 type Props = {
   title: string;
@@ -16,11 +16,11 @@ export const ReportCard = ({ title, hint, children }: Props) => (
     <Text
       accessibilityRole="header"
       maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-      className="text-base font-sans-semibold text-ink-50"
+      className={CARD_TITLE}
     >
       {title}
     </Text>
-    {hint ? <Text className="mt-0.5 text-xs leading-5 text-ink-400">{hint}</Text> : null}
+    {hint ? <Text className={`mt-0.5 ${HINT_TEXT}`}>{hint}</Text> : null}
     <View className="mt-4">{children}</View>
   </Card>
 );

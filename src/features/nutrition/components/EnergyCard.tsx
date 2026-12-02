@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { ChevronRightIcon, FlameIcon } from '@/components/icons';
 import { Card, PressableScale, Stat } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CARD_TITLE, CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -29,8 +29,8 @@ export const EnergyCard = () => {
   if (bmr == null || tdee == null) {
     return (
       <Card>
-        <Text className="text-base font-sans-semibold text-ink-50">{t('energy.empty')}</Text>
-        <Text className="mt-1 text-sm text-ink-400">{t('energy.emptyBody')}</Text>
+        <Text className={CARD_TITLE}>{t('energy.empty')}</Text>
+        <Text className="mt-1 text-sm text-ink-300">{t('energy.emptyBody')}</Text>
         <PressableScale
           onPress={() => router.push('/calculators/tdee')}
           className="mt-4 flex-row items-center justify-between rounded-field border border-brand/30 bg-brand/10 px-4 py-3"
@@ -64,7 +64,7 @@ export const EnergyCard = () => {
         <Stat label={t('energy.bmr')} value={num(Math.round(bmr))} unit={t('energy.kcalDay')} />
         <Stat label={t('energy.tdee')} value={num(Math.round(tdee))} unit={t('energy.kcalDay')} />
       </View>
-      <Text className="mt-4 text-xs text-ink-400">
+      <Text className={`mt-4 ${META_TEXT}`}>
         {user.activityLevel ? t(`activity.${user.activityLevel}`) : ''} ·{' '}
         {user.bmrFormula === 'mifflin_st_jeor' ? 'Mifflin–St Jeor' : 'Harris–Benedict'}
       </Text>

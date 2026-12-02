@@ -42,7 +42,7 @@ export const MealSplitCard = ({ report }: { report: WeekReport }) => {
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: mealColor(m.meal) }}
                 />
-                <Text numberOfLines={1} className="min-w-0 flex-1 text-sm text-ink-100">
+                <Text numberOfLines={1} className="min-w-0 flex-1 text-sm text-ink-50">
                   {t(`diary.meal.${m.meal}`)}
                 </Text>
                 <Text className="text-sm text-ink-300">
@@ -56,7 +56,7 @@ export const MealSplitCard = ({ report }: { report: WeekReport }) => {
           </View>
         </>
       ) : (
-        <Text className="text-sm text-ink-400">{t('reports.empty')}</Text>
+        <Text className="text-sm text-ink-300">{t('reports.empty')}</Text>
       )}
     </ReportCard>
   );

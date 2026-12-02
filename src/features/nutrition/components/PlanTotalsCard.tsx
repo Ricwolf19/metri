@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Button, Card, Stat } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -42,10 +42,10 @@ export const PlanTotalsCard = ({
 
       {targets ? (
         <>
-          <Text className="mt-1 text-sm font-sans-semibold text-ink-100">
+          <Text className={`mt-1 ${ITEM_TITLE}`}>
             {t('food.planFitted', { kcal: num(Math.round(targets.kcal)) })}
           </Text>
-          <Text className="mt-1 text-xs leading-5 text-ink-400">
+          <Text className={`mt-1 ${HINT_TEXT}`}>
             {t('food.fitNote', {
               factor: num(fitted.factor, { maxDecimals: 2 }),
               kcal: num(Math.round(targets.kcal)),
@@ -80,8 +80,8 @@ export const PlanTotalsCard = ({
           </View>
           {/* As written: an example day, and the way to make it the lifter's own. */}
           <View className="mt-5 border-t border-ink-700 pt-4">
-            <Text className="text-sm font-sans-semibold text-ink-50">{t('food.fitTitleOne')}</Text>
-            <Text className="mt-1 text-xs leading-5 text-ink-400">{t('food.exampleNote')}</Text>
+            <Text className={ITEM_TITLE}>{t('food.fitTitleOne')}</Text>
+            <Text className={`mt-1 ${HINT_TEXT}`}>{t('food.exampleNote')}</Text>
             <View className="mt-3">
               <Button
                 label={t('goal.setUp')}

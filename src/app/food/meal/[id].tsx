@@ -13,6 +13,7 @@ import {
   useToast,
   type Segment,
 } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import type { Meal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
@@ -61,7 +62,7 @@ const MealDetail = () => {
   if (!meal || !user) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack />}>
-        <Text className="mt-8 text-sm text-ink-400">{t('food.notFound')}</Text>
+        <Text className="mt-8 text-sm text-ink-300">{t('food.notFound')}</Text>
       </Screen>
     );
   }
@@ -109,7 +110,7 @@ const MealDetail = () => {
       <SectionLabel label={t('food.totals')} className="mt-2" />
       <Card>
         <MacroStats macros={totals} wholeGrams />
-        <Text className="mt-4 text-xs leading-5 text-ink-500">
+        <Text className={`mt-4 ${HINT_TEXT}`}>
           {plan && fittedTo != null
             ? t('food.mealFittedNote', {
                 kcal: num(Math.round(fittedTo)),
@@ -132,10 +133,10 @@ const MealDetail = () => {
             ].join(' ')}
           >
             <View className="min-w-0 flex-1 pr-2">
-              <Text className="text-sm text-ink-100" numberOfLines={1}>
+              <Text className="text-sm text-ink-50" numberOfLines={1}>
                 {locale === 'es' ? i.food.es : i.food.en}
               </Text>
-              <Text className="text-[11px] text-ink-500">
+              <Text className="text-[11px] text-ink-400">
                 {num(i.grams)} g · {num(i.totals.kcal)} kcal
               </Text>
             </View>

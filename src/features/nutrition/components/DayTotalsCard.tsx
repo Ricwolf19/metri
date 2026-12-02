@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, ITEM_TITLE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -21,11 +21,11 @@ const Bar = ({ label, value, target, color }: BarProps) => {
       <View className="flex-row flex-wrap items-baseline justify-between gap-x-2">
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-400"
+          className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-300"
         >
           {label}
         </Text>
-        <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-[11px] text-ink-300">
+        <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-[11px] text-ink-200">
           {num(Math.round(value))}
           {target ? ` / ${num(Math.round(target))}` : ''} g
         </Text>
@@ -84,7 +84,7 @@ export const DayTotalsCard = ({ totals, targets }: { totals: Totals; targets: Ta
         />
         <View className="min-w-0 flex-1 gap-2.5">
           {left != null ? (
-            <Text className="text-sm font-sans-semibold text-ink-100">
+            <Text className={ITEM_TITLE}>
               {left >= 0 ? t('diary.left', { n: left }) : t('diary.over', { n: -left })}
             </Text>
           ) : null}

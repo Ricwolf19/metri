@@ -269,7 +269,7 @@ export const FoodPicker = ({
         ListEmptyComponent={empty()}
         ListFooterComponent={
           tab !== 'mine' && rows.length ? (
-            <Text className="mt-6 text-center text-xs leading-4 text-ink-500">
+            <Text className="mt-6 text-center text-xs leading-4 text-ink-400">
               {t('diary.dataCredit')}
             </Text>
           ) : null

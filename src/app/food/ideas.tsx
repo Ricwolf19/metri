@@ -12,7 +12,7 @@ import {
   SegmentedControl,
   type Segment,
 } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { BODY_TEXT, CARD_TITLE, CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { MEAL_GLYPH } from '@/features/nutrition/meal-glyphs';
 import { mealTotals, mealName, MEAL_SEEDS, type MealSeed } from '@/features/nutrition/meals';
@@ -66,10 +66,10 @@ const FoodIdeas = () => {
         )}
       >
         <View className="min-w-0 flex-1 pr-2">
-          <Text className="text-sm text-ink-100" numberOfLines={1}>
+          <Text className="text-sm text-ink-50" numberOfLines={1}>
             {mealName(meal, locale)}
           </Text>
-          <Text className="text-[11px] text-ink-500">
+          <Text className="text-[11px] text-ink-400">
             {num(totals.kcal)} kcal ·{' '}
             {t('diary.macroLine', {
               p: Math.round(totals.proteinG),
@@ -98,8 +98,8 @@ const FoodIdeas = () => {
         {/* Without a phase the plans are examples as written: say how to make them fit. */}
         {targets ? null : (
           <Card>
-            <Text className="text-base font-sans-semibold text-ink-50">{t('food.fitTitle')}</Text>
-            <Text className="mt-1 text-sm leading-6 text-ink-400">{t('food.fitBody')}</Text>
+            <Text className={CARD_TITLE}>{t('food.fitTitle')}</Text>
+            <Text className={`mt-1 ${BODY_TEXT}`}>{t('food.fitBody')}</Text>
             <View className="mt-4">
               <Button
                 label={t('goal.setUp')}
@@ -119,7 +119,7 @@ const FoodIdeas = () => {
             >
               <Card>
                 <View className="flex-row items-start justify-between">
-                  <Text className="min-w-0 flex-1 pr-3 text-base font-sans-semibold text-ink-50">
+                  <Text className={`min-w-0 flex-1 pr-3 ${CARD_TITLE}`}>
                     {planName(plan, locale)}
                   </Text>
                   {/* The day's calories are the card's key number. */}
@@ -130,13 +130,13 @@ const FoodIdeas = () => {
                     >
                       {num(Math.round(fitted.totals.kcal))}
                     </Text>
-                    <Text className="ml-1 text-xs text-ink-400">{t('diary.kcal')}</Text>
+                    <Text className={`ml-1 ${META_TEXT}`}>{t('diary.kcal')}</Text>
                   </View>
                 </View>
-                <Text className="mt-1 text-sm leading-6 text-ink-400" numberOfLines={3}>
+                <Text className={`mt-1 ${BODY_TEXT}`} numberOfLines={3}>
                   {planDescription(plan, locale)}
                 </Text>
-                <Text className="mt-2 text-xs text-ink-400">
+                <Text className={`mt-2 ${META_TEXT}`}>
                   {t('food.planMeals', { n: fitted.meals.length })} ·{' '}
                   {targets
                     ? t('food.planFitted', { kcal: num(Math.round(targets.kcal)) })

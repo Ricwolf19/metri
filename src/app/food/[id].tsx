@@ -41,7 +41,7 @@ const FoodDetail = () => {
   if (!food) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack />}>
-        <Text className="mt-8 text-sm text-ink-400">{t('food.notFound')}</Text>
+        <Text className="mt-8 text-sm text-ink-300">{t('food.notFound')}</Text>
       </Screen>
     );
   }
@@ -110,7 +110,7 @@ const FoodDetail = () => {
         </>
       ) : null}
 
-      <Text className="mt-6 text-center text-[11px] leading-4 text-ink-600">
+      <Text className="mt-6 text-center text-[11px] leading-4 text-ink-400">
         {t('diary.dataCredit')}
       </Text>
     </Screen>

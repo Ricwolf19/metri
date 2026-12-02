@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { CutleryIcon, DropletIcon } from '@/components/icons';
+import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { FoodLog, WaterLog } from '@/db/schema';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -39,8 +40,8 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
           <CutleryIcon color={brand} size={18} />
         </View>
         <View className="min-w-0 flex-1">
-          <Text className="text-sm font-sans-semibold text-ink-50">{t('dayDetail.food')}</Text>
-          <Text className="mt-0.5 text-xs text-ink-400">
+          <Text className={ITEM_TITLE}>{t('dayDetail.food')}</Text>
+          <Text className={`mt-0.5 ${META_TEXT}`}>
             {entries.length === 1
               ? t('dayDetail.foodLineOne', { kcal: Math.round(totals.kcal) })
               : entries.length
@@ -59,7 +60,7 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
               className="h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: mealColor(meal) }}
             />
-            <Text className="min-w-0 flex-1 text-sm font-sans-medium text-ink-100">
+            <Text className="min-w-0 flex-1 text-sm font-sans-medium text-ink-50">
               {t(`diary.meal.${meal}`)}
             </Text>
             <Text className="text-xs text-ink-300">
@@ -72,7 +73,7 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
                 {entryLabel(e, FOODS, locale)}
                 {e.grams != null ? ` · ${num(Math.round(e.grams))} g` : ''}
               </Text>
-              <Text className="text-xs text-ink-400">{num(Math.round(e.kcal))}</Text>
+              <Text className={META_TEXT}>{num(Math.round(e.kcal))}</Text>
             </View>
           ))}
         </View>
@@ -81,7 +82,7 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
       {drinks.length ? (
         <View className="mt-3 flex-row items-center gap-2.5 border-t border-ink-800 pt-3">
           <DropletIcon color={waterColor()} size={14} />
-          <Text className="min-w-0 flex-1 text-sm font-sans-medium text-ink-100">
+          <Text className="min-w-0 flex-1 text-sm font-sans-medium text-ink-50">
             {t('water.title')}
           </Text>
           <Text className="text-xs text-ink-300">{num(litres(water))} L</Text>

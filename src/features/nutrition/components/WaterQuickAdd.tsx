@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { DropletIcon, UndoIcon } from '@/components/icons';
 import { Button, Card, IconButton, TextLink } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CARD_TITLE, CONTROL_FONT_SCALE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT, type TranslationKey } from '@/i18n';
 import { announce } from '@/lib/announce';
@@ -74,11 +74,11 @@ export const WaterQuickAdd = ({ userId, date, weightKg }: Props) => {
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="ml-2 min-w-0 flex-1 text-base font-sans-semibold text-ink-50"
+          className={`ml-2 min-w-0 flex-1 ${CARD_TITLE}`}
         >
           {t('water.title')}
         </Text>
-        <Text className="ml-3 shrink text-right text-xs text-ink-400">
+        <Text className={`ml-3 shrink text-right ${META_TEXT}`}>
           {left > 0 ? t('water.toGo', { n: left }) : t('water.reached')}
         </Text>
       </View>
@@ -121,9 +121,7 @@ export const WaterQuickAdd = ({ userId, date, weightKg }: Props) => {
         />
       </View>
 
-      <Text className="mt-3 text-xs leading-5 text-ink-400">
-        {t(SOURCE_HINT[water.target.source])}
-      </Text>
+      <Text className={`mt-3 ${HINT_TEXT}`}>{t(SOURCE_HINT[water.target.source])}</Text>
       <TextLink
         className="mt-1"
         label={t('water.openCalculator')}

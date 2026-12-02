@@ -13,6 +13,7 @@ import {
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
+import { LEAD_TEXT } from '@/components/ui/typography';
 import type { CustomFood } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
@@ -100,7 +101,7 @@ const NewFood = () => {
   if (id && !own) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack title={t('foodLog.editTitle')} />}>
-        <Text className="mt-8 text-sm text-ink-400">{t('foodLog.foodGone')}</Text>
+        <Text className="mt-8 text-sm text-ink-300">{t('foodLog.foodGone')}</Text>
       </Screen>
     );
   }
@@ -207,12 +208,12 @@ const FoodForm = ({
           {field(`${t('diary.fiber')} g`, 'fiber')}
           {field(t('diary.servingG'), 'serving')}
         </View>
-        <Text className="text-[11px] leading-4 text-ink-500">{t('diary.servingHint')}</Text>
+        <Text className="text-[11px] leading-4 text-ink-300">{t('diary.servingHint')}</Text>
       </Card>
 
       {own ? (
         <>
-          <Text className="mt-6 text-sm leading-5 text-ink-400">{t('foodLog.editNote')}</Text>
+          <Text className={`mt-6 ${LEAD_TEXT}`}>{t('foodLog.editNote')}</Text>
           <View className="mt-4">
             <HoldButton
               label={t('diary.deleteFood')}

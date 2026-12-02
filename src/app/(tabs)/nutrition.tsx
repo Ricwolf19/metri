@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { TabScreen } from '@/components/TabScreen';
 import { Button, Deferred, FadeInUp, SCREEN_GUTTER, SectionLabel } from '@/components/ui';
+import { HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { PhaseCard } from '@/features/body/components/PhaseCard';
 import { StartPhaseCard } from '@/features/body/components/StartPhaseCard';
@@ -132,12 +133,8 @@ const Nutrition = () => {
               {/* A re-run TDEE never rewrites a running phase silently: it is offered here. */}
               <TargetsRefreshCard goal={goal} weightKg={weightKg} />
               <View className="mt-2">
-                <Text className="text-sm font-sans-semibold text-ink-200">
-                  {t('goal.thisWeek')}
-                </Text>
-                <Text className="mb-2 mt-0.5 text-xs leading-5 text-ink-400">
-                  {t('goal.thisWeekHint')}
-                </Text>
+                <Text className={ITEM_TITLE}>{t('goal.thisWeek')}</Text>
+                <Text className={`mb-2 mt-0.5 ${HINT_TEXT}`}>{t('goal.thisWeekHint')}</Text>
                 <WeightVsTargetCard row={thisWeekRow} />
               </View>
             </>

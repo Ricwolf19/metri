@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
 import { Button, Sheet, SheetForm } from '@/components/ui';
+import { HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 
 import type { Totals } from '../diary';
@@ -81,10 +82,8 @@ const QuickAddForm = ({ onConfirm, initial }: Pick<Props, 'onConfirm' | 'initial
 
   return (
     <SheetForm>
-      <Text className="mb-1 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('diary.quickAdd')}
-      </Text>
-      <Text className="mb-4 text-xs leading-5 text-ink-500">{t('diary.quickAddHint')}</Text>
+      <Text className={`mb-1 ${LABEL_TEXT}`}>{t('diary.quickAdd')}</Text>
+      <Text className={`mb-4 ${HINT_TEXT}`}>{t('diary.quickAddHint')}</Text>
       <View className="gap-3">
         <ControlledInput
           control={form.control}

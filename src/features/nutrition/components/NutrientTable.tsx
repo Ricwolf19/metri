@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import { useT, type TranslationKey } from '@/i18n';
 
 import type { NutrientKey } from '../reports';
@@ -26,7 +26,7 @@ export const NutrientHead = ({ children, first }: { children: string; first?: bo
     minimumFontScale={0.75}
     maxFontSizeMultiplier={CONTROL_FONT_SCALE}
     className={[
-      'font-mono-medium text-[10px] uppercase tracking-wider text-ink-400',
+      'font-mono-medium text-[10px] uppercase tracking-wider text-ink-300',
       first ? 'flex-[1.4]' : 'flex-1 text-right',
     ].join(' ')}
   >
@@ -41,7 +41,7 @@ export const NutrientName = ({ nutrient }: { nutrient: NutrientKey }) => {
       <Text numberOfLines={1} className="shrink text-sm text-ink-100">
         {t(NAME[nutrient])}
       </Text>
-      <Text className="ml-1 shrink-0 text-xs text-ink-500">
+      <Text className={`ml-1 shrink-0 ${META_TEXT}`}>
         {nutrient === 'kcal' ? t('diary.kcal') : 'g'}
       </Text>
     </View>

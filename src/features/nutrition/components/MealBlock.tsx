@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronRightIcon, PlusIcon } from '@/components/icons';
 import { Card } from '@/components/ui';
+import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { FoodLog, Meal } from '@/db/schema';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -40,11 +41,9 @@ export const MealBlock = ({ meal, entries, userId, date }: Props) => {
           className="mr-2.5 h-2.5 w-2.5 rounded-full"
           style={{ backgroundColor: mealColor(meal) }}
         />
-        <Text className="min-w-0 flex-1 pr-3 text-base font-sans-semibold text-ink-50">
-          {mealName}
-        </Text>
+        <Text className={`min-w-0 flex-1 pr-3 ${CARD_TITLE}`}>{mealName}</Text>
         <View className="shrink-0 flex-row items-center gap-3">
-          {entries.length ? <Text className="text-xs text-ink-400">{num(kcal)} kcal</Text> : null}
+          {entries.length ? <Text className={META_TEXT}>{num(kcal)} kcal</Text> : null}
           <Pressable
             onPress={() => setAdding(true)}
             hitSlop={8}
@@ -69,10 +68,10 @@ export const MealBlock = ({ meal, entries, userId, date }: Props) => {
             className="mt-2 min-h-11 flex-row items-center border-t border-ink-700 pt-2 active:opacity-80"
           >
             <View className="min-w-0 flex-1 pr-2">
-              <Text className="text-sm text-ink-100" numberOfLines={1}>
+              <Text className="text-sm text-ink-50" numberOfLines={1}>
                 {name}
               </Text>
-              <Text className="text-[11px] text-ink-500">
+              <Text className="text-[11px] text-ink-400">
                 {e.grams != null ? `${num(Math.round(e.grams))} g · ` : ''}
                 {t('diary.macroLine', {
                   p: Math.round(e.proteinG),
@@ -81,7 +80,7 @@ export const MealBlock = ({ meal, entries, userId, date }: Props) => {
                 })}
               </Text>
             </View>
-            <Text className="mr-2 text-sm font-sans-semibold text-ink-200">{kcalText}</Text>
+            <Text className="mr-2 text-sm font-sans-semibold text-ink-50">{kcalText}</Text>
             <ChevronRightIcon color={muted} size={16} />
           </Pressable>
         );

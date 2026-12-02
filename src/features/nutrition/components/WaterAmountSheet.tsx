@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
 import { Button, Sheet, SheetForm } from '@/components/ui';
+import { CARD_TITLE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 
 import { MAX_WATER_ML, parseWaterMl, WATER_STEP_ML } from '../water';
@@ -38,9 +39,7 @@ const WaterAmountForm = ({ onConfirm }: Pick<Props, 'onConfirm'>) => {
 
   return (
     <SheetForm>
-      <Text className="mb-4 text-base font-sans-semibold text-ink-50">
-        {t('water.amountTitle')}
-      </Text>
+      <Text className={`mb-4 ${CARD_TITLE}`}>{t('water.amountTitle')}</Text>
       <ControlledInput
         control={form.control}
         name="ml"

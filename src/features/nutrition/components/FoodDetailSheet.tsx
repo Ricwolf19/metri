@@ -15,6 +15,7 @@ import {
   SheetForm,
   TextLink,
 } from '@/components/ui';
+import { ITEM_TITLE, LABEL_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import type { FoodLog, Meal } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useI18n, useT } from '@/i18n';
@@ -208,11 +209,11 @@ const DetailForm = ({
                 </View>
               ) : null}
             </View>
-            <Text className="mt-1.5 text-sm leading-5 text-ink-400">{t('diary.rawHint')}</Text>
+            <Text className={`mt-1.5 ${LEAD_TEXT}`}>{t('diary.rawHint')}</Text>
           </View>
         ) : (
           <View className="mt-4">
-            <Text className="text-sm leading-5 text-ink-300">{t('foodLog.quickAddNote')}</Text>
+            <Text className={LEAD_TEXT}>{t('foodLog.quickAddNote')}</Text>
             <View className="mt-3">
               <Button
                 label={t('foodLog.editNumbers')}
@@ -225,9 +226,7 @@ const DetailForm = ({
 
         {entry ? (
           <View className="mt-4">
-            <Text className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300">
-              {t('foodLog.meal')}
-            </Text>
+            <Text className={`mb-1.5 ${LABEL_TEXT}`}>{t('foodLog.meal')}</Text>
             <ChipRow
               items={MEALS.map((m) => ({ value: m, label: t(`diary.meal.${m}`) }))}
               value={meal}
@@ -263,8 +262,8 @@ const DetailForm = ({
 
         {food ? (
           <View className="mt-6">
-            <Text className="text-sm font-sans-semibold text-ink-100">{t('foodLog.accurate')}</Text>
-            <Text className="mb-2 mt-0.5 text-sm leading-5 text-ink-400">
+            <Text className={ITEM_TITLE}>{t('foodLog.accurate')}</Text>
+            <Text className={`mb-2 mt-0.5 ${LEAD_TEXT}`}>
               {food.source === 'custom' ? t('foodLog.accurateMine') : t('foodLog.accurateCatalog')}
             </Text>
             <TextLink
@@ -294,7 +293,7 @@ const DetailForm = ({
         ) : null}
 
         {catalog ? (
-          <Text className="mt-6 text-center text-xs leading-4 text-ink-500">
+          <Text className="mt-6 text-center text-xs leading-4 text-ink-400">
             {t('diary.dataCredit')}
           </Text>
         ) : null}

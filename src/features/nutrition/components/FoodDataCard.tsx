@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { BlockingOverlay, Button, Card, ClampedText } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { exportFileName, writeExportFile } from '@/features/plan/export';
 import { useT } from '@/i18n';
 import { useShareExport, writeCacheFile } from '@/lib/file-transfer';
@@ -61,8 +62,8 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
     <Card>
       {/* Two jobs, each titled, its line of why and its buttons under it (owner's call,
           2026-12-02: one paragraph over five buttons did not say what the card is for). */}
-      <Text className="text-base font-sans-semibold text-ink-50">{t('foodData.inTitle')}</Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-400">{t('foodData.body')}</Text>
+      <Text className={CARD_TITLE}>{t('foodData.inTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{t('foodData.body')}</Text>
       <View className="mt-3 gap-2">
         <Button label={t('foodData.import')} variant="secondary" onPress={() => void onImport()} />
         <Button label={t('foodData.template')} variant="ghost" onPress={shareTemplate} />
@@ -70,8 +71,8 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
 
       <View className="my-5 h-px bg-ink-700" />
 
-      <Text className="text-base font-sans-semibold text-ink-50">{t('foodData.outTitle')}</Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-400">{t('foodData.outBody')}</Text>
+      <Text className={CARD_TITLE}>{t('foodData.outTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{t('foodData.outBody')}</Text>
       <View className="mt-3 flex-row gap-2">
         <View className="flex-1">
           <Button label={t('foodData.exportCsv')} variant="secondary" onPress={exportCsv} />
@@ -84,8 +85,8 @@ export const FoodDataCard = ({ userId }: { userId: string }) => {
       <View className="my-5 h-px bg-ink-700" />
 
       {/* The CSV's shape, for whoever fills one by hand: two lines, the rest a tap away. */}
-      <Text className="text-sm font-sans-semibold text-ink-200">{t('foodData.columnsTitle')}</Text>
-      <ClampedText lines={2} className="mt-1 text-xs leading-5 text-ink-400">
+      <Text className={ITEM_TITLE}>{t('foodData.columnsTitle')}</Text>
+      <ClampedText lines={2} className={`mt-1 ${HINT_TEXT}`}>
         {t('foodData.columns')}
       </ClampedText>
       <BlockingOverlay

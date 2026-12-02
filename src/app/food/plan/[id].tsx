@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, useToast } from '@/components/ui';
+import { BODY_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { PlanTotalsCard } from '@/features/nutrition/components/PlanTotalsCard';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
@@ -36,7 +37,7 @@ const PlanDetail = () => {
   if (!plan || !user) {
     return (
       <Screen contentClassName="px-5" header={<TopBar showBack />}>
-        <Text className="mt-8 text-sm text-ink-400">{t('food.notFound')}</Text>
+        <Text className="mt-8 text-sm text-ink-300">{t('food.notFound')}</Text>
       </Screen>
     );
   }
@@ -72,7 +73,7 @@ const PlanDetail = () => {
       footer={<Button label={t('food.logPlan')} variant="brand" fullWidth onPress={logDay} />}
     >
       <Card className="mt-2">
-        <Text className="text-sm leading-6 text-ink-300">{planDescription(plan, locale)}</Text>
+        <Text className={BODY_TEXT}>{planDescription(plan, locale)}</Text>
       </Card>
 
       <SectionLabel label={t('food.dayTotals')} />
@@ -96,13 +97,13 @@ const PlanDetail = () => {
             )}
           >
             <View className="min-w-0 flex-1 pr-2">
-              <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-500">
+              <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-300">
                 {t(`diary.meal.${slot}`)}
               </Text>
-              <Text className="mt-0.5 text-sm text-ink-100" numberOfLines={1}>
+              <Text className="mt-0.5 text-sm text-ink-50" numberOfLines={1}>
                 {mealName(meal, locale)}
               </Text>
-              <Text className="text-[11px] text-ink-500">{num(totals.kcal)} kcal</Text>
+              <Text className="text-[11px] text-ink-400">{num(totals.kcal)} kcal</Text>
             </View>
             <ChevronRightIcon color={muted} size={16} />
           </Pressable>

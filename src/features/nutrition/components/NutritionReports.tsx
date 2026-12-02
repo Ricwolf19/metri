@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { SectionLabel } from '@/components/ui';
+import { ITEM_TITLE } from '@/components/ui/typography';
 import { addDays } from '@/features/body/weekly';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { dateFromKey } from '@/features/training/dates';
@@ -73,7 +74,7 @@ export const NutritionReports = ({ userId, today, targets }: Props) => {
           />
         }
       />
-      <Text className="mb-3 text-sm font-sans-semibold text-ink-200">
+      <Text className={`mb-3 ${ITEM_TITLE}`}>
         {isThisWeek ? t('reports.thisWeekRange', { range }) : range}
       </Text>
       <View className="gap-3">

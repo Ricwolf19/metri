@@ -37,7 +37,7 @@ export const NutrientsCard = ({
       }
     >
       {report.daysLogged === 0 ? (
-        <Text className="text-sm text-ink-400">{t('reports.empty')}</Text>
+        <Text className="text-sm text-ink-300">{t('reports.empty')}</Text>
       ) : (
         <View>
           <View className="flex-row gap-3 pb-2">

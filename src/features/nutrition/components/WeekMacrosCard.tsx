@@ -1,6 +1,7 @@
 import { Text } from 'react-native';
 
 import { BarChart } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -59,7 +60,7 @@ export const WeekMacrosCard = ({ report, targets, days, current }: Props) => {
         }))}
       />
       {planned ? (
-        <Text className="mt-3 text-xs leading-5 text-ink-400">
+        <Text className={`mt-3 ${HINT_TEXT}`}>
           {t('reports.macrosPlanned', { p: planned[0], c: planned[1], f: planned[2] })}
         </Text>
       ) : null}

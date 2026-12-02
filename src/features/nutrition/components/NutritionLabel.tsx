@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import { useT, type TranslationKey } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -42,11 +42,7 @@ const Cell = ({ children, sub }: { children: string; sub?: string }) => (
       {children}
     </Text>
     {sub ? (
-      <Text
-        numberOfLines={1}
-        maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        className="text-xs text-ink-400"
-      >
+      <Text numberOfLines={1} maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={META_TEXT}>
         {sub}
       </Text>
     ) : null}
@@ -84,7 +80,7 @@ export const NutritionLabel = ({ grams, totals, fiber, per100 }: Props) => {
       <View className="flex-row items-end gap-3 pb-2">
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="flex-[1.4] font-mono-medium text-[10px] uppercase tracking-wider text-ink-400"
+          className="flex-[1.4] font-mono-medium text-[10px] uppercase tracking-wider text-ink-300"
         >
           {t('foodLog.amount')}
         </Text>
@@ -95,7 +91,7 @@ export const NutritionLabel = ({ grams, totals, fiber, per100 }: Props) => {
             adjustsFontSizeToFit
             minimumFontScale={0.75}
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="flex-1 text-right font-mono-medium text-[10px] uppercase tracking-wider text-ink-400"
+            className="flex-1 text-right font-mono-medium text-[10px] uppercase tracking-wider text-ink-300"
           >
             {c.head}
           </Text>
