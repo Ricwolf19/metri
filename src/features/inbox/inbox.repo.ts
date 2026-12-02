@@ -1,4 +1,4 @@
-import { and, desc, eq, getTableName, isNotNull, or, type SQL } from 'drizzle-orm';
+import { and, desc, eq, getTableName, isNotNull, lte, ne, or, type SQL } from 'drizzle-orm';
 import type { SQLiteColumn, SQLiteTable } from 'drizzle-orm/sqlite-core';
 
 import { db } from '@/db/client';
@@ -8,8 +8,10 @@ import {
   bodyMetrics,
   foodLogs,
   progressPhotos,
+  trainingDays,
   userPrograms,
   users,
+  weekConfigs,
   workoutDayExercises,
   workoutDays,
   workoutLogs,
@@ -50,6 +52,31 @@ const lastSessionOn = (userId: string): string | null => {
   return row?.at ? localDateKey(row.at) : null;
 };
 
+/**
+ * The newest day up to `today` the lifter marked on the calendar themselves:
+ * anything but an automatic miss (`isAutoMissed`: skipped with no reason and no
+ * legacy skip log), which the calendar writes on its own and says nothing of
+ * what the lifter did.
+ */
+const lastMarkOn = (userId: string, today: string): string | null =>
+  db
+    .select({ date: trainingDays.date })
+    .from(trainingDays)
+    .where(
+      and(
+        eq(trainingDays.userId, userId),
+        lte(trainingDays.date, today),
+        or(
+          ne(trainingDays.status, 'skipped'),
+          isNotNull(trainingDays.skipReason),
+          isNotNull(trainingDays.workoutLogId),
+        ),
+      ),
+    )
+    .orderBy(desc(trainingDays.date))
+    .limit(1)
+    .all()[0]?.date ?? null;
+
 /** The day of the newest reading with a weight (a tape-only day is not a weigh-in). */
 const lastWeighInOn = (userId: string): string | null =>
   db
@@ -72,6 +99,40 @@ const phaseExerciseIds = (routineId: string | null): string[] =>
         .map((r) => r.id)
     : [];
 
+/**
+ * A phase's prescription for one routine-relative week, as a session opens it
+ * (`startWorkout`'s read: the slot joined to its week's config): each slot's
+ * exercise and the sets planned, `setGroups` summed when the week has them,
+ * else the flat scheme. A slot the week does not configure plans nothing here.
+ */
+const weekPlannedSets = (
+  routineId: string | null,
+  week: number,
+): { exerciseId: string; sets: number }[] =>
+  routineId
+    ? db
+        .select({
+          exerciseId: workoutDayExercises.exerciseId,
+          sets: weekConfigs.sets,
+          setGroups: weekConfigs.setGroups,
+        })
+        .from(workoutDayExercises)
+        .innerJoin(workoutDays, eq(workoutDays.id, workoutDayExercises.workoutDayId))
+        .innerJoin(
+          weekConfigs,
+          and(
+            eq(weekConfigs.workoutDayExerciseId, workoutDayExercises.id),
+            eq(weekConfigs.weekNumber, week),
+          ),
+        )
+        .where(eq(workoutDays.routineId, routineId))
+        .all()
+        .map(({ exerciseId, sets, setGroups }) => ({
+          exerciseId,
+          sets: setGroups?.length ? setGroups.reduce((n, g) => n + g.sets, 0) : sets,
+        }))
+    : [];
+
 /** Everything the rules need for `userId` on `today` ('YYYY-MM-DD'). */
 export const inboxInputs = (userId: string, today: string): InboxInputs => {
   const [enrollment] = activeEnrollmentQuery(userId).all();
@@ -84,9 +145,11 @@ export const inboxInputs = (userId: string, today: string): InboxInputs => {
             startedOn: localDateKey(enrollment.startedAt ?? enrollment.createdAt),
             weekdays: enrollment.trainingWeekdays ?? [],
             exerciseIds: phaseExerciseIds(enrollment.currentRoutineId),
+            plannedSets: weekPlannedSets(enrollment.currentRoutineId, enrollment.currentWeek),
           }
         : null,
     lastSessionOn: lastSessionOn(userId),
+    lastMarkOn: lastMarkOn(userId, today),
     sets: loadedSets(userId, new Date(dayStartMs(addDays(today, -UNDER_TRAINED_DAYS)))),
     index: muscleIndex(),
     phase: goal

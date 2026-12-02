@@ -2370,7 +2370,7 @@ export const en = {
   'inbox.web': 'On the web',
   'inbox.version': 'Version {version}',
   'inbox.allReleases': 'See every release',
-  'inbox.notTraining.title': '{days} days since your last session',
+  'inbox.notTraining.title': '{days} days without training',
   'inbox.notTraining.today':
     'Today is a training day in your plan. A short session still counts: it keeps the habit going.',
   'inbox.notTraining.yesterday':
@@ -2378,9 +2378,9 @@ export const en = {
   'inbox.volumeHigh.titleOne': '{muscle}: over {max} sets this week',
   'inbox.volumeHigh.titleMany': '{count} muscles over {max} sets this week',
   'inbox.volumeHigh.bodyOne':
-    '{sets} sets since Monday. Past the {min}–{max} range, more sets mostly add fatigue: go lighter on it for the rest of the week.',
+    '{sets} sets since Monday. Past the {min}–{max} range, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts.',
   'inbox.volumeHigh.bodyMany':
-    '{muscles}, with up to {sets} sets since Monday. Past the {min}–{max} range, more sets mostly add fatigue: go lighter on them for the rest of the week.',
+    '{muscles}, with up to {sets} sets since Monday. Past the {min}–{max} range, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts.',
   'inbox.volumeNone.titleOne': 'No sets for {muscle} in {days} days',
   'inbox.volumeNone.titleMany': '{count} muscles without a set in {days} days',
   'inbox.volumeNone.bodyOne':

@@ -54,7 +54,7 @@ describe('the words of a note', () => {
   it('names the muscle and the range', () => {
     expect(messageCopy(EVERY_RULE[2], t)).toEqual({
       title: 'Chest: over 20 sets this week',
-      body: '21 sets since Monday. Past the 10–20 range, more sets mostly add fatigue: go lighter on it for the rest of the week.',
+      body: '21 sets since Monday. Past the 10–20 range, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts.',
     });
     expect(messageCopy(EVERY_RULE[3], t).body).toMatch(/^Chest, Quads, with up to 22\.5 sets/);
   });
@@ -68,6 +68,7 @@ describe('the words of a note', () => {
   });
 
   it('tells a training day from the day after one', () => {
+    expect(messageCopy(EVERY_RULE[0], t).title).toBe('5 days without training');
     expect(messageCopy(EVERY_RULE[0], t).body).toMatch(/^Today is a training day/);
     expect(messageCopy(EVERY_RULE[1], t).body).toMatch(/^Yesterday was a training day/);
   });

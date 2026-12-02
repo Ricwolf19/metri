@@ -10,8 +10,10 @@ import {
   progressPhotos,
   routines,
   setLogs,
+  trainingDays,
   userPrograms,
   users,
+  weekConfigs,
   workoutDayExercises,
   workoutDays,
   workoutLogs,
@@ -34,9 +36,10 @@ const TODAY = '2026-12-02';
 const on = (month: 11 | 12, day: number) => new Date(2026, month - 1, day, 18);
 
 /**
- * Enrolled 2026-10-01 on Mon / Wed / Fri, in its SECOND phase (bench and
- * squat; the first planned curls). Last trained Friday 2026-11-27, last weighed
- * 2026-11-20, a cut running since October.
+ * Enrolled 2026-10-01 on Mon / Wed / Fri, in week 1 of its SECOND phase (bench
+ * and squat; the first planned curls). Last trained Friday 2026-11-27 (the
+ * calendar marked it; Monday is an automatic miss), last weighed 2026-11-20, a
+ * cut running since October.
  */
 const seed = (status: 'active' | 'paused' = 'active') => {
   db.insert(users).values({ id: U, email: null, authKind: 'local' }).run();
@@ -67,6 +70,29 @@ const seed = (status: 'active' | 'paused' = 'active') => {
       { id: 's2', workoutDayId: 'd2', exerciseId: 'bench', orderIndex: 0 },
       { id: 's3', workoutDayId: 'd3', exerciseId: 'bench', orderIndex: 0 },
       { id: 's4', workoutDayId: 'd3', exerciseId: 'squat', orderIndex: 1 },
+    ])
+    .run();
+  const week = (id: string, slot: string, weekNumber: number, sets: number) => ({
+    id,
+    workoutDayExerciseId: slot,
+    weekNumber,
+    sets,
+    reps: 8,
+  });
+  db.insert(weekConfigs)
+    .values([
+      week('c1', 's1', 1, 9),
+      week('c2', 's2', 1, 3),
+      // A top set and back-offs: the groups' sets, never the flat column.
+      {
+        ...week('c3', 's3', 1, 1),
+        setGroups: [
+          { sets: 1, reps: 5 },
+          { sets: 3, reps: 8 },
+        ],
+      },
+      week('c4', 's4', 1, 5),
+      week('c5', 's2', 2, 6),
     ])
     .run();
   db.insert(userPrograms)
@@ -119,6 +145,15 @@ const seed = (status: 'active' | 'paused' = 'active') => {
       set('c', 'early', on(11, 10)),
     ])
     .run();
+  db.insert(trainingDays)
+    .values([
+      { id: 't1', userId: U, date: '2026-11-27', status: 'trained', workoutLogId: 'done' },
+      // The calendar's own miss, someone else's day and a rest planned ahead say nothing.
+      { id: 't2', userId: U, date: '2026-11-30', status: 'skipped' },
+      { id: 't3', userId: 'u2', date: '2026-12-01', status: 'trained' },
+      { id: 't4', userId: U, date: '2026-12-05', status: 'rest' },
+    ])
+    .run();
   db.insert(bodyMetrics)
     .values([
       { id: 'm1', userId: U, date: '2026-11-20', weightKg: 80 },
@@ -167,8 +202,10 @@ const clear = () => {
     bodyGoals,
     bodyMetrics,
     setLogs,
+    trainingDays,
     workoutLogs,
     userPrograms,
+    weekConfigs,
     workoutDayExercises,
     workoutDays,
     routines,
@@ -190,10 +227,18 @@ describe('inboxInputs', () => {
       startedOn: '2026-10-01',
       weekdays: [2, 4, 6],
       exerciseIds: expect.arrayContaining(['bench', 'squat']),
+      // This week's prescription of the current phase, never week 2's or the first phase's.
+      plannedSets: expect.arrayContaining([
+        { exerciseId: 'bench', sets: 3 },
+        { exerciseId: 'bench', sets: 4 },
+        { exerciseId: 'squat', sets: 5 },
+      ]),
     });
     // The current phase's exercises, each once — never the first phase's curl.
     expect(inputs.program?.exerciseIds).toHaveLength(2);
+    expect(inputs.program?.plannedSets).toHaveLength(3);
     expect(inputs.lastSessionOn).toBe('2026-11-27');
+    expect(inputs.lastMarkOn).toBe('2026-11-27');
     expect(inputs.sets).toHaveLength(2);
     expect(inputs.phase).toEqual({ startDate: '2026-10-05', targetKcal: 2100, proteinG: 160 });
     expect(inputs.food.map((f) => f.date)).toEqual(['2026-11-25']);
@@ -215,6 +260,17 @@ describe('inboxInputs', () => {
       'roadmap',
       'quiz',
     ]);
+  });
+
+  // A day the lifter marked themselves is their word on it: a sick day stops the nudge.
+  it("counts the lifter's own mark, a skip with a reason included", () => {
+    seed();
+    db.insert(trainingDays)
+      .values({ id: 't5', userId: U, date: '2026-12-01', status: 'skipped', skipReason: 'sick' })
+      .run();
+    const inputs = inboxInputs(U, TODAY);
+    expect(inputs.lastMarkOn).toBe('2026-12-01');
+    expect(inboxMessages(inputs).map((m) => m.rule)).not.toContain('not-training');
   });
 });
 

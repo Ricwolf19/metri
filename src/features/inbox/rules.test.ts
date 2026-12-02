@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { dateFromKey } from '@/features/training/dates';
+import { EXERCISE_SEEDS } from '@/features/training/exercises.seed';
 import type { LoadedSet, MuscleIndex } from '@/features/training/muscle-load';
+import { METRI_FOUNDATIONS } from '@/features/training/programs/metri-foundations';
 
 import {
   inboxMessages,
@@ -51,6 +53,7 @@ const inputs = (over: Partial<InboxInputs> = {}): InboxInputs => ({
   today: TODAY,
   program: null,
   lastSessionOn: null,
+  lastMarkOn: null,
   sets: [],
   index,
   phase: null,
@@ -60,7 +63,7 @@ const inputs = (over: Partial<InboxInputs> = {}): InboxInputs => ({
 });
 
 /** Mon / Wed / Fri, enrolled long ago. */
-const MWF = { startedOn: '2026-10-01', weekdays: [2, 4, 6], exerciseIds: [] };
+const MWF = { startedOn: '2026-10-01', weekdays: [2, 4, 6], exerciseIds: [], plannedSets: [] };
 const PHASE = { startDate: '2026-10-01', targetKcal: 2000, proteinG: 150 };
 
 describe('longestPlannedGap', () => {
@@ -119,7 +122,30 @@ describe('not training', () => {
     expect(notTraining(inputs({ program, lastSessionOn: '2026-10-01' }))).toMatchObject({
       days: 7,
     });
-    expect(notTraining(inputs({ program, lastSessionOn: null }))).toMatchObject({ days: 7 });
+  });
+
+  // The first steps' "Log your first workout" already asks: "7 days since your last
+  // session" to someone who never had one was a second, wrong voice.
+  it('stays quiet before a first session', () => {
+    const program = { ...MWF, startedOn: '2026-11-25' };
+    expect(notTraining(inputs({ program, lastSessionOn: null }))).toBeNull();
+    expect(
+      notTraining(inputs({ program, lastSessionOn: null, lastMarkOn: '2026-11-25' })),
+    ).toBeNull();
+  });
+
+  // The calendar takes a past day trained without a log, a rest, a sick day: the
+  // lifter's word on the day, so the lapse counts from it.
+  it("counts from the lifter's own last mark on the calendar", () => {
+    const lapsed = { program: MWF, lastSessionOn: '2026-11-20' };
+    expect(notTraining(inputs({ ...lapsed, lastMarkOn: '2026-11-30' }))).toBeNull();
+    expect(notTraining(inputs({ ...lapsed, lastMarkOn: '2026-11-27' }))).toMatchObject({
+      days: 5,
+    });
+    // A mark older than the last session changes nothing.
+    expect(notTraining(inputs({ ...lapsed, lastMarkOn: '2026-11-10' }))).toMatchObject({
+      days: 12,
+    });
   });
 
   it('needs a program with a schedule', () => {
@@ -155,6 +181,39 @@ describe('too much volume', () => {
       muscles: ['chest', 'quads', 'glutes'],
       topSets: 22,
     });
+  });
+
+  // Foundations' phase 1 asks four sets of every exercise on each of its three days from
+  // week 2: 24 for the triceps and the hamstrings. Done as written, that is the plan.
+  it("never calls metri's own prescription too much, only past it", () => {
+    const catalog: MuscleIndex = new Map(
+      EXERCISE_SEEDS.map((e) => [
+        e.id,
+        { primary: e.primaryMuscles, secondary: e.secondaryMuscles, category: e.category },
+      ]),
+    );
+    const phase1 = METRI_FOUNDATIONS.routines[0];
+    const week2 = phase1.days.map((day) =>
+      day.exercises.map((slot) => ({
+        exerciseId: slot.exerciseId,
+        sets: slot.weeks[1].setGroups?.reduce((n, g) => n + g.sets, 0) ?? slot.weeks[1].sets,
+      })),
+    );
+    const days = [MONDAY, '2026-12-01', TODAY];
+    const logged = week2.flatMap((day, i) =>
+      day.flatMap((slot) => sets(slot.exerciseId, days[i], slot.sets)),
+    );
+    const week = inputs({ index: catalog, sets: logged });
+    // The bars alone call it past the target.
+    expect(volumeHigh(week)).toMatchObject({
+      muscles: expect.arrayContaining(['triceps', 'hamstrings']),
+    });
+    const program = { ...MWF, plannedSets: week2.flat() };
+    expect(volumeHigh({ ...week, program })).toBeNull();
+    // A fourth session's triceps work is past the plan too.
+    expect(
+      volumeHigh({ ...week, program, sets: [...logged, ...sets('skullcrusher', TODAY, 4)] }),
+    ).toMatchObject({ muscles: ['triceps'], topSets: 28 });
   });
 });
 

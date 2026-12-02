@@ -87,7 +87,9 @@ describe('the inbox bell', () => {
     await openInbox();
     expect(screen.getByText('Messages (2)')).toBeTruthy();
     expect(screen.getByText("What's new (1)")).toBeTruthy();
-    const note = screen.getByRole('button', { name: /^Unread\. Reminder · .*5 days since/ });
+    const note = screen.getByRole('button', {
+      name: /^Unread\. Reminder · .*5 days without training/,
+    });
     await fireEvent.press(note);
     // A tab is switched to, never pushed.
     expect(mockNavigate).toHaveBeenCalledWith('/(tabs)/training');

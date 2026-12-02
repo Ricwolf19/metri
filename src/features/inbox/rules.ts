@@ -3,6 +3,7 @@ import { setsThisWeek } from '@/features/metrics/muscle-week';
 import { weekReport, weekStartOf, type WeekReport } from '@/features/nutrition/reports';
 import { dateFromKey, weekdayOf } from '@/features/training/dates';
 import {
+  DETRAINED_DAYS,
   headShares,
   muscleBalance,
   type LoadedSet,
@@ -28,10 +29,11 @@ import type { InboxMessage } from './types';
 const NOT_TRAINING_MIN_DAYS = 4;
 
 /**
- * Two weeks: a muscle the plan trains every week that got no working set in
- * two of them was skipped, not rested.
+ * Two weeks, the body map's own line between resting and detrained
+ * (`DETRAINED_DAYS`): a muscle the plan trains every week that got no working
+ * set in two of them was skipped, not rested.
  */
-export const UNDER_TRAINED_DAYS = 14;
+export const UNDER_TRAINED_DAYS = DETRAINED_DAYS;
 
 /**
  * ±15 %: an energy estimate is itself off by about a tenth, so a week's
@@ -58,6 +60,9 @@ const WEIGH_IN_GAP_DAYS = 10;
 /** A diary entry as the reports read it. */
 type FoodEntry = Parameters<typeof weekReport>[0][number];
 
+/** A slot of the week's prescription: its exercise and the sets the week plans it. */
+type PlannedSlotSets = { exerciseId: string; sets: number };
+
 /** Everything the rules read, gathered once per refresh (`inboxInputs`). */
 export type InboxInputs = {
   /** 'YYYY-MM-DD'. */
@@ -70,9 +75,21 @@ export type InboxInputs = {
     weekdays: readonly number[];
     /** The exercises its current phase plans. */
     exerciseIds: readonly string[];
+    /**
+     * This week's prescription of the current phase (its `currentWeek`): every
+     * slot with the sets the week plans it (`setGroups` summed, else the flat
+     * scheme), as a session would open it.
+     */
+    plannedSets: readonly PlannedSlotSets[];
   } | null;
   /** The day the last session was finished; null with none. */
   lastSessionOn: string | null;
+  /**
+   * The newest day up to today the lifter marked on the calendar themselves —
+   * trained, another activity, rest, or skipped with a reason — never an
+   * automatic miss (`isAutoMissed`); null with none.
+   */
+  lastMarkOn: string | null;
   /** Working sets of the last `UNDER_TRAINED_DAYS` days, today's included (it reaches Monday). */
   sets: readonly LoadedSet[];
   index: MuscleIndex;
@@ -101,14 +118,19 @@ export const longestPlannedGap = (weekdays: readonly number[]): number => {
 };
 
 /**
- * No session for longer than the plan ever rests (and never under
+ * No training for longer than the plan ever rests (and never under
  * `NOT_TRAINING_MIN_DAYS`), said on a training day or the day after one, while
- * a program with a schedule runs.
+ * a program with a schedule runs. Counted from the newest of the last session,
+ * the lifter's own last mark on the calendar (a day trained without a log, a
+ * rest, a sick day: their word on the day) and the program's start. Never
+ * before a first session: the first steps' "Log your first workout" already
+ * asks for it.
  */
 export const notTraining = (inputs: InboxInputs): InboxMessage | null => {
-  const { program, today } = inputs;
-  if (!program?.weekdays.length) return null;
-  const days = daysBetween(later(inputs.lastSessionOn, program.startedOn), today);
+  const { program, today, lastSessionOn } = inputs;
+  if (!program?.weekdays.length || !lastSessionOn) return null;
+  const since = later(later(inputs.lastMarkOn, lastSessionOn), program.startedOn);
+  const days = daysBetween(since, today);
   if (days < Math.max(NOT_TRAINING_MIN_DAYS, longestPlannedGap(program.weekdays) + 1)) return null;
   const planned = (key: string) => program.weekdays.includes(weekdayOf(dateFromKey(key)));
   const plannedToday = planned(today);
@@ -123,14 +145,37 @@ export const notTraining = (inputs: InboxInputs): InboxMessage | null => {
 };
 
 /**
- * A muscle past the weekly target this week: the Metrics tab's own bars
- * (`setsThisWeek` through `muscleBalance`, `WEEKLY_SET_TARGET`). The fatigue
- * model is left out on purpose — it is a model, never a reading to alarm on.
+ * The sets the week's prescription plans each muscle, counted the Metrics bars'
+ * way (`headShares`: a primary mover a set, a secondary half), so a plan done
+ * as written fills the bars exactly this far.
+ */
+const plannedHeadSets = (
+  planned: readonly PlannedSlotSets[],
+  index: MuscleIndex,
+): Map<MuscleHead, number> => {
+  const totals = new Map<MuscleHead, number>();
+  for (const { exerciseId, sets } of planned) {
+    for (const [head, share] of headShares(index.get(exerciseId))) {
+      totals.set(head, (totals.get(head) ?? 0) + share * sets);
+    }
+  }
+  return totals;
+};
+
+/**
+ * A muscle past the weekly target this week AND past what the running phase
+ * itself plans it this week (`plannedHeadSets`): the Metrics tab's own bars
+ * (`setsThisWeek` through `muscleBalance`, `WEEKLY_SET_TARGET`). A plan that
+ * asks for more than the target — Foundations' 24 triceps and hamstring sets
+ * from its second week — is the plan, done as written, never a note. The
+ * fatigue model is left out on purpose — it is a model, never a reading to
+ * alarm on.
  */
 export const volumeHigh = (inputs: InboxInputs): InboxMessage | null => {
   const { today } = inputs;
+  const planned = plannedHeadSets(inputs.program?.plannedSets ?? [], inputs.index);
   const high = muscleBalance(setsThisWeek(inputs.sets, today), inputs.index)
-    .filter((b) => b.status === 'high')
+    .filter((b) => b.status === 'high' && b.sets > (planned.get(b.head) ?? 0))
     .sort((a, b) => b.sets - a.sets);
   if (!high.length) return null;
   return {

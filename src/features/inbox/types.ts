@@ -43,14 +43,17 @@ export type InboxMessage = Base &
   (
     | {
         rule: 'not-training';
-        /** Whole days since the last finished session (or the program's start). */
+        /**
+         * Whole days without training: since the newest of the last finished
+         * session, the lifter's own last calendar mark and the program's start.
+         */
         days: number;
         /** Today is a planned training day; else yesterday was. */
         plannedToday: boolean;
       }
     | {
         rule: 'volume-high';
-        /** Past the weekly target this week, most sets first. */
+        /** Past the weekly target AND the plan's own sets this week, most sets first. */
         muscles: MuscleHead[];
         /** The first muscle's sets since Monday. */
         topSets: number;

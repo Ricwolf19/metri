@@ -1,5 +1,5 @@
 import { MISSED } from './adherence-colors';
-import type { BalanceStatus } from './muscle-load';
+import { DETRAINED_DAYS, type BalanceStatus } from './muscle-load';
 type Theme = { brand: string };
 
 /**
@@ -60,8 +60,8 @@ export const fatigueFill = (theme: Theme, index: number): string => {
   return withAlpha(OVER, FATIGUE_MIN_TINT + index * (1 - FATIGUE_MIN_TINT));
 };
 
-/** Days after which a muscle reads as detrained rather than merely resting. */
-export const DETRAINED_DAYS = 14;
+// Pure, so the inbox's rules read it without the colours: defined in `muscle-load.ts`.
+export { DETRAINED_DAYS };
 
 /**
  * Strength/recency view: recently trained is brand, then fades toward bare as

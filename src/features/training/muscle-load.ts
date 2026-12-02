@@ -49,6 +49,13 @@ const UNKNOWN_RIR_EFFORT = 0.7;
 export const WEEKLY_SET_TARGET = { min: 10, max: 20 } as const;
 
 /**
+ * Days after which a muscle reads as detrained rather than merely resting: the
+ * body map's amber (`muscle-colors.ts`) and the inbox's untrained muscle
+ * (`UNDER_TRAINED_DAYS`) draw the same line.
+ */
+export const DETRAINED_DAYS = 14;
+
+/**
  * Hours for a muscle's fatigue signal to halve. Large muscles carry heavier
  * absolute loads and recover slower; the two tiers are a deliberate
  * simplification of a continuum, not a measured constant.

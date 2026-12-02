@@ -2411,7 +2411,7 @@ export const es: Record<TranslationKey, string> = {
   'inbox.web': 'En la web',
   'inbox.version': 'Versión {version}',
   'inbox.allReleases': 'Ver todas las versiones',
-  'inbox.notTraining.title': '{days} días desde tu última sesión',
+  'inbox.notTraining.title': '{days} días sin entrenar',
   'inbox.notTraining.today':
     'Hoy toca entrenar según tu plan. Una sesión corta también cuenta: mantiene el hábito.',
   'inbox.notTraining.yesterday':
@@ -2419,9 +2419,9 @@ export const es: Record<TranslationKey, string> = {
   'inbox.volumeHigh.titleOne': '{muscle}: más de {max} series esta semana',
   'inbox.volumeHigh.titleMany': '{count} músculos con más de {max} series esta semana',
   'inbox.volumeHigh.bodyOne':
-    '{sets} series desde el lunes. Pasando el rango de {min}–{max}, más series suman sobre todo fatiga: bájale con este músculo el resto de la semana.',
+    '{sets} series desde el lunes. Pasando el rango de {min}–{max}, más series rara vez ayudan: más peso, o más reps en las mismas series, es el progreso que cuenta.',
   'inbox.volumeHigh.bodyMany':
-    '{muscles}, con hasta {sets} series desde el lunes. Pasando el rango de {min}–{max}, más series suman sobre todo fatiga: bájale con ellos el resto de la semana.',
+    '{muscles}, con hasta {sets} series desde el lunes. Pasando el rango de {min}–{max}, más series rara vez ayudan: más peso, o más reps en las mismas series, es el progreso que cuenta.',
   'inbox.volumeNone.titleOne': 'Sin series de {muscle} en {days} días',
   'inbox.volumeNone.titleMany': '{count} músculos sin una serie en {days} días',
   'inbox.volumeNone.bodyOne':
