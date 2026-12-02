@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TabScreen } from '@/components/TabScreen';
-import { Button, Card, Deferred, FadeInUp, SCREEN_GUTTER, SectionLabel } from '@/components/ui';
+import { Button, Deferred, FadeInUp, SCREEN_GUTTER, SectionLabel } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { PhaseCard } from '@/features/body/components/PhaseCard';
+import { StartPhaseCard } from '@/features/body/components/StartPhaseCard';
 import { TargetsRefreshCard } from '@/features/body/components/TargetsRefreshCard';
 import { WeightVsTargetCard } from '@/features/body/components/WeightVsTargetCard';
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
@@ -29,11 +30,12 @@ import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 
 /**
- * Nutrition, in four sections (owner's call, 2026-12-01). TODAY leads because it is what gets
- * used daily: the day's totals against the phase, its water, its meals. REPORTS read a week at
- * a time. PHASE & TARGETS hold what sets the targets: the phase and the energy it starts from.
- * YOUR FOOD DATA, last, is a tool kept out of the day's way. The body log that judges all of it
- * lives on the Progress tab.
+ * Nutrition, top to bottom (owner's call, 2026-12-02: the phase and its targets up, the
+ * reports last). With no phase running, START YOUR PHASE leads, right under the header: every
+ * target on the tab comes from one. TODAY is what gets used daily: the day's totals against the
+ * phase, its water, its meals. PHASE & TARGETS hold what sets the targets: the phase and the
+ * energy it starts from. YOUR FOOD DATA is a tool kept out of the day's way, and the REPORTS, a
+ * week at a time, close the tab. The body log that judges all of it lives on the Progress tab.
  */
 const Nutrition = () => {
   const t = useT();
@@ -67,10 +69,17 @@ const Nutrition = () => {
       subtitle={t('nutrition.subtitle')}
       jump={NUTRITION_JUMPS}
     >
+      {/* No phase yet: the way into one leads, since every target below comes from it. */}
+      {goal ? null : (
+        <FadeInUp>
+          <StartPhaseCard />
+        </FadeInUp>
+      )}
+
       <FadeInUp>
         {/* The section's title IS the day it shows: "Today", or the day stepped back to. */}
         <SectionLabel
-          className="mt-2"
+          className={goal ? 'mt-2' : undefined}
           label={isToday ? t('diary.today') : dateKey(date)}
           anchor="today"
           info={<ManualButton manual={NUTRITION_MANUALS.today} />}
@@ -110,10 +119,6 @@ const Nutrition = () => {
 
       {/* Below the fold: mounted once the tab has painted, a frame apart. */}
       <Deferred order={0} fallback={null}>
-        <NutritionReports userId={user.id} today={log.today} targets={targets} />
-      </Deferred>
-
-      <Deferred order={1} fallback={null}>
         <SectionLabel
           label={t('nutrition.phaseSection')}
           hint={t('nutrition.phaseSectionHint')}
@@ -136,34 +141,26 @@ const Nutrition = () => {
                 <WeightVsTargetCard row={thisWeekRow} />
               </View>
             </>
-          ) : (
-            <Card>
-              <Text className="text-base font-sans-semibold text-ink-50">
-                {t('goal.emptyTitle')}
-              </Text>
-              <Text className="mt-1 text-sm leading-6 text-ink-400">{t('goal.emptyBody')}</Text>
-              <View className="mt-4">
-                <Button
-                  label={t('goal.setUp')}
-                  variant="brand"
-                  onPress={() => router.push('/body/goal')}
-                />
-              </View>
-            </Card>
-          )}
+          ) : null}
+          {/* With no phase the way in leads the tab; the energy one starts from stays here. */}
           <EnergyCard />
         </View>
         {/* A dietitian near you, with or without a phase: a Maps search, nothing sent. */}
         <NearbyLinks places={['nutritionist']} bleed={SCREEN_GUTTER} className="mt-4" />
       </Deferred>
 
-      {/* The diary in and out, last: a tool, kept out of the day's way. */}
-      <Deferred order={2} fallback={null}>
+      {/* The diary in and out: a tool, kept out of the day's way. */}
+      <Deferred order={1} fallback={null}>
         <SectionLabel label={t('foodData.title')} anchor="foodData" />
         <View className="gap-3">
           <FoodDataCard userId={user.id} />
           <AiPromptCard body={t('foodData.aiPromptBody')} prompt={buildFoodPrompt} />
         </View>
+      </Deferred>
+
+      {/* The week read back, last (owner's call, 2026-12-02). */}
+      <Deferred order={2} fallback={null}>
+        <NutritionReports userId={user.id} today={log.today} targets={targets} />
       </Deferred>
     </TabScreen>
   );

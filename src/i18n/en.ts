@@ -611,9 +611,9 @@ export const en = {
   'goal.needsTdee': 'Targets start from your maintenance calories. Calculate them first.',
   'goal.start': 'Start phase',
   'goal.started': 'Phase started.',
-  'goal.emptyTitle': 'No phase yet',
+  'goal.emptyTitle': 'Start your phase',
   'goal.emptyBody':
-    'Pick cut, maintain, recomp or bulk and metri sets your calories, macros and a week-by-week target weight.',
+    'Every target on this tab (calories, protein, carbs and fat) comes from a phase. Pick cut, maintain, recomp or bulk, and in four short steps metri works out your numbers and a week-by-week target weight.',
   'goal.setUp': 'Set up a phase',
   'goal.weekOf': 'Week {n} of {total}',
   'goal.losing': 'Losing {n} {unit} per week',

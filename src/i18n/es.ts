@@ -618,9 +618,9 @@ export const es: Record<TranslationKey, string> = {
   'goal.needsTdee': 'Los objetivos parten de tus calorías de mantenimiento. Calcúlalas primero.',
   'goal.start': 'Iniciar fase',
   'goal.started': 'Fase iniciada.',
-  'goal.emptyTitle': 'Aún sin fase',
+  'goal.emptyTitle': 'Empieza tu fase',
   'goal.emptyBody':
-    'Elige definir, mantener, recomp o volumen y metri fija tus calorías, macros y un peso objetivo semana a semana.',
+    'Cada meta de esta pestaña (calorías, proteína, carbohidratos y grasa) sale de una fase. Elige definir, mantener, recomp o volumen y, en cuatro pasos cortos, metri calcula tus números y un peso objetivo semana a semana.',
   'goal.setUp': 'Configurar una fase',
   'goal.weekOf': 'Semana {n} de {total}',
   'goal.losing': 'Perdiendo {n} {unit} por semana',
