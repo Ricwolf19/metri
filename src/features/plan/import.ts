@@ -10,6 +10,7 @@ import {
   exerciseNotes,
   exerciseSettings,
   exercises,
+  foodBarcodes,
   foodLogs,
   programs,
   reminders,
@@ -45,6 +46,7 @@ const TABLES: Record<ImportTable, Parameters<typeof getTableColumns>[0]> = {
   bodyMeasurements,
   bodyGoals,
   customFoods,
+  foodBarcodes,
   foodLogs,
   exerciseNotes,
   exerciseSettings,
@@ -130,6 +132,9 @@ export const importRows = (
       const columns = getTableColumns(schema);
 
       for (const raw of rows) {
+        // A package code rides on one of the file's own foods; one whose food is not in the
+        // file would point at nothing.
+        if (table === 'foodBarcodes' && !ids.has(String(raw.customFoodId))) continue;
         const row = remapDeep(raw, ids) as Row;
         const value: Row = {};
         for (const [name, col] of Object.entries(columns)) {
@@ -182,12 +187,14 @@ export const importRows = (
         // Same for a note or a setting: one per (user, exercise), and the one on the
         // device is the lifter's latest word. `exerciseId` already went through the id
         // map, so one on an imported custom exercise lands on the fresh copy (no conflict).
+        // A package code is one per (user, code): the food the device already finds it by wins.
         if (
           table === 'trainingDays' ||
           table === 'bodyMetrics' ||
           table === 'bodyMeasurements' ||
           table === 'exerciseNotes' ||
-          table === 'exerciseSettings'
+          table === 'exerciseSettings' ||
+          table === 'foodBarcodes'
         ) {
           insert.onConflictDoNothing().run();
         } else insert.run();

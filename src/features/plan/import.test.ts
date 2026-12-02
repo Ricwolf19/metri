@@ -9,6 +9,7 @@ import {
   customFoods,
   exerciseNotes,
   exerciseSettings,
+  foodBarcodes,
   foodLogs,
   exercises,
   programs,
@@ -179,7 +180,7 @@ describe('buildExport — data freedom guarantees', () => {
 
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
 
-    expect(doc.exportVersion).toBe(9);
+    expect(doc.exportVersion).toBe(10);
     expect(doc.data.progressPhotos).toHaveLength(1);
     const [photo] = doc.data.progressPhotos;
     // The weight/date timeline is extractable...
@@ -541,7 +542,7 @@ describe('importUserData — local-only tables (v5)', () => {
       ])
       .run();
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
-    expect(doc.exportVersion).toBe(9);
+    expect(doc.exportVersion).toBe(10);
     expect(validateImport(doc)).toEqual({ ok: true });
 
     const summary = importUserData(U2, doc);
@@ -859,6 +860,7 @@ describe('timestamps a file gets wrong', () => {
       bodyMeasurements,
       bodyGoals,
       customFoods,
+      foodBarcodes,
       foodLogs,
       exerciseNotes,
       exerciseSettings,

@@ -3,8 +3,10 @@ import { validateImport } from '@/features/plan/validate-import';
 import { listSeparator, type NumberStyle } from '@/lib/number-format';
 import { fold } from '@/lib/text';
 
+import { canonicalCode } from './barcode';
 import { columnOf, readCsv, REQUIRED_COLUMNS, WATER_COLUMNS, type FoodCsvColumn } from './food-csv';
 import { FOODS } from './foods.data';
+import { packagedProductById } from './packaged';
 import { MAX_WATER_ML } from './water';
 
 /**
@@ -70,12 +72,17 @@ export type WaterEntry = {
   ml: number;
 };
 
+/** A package code on one of the file's own foods (a metri export's `foodBarcodes`, v10). */
+type FileCode = { code: string; foodId: string };
+
 export type FoodFile = {
   entries: FoodEntry[];
   /** Rows that hold something but cannot be read, by number. */
   invalidRows: number[];
   foods: FileFood[];
   water: WaterEntry[];
+  /** Only a metri export carries them; absent reads as none. */
+  codes?: FileCode[];
 };
 
 export type FoodRead =
@@ -286,20 +293,31 @@ const toFood = (item: unknown): FileFood | null => {
   return { id: item.id, name, kcal, proteinG, carbsG, fatG, fiberG, servingG: serving || 100 };
 };
 
-/** A metri export's food tables. A diary entry keeps its link to a catalogue food or to one of
- * the file's own foods; a link to anything else (a food deleted before the export) drops. Its
- * water (v9) is numbered after the diary entries: the file's place, in one count. */
+/** A metri export's food tables. A diary entry keeps its link to a catalogue food, a scanned
+ * product the extract still lists (`off:<code>`) or one of the file's own foods; a link to
+ * anything else (a food deleted before the export) drops. Its water (v9) is numbered after the
+ * diary entries: the file's place, in one count. The package codes (v10) come only on the file's
+ * own foods, each a valid code. */
 const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
   const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
   const foods = list(data.customFoods).flatMap((f) => toFood(f) ?? []);
   const known = new Set(foods.map((f) => f.id));
-  const file: FoodFile = { ...emptyFile(), foods };
+  const codes = list(data.foodBarcodes).flatMap((item): FileCode[] => {
+    if (!isObject(item) || typeof item.code !== 'string') return [];
+    const code = canonicalCode(item.code);
+    const foodId = item.customFoodId;
+    return code && typeof foodId === 'string' && known.has(foodId) ? [{ code, foodId }] : [];
+  });
+  const file: FoodFile = { ...emptyFile(), foods, codes };
   list(data.foodLogs).forEach((item, i) => {
     let entry: FoodEntry | null = null;
     if (isObject(item)) {
       const link = item.foodId;
       const foodId =
-        typeof link === 'string' && (known.has(link) || CATALOG_IDS.has(link)) ? link : null;
+        typeof link === 'string' &&
+        (known.has(link) || CATALOG_IDS.has(link) || packagedProductById(link) != null)
+          ? link
+          : null;
       entry = toEntry(
         {
           date: item.date,
@@ -389,6 +407,9 @@ export type FoodImportPlan = {
   water: WaterEntry[];
   /** Drinks the diary already holds. */
   waterSkipped: number;
+  /** The package codes, each on the id its food will have (new or reused); a code the lifter
+   * already finds a food by keeps that food (the writer skips it). */
+  codes?: FileCode[];
 };
 
 /** What of `items` is new against `held` (keys, a copy each): COUNTED, never collapsed. */
@@ -448,12 +469,17 @@ export const planFoodImport = (
     foodId: e.foodId && (foodIds.get(e.foodId) ?? e.foodId),
   }));
   const water = counted(file.water, drunk, waterKey);
+  const codes = (file.codes ?? []).flatMap((c) => {
+    const foodId = foodIds.get(c.foodId);
+    return foodId ? [{ code: c.code, foodId }] : [];
+  });
   return {
     entries,
     skipped: food.skipped,
     foods,
     water: water.fresh,
     waterSkipped: water.skipped,
+    codes,
   };
 };
 

@@ -10,6 +10,7 @@ import {
   exerciseNotes,
   exerciseSettings,
   exercises,
+  foodBarcodes,
   foodLogs,
   programs,
   progressCheckins,
@@ -28,7 +29,7 @@ import {
   workoutLogs,
 } from '@/db/schema';
 
-export const EXPORT_VERSION = 9;
+export const EXPORT_VERSION = 10;
 
 /** What a file carries: everything (the full backup on /plan), or one module's tables —
  * @see TRAINING_TABLES / FOOD_TABLES in validate-import.ts, which the export tests hold these to. */
@@ -109,6 +110,8 @@ const trainingData = (userId: string) => {
 /** The Nutrition tab's tables: the lifter's own foods, every diary entry and every drink. */
 const foodData = (userId: string) => ({
   customFoods: db.select().from(customFoods).where(eq(customFoods.userId, userId)).all(),
+  // Local only (sync never carries them): the file is how the codes on those foods travel.
+  foodBarcodes: db.select().from(foodBarcodes).where(eq(foodBarcodes.userId, userId)).all(),
   foodLogs: db.select().from(foodLogs).where(eq(foodLogs.userId, userId)).all(),
   waterLogs: db.select().from(waterLogs).where(eq(waterLogs.userId, userId)).all(),
 });
@@ -183,7 +186,8 @@ const profileOf = (userId: string) => {
  * the photos and clips belong to) and each media row's check-in, kind, pose and clip length —
  * still metadata only, never a path or a file. v8 adds the lifter's own `warmupRoutines` (the
  * shipped ones are the app's, never the lifter's to carry). v9 adds `waterLogs`, in the food
- * scope, and a diary entry may be filed under the `other` meal. */
+ * scope, and a diary entry may be filed under the `other` meal. v10 adds `foodBarcodes`, in the food
+ * scope: the package codes on the lifter's own foods, local only like the notes. */
 export const buildExport = (userId: string, scope: ExportScope = 'all') => ({
   app: 'metri',
   exportVersion: EXPORT_VERSION,

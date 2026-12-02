@@ -1,7 +1,15 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { customFoods, foodLogs, programs, users, waterLogs, type FoodLog } from '@/db/schema';
+import {
+  customFoods,
+  foodBarcodes,
+  foodLogs,
+  programs,
+  users,
+  waterLogs,
+  type FoodLog,
+} from '@/db/schema';
 import { createTestDb } from '@/test/sqlite';
 
 vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
@@ -55,6 +63,7 @@ beforeEach(() => {
   db.delete(foodLogs).run();
   db.delete(waterLogs).run();
   db.delete(customFoods).run();
+  db.delete(foodBarcodes).run();
   db.delete(programs).run();
   db.delete(users).run();
   db.insert(users)
@@ -215,6 +224,88 @@ describe('the diary out and back in', () => {
     const json = JSON.stringify(buildExport(A, 'food'));
     expect(importFoodFile(A, fileOf(json))).toEqual({ added: 0, skipped: 1, foods: 0, water: 0 });
     expect(db.select().from(customFoods).where(eq(customFoods.userId, A)).all()).toHaveLength(1);
+  });
+
+  it('carries the package codes on the lifter’s own foods, the importer’s own link winning', () => {
+    db.insert(customFoods)
+      .values([
+        { id: 'bar', userId: A, name: 'Protein bar', kcal: 350, servingG: 60 },
+        { id: 'milk', userId: A, name: 'Leche', kcal: 62, servingG: 250 },
+      ])
+      .run();
+    db.insert(foodBarcodes)
+      .values([
+        { id: 'c1', userId: A, code: '7501030467090', customFoodId: 'bar' },
+        { id: 'c2', userId: A, code: '75007614', customFoodId: 'milk' },
+        // A code on a food the file does not carry: it points at nothing, and stays out.
+        { id: 'c3', userId: A, code: '7501055300846', customFoodId: 'gone' },
+      ])
+      .run();
+    // B already finds a food of theirs by the milk's code.
+    db.insert(customFoods).values({ id: 'b-milk', userId: B, name: 'Mi leche', kcal: 60 }).run();
+    db.insert(foodBarcodes)
+      .values({ id: 'b1', userId: B, code: '75007614', customFoodId: 'b-milk' })
+      .run();
+
+    const json = JSON.stringify(buildExport(A, 'food'));
+    expect(JSON.parse(json).data.foodBarcodes).toHaveLength(3);
+    expect(importFoodFile(B, fileOf(json))).toMatchObject({ foods: 2 });
+
+    const mine = new Map(
+      db
+        .select()
+        .from(customFoods)
+        .where(eq(customFoods.userId, B))
+        .all()
+        .map((f) => [f.id, f.name]),
+    );
+    const codes = db
+      .select()
+      .from(foodBarcodes)
+      .where(eq(foodBarcodes.userId, B))
+      .all()
+      .map((c) => [c.code, mine.get(c.customFoodId)])
+      .sort();
+    expect(codes).toEqual([
+      ['75007614', 'Mi leche'],
+      ['7501030467090', 'Protein bar'],
+    ]);
+  });
+
+  it('keeps a diary entry’s link to a scanned product the extract still lists', () => {
+    db.insert(foodLogs)
+      .values([
+        {
+          id: 'l1',
+          userId: A,
+          date: '2026-03-02',
+          meal: 'breakfast',
+          foodId: 'off:7501030467090',
+          name: 'Pan Bimbo cero cero',
+          grams: 55.5,
+          kcal: 113,
+        },
+        {
+          id: 'l2',
+          userId: A,
+          date: '2026-03-02',
+          meal: 'breakfast',
+          foodId: 'off:7501055300853',
+          name: 'Gone',
+          grams: 10,
+          kcal: 10,
+        },
+      ])
+      .run();
+    importFoodFile(B, fileOf(JSON.stringify(buildExport(A, 'food'))));
+    expect(
+      diaryOf(B)
+        .map((e) => [e.name, e.foodId])
+        .sort(),
+    ).toEqual([
+      ['Gone', null],
+      ['Pan Bimbo cero cero', 'off:7501030467090'],
+    ]);
   });
 
   it('reads only the food of a full backup', () => {

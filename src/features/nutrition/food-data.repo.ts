@@ -1,7 +1,7 @@
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { customFoods, foodLogs, waterLogs } from '@/db/schema';
+import { customFoods, foodBarcodes, foodLogs, waterLogs } from '@/db/schema';
 import { dayStartMs } from '@/lib/date';
 import { randomId } from '@/lib/crypto';
 
@@ -88,6 +88,20 @@ export const importFoodFile = (
     for (const food of plan.foods) {
       tx.insert(customFoods)
         .values({ ...food, userId, createdAt: now, updatedAt: now })
+        .run();
+    }
+    // A code the lifter already finds a food by keeps that food: one per (user, code).
+    for (const c of plan.codes ?? []) {
+      tx.insert(foodBarcodes)
+        .values({
+          id: randomId(),
+          userId,
+          code: c.code,
+          customFoodId: c.foodId,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onConflictDoNothing()
         .run();
     }
     plan.entries.forEach((e, i) => {
