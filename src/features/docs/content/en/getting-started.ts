@@ -662,7 +662,7 @@ you to wait, for example while a workout is saved.
 
 ## Practical tips
 
-- **Search from anywhere**: at the top of any tab, pull down until it says
+- **Search**: at the top of any tab, pull down until it says
   **Release to search**, then let go. One search finds quick actions, screens,
   exercises, guides and calculators; with nothing typed it shows your recent
   picks and the quick actions. **Search** in the menu opens it too.

@@ -694,7 +694,7 @@ esperes, por ejemplo mientras se guarda un entrenamiento.
 
 ## Consejos prácticos
 
-- **Busca desde cualquier parte**: arriba en cualquier pestaña, desliza hacia
+- **Busca**: arriba en cualquier pestaña, desliza hacia
   abajo hasta que diga **Suelta para buscar**, y suelta. Una sola búsqueda
   encuentra acciones rápidas, pantallas, ejercicios, guías y calculadoras; sin
   nada escrito, muestra lo último que elegiste y las acciones rápidas.
