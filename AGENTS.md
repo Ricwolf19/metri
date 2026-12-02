@@ -73,7 +73,7 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  sections and cards),
                  release (update check, its popup + card), quiz, docs (content/{en,es}/*: generated from
                  metri.info's guides, plus app-only.ts; the topic browser), share (card models
-                 + composer), spotlight (hold-at-top search), nearby ("near you" Maps searches),
+                 + composer), spotlight (pull-at-top command palette), nearby ("near you" Maps searches),
                  dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
 src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), file
@@ -226,12 +226,20 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   sat under every platform's floor), which sits IN the tab navigator's layout under the screens, so a tab's content ends at
   its top edge and reserves nothing for it (no `pb-32` guess). A tab renders inside
   `<TabScreen title subtitle?>` (`components/TabScreen.tsx`: the scroll `Screen` on the top edge
-  only, the gutter, the spotlight hold), whose first block is
+  only, the gutter, the spotlight's pull at the top), whose first block is
   `<TabHeader title subtitle?>`: the title (one line, shrinking beside the controls rather than
-  wrapping under them) and the avatar in its sync ring (the app's only sync signal), the beta
-  flask, the book and the menu (last: its dropdown hangs from the gear's measured frame,
-  `menu-anchor.ts`, since the row scrolls away with the content).
-  The book opens `/explore` (`src/features/docs/AGENTS.md`).
+  wrapping under them), the inbox's bell (`src/features/inbox/AGENTS.md`), the book and the menu
+  (last: its dropdown hangs from the gear's measured frame, `menu-anchor.ts`, since the row
+  scrolls away with the content).
+  The book opens `/explore` (`src/features/docs/AGENTS.md`). The sync avatar and the beta flask
+  left the row for the menu (owner's call, 2026-12-02: they cost the title its room), which holds
+  Search (the spotlight), Settings (the profile), Sync — its state in words under it, opening the
+  sync panel — Notifications, Plan, the Beta program and Terms & Privacy. **Cloud sync's only
+  signal on screen is a line over the docked `TabBar`'s hairline** (`features/sync/SyncLine.tsx`,
+  `syncLineTone`): a sky segment sweeping while a cycle runs, still red after a failure, NOTHING
+  in every calm state (backed up, offline, paused, off) — useful, not annoying; with reduce
+  motion the sweep stands still. It is decoration (hidden from screen readers): the menu's Sync
+  row is the state in words, so it is never colour alone.
   **Nested screens** pass `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
   holds FIXED in the layout above the content (never floating over it: the content starts under
   it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two
@@ -240,8 +248,8 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   call 2026-12-01: big, readable titles, as on metri.info): its bar names its section and the
   guide's own title is the page's heading, large, with its description under it.
   How the bar draws its hairline (`scroll-edge.ts`, `useScrollEdge`): `src/components/AGENTS.md`.
-  `ScreenTitle` is left to the account forms' headings, and the bar has no avatar (it lives in
-  `TabHeader`).
+  `ScreenTitle` is left to the account forms' headings, and the bar has no avatar (the profile is
+  the menu's Settings).
   How the `footer` and a focused field clear the keyboard (`KEYBOARD_CLEARANCE`): `src/components/AGENTS.md`.
 - **Editors** buffer a draft + `dirty`, persist structure (add/delete/reorder) immediately, and
   guard leaving with `useUnsavedGuard` (Save & leave / Discard / Cancel). Every irreversible action
@@ -290,7 +298,11 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   downwards and pushed the screen's real subject below the fold, and a `+3` counter names what it
   hides without letting anyone see it. The fades do not animate: these rows repeat down a list.
   A fade's surface and a strip's bleed to the edge: `src/components/AGENTS.md`.
-- **Motion**: no springs, no bounce. Dialogs only fade (the Modal's own fade); sheets are `<Sheet>`,
+- **Motion**: no springs, no bounce. A pushed screen rises 8 % and fades in OVER the screen it
+  leaves, which stays solid (`fade_from_bottom`, 350 ms, root `_layout.tsx`; owner's report
+  2026-12-02: the 150 ms cross-`fade` dimmed mid-way, ghosted both pages and lost frames to a
+  heavy mount) — why, and what the pushed page's blocks skip: `src/components/AGENTS.md`.
+  Dialogs only fade (the Modal's own fade); sheets are `<Sheet>`,
   a plain RN `Modal` with a timing rise + scrim fade, headed by an X (and a ^ / v to full height
   where it can grow), never a grip (`src/components/AGENTS.md`); the X, the scrim and back
   close it. No third-party sheet: `@gorhom/bottom-sheet` was

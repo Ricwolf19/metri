@@ -57,7 +57,7 @@ Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tool
   links to them (`faq.tsx`, the program screen, the summary) are held by `app-links.test.ts`.
   What only the app carries lives in `content/{en,es}/app-only.ts`, written by hand, each guide
   in a web section with an `order` after the web's (100+): today only `app-conventions` (the
-  icons and signals, last in getting-started), its ring row following `SYNC_PAUSED` as the legal
+  icons and signals, last in getting-started), its sync-line row following `SYNC_PAUSED` as the legal
   page's does. `docs.test.ts` pins getting-started's order, holds the manual to the app's four
   tabs and to saying sync is paused while `SYNC_PAUSED` is on (the web's guides say "paused for
   now", so flipping the switch fails it until they are rewritten and generated again). The

@@ -10,9 +10,10 @@ table follows. This file holds the engine's.
 > essentials, done properly, close to the Play Store launch). The switch is `SYNC_PAUSED` in
 > `features/sync/paused.ts`, and it is the only one: `useAutoSync` starts no cycle and adds no
 > listener, `syncNow` throws `SyncPausedError` before it reads the session (no push, no pull,
-> whoever calls it), and the ring reads `paused` — a neutral solid grey, never an error. Every
+> whoever calls it), and the state reads `paused` — no line over the tabs, and the menu's Sync row
+> says "Paused for maintenance", never an error. Every
 > surface that offers sync keeps the plan and says it is paused for maintenance (`SyncPausedNote`:
-> the plan's Premium card, the avatar's panel, the Premium intro, the profile, the quick answers,
+> the plan's Premium card, the sync panel, the Premium intro, the profile, the quick answers,
 > the beta install note), and the legal paragraph follows the flag. Premium is still a plan
 > (`can(plan, 'sync')` is untouched); accounts, `revalidate`, `pushProfile` and the release check
 > run as before. metri.info pauses its endpoints behind its own switch and answers
@@ -35,7 +36,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `water_logs` shipped while sync was paused (owner's call, 2026-12-01: no push could reject
   it), so the web's `SYNC_TABLES` must carry it BEFORE sync runs again.
 - Repo delete sites for synced tables must call `recordDeletion` right after the hard delete.
-- Failures are silent by design — the avatar ring is the only user-facing signal.
+- Failures are silent by design — the line over the tab bar (`SyncLine`, red after a failure)
+  is the only user-facing signal, and the menu's Sync row says it in words (root "Screens").
 - **A new synced COLUMN needs no web change** — the mirror is opaque jsonb and the client
   intersects incoming keys against its live table (web `docs/sync.md`, "Schema drift"); only a
   new TABLE touches the web allow-list. `exercises.unilateral`, `exercise_settings.load`,

@@ -239,6 +239,16 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
 
 ## Deferred mounting and focus reads
 
+- **A push** (root "Motion") is react-native-screens' `fade_from_bottom`: Android's own 7.x
+  activity open (the page rises 8 % over 350 ms and fades in over 210 ms, decelerating), the
+  screen it leaves held solid underneath; iOS runs the same at `animationDuration` 350. The `fade`
+  it replaced cross-faded both pages in 150 ms — half-transparent together mid-way, so the frame
+  dimmed and each ghosted through the other, and a heavy first render ate frames of a nine-frame
+  animation, so it jumped. Android fixes the duration in its resource; only iOS reads ours. A
+  nested `Screen` (one with a `header`) wraps its body in `LayoutAnimationConfig skipEntering`:
+  the `FadeInUp` blocks that mount with the page arrive with its push instead of fading a second
+  time after its bar (a block mounted later still fades). Tabs keep their blocks' entrance (they
+  mount at launch, with no push) and switch with the navigator's native-driven `shift`.
 - **Synchronous reads a tab refreshes on return go through `useFocusRead`** (`lib/useFocusRead.ts`: once at mount, again after each focus
   transition has FINISHED) — reading them in the focus event, or on every render, re-ran the
   muscle model and three queries while the tab animation was still drawing. A CHANGED `read`
@@ -255,18 +265,38 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
 
 ## Spotlight
 
-- **Spotlight** (`features/spotlight/`) opens from `Screen`'s `onPullHold` — at the top of a tab,
-  drag down and hold the finger for `HOLD_MS` (1 s; the progress hairline only starts after
-  `HOLD_DEBOUNCE_MS`, so a scroll that merely began at the top never flashes it). The sheet opens
-  at a FIXED 60 % with the screens as quick options until something is typed — it must not resize
-  under the finger as results come and go. It is detected from the scroll view's OWN
-  `onScrollBeginDrag` / `onScroll` / `onScrollEndDrag` through the pure reducer in `pull-hold.ts`;
-  **never put a gesture detector on the scroll view** — a `Gesture.Native` + `Pan` wrapper stole its
-  touches on the emulator and nothing scrolled. Sources are read once per open; only the four tab
-  screens opt in (`TabScreen`) — a nested screen, the knowledge base included, has no hold. Its
-  quick options list the knowledge base (`/explore`) and the quick answers (`/faq`) among the
-  screens. Android never intercepts a drag on content that fits the screen, so a short tab has no
-  spotlight gesture there (the knowledge base's search, one tap away in the header, still does).
+- **The pull** (`Screen`'s `onPullHold`, owner's call 2026-12-02, Obsidian's "pull down to open
+  the command palette"): at the top of a tab, pull down and LET GO once it says so. It used to
+  fire on a 1 s still hold, and a release before that cancelled — on Android, where a pull at
+  the top moves nothing and reports nothing, people pulled and let go, the one gesture it threw
+  away ("it never gets active"); `pull-hold-controller.test.ts` plays that exact sequence. The
+  pure reducer (`pull-hold.ts`) arms two ways because the platforms report a pull differently:
+  iOS bounces, so a pull is a negative offset that arms at `ARM_PULL` deep and disarms pushed
+  back past half of it; Android (`overScrollMode="never"`) emits no scroll event at all while a
+  finger pulls at the top, so there a drag that never moved the content arms after `ARM_MS`
+  (300 ms). Letting go armed opens; sooner, or scrolling the content, does nothing; a drag whose
+  end never comes is let go after `STALE_MS`. `PullIndicator` says it in words in the accent
+  colour over the top of the content — "Pull to search" after `SHOW_MS` (so a scroll that merely
+  began at the top never flashes it), "Release to search" once armed, with `haptic('tap')` —
+  fading, no spring. It is detected from the scroll view's OWN `onScrollBeginDrag` / `onScroll` /
+  `onScrollEndDrag`; **never put a gesture detector on the scroll view** — a `Gesture.Native` +
+  `Pan` wrapper stole its touches on the emulator and nothing scrolled. Only the four tab screens
+  opt in (`TabScreen`); a nested screen has no pull. Android never intercepts a drag on content
+  that fits the screen, so a short tab has no pull there: the menu's Search (first entry) opens
+  the same palette, and is a screen reader's way in.
+- **The palette** (`features/spotlight/`): an Obsidian-style command palette in a `<Sheet fill>`
+  titled Search, at ONE 92 % stop (it must not resize under the finger as results come and go) — a plain list of
+  rows, each a glyph, a title and its kind on a line under it (never chips), with the search
+  field at the BOTTOM above the keyboard (the sheet rides it) and an x that clears it. Nothing
+  typed: the last picks that still exist (`spotlight.recent` in MMKV, `hitKey` = kind + id, eight
+  kept, four shown) and the quick actions. Typed (`useDebounced`, 130 ms: the first letter at once): Quick
+  actions, Screens, Exercises, Guides, Calculators under small headers, five each; the keyboard's
+  search key opens the first. `search.ts` is pure and tested: case and accents folded (`fold`),
+  title prefix > word prefix > anywhere > every typed word, a title in the other language matched
+  too. The actions are the app-icon shortcuts' and Home's routes (`catalog.ts`); a tab is
+  switched to, never pushed (`isTabHref`). Sources are read once per open, so typing never
+  touches SQLite. `useSpotlight` lives in `context.ts`, apart from the provider (SQLite, the
+  guides), so the menu and the tab frame load neither.
 
 ## The jump row
 
