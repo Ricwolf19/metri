@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   bodyGoals,
+  bodyMeasurements,
   bodyMetrics,
   exercises,
   foodLogs,
   programs,
+  progressPhotos,
   routines,
   setLogs,
   userPrograms,
@@ -20,7 +22,7 @@ vi.mock('@/db/client', async () => ({ db: await createTestDb() }));
 vi.mock('@/lib/crypto', () => ({ randomId: () => crypto.randomUUID() }));
 
 const { db } = await import('@/db/client');
-const { inboxInputs } = await import('./inbox.repo');
+const { inboxInputs, startedSteps } = await import('./inbox.repo');
 const { inboxMessages } = await import('./rules');
 
 const U = 'u1';
@@ -157,25 +159,29 @@ const seed = (status: 'active' | 'paused' = 'active') => {
     .run();
 };
 
+const clear = () => {
+  for (const t of [
+    progressPhotos,
+    bodyMeasurements,
+    foodLogs,
+    bodyGoals,
+    bodyMetrics,
+    setLogs,
+    workoutLogs,
+    userPrograms,
+    workoutDayExercises,
+    workoutDays,
+    routines,
+    programs,
+    exercises,
+    users,
+  ]) {
+    db.delete(t).run();
+  }
+};
+
 describe('inboxInputs', () => {
-  beforeEach(() => {
-    for (const t of [
-      foodLogs,
-      bodyGoals,
-      bodyMetrics,
-      setLogs,
-      workoutLogs,
-      userPrograms,
-      workoutDayExercises,
-      workoutDays,
-      routines,
-      programs,
-      exercises,
-      users,
-    ]) {
-      db.delete(t).run();
-    }
-  });
+  beforeEach(clear);
 
   it('reads what the rules need, and only that', () => {
     seed();
@@ -209,5 +215,112 @@ describe('inboxInputs', () => {
       'roadmap',
       'quiz',
     ]);
+  });
+});
+
+describe('startedSteps', () => {
+  beforeEach(clear);
+
+  it('checks off each first step the data shows done', () => {
+    seed();
+    // No profile filled in (the seed's lifter skipped it) and no photo yet.
+    expect([...startedSteps(U)].sort()).toEqual([
+      'food',
+      'phase',
+      'program',
+      'weigh-in',
+      'workout',
+    ]);
+  });
+
+  it('finds nothing done for a fresh lifter, whose open session and bare note are not steps', () => {
+    db.insert(users).values({ id: U, email: null, authKind: 'local' }).run();
+    db.insert(workoutLogs)
+      .values({
+        id: 'open',
+        userId: U,
+        userProgramId: UP,
+        workoutDayId: 'd',
+        weekNumber: 1,
+        status: 'in_progress',
+        startedAt: on(12, 2),
+      })
+      .run();
+    db.insert(bodyMetrics).values({ id: 'n', userId: U, date: TODAY, note: 'slept badly' }).run();
+    // Someone else's rows are theirs.
+    db.insert(foodLogs)
+      .values({
+        id: 'f',
+        userId: 'u2',
+        date: TODAY,
+        meal: 'lunch',
+        name: 'Rice',
+        kcal: 500,
+        proteinG: 10,
+        carbsG: 100,
+        fatG: 2,
+      })
+      .run();
+    expect([...startedSteps(U)]).toEqual([]);
+  });
+
+  it('counts a full profile, a tape-only check-in, a paused program, an ended phase and a photo', () => {
+    db.insert(users)
+      .values({
+        id: U,
+        email: null,
+        authKind: 'local',
+        sex: 'female',
+        age: 31,
+        heightCm: 165,
+        weightKg: 62,
+      })
+      .run();
+    db.insert(bodyMeasurements)
+      .values({ id: 'm', userId: U, date: TODAY, site: 'waist', valueCm: 70 })
+      .run();
+    db.insert(userPrograms)
+      .values({ id: UP, userId: U, programId: 'prog', status: 'paused' })
+      .run();
+    db.insert(bodyGoals)
+      .values({
+        id: 'g',
+        userId: U,
+        phase: 'maintain',
+        startDate: '2026-09-01',
+        startWeightKg: 62,
+        rateKgPerWeek: 0,
+        durationWeeks: 8,
+        checkinWeekday: 2,
+        targetKcal: 2000,
+        proteinG: 120,
+        fatG: 60,
+        carbsG: 240,
+        endedAt: new Date(2026, 10, 1),
+      })
+      .run();
+    db.insert(progressPhotos)
+      .values({
+        id: 'p',
+        userId: U,
+        uri: 'file://p.jpg',
+        thumbUri: 'file://t.jpg',
+        takenAt: on(12, 1),
+      })
+      .run();
+    expect([...startedSteps(U)].sort()).toEqual([
+      'phase',
+      'photo',
+      'profile',
+      'program',
+      'weigh-in',
+    ]);
+  });
+
+  it('leaves the profile open while any of its four numbers is missing', () => {
+    db.insert(users)
+      .values({ id: U, email: null, authKind: 'local', sex: 'male', age: 40, heightCm: 180 })
+      .run();
+    expect(startedSteps(U).has('profile')).toBe(false);
   });
 });

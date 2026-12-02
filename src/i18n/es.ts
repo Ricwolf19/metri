@@ -2437,4 +2437,25 @@ export const es: Record<TranslationKey, string> = {
   'inbox.quiz.title': 'Pon a prueba lo que sabes',
   'inbox.quiz.body':
     'La prueba de conocimientos de metri.info empieza fácil y se detiene en tu nivel, para que las guías que leas después vayan con lo que sabes.',
+  'inbox.start.profile.title': 'Completa tu perfil',
+  'inbox.start.profile.body':
+    'Tu sexo, edad, estatura y peso definen tus metas de calorías y los datos con los que arrancan las calculadoras.',
+  'inbox.start.program.title': 'Elige un programa y tus días de entrenamiento',
+  'inbox.start.program.body':
+    'Escoge un plan en la pestaña Entrenar y los días en que puedes entrenar: metri te acomoda cada sesión a partir de ahí.',
+  'inbox.start.workout.title': 'Registra tu primer entrenamiento',
+  'inbox.start.workout.body':
+    'Empieza tu siguiente sesión y registra cada serie sobre la marcha. Tus próximas cargas se calculan con lo que levantas.',
+  'inbox.start.weighIn.title': 'Registra tu primer pesaje',
+  'inbox.start.weighIn.body':
+    'Pésate en la mañana y regístralo; las medidas con cinta también cuentan. Tu progreso se lee con promedios semanales, así que la primera lectura arranca la línea.',
+  'inbox.start.phase.title': 'Empieza una fase de nutrición',
+  'inbox.start.phase.body':
+    'Definir, mantener, recomp o volumen: una fase fija tus calorías y tu proteína del día, y planea las semanas que siguen.',
+  'inbox.start.food.title': 'Registra tu primer alimento',
+  'inbox.start.food.body':
+    'Agrega algo que comiste hoy: búscalo en la lista de alimentos o crea uno propio. Cada día que registras es un día que los reportes pueden leer.',
+  'inbox.start.photo.title': 'Toma tu primera foto de progreso',
+  'inbox.start.photo.body':
+    'Unas cuantas poses con la misma luz muestran cambios que la báscula no ve. Se quedan en este teléfono.',
 };

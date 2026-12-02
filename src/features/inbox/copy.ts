@@ -5,6 +5,7 @@ import { WEEKLY_SET_TARGET } from '@/features/training/muscle-load';
 import { muscleHeadKey, type MuscleHead } from '@/features/training/muscles';
 import type { Locale, TFunction, TranslationKey } from '@/i18n';
 
+import type { StartStep } from './start';
 import type { InboxKind, InboxMessage, InboxTarget } from './types';
 import type { WhatsNewItem } from './whats-new';
 
@@ -22,6 +23,12 @@ const TARGET_LINKS: Record<InboxTarget, (locale: Locale) => InboxLink> = {
   metrics: () => ({ href: '/(tabs)/metrics' }),
   nutrition: () => ({ href: '/(tabs)/nutrition' }),
   checkin: () => ({ href: '/body/checkin' }),
+  profile: () => ({ href: '/profile' }),
+  goal: () => ({ href: '/body/goal' }),
+  // The food logger itself, as the app icon's "Log food" opens it.
+  food: () => ({ href: '/food/add' }),
+  // The timeline, not the camera: empty, it says what a check-in is before asking for one.
+  progress: () => ({ href: '/progress' }),
   roadmap: (locale) => ({ url: roadmapUrl(locale) }),
   quiz: (locale) => ({ url: quizUrl(locale) }),
 };
@@ -110,3 +117,19 @@ export const messageCopy = (m: InboxMessage, t: TFunction): { title: string; bod
       return { title: t('inbox.quiz.title'), body: t('inbox.quiz.body') };
   }
 };
+
+const START_COPY: Record<StartStep, { title: TranslationKey; body: TranslationKey }> = {
+  profile: { title: 'inbox.start.profile.title', body: 'inbox.start.profile.body' },
+  program: { title: 'inbox.start.program.title', body: 'inbox.start.program.body' },
+  workout: { title: 'inbox.start.workout.title', body: 'inbox.start.workout.body' },
+  'weigh-in': { title: 'inbox.start.weighIn.title', body: 'inbox.start.weighIn.body' },
+  phase: { title: 'inbox.start.phase.title', body: 'inbox.start.phase.body' },
+  food: { title: 'inbox.start.food.title', body: 'inbox.start.food.body' },
+  photo: { title: 'inbox.start.photo.title', body: 'inbox.start.photo.body' },
+};
+
+/** A first step's title and body. */
+export const startCopy = (step: StartStep, t: TFunction): { title: string; body: string } => ({
+  title: t(START_COPY[step].title),
+  body: t(START_COPY[step].body),
+});

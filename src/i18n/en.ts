@@ -2397,6 +2397,27 @@ export const en = {
   'inbox.quiz.title': 'Test what you know',
   'inbox.quiz.body':
     'The knowledge check on metri.info starts easy and stops at your level, so the guides you read next fit what you know.',
+  'inbox.start.profile.title': 'Fill in your profile',
+  'inbox.start.profile.body':
+    'Your sex, age, height and weight set your calorie targets and the numbers the calculators start from.',
+  'inbox.start.program.title': 'Pick a program and your training days',
+  'inbox.start.program.body':
+    'Choose a plan on the Train tab and the days you can train: metri lines up each session from there.',
+  'inbox.start.workout.title': 'Log your first workout',
+  'inbox.start.workout.body':
+    'Start your next session and log each set as you go. Your next loads are worked out from what you lift.',
+  'inbox.start.weighIn.title': 'Log your first weigh-in',
+  'inbox.start.weighIn.body':
+    'Weigh yourself in the morning and log it; tape measurements count too. Your progress is read from weekly averages, so the first reading starts the line.',
+  'inbox.start.phase.title': 'Start a nutrition phase',
+  'inbox.start.phase.body':
+    'Cut, maintain, recomp or bulk: a phase sets your daily calories and protein, and plans the weeks ahead.',
+  'inbox.start.food.title': 'Log your first food',
+  'inbox.start.food.body':
+    'Add something you ate today: search the food list or add a food of your own. A day you log is a day the reports can read.',
+  'inbox.start.photo.title': 'Take your first progress photo',
+  'inbox.start.photo.body':
+    'A few poses in the same light show changes the scale misses. They stay on this phone.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

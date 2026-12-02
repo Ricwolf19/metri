@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import type { StartTask } from './start';
 import {
   CACHE_VERSION,
+  dismissedMessages,
   inboxList,
   isRefreshDue,
   keepIds,
@@ -11,6 +13,7 @@ import {
   unreadMessages,
   withFirstDates,
   withIds,
+  withoutIds,
 } from './state';
 import type { InboxMessage } from './types';
 
@@ -39,6 +42,16 @@ describe('inboxList', () => {
     );
     expect(listed.map((m) => m.id)).toEqual(['train', 'kcal', 'roadmap', 'old']);
   });
+
+  it('lists the dismissed ones apart, in the same order, to be restored', () => {
+    const messages = [
+      note('roadmap', '2026-12-02'),
+      note('old', '2026-11-30', 'not-training'),
+      note('train', '2026-12-02', 'not-training'),
+    ];
+    const dismissed = new Set(['roadmap', 'old', 'no-longer-computed']);
+    expect(dismissedMessages(messages, dismissed).map((m) => m.id)).toEqual(['roadmap', 'old']);
+  });
 });
 
 describe('unread', () => {
@@ -51,6 +64,7 @@ describe('unread', () => {
     expect(
       unreadCount({
         messages,
+        tasks: [],
         read,
         dismissed,
         news: [{ id: 'n1' }, { id: 'n2' }],
@@ -59,10 +73,31 @@ describe('unread', () => {
     ).toBe(2);
   });
 
+  // A step counts while it is neither done nor read: reading it only stops the badge.
+  it('counts the first steps left to do and not read yet', () => {
+    const tasks: StartTask[] = [
+      { step: 'profile', done: true },
+      { step: 'program', done: false },
+      { step: 'workout', done: false },
+      { step: 'weigh-in', done: false },
+    ];
+    expect(
+      unreadCount({
+        messages: [],
+        tasks,
+        read: new Set(['start:workout', 'start:profile']),
+        dismissed: new Set(['start:weigh-in']),
+        news: [],
+        seen: new Set(),
+      }),
+    ).toBe(1);
+  });
+
   it('is zero once everything is marked', () => {
     expect(
       unreadCount({
         messages,
+        tasks: [],
         read: new Set(['a', 'b', 'c']),
         dismissed: new Set(),
         news: [{ id: 'n1' }],
@@ -82,10 +117,20 @@ describe('the marks stay small', () => {
   it('appends a mark once', () => {
     expect(withIds(['a', 'b'], ['b', 'c', 'c'])).toEqual(['a', 'b', 'c']);
   });
+
+  it('takes a mark back, the others kept in their order', () => {
+    expect(withoutIds(['a', 'b', 'c'], ['b', 'x'])).toEqual(['a', 'c']);
+    expect(withoutIds(['a'], [])).toEqual(['a']);
+  });
 });
 
 describe('the cached notes', () => {
-  const cache = { userId: 'u1', day: '2026-12-02', messages: [note('roadmap', '2026-12-02')] };
+  const cache = {
+    userId: 'u1',
+    day: '2026-12-02',
+    messages: [note('roadmap', '2026-12-02')],
+    tasks: [{ step: 'profile', done: true }] satisfies StartTask[],
+  };
 
   it('round-trips', () => {
     expect(parseCache(JSON.parse(serializeCache(cache)))).toEqual(cache);
@@ -112,6 +157,23 @@ describe('the cached notes', () => {
       ],
     };
     expect(parseCache(stored)?.messages.map((m) => m.id)).toEqual(['roadmap']);
+  });
+
+  it('drops a step it cannot read, and reads no steps as none', () => {
+    const stored = {
+      v: CACHE_VERSION,
+      userId: 'u1',
+      day: '2026-12-02',
+      messages: [],
+      tasks: [
+        { step: 'food', done: false },
+        { step: 'toString', done: true },
+        { step: 'photo', done: 'yes' },
+        null,
+      ],
+    };
+    expect(parseCache(stored)?.tasks).toEqual([{ step: 'food', done: false }]);
+    expect(parseCache({ ...stored, tasks: undefined })?.tasks).toEqual([]);
   });
 
   it('is due again on a new day or for another lifter', () => {

@@ -9,8 +9,21 @@ import type { MuscleHead } from '@/features/training/muscles';
  * newer build no longer goes.
  */
 
-/** Where a note's tap leads: one of the app's tabs or screens, or a page on metri.info. */
-export type InboxTarget = 'train' | 'metrics' | 'nutrition' | 'checkin' | 'roadmap' | 'quiz';
+/**
+ * Where a note's or a first step's tap leads: one of the app's tabs or screens,
+ * or a page on metri.info.
+ */
+export type InboxTarget =
+  | 'train'
+  | 'metrics'
+  | 'nutrition'
+  | 'checkin'
+  | 'profile'
+  | 'goal'
+  | 'food'
+  | 'progress'
+  | 'roadmap'
+  | 'quiz';
 
 /** `insight`: read from the data. `reminder`: something to do. `news`: something to know about. */
 export type InboxKind = 'insight' | 'reminder' | 'news';

@@ -1,3 +1,4 @@
+import { START_STEPS, unreadTasks, type StartStep, type StartTask } from './start';
 import { RULES, type InboxMessage, type InboxRule } from './types';
 
 /**
@@ -6,14 +7,23 @@ import { RULES, type InboxMessage, type InboxRule } from './types';
  * `store.ts` keeps it in MMKV.
  */
 
-/** The computed notes as cached: whose they are and the day they were worked out. */
-export type InboxCache = { userId: string; day: string; messages: InboxMessage[] };
+/**
+ * The computed notes and first steps as cached: whose they are and the day
+ * they were worked out.
+ */
+export type InboxCache = {
+  userId: string;
+  day: string;
+  messages: InboxMessage[];
+  tasks: StartTask[];
+};
 
 /**
  * Bump when a note's shape changes: a cache an older build wrote is then
- * dropped and worked out again, never read as the new shape.
+ * dropped and worked out again, never read as the new shape. 2: the first
+ * steps (`tasks`).
  */
-export const CACHE_VERSION = 1;
+export const CACHE_VERSION = 2;
 
 /**
  * Read and dismissed marks kept for notes no longer computed. A note that
@@ -36,6 +46,12 @@ const isMessage = (value: unknown): value is InboxMessage => {
   );
 };
 
+const isTask = (value: unknown): value is StartTask => {
+  if (!value || typeof value !== 'object') return false;
+  const t = value as Record<string, unknown>;
+  return START_STEPS.includes(t.step as StartStep) && typeof t.done === 'boolean';
+};
+
 /** A stored cache, or null when it is missing, another version's or unreadable. */
 export const parseCache = (stored: unknown): InboxCache | null => {
   if (!stored || typeof stored !== 'object') return null;
@@ -44,7 +60,12 @@ export const parseCache = (stored: unknown): InboxCache | null => {
     return null;
   }
   if (!Array.isArray(c.messages)) return null;
-  return { userId: c.userId, day: c.day, messages: c.messages.filter(isMessage) };
+  return {
+    userId: c.userId,
+    day: c.day,
+    messages: c.messages.filter(isMessage),
+    tasks: Array.isArray(c.tasks) ? c.tasks.filter(isTask) : [],
+  };
 };
 
 /** The cache as stored. */
@@ -76,6 +97,16 @@ export const inboxList = (
     .filter((m) => !dismissed.has(m.id))
     .sort((a, b) => b.date.localeCompare(a.date) || RULES.indexOf(a.rule) - RULES.indexOf(b.rule));
 
+/** The dismissed notes still worked out, in the list's order: what "Show dismissed" lists. */
+export const dismissedMessages = (
+  messages: readonly InboxMessage[],
+  dismissed: ReadonlySet<string>,
+): InboxMessage[] =>
+  inboxList(
+    messages.filter((m) => dismissed.has(m.id)),
+    new Set(),
+  );
+
 /** The listed notes not read yet. */
 export const unreadMessages = (
   messages: readonly InboxMessage[],
@@ -83,15 +114,20 @@ export const unreadMessages = (
   dismissed: ReadonlySet<string>,
 ): InboxMessage[] => messages.filter((m) => !read.has(m.id) && !dismissed.has(m.id));
 
-/** The bell's number: unread notes plus what's new not seen yet. */
+/**
+ * The bell's number: unread notes, first steps neither done nor read, and
+ * what's new not seen yet.
+ */
 export const unreadCount = (input: {
   messages: readonly InboxMessage[];
+  tasks: readonly StartTask[];
   read: ReadonlySet<string>;
   dismissed: ReadonlySet<string>;
   news: readonly { id: string }[];
   seen: ReadonlySet<string>;
 }): number =>
   unreadMessages(input.messages, input.read, input.dismissed).length +
+  unreadTasks(input.tasks, input.read, input.dismissed).length +
   input.news.filter((n) => !input.seen.has(n.id)).length;
 
 /**
@@ -119,4 +155,10 @@ export const withIds = (ids: readonly string[], added: readonly string[]): strin
     out.push(id);
   }
   return out;
+};
+
+/** `ids` without `removed`: a mark taken back (read → unread, dismissed → restored). */
+export const withoutIds = (ids: readonly string[], removed: readonly string[]): string[] => {
+  const gone = new Set(removed);
+  return ids.filter((id) => !gone.has(id));
 };
