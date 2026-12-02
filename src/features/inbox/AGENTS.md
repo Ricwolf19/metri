@@ -6,19 +6,50 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
 
 - **The bell** (`components/InboxBell.tsx`, owner's call 2026-12-02, after FatSecret's bell) sits
   in every tab's header row, left of the book (`TabHeader`, one self-contained line). Its lime
-  badge counts the unread notes plus the unseen news ("9+" past nine), drawn for the eye and
-  hidden from a screen reader, which hears the bell's name instead ("Inbox, 3 unread"). It opens
-  `InboxSheet`: a tall `<Sheet fill>` (`75%`, pull to `92%`, the same height on either segment)
+  badge counts the unread notes, the first steps neither done nor read, and the unseen news
+  ("9+" past nine; a fresh install shows the seven steps, the roadmap note and the newest news —
+  eight when onboarding filled the profile), drawn for the eye and hidden from a screen reader,
+  which hears the bell's name instead ("Inbox, 3 unread"). It opens `InboxSheet`: a tall
+  `<Sheet fill>` (`75%`, pull to `92%`, the same height on either segment)
   with Messages | What's new, "Mark all as read" while anything is unread, and on each open a
   fresh body (`useOpenKey`) that starts on Messages unless only news is unread. A row
   (`InboxRow`) is its kind's glyph, what it is and when (`useDateFormat`), the title, two lines of
   body (`ClampedText`) and "Opens metri.info" for a web page; unread is a lime dot AND the word
-  ("Unread", "New") AND a bold title, never the dot alone, and the row is one button whose spoken
-  name carries the whole body. A tap marks it read and follows it: a tab is switched to
+  ("Unread", "New") AND a bold title, never the dot alone, and the row's text is one button whose
+  spoken name carries the whole body. A tap marks it read and follows it: a tab is switched to
   (`router.navigate`, `isTabHref`), a screen pushed after the sheet closes (a Modal stays drawn
-  over a push), a web page opened through `openExternal` with the inbox left open. A note's cross
-  dismisses it (a tap: it is no data, and it is worked out again next week if still true); both
-  that and "Mark all as read" are spoken (`announce`), never toasted.
+  over a push), a web page opened through `openExternal` with the inbox left open.
+- **Every note and step carries its actions as buttons** (owner's request, 2026-12-02: "mark them
+  as read, or do it, or undo it, and see it"), siblings of the row's text button — never nested
+  in it, so a screen reader reaches each — small buttons lifted to 44 dp by `ACTION_SLOP`, each
+  named with the row's title ('Mark "…" as read'): Do it (a step to do, a reminder) or Open (an
+  insight, a page, a done step), which is the row's own tap; Mark as read ⇄ Mark as unread (a
+  done step has neither: it no longer counts); and the cross. The cross dismisses (a tap: it is
+  no data) and leaves `DismissedRow` in its place — "Dismissed: …" and Undo — for the rest of the
+  visit, never on a timer a screen reader could not reach in time (a toast would draw under the
+  sheet's Modal). After that, "Show dismissed (n)" at the end of Messages lists every dismissed
+  note still worked out and every dismissed step still to do, each with Restore. A weekly note
+  dismissed is worked out again next week as a new one if still true. Every mark, the dismissal,
+  the undo, the restore and "Mark all as read" are spoken (`announce`), never toasted.
+- **Getting started** (`start.ts`, owner's request 2026-12-02: unread notes for what a beginner
+  should do). Seven one-time steps, in a first week's order — fill in the profile (sex, age,
+  height, weight), pick a program and the training days, log a first workout, a first weigh-in
+  (or tape), start a nutrition phase, log a first food, take a first progress photo — each
+  checking ITSELF off from rows the app already keeps (`startedSteps`, `inbox.repo.ts`: one
+  `LIMIT 1` read per step, read-only — any program ever started, a FINISHED session, a reading
+  with a weight or body fat or a tape site, any phase, a diary entry, a photo or clip), never from
+  a tap. Never more than seven: a first look is a short list. The roadmap on metri.info stays a
+  note of its own (`roadmap`), since the app cannot see a page read in the browser and a step
+  must check itself off. The steps head Messages under "Getting started · 3 of 7 done" (words,
+  and a lime bar for the eye that a screen reader skips; `StartHeader`), then "Notes" heads the
+  notes. A done step shows a check AND "Done" and leaves the count; reading one without doing it
+  keeps it listed but stops its badge; dismissing hides it and takes it out of the total. The
+  section is listed only while a step not dismissed is still to do (`startList`), so a set-up
+  lifter never scrolls past a finished checklist. Each step's "Do it" goes where it is done:
+  `/profile`, the Train tab (program, workout), `/body/checkin`, `/body/goal`, `/food/add` (the
+  logger, as the app icon's "Log food"), `/progress` (the timeline, which explains a check-in
+  before asking for the camera). A step's id in the marks is `start:<step>` (`startTaskId`): a
+  contract, never rename one.
 - **Fully offline.** Nothing here fetches or sends: the notes are worked out on the phone from
   SQLite, the marks stay in MMKV, and metri.info is only ever opened as a link. No push
   notification comes from it either — the reminders stay `features/notifications`'.
@@ -42,19 +73,25 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   (`types.ts`); its kind and destination follow from its rule (`RULE_META`, also the order of a
   day's notes) and its words are written at render (`copy.ts`), so the language and the number
   format follow the app. A note keeps the day it FIRST appeared (`withFirstDates`).
-- **When the work runs**: `useInboxRefresh` in the tabs layout works the notes out on mount and on
-  every foreground, at most once a day per lifter (`isRefreshDue`), and afresh whenever the inbox
-  opens (`inboxOpened` → the handler it registers), the one moment they are read — so a lapse
-  already trained away is gone. Never per render. The bell itself reads only the MMKV store, so a
-  header never reaches into SQLite (and renders under Jest with no database).
+- **When the work runs**: `useInboxRefresh` in the tabs layout works the notes and steps out on
+  mount and on every foreground, at most once a day per lifter (`isRefreshDue`), and afresh
+  whenever the inbox opens (`inboxOpened` → the handler it registers), the one moment they are
+  read — so a lapse already trained away is gone. Never per render. The steps alone are also
+  re-checked when a table an OPEN step reads is written (`STEP_TABLES`, SQLite's change listener,
+  coalesced one second through `makeLiveRunner`; `refreshStartTasks` writes only when a step
+  changed), so a first food logged anywhere leaves the bell at once, not tomorrow; a step already
+  done never listens again. The bell itself reads only the MMKV store, so a header never reaches
+  into SQLite (and renders under Jest with no database).
 - **State** (`store.ts`, MMKV, device-only — never synced or exported, a reading aid like the
-  guides' read marks): `inbox.messages` caches today's notes as `{ v, userId, day, messages }`
-  (`CACHE_VERSION`: bump it when a note's shape changes, and an older cache is worked out again,
-  never misread; a note naming an unknown rule is dropped), `inbox.read` and `inbox.dismissed`
-  are id lists (`keepIds`: an id still computed keeps its mark, the stale ones are capped at the
-  newest 100), `inbox.newsSeen` the what's-new ids seen — absent, every item but the newest
-  counts as seen (`seedSeenNews`), so a first look is one piece of news, not a backlog. Looking
-  at What's new marks it seen at once; its "New" marks stay for that visit.
+  guides' read marks): `inbox.messages` caches today's notes and steps as
+  `{ v, userId, day, messages, tasks }` (`CACHE_VERSION`, 2 since the steps: bump it when a
+  note's shape changes, and an older cache is worked out again, never misread; a note naming an
+  unknown rule or a step naming an unknown step is dropped), `inbox.read` and `inbox.dismissed`
+  are id lists of notes and steps alike (`keepIds`: an id still computed keeps its mark, the stale
+  ones are capped at the newest 100; Mark as unread and Restore take a mark back, `withoutIds`),
+  `inbox.newsSeen` the what's-new ids seen — absent, every item but the newest counts as seen
+  (`seedSeenNews`), so a first look is one piece of news, not a backlog. Looking at What's new
+  marks it seen at once; its "New" marks stay for that visit.
 - **What's new** (`whats-new.ts`) is CONTENT, curated, bilingual beside the data (never the
   dictionaries), newest first. Not the changelog: `CHANGELOG.md` is release-please's English
   developer text, and the release check's `notes` are the same text, fetched for accounts only
