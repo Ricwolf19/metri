@@ -82,7 +82,7 @@ aspecto. Para un valor exacto, acude a un profesional.
 
 ## En la app de metri
 
-La [app de metri](/es/descargar) guarda tus pesajes, el registro semanal de
+La [app de metri](/es/descargar) guarda tus pesajes, tus registros de
 cinta (pecho, cintura, cadera, ambos brazos y ambas piernas), una línea de
 tiempo de fotos y un calendario de constancia, uno junto a otro. Con Premium, el
 [mapa corporal y de entreno](/es/cuenta/cuerpo) muestra en la web la media

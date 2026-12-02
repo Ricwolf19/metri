@@ -441,8 +441,9 @@ mes completo. Después vienen tus **fotos de progreso**.
 
 Al final, un carrusel cambia cada pocos segundos: guías para la fase en la que
 estás, el consejo del día, el widget de pantalla de inicio y, por la noche, un
-recordatorio si todavía no registras nada. Tócalo para detenerlo o deslízalo
-para recorrerlo.
+recordatorio mientras no registres nada, si llevas el diario de comidas (una
+fase en curso, o comida registrada en las últimas dos semanas). Tócalo para
+detenerlo o deslízalo para recorrerlo.
 
 ### El calendario
 
@@ -600,9 +601,10 @@ sección. En cualquier otra pantalla, el libro abre la guía de esa pantalla.
 El engrane abre el menú: **Ajustes**, **Notificaciones**, **Plan**, y
 **Términos y privacidad**. En **Ajustes** defines:
 
-- **Unidades**: kg o lb para toda la app (peso corporal, metas, check-ins,
-  calculadoras), y otra para el equipo de tu gym: discos, barras, mancuernas y
-  cada número de tus series.
+- **Unidades**: kg o lb para toda la app (peso corporal, metas, check-ins y
+  los números del cuerpo en las calculadoras), y otra para el equipo de tu gym:
+  discos, barras, mancuernas, cada número de tus series y las cargas de las
+  calculadoras de entrenamiento.
 - **Formato de hora**: 12 o 24 horas.
 - **Formato de fecha**: sistema, día/mes/año, mes/día/año, año-mes-día, mes
   corto o completo.
@@ -624,8 +626,9 @@ recordatorio, cada uno con sus propios controles:
 - **Pesaje**: los días y a la hora que elijas; lunes, miércoles y viernes a
   las 07:30 hasta que los cambies, los tres pesajes por semana que necesita el
   promedio semanal.
-- **Medidas corporales**: una vez al mes, el día y a la hora que elijas; el 1
-  a las 07:30 hasta que lo cambies.
+- **Medidas corporales**: de una a cuatro veces al mes, a la hora que elijas:
+  tú eliges el primer día y los demás se reparten parejo en el mes (dos veces
+  son el 1 y el 15). Una vez, el 1 a las 07:30, hasta que lo cambies.
 - **Consejo del día**: una lectura corta al día, en un momento distinto entre
   las 09:00 y las 20:00.
 - **Calendario del teléfono**: no es una notificación. Pone las próximas
@@ -712,9 +715,10 @@ reportes semanales y la fase viven en la pestaña Nutrición.
   hasta que eliges tus propios días y hora: tres pesajes son lo que necesita
   una semana para juzgarse.
 - **Haz un check-in** con la cinta: báscula y cinta en la misma sesión. Su
-  recordatorio llega una vez al mes, el día 1, porque entre dos pesajes la
-  cinta se mueve demasiado poco para medirlo. Elige un día pasado en la
-  pantalla de check-in para corregirlo o borrarlo.
+  recordatorio llega una vez al mes, el día 1, y puedes pedirlo hasta cuatro
+  veces al mes: entre dos pesajes la cinta se mueve demasiado poco para
+  medirlo. Elige un día pasado en la pantalla de check-in para corregirlo o
+  borrarlo.
 - El peso siempre aparece junto a tu **zona clave** de la cinta (la cintura en
   hombres, la cadera en mujeres), porque juntos dicen lo que ninguno dice
   solo.
@@ -777,7 +781,7 @@ luego ajustar a tus metas.
 
 - Pesa la comida en **crudo** y regístrala en crudo, salvo que el nombre diga
   cocido.
-- El número que importa es el **promedio de 7 días**, contado sobre los días
+- El número que importa es el **promedio semanal**, contado sobre los días
   que registraste. Un día de más o de menos no cambia nada, por eso en el
   diario no hay rojo.
 - Todo funciona sin conexión. Los valores nutricionales que trae la app vienen
@@ -1057,10 +1061,12 @@ tu página de cuenta le llega a la app la próxima vez que inicia sesión.
 
 **¿Kilos o libras?**
 
-Cada calculadora tiene un interruptor Métrico / Imperial, y el perfil de tu
-cuenta tiene un ajuste de Unidades. Los Ajustes de la app tienen dos: una
-para toda la app (peso corporal, metas, check-ins, calculadoras) y otra para
-el equipo de tu gym (discos, barras, mancuernas y cada número de tus series).
+En la web, cada calculadora tiene un interruptor Métrico / Imperial, y el
+perfil de tu cuenta tiene un ajuste de Unidades. Los Ajustes de la app tienen
+dos, y sus calculadoras los siguen: una para toda la app (peso corporal,
+metas, check-ins y los números del cuerpo en las calculadoras) y otra para el
+equipo de tu gym (discos, barras, mancuernas, cada número de tus series y las
+cargas de las calculadoras de entrenamiento).
 
 ## Uso diario de la app
 

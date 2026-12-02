@@ -420,8 +420,9 @@ photos**.
 
 At the end, a carousel changes every few seconds: guides for the phase you are
 running, the tip of the day, the home-screen widget and, in the evening, a
-nudge if nothing is logged yet. Touch it to hold it still, or swipe through
-it.
+nudge while nothing is logged yet, if you keep the food diary (a phase
+running, or food logged in the last two weeks). Touch it to hold it still, or
+swipe through it.
 
 ### The calendar
 
@@ -572,9 +573,10 @@ other screen, the book opens that screen's own guide.
 The gear opens the menu: **Settings**, **Notifications**, **Plan**, and
 **Terms & Privacy**. **Settings** holds:
 
-- **Units**: kg or lb for the whole app (body weight, goals, check-ins,
-  calculators), and one for your gym's equipment: plates, bars, dumbbells and
-  every number about your sets.
+- **Units**: kg or lb for the whole app (body weight, goals, check-ins and
+  the calculators' body numbers), and one for your gym's equipment: plates,
+  bars, dumbbells, every number about your sets and the loads in the training
+  calculators.
 - **Time format**: 12-hour or 24-hour.
 - **Date format**: system, day/month/year, month/day/year, year-month-day,
   short month or full.
@@ -596,8 +598,9 @@ with its own controls:
 - **Weigh-in**: on the days and at the time you pick; Monday, Wednesday and
   Friday at 07:30 until you change them, the three weigh-ins a week the
   weekly average needs.
-- **Body measurements**: once a month, on the day and at the time you pick;
-  the 1st at 07:30 until you change it.
+- **Body measurements**: one to four times a month, at the time you pick: you
+  choose the first day and the rest spread evenly through the month (twice is
+  the 1st and the 15th). Once, on the 1st at 07:30, until you change it.
 - **Daily tip**: one short read a day, at a different moment between 09:00
   and 20:00.
 - **Phone calendar**: not a notification. It puts the next four weeks of your
@@ -680,9 +683,9 @@ reports and the phase live on the Nutrition tab.
   until you pick your own days and time: three weigh-ins are what a week needs
   to be judged.
 - **Check in** with the tape: scale and tape in one sitting. Its reminder
-  comes once a month, on the 1st, because between two weigh-ins the tape moves
-  too little to measure. Pick a past day in the check-in screen to correct or
-  delete it.
+  comes once a month, on the 1st, and you can ask for it up to four times a
+  month: between two weigh-ins the tape moves too little to measure. Pick a
+  past day in the check-in screen to correct or delete it.
 - Weight always shows next to your **key tape site** (the waist for men, the
   hips for women), because the two together say what neither says alone.
 
@@ -740,7 +743,7 @@ add** to type the calories of a meal you can't weigh. **Meal ideas and plans**
 are examples to log and then adjust to your targets.
 
 - Weigh food **raw** and log it raw, unless its name says cooked.
-- The number that matters is the **7-day average**, counted over the days you
+- The number that matters is the **weekly average**, counted over the days you
   logged. One day over or under changes nothing, so there is no red in the
   diary.
 - Everything works offline. The built-in nutrient values come from USDA
@@ -1001,10 +1004,12 @@ time it signs in.
 
 **Kilos or pounds?**
 
-Each calculator has a Metric / Imperial switch, and your account's profile has
-a Units setting. The app's Settings has two: one for the whole app (body
-weight, goals, check-ins, calculators) and one for your gym's equipment
-(plates, bars, dumbbells and every number about your sets).
+On the website, each calculator has a Metric / Imperial switch, and your
+account's profile has a Units setting. The app's Settings has two, and its
+calculators follow them: one for the whole app (body weight, goals, check-ins
+and the calculators' body numbers) and one for your gym's equipment (plates,
+bars, dumbbells, every number about your sets and the loads in the training
+calculators).
 
 ## Everyday use of the app
 

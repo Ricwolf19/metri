@@ -80,7 +80,7 @@ look. For an exact number see a professional.
 
 ## In the metri app
 
-The [metri app](/download) keeps your weigh-ins, the weekly tape check-in (chest,
+The [metri app](/download) keeps your weigh-ins, your tape check-ins (chest,
 waist, hips, both arms and both legs), a photo timeline and a consistency
 calendar side by side. With Premium, the
 [Body & training map](/account/body) shows the weekly weight average and the
