@@ -4,10 +4,12 @@ import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
+import { StarIcon, StarOutlineIcon } from '@/components/icons';
 import {
   Button,
   ChipRow,
   HoldButton,
+  IconButton,
   SectionLabel,
   SegmentedControl,
   Select,
@@ -21,15 +23,21 @@ import type { FoodLog, Meal } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useI18n, useT } from '@/i18n';
 import { announce } from '@/lib/announce';
+import { haptic } from '@/lib/haptics';
 import { parseDecimal, trimFloat } from '@/lib/numbers';
+import { useTheme } from '@/theme/theme-context';
 
 import { catalogFood } from '../catalog';
-import { MEALS, scale, type Totals } from '../diary';
+import { MEALS, mealOf, scale, type Totals } from '../diary';
+import { favoriteQuery, setFavorite } from '../favorites.repo';
 import { entryBasis, gramsFor, knownFiber, portionLabels, type AmountUnit } from '../food-log';
 import { customFoodQuery, deleteEntry, updateEntry } from '../food-log.repo';
 import { entryLabel, fromCatalog, fromCustom, type Food } from '../foods';
 import { packagedFood, packagedProductById } from '../packaged';
+import { recipeForFoodQuery } from '../recipes.repo';
+import { useCopyToDays } from '../useCopyToDays';
 import { usePhaseTargets } from '../useDiary';
+import { CopyDaysSheet } from './CopyDaysSheet';
 import { MacroStats } from './MacroStats';
 import { NutritionLabel } from './NutritionLabel';
 import { OffCredit } from './OffCredit';
@@ -65,12 +73,13 @@ type Draft = { amount: string; unit: UnitKey; meal: Meal };
 /**
  * One food, or one logged entry, the way a food diary opens it: its name, the amount (in
  * servings or grams) and Save, its calories and macros as shares of the day's targets, and its
- * nutrition label. An entry can change its amount and its meal, or go (held); a quick add keeps
- * the numbers it was typed with, which its own sheet edits. A food's label is edited where it
- * lives: the lifter's own food on its form, a catalogue or packaged food only as a copy — the USDA
- * rows and the Open Food Facts products stay as published. A packaged food (scanned) shows its
- * brand above its name and the credit its licence asks for. A full-height sheet, so over the add
- * sheet the search stays where it was.
+ * nutrition label. An entry can change its amount and its meal, be copied to other days, or go
+ * (held); a quick add keeps the numbers it was typed with, which its own sheet edits. A food can
+ * be starred (it then leads the add sheet's History). A food's label is edited where it lives:
+ * the lifter's own food on its form, a recipe's in the recipe, a catalogue or packaged food only
+ * as a copy — the USDA rows and the Open Food Facts products stay as published. A packaged food
+ * (scanned) shows its brand above its name and the credit its licence asks for. A full-height
+ * sheet, so over the add sheet the search stays where it was.
  */
 export const FoodDetailSheet = ({ target, onClose, ...props }: Props) => {
   const openKey = useOpenKey(target != null);
@@ -96,7 +105,10 @@ const DetailForm = ({
   const t = useT();
   const { locale } = useI18n();
   const targets = usePhaseTargets(userId);
+  const { brand, muted } = useTheme();
   const [editingNumbers, setEditingNumbers] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const copyToDays = useCopyToDays(userId);
 
   const entry = target.kind === 'entry' ? target.entry : null;
   const foodId = target.kind === 'food' ? target.food.id : (entry?.foodId ?? null);
@@ -115,6 +127,13 @@ const DetailForm = ({
           : own[0]
             ? fromCustom(own[0])
             : null;
+  // The star and the recipe behind an own food. Deps: the food resolves with its query.
+  const starKey = food?.id ?? '';
+  const { data: star } = useLiveQuery(favoriteQuery(userId, starKey), [userId, starKey]);
+  const starred = star.length > 0;
+  const recipeKey = food?.source === 'custom' ? food.id : '';
+  const { data: recipe } = useLiveQuery(recipeForFoodQuery(userId, recipeKey), [userId, recipeKey]);
+  const recipeId = recipe[0]?.id ?? null;
   // A quick add (no weight) keeps the numbers it was typed with: nothing to scale.
   const weighed = target.kind === 'food' || entry?.grams != null;
   const basis =
@@ -209,21 +228,46 @@ const DetailForm = ({
   const extras = basis ? (food?.extras ?? null) : null;
   const source = catalog
     ? t(`food.category.${catalog.category}`)
-    : food?.source === 'custom'
-      ? t('foodLog.myFood')
-      : food?.source === 'packaged'
-        ? // The brand above the name, as a package prints it.
-          (food.brand ?? t('barcode.packaged'))
-        : entry && !weighed
-          ? t('diary.quickAdd')
-          : null;
+    : recipeId
+      ? t('recipe.source')
+      : food?.source === 'custom'
+        ? t('foodLog.myFood')
+        : food?.source === 'packaged'
+          ? // The brand above the name, as a package prints it.
+            (food.brand ?? t('barcode.packaged'))
+          : entry && !weighed
+            ? t('diary.quickAdd')
+            : null;
+
+  const toggleStar = () => {
+    if (!food) return;
+    setFavorite(userId, food.id, !starred);
+    haptic('tick');
+    announce(starred ? t('foodFav.removed') : t('foodFav.added'));
+  };
   const mealName = t(`diary.meal.${target.kind === 'food' ? hostMeal : meal}`);
 
   return (
     <>
       <SheetForm>
         {source ? <Text className="text-sm text-ink-400">{source}</Text> : null}
-        <Text className="mt-0.5 text-2xl font-sans-bold text-ink-50">{title}</Text>
+        <View className="mt-0.5 flex-row items-start">
+          <Text className="min-w-0 flex-1 pr-2 text-2xl font-sans-bold text-ink-50">{title}</Text>
+          {food ? (
+            <IconButton
+              tone="ghost"
+              icon={
+                starred ? (
+                  <StarIcon color={brand} size={22} />
+                ) : (
+                  <StarOutlineIcon color={muted} size={22} />
+                )
+              }
+              onPress={toggleStar}
+              accessibilityLabel={starred ? t('foodFav.remove') : t('foodFav.add')}
+            />
+          ) : null}
+        </View>
 
         {basis ? (
           <View className="mt-5">
@@ -322,6 +366,16 @@ const DetailForm = ({
             disabled={!form.canSave}
             onPress={() => form.submit()}
           />
+          {entry ? (
+            <View className="mt-2">
+              <Button
+                label={t('foodCopy.action')}
+                variant="secondary"
+                fullWidth
+                onPress={() => setCopying(true)}
+              />
+            </View>
+          ) : null}
         </View>
 
         <MacroStats className="mt-6" macros={totals} targets={targets} />
@@ -341,19 +395,29 @@ const DetailForm = ({
           <View className="mt-6">
             <Text className={ITEM_TITLE}>{t('foodLog.accurate')}</Text>
             <Text className={`mb-2 mt-0.5 ${LEAD_TEXT}`}>
-              {food.source === 'custom'
-                ? t('foodLog.accurateMine')
-                : food.source === 'packaged'
-                  ? t('barcode.accurate')
-                  : t('foodLog.accurateCatalog')}
+              {recipeId
+                ? t('recipe.accurate')
+                : food.source === 'custom'
+                  ? t('foodLog.accurateMine')
+                  : food.source === 'packaged'
+                    ? t('barcode.accurate')
+                    : t('foodLog.accurateCatalog')}
             </Text>
             <TextLink
-              label={food.source === 'custom' ? t('foodLog.editFood') : t('foodLog.copyFood')}
+              label={
+                recipeId
+                  ? t('recipe.edit')
+                  : food.source === 'custom'
+                    ? t('foodLog.editFood')
+                    : t('foodLog.copyFood')
+              }
               onPress={() =>
                 onLeave(
-                  food.source === 'custom'
-                    ? { pathname: '/food/new', params: { id: food.id } }
-                    : { pathname: '/food/new', params: { from: food.id } },
+                  recipeId
+                    ? { pathname: '/food/recipe/[id]', params: { id: recipeId } }
+                    : food.source === 'custom'
+                      ? { pathname: '/food/new', params: { id: food.id } }
+                      : { pathname: '/food/new', params: { from: food.id } },
                 )
               }
             />
@@ -383,6 +447,21 @@ const DetailForm = ({
       </SheetForm>
 
       {/* Beside the form, not in its scroll: a sheet over this one (`DayDetailSheet`'s share). */}
+      {entry ? (
+        <CopyDaysSheet
+          visible={copying}
+          onClose={() => setCopying(false)}
+          from={entry.date}
+          lead={t('foodCopy.leadEntry', {
+            food: title,
+            meal: t(`diary.meal.${mealOf(entry.meal)}`),
+          })}
+          onCopy={(days) => {
+            copyToDays([entry], days);
+            setCopying(false);
+          }}
+        />
+      ) : null}
       {entry && !weighed ? (
         <QuickAddSheet
           visible={editingNumbers}

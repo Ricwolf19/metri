@@ -1,6 +1,12 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, PlusIcon } from '@/components/icons';
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  PlusIcon,
+  StarIcon,
+} from '@/components/icons';
 import { CARD_SLICE } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
@@ -25,6 +31,8 @@ type Props = {
   onLog: () => void;
   /** Just logged: the + reads as a check for a moment. */
   logged: boolean;
+  /** Starred: a star before its name (History lists the favorites first). */
+  favorite?: boolean;
   index: number;
   count: number;
 };
@@ -53,6 +61,7 @@ export const FoodRow = ({
   onOpen,
   onLog,
   logged,
+  favorite = false,
   index,
   count,
 }: Props) => {
@@ -72,7 +81,9 @@ export const FoodRow = ({
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"
-        accessibilityLabel={`${food.name}, ${amount}, ${energy}`}
+        accessibilityLabel={[favorite ? t('foodFav.marker') : null, food.name, amount, energy]
+          .filter(Boolean)
+          .join(', ')}
         accessibilityActions={[
           { name: 'activate' },
           { name: 'log', label: logLabel },
@@ -89,13 +100,20 @@ export const FoodRow = ({
         ].join(' ')}
       >
         <View className="min-w-0 flex-1 pr-3">
-          <Text className="text-base text-ink-50" numberOfLines={2}>
-            {title.name}
-            {title.variant ? <Text className="text-ink-400"> ({title.variant})</Text> : null}
-            {food.source === 'custom' ? (
-              <Text className="text-ink-400"> · {t('diary.mine')}</Text>
+          <View className="flex-row items-start">
+            {favorite ? (
+              <View className="mr-1.5 mt-1">
+                <StarIcon color={brand} size={14} />
+              </View>
             ) : null}
-          </Text>
+            <Text className="shrink text-base text-ink-50" numberOfLines={2}>
+              {title.name}
+              {title.variant ? <Text className="text-ink-400"> ({title.variant})</Text> : null}
+              {food.source === 'custom' ? (
+                <Text className="text-ink-400"> · {t('diary.mine')}</Text>
+              ) : null}
+            </Text>
+          </View>
           <View className="mt-1 flex-row flex-wrap items-center">
             <Pressable
               onPress={canCycle ? onCycle : undefined}

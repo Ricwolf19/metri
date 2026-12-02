@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import type { FoodLog } from '@/db/schema';
+import { addDays } from '@/features/body/weekly';
+import { localDateKey } from '@/features/training/dates';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
@@ -19,8 +21,11 @@ jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', ()
 );
 let mockGoal: { targetKcal: number; proteinG: number; carbsG: number; fatG: number }[] = [];
 let mockOwn: object[] = [];
+let mockReads: Record<string, object[]> = {};
 jest.mock('@/db/useLiveQuery', () => ({
-  useLiveQuery: (query: string) => ({ data: query === 'goal' ? mockGoal : mockOwn }),
+  useLiveQuery: (query: string) => ({
+    data: query === 'goal' ? mockGoal : query === 'own' ? mockOwn : (mockReads[query] ?? []),
+  }),
 }));
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
@@ -31,11 +36,20 @@ jest.mock('../food-log.repo', () => ({
   updateEntry: (...args: unknown[]) => mockUpdate(...args),
   deleteEntry: (...args: unknown[]) => mockDelete(...args),
 }));
-jest.mock('@/lib/announce', () => ({ announce: () => {} }));
+const mockAnnounce = jest.fn();
+jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
 // The bundled Open Food Facts extract, cut down to a carton of milk that states no fiber.
 jest.mock('../packaged.data', () => ({
   packagedRows: () => ['7501055300846|Leche entera|Lala|1 l|250|ml|62|3.1|4.8|3.3'],
 }));
+const mockSetFavorite = jest.fn();
+jest.mock('../favorites.repo', () => ({
+  favoriteQuery: () => 'star',
+  setFavorite: (...args: unknown[]) => mockSetFavorite(...args),
+}));
+jest.mock('../recipes.repo', () => ({ recipeForFoodQuery: () => 'recipeFor' }));
+const mockCopy = jest.fn();
+jest.mock('../useCopyToDays', () => ({ useCopyToDays: () => mockCopy }));
 
 const RICE = fromCatalog(
   FOODS.find((f) => f.id === 'rice-white-cooked')!,
@@ -80,6 +94,7 @@ describe('FoodDetailSheet', () => {
     jest.clearAllMocks();
     mockGoal = [{ targetKcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 }];
     mockOwn = [];
+    mockReads = {};
   });
 
   describe('a food about to be logged', () => {
@@ -271,6 +286,47 @@ describe('FoodDetailSheet', () => {
       expect(onLeave).toHaveBeenCalledWith({
         pathname: '/food/new',
         params: { from: 'off:7501055300846' },
+      });
+    });
+  });
+
+  describe("the diary's shortcuts", () => {
+    it('stars a food and unstars it, saying so', async () => {
+      await open({ kind: 'food', food: RICE, grams: 158 });
+      await fireEvent.press(screen.getByRole('button', { name: 'Add to favorites' }));
+      expect(mockSetFavorite).toHaveBeenCalledWith('u-1', 'rice-white-cooked', true);
+      expect(mockAnnounce).toHaveBeenCalledWith('Added to favorites.');
+    });
+
+    it('reads a starred food as one to unstar', async () => {
+      mockReads = { star: [{ id: 's-1' }] };
+      await open({ kind: 'entry', entry: entry() });
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove from favorites' }));
+      expect(mockSetFavorite).toHaveBeenCalledWith('u-1', 'rice-white-cooked', false);
+    });
+
+    it('copies an entry to the next day, as it was logged', async () => {
+      const today = localDateKey();
+      const logged = entry({ date: today });
+      await open({ kind: 'entry', entry: logged });
+      await fireEvent.press(screen.getByRole('button', { name: 'Copy to other days' }));
+      expect(
+        screen.getByText('White rice, cooked goes into Lunch on every day you pick.'),
+      ).toBeTruthy();
+      // The day after starts picked; the button names it.
+      await fireEvent.press(screen.getByRole('button', { name: /^Copy to \d/ }));
+      expect(mockCopy).toHaveBeenCalledWith([logged], [addDays(today, 1)]);
+    });
+
+    it("sends a recipe's food to its recipe, never to the plain food form", async () => {
+      mockReads = { recipeFor: [{ id: 'r-1' }] };
+      const tinga = { ...RICE, id: 'own-9', name: 'Tinga', source: 'custom' as const };
+      await open({ kind: 'food', food: tinga, grams: 200 });
+      expect(screen.getByText('My recipe')).toBeTruthy();
+      await fireEvent.press(screen.getByText('Edit the recipe'));
+      expect(onLeave).toHaveBeenCalledWith({
+        pathname: '/food/recipe/[id]',
+        params: { id: 'r-1' },
       });
     });
   });

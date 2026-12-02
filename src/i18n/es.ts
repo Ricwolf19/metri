@@ -2640,7 +2640,6 @@ export const es: Record<TranslationKey, string> = {
   'foodLine.remove': 'Quitar {food}',
   'foodLine.grams': 'Gramos de {food}',
   'foodLine.noWeight': 'Registro rápido · {kcal} kcal',
-  'foodPick.title': 'Agregar un alimento',
   'foodPick.grams': 'Gramos',
   'foodPick.gramsHint': 'Peso en crudo, como entra a la olla.',
   'foodPick.add': 'Agregar',

@@ -48,6 +48,15 @@ export const recipeQuery = (userId: string, id: string) =>
     .where(and(eq(recipes.userId, userId), eq(recipes.id, id)))
     .limit(1);
 
+/** Live query: the recipe an own food is logged for, as at most one row (the food detail's
+ * "Edit the recipe"). */
+export const recipeForFoodQuery = (userId: string, foodId: string) =>
+  db
+    .select({ id: recipes.id })
+    .from(recipes)
+    .where(and(eq(recipes.userId, userId), eq(recipes.foodId, foodId)))
+    .limit(1);
+
 /** Live query: one recipe's ingredients, in their order. */
 export const recipeItemsQuery = (userId: string, recipeId: string) =>
   db

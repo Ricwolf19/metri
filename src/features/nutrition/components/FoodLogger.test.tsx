@@ -23,26 +23,64 @@ jest.mock('expo-router', () => {
     useRouter: () => ({ back: () => {}, push: () => {} }),
   };
 });
-// The picker's reads are stubbed: the phase's targets, the lifter's own foods, the history.
+// The picker's reads are stubbed: the phase's targets, the lifter's own foods, the history,
+// the stars, the recipes and the saved meals.
 let mockGoal: { targetKcal: number; proteinG: number; carbsG: number; fatG: number }[] = [];
+let mockReads: Record<string, object[]> = {};
 jest.mock('@/db/useLiveQuery', () => ({
-  useLiveQuery: (query: string) => ({ data: query === 'goal' ? mockGoal : [] }),
+  useLiveQuery: (query: string) => ({
+    data: query === 'goal' ? mockGoal : (mockReads[query] ?? []),
+  }),
 }));
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
 let mockRecent: { foodId: string; grams: number }[] = [];
 const mockAdd = jest.fn();
+const mockAddMeal = jest.fn();
 jest.mock('../food-log.repo', () => ({
   customFoodsQuery: () => 'custom',
   customFoodQuery: () => 'own',
   recentFoodIds: () => mockRecent,
   addEntry: (...args: unknown[]) => mockAdd(...args),
+  addMealEntries: (...args: unknown[]) => mockAddMeal(...args),
   updateEntry: () => {},
   deleteEntry: () => {},
 }));
 // The staples only: five thousand FNDDS rows would all render in a list Jest never lays out
 // (the search over them is `catalog.test.ts`'s).
 jest.mock('../fndds.data', () => ({ fnddsRows: () => [] }));
+jest.mock('../favorites.repo', () => ({
+  favoritesQuery: () => 'stars',
+  favoriteQuery: () => 'star',
+  setFavorite: () => {},
+}));
+jest.mock('../recipes.repo', () => ({
+  recipesQuery: () => 'recipes',
+  recipeForFoodQuery: () => 'recipeFor',
+}));
+jest.mock('../saved-meals.repo', () => ({
+  savedMealsQuery: () => 'saved',
+  savedMealItemsQuery: () => 'savedItems',
+  lineOf: ({
+    foodId,
+    name,
+    grams,
+    kcal,
+    proteinG,
+    carbsG,
+    fatG,
+    fiberG,
+  }: Record<string, unknown>) => ({
+    foodId,
+    name,
+    grams,
+    kcal,
+    proteinG,
+    carbsG,
+    fatG,
+    fiberG,
+  }),
+}));
 const mockAnnounce = jest.fn();
 jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
 // The bundled Open Food Facts extract, cut down to one product.
@@ -66,12 +104,27 @@ const render = () =>
     />,
   );
 
+const OWN = (id: string, name: string) => ({
+  id,
+  userId: 'u-1',
+  name,
+  kcal: 120,
+  proteinG: 10,
+  carbsG: 5,
+  fatG: 6,
+  fiberG: 1,
+  servingG: 200,
+  createdAt: new Date(0),
+  updatedAt: new Date(0),
+});
+
 describe('FoodLogger', () => {
   beforeEach(() => {
     settings.setLocale('en');
     jest.clearAllMocks();
     mockGoal = [PHASE];
     mockRecent = [{ foodId: 'rice-white-cooked', grams: 200 }];
+    mockReads = {};
   });
 
   it('lists what was logged before, at the amount it was, with its share of the target', async () => {
@@ -192,5 +245,95 @@ describe('FoodLogger', () => {
     await render();
     expect(screen.getByText('Pan Bimbo cero')).toBeTruthy();
     expect(screen.getByText('1 serving (55.5 g)')).toBeTruthy();
+  });
+
+  it('lists the favorites first, starred, and each food once', async () => {
+    mockReads = { stars: [{ foodId: 'banana' }, { foodId: 'rice-white-cooked' }] };
+    await render();
+    const rows = screen.getAllByRole('button', { name: /^Favorite, / });
+    expect(rows).toHaveLength(2);
+    expect(rows[0].props.accessibilityLabel).toMatch(/^Favorite, Banana/);
+    // Rice is a favorite AND in the history: once, at the amount it was last logged.
+    expect(screen.getAllByText('White rice (cooked)')).toHaveLength(1);
+    expect(screen.getByText('200 g')).toBeTruthy();
+  });
+
+  it("logs a saved meal's every food from My foods, and opens it from its row", async () => {
+    mockReads = {
+      saved: [{ id: 'm-1', userId: 'u-1', name: 'Usual breakfast' }],
+      savedItems: [
+        {
+          savedMealId: 'm-1',
+          foodId: null,
+          name: 'Coffee',
+          grams: null,
+          kcal: 5,
+          proteinG: 0,
+          carbsG: 0,
+          fatG: 0,
+          fiberG: 0,
+        },
+        {
+          savedMealId: 'm-1',
+          foodId: 'oats-raw',
+          name: 'Oats',
+          grams: 60,
+          kcal: 228,
+          proteinG: 10,
+          carbsG: 40,
+          fatG: 4,
+          fiberG: 6,
+        },
+      ],
+    };
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Meals' }));
+    expect(screen.getByText('Usual breakfast')).toBeTruthy();
+    expect(screen.getByText('2 foods · 233 kcal · 12% of your target')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add Usual breakfast to Lunch' }));
+    expect(mockAddMeal).toHaveBeenCalledWith('u-1', {
+      date: '2026-12-02',
+      meal: 'lunch',
+      items: [
+        expect.objectContaining({ name: 'Coffee' }),
+        expect.objectContaining({ name: 'Oats' }),
+      ],
+    });
+    expect(mockAnnounce).toHaveBeenCalledWith('Added to Lunch.');
+
+    await fireEvent.press(screen.getByText('Usual breakfast'));
+    expect(mockLeave).toHaveBeenCalledWith({
+      pathname: '/food/saved/[id]',
+      params: { id: 'm-1', date: '2026-12-02', meal: 'lunch' },
+    });
+  });
+
+  it("keeps a recipe's food under Recipes, apart from the lifter's own foods", async () => {
+    mockReads = {
+      custom: [OWN('f-bar', 'Protein bar'), OWN('f-tinga', 'Chicken tinga')],
+      recipes: [{ id: 'r-1', foodId: 'f-tinga', name: 'Chicken tinga' }],
+    };
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    expect(screen.getByText(/Protein bar/)).toBeTruthy();
+    expect(screen.queryByText(/Chicken tinga/)).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Recipes' }));
+    expect(screen.getByText(/Chicken tinga/)).toBeTruthy();
+    expect(screen.queryByText(/Protein bar/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'New recipe' }));
+    expect(mockLeave).toHaveBeenCalledWith({
+      pathname: '/food/recipe/[id]',
+      params: { id: 'new' },
+    });
+  });
+
+  it('says where saved meals come from while there are none', async () => {
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: 'My foods' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Meals' }));
+    expect(screen.getByText(/Meals you save from the diary show up here/)).toBeTruthy();
   });
 });

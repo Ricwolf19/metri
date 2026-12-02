@@ -8,7 +8,7 @@ import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 
 import { scale } from '../diary';
-import { addEntry } from '../food-log.repo';
+import { addEntry, addMealEntries } from '../food-log.repo';
 import type { Food } from '../foods';
 import { usePhaseTargets } from '../useDiary';
 import { FoodDetailSheet, type DetailTarget } from './FoodDetailSheet';
@@ -111,6 +111,14 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
         actions={actions}
         onOpen={(food, grams) => setDetail({ kind: 'food', food, grams })}
         onLog={log}
+        onLogMeal={(items) => {
+          // A saved meal lands as its foods, each its own entry to change or drop later.
+          addMealEntries(userId, { date, meal, items: [...items] });
+          haptic('confirm');
+          announce(t('foodLog.addedTo', { meal: mealName }));
+        }}
+        onOpenMeal={(id) => leave({ pathname: '/food/saved/[id]', params: { id, date, meal } })}
+        onNewRecipe={() => leave({ pathname: '/food/recipe/[id]', params: { id: 'new' } })}
         inSheet={inSheet}
       />
       <FoodDetailSheet

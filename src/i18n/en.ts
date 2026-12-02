@@ -2598,7 +2598,6 @@ export const en = {
   'foodLine.remove': 'Remove {food}',
   'foodLine.grams': 'Grams of {food}',
   'foodLine.noWeight': 'Quick add · {kcal} kcal',
-  'foodPick.title': 'Add a food',
   'foodPick.grams': 'Grams',
   'foodPick.gramsHint': 'Raw weight, as it goes into the pot.',
   'foodPick.add': 'Add',
