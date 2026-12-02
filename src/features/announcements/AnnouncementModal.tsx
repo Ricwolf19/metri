@@ -56,7 +56,7 @@ export const AnnouncementModal = () => {
           <Text className="mt-5 text-center text-2xl font-sans-bold text-ink-50">
             {t(current.titleKey)}
           </Text>
-          <Text className="mt-3 text-center text-base leading-7 text-ink-300">
+          <Text className="mt-3 text-center text-base leading-7 text-ink-200">
             {t(current.bodyKey)}
           </Text>
         </View>

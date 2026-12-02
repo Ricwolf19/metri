@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { DownloadIcon, FlaskIcon, GithubIcon, MailIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
+import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
 import { SYNC_PAUSED } from '@/features/sync/paused';
 import { useRouter } from 'expo-router';
@@ -14,7 +15,7 @@ import { useTheme } from '@/theme/theme-context';
 const Bullet = ({ text }: { text: string }) => (
   <View className="flex-row items-start gap-3">
     <View className="mt-2 h-1.5 w-1.5 rounded-full bg-brand" />
-    <Text className="flex-1 text-sm leading-6 text-ink-300">{text}</Text>
+    <Text className={`flex-1 ${BODY_TEXT}`}>{text}</Text>
   </View>
 );
 
@@ -23,7 +24,7 @@ const Step = ({ n, text }: { n: number; text: string }) => (
     <View className="mt-0.5 h-6 w-6 items-center justify-center rounded-full bg-brand/15">
       <Text className="font-mono-medium text-xs text-brand">{n}</Text>
     </View>
-    <Text className="flex-1 text-sm leading-6 text-ink-300">{text}</Text>
+    <Text className={`flex-1 ${BODY_TEXT}`}>{text}</Text>
   </View>
 );
 
@@ -73,9 +74,7 @@ const Beta = () => {
           className="mt-1.5"
           onPress={() => openExternal(downloadPageUrl(locale))}
         />
-        <Text className="mt-2 text-center text-sm leading-6 text-ink-300">
-          {t('beta.introBody')}
-        </Text>
+        <Text className={`mt-2 text-center ${BODY_TEXT}`}>{t('beta.introBody')}</Text>
       </Card>
 
       {/* Automatic vs manual updates */}
@@ -92,7 +91,7 @@ const Beta = () => {
         <Step n={2} text={t('beta.installStep2')} />
         <Step n={3} text={t('beta.installStep3')} />
         <Step n={4} text={t('beta.installStep4')} />
-        <Text className="border-t border-ink-600 pt-4 text-xs leading-5 text-ink-400">
+        <Text className={`border-t border-ink-600 pt-4 ${HINT_TEXT}`}>
           {t(SYNC_PAUSED ? 'beta.installNotePaused' : 'beta.installNote')}
         </Text>
       </Card>
@@ -120,7 +119,7 @@ const Beta = () => {
             {t('beta.notifyTitle')}
           </Text>
         </View>
-        <Text className="mt-1.5 text-sm leading-6 text-ink-300">{t('beta.notifyBody')}</Text>
+        <Text className={`mt-1.5 ${BODY_TEXT}`}>{t('beta.notifyBody')}</Text>
       </Card>
     </Screen>
   );

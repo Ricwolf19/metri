@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { LockIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Screen } from '@/components/ui';
+import { LEAD_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -54,7 +55,7 @@ export const LockGate = ({
         <Text className="mt-4 text-center text-lg font-sans-semibold text-ink-50">
           {t(section === 'photos' ? 'lock.photosTitle' : 'lock.settingsTitle')}
         </Text>
-        <Text className="mt-1 text-center text-sm leading-5 text-ink-400">{t('lock.body')}</Text>
+        <Text className={`mt-1 text-center ${LEAD_TEXT}`}>{t('lock.body')}</Text>
         <View className="mt-6 w-full">
           <Button label={t('lock.unlock')} variant="brand" onPress={unlock} />
         </View>

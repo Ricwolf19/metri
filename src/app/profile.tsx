@@ -24,6 +24,7 @@ import {
   TextLink,
   type SelectItem,
 } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, ITEM_TITLE } from '@/components/ui/typography';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { PrivacyLockCard } from '@/features/app-lock/PrivacyLockCard';
 import { useAuth } from '@/features/auth/auth-context';
@@ -60,8 +61,8 @@ const NUMBER_SAMPLE = 1234.5;
 const MetricRow = ({ label, value }: { label: string; value: string }) => {
   return (
     <View className="flex-row items-center justify-between py-2">
-      <Text className="shrink pr-3 text-sm text-ink-400">{label}</Text>
-      <Text className="shrink text-right text-sm font-sans-medium text-ink-100">{value}</Text>
+      <Text className="shrink pr-3 text-sm text-ink-300">{label}</Text>
+      <Text className="shrink text-right text-sm font-sans-medium text-ink-50">{value}</Text>
     </View>
   );
 };
@@ -197,7 +198,7 @@ const ProfileContent = () => {
         <Text className="mt-3 text-xl font-sans-bold text-ink-50">
           {typedName || user.displayName || user.email || t('plan.tier.local')}
         </Text>
-        <Text className="mb-3 text-sm text-ink-400">{user.email ?? t('profile.localAccount')}</Text>
+        <Text className="mb-3 text-sm text-ink-300">{user.email ?? t('profile.localAccount')}</Text>
         <View className="flex-row items-center gap-2">
           <RoleBadge role={user.role} />
           {isPremium ? (
@@ -218,10 +219,10 @@ const ProfileContent = () => {
             <StarIcon color="#08090d" size={20} />
           </View>
           <View className="flex-1 pr-2">
-            <Text className="text-base font-sans-semibold text-ink-50">
+            <Text className={CARD_TITLE}>
               {t('plan.currentTier', { tier: t(`plan.tier.${tier}`) })}
             </Text>
-            <Text className="mt-0.5 text-sm text-ink-400">{t('premium.upsellSub')}</Text>
+            <Text className="mt-0.5 text-sm text-ink-300">{t('premium.upsellSub')}</Text>
           </View>
           <ChevronRightIcon color={brand} />
         </Card>
@@ -233,7 +234,7 @@ const ProfileContent = () => {
           and the menu's Sync row are the status surface. While it is paused for maintenance
           (`paused.ts`) the line says so instead. */}
       {isPremium ? (
-        <Text className="mt-4 text-center text-xs text-ink-400">
+        <Text className="mt-4 text-center text-xs text-ink-300">
           {t(SYNC_PAUSED ? 'sync.pausedNote' : 'sync.autoHint')}
         </Text>
       ) : null}
@@ -276,7 +277,7 @@ const ProfileContent = () => {
         <>
           <SectionLabel label={t('profile.security')} />
           <Card>
-            <Text className="text-sm leading-6 text-ink-300">{t('profile.passwordWeb')}</Text>
+            <Text className={BODY_TEXT}>{t('profile.passwordWeb')}</Text>
             <TextLink
               label="metri.info"
               size="base"
@@ -293,7 +294,7 @@ const ProfileContent = () => {
       {/* Feedback — ideas & bug reports straight to the team (beta lifeline). */}
       <SectionLabel label={t('faq.feedbackTitle')} />
       <Card>
-        <Text className="text-sm leading-6 text-ink-300">{t('faq.feedbackBody')}</Text>
+        <Text className={BODY_TEXT}>{t('faq.feedbackBody')}</Text>
         <View className="mt-4">
           <Button
             label={t('faq.feedbackCta')}
@@ -317,8 +318,8 @@ const ProfileContent = () => {
         {isLocalOnly ? null : (
           <View className="mt-4 flex-row items-center gap-4 border-t border-ink-600 pt-4">
             <View className="flex-1">
-              <Text className="text-sm font-sans-medium text-ink-100">{t('release.emails')}</Text>
-              <Text className="mt-0.5 text-[11px] leading-4 text-ink-500">
+              <Text className="text-sm font-sans-medium text-ink-50">{t('release.emails')}</Text>
+              <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
                 {t('release.emailsHint')}
               </Text>
             </View>
@@ -349,21 +350,17 @@ const ProfileContent = () => {
           key the workout screen's toggle writes. */}
       <SectionLabel label={t('profile.units')} />
       <Card>
-        <Text className="mb-2 text-sm font-sans-semibold text-ink-100">
-          {t('profile.unitsGlobal')}
-        </Text>
+        <Text className={`mb-2 ${ITEM_TITLE}`}>{t('profile.unitsGlobal')}</Text>
         <SegmentedControl segments={UNIT_SEGMENTS} value={units} onChange={onUnitsChange} />
-        <Text className="mt-2 text-[11px] leading-4 text-ink-500">{t('profile.unitsHint')}</Text>
+        <Text className="mt-2 text-[11px] leading-4 text-ink-300">{t('profile.unitsHint')}</Text>
         <View className="my-4 h-px bg-ink-700" />
-        <Text className="mb-2 text-sm font-sans-semibold text-ink-100">
-          {t('profile.unitsEquipment')}
-        </Text>
+        <Text className={`mb-2 ${ITEM_TITLE}`}>{t('profile.unitsEquipment')}</Text>
         <SegmentedControl
           segments={UNIT_SEGMENTS}
           value={equipment.units}
           onChange={onEquipmentUnitsChange}
         />
-        <Text className="mt-2 text-[11px] leading-4 text-ink-500">
+        <Text className="mt-2 text-[11px] leading-4 text-ink-300">
           {t('profile.unitsEquipmentHint')}
         </Text>
       </Card>
@@ -373,8 +370,8 @@ const ProfileContent = () => {
       <Card>
         <View className="flex-row items-center gap-4">
           <View className="flex-1">
-            <Text className="text-sm font-sans-medium text-ink-100">{t('profile.setPrefill')}</Text>
-            <Text className="mt-0.5 text-[11px] leading-4 text-ink-500">
+            <Text className="text-sm font-sans-medium text-ink-50">{t('profile.setPrefill')}</Text>
+            <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
               {t('profile.setPrefillHint')}
             </Text>
           </View>
@@ -437,7 +434,7 @@ const ProfileContent = () => {
             ) : null}
           </>
         ) : (
-          <Text className="text-sm text-ink-400">{t('profile.noMetricsSaved')}</Text>
+          <Text className="text-sm text-ink-300">{t('profile.noMetricsSaved')}</Text>
         )}
         <View className="mt-4">
           <Button

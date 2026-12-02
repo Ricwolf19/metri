@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, Screen, SectionLabel, Stepper, SwitchRow } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
 import { TrainingCalendarCard } from '@/features/calendar/TrainingCalendarCard';
 import {
   EVENT_GROUPS,
@@ -61,7 +61,7 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
     switch (event.tuning) {
       case 'daily-random':
         return (
-          <Text className="text-xs leading-5 text-ink-400">
+          <Text className={HINT_TEXT}>
             {t('notifEvent.tipsWindow', {
               from: formatClockTime(TIP_WINDOW.from, clock),
               to: formatClockTime(TIP_WINDOW.to, clock),
@@ -99,7 +99,7 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
               />
             </View>
             {times > 1 ? (
-              <Text className="mt-2 text-xs leading-5 text-ink-400">
+              <Text className={`mt-2 ${HINT_TEXT}`}>
                 {t('notifEvent.monthDays', { days: monthDaysOf(cfg).join(listSeparator(style)) })}
               </Text>
             ) : null}

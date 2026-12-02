@@ -50,11 +50,11 @@ export const PremiumIntroModal = () => {
           <Text className="mt-5 text-center text-2xl font-sans-bold text-ink-50">
             {t('premium.introTitle')}
           </Text>
-          <Text className="mt-3 text-center text-base leading-7 text-ink-300">
+          <Text className="mt-3 text-center text-base leading-7 text-ink-200">
             {t('premium.introBody')}
           </Text>
           {SYNC_PAUSED ? (
-            <Text className="mt-3 text-center text-sm leading-6 text-ink-400">
+            <Text className="mt-3 text-center text-sm leading-6 text-ink-300">
               {t('sync.pausedNote')}
             </Text>
           ) : null}

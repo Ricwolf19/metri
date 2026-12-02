@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { BlockingOverlay, Button, Card } from '@/components/ui';
+import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useShareExport } from '@/lib/file-transfer';
 import { useBlockingTask } from '@/lib/useBlockingTask';
@@ -35,12 +36,12 @@ export const DataCard = ({ userId }: { userId: string }) => {
 
   return (
     <Card>
-      <Text className="text-sm leading-6 text-ink-300">{t('plan.dataBody')}</Text>
+      <Text className={BODY_TEXT}>{t('plan.dataBody')}</Text>
       <View className="mt-4 gap-2">
         <Button label={t('premium.exportCta')} variant="brand" onPress={onExport} />
         <Button label={t('plan.importPick')} variant="secondary" onPress={() => void onImport()} />
       </View>
-      <Text className="mt-3 text-xs leading-5 text-ink-500">{t('plan.dataModules')}</Text>
+      <Text className={`mt-3 ${HINT_TEXT}`}>{t('plan.dataModules')}</Text>
       <BlockingOverlay
         visible={blocking.busy !== null}
         label={blocking.busy === 'exporting' ? t('plan.exporting') : t('plan.importing')}

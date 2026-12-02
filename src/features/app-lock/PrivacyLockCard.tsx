@@ -23,8 +23,8 @@ const LockRow = ({ section, available }: { section: LockSection; available: bool
   return (
     <View className="flex-row items-center gap-4">
       <View className="min-w-0 flex-1">
-        <Text className="text-sm font-sans-medium text-ink-100">{t(COPY[section].label)}</Text>
-        <Text className="mt-0.5 text-[11px] leading-4 text-ink-500">{t(COPY[section].hint)}</Text>
+        <Text className="text-sm font-sans-medium text-ink-50">{t(COPY[section].label)}</Text>
+        <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">{t(COPY[section].hint)}</Text>
       </View>
       <Switch
         value={on}

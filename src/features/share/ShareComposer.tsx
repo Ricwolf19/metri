@@ -135,7 +135,7 @@ export const ShareComposer = ({ data }: { data: SessionShareData }) => {
               disabled={look === 'sticker'}
             />
             {/* Two lines held (`min-h-8` = 2 × `leading-4`): a longer hint never resizes the sheet. */}
-            <Text className="mt-1.5 min-h-8 text-xs leading-4 text-ink-400">
+            <Text className="mt-1.5 min-h-8 text-xs leading-4 text-ink-300">
               {look === 'sticker' ? t('share.stickerHint') : t(`share.formatHint.${format}`)}
             </Text>
           </View>
@@ -151,7 +151,7 @@ export const ShareComposer = ({ data }: { data: SessionShareData }) => {
           leftIcon={<ShareIcon color={brandContrast} size={20} />}
           onPress={() => void onShare()}
         />
-        <Text className="mt-2 text-center text-xs leading-4 text-ink-400">
+        <Text className="mt-2 text-center text-xs leading-4 text-ink-300">
           {t('share.privacy')}
         </Text>
       </View>

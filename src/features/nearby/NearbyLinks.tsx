@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { MapPinIcon } from '@/components/icons';
 import { ScrollRow } from '@/components/ui';
 import type { Surface } from '@/components/ui/edge-fade';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { openExternal } from '@/lib/open-external';
 import { useTheme } from '@/theme/theme-context';
@@ -33,10 +33,7 @@ export const NearbyLinks = ({ places, bleed, surface, className }: Props) => {
   if (!places.length) return null;
   return (
     <View className={className}>
-      <Text
-        maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        className="mb-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400"
-      >
+      <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={`mb-2 ${LABEL_TEXT}`}>
         {t('nearby.title')}
       </Text>
       <ScrollRow bleed={bleed} surface={surface}>
@@ -59,7 +56,7 @@ export const NearbyLinks = ({ places, bleed, surface, className }: Props) => {
           </Pressable>
         ))}
       </ScrollRow>
-      <Text className="mt-2 text-xs leading-5 text-ink-400">{t('nearby.note')}</Text>
+      <Text className={`mt-2 ${HINT_TEXT}`}>{t('nearby.note')}</Text>
     </View>
   );
 };

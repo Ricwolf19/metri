@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { DownloadIcon, SparksIcon, XIcon } from '@/components/icons';
 import { Button, Card, TextLink } from '@/components/ui';
+import { CARD_TITLE } from '@/components/ui/typography';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -42,10 +43,10 @@ export const UpdateCard = ({ update, onDismiss, className }: Props) => {
             )}
           </View>
           <View className="flex-1 pr-2">
-            <Text numberOfLines={1} className="text-base font-sans-semibold text-ink-50">
+            <Text numberOfLines={1} className={CARD_TITLE}>
               {ota ? t('release.readyTitle') : t('release.updateTitle')}
             </Text>
-            <Text className="mt-0.5 text-sm text-ink-400">
+            <Text className="mt-0.5 text-sm text-ink-300">
               {t(ota ? 'release.readyBody' : 'release.updateBody', { version: release.version })}
             </Text>
           </View>

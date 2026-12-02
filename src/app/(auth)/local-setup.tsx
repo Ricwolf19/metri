@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import { Button, Screen, ScreenTitle } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { TermsCheckbox } from '@/features/auth/components/TermsCheckbox';
 import { useT } from '@/i18n';
@@ -91,7 +92,7 @@ const LocalSetup = () => {
         />
 
         {/* Honest trade-off, up front: what local mode gives up. */}
-        <Text className="mt-2 text-xs leading-5 text-ink-500">{t('auth.localTradeoff')}</Text>
+        <Text className={`mt-2 ${HINT_TEXT}`}>{t('auth.localTradeoff')}</Text>
       </View>
     </Screen>
   );

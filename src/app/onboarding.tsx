@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { ControlledInput, ControlledSegmentedControl, useSaveForm } from '@/components/form';
 import { BrandLogo, Button, Screen, SegmentedControl, type Segment } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, LABEL_TEXT } from '@/components/ui/typography';
 import type { ActivityLevel, Sex } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { quizUrl } from '@/features/beta/links';
@@ -89,8 +90,8 @@ const Onboarding = () => {
       <Text className="mt-6 text-center text-2xl font-sans-bold text-ink-50">
         {t('onb.welcome')}
       </Text>
-      <Text className="mt-1 text-center text-sm text-ink-400">{t('onb.subtitle')}</Text>
-      <Text className="mb-8 mt-3 text-center font-mono-medium text-xs uppercase tracking-wider text-ink-400">
+      <Text className="mt-1 text-center text-sm text-ink-300">{t('onb.subtitle')}</Text>
+      <Text className={`mb-8 mt-3 text-center ${LABEL_TEXT}`}>
         {t('onb.step', { n: step + 1, total: STEPS })}
       </Text>
 
@@ -115,8 +116,8 @@ const Onboarding = () => {
       ) : step === 1 ? (
         <View className="gap-6">
           <View>
-            <Text className="text-base font-sans-semibold text-ink-50">{t('onb.aboutYou')}</Text>
-            <Text className="mt-0.5 text-xs text-ink-400">{t('onb.aboutYouHint')}</Text>
+            <Text className={CARD_TITLE}>{t('onb.aboutYou')}</Text>
+            <Text className="mt-0.5 text-xs text-ink-300">{t('onb.aboutYouHint')}</Text>
           </View>
 
           <ControlledSegmentedControl
@@ -175,8 +176,8 @@ const Onboarding = () => {
       ) : (
         <View className="gap-6">
           <View>
-            <Text className="text-base font-sans-semibold text-ink-50">{t('onb.quizTitle')}</Text>
-            <Text className="mt-1 text-sm leading-6 text-ink-400">{t('onb.quizBody')}</Text>
+            <Text className={CARD_TITLE}>{t('onb.quizTitle')}</Text>
+            <Text className={`mt-1 ${BODY_TEXT}`}>{t('onb.quizBody')}</Text>
           </View>
           <View className="gap-3">
             <Button

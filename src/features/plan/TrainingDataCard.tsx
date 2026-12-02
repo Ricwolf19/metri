@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { BlockingOverlay, Button, Card, ClampedText } from '@/components/ui';
+import { BODY_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useShareExport } from '@/lib/file-transfer';
 import { useBlockingTask } from '@/lib/useBlockingTask';
@@ -36,7 +37,7 @@ export const TrainingDataCard = ({ userId }: { userId: string }) => {
   return (
     <Card>
       {/* Two lines, the rest a tap away: the actions stay in reach. */}
-      <ClampedText lines={2} className="text-sm leading-6 text-ink-300">
+      <ClampedText lines={2} className={BODY_TEXT}>
         {t('trainingData.body')}
       </ClampedText>
       <View className="mt-4 gap-2">

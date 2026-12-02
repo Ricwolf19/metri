@@ -70,7 +70,7 @@ const SignIn = () => {
       <Text className="mt-6 text-center text-2xl font-sans-bold text-ink-50">
         {t('auth.welcomeBack')}
       </Text>
-      <Text className="mb-6 mt-1 text-center text-sm text-ink-400">{t('auth.signInSubtitle')}</Text>
+      <Text className="mb-6 mt-1 text-center text-sm text-ink-300">{t('auth.signInSubtitle')}</Text>
 
       <View className="gap-4">
         <ControlledInput
@@ -96,7 +96,7 @@ const SignIn = () => {
           error={error ?? undefined}
         />
 
-        <Text className="text-xs text-ink-500">{t('auth.cloudNote')}</Text>
+        <Text className="text-xs text-ink-300">{t('auth.cloudNote')}</Text>
 
         <Button variant="brand" label={t('auth.signIn')} onPress={onSubmit} loading={form.saving} />
       </View>

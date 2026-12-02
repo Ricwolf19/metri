@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Text, View } from 'react-native';
 
 import { Button, Card, useToast } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE } from '@/components/ui/typography';
 import { useI18n, useT, type Locale } from '@/i18n';
 
 type Props = {
@@ -32,10 +33,7 @@ const Step = ({ n, text, children }: StepProps) => {
         <Text className="font-mono-medium text-xs text-ink-100">{n}</Text>
       </View>
       <View className="min-w-0 flex-1 gap-3">
-        <Text
-          accessibilityLabel={t('plan.aiStep', { n, text })}
-          className="pt-0.5 text-sm leading-6 text-ink-300"
-        >
+        <Text accessibilityLabel={t('plan.aiStep', { n, text })} className={`pt-0.5 ${BODY_TEXT}`}>
           {text}
         </Text>
         {children}
@@ -67,8 +65,8 @@ export const AiPromptCard = ({ tell, bring, prompt }: Props) => {
 
   return (
     <Card>
-      <Text className="text-base font-sans-semibold text-ink-50">{t('plan.aiPromptTitle')}</Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-400">{t('plan.aiPromptLead')}</Text>
+      <Text className={CARD_TITLE}>{t('plan.aiPromptTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{t('plan.aiPromptLead')}</Text>
       <View className="mt-4 gap-4">
         <Step n={1} text={t('plan.aiStepCopy')}>
           <Button

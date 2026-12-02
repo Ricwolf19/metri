@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { CheckIcon, StarIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import type { Tier } from '@/features/auth/entitlements';
 import { DataCard } from '@/features/plan/DataCard';
@@ -35,9 +36,7 @@ const TierCard = ({ cardTier, current }: { cardTier: Tier; current: boolean }) =
   return (
     <Card className={current ? 'border-brand/40 bg-brand/10' : undefined}>
       <View className="flex-row items-center justify-between">
-        <Text className="min-w-0 flex-1 pr-3 text-base font-sans-semibold text-ink-50">
-          {t(TIER_LABEL[cardTier])}
-        </Text>
+        <Text className={`min-w-0 flex-1 pr-3 ${CARD_TITLE}`}>{t(TIER_LABEL[cardTier])}</Text>
         {current ? (
           <View className="shrink-0 rounded-full bg-brand/15 px-2.5 py-1">
             <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-brand">
@@ -50,7 +49,7 @@ const TierCard = ({ cardTier, current }: { cardTier: Tier; current: boolean }) =
         {TIER_BULLETS[cardTier].map((key) => (
           <View key={key} className="flex-row items-start gap-2">
             <CheckIcon color={brand} size={14} />
-            <Text className="flex-1 text-sm leading-5 text-ink-300">{t(key)}</Text>
+            <Text className={`flex-1 ${LEAD_TEXT}`}>{t(key)}</Text>
           </View>
         ))}
       </View>
@@ -112,18 +111,14 @@ const Plan = () => {
           <Card>
             <View className="mb-3 flex-row items-center gap-2">
               <StarIcon color={brand} size={16} />
-              <Text className="shrink text-base font-sans-semibold text-ink-50">
-                {t('premium.title')}
-              </Text>
+              <Text className={`shrink ${CARD_TITLE}`}>{t('premium.title')}</Text>
             </View>
-            <Text className="text-sm leading-6 text-ink-300">{t('premium.howBody')}</Text>
+            <Text className={BODY_TEXT}>{t('premium.howBody')}</Text>
           </Card>
         </>
       )}
 
-      <Text className="mt-6 text-center text-xs leading-5 text-ink-500">
-        {t('premium.betaBody')}
-      </Text>
+      <Text className={`mt-6 text-center ${HINT_TEXT}`}>{t('premium.betaBody')}</Text>
     </Screen>
   );
 };

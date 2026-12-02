@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Button, Card } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE } from '@/components/ui/typography';
 import type { Sex } from '@/db/schema';
 import { useBodyLog } from '@/features/body/useBodyLog';
 import { useI18n, useT } from '@/i18n';
@@ -46,8 +47,8 @@ export const BodyReportCard = ({ userId, sex }: { userId: string; sex: Sex | nul
 
   return (
     <Card>
-      <Text className="text-base font-sans-semibold text-ink-50">{t('print.bodyTitle')}</Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-400">{t('print.bodyCardBody')}</Text>
+      <Text className={CARD_TITLE}>{t('print.bodyTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{t('print.bodyCardBody')}</Text>
       <View className="mt-4">
         <Button label={t('print.bodyReport')} variant="secondary" onPress={onOpen} />
       </View>

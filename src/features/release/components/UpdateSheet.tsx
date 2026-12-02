@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Button, ScrollArea, SectionLabel, Sheet, TextLink } from '@/components/ui';
+import { BODY_TEXT } from '@/components/ui/typography';
 import { DocMarkdown } from '@/features/docs/DocMarkdown';
 import { useI18n, useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -43,7 +44,7 @@ export const UpdateSheet = ({ update, visible, onClose }: Props) => {
           {t('release.sheetTitle', { version: release.version })}
         </Text>
         <Text className="mt-0.5 text-sm text-ink-400">{meta.join(' · ')}</Text>
-        <Text className="mt-3 text-sm leading-6 text-ink-300">
+        <Text className={`mt-3 ${BODY_TEXT}`}>
           {kind === 'ota' ? t('release.otaHint') : t('release.apkHint')}
         </Text>
 
@@ -60,7 +61,7 @@ export const UpdateSheet = ({ update, visible, onClose }: Props) => {
         {release.notes.trim() ? (
           <DocMarkdown>{release.notes}</DocMarkdown>
         ) : (
-          <Text className="text-sm text-ink-400">{t('release.noNotes')}</Text>
+          <Text className="text-sm text-ink-300">{t('release.noNotes')}</Text>
         )}
 
         <TextLink
