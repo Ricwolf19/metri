@@ -12,7 +12,18 @@ import { CONTROL_FONT_SCALE } from './typography';
  * lines and knocked the values off a shared baseline. The label shrinks to fit
  * instead of wrapping, and the unit never pushes the value out.
  */
-export const Stat = ({ label, value, unit }: { label: string; value: string; unit?: string }) => (
+export const Stat = ({
+  label,
+  value,
+  unit,
+  note,
+}: {
+  label: string;
+  value: string;
+  unit?: string;
+  /** A short line under the value ("18% of your target"); body copy, so it wraps. */
+  note?: string;
+}) => (
   <View className="min-w-0 flex-1">
     <Text
       numberOfLines={1}
@@ -41,5 +52,6 @@ export const Stat = ({ label, value, unit }: { label: string; value: string; uni
         </Text>
       ) : null}
     </View>
+    {note ? <Text className="mt-0.5 text-sm text-ink-400">{note}</Text> : null}
   </View>
 );
