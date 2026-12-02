@@ -1832,7 +1832,7 @@ export const es: Record<TranslationKey, string> = {
   'calc.macrosLeanBasis':
     'La proteína se calcula con tu masa magra ({rate} g/{unit}), no con tu peso.',
   'calc.macrosCarbsExhausted':
-    'La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja los objetivos.',
+    'La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja las metas.',
   'calc.result.oneRm': '1RM estimado',
   'calc.result.tdee': 'Mantenimiento (TDEE)',
   'calc.result.bmr': 'TMB',
