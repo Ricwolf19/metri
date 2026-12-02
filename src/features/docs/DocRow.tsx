@@ -49,7 +49,7 @@ export const DocRow = memo(({ doc, index, count, read }: Props) => {
       >
         <View className="flex-1">
           <Text className="text-lg font-sans-semibold leading-6 text-ink-50">{doc.title}</Text>
-          <Text numberOfLines={1} className="mt-0.5 text-sm text-ink-400">
+          <Text numberOfLines={1} className="mt-0.5 text-sm text-ink-300">
             {doc.description}
           </Text>
         </View>

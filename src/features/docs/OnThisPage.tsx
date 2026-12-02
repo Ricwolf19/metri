@@ -25,7 +25,7 @@ export const OnThisPageButton = ({ onPress }: { onPress: () => void }) => {
       <ListIcon color={muted} size={18} />
       <Text
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        className="flex-1 text-base font-sans-medium text-ink-100"
+        className="flex-1 text-base font-sans-medium text-ink-50"
       >
         {t('docs.onThisPage')}
       </Text>

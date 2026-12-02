@@ -199,7 +199,7 @@ const Explore = () => {
         return <ToolCard tool={item.tool} />;
       case 'empty':
         return (
-          <Text className="mt-10 text-center text-sm text-ink-400">{t('explore.noResults')}</Text>
+          <Text className="mt-10 text-center text-sm text-ink-300">{t('explore.noResults')}</Text>
         );
     }
   };

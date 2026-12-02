@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { XIcon } from '@/components/icons';
 import { Button } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -29,7 +30,7 @@ export const PrefillNotice = ({
       {/* Clear of the close button, which sits in the corner at its full 44 dp. */}
       <View className="flex-row items-start gap-2 pr-8">
         <View className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-info" />
-        <Text className="flex-1 text-xs leading-5 text-ink-300">{t('calc.profilePrefilled')}</Text>
+        <Text className={`flex-1 ${HINT_TEXT}`}>{t('calc.profilePrefilled')}</Text>
       </View>
       {/* Under the sentence, past the dot. */}
       <View className="mt-3 pl-3.5">

@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, LABEL_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -25,10 +25,7 @@ const Link = ({ doc, next }: { doc: DocSection; next: boolean }) => {
     >
       <View className="flex-row items-center gap-1">
         {next ? null : <ChevronLeftIcon color={muted} size={14} />}
-        <Text
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="font-mono-medium text-xs uppercase tracking-wider text-ink-400"
-        >
+        <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={LABEL_TEXT}>
           {label}
         </Text>
         {next ? <ChevronRightIcon color={muted} size={14} /> : null}

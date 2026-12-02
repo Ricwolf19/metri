@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { BookIcon, ChevronRightIcon } from '@/components/icons';
 import { PICKER_STOPS, PressableScale, ScrollArea, Sheet } from '@/components/ui';
+import { BODY_TEXT, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { getDocById } from '@/features/docs';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -18,14 +19,12 @@ type Props = {
 /** One part of the manual under its heading. */
 const Part = ({ heading, children }: { heading: string; children: React.ReactNode }) => (
   <View className="mt-5">
-    <Text accessibilityRole="header" className="text-sm font-sans-semibold text-ink-100">
+    <Text accessibilityRole="header" className={ITEM_TITLE}>
       {heading}
     </Text>
     <View className="mt-1.5">{children}</View>
   </View>
 );
-
-const BODY = 'text-sm leading-6 text-ink-300';
 
 /**
  * A section's manual as a half sheet, pulled up for the rest: metri.info's
@@ -54,11 +53,11 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
             {t(manual.title)}
           </Text>
           <Part heading={t('manual.whatHeading')}>
-            <Text className={BODY}>{t(manual.what)}</Text>
+            <Text className={BODY_TEXT}>{t(manual.what)}</Text>
           </Part>
           {manual.how ? (
             <Part heading={t('manual.howHeading')}>
-              <Text className={BODY}>{t(manual.how)}</Text>
+              <Text className={BODY_TEXT}>{t(manual.how)}</Text>
             </Part>
           ) : null}
           <Part heading={t('manual.readHeading')}>
@@ -68,13 +67,13 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
                   <Text importantForAccessibility="no" className="text-sm leading-6 text-ink-500">
                     •
                   </Text>
-                  <Text className={`flex-1 ${BODY}`}>{t(key)}</Text>
+                  <Text className={`flex-1 ${BODY_TEXT}`}>{t(key)}</Text>
                 </View>
               ))}
             </View>
           </Part>
           <Part heading={t('manual.actHeading')}>
-            <Text className={BODY}>{t(manual.act)}</Text>
+            <Text className={BODY_TEXT}>{t(manual.act)}</Text>
           </Part>
           {guide ? (
             <PressableScale onPress={() => openGuide(guide.id)} accessibilityRole="link">
@@ -84,7 +83,7 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
                   <Text className="text-sm font-sans-semibold text-accent">
                     {t('manual.guide')}
                   </Text>
-                  <Text className="mt-0.5 text-xs leading-5 text-ink-400">{guide.title}</Text>
+                  <Text className={`mt-0.5 ${HINT_TEXT}`}>{guide.title}</Text>
                 </View>
                 <ChevronRightIcon color={muted} size={18} />
               </View>

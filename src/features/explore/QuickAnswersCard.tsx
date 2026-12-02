@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { ChevronRightIcon, HelpIcon } from '@/components/icons';
 import { Card, PressableScale } from '@/components/ui';
+import { CARD_TITLE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -23,8 +24,8 @@ export const QuickAnswersCard = () => {
           <HelpIcon color={brand} size={20} />
         </View>
         <View className="min-w-0 flex-1 pr-2">
-          <Text className="text-base font-sans-semibold text-ink-50">{t('faq.title')}</Text>
-          <Text className="mt-0.5 text-sm text-ink-400">{t('explore.faqBody')}</Text>
+          <Text className={CARD_TITLE}>{t('faq.title')}</Text>
+          <Text className="mt-0.5 text-sm text-ink-300">{t('explore.faqBody')}</Text>
         </View>
         <ChevronRightIcon color={muted} size={18} />
       </Card>

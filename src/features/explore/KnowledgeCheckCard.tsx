@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { BookIcon, ExternalLinkIcon, MapIcon, type IconProps } from '@/components/icons';
 import { Card } from '@/components/ui';
+import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
 import { quizUrl, roadmapUrl } from '@/features/beta/links';
 import { useI18n, useT } from '@/i18n';
 import { openExternal } from '@/lib/open-external';
@@ -33,8 +34,8 @@ const WebLink = ({
         <Icon color={brandContrast} size={20} />
       </View>
       <View className="flex-1 pr-2">
-        <Text className="text-base font-sans-semibold text-ink-50">{title}</Text>
-        <Text className="mt-0.5 text-sm text-ink-400">{body}</Text>
+        <Text className={CARD_TITLE}>{title}</Text>
+        <Text className="mt-0.5 text-sm text-ink-300">{body}</Text>
       </View>
       <ExternalLinkIcon color={brand} size={18} />
     </Pressable>
@@ -66,7 +67,7 @@ export const KnowledgeCheckCard = () => {
         body={t('quiz.roadmapBody')}
         onPress={() => openExternal(roadmapUrl(locale))}
       />
-      <Text className="pb-2 pt-1 text-xs text-ink-500">{t('quiz.cardWeb')}</Text>
+      <Text className={`pb-2 pt-1 ${META_TEXT}`}>{t('quiz.cardWeb')}</Text>
     </Card>
   );
 };

@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { ExternalLinkIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, TextLink } from '@/components/ui';
+import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { betaLinks, downloadPageUrl } from '@/features/beta/links';
 import { SYNC_PAUSED } from '@/features/sync/paused';
 import { SyncPausedNote } from '@/features/sync/SyncPausedNote';
@@ -16,8 +17,8 @@ import { useTheme } from '@/theme/theme-context';
 
 const QA = ({ q, a }: { q: string; a: string }) => (
   <View>
-    <Text className="text-sm font-sans-semibold text-ink-50">{q}</Text>
-    <Text className="mt-1 text-sm leading-6 text-ink-300">{a}</Text>
+    <Text className={ITEM_TITLE}>{q}</Text>
+    <Text className={`mt-1 ${BODY_TEXT}`}>{a}</Text>
   </View>
 );
 
@@ -54,7 +55,7 @@ const Faq = () => {
           <SyncPausedNote textKey="sync.pausedLine" />
         ) : (
           <>
-            <Text className="text-sm leading-6 text-ink-300">{t('faq.syncBody')}</Text>
+            <Text className={BODY_TEXT}>{t('faq.syncBody')}</Text>
             {SYNC_LEGEND.map(({ tone, key }) => (
               <View key={key} className="flex-row items-center gap-2.5">
                 <SyncLineSwatch tone={tone} />
@@ -88,7 +89,7 @@ const Faq = () => {
       {/* Feedback */}
       <SectionLabel label={t('faq.feedbackTitle')} />
       <Card>
-        <Text className="text-sm leading-6 text-ink-300">{t('faq.feedbackBody')}</Text>
+        <Text className={BODY_TEXT}>{t('faq.feedbackBody')}</Text>
         <View className="mt-4">
           <Button
             label={t('faq.feedbackCta')}

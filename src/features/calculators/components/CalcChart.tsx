@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import Svg, { Circle, G } from 'react-native-svg';
 
 import { BarGraphic } from '@/components/BarGraphic';
+import { META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -73,9 +74,7 @@ export const CalcChart = ({ chart, size = 'md' }: { chart: Chart; size?: Size })
           </Svg>
           <View className="absolute inset-0 items-center justify-center">
             <Text className="font-mono-medium text-2xl text-ink-50">{chart.centerValue}</Text>
-            {chart.centerUnit ? (
-              <Text className="text-xs text-ink-400">{chart.centerUnit}</Text>
-            ) : null}
+            {chart.centerUnit ? <Text className={META_TEXT}>{chart.centerUnit}</Text> : null}
           </View>
         </View>
       </View>

@@ -9,6 +9,7 @@ import {
   ChevronUpIcon,
 } from '@/components/icons';
 import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
+import { META_TEXT } from '@/components/ui/typography';
 import { CATEGORY_LABEL } from '@/features/explore/topics';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -95,7 +96,7 @@ export const TopicBrowser = ({ visible, onClose, currentId, onJump }: Props) => 
                 <Text className="flex-1 text-lg font-sans-semibold text-ink-50">
                   {t(CATEGORY_LABEL[category])}
                 </Text>
-                <Text className="font-mono text-xs text-ink-500">{guides.length}</Text>
+                <Text className={`font-mono ${META_TEXT}`}>{guides.length}</Text>
                 <Chevron color={muted} size={18} />
               </Pressable>
               {open ? (
@@ -158,7 +159,7 @@ export const TopicBrowser = ({ visible, onClose, currentId, onJump }: Props) => 
                                 accessibilityRole="button"
                                 className="ml-6 min-h-11 flex-row items-center gap-2 border-l border-ink-700 py-2 pl-4"
                               >
-                                <Text className="flex-1 text-sm text-ink-400">{heading.title}</Text>
+                                <Text className="flex-1 text-sm text-ink-300">{heading.title}</Text>
                                 <ChevronRightIcon color={muted} size={14} />
                               </Pressable>
                             ))

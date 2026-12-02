@@ -18,6 +18,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { SCREEN_GUTTER } from '@/components/ui/gutter';
+import { BODY_TEXT, HINT_TEXT, ITEM_TITLE, LABEL_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { useI18n, useT } from '@/i18n';
 import { announce } from '@/lib/announce';
@@ -199,11 +200,11 @@ const Field = ({
         </View>
       ) : null}
       {!inUse && field.usedWhen?.reasonKey ? (
-        <Text className="mt-1.5 text-xs leading-5 text-ink-400">{t(field.usedWhen.reasonKey)}</Text>
+        <Text className={`mt-1.5 ${HINT_TEXT}`}>{t(field.usedWhen.reasonKey)}</Text>
       ) : null}
       {hint ? (
         <View className="mt-2 gap-1.5">
-          <Text className="text-xs leading-5 text-ink-400">{t(hint.key)}</Text>
+          <Text className={HINT_TEXT}>{t(hint.key)}</Text>
           {route ? (
             <TextLink
               label={t(route.labelKey)}
@@ -229,7 +230,7 @@ const Section = ({ title, paragraphs }: { title: string; paragraphs: string[] })
       <SectionLabel label={title} />
       <View className="gap-2">
         {paragraphs.map((p, i) => (
-          <Text key={i} className="text-sm leading-6 text-ink-300">
+          <Text key={i} className={BODY_TEXT}>
             {p}
           </Text>
         ))}
@@ -367,9 +368,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       {/* Live result */}
       {result ? (
         <View className="overflow-hidden rounded-card border border-brand/20 bg-ink-850 p-5">
-          <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {t(result.primaryLabelKey)}
-          </Text>
+          <Text className={LABEL_TEXT}>{t(result.primaryLabelKey)}</Text>
           <View className="mt-1 flex-row items-baseline">
             <Text className="font-mono-medium text-4xl text-brand">{result.primaryValue}</Text>
             {result.primaryUnit ? (
@@ -402,7 +401,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
                   <Text className="min-w-0 flex-1 pr-3 text-sm text-ink-300">
                     {row.labelKey ? t(row.labelKey) : row.label}
                   </Text>
-                  <Text className="shrink-0 font-mono text-sm text-ink-100">{row.value}</Text>
+                  <Text className="shrink-0 font-mono text-sm text-ink-50">{row.value}</Text>
                 </View>
               ))}
             </View>
@@ -410,7 +409,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
         </View>
       ) : (
         <View className="items-center justify-center rounded-card border border-dashed border-ink-600 bg-ink-800 p-8">
-          <Text className="text-center text-sm text-ink-400">{t('calc.emptyPrompt')}</Text>
+          <Text className="text-center text-sm text-ink-300">{t('calc.emptyPrompt')}</Text>
         </View>
       )}
 
@@ -447,7 +446,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
             {history.map((h) => (
               <View key={h.id} className="flex-row items-center justify-between">
                 <Text className="text-sm text-ink-300">{date(h.createdAt)}</Text>
-                <Text className="font-mono text-sm text-ink-100">{h.primaryValue}</Text>
+                <Text className="font-mono text-sm text-ink-50">{h.primaryValue}</Text>
               </View>
             ))}
           </Card>
@@ -480,8 +479,8 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
           <View className="gap-3">
             {content.faq.map((item, i) => (
               <Card key={i} padded className="bg-ink-850">
-                <Text className="text-sm font-sans-semibold text-ink-50">{item.q}</Text>
-                <Text className="mt-1.5 text-sm leading-6 text-ink-300">{item.a}</Text>
+                <Text className={ITEM_TITLE}>{item.q}</Text>
+                <Text className={`mt-1.5 ${BODY_TEXT}`}>{item.a}</Text>
               </Card>
             ))}
           </View>
