@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { BarGraphic } from '@/components/BarGraphic';
 import { DumbbellIcon } from '@/components/icons';
-import { Button, ScrollArea, Sheet } from '@/components/ui';
+import { ScrollArea, Sheet } from '@/components/ui';
 import type { EffortMode, Equipment } from '@/db/schema';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -176,10 +176,6 @@ export const LoadPreviewSheet = ({ set, onClose, unit, equipment, effortMode }: 
         {!load ? (
           <Text className="mt-4 text-sm leading-5 text-ink-400">{t('loadView.noDetail')}</Text>
         ) : null}
-
-        <View className="mt-5">
-          <Button variant="secondary" label={t('common.close')} onPress={onClose} />
-        </View>
       </ScrollArea>
     </Sheet>
   );
