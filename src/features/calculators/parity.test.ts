@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { calcFormat } from './_shared';
+import * as bodyConfigs from './configs/body';
 import { bodyfat, whtr } from './configs/body';
+import * as cardioConfigs from './configs/cardio';
+import * as energyConfigs from './configs/energy';
 import { macrosConfig, tdeeConfig } from './configs/energy';
+import * as strengthConfigs from './configs/strength';
 import { plates } from './configs/strength';
+import * as unitConfigs from './configs/units';
 import type { CalcUnits } from './measures';
 import { initialCalcValues } from './prefill';
 import type { CalcConfig, CalcValues } from './types';
@@ -54,6 +59,32 @@ describe("the calculators against metri.info's", () => {
   it('offers the plate calculator its quick values', () => {
     expect(numberField(plates, 'target').presets).toEqual([60, 80, 100, 120, 140, 160, 180, 200]);
     expect(numberField(plates, 'bar').presets).toEqual([20, 15, 10]);
+  });
+
+  // `RangeField`'s slider snaps to the step counted from `min` (Radix's rule): a default, a
+  // quick value or a max off that grid is a number the slider can never land on.
+  it('sets every range, in both units, on its own grid', () => {
+    const configs: CalcConfig[] = [
+      bodyConfigs,
+      cardioConfigs,
+      energyConfigs,
+      strengthConfigs,
+      unitConfigs,
+    ].flatMap((module) => Object.values(module));
+    expect(configs).toHaveLength(17);
+    const offGrid: string[] = [];
+    for (const config of configs)
+      for (const field of config.fields) {
+        if (field.kind !== 'number') continue;
+        const scales = field.measure ? [field, field.measure.imperial] : [field];
+        for (const { min, max, step = 1, default: start, presets = [] } of scales)
+          for (const value of [max, start, ...presets]) {
+            const stops = (value - min) / step;
+            if (value < min || value > max || Math.abs(stops - Math.round(stops)) > 1e-9)
+              offGrid.push(`${config.id}.${field.name}: ${value}`);
+          }
+      }
+    expect(offGrid).toEqual([]);
   });
 
   it('points from the fields to what finds their value', () => {
