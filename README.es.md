@@ -246,6 +246,9 @@ Diseñado y construido por [Ricardo Tapia](https://ricardotapia.dev)
   [`assets/exercises/ATTRIBUTION.md`](./assets/exercises/ATTRIBUTION.md).
 - **Datos de alimentos**: USDA FoodData Central (SR Legacy), dominio público. Ver
   [`src/features/nutrition/ATTRIBUTION.md`](./src/features/nutrition/ATTRIBUTION.md).
+- **Alimentos empacados (códigos de barras)**: © colaboradores de Open Food Facts, ODbL 1.0; el
+  extracto en este repositorio se ofrece con la misma licencia. Ver
+  [`src/features/nutrition/ATTRIBUTION.md`](./src/features/nutrition/ATTRIBUTION.md).
 
 ## Licencia
 

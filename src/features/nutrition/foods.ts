@@ -41,12 +41,15 @@ export type CatalogFood = Per100 & {
   servingG: number;
 };
 
-/** What the search and the amount sheet work with, whatever its origin. */
+/** What the search and the amount sheet work with, whatever its origin. A `packaged` food is a
+ * product of the bundled Open Food Facts extract, reached by its barcode (`packaged.ts`). */
 export type Food = Per100 & {
   id: string;
   name: string;
   servingG: number;
-  source: 'catalog' | 'custom';
+  source: 'catalog' | 'custom' | 'packaged';
+  /** The brand a package prints (a packaged food's); shown above the name. */
+  brand?: string | null;
 };
 
 export const fromCatalog = (f: CatalogFood, locale: LocaleCode): Food => ({

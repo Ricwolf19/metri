@@ -235,6 +235,9 @@ Designed and built by [Ricardo Tapia](https://ricardotapia.dev)
   [`assets/exercises/ATTRIBUTION.md`](./assets/exercises/ATTRIBUTION.md).
 - **Food data**: USDA FoodData Central (SR Legacy), public domain. See
   [`src/features/nutrition/ATTRIBUTION.md`](./src/features/nutrition/ATTRIBUTION.md).
+- **Packaged foods (barcodes)**: © Open Food Facts contributors, ODbL 1.0; the extract in this
+  repository is offered under the same licence. See
+  [`src/features/nutrition/ATTRIBUTION.md`](./src/features/nutrition/ATTRIBUTION.md).
 
 ## License
 

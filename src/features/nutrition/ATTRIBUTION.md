@@ -27,5 +27,53 @@ bun run format
 The meal ideas and day plans (`meals.ts`, `plans.ts`) are metri's own: they
 reference catalogue foods by id and carry no USDA text.
 
-The app's source code is licensed separately and is not a derivative of this
-data.
+## Packaged foods: Open Food Facts
+
+The packaged foods the barcode scanner finds, in
+[`packaged.data.ts`](./packaged.data.ts), come from
+[Open Food Facts](https://world.openfoodfacts.org):
+
+> © Open Food Facts contributors. Made available under the
+> [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+> (ODbL); the individual contents under the
+> [Database Contents License 1.0](https://opendatacommons.org/licenses/dbcl/1-0/).
+
+No product image is used (those are CC BY-SA).
+
+The extract is a derivative database, and it is made available under the same
+ODbL 1.0: it is that file, public in this repository, with the script that
+builds it. Changes made for metri, and nothing else:
+
+- Kept: products sold in Mexico (OFF lists them there, or their code carries
+  GS1 Mexico's prefix, 750) with a valid EAN-13, EAN-8, UPC-A or UPC-E code, a
+  name, and energy, protein, carbohydrate and fat per 100 g or 100 ml.
+- Left out: products whose numbers cannot be right — over 900 kcal or 105 g of
+  macros per 100 g, or energy their macros cannot make (4 kcal per gram of
+  protein and carbohydrate, 2.4 for polyols, 9 for fat, 7 for alcohol, ±40 %).
+- Codes written once, as EAN-13 (a UPC-A gains its leading 0, a UPC-E becomes
+  the UPC-A it stands for) or as EAN-8.
+- The Spanish name when OFF has one, else the product's main name; a name in
+  capitals lowered to a sentence; one brand, the first that is not a company
+  name.
+- kJ converted to kcal (÷ 4.184) only where the kcal are missing; sodium worked
+  out from salt (× 400 mg per gram) only where the sodium is missing.
+- Values rounded to a tenth of a gram, kcal and sodium (mg) to whole numbers.
+  What a product does not state stays unknown, never 0.
+
+Built on 2026-12-02 from OFF's CSV export of 2026-12-01
+(`en.openfoodfacts.org.products.csv.gz`): 15,492 products, about 1.2 MB. The
+rules are [`scripts/off/normalise.ts`](../../../scripts/off/normalise.ts),
+tested beside it. To regenerate:
+
+```bash
+bun scripts/build-off-mx.ts   # downloads the ~1.5 GB export once into the temp dir
+bun run format
+```
+
+Where it is credited: the scanner and every packaged food's detail show
+"Product data: Open Food Facts contributors (ODbL)", linking to
+openfoodfacts.org. A food the lifter makes or copies from a package is theirs,
+kept on their phone and in their own exports.
+
+The app's source code is licensed separately and is not a derivative of either
+dataset.
