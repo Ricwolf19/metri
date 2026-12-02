@@ -131,11 +131,13 @@ describe('knowledge base parity', () => {
   });
 
   // The app guide walked a "Progress" tab the app no longer has and left Nutrition out.
-  // It comes from metri.info now (`app-guide`), so the web's copy is what this holds.
+  // It comes from metri.info now (`app-guide`), so the web's copy is what this holds. The
+  // web names a tab "the Metrics tab" / "la pestaña Métricas"; the "(Metrics tab)" the
+  // hand-written guides used matches nothing there, so the matcher must find some.
   it('walks the tabs the app has, and names no other', () => {
     for (const [docs, dict, inTab] of [
-      [en, enDict, /\((\p{L}+) tab\)/gu],
-      [es, esDict, /\(pestaña (\p{L}+)\)/gu],
+      [en, enDict, /(?:\bthe|'s) (\p{Lu}\p{L}*) tab\b/gu],
+      [es, esDict, /\bpestaña (\p{Lu}\p{L}*)/gu],
     ] as const) {
       const tabs = [
         dict['tab.home'],
@@ -146,8 +148,9 @@ describe('knowledge base parity', () => {
       const guide = docs.find((d) => d.id === 'app-guide')?.body ?? '';
       const headings = [...guide.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
       expect(headings).toEqual(expect.arrayContaining(tabs));
-      for (const d of docs)
-        for (const m of d.body.matchAll(inTab)) expect(tabs, `${d.id}: ${m[0]}`).toContain(m[1]);
+      const named = docs.flatMap((d) => [...d.body.matchAll(inTab)].map((m) => ({ d, m })));
+      expect(named.length).toBeGreaterThan(0);
+      for (const { d, m } of named) expect(tabs, `${d.id}: ${m[0]}`).toContain(m[1]);
     }
   });
 
