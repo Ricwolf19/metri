@@ -1,134 +1,236 @@
-<div align="center">
+<p align="center">
+  <img src="./assets/images/icon.png" alt="metri" width="96" height="96" />
+</p>
 
-<img src="./assets/images/icon.png" alt="metri logo" width="120" height="120" />
+<h1 align="center">metri</h1>
 
-# metri
+<p align="center">
+  <strong>The offline-first training log for lifters: programs, sets, body and food, on your phone.</strong>
+</p>
 
-**Offline-first workout tracker for serious lifters.**
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-bef82b?labelColor=18181b" alt="License: MIT" /></a>
+  <a href="https://metri.info/download"><img src="https://img.shields.io/badge/platform-Android-bef82b?labelColor=18181b&logo=android&logoColor=white" alt="Platform: Android" /></a>
+  <a href="https://github.com/Ricwolf19/metri/releases"><img src="https://img.shields.io/github/v/release/Ricwolf19/metri?label=release&color=bef82b&labelColor=18181b" alt="Latest release" /></a>
+  <a href="https://docs.expo.dev"><img src="https://img.shields.io/badge/Expo-SDK%2057-bef82b?labelColor=18181b&logo=expo&logoColor=white" alt="Expo SDK 57" /></a>
+</p>
 
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
-[![Expo](https://img.shields.io/badge/Expo-SDK%2057-000020.svg)](https://expo.dev/)
-[![React Native](https://img.shields.io/badge/React%20Native-0.86-61dafb.svg)](https://reactnative.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org/)
-[![NativeWind](https://img.shields.io/badge/NativeWind-v4-38bdf8.svg)](https://www.nativewind.dev/)
-
-</div>
-
----
-
-## What is metri?
-
-metri is a mobile workout tracker built for people who train seriously and want their data
-to be **fast, private, and always available** — even with no connection at the gym.
-
-The whole app runs **offline-first**: the database lives on your device and is the single
-source of truth. There is no spinner waiting on a server to log a set.
-
-metri needs **no account**: local mode runs the full app — every feature and update — with
-your data living only in on-device SQLite. **Export and import are unconditional** — no account,
-no Premium, no exceptions. A **free account** (email and password; no payment, no card, no trial)
-is optional and adds account security and profile restore on reinstall. **Premium** adds automatic
-cloud sync across unlimited devices. Creating the account later adopts your local profile in
-place — everything you already logged survives.
-
-> **Create the account in the app, or ahead of time at
-> [metri.info/sign-up](https://metri.info/sign-up)** ([español](https://metri.info/es/registrarse)).
-> It is the same account either way — the app authenticates against the web backend, so the
-> credentials you register in the browser work directly on your phone.
-
-The [web app](https://metri.info) calculators and guides are equally open to everyone with no
-sign-up at all.
-
-- **Instant logging** — the UI reads straight from on-device SQLite, no network round-trips.
-- **Your data stays yours** — nothing leaves the phone until you turn on cloud sync, an
-  opt-in Premium feature. Progress photos are never uploaded, and a one-tap export is always
-  available (see [Your data](#your-data)).
-- **Built for lifters** — 17 calculators, an evidence-based knowledge base, and a training
-  tracker: programs with phases and splits scheduled by weekday and time, drag-and-drop editing,
-  session logging with warm-ups, ordered sets and list/cards layouts, per-exercise defaults,
-  and an adherence calendar that marks itself. Two ready-made programs (Metri Foundations and Metri
-  Progression), a searchable exercise library with technique guides and animated movement
-  illustrations, and warm-up and mobility routines you can edit ship built in.
-- **Analytics that follow the plan** — an interactive body map (volume balance, estimated fatigue,
-  training recency) you can tap muscle by muscle, plus the numbers behind it: planned-vs-actual RIR,
-  hard sets and monthly sessions. Fatigue is shown as the estimate it is.
-- **Deliberate by design** — irreversible actions are press-and-hold, edits are saved explicitly,
-  dates follow your preferred format, and sessions, exercises, plans and training days share as
-  brand cards.
-
-> **Status:** **open beta on Android**, distributed as a direct APK download from
-> [metri.info/download](https://metri.info/download) while the Play Store listing is
-> prepared. iOS is not available yet — Apple requires TestFlight for betas.
+<p align="center">
+  <a href="https://metri.info/download"><strong>Download</strong></a> ·
+  <a href="https://metri.info">Website</a> ·
+  <a href="https://metri.info/docs">Guides</a> ·
+  <a href="https://metri.info/tools">Tools</a> ·
+  <a href="https://metri.info/roadmap">Roadmap</a> ·
+  <a href="https://github.com/Ricwolf19/metri/releases">Releases</a> ·
+  <a href="https://github.com/Ricwolf19/metri/issues/new">Report a bug</a>
+</p>
 
 ---
 
-## Your data
+metri plans, logs and reads your training, with or without a connection. Everything lives in a
+database on your phone, so a set saves at once in a basement gym, and none of it needs an
+account. It is free, open source, in English and Spanish, and in **open beta on Android**.
 
-Two promises, and they are enforced in code rather than in copy:
+Four tabs carry the day: **Home**, **Train**, **Metrics** and **Nutrition**. The book in every
+tab's header opens **Guides & tools**. Home is today, in the order a day uses it: what you have
+eaten, the next training with its Start, the week, your progress photos and a few cards for you.
 
-**You can always take your data out.** The export button is available to every user, including
-one who has never created an account. It produces a single JSON file — programs, routines,
-sessions, every logged set, adherence history, body measurements and phases, your food diary,
-reminders and your progress-photo timeline — in a
-[documented schema](./AGENTS.md). Importing it back is equally unconditional. If metri ever
-disappears, your training history does not go with it.
+<!-- screenshots -->
 
-**Your data is private by default.** The database lives on your device and is the source of
-truth. Nothing is uploaded until you explicitly enable Premium cloud sync, and even then the
-server stores opaque rows it never reads. Progress photos and reminders are never synced at
-all; photo exports carry the dates, weights and notes, never the image files or their paths.
-Crash reporting is anonymous (account id only, no personal data) and switches off entirely
-without a DSN.
+## Screenshots
 
-**What we charge for.** Only cloud sync today, and future add-ons such as a watch app — never
-access to your own data, and never a feature you already had. Anything that would make your
-history harder to leave with is off the table.
+<p align="center">
+  <img src=".github/assets/screenshots/home.png" alt="Home: food today, the next training and the week" width="240" />
+  <img src=".github/assets/screenshots/train.png" alt="Train: the current program and the ready-made plans" width="240" />
+  <img src=".github/assets/screenshots/workout.png" alt="A workout: one exercise per page, the docked ± bar and the rest timer" width="240" />
+</p>
+<p align="center">
+  <img src=".github/assets/screenshots/metrics.png" alt="Metrics: the body map and this week's sets per muscle" width="240" />
+  <img src=".github/assets/screenshots/nutrition.png" alt="Nutrition: today's calories, macros, water and meals" width="240" />
+  <img src=".github/assets/screenshots/guides.png" alt="Guides & tools: the guides and the calculators" width="240" />
+</p>
 
----
+<!-- /screenshots -->
 
-## Tech stack
+## Features
 
-- **Expo + React Native** with Expo Router, TypeScript strict, NativeWind (Tailwind) — one codebase
-  for Android and iOS, running on a development build (native modules: MMKV, notifications).
-- **Offline-first data**: expo-sqlite + Drizzle ORM with live queries as the single source of truth;
-  MMKV for settings and hot-path flags.
-- **Accounts and sync** on the metri.info backend (Better Auth), with Premium cloud sync.
-- **Quality gate**: ESLint, Prettier, knip, secretlint and Vitest (pure logic plus repo tests
-  against the real migrations on sql.js), all behind `bun run verify`.
+### Train
 
----
+- **Five ready-made programs**: Foundations (a first program) and Progression for the gym, and
+  Metri Home in 3, 4 or 5 days for a pair of dumbbells, a bench, a doorway bar and bands. Or
+  build your own from phases, splits and week-by-week prescriptions.
+- **Pick your training days once.** Splits unlock in order, and the calendar marks trained, rest
+  and missed days by itself.
+- **The workout**: one exercise per page, last time's sets beside it, and a docked ± bar for
+  weight, reps and effort (RIR, or plain words: failure, hard, moderate, easy).
+- **A load sheet that builds the weight the way the gym does**: plates per side on a bar or a
+  sled, the pin on a stack, a dumbbell off your rack, or an exact number.
+- **A rest timer in the notification shade**, with Skip, +30 s and +1 min, and an alarm that
+  rings with the screen off.
+- **Records, swaps and warm-ups**: a record needs a heavier weight or more reps at one; swap an
+  exercise for today, a few sessions or the rest of the cycle; warm-up and mobility routines.
+- **A summary when you finish**: stats, records, "vs last time", where the time went, and a
+  share card (summary, records or a transparent sticker, as a story or a square).
+- **Share your own programs by QR code**, phone to phone, and print any program as a PDF sheet
+  with a box per set for your weights.
+- **On Android**: a home-screen widget with your week and the split up next, app-icon shortcuts
+  (Train, Check-in, Log food, Progress photo) and an optional mirror of your training days in the
+  phone's calendar.
 
-## Quick start
+### Metrics
+
+- **A body map** of what you train: volume balance, estimated fatigue and when each muscle last
+  worked. Tap a muscle for the detail.
+- **This week's sets per muscle** against a 10–20 target.
+- **Exercise trends**, read from one strength estimate.
+- **Body weight as a weekly average**, read beside the tape, never a single weigh-in.
+- **Steps, active energy and sleep from Health Connect**, read-only and never stored.
+
+### Nutrition & body
+
+- **A food diary** from 146 USDA foods plus your own, by meal: breakfast, lunch, dinner, snack
+  and other. Meal ideas and day plans log in one go.
+- **Water**, with a target from your weight or the hydration calculator.
+- **Weekly reports**: calories per day against your goal, the split by meal, macros and a
+  nutrients table.
+- **Phases** (cut, maintain, recomp, bulk) with calorie and macro targets. A cut is planned from
+  your goal weight, in blocks with breaks at maintenance.
+- **Progress photos and clips**: five poses with a ghost of last time, compare side by side, as a
+  wipe, a fade or a grid, and a share card that can blur your face. They stay on the phone,
+  behind an optional privacy lock.
+- **Reminders you tune**: weigh-ins (Monday, Wednesday and Friday by default) and body
+  measurements one to four times a month.
+
+### Guides & tools
+
+- **metri.info's guides**, in the app and offline: training, nutrition, recovery, supplements,
+  progress and a glossary, in both languages.
+- **The 17 calculators** of metri.info (1RM, TDEE, macros, body fat, plates and more), with
+  slider fields, in your units.
+- **The exercise library**: 97 exercises, the muscles each works and how to do it.
+- **Quick answers**, links to the knowledge check and your fitness roadmap on metri.info, and a
+  tip a day as a notification.
+
+### Your data & privacy
+
+- **Fully offline, no account needed.** Local mode runs the whole app.
+- **Export and import, free for everyone**: your training as JSON, your food as CSV or JSON, or a
+  full backup. Each import has a "Fill it with AI" prompt for history kept somewhere else.
+- **A body & training report** as a PDF, made on the phone.
+- **An optional free account** restores your profile on a new phone and works on metri.info too.
+
+## Download
+
+metri is in **open beta on Android 8.0 or newer**. It isn't on Google Play yet, so you install the
+APK yourself. iOS isn't available yet.
+
+**[Download from metri.info](https://metri.info/download)**
+
+1. Open the download page on your phone and tap Download, or scan its QR code from a computer.
+2. Android asks once to allow installs from your browser. Allow it, then open the file.
+3. Start in local mode with no account, or sign in. You can switch later.
+
+The download page is the one place to get metri: it always points at a finished build and shows
+its SHA-256. Each version is also a [GitHub release](https://github.com/Ricwolf19/metri/releases)
+with its notes, but a release goes up before its APK is attached, so get the APK from the website.
+
+**Accounts are optional and free.** Create one in the app or at
+[metri.info/sign-up](https://metri.info/sign-up); signing in later keeps everything you logged.
+**Premium**, cloud sync between devices, is a work in progress, and sync is paused for
+maintenance for now.
+
+## Your data and privacy
+
+- **Local-first.** What you log lives in a database on your phone. In local mode nothing leaves
+  it.
+- **Export is always free.** No account, no Premium, no exceptions: your data comes out as files
+  and goes back in.
+- **Photos never leave the phone.** Progress photos and clips are never synced, never in an export
+  and never in your gallery, unless you share one yourself.
+- **Sync is paused.** Premium cloud sync is paused for maintenance; what you log stays on the
+  phone.
+
+The full policy: [metri.info/privacy](https://metri.info/privacy).
+
+## Build from source
 
 **Prerequisites**
 
-- Node.js (LTS) and [Bun](https://bun.sh) >= 1.3
-- **JDK 17** (required by the React Native Android toolchain)
-- Xcode (iOS) and/or Android Studio (Android SDK + an emulator or a device)
-
-MMKV uses native code, so the app runs on a **development build**, not Expo Go.
+- [Bun](https://bun.sh) and Node.js 22 (LTS)
+- JDK 17 and the Android SDK (Android Studio), with an emulator or a device
+- A **development build**: metri uses native modules (MMKV, notifications, Health Connect), so it
+  does not run in Expo Go.
 
 ```bash
 git clone https://github.com/Ricwolf19/metri.git
 cd metri
 bun install
-bunx expo run:ios      # or: bunx expo run:android
+bun run android      # build the development build, install it and start Metro
+bun start            # afterwards: Metro alone
+bun run dev:seed     # optional: three months of demo data in the dev build
 ```
 
-After the first native build, start the dev server with `bun start` and press `a` (Android)
-or `i` (iOS). Editing TypeScript/TSX hot-reloads via Fast Refresh; installing native modules
-or changing the app icon / `app.json` / `metro.config.js` requires a rebuild.
+Local mode needs no server. In development, accounts talk to a metri.info running on your
+computer (`http://10.0.2.2:3000` from the emulator); set `EXPO_PUBLIC_AUTH_URL` to point elsewhere.
 
----
+**The quality gate**
 
-## Documentation
+```bash
+bun run verify       # format, lint, typecheck, unit and component tests, i18n, dead code
+bun run ci           # verify + secret scan + expo-doctor, as CI runs it (pre-push)
+```
 
-| Document                   | What it covers                                                                               |
-| -------------------------- | -------------------------------------------------------------------------------------------- |
-| [`AGENTS.md`](./AGENTS.md) | Layout, commands, architecture invariants and conventions for contributors and coding agents |
+| Command                    | What it does                                                        |
+| -------------------------- | ------------------------------------------------------------------- |
+| `bun run test`             | Vitest: pure logic, and repos against the real migrations on sql.js |
+| `bun run test:ui`          | Jest and Testing Library: components                                |
+| `bun run db:generate`      | SQL migrations after an edit to `src/db/schema.ts`                  |
+| `bun scripts/sync-docs.ts` | The guides, regenerated from a metri.info checkout beside this repo |
 
----
+**Contributing.** Read [`AGENTS.md`](./AGENTS.md) first: the layout, the commands and the rules
+the code keeps, for contributors and coding agents alike. Commits follow
+[Conventional Commits](https://www.conventionalcommits.org), and release-please cuts the versions
+([`CHANGELOG.md`](./CHANGELOG.md)).
+
+## metri and metri.info
+
+metri is two open-source repos:
+
+| Repo                                                             | What it is                                                                             |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| [Ricwolf19/metri](https://github.com/Ricwolf19/metri) (this one) | The Android app: Expo and React Native, offline-first, SQLite on the phone             |
+| [Ricwolf19/metri.info](https://github.com/Ricwolf19/metri.info)  | The website: the guides, the calculators, accounts, the download page, the sync server |
+
+- **One account for both.** The app signs in against metri.info; the password never reaches the
+  phone.
+- **The guides are written once, on the web.** `bun scripts/sync-docs.ts` turns metri.info's
+  guides into the app's knowledge base, and the calculators carry the web's formulas 1:1.
+- **The sync server lives in the web repo**, with its protocol in
+  [`docs/sync.md`](https://github.com/Ricwolf19/metri.info/blob/main/docs/sync.md).
+- **Releases flow from here to there.** Each tagged release of this repo carries the APK, and the
+  website's download page serves it.
+
+## Community and contact
+
+- **Bugs and ideas**: [GitHub issues](https://github.com/Ricwolf19/metri/issues).
+- **Anything else**: the [contact page](https://metri.info/contact).
+- **Where to start**: your [fitness roadmap](https://metri.info/roadmap), ten questions to a
+  step-by-step plan for your phase and pace.
+- **Test what you know**: the [knowledge check](https://metri.info/quiz).
+- **How the app works**: [Using the app](https://metri.info/docs/app-guide) and the
+  [FAQ](https://metri.info/docs/app-faq).
+
+## Credits
+
+Designed and built by [Ricardo Tapia](https://ricardotapia.dev)
+([@Ricwolf19](https://github.com/Ricwolf19)).
+
+- **Exercise illustrations**: Workout Guide by Bryl Lim and Everkinetic, CC BY-SA 4.0. See
+  [`assets/exercises/ATTRIBUTION.md`](./assets/exercises/ATTRIBUTION.md).
+- **Food data**: USDA FoodData Central (SR Legacy), public domain. See
+  [`src/features/nutrition/ATTRIBUTION.md`](./src/features/nutrition/ATTRIBUTION.md).
 
 ## License
 
-MIT (c) Ricardo Tapia. See [LICENSE](./LICENSE).
+[MIT](./LICENSE) © 2026 Ricardo Tapia. The exercise illustrations keep their CC BY-SA 4.0
+license.
