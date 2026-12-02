@@ -22,6 +22,8 @@ const FADE = { duration: 120 };
  * once and passed straight to the scroll view, so a re-render never re-creates
  * them; every scroll event is forwarded on (the top bar's divider reads it too).
  * `shown` and `armed` run 0…1; `onArmed` plays the cue as the pull arms.
+ * `dispose` stops its timers when the screen unmounts, so a pull under way
+ * never arms (and buzzes) for a screen that is gone.
  */
 export const makePullHoldController = (
   shown: SharedValue<number>,
@@ -84,6 +86,11 @@ export const makePullHoldController = (
     },
     onScrollEndDrag: () => {
       apply({ type: 'endDrag' });
+    },
+    /** The screen is gone: drop the pull under way and its timers. */
+    dispose: () => {
+      stopTimers();
+      state = INITIAL_PULL;
     },
   };
 };

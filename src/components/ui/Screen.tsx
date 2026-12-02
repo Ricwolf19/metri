@@ -104,6 +104,8 @@ export const Screen = ({
   useEffect(() => {
     pull.configure(onPullHold);
   }, [pull, onPullHold]);
+  // Unmounted mid-pull: its timers must not arm, buzz or fire for a screen gone.
+  useEffect(() => pull.dispose, [pull]);
   // A caller's listener hears every scroll after the pull and the divider.
   const [relay] = useState(() => makeScrollRelay(pull));
   useEffect(() => {

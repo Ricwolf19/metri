@@ -134,6 +134,22 @@ describe('pull-hold controller', () => {
     expect(fire).not.toHaveBeenCalled();
   });
 
+  // A tab left mid-pull (a deep link, the session opening over it): its timers
+  // went on to arm the pull, buzz and paint for a screen that was gone.
+  it('drops a pull under way and its timers once disposed', () => {
+    const { c, fire, shown, armed, cue } = setup();
+    c.configure(fire);
+
+    c.onScrollBeginDrag(event(0));
+    c.dispose();
+    vi.advanceTimersByTime(ARM_MS);
+    expect(shown.value).toBe(0);
+    expect(armed.value).toBe(0);
+    expect(cue).not.toHaveBeenCalled();
+    c.onScrollEndDrag();
+    expect(fire).not.toHaveBeenCalled();
+  });
+
   it('configure(undefined) switches a live controller off', () => {
     const { c, fire } = setup();
     c.configure(fire);
