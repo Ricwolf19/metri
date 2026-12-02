@@ -228,6 +228,32 @@ describe('Sheet header', () => {
     expect(screen.getByRole('button', { name: 'Expand to full screen' })).toBeTruthy();
   });
 
+  // The chevron belongs to one OPEN, like the latch: every open rises at the
+  // first stop, so a sheet closed while expanded must not reopen saying "Collapse".
+  it('points the chevron up again on the next open', async () => {
+    jest.useFakeTimers();
+    const ui = (visible: boolean) => (
+      <SafeAreaProvider initialMetrics={METRICS}>
+        <Sheet visible={visible} onClose={() => {}} snapPoints={['50%', '92%']}>
+          <Text>Body</Text>
+        </Sheet>
+      </SafeAreaProvider>
+    );
+    const { rerender } = await renderWithProviders(ui(true));
+    await overflow();
+    await fireEvent.press(screen.getByRole('button', { name: 'Expand to full screen' }));
+    expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy();
+
+    await rerender(ui(false));
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    await rerender(ui(true));
+    await overflow();
+    expect(screen.getByRole('button', { name: 'Expand to full screen' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Collapse' })).toBeNull();
+  });
+
   it('never grows when it is not expandable', async () => {
     await open(
       <Sheet visible onClose={jest.fn()} snapPoints={['50%', '92%']} expandable={false}>
