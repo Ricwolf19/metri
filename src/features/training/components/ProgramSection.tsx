@@ -18,16 +18,26 @@ type Props = {
   children?: ReactNode;
   /** Replaces the heading's space above: `mt-0` when the section opens the tab. */
   className?: string;
+  /** The tab's jump-row stop the heading marks (`SectionLabel`'s `anchor`). */
+  anchor?: string;
 };
 
 /**
  * One of the Train tab's program lists (ready-made, at home, yours) under its
  * own heading; nothing when it has neither a program nor an action to show.
  */
-export const ProgramSection = ({ label, hint, icon, programs, children, className }: Props) =>
+export const ProgramSection = ({
+  label,
+  hint,
+  icon,
+  programs,
+  children,
+  className,
+  anchor,
+}: Props) =>
   programs.length || children ? (
     <>
-      <SectionLabel label={label} hint={hint} icon={icon} className={className} />
+      <SectionLabel label={label} hint={hint} icon={icon} anchor={anchor} className={className} />
       <View className="gap-3">
         {programs.map((p, i) => (
           <FadeInUp key={p.id} delay={i * STAGGER_MS}>

@@ -16,6 +16,7 @@ import { WeighInSheet } from '@/features/body/components/WeighInSheet';
 import { siteLabelKey } from '@/features/body/sites';
 import { fromCm, lengthUnitFor } from '@/features/body/units';
 import { useBodyLog } from '@/features/body/useBodyLog';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { MIN_WEIGH_INS, addDays, daysBetween } from '@/features/body/weekly';
 import { dateFromKey } from '@/features/training/dates';
 import { fromKg } from '@/features/training/progression';
@@ -23,6 +24,8 @@ import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
+
+import { METRICS_MANUALS } from '../manuals';
 
 const TONE_CLASS = { good: 'text-brand', info: 'text-ink-300', warn: 'text-amber-500' } as const;
 
@@ -69,7 +72,12 @@ export const BodySection = () => {
 
   return (
     <>
-      <SectionLabel label={t('metrics.sectionBody')} className="mt-0" />
+      <SectionLabel
+        label={t('metrics.sectionBody')}
+        anchor="body"
+        info={<ManualButton manual={METRICS_MANUALS.body} />}
+        className="mt-0"
+      />
       <Card>
         <View className="flex-row">
           <Stat

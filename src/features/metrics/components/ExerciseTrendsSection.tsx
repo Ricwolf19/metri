@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { ChevronRightIcon } from '@/components/icons';
 import { Card, EmptyState, PressableScale, SectionLabel } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { activeExercises, mostImproved } from '@/features/training/exercise-trend';
 import { exerciseDisplayName } from '@/features/training/labels';
 import { fromKgHalf } from '@/features/training/progression';
@@ -17,6 +18,8 @@ import { DAY_MS } from '@/lib/date';
 import { useEquipmentUnits } from '@/lib/useUnits';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
+
+import { METRICS_MANUALS } from '../manuals';
 
 const ACTIVE_DAYS = 30;
 const IMPROVED_DAYS = 90;
@@ -66,7 +69,12 @@ export const ExerciseTrendsSection = () => {
 
   return (
     <>
-      <SectionLabel label={t('metrics.trends')} className="mt-0" />
+      <SectionLabel
+        label={t('metrics.trends')}
+        anchor="trends"
+        info={<ManualButton manual={METRICS_MANUALS.trends} />}
+        className="mt-0"
+      />
       {active.length ? (
         <Card className="gap-0 py-1">
           <Text className="py-3 text-sm text-ink-200">

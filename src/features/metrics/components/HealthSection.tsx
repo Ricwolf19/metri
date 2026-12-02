@@ -5,8 +5,11 @@ import { Button, Card, SectionLabel, Skeleton, Stat, TextLink } from '@/componen
 import { installHealthProvider, openHealthSettings } from '@/features/health/health-connect';
 import { HEALTH_METRICS, sleepParts, type HealthMetric } from '@/features/health/health-summary';
 import { useHealthData } from '@/features/health/useHealthData';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { useT, type TranslationKey } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
+
+import { METRICS_MANUALS } from '../manuals';
 
 const METRIC_NAME: Record<HealthMetric, TranslationKey> = {
   steps: 'health.metricSteps',
@@ -117,7 +120,12 @@ export const HealthSection = () => {
 
   return (
     <>
-      <SectionLabel label={t('metrics.sectionHealth')} className="mt-0" />
+      <SectionLabel
+        label={t('metrics.sectionHealth')}
+        anchor="health"
+        info={<ManualButton manual={METRICS_MANUALS.health} />}
+        className="mt-0"
+      />
       <Card>
         {body}
         <View className="mt-4 border-t border-ink-700 pt-3">

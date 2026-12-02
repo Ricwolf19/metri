@@ -2,8 +2,10 @@ import { useState } from 'react';
 
 import { ChevronDownIcon, ChevronUpIcon } from '@/components/icons';
 import { SectionLabel } from '@/components/ui';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { TrainingCalendar } from '@/features/training/components/TrainingCalendar';
 import { WeekStrip } from '@/features/training/components/WeekStrip';
+import { TRAINING_MANUALS } from '@/features/training/manuals';
 import { useT } from '@/i18n';
 
 import { SectionAction } from './SectionAction';
@@ -22,6 +24,7 @@ export const CalendarSection = ({ today }: { today: string }) => {
     <>
       <SectionLabel
         label={t('home.calendar')}
+        info={<ManualButton manual={TRAINING_MANUALS.calendar} />}
         right={
           <SectionAction
             label={t(month ? 'home.showWeeks' : 'home.showMonth')}

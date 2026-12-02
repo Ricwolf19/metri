@@ -18,9 +18,12 @@ section relies on, are in `src/components/AGENTS.md`.
   counts the week but keeps the window's fatigue and recency, so a muscle trained last Friday is
   not "never". The customize screen, `useMetricsLayout` and its MMKV key are gone —
   `metrics.layout` is retired, never reuse it — so a section is added by one entry in its place,
-  and its id is only a React key. The same call took off the progress photos (Home has them), the
-  consistency calendar, the streak and week's volume, the training counters and volume charts,
-  effort, recent workouts and the exercise history; don't bring them back here. Energy
+  and its id is only a React key (its heading's `anchor` and its stop in `METRICS_JUMPS`,
+  `jumps.ts`, give it a place in the tab's jump row; a section that takes reading carries a
+  manual, `manuals.ts`, `src/features/AGENTS.md`). The same call took off the progress photos
+  (Home has them), the consistency calendar, the streak and week's volume, the training
+  counters and volume charts, effort, recent workouts and the exercise history; don't bring them
+  back here. Energy
   expenditure lives in Nutrition's "Phase & targets", beside the phase it sets (moved from Home,
   owner's call 2026-12-01), not here.
   The body map's window answers the tap at once and reads

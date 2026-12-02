@@ -34,12 +34,14 @@ import {
 } from '@/features/training/muscle-load';
 import type { MuscleHead } from '@/features/training/muscles';
 import { exerciseNames, loadedSets, muscleIndex } from '@/features/training/stats.repo';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { useT } from '@/i18n';
 import { DAY_MS, dayStartMs } from '@/lib/date';
 import { useFocusRead } from '@/lib/useFocusRead';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
+import { METRICS_MANUALS } from '../manuals';
 import { muscleDetails, setsThisWeek, weekStartMs } from '../muscle-week';
 import { WeekSetsCard } from './WeekSetsCard';
 
@@ -186,7 +188,12 @@ export const AnalyticsSection = () => {
 
   return (
     <>
-      <SectionLabel label={t('stats.bodyMap')} className="mt-0" />
+      <SectionLabel
+        label={t('stats.bodyMap')}
+        anchor="bodyMap"
+        info={<ManualButton manual={METRICS_MANUALS.bodyMap} />}
+        className="mt-0"
+      />
       <Card>
         <ChoiceCarousel items={viewCards} value={view} onChange={setView} bleed={CARD_GUTTER} />
         {/* What the chosen view reads, right under the choice. */}

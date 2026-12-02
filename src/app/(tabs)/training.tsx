@@ -26,6 +26,7 @@ import {
   SectionLabel,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { buildTrainingPrompt } from '@/features/plan/import-prompt';
 import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
@@ -35,12 +36,14 @@ import { isHomePreset, presetProgramCopy } from '@/features/training/programs';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { SplitRow } from '@/features/training/components/SplitRow';
 import { abandonEnrollment } from '@/features/training/enroll';
+import { trainingJumps } from '@/features/training/jumps';
 import {
   WEEKDAY_KEY,
   dayDisplayName,
   routineDisplayName,
   scheduleLabel,
 } from '@/features/training/labels';
+import { TRAINING_MANUALS } from '@/features/training/manuals';
 import { ownProgramsQuery, recommendedProgramsQuery } from '@/features/training/programs.repo';
 import {
   carriedOverFrom,
@@ -149,7 +152,14 @@ const Training = () => {
   const openWarmups = () => router.push('/training/warmups');
 
   return (
-    <TabScreen title={t('tab.train')}>
+    <TabScreen
+      title={t('tab.train')}
+      jump={trainingJumps({
+        program: enrolled,
+        recommended: recommendedVisible.length > 0,
+        atHome: homeVisible.length > 0,
+      })}
+    >
       {activeWorkout ? (
         <FadeInUp>
           <PressableScale
@@ -180,7 +190,12 @@ const Training = () => {
 
       {loaded && enrollment && structure?.program ? (
         <FadeInUp delay={60}>
-          <SectionLabel label={t('training.currentProgram')} className="mt-0" />
+          <SectionLabel
+            label={t('training.currentProgram')}
+            anchor="program"
+            info={<ManualButton manual={TRAINING_MANUALS.program} />}
+            className="mt-0"
+          />
           <Card>
             <Text className="text-xl font-sans-bold text-ink-50">
               {presetProgramCopy(structure.program.id, locale)?.name ?? structure.program.name}
@@ -283,16 +298,22 @@ const Training = () => {
           the ones for a home, then the lifter's own with the ways to add one. */}
       <ProgramSection
         label={t('training.recommended')}
+        anchor="recommended"
         icon={<SparksIcon color={brand} size={18} />}
         programs={recommendedVisible}
         className={enrolled ? undefined : 'mt-0'}
       />
       <ProgramSection
         label={t('training.atHome')}
+        anchor="atHome"
         hint={t('training.atHomeHint')}
         programs={homeVisible}
       />
-      <ProgramSection label={t('training.yourPrograms')} programs={ownVisible}>
+      <ProgramSection
+        label={t('training.yourPrograms')}
+        anchor="yourPrograms"
+        programs={ownVisible}
+      >
         <PressableScale onPress={() => router.push('/training/edit/new')}>
           <Card className="flex-row items-center border-brand/30 bg-brand/10">
             <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand/15">
@@ -325,7 +346,7 @@ const Training = () => {
       </ProgramSection>
 
       {/* Around the session: the work most people skip, one tap from the plan. */}
-      <SectionLabel label={t('warmup.title')} />
+      <SectionLabel label={t('warmup.title')} anchor="warmups" />
       <PressableScale onPress={openWarmups}>
         <Card className="flex-row items-center">
           <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-ink-800">
@@ -342,7 +363,7 @@ const Training = () => {
       </PressableScale>
 
       {/* The lifter's training in and out, last: a tool, kept out of the plan's way. */}
-      <SectionLabel label={t('trainingData.title')} />
+      <SectionLabel label={t('trainingData.title')} anchor="trainingData" />
       <View className="gap-3">
         <TrainingDataCard userId={user.id} />
         <AiPromptCard body={t('trainingData.aiPromptBody')} prompt={buildTrainingPrompt} />

@@ -2109,6 +2109,11 @@ export const es: Record<TranslationKey, string> = {
   'plan.exportErrFailed': 'No se pudo preparar la exportación. No se cambió nada.',
   // Fila de secciones: las secciones de una pestaña como chips bajo su título (`SectionJump.tsx`)
   'jump.hint': 'Te lleva a esta sección',
+  'jump.recommended': 'Planes listos',
+  'jump.warmups': 'Calentamiento',
+  'jump.trainingData': 'Tus datos',
+  'jump.foodData': 'Tus datos',
+  'jump.weekSets': 'Series de la semana',
 
   // Manuales: el "?" junto al título de una sección y su media hoja (`features/manuals`)
   'manual.open': 'Cómo leer esto: {name}',

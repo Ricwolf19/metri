@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { TabScreen } from '@/components/TabScreen';
 import { Deferred, FadeInUp } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
+import { METRICS_JUMPS } from '@/features/metrics/jumps';
 import { METRICS_SECTIONS } from '@/features/metrics/sections';
 import { useT } from '@/i18n';
 
@@ -19,7 +20,7 @@ const Metrics = () => {
   if (!user) return null;
 
   return (
-    <TabScreen title={t('tab.metrics')}>
+    <TabScreen title={t('tab.metrics')} jump={METRICS_JUMPS}>
       {/* Every section mounts once the transition is over, a frame apart: the
           first is the body map, the heaviest block on the tab. */}
       {METRICS_SECTIONS.map(({ id, Component }, i) => (

@@ -3,10 +3,12 @@ import { Text, View } from 'react-native';
 
 import { SectionLabel } from '@/components/ui';
 import { addDays } from '@/features/body/weekly';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { dateFromKey } from '@/features/training/dates';
 import { useI18n, useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 
+import { NUTRITION_MANUALS } from '../manuals';
 import { weekStartOf, type Targets } from '../reports';
 import { useWeekReport } from '../useDiary';
 import { MealSplitCard } from './MealSplitCard';
@@ -56,6 +58,8 @@ export const NutritionReports = ({ userId, today, targets }: Props) => {
       <SectionLabel
         label={t('reports.title')}
         hint={t('reports.hint')}
+        anchor="reports"
+        info={<ManualButton manual={NUTRITION_MANUALS.reports} />}
         right={
           <StepArrows
             onPrev={() => step(-1)}

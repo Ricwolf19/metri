@@ -2,6 +2,7 @@ import { Text, View, type DimensionValue } from 'react-native';
 
 import { Card, EmptyState, PressableScale, SectionLabel } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { LegendDot } from '@/features/training/components/MapLegend';
 import { balanceFill } from '@/features/training/muscle-colors';
 import {
@@ -14,6 +15,7 @@ import { useT, type TranslationKey } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 
+import { METRICS_MANUALS } from '../manuals';
 import { barShare, TARGET_BAND } from '../muscle-week';
 
 const STATUS_WORD: Record<BalanceStatus, TranslationKey> = {
@@ -74,7 +76,12 @@ export const WeekSetsCard = ({ rows, empty, onOpen }: Props) => {
 
   return (
     <>
-      <SectionLabel label={t('metrics.weekSets')} hint={t('metrics.weekSetsHint', { min, max })} />
+      <SectionLabel
+        label={t('metrics.weekSets')}
+        hint={t('metrics.weekSetsHint', { min, max })}
+        anchor="weekSets"
+        info={<ManualButton manual={METRICS_MANUALS.weekSets} />}
+      />
       <Card>
         {pairs.map((pair) => (
           <View key={pair[0].head} className="flex-row gap-4">

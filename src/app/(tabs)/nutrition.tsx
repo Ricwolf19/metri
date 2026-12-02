@@ -18,8 +18,11 @@ import { NutritionReports } from '@/features/nutrition/components/NutritionRepor
 import { StepArrows } from '@/features/nutrition/components/StepArrows';
 import { WaterQuickAdd } from '@/features/nutrition/components/WaterQuickAdd';
 import { MEALS } from '@/features/nutrition/diary';
+import { NUTRITION_JUMPS } from '@/features/nutrition/jumps';
+import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
 import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { useDiary } from '@/features/nutrition/useDiary';
+import { ManualButton } from '@/features/manuals/ManualButton';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { useT } from '@/i18n';
@@ -59,12 +62,18 @@ const Nutrition = () => {
   };
 
   return (
-    <TabScreen title={t('nutrition.title')} subtitle={t('nutrition.subtitle')}>
+    <TabScreen
+      title={t('nutrition.title')}
+      subtitle={t('nutrition.subtitle')}
+      jump={NUTRITION_JUMPS}
+    >
       <FadeInUp>
         {/* The section's title IS the day it shows: "Today", or the day stepped back to. */}
         <SectionLabel
           className="mt-2"
           label={isToday ? t('diary.today') : dateKey(date)}
+          anchor="today"
+          info={<ManualButton manual={NUTRITION_MANUALS.today} />}
           right={
             <StepArrows
               onPrev={() => step(-1)}
@@ -104,7 +113,12 @@ const Nutrition = () => {
       </Deferred>
 
       <Deferred order={1} fallback={null}>
-        <SectionLabel label={t('nutrition.phaseSection')} hint={t('nutrition.phaseSectionHint')} />
+        <SectionLabel
+          label={t('nutrition.phaseSection')}
+          hint={t('nutrition.phaseSectionHint')}
+          anchor="phase"
+          info={<ManualButton manual={NUTRITION_MANUALS.phase} />}
+        />
         <View className="gap-3">
           {goal ? (
             <>
@@ -144,7 +158,7 @@ const Nutrition = () => {
 
       {/* The diary in and out, last: a tool, kept out of the day's way. */}
       <Deferred order={2} fallback={null}>
-        <SectionLabel label={t('foodData.title')} />
+        <SectionLabel label={t('foodData.title')} anchor="foodData" />
         <View className="gap-3">
           <FoodDataCard userId={user.id} />
           <AiPromptCard body={t('foodData.aiPromptBody')} prompt={buildFoodPrompt} />
