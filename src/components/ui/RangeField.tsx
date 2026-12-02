@@ -11,7 +11,7 @@ import Animated, {
 import { MinusIcon, PlusIcon } from '@/components/icons';
 import { useT } from '@/i18n';
 import { haptic } from '@/lib/haptics';
-import { trimFloat } from '@/lib/numbers';
+import { formatNumber } from '@/lib/numbers';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { tokenHex } from '@/theme/tokens';
 
@@ -206,7 +206,7 @@ export const RangeField = ({
   const range = useMemo(() => ({ min, max, step }), [min, max, step]);
   const [draft, setDraft] = useState<string | null>(null);
 
-  const machine = String(trimFloat(value, 2));
+  const machine = formatNumber(value);
   const shown = num(value, { maxDecimals: 2 });
   const spoken = unit ? `${shown} ${unit}` : shown;
   const named = unit ? `${label} (${unit})` : label;

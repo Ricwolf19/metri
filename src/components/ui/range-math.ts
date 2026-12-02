@@ -1,10 +1,11 @@
 /**
  * The maths of a stepped range (`RangeField`, metri.info's calculator field):
  * where a value sits on the slider, which value a touch on it picks, one ± step
- * and a typed number committed. The slider's gesture runs these on the UI
- * thread, so each is a worklet; anywhere else (vitest) they are plain functions.
+ * and a typed number committed. The slider's gesture runs the placing and the
+ * picking on the UI thread, so those are worklets and call only worklets
+ * (`trimFloat` is not one); anywhere else (vitest) they are plain functions.
  */
-import { parseDecimal } from '@/lib/numbers';
+import { parseDecimal, trimFloat } from '@/lib/numbers';
 
 export type Range = { min: number; max: number; step: number };
 
@@ -56,8 +57,7 @@ export const valueAt = (x: number, width: number, thumb: number, range: Range): 
 };
 
 /** Two decimals at least: a typed 80.25 keeps its quarter through a ± step. */
-const settle = (n: number, step: number): number =>
-  Number(n.toFixed(Math.max(2, decimalsOf(step))));
+const settle = (n: number, step: number): number => trimFloat(n, Math.max(2, decimalsOf(step)));
 
 /**
  * One step up or down from `value`, held inside the range — the ± buttons and a
