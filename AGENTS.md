@@ -142,49 +142,6 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   wired via babel-preset-expo). React Compiler rules apply: write `.value` only in effects or
   module-scope factories, and before `useAnimatedStyle` captures the value.
 
-## Sync (Premium) — the rules that were real bugs
-
-> **Paused since 2026-12-01** (owner's call: the server mirror holds every user's operations as
-> rows of ONE table; metri's SQLite gets reshaped first, and sync comes back with only the
-> essentials, done properly, close to the Play Store launch). The switch is `SYNC_PAUSED` in
-> `features/sync/paused.ts`, and it is the only one: `useAutoSync` starts no cycle and adds no
-> listener, `syncNow` throws `SyncPausedError` before it reads the session (no push, no pull,
-> whoever calls it), and the ring reads `paused` — a neutral solid grey, never an error. Every
-> surface that offers sync keeps the plan and says it is paused for maintenance (`SyncPausedNote`:
-> the plan's Premium card, the avatar's panel, the Premium intro, the profile, the quick answers,
-> the beta install note), and the legal paragraph follows the flag. Premium is still a plan
-> (`can(plan, 'sync')` is untouched); accounts, `revalidate`, `pushProfile` and the release check
-> run as before. metri.info pauses its endpoints behind its own switch and answers
-> `503 { error: 'sync_paused' }`, which `syncFailure` reads as `SyncPausedError`:
-> `classifySyncFailure` says `paused`, the loop stops quietly, nothing reports. Don't delete or
-> comment out the engine: it stays compiled and tested (`engine.test.ts` runs it with the switch
-> off), and flipping the flag resumes it. Recorded deletions keep queueing in `sync_deletions`
-> meanwhile.
-
-Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it. Non-negotiables:
-
-- Every `applyRow` is individually try/caught — one bad row must never strand the cursor.
-- Incoming keys are intersected against `PRAGMA table_info` (schema drift + SQL-injection guard).
-- A table with a secondary unique index needs an `EXTRA_UNIQUE` entry in `engine.ts`.
-- Adding a synced table = `tables.ts` here **and** `SYNC_TABLES` in the web repo's
-  `lib/sync/contract.ts`. Synced column names are a wire format: **add, never rename.**
-  `water_logs` shipped while sync was paused (owner's call, 2026-12-01: no push could reject
-  it), so the web's `SYNC_TABLES` must carry it BEFORE sync runs again.
-- Repo delete sites for synced tables must call `recordDeletion` right after the hard delete.
-- Failures are silent by design — the avatar ring is the only user-facing signal.
-- **A new synced COLUMN needs no web change** — the mirror is opaque jsonb and the client
-  intersects incoming keys against its live table (web `docs/sync.md`, "Schema drift"); only a
-  new TABLE touches the web allow-list. `exercises.unilateral`, `exercise_settings.load`,
-  `set_logs.load`, `routines.rm_test_week`, `workout_logs.warmup_done` and
-  `user_programs.effort_mode` shipped this way.
-- **A 401/403 is an answer, not a retry.** `syncFailure` raises `SyncAuthError` (`sync/errors.ts`)
-  and `useAutoSync` stops the loop instead of backing off into it. An empty
-  `authClient.getCookie()` means the session is already gone, so `syncNow` refuses to send at all:
-  that cookie-less request raced ahead of `revalidate`'s sign-out and 401'd every foreground.
-  A `503` carrying `sync_paused` is an answer too, of another kind: the server's maintenance
-  pause (`SyncPausedError`), never a refused session (it signs nobody out) and never reported. A
-  bare 503 stays an ordinary failure.
-
 ## Conventions
 
 - **Arrow functions everywhere** (ESLint-enforced); default-export screens as
@@ -1675,10 +1632,6 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   local user may tap one like any link out. `legal/content.ts` says so under Permissions.
 - **Notification taps** open `data.url` only when `appLinkFrom` accepts it (`metri://` scheme
   only) — a payload naming a web page must never open outside the app.
-- **New synced tables ship web-first.** The server rejects a whole push containing an unknown
-  table, so `metri.info`'s `SYNC_TABLES` must be deployed before the mobile build that writes it.
-  The one exception is `water_logs`, shipped while sync was paused: the web side lands before sync
-  is switched back on, never after.
 - **Knowledge base: ONE source, metri.info's guides** (owner's call, 2026-12-01: the same
   guides, sections, titles, descriptions, tags and headings on both, so neither drifts). The web's
   MDX (`content/docs/{en,es}`) is GENERATED into `features/docs/content/{en,es}/<section>.ts`, one
