@@ -1,0 +1,106 @@
+# The knowledge base and its markdown (`src/features/docs/`)
+
+Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tools",
+`src/features/explore/`) and the knowledge check on metri.info.
+
+## Markdown
+
+- **Docs markdown** (docs, legal, release notes) is `DocMarkdown` (`features/docs/`), the only
+  module importing `react-native-enriched-markdown` (owner's call, 2026-12-01: it replaced the
+  unmaintained `react-native-markdown-display`; native text, New Architecture only). Its styles
+  (`markdownStyles.ts`, ONE module constant from the tokens) set every key that carries a colour,
+  the unreachable ones too (tables, task lists, math, spoilers) — the library's defaults are
+  light-theme hex (a white table, a #F9FAFB quote) that leak through a key left out. It draws the
+  commonmark flavour with `latexMath` off (a `$` opened a formula) and strikethrough off (the
+  docs' "~10%"), so a soft break reads as a space; quotes are curled before it draws
+  (`smartQuotes`, `markdown-blocks.ts`: md4c has no typographer). **Tables never reach it**:
+  `markdownBlocks` pulls every top-level pipe table out for `MarkdownTable`'s cards (a grid up to
+  four columns, a card per row past that, cells that wrap) — its native GFM table sizes each column
+  to its text (60–300 dp) and scrolls sideways, so nearly every table here ran off a phone card.
+  A link, in prose or a cell, goes to the screen's `onLinkPress`, else to `openContentLink`; the
+  renderer opens nothing itself. Text is not selectable (the native menu adds English-only items),
+  body copy follows the OS font size, and what a screen reader says around lists, quotes and
+  tables, and the iOS rotor's names, comes from the dictionaries (`markdown.*`; `{n}` and
+  `{content}` are the renderer's): a label left out is spoken in the library's English. Formula blocks are one short line
+  per formula, no column alignment.
+- Markdown renders through `DocMarkdown` (native text, tables as cards, its styles and flags module constants so nothing
+  re-sends — "Docs markdown"), and a long body mounts a `##` section a frame (`docSections`). `searchDocs` folds each
+  locale's docs once (`WeakMap` on the array), so pass the module array, never a copy.
+
+## The knowledge base
+
+- **The header's book** (root, "Screens"). The book opens the knowledge base, `/explore` ("Guides & tools", `explore.title`): a NESTED screen (`src/app/explore.tsx`,
+  the URL every link, redirect and deep link already named), its search and its Guides / Tools
+  split fixed under the bar and the list scrolling beneath, the quick answers (`/faq`, which the
+  header's question mark used to open) its first card.
+- **Knowledge base: ONE source, metri.info's guides** (owner's call, 2026-12-01: the same
+  guides, sections, titles, descriptions, tags and headings on both, so neither drifts). The web's
+  MDX (`content/docs/{en,es}`) is GENERATED into `features/docs/content/{en,es}/<section>.ts`, one
+  module per web section, by `bun scripts/sync-docs.ts` (`--source` or `METRI_DOCS_SOURCE`,
+  default `../metri.info/content/docs`); commit its output, CI has no web repo, and never edit a
+  generated module (its header says so) — fix the guide on the web and run it again. It also reads
+  the web's glossary (`lib/glossary/data.ts`), citations (`lib/docs/sources.ts`, appended as the
+  guide's last section), calculator routes and component labels. `scripts/sync-docs/convert.ts`
+  (tested) turns every MDX component into plain markdown — `DocMarkdown` reads no JSX: `<Callout>`
+  a labelled blockquote, `<AppCallout>` "In the app:" plus the web's feature sentence,
+  `<NearbyLinks>` a `/nearby/<place>` link, `<Term>` a glossary link, `<MuscleBadge>` bold, web
+  guide links `/docs/<id>`, web calculator links `/calculators/<id>` when the app has that
+  calculator (`CALC_IDS`: all seventeen since the lb↔kg converter, 2026-12-01, so none is left a
+  web link), "Metri" the app's "metri" — and
+  fails the run on anything else (a lowercase tag too: JSX in MDX, and the app draws no HTML),
+  and on a web guide whose id `app-only.ts` also writes (drop the hand-written copy first). The sections are the web's eight (`DOC_CATEGORIES`:
+  getting-started, calculators, nutrition, training, recovery, supplements, progress, glossary);
+  the app adds none. **The app's manual is the web's too** (owner's call, 2026-12-01: "the same
+  info as web"): `metri-info`, `metri-app`, `app-guide`, `body-and-nutrition` and `app-faq` in
+  getting-started, `records-and-suggestions` and `training-at-home` in training, so a change to
+  what the app does is a change to those MDX guides on metri.info, then a run; the screens'
+  links to them (`faq.tsx`, the program screen, the summary) are held by `app-links.test.ts`.
+  What only the app carries lives in `content/{en,es}/app-only.ts`, written by hand, each guide
+  in a web section with an `order` after the web's (100+): today only `app-conventions` (the
+  icons and signals, last in getting-started), its ring row following `SYNC_PAUSED` as the legal
+  page's does. `docs.test.ts` pins getting-started's order, holds the manual to the app's four
+  tabs and to saying sync is paused while `SYNC_PAUSED` is on (the web's guides say "paused for
+  now", so flipping the switch fails it until they are rewritten and generated again). The
+  converter lowercases every "Metri" but "Metri Home", so the guides' copy leaves the other
+  preset names' brand out ("the Progression program", not "metri Progression"). The food pages
+  sit in nutrition (200+); the old `app` and `cardio` sections are gone (the web files
+  `cardio-and-neat` under training). The glossary is the web's terms plus `appGlossaryTerms` (the app's own: per hand,
+  rep test…; a term the web defines takes the web's words), one alphabetical table
+  (`glossaryDoc`). Every guide has a one-line `description`. `content/{en,es}.ts` order it all
+  (`orderDocs`); `docs.test.ts` enforces identical id sequences, the web's section order,
+  resolvable `/docs/<id>` and `/calculators/<id>` links and no leftover component. Voice: metri's
+  own, agnostic, no coach/course/brand names; numbers in tables (rendered as cards);
+  `/nearby/<place>` opens that Maps search — `openContentLink(href, router, t)` takes the
+  translator (the module stays free of the i18n provider's imports); an unknown place or
+  calculator opens nothing, never the site, and `docs.test.ts` keeps one from shipping and the
+  places the same in both languages; `/docs/<id>#<section>` opens the guide at that section.
+  Citations stay untranslated.
+  A new web section means `DOC_CATEGORIES` and `CATEGORY_LABEL` (`features/explore/topics.ts`).
+  **Guides & tools splits as the web does**: Guides — the quick answers, the knowledge check and
+  the roadmap, then every guide under its section, a row with its title, its description on one
+  line and a READ mark (a check and the word, once the end of its body has been on screen:
+  `features/docs/read-marks.ts`, MMKV `docs.read`, device-only, never synced or exported) — and
+  Tools, laid out as the web's tools index (owner's call, 2026-12-01: two-to-a-row tiles held a
+  name only and clipped in Spanish): the web's three menu groups (`TOOL_GROUPS`), each a
+  `SectionLabel` whose hint says in a line what it holds, every tool a full-width `ToolCard`
+  (`features/explore/`: its glyph from `CALC_META`, the web's name — the calculator's `h1` — and
+  the tagline of what it works out, both wrapping), the exercise library opening Training; the
+  search finds a tool by its name or its tagline, accents folded. The bar's list
+  glyph opens `TopicBrowser`, every guide as a tree like the web's docs sidebar: a section folds
+  open, a guide opens, its arrow lists the guide's `##` sections (`docOutline`) and a tap jumps
+  there (the guide on screen scrolls instead). A guide's page has "On this page" under its
+  title and, at its end, the guides before and after it IN ITS SECTION (`docNeighbours`; the
+  web's run through the whole list).
+  The screen is `/explore` ("Guides & tools"), a NESTED screen since 2026-12-01 (owner's call:
+  four tabs for the daily work, and the library one tap away in every tab's header — the book in
+  `TabHeader`). It opens on the quick answers (`QuickAnswersCard` → `/faq`) and the knowledge
+  check, then the guides; its search finds the quick answers and the exercise library by name.
+  Keep the route at `/explore`: doc tags, the missing-doc and missing-calculator redirects, the
+  Home carousel's "Learn before you lift" card and any deep link name it. Home suggests guides
+  by the running phase (`PHASE_GUIDES`, `features/home/guides.ts`, held to both languages by
+  `app-links.test.ts`).
+- **The knowledge check lives on metri.info** (`/quiz`, `/es/test`): the knowledge base's card and the
+  last onboarding step open it in the browser (`quizUrl`, `features/beta/links.ts`); the in-app
+  quiz was removed on 2026-10-20 and `quiz.scores` is a retired MMKV key. The same card links the
+  web's roadmap (`roadmapUrl`: `/roadmap`, `/es/ruta`; owner's call 2026-12-01: the plan to start
+  from sits one tap from the guides it links), through `openExternal` like every link out.
