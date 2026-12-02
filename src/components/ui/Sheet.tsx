@@ -392,11 +392,13 @@ export const Sheet = ({
       {/* A Modal is its own native view tree: gestures need a root inside it. */}
       <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Scrim depth="light" style={scrimStyle}>
+          {/* A tap outside closes, but a screen reader is told only the header's X:
+              two "Close" buttons in one sheet read as two different things. */}
           <Pressable
             className="flex-1"
             onPress={ctl.close}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.close')}
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
           />
         </Scrim>
         <Animated.View

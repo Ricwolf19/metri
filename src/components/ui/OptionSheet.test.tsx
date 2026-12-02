@@ -45,7 +45,7 @@ describe('OptionSheet', () => {
   it('heads the sheet with the field it picks for, beside the X', async () => {
     await open();
     expect(screen.getByRole('header', { name: 'Equipment' })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: 'Close' }).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
   });
 
   it('picks an option, and never re-fires for the one already chosen', async () => {

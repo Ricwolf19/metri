@@ -169,9 +169,10 @@ describe('Sheet header', () => {
         <Text>Body</Text>
       </Sheet>,
     );
-    // The scrim behind is a "Close" button too: the X is the header's, the last one.
-    const x = screen.getAllByRole('button', { name: 'Close' }).at(-1);
-    await fireEvent.press(x as never);
+    // The X is the ONE "Close" a screen reader finds: the scrim behind is hidden from it.
+    const closes = screen.getAllByRole('button', { name: 'Close' });
+    expect(closes).toHaveLength(1);
+    await fireEvent.press(closes[0] as never);
     // It plays the fall first, then hands the close to the parent.
     expect(onClose).not.toHaveBeenCalled();
     await act(async () => {
