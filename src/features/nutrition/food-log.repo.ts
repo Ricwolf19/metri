@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { customFoods, foodLogs, type FoodLog, type Meal } from '@/db/schema';
+import { customFoods, foodBarcodes, foodLogs, type FoodLog, type Meal } from '@/db/schema';
 import { recordDeletion } from '@/features/sync/tombstones';
 import { randomId } from '@/lib/crypto';
 
@@ -142,9 +142,11 @@ export const updateCustomFood = (id: string, input: CustomFoodInput): void => {
     .run();
 };
 
-/** Logged entries keep their own snapshot, so deleting a food never touches history. */
+/** Logged entries keep their own snapshot, so deleting a food never touches history. Its
+ * barcodes go with it (local only: no tombstone). */
 export const deleteCustomFood = (id: string): void => {
   db.delete(customFoods).where(eq(customFoods.id, id)).run();
+  db.delete(foodBarcodes).where(eq(foodBarcodes.customFoodId, id)).run();
   recordDeletion('custom_foods', id);
 };
 

@@ -717,6 +717,32 @@ export const customFoods = sqliteTable(
 
 export type CustomFood = typeof customFoods.$inferSelect;
 
+/**
+ * A package's barcode on one of the lifter's own foods, so the scanner finds that food by its
+ * code before the bundled Open Food Facts extract. LOCAL ONLY, never in `SYNC_TABLES`: a code on
+ * the synced `custom_foods` waits for the web side while sync is paused
+ * (`features/sync/AGENTS.md`). One row per (user, code), the newest food made from a package
+ * winning; a food may carry several codes (one per size). `code` is CANONICAL
+ * (`features/nutrition/barcode.ts`). The food export and the full backup carry it.
+ */
+export const foodBarcodes = sqliteTable(
+  'food_barcodes',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    code: text('code').notNull(),
+    customFoodId: text('custom_food_id').notNull(),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [
+    uniqueIndex('idx_food_barcodes_user_code').on(t.userId, t.code),
+    index('idx_food_barcodes_food').on(t.customFoodId),
+  ],
+);
+
+export type FoodBarcode = typeof foodBarcodes.$inferSelect;
+
 /** Stored text, wire format: add, never rename. `other` (2026-12-01) is the catch-all for what
  * fits no meal — a pre-workout shake, a bite at midnight. */
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other';
