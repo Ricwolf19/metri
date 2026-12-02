@@ -205,11 +205,11 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
 - **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,
   pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `useFoodImport`
   asks and reports, as `useJsonImport` does for the JSON cards, its confirm written by the pure
-  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Four shapes: the CSV, a plain JSON list with the CSV's keys (what an
-  assistant writes), the foods and recipes file (below, "The diary's shortcuts"), and any metri
-  export, of which only the food scope is read (`FOOD_TABLES`: `customFoods`, `foodBarcodes`, `foodLogs`,
-  `waterLogs`, and since v11 `foodFavorites`, `savedMeals` + `savedMealItems`, `recipes` +
-  `recipeItems`). The CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams`
+  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Four
+  shapes: the CSV, a plain JSON list with the CSV's keys (what an assistant writes), the foods
+  and recipes file (below, "The diary's shortcuts"), and any metri export, of which only the food
+  scope is read (`FOOD_TABLES`: `customFoods`, `foodBarcodes`, `foodLogs`, `waterLogs`, and since
+  v11 `foodFavorites`, `savedMeals` + `savedMealItems`, `recipes` + `recipeItems`). The CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams`
   (optional), `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (optional; any missing macro is
   0, like a quick add), `water_ml` (2026-12-01: a drink is a row with the date and `water_ml`
   alone — a `food` of water and no energy read the same — written after its day's food; a row
