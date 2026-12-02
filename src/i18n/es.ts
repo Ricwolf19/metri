@@ -2091,6 +2091,8 @@ export const es: Record<TranslationKey, string> = {
   'spotlight.hint':
     'Arriba de cualquier pestaña, arrastra hacia abajo y mantén un segundo para buscar.',
   'training.finishing': 'Guardando tu entrenamiento…',
+  'training.skipRest': 'Omitir descanso',
+  'training.restOvertime': '{time} de más',
 
   'editor.deleteExercise': 'Mantén presionado para eliminar el ejercicio',
   'editor.rirMin': 'RIR mín',

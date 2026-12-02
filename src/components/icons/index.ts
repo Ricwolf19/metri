@@ -36,6 +36,8 @@ import {
   Prohibition,
   Check,
   Timer,
+  Alarm,
+  SkipNext,
   ClockRotateRight,
   Play,
   Xmark,
@@ -137,6 +139,10 @@ export const MinusIcon = sized(Minus, 'MinusIcon');
 export const NoneIcon = sized(Prohibition, 'NoneIcon');
 export const CheckIcon = sized(Check, 'CheckIcon');
 export const TimerIcon = sized(Timer, 'TimerIcon');
+/** The rest is over and the alarm rings: the docked timer's face once it reaches zero. */
+export const AlarmIcon = sized(Alarm, 'AlarmIcon');
+/** Skip the rest (a media "next", never the set's skip: that one marks a set missed). */
+export const SkipNextIcon = sized(SkipNext, 'SkipNextIcon');
 export const HistoryIcon = sized(ClockRotateRight, 'HistoryIcon');
 export const PlayIcon = sized(Play, 'PlayIcon');
 export const XIcon = sized(Xmark, 'XIcon');

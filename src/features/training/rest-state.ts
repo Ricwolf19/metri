@@ -32,8 +32,7 @@ export type ActiveRest = {
  * longer rest is a new rest). A plan's longer rest starts here and "+" never
  * takes it past. Held where the end is set — `startRest` through
  * `cappedRestEnd`, `extendRest` through `shiftRestEnd` — so the notification's
- * "+30 s" / "+1 min" obey it like the screen's chips, and the docked
- * countdown's slot is sized for this reading ("5:00").
+ * "+30 s" / "+1 min" obey it like the screen's chips.
  */
 export const MAX_REST_SECONDS = 300;
 const MAX_REST_MS = MAX_REST_SECONDS * 1000;

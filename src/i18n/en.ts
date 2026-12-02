@@ -2061,6 +2061,8 @@ export const en = {
   'spotlight.hint':
     'At the top of any tab, drag down and hold for a second to search from anywhere.',
   'training.finishing': 'Saving your workout…',
+  'training.skipRest': 'Skip rest',
+  'training.restOvertime': '{time} over',
 
   'editor.deleteExercise': 'Hold to delete exercise',
   'editor.rirMin': 'RIR min',

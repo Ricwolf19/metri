@@ -8,6 +8,8 @@ import { renderWithProviders } from '@/test/render';
 import { RestTimer } from './RestTimer';
 
 jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
+const mockAnnounce = jest.fn();
+jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
 
 const mount = async (startedAt: number, endsAt: number) => {
   const onExtend = jest.fn();
@@ -24,6 +26,7 @@ describe('RestTimer', () => {
   beforeEach(() => {
     settings.setLocale('en');
     settings.setRestStep(30);
+    mockAnnounce.mockClear();
   });
   afterEach(async () => {
     await cleanup();
@@ -39,25 +42,41 @@ describe('RestTimer', () => {
     expect(StyleSheet.flatten(fill.props.style as never)).toMatchObject({ width: '50%' });
   });
 
-  // Ticking never moves what sits beside the countdown: an unseen "5:00" (the
-  // cap) sets the slot's width, whatever the countdown reads.
-  it('sizes the countdown’s slot for its widest reading', async () => {
+  // Owner's call, 2026-12-02: Skip is a glyph, its word kept for a screen reader.
+  it('ends the rest from a Skip glyph that keeps its word for a screen reader', async () => {
     const now = Date.now();
-    await mount(now, now + 45_000);
-    expect(screen.queryByText('5:00')).toBeNull();
-    expect(screen.getByText('5:00', { includeHiddenElements: true })).toBeTruthy();
+    const { onDone } = await mount(now, now + 90_000);
+    expect(screen.queryByText('Skip')).toBeNull();
+    await fireEvent.press(button('Skip rest'));
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('shifts the rest by the preset from ONE − and ONE +, and ends it from Skip', async () => {
+  it('shifts the rest by the preset from ONE − and ONE +', async () => {
     const now = Date.now();
-    const { onExtend, onDone } = await mount(now, now + 90_000);
+    const { onExtend } = await mount(now, now + 90_000);
     expect(screen.getAllByRole('button', { name: /^Rest [+−]/ })).toHaveLength(2);
     await fireEvent.press(button('Rest +30 s'));
     expect(onExtend).toHaveBeenLastCalledWith(30);
     await fireEvent.press(button('Rest −30 s'));
     expect(onExtend).toHaveBeenLastCalledWith(-30);
-    await fireEvent.press(button(/Skip/));
-    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  // The pair sits on the bar's middle: the clock and the way out each take
+  // one equal, flexible zone either side of it.
+  it('centres the − / + pair between two equal zones', async () => {
+    const now = Date.now();
+    await mount(now, now + 90_000);
+    const row = screen.getByTestId('rest-clock').parent;
+    const kids = (row?.children ?? []) as { props: { testID?: string } }[];
+    expect(kids.map((k) => k.props.testID)).toEqual([
+      'rest-clock',
+      undefined,
+      undefined,
+      'rest-exit',
+    ]);
+    const classes = (id: string) => String(screen.getByTestId(id).props.className).split(' ');
+    expect(classes('rest-clock')).toContain('flex-1');
+    expect(classes('rest-exit')).toContain('flex-1');
   });
 
   it('a hold opens the shifts: a tap applies one once, the preset stays', async () => {
@@ -92,17 +111,57 @@ describe('RestTimer', () => {
     expect(settings.getRestStep()).toBe(15);
   });
 
-  // No "Rest over" words: the filled Ready takes the countdown's place.
-  it('puts Ready in the countdown’s place once the rest is over', async () => {
+  // Owner's call, 2026-12-02: once the rest is over the clock's zone says so
+  // in words, beside a glyph and the overrun counting up, and Ready takes
+  // Skip's place.
+  it('says the rest is over where the countdown was, with the overrun', async () => {
+    const now = Date.now();
+    await mount(now - 90_000, now - 12_000);
+    expect(screen.getByText('Rest over')).toBeTruthy();
+    expect(screen.getByText('+0:12')).toBeTruthy();
+    expect(screen.getByLabelText('Rest over, 0:12 over')).toBeTruthy();
+    expect(screen.queryByText(/^\d+:\d\d$/)).toBeNull();
+  });
+
+  it('turns Skip into Ready once the rest is over', async () => {
     const now = Date.now();
     const { onDone, onExtend } = await mount(now - 90_000, now - 1_000);
-    expect(screen.queryByText('Rest over')).toBeNull();
-    expect(screen.queryByRole('button', { name: /Skip/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Skip rest' })).toBeNull();
     // "−" could only end the rest: it stays, dimmed; "+" still buys time.
     expect(button('Rest −30 s').props.accessibilityState).toMatchObject({ disabled: true });
     await fireEvent.press(button('Rest +30 s'));
     expect(onExtend).toHaveBeenLastCalledWith(30);
     await fireEvent.press(button('Ready'));
     expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('says "Rest over" once, and nothing while the rest runs', async () => {
+    const now = Date.now();
+    await mount(now, now + 90_000);
+    expect(mockAnnounce).not.toHaveBeenCalled();
+    await cleanup();
+    await mount(now - 90_000, now - 1_000);
+    expect(mockAnnounce).toHaveBeenCalledTimes(1);
+    expect(mockAnnounce).toHaveBeenCalledWith('Rest over');
+  });
+
+  it('keeps Ready beside an open strip once the rest is over', async () => {
+    const now = Date.now();
+    const { onDone } = await mount(now - 90_000, now - 1_000);
+    await fireEvent(button('Rest +30 s'), 'longPress');
+    expect(button('Rest +2 min')).toBeTruthy();
+    await fireEvent.press(button('Ready'));
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it('speaks Spanish: "Omitir descanso", then "Descanso terminado" and "Listo"', async () => {
+    settings.setLocale('es');
+    const now = Date.now();
+    await mount(now, now + 90_000);
+    expect(button('Omitir descanso')).toBeTruthy();
+    await cleanup();
+    await mount(now - 90_000, now - 5_000);
+    expect(screen.getByText('Descanso terminado')).toBeTruthy();
+    expect(button('Listo')).toBeTruthy();
   });
 });
