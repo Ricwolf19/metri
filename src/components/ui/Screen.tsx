@@ -7,16 +7,15 @@ import {
   KeyboardStickyView,
   type KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
-import Animated, {
-  LayoutAnimationConfig,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { LayoutAnimationConfig, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
+
+import { haptic } from '@/lib/haptics';
 
 import { TOP_BAR_GAP } from './gutter';
 import { KEYBOARD_CLEARANCE, liftedFooterHeight } from './keyboard-room';
 import { makePullHoldController } from './pull-hold-controller';
+import { PullIndicator } from './PullIndicator';
 import { makeScrollRelay, type ScrollListener } from './scroll-relay';
 import { useScrollEdge, type ScrollEdge } from './scroll-edge';
 import { TopBarFrame } from './TopBarFrame';
@@ -40,7 +39,9 @@ type Props = ViewProps & {
   /** Sticky bottom slot (e.g. a Continue button) rendered outside the scroll. It
    * rides the keyboard, so a form's Save stays in reach while a field is typed in. */
   footer?: React.ReactNode;
-  /** Scroll screens only: fires after a drag held at the very top for `HOLD_MS`.
+  /** Scroll screens only: fires when a pull at the very top is let go once it
+   * armed (`pull-hold.ts`), with its indicator ("Pull to search" → "Release to
+   * search") over the top of the content meanwhile.
    * @see src/components/AGENTS.md "Spotlight" */
   onPullHold?: () => void;
   /** Static screens whose own list scrolls right under the top bar: the edge
@@ -92,23 +93,22 @@ export const Screen = ({
   const own = useScrollEdge();
   const edge = scrollEdge ?? own;
 
-  // Hold-at-top: the controller (and its stable scroll handlers) is built once;
-  // the fire handler is re-pointed in an effect, so a re-render changes nothing
-  // the native scroll view is given.
-  const pullProgress = useSharedValue(0);
-  const [pull] = useState(() => makePullHoldController(pullProgress, edge.onScroll));
+  // Pull at the top: the controller (and its stable scroll handlers) is built
+  // once; the fire handler is re-pointed in an effect, so a re-render changes
+  // nothing the native scroll view is given. A light tap as it arms.
+  const pullShown = useSharedValue(0);
+  const pullArmed = useSharedValue(0);
+  const [pull] = useState(() =>
+    makePullHoldController(pullShown, pullArmed, edge.onScroll, () => haptic('tap')),
+  );
   useEffect(() => {
     pull.configure(onPullHold);
   }, [pull, onPullHold]);
-  // A caller's listener hears every scroll after the hold and the divider.
+  // A caller's listener hears every scroll after the pull and the divider.
   const [relay] = useState(() => makeScrollRelay(pull));
   useEffect(() => {
     relay.configure(scrollListener);
   }, [relay, scrollListener]);
-  const pullBarAnim = useAnimatedStyle(() => ({
-    opacity: pullProgress.value > 0 ? 1 : 0,
-    transform: [{ scaleX: pullProgress.value }],
-  }));
 
   // The footer's height over the keyboard once it has ridden up: a focused
   // field has to clear it as well as the keyboard.
@@ -131,8 +131,8 @@ export const Screen = ({
       showsVerticalScrollIndicator={false}
       // Android 12+'s stretch overscroll catches the next touch while it
       // relaxes: a sideways swipe on a strip right after a vertical drag went
-      // to the page and the strip never moved. The hold-at-top still fires:
-      // it reads the drag events, and Android reports no negative offset.
+      // to the page and the strip never moved. The pull at the top still opens:
+      // it reads the drag events, and arms by time where no offset is reported.
       overScrollMode="never"
       contentContainerClassName={contentClassName}
       stickyHeaderIndices={stickyHeaderIndices}
@@ -197,15 +197,9 @@ export const Screen = ({
       {header ? <TopBarFrame under={edge.under}>{header}</TopBarFrame> : null}
       <View className="flex-1">
         {body}
-        {/* The hold's progress, a hairline along the top of the content (a tab
-            has no bar above it): it fills over HOLD_MS, nothing at rest. */}
-        {onPullHold ? (
-          <Animated.View
-            pointerEvents="none"
-            className="absolute left-5 right-5 top-1 h-0.5 rounded-full bg-brand"
-            style={pullBarAnim}
-          />
-        ) : null}
+        {/* What the pull says, over the top of the content (a tab has no bar
+            above it): nothing at rest. */}
+        {onPullHold ? <PullIndicator shown={pullShown} armed={pullArmed} /> : null}
       </View>
       {footerNode}
     </SafeAreaView>

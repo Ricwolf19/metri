@@ -2153,7 +2153,9 @@ export const es: Record<TranslationKey, string> = {
   'spotlight.empty': 'Nada coincide.',
   'spotlight.quick': 'Acceso rápido',
   'spotlight.hint':
-    'Arriba de cualquier pestaña, arrastra hacia abajo y mantén un segundo para buscar.',
+    'Arriba de cualquier pestaña, desliza hacia abajo y suelta para abrir esto desde donde estés.',
+  'spotlight.pull': 'Desliza para buscar',
+  'spotlight.release': 'Suelta para buscar',
   'training.finishing': 'Guardando tu entrenamiento…',
   'training.skipRest': 'Omitir descanso',
   'training.restOvertime': '{time} de más',

@@ -1,41 +1,59 @@
 import { describe, expect, it } from 'vitest';
 
-import { HOLD_MS, INITIAL_PULL, reducePullHold, type PullHoldEvent } from './pull-hold';
+import { ARM_PULL, INITIAL_PULL, reducePullHold, type PullHoldEvent } from './pull-hold';
 
 const run = (events: PullHoldEvent[]) => events.reduce(reducePullHold, INITIAL_PULL);
+const top: PullHoldEvent = { type: 'beginDrag', atTop: true };
 
-describe('hold at the top', () => {
-  it('starts holding only when the drag begins at the top', () => {
-    expect(run([{ type: 'beginDrag', atTop: false, now: 0 }]).state).toBe('idle');
-    expect(run([{ type: 'beginDrag', atTop: true, now: 0 }])).toEqual({
-      state: 'holding',
-      heldSince: 0,
-    });
+describe('pull at the top', () => {
+  it('starts a pull only when the drag begins at the top', () => {
+    expect(run([{ type: 'beginDrag', atTop: false }]).phase).toBe('idle');
+    expect(run([top]).phase).toBe('pulling');
   });
 
-  it('fires once the finger has stayed down for the hold time', () => {
-    const held = run([{ type: 'beginDrag', atTop: true, now: 1_000 }]);
-    expect(reducePullHold(held, { type: 'tick', now: 1_000 + HOLD_MS - 1 }).state).toBe('holding');
-    expect(reducePullHold(held, { type: 'tick', now: 1_000 + HOLD_MS }).state).toBe('fired');
+  // The bug: a release before a full second's hold went back to idle, and a
+  // release was what everyone did. Android reports nothing while a finger pulls
+  // at the top — no scroll event, no depth — so time is all there is to arm on.
+  it('opens on letting go of a pull that armed, with nothing reported in between', () => {
+    const armed = run([top, { type: 'show' }, { type: 'arm' }]);
+    expect(armed).toMatchObject({ phase: 'armed', shown: true });
+    expect(reducePullHold(armed, { type: 'endDrag' }).phase).toBe('released');
   });
 
-  it('cancels when the content scrolls or the finger lifts', () => {
-    const held = run([{ type: 'beginDrag', atTop: true, now: 0 }]);
-    expect(reducePullHold(held, { type: 'scroll', y: 30 }).state).toBe('idle');
-    // An overscroll glow or a bounce still reports the top: the hold goes on.
-    expect(reducePullHold(held, { type: 'scroll', y: 0 }).state).toBe('holding');
-    expect(reducePullHold(held, { type: 'scroll', y: -40 }).state).toBe('holding');
-    expect(reducePullHold(held, { type: 'endDrag' })).toEqual(INITIAL_PULL);
+  it('lets a quick flick at the top go without opening', () => {
+    expect(run([top, { type: 'show' }, { type: 'endDrag' }])).toEqual(INITIAL_PULL);
   });
 
-  it('fires once per drag: nothing re-arms until the drag ends', () => {
-    const fired = run([
-      { type: 'beginDrag', atTop: true, now: 0 },
-      { type: 'tick', now: HOLD_MS },
-    ]);
-    expect(fired.state).toBe('fired');
-    expect(reducePullHold(fired, { type: 'tick', now: HOLD_MS * 2 }).state).toBe('fired');
-    expect(reducePullHold(fired, { type: 'scroll', y: 50 }).state).toBe('fired');
-    expect(reducePullHold(fired, { type: 'endDrag' })).toEqual(INITIAL_PULL);
+  it('cancels when the content scrolls: the finger was scrolling, not pulling', () => {
+    expect(run([top, { type: 'scroll', y: 12 }, { type: 'arm' }])).toEqual(INITIAL_PULL);
+    // An armed pull is a scroll too once the page moves.
+    expect(run([top, { type: 'arm' }, { type: 'scroll', y: 30 }]).phase).toBe('idle');
+    // Android's one overscroll event at the top changes nothing.
+    expect(run([top, { type: 'scroll', y: 0 }, { type: 'arm' }]).phase).toBe('armed');
+  });
+
+  // iOS bounces: the pull's depth arms it, and pushing back disarms it.
+  it('arms an iOS pull by its depth, not by time, and disarms it pushed back', () => {
+    const shallow = run([top, { type: 'scroll', y: -10 }]);
+    expect(shallow).toMatchObject({ phase: 'pulling', shown: true, overscrolled: true });
+    expect(reducePullHold(shallow, { type: 'arm' }).phase).toBe('pulling');
+    const deep = reducePullHold(shallow, { type: 'scroll', y: -ARM_PULL });
+    expect(deep.phase).toBe('armed');
+    // A little give keeps it armed; most of the way back, or the top, does not.
+    expect(reducePullHold(deep, { type: 'scroll', y: -ARM_PULL * 0.75 }).phase).toBe('armed');
+    expect(reducePullHold(deep, { type: 'scroll', y: -ARM_PULL * 0.25 }).phase).toBe('pulling');
+    expect(reducePullHold(deep, { type: 'scroll', y: 0 }).phase).toBe('pulling');
+  });
+
+  it('opens once per drag: the next pull starts over', () => {
+    const released = run([top, { type: 'arm' }, { type: 'endDrag' }]);
+    expect(released.phase).toBe('released');
+    // Bounce-back events after the release are not a pull.
+    expect(reducePullHold(INITIAL_PULL, { type: 'scroll', y: -20 })).toEqual(INITIAL_PULL);
+    expect(reducePullHold(INITIAL_PULL, { type: 'arm' })).toEqual(INITIAL_PULL);
+  });
+
+  it('lets go of a drag whose end never came', () => {
+    expect(run([top, { type: 'arm' }, { type: 'cancel' }])).toEqual(INITIAL_PULL);
   });
 });

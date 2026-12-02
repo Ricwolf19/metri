@@ -2119,8 +2119,9 @@ export const en = {
   'spotlight.calculators': 'Calculators',
   'spotlight.empty': 'Nothing matches.',
   'spotlight.quick': 'Quick access',
-  'spotlight.hint':
-    'At the top of any tab, drag down and hold for a second to search from anywhere.',
+  'spotlight.hint': 'At the top of any tab, pull down and let go to open this from anywhere.',
+  'spotlight.pull': 'Pull to search',
+  'spotlight.release': 'Release to search',
   'training.finishing': 'Saving your workout…',
   'training.skipRest': 'Skip rest',
   'training.restOvertime': '{time} over',
