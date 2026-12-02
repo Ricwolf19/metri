@@ -10,13 +10,18 @@ import {
   exerciseNotes,
   exerciseSettings,
   foodBarcodes,
+  foodFavorites,
   foodLogs,
   exercises,
   programs,
   progressCheckins,
   progressPhotos,
+  recipeItems,
+  recipes,
   reminders,
   routines,
+  savedMealItems,
+  savedMeals,
   setLogs,
   trainingDays,
   userPrograms,
@@ -180,7 +185,7 @@ describe('buildExport — data freedom guarantees', () => {
 
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
 
-    expect(doc.exportVersion).toBe(10);
+    expect(doc.exportVersion).toBe(11);
     expect(doc.data.progressPhotos).toHaveLength(1);
     const [photo] = doc.data.progressPhotos;
     // The weight/date timeline is extractable...
@@ -542,7 +547,7 @@ describe('importUserData — local-only tables (v5)', () => {
       ])
       .run();
     const doc = JSON.parse(JSON.stringify(buildExport(U1)));
-    expect(doc.exportVersion).toBe(10);
+    expect(doc.exportVersion).toBe(11);
     expect(validateImport(doc)).toEqual({ ok: true });
 
     const summary = importUserData(U2, doc);
@@ -712,6 +717,83 @@ describe('module scopes', () => {
   });
 });
 
+describe("the diary's shortcuts in the full backup", () => {
+  beforeEach(() => {
+    wipe();
+    for (const table of [
+      foodLogs,
+      customFoods,
+      foodFavorites,
+      savedMeals,
+      savedMealItems,
+      recipes,
+      recipeItems,
+    ]) {
+      db.delete(table).run();
+    }
+    db.insert(users).values({ id: U1, email: null, authKind: 'local' }).run();
+    db.insert(users).values({ id: U2, email: null, authKind: 'local' }).run();
+    db.insert(customFoods)
+      .values({ id: 'f-tinga', userId: U1, name: 'Tinga', kcal: 120, servingG: 200 })
+      .run();
+    db.insert(recipes)
+      .values({ id: 'r-tinga', userId: U1, name: 'Tinga', servings: 4, foodId: 'f-tinga' })
+      .run();
+    db.insert(recipeItems)
+      .values({
+        id: 'ri-1',
+        userId: U1,
+        recipeId: 'r-tinga',
+        name: 'Chicken',
+        grams: 500,
+        kcal: 825,
+      })
+      .run();
+    db.insert(savedMeals).values({ id: 'm-1', userId: U1, name: 'Usual' }).run();
+    db.insert(savedMealItems)
+      .values({ id: 'mi-1', userId: U1, savedMealId: 'm-1', name: 'Oats', grams: 60, kcal: 227 })
+      .run();
+    db.insert(foodFavorites).values({ id: 'fav-1', userId: U1, foodId: 'f-tinga' }).run();
+    db.insert(foodFavorites).values({ id: 'fav-2', userId: U1, foodId: 'oats-raw' }).run();
+  });
+
+  it('exports every one of them, in the food file and the full backup', () => {
+    for (const scope of ['all', 'food'] as const) {
+      const { data } = JSON.parse(JSON.stringify(buildExport(U1, scope)));
+      expect(data.recipes).toHaveLength(1);
+      expect(data.recipeItems).toHaveLength(1);
+      expect(data.savedMeals).toHaveLength(1);
+      expect(data.savedMealItems).toHaveLength(1);
+      expect(data.foodFavorites).toHaveLength(2);
+    }
+  });
+
+  it("restores them as the importer's, every link pointing at the fresh rows", () => {
+    expect(importJsonText(U2, JSON.stringify(buildExport(U1)))).toMatchObject({ ok: true });
+
+    const [food] = db.select().from(customFoods).where(eq(customFoods.userId, U2)).all();
+    const [recipe] = db.select().from(recipes).where(eq(recipes.userId, U2)).all();
+    const [item] = db.select().from(recipeItems).where(eq(recipeItems.userId, U2)).all();
+    const [meal] = db.select().from(savedMeals).where(eq(savedMeals.userId, U2)).all();
+    const [mealItem] = db.select().from(savedMealItems).where(eq(savedMealItems.userId, U2)).all();
+    const stars = db.select().from(foodFavorites).where(eq(foodFavorites.userId, U2)).all();
+
+    expect(recipe.id).not.toBe('r-tinga');
+    expect(recipe.foodId).toBe(food.id);
+    expect(item.recipeId).toBe(recipe.id);
+    expect(mealItem.savedMealId).toBe(meal.id);
+    expect(stars.map((s) => s.foodId).sort()).toEqual([food.id, 'oats-raw'].sort());
+  });
+
+  it('keeps a star already on the device rather than failing on it', () => {
+    db.insert(foodFavorites).values({ id: 'mine', userId: U2, foodId: 'oats-raw' }).run();
+    const food = JSON.stringify(buildExport(U1, 'food'));
+    expect(importJsonText(U2, food, FOOD_TABLES)).toMatchObject({ ok: true });
+    const stars = db.select().from(foodFavorites).where(eq(foodFavorites.userId, U2)).all();
+    expect(stars.filter((s) => s.foodId === 'oats-raw')).toHaveLength(1);
+  });
+});
+
 describe("what a file creates is the importer's own", () => {
   beforeEach(() => {
     wipe();
@@ -867,6 +949,11 @@ describe('timestamps a file gets wrong', () => {
       calculationHistory,
       warmupRoutines,
       waterLogs,
+      foodFavorites,
+      savedMeals,
+      savedMealItems,
+      recipes,
+      recipeItems,
     };
     for (const table of IMPORT_TABLES) {
       const kept = Object.entries(getTableColumns(SCHEMA[table]))

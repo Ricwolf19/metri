@@ -11,9 +11,9 @@ export type ImportValidation =
  * `progressPhotos` metadata; v4: the body and food tables; v5: exercise notes and calculator
  * history; v6: exercise settings; v7: export-only `progressCheckins` and the media rows' pose,
  * kind and check-in; v8: the lifter's own warm-up routines; v9: water and the `other` meal; v10:
- * the package codes on the lifter's own foods),
+ * the package codes on the lifter's own foods; v11: favorites, saved meals and recipes),
  * so an older file is a valid newer one minus those keys — they all import identically. */
-const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+const SUPPORTED_IMPORT_VERSIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11] as const;
 
 export const IMPORT_TABLES = [
   'exercises',
@@ -38,6 +38,11 @@ export const IMPORT_TABLES = [
   'calculationHistory',
   'warmupRoutines',
   'waterLogs',
+  'foodFavorites',
+  'savedMeals',
+  'savedMealItems',
+  'recipes',
+  'recipeItems',
 ] as const;
 
 export type ImportTable = (typeof IMPORT_TABLES)[number];
@@ -65,12 +70,17 @@ export const TRAINING_TABLES: readonly ImportTable[] = [
 ];
 
 /** The Nutrition tab's share: the lifter's own foods with their package codes, the diary and its
- * water (@see nutrition/food-import.ts). */
+ * water, the stars, the saved meals and the recipes (@see nutrition/food-import.ts). */
 export const FOOD_TABLES: readonly ImportTable[] = [
   'customFoods',
   'foodBarcodes',
   'foodLogs',
   'waterLogs',
+  'foodFavorites',
+  'savedMeals',
+  'savedMealItems',
+  'recipes',
+  'recipeItems',
 ];
 
 /** `object` is a JSON object, never an array or null (a json column like `inputs`). */
@@ -133,6 +143,11 @@ const REQUIRED: Record<ImportTable, FieldSpec> = {
   calculationHistory: { calcId: 'string', inputs: 'object', primaryValue: 'string' },
   warmupRoutines: { kind: ['warmup', 'mobility'], name: 'string', steps: 'array' },
   waterLogs: { date: 'string', ml: 'number' },
+  foodFavorites: { foodId: 'string' },
+  savedMeals: { name: 'string' },
+  savedMealItems: { savedMealId: 'string', name: 'string', kcal: 'number' },
+  recipes: { name: 'string' },
+  recipeItems: { recipeId: 'string', name: 'string', grams: 'number', kcal: 'number' },
 };
 
 /**

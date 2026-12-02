@@ -91,7 +91,7 @@ const ALIASES = new Map<string, FoodCsvColumn>(
 );
 
 /** "Protein (g)", "proteína_g", "proteinG" → `protein_g`; anything else → null. */
-const headerKey = (header: string): string =>
+export const headerKey = (header: string): string =>
   fold(header.replace(/([a-z])([A-Z])/g, '$1_$2'))
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');

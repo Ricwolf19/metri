@@ -24,6 +24,10 @@ const { createSavedMeal, deleteSavedMeal, lineOf, savedMealItemsQuery, updateSav
   await import('./saved-meals.repo');
 const { deleteRecipe, recipeItemsQuery, saveRecipe } = await import('./recipes.repo');
 const { addEntry } = await import('./food-log.repo');
+const { importFoodFile } = await import('./food-data.repo');
+const { readFoodFile } = await import('./food-import');
+const { FOODS_EXAMPLE } = await import('./foods-prompt');
+const { buildExport } = await import('@/features/plan/export-data');
 
 const A = 'u-a';
 const B = 'u-b';
@@ -32,7 +36,7 @@ const entry = (over: Partial<FoodLog> = {}) =>
   addEntry(A, {
     date: '2026-12-01',
     meal: 'breakfast',
-    foodId: 'oats-rolled',
+    foodId: 'oats-raw',
     name: 'Rolled oats',
     grams: 60,
     kcal: 227,
@@ -76,7 +80,7 @@ describe('copyEntries', () => {
       expect(copy).toMatchObject({
         userId: A,
         meal: 'breakfast',
-        foodId: 'oats-rolled',
+        foodId: 'oats-raw',
         grams: 60,
         kcal: 227,
         fiberG: 6,
@@ -110,8 +114,8 @@ describe('copyEntries', () => {
 
 describe('favourites', () => {
   it('stars a food once, per lifter, newest first, and unstars it', () => {
-    setFavorite(A, 'oats-rolled', true);
-    setFavorite(A, 'oats-rolled', true);
+    setFavorite(A, 'oats-raw', true);
+    setFavorite(A, 'oats-raw', true);
     setFavorite(A, 'rice-white-cooked', true);
     setFavorite(B, 'banana', true);
 
@@ -120,10 +124,10 @@ describe('favourites', () => {
         .all()
         .map((f) => f.foodId),
     ).toHaveLength(2);
-    expect(favoriteQuery(A, 'oats-rolled').all()).toHaveLength(1);
+    expect(favoriteQuery(A, 'oats-raw').all()).toHaveLength(1);
     expect(favoriteQuery(A, 'banana').all()).toHaveLength(0);
 
-    setFavorite(A, 'oats-rolled', false);
+    setFavorite(A, 'oats-raw', false);
     expect(
       favoritesQuery(A)
         .all()
@@ -285,5 +289,75 @@ describe('recipes', () => {
     });
     deleteRecipe(A, id);
     expect(db.select().from(recipes).all()).toHaveLength(1);
+  });
+});
+
+describe('the food data import and export', () => {
+  const fileOf = (text: string) => {
+    const result = readFoodFile(text, '2026-12-02');
+    if (!result.ok) throw new Error(result.reason);
+    return result.file;
+  };
+  const owned = <T extends { userId: string }>(rows: T[], userId: string) =>
+    rows.filter((r) => r.userId === userId);
+
+  it("moves A's recipes, saved meals and stars to B, and a second import adds nothing", () => {
+    saveRecipe(A, null, {
+      name: 'Tinga',
+      servings: 4,
+      cookedG: 800,
+      items: [
+        {
+          foodId: null,
+          name: 'Chicken',
+          grams: 500,
+          kcal: 600,
+          proteinG: 112,
+          carbsG: 0,
+          fatG: 13,
+          fiberG: 0,
+        },
+      ],
+    });
+    const [{ foodId: tinga }] = db.select().from(recipes).all();
+    entry({ foodId: tinga, name: 'Tinga', grams: 200, kcal: 150 });
+    createSavedMeal(A, 'Usual', [entry({ name: 'Oats' })]);
+    setFavorite(A, tinga!, true);
+    setFavorite(A, 'oats-raw', true);
+
+    const text = JSON.stringify(buildExport(A, 'food'));
+    const first = importFoodFile(B, fileOf(text));
+    expect(first).toMatchObject({ recipes: 1, meals: 1, favorites: 2 });
+
+    const [recipe] = owned(db.select().from(recipes).all(), B);
+    const foods = owned(db.select().from(customFoods).all(), B);
+    // The recipe's food, written from its ingredients: 600 kcal in an 800 g pot.
+    expect(foods).toEqual([
+      expect.objectContaining({ id: recipe.foodId, kcal: 75, servingG: 200 }),
+    ]);
+    expect(owned(db.select().from(recipeItems).all(), B)).toHaveLength(1);
+    const logged = owned(db.select().from(foodLogs).all(), B).find((e) => e.name === 'Tinga');
+    expect(logged?.foodId).toBe(recipe.foodId);
+    const stars = owned(db.select().from(foodFavorites).all(), B).map((f) => f.foodId);
+    expect(stars.sort()).toEqual([recipe.foodId, 'oats-raw'].sort());
+    expect(owned(db.select().from(savedMealItems).all(), B).map((i) => i.name)).toEqual(['Oats']);
+
+    expect(importFoodFile(B, fileOf(text))).toMatchObject({
+      added: 0,
+      foods: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
+    expect(owned(db.select().from(recipes).all(), B)).toHaveLength(1);
+    expect(owned(db.select().from(customFoods).all(), B)).toHaveLength(1);
+  });
+
+  it("imports the prompt's example as an own food and a recipe that logs", () => {
+    expect(importFoodFile(A, fileOf(FOODS_EXAMPLE))).toMatchObject({ foods: 1, recipes: 1 });
+    const foods = db.select().from(customFoods).all();
+    expect(foods.map((f) => f.name).sort()).toEqual(['Chicken tinga', 'Corn tortillas']);
+    const [recipe] = db.select().from(recipes).all();
+    expect(foods.find((f) => f.name === 'Chicken tinga')?.id).toBe(recipe.foodId);
   });
 });

@@ -5,8 +5,16 @@ import { fold } from '@/lib/text';
 
 import { canonicalCode } from './barcode';
 import { isCatalogId } from './catalog';
-import { columnOf, readCsv, REQUIRED_COLUMNS, WATER_COLUMNS, type FoodCsvColumn } from './food-csv';
+import {
+  columnOf,
+  headerKey,
+  readCsv,
+  REQUIRED_COLUMNS,
+  WATER_COLUMNS,
+  type FoodCsvColumn,
+} from './food-csv';
 import { packagedProductById } from './packaged';
+import { RECIPE_LIMIT } from './recipe';
 import { MAX_WATER_ML } from './water';
 
 /**
@@ -24,7 +32,18 @@ import { MAX_WATER_ML } from './water';
  * Water comes in the same files: a row whose `water_ml` holds an amount and that names no
  * food (or names water itself) and no energy is one drink; a row that fills both a food's
  * calories and `water_ml` cannot be read, since it would be one or the other by a guess.
+ *
+ * A fourth shape brings the lifter's own foods and recipes (2026-12-02, `FOODS_FILE_VERSION`):
+ * `{ "metri": "foods", "version": 1, "foods": [...], "recipes": [...] }`, what the "foods and
+ * recipes" prompt (`foods-prompt.ts`) has an assistant write from a recipe or a list of
+ * products. A food is per 100 g with its serving (`kcal_100g`, `protein_100g`, `carbs_100g`,
+ * `fat_100g`, `fiber_100g`, `serving_g`); a recipe is its `name`, `servings`, an optional
+ * `cooked_g` and its `ingredients`, each a `food` with its `grams` and the totals of that amount
+ * (the CSV's keys). A metri export (v10) carries the same, and the saved meals and favourites.
  */
+
+/** The foods and recipes file this build reads; a higher `version` is a newer metri's. */
+export const FOODS_FILE_VERSION = 1;
 
 /** Past these, a row is a broken file rather than a big meal. */
 const LIMIT = {
@@ -75,6 +94,24 @@ export type WaterEntry = {
 /** A package code on one of the file's own foods (a metri export's `foodBarcodes`, v10). */
 type FileCode = { code: string; foodId: string };
 
+/** A food of a recipe or a saved meal as a file carries it: its totals at its amount. */
+export type FileLine = Omit<FoodEntry, 'row' | 'date' | 'meal'>;
+
+/** A recipe as a file carries it: every ingredient weighed. */
+export type FileRecipe = {
+  /** Its place in the file, as an entry's. */
+  row: number;
+  name: string;
+  servings: number;
+  cookedG: number | null;
+  /** The file's own food it was logged through (an export's); null to make one. */
+  foodId: string | null;
+  items: (FileLine & { grams: number })[];
+};
+
+/** A saved meal as a metri export carries it. */
+export type FileSavedMeal = { row: number; name: string; items: FileLine[] };
+
 export type FoodFile = {
   entries: FoodEntry[];
   /** Rows that hold something but cannot be read, by number. */
@@ -83,6 +120,10 @@ export type FoodFile = {
   water: WaterEntry[];
   /** Only a metri export carries them; absent reads as none. */
   codes?: FileCode[];
+  recipes: FileRecipe[];
+  meals: FileSavedMeal[];
+  /** Starred foods: catalogue slugs or the file's own foods' ids. */
+  favorites: string[];
 };
 
 export type FoodRead =
@@ -159,30 +200,30 @@ const nameOf = (raw: unknown): string | null => {
 
 type RawEntry = Partial<Record<FoodCsvColumn, unknown>>;
 
-/** One row, checked and stored the way a quick add would store it (kcal whole, the rest
+/** A JSON object's keys read like the CSV's headers (`protein_g`, `proteína`, `proteinG`). */
+const rawOf = (item: Record<string, unknown>): RawEntry => {
+  const raw: RawEntry = {};
+  for (const [key, value] of Object.entries(item)) {
+    const column = columnOf(key);
+    if (column && !(column in raw)) raw[column] = value;
+  }
+  return raw;
+};
+
+/** What was eaten, checked and stored the way a quick add would store it (kcal whole, the rest
  * to 0.1 g); null when anything present is wrong or a required value is missing. */
-const toEntry = (
-  raw: RawEntry,
-  row: number,
-  today: string,
-  foodId: string | null,
-): FoodEntry | null => {
-  const date = dayOf(raw.date, today);
-  const meal = typeof raw.meal === 'string' ? MEAL_WORDS.get(fold(raw.meal).trim()) : undefined;
+const toLine = (raw: RawEntry, foodId: string | null): FileLine | null => {
   const name = nameOf(raw.food);
   const kcal = amount(raw.kcal);
   const grams = amount(raw.grams);
   const [proteinG, carbsG, fatG, fiberG] = [raw.protein_g, raw.carbs_g, raw.fat_g, raw.fiber_g]
     .map((v) => amount(v) ?? 0)
     .map(round1);
-  if (!date || !meal || !name || !within(kcal, LIMIT.kcal)) return null;
+  if (!name || !within(kcal, LIMIT.kcal)) return null;
   // Zero grams is no weight given; anything else must be a real amount.
   if (grams != null && grams !== 0 && !within(grams, LIMIT.grams)) return null;
   if (![proteinG, carbsG, fatG, fiberG].every((g) => within(g, LIMIT.macro))) return null;
   return {
-    row,
-    date,
-    meal,
     name,
     grams: (grams && round1(grams)) || null,
     kcal: Math.round(kcal),
@@ -192,6 +233,19 @@ const toEntry = (
     fiberG,
     foodId,
   };
+};
+
+/** One row: a real day, a known meal, and what was eaten. */
+const toEntry = (
+  raw: RawEntry,
+  row: number,
+  today: string,
+  foodId: string | null,
+): FoodEntry | null => {
+  const date = dayOf(raw.date, today);
+  const meal = typeof raw.meal === 'string' ? MEAL_WORDS.get(fold(raw.meal).trim()) : undefined;
+  const line = toLine(raw, foodId);
+  return date && meal && line ? { row, date, meal, ...line } : null;
 };
 
 /** What a water row may name as its food: nothing, or water itself. */
@@ -233,7 +287,15 @@ const addRow = (file: FoodFile, raw: RawEntry, row: number, today: string): void
   }
 };
 
-const emptyFile = (): FoodFile => ({ entries: [], invalidRows: [], foods: [], water: [] });
+const emptyFile = (): FoodFile => ({
+  entries: [],
+  invalidRows: [],
+  foods: [],
+  water: [],
+  recipes: [],
+  meals: [],
+  favorites: [],
+});
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -267,12 +329,7 @@ const fromList = (items: unknown[], today: string): FoodFile => {
       file.invalidRows.push(i + 1);
       return;
     }
-    const raw: RawEntry = {};
-    for (const [key, value] of Object.entries(item)) {
-      const column = columnOf(key);
-      if (column && !(column in raw)) raw[column] = value;
-    }
-    addRow(file, raw, i + 1, today);
+    addRow(file, rawOf(item), i + 1, today);
   });
   return file;
 };
@@ -291,13 +348,123 @@ const toFood = (item: unknown): FileFood | null => {
   return { id: item.id, name, kcal, proteinG, carbsG, fatG, fiberG, servingG: serving || 100 };
 };
 
-/** A metri export's food tables. A diary entry keeps its link to a catalogue food, a scanned
- * product the extract still lists (`off:<code>`) or one of the file's own foods; a link to
- * anything else (a food deleted before the export) drops. Its water (v9) is numbered after the
- * diary entries: the file's place, in one count. The package codes (v10) come only on the file's
- * own foods, each a valid code. */
+/** The keys a food's serving goes by in the foods file. */
+const SERVING_KEYS = new Set([
+  'serving',
+  'serving_g',
+  'serving_size',
+  'serving_size_g',
+  'porcion',
+  'porcion_g',
+]);
+
+/** A food of the foods file: per 100 g, its keys as a label says them (`kcal_100g`,
+ * `protein_100g`…; a plain `kcal` reads the same), with its `serving_g`. */
+const toFileFood = (item: unknown, row: number): FileFood | null => {
+  if (!isObject(item)) return null;
+  const per: RawEntry = {};
+  let serving: unknown;
+  for (const [key, value] of Object.entries(item)) {
+    const k = headerKey(key).replace(/_?(per_?)?100_?g$/, '');
+    if (SERVING_KEYS.has(k)) serving ??= value;
+    const column = columnOf(k);
+    if (column && !(column in per)) per[column] = value;
+  }
+  return toFood({
+    id: `file-food-${row}`,
+    name: per.food,
+    kcal: per.kcal,
+    proteinG: per.protein_g,
+    carbsG: per.carbs_g,
+    fatG: per.fat_g,
+    fiberG: per.fiber_g,
+    servingG: serving,
+  });
+};
+
+/** A link to a catalogue food, a scanned product the extract still lists (`off:<code>`) or one
+ * of the file's own foods; anything else (a food deleted before the export) drops. */
+const linkOf = (link: unknown, known: ReadonlySet<string>): string | null =>
+  typeof link === 'string' &&
+  (known.has(link) || isCatalogId(link) || packagedProductById(link) != null)
+    ? link
+    : null;
+
+/** A recipe: a name, its servings, an optional cooked weight and every ingredient weighed — one
+ * ingredient that cannot be read sinks the recipe, which would be wrong without it. */
+const toRecipe = (
+  fields: { name: unknown; servings: unknown; cookedG: unknown; foodId: string | null },
+  lines: readonly unknown[],
+  row: number,
+  known: ReadonlySet<string>,
+): FileRecipe | null => {
+  const name = nameOf(fields.name);
+  const servings = amount(fields.servings);
+  const cooked = amount(fields.cookedG);
+  if (!name || servings == null || !(servings >= 1) || servings > RECIPE_LIMIT.servings) {
+    return null;
+  }
+  if (cooked != null && cooked !== 0 && !within(cooked, RECIPE_LIMIT.cookedG)) return null;
+  if (!lines.length || lines.length > RECIPE_LIMIT.items) return null;
+  const items: (FileLine & { grams: number })[] = [];
+  for (const raw of lines) {
+    const line = isObject(raw) ? toLine(rawOf(raw), linkOf(raw.foodId, known)) : null;
+    if (!line || line.grams == null) return null;
+    items.push({ ...line, grams: line.grams });
+  }
+  return {
+    row,
+    name,
+    servings: Math.round(servings),
+    cookedG: cooked ? round1(cooked) : null,
+    foodId: fields.foodId,
+    items,
+  };
+};
+
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+
+/** An export's child rows of `parentId` (a recipe's items, a saved meal's), in their order. */
+const childrenOf = (rows: readonly unknown[], key: string, parentId: unknown): unknown[] => {
+  const at = (r: unknown) => (isObject(r) && typeof r.orderIndex === 'number' ? r.orderIndex : 0);
+  return rows.filter((r) => isObject(r) && r[key] === parentId).sort((a, b) => at(a) - at(b));
+};
+
+/** The foods and recipes file: its foods numbered first, then its recipes, in one count. */
+const fromFoodsFile = (doc: Record<string, unknown>): FoodFile => {
+  const file = emptyFile();
+  const foods = list(doc.foods);
+  foods.forEach((item, i) => {
+    const food = toFileFood(item, i + 1);
+    if (food) file.foods.push(food);
+    else file.invalidRows.push(i + 1);
+  });
+  list(doc.recipes).forEach((item, i) => {
+    const row = foods.length + i + 1;
+    const recipe = isObject(item)
+      ? toRecipe(
+          {
+            name: item.name,
+            servings: item.servings,
+            cookedG: item.cooked_g ?? item.cookedG,
+            foodId: null,
+          },
+          list(item.ingredients ?? item.items),
+          row,
+          new Set(),
+        )
+      : null;
+    if (recipe) file.recipes.push(recipe);
+    else file.invalidRows.push(row);
+  });
+  return file;
+};
+
+/** A metri export's food tables. A diary entry keeps its link (`linkOf`). Its water (v9) is
+ * numbered after the diary entries, then its recipes and saved meals (v11): the file's place, in
+ * one count. The package codes (v10) come only on the file's own foods, each a valid code. A
+ * star on a food the file does not hold drops quietly. */
 const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
-  const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
   const foods = list(data.customFoods).flatMap((f) => toFood(f) ?? []);
   const known = new Set(foods.map((f) => f.id));
   const codes = list(data.foodBarcodes).flatMap((item): FileCode[] => {
@@ -310,12 +477,6 @@ const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
   list(data.foodLogs).forEach((item, i) => {
     let entry: FoodEntry | null = null;
     if (isObject(item)) {
-      const link = item.foodId;
-      const foodId =
-        typeof link === 'string' &&
-        (known.has(link) || isCatalogId(link) || packagedProductById(link) != null)
-          ? link
-          : null;
       entry = toEntry(
         {
           date: item.date,
@@ -330,21 +491,56 @@ const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
         },
         i + 1,
         today,
-        foodId,
+        linkOf(item.foodId, known),
       );
     }
     if (entry) file.entries.push(entry);
     else file.invalidRows.push(i + 1);
   });
-  const after = list(data.foodLogs).length;
-  list(data.waterLogs).forEach((item, i) => {
-    const row = after + i + 1;
+  let row = list(data.foodLogs).length;
+  list(data.waterLogs).forEach((item) => {
+    row += 1;
     const water = isObject(item)
       ? toWater({ date: item.date, water_ml: item.ml }, row, today)
       : null;
     if (water) file.water.push(water);
     else file.invalidRows.push(row);
   });
+  const recipeItems = list(data.recipeItems);
+  list(data.recipes).forEach((item) => {
+    row += 1;
+    const recipe = isObject(item)
+      ? toRecipe(
+          {
+            name: item.name,
+            servings: item.servings,
+            cookedG: item.cookedG,
+            foodId: typeof item.foodId === 'string' && known.has(item.foodId) ? item.foodId : null,
+          },
+          childrenOf(recipeItems, 'recipeId', item.id),
+          row,
+          known,
+        )
+      : null;
+    if (recipe) file.recipes.push(recipe);
+    else file.invalidRows.push(row);
+  });
+  const mealItems = list(data.savedMealItems);
+  list(data.savedMeals).forEach((item) => {
+    row += 1;
+    const name = isObject(item) ? nameOf(item.name) : null;
+    const lines = isObject(item) ? childrenOf(mealItems, 'savedMealId', item.id) : [];
+    const items = lines.flatMap((l) =>
+      isObject(l) ? (toLine(rawOf(l), linkOf(l.foodId, known)) ?? []) : [],
+    );
+    if (name && items.length && items.length === lines.length) {
+      file.meals.push({ row, name, items });
+    } else file.invalidRows.push(row);
+  });
+  for (const item of list(data.foodFavorites)) {
+    const link = isObject(item) ? linkOf(item.foodId, known) : null;
+    if (link && !file.favorites.includes(link)) file.favorites.push(link);
+  }
   return file;
 };
 
@@ -356,6 +552,17 @@ const fromJson = (text: string, today: string): FoodRead => {
     return { ok: false, reason: 'unreadable' };
   }
   if (Array.isArray(raw)) return { ok: true, file: fromList(raw, today) };
+  // The foods and recipes file: no export envelope, a list of foods or of recipes.
+  if (
+    isObject(raw) &&
+    raw.exportVersion === undefined &&
+    (Array.isArray(raw.foods) || Array.isArray(raw.recipes))
+  ) {
+    if (typeof raw.version === 'number' && raw.version > FOODS_FILE_VERSION) {
+      return { ok: false, reason: 'version' };
+    }
+    return { ok: true, file: fromFoodsFile(raw) };
+  }
   // The envelope only: the food rows get this module's own, stricter checks.
   const envelope = validateImport(raw, []);
   if (!envelope.ok)
@@ -363,7 +570,7 @@ const fromJson = (text: string, today: string): FoodRead => {
   return { ok: true, file: fromExport((raw as { data: Record<string, unknown> }).data, today) };
 };
 
-/** A picked file's text as entries, whichever of the three shapes it is. `today` is the
+/** A picked file's text as entries, whichever of the four shapes it is. `today` is the
  * device's 'YYYY-MM-DD': a diary has nothing after it. */
 export const readFoodFile = (text: string, today: string): FoodRead => {
   const body = text.replace(/^\uFEFF/, '');
@@ -394,6 +601,34 @@ const foodKey = (f: Omit<FileFood, 'id'>): string =>
 export const waterKey = (w: Pick<WaterEntry, 'date' | 'ml'>): string =>
   `${w.date}|${Math.round(w.ml)}`;
 
+/** A food line's duplicate test: its folded name, grams and kcal, rounded as stored. */
+const lineKey = (l: Pick<FileLine, 'name' | 'grams' | 'kcal'>): string =>
+  [nameKey(l.name), l.grams == null ? '' : round1(l.grams), Math.round(l.kcal)].join(':');
+
+/** A recipe's duplicate test: its name, servings, cooked weight and every ingredient in order. */
+export const recipeKey = (
+  r: Pick<FileRecipe, 'name' | 'servings' | 'cookedG'> & {
+    items: readonly Pick<FileLine, 'name' | 'grams' | 'kcal'>[];
+  },
+): string => [nameKey(r.name), r.servings, r.cookedG ?? '', ...r.items.map(lineKey)].join('|');
+
+/** A saved meal's duplicate test: its name and every food in order. */
+export const mealKey = (
+  m: Pick<FileSavedMeal, 'name'> & { items: readonly Pick<FileLine, 'name' | 'grams' | 'kcal'>[] },
+): string => [nameKey(m.name), ...m.items.map(lineKey)].join('|');
+
+/** What the lifter already holds of the diary's shortcuts, as the plan compares them. */
+export type HeldShortcuts = {
+  /** Each recipe's `recipeKey` and the food it logs through. */
+  recipes: readonly { key: string; foodId: string | null }[];
+  /** Each saved meal's `mealKey`. */
+  meals: readonly string[];
+  /** The foods already starred. */
+  favorites: readonly string[];
+};
+
+const NOTHING_HELD: HeldShortcuts = { recipes: [], meals: [], favorites: [] };
+
 export type FoodImportPlan = {
   /** What lands, each with the id of the food it links to (if any) as it will be stored. */
   entries: FoodEntry[];
@@ -408,6 +643,12 @@ export type FoodImportPlan = {
   /** The package codes, each on the id its food will have (new or reused); a code the lifter
    * already finds a food by keeps that food (the writer skips it). */
   codes?: FileCode[];
+  /** The recipes to create, each with the id its new food is written under. */
+  recipes: (FileRecipe & { foodId: string })[];
+  /** The saved meals to create. */
+  meals: FileSavedMeal[];
+  /** The foods to star. */
+  favorites: string[];
 };
 
 /** What of `items` is new against `held` (keys, a copy each): COUNTED, never collapsed. */
@@ -438,7 +679,9 @@ const counted = <T>(
  * one by one) both land the first time instead of one being lost on the way through an
  * export. The file's own foods are reused when the lifter already has one with the same
  * name and values (and the file's twins collapse), so a re-import never doubles "My foods".
- * Water is counted the same way against what was drunk (`drunk`, `waterKey`s).
+ * Water is counted the same way against what was drunk (`drunk`, `waterKey`s). Recipes and
+ * saved meals are reused when the lifter already has one with the same name and foods (`held`),
+ * a recipe bringing its food with it; a star already on a food is kept, not doubled.
  */
 export const planFoodImport = (
   file: FoodFile,
@@ -446,11 +689,15 @@ export const planFoodImport = (
   own: readonly FileFood[],
   newId: () => string,
   drunk: readonly string[] = [],
+  held: HeldShortcuts = NOTHING_HELD,
 ): FoodImportPlan => {
+  // A recipe's food is the recipe's to write (from its ingredients): never a plain own food.
+  const recipeFoods = new Set(file.recipes.flatMap((r) => r.foodId ?? []));
   const byKey = new Map(own.map((f) => [foodKey(f), f.id]));
   const foodIds = new Map<string, string>();
   const foods: FileFood[] = [];
   for (const f of file.foods) {
+    if (recipeFoods.has(f.id)) continue;
     const key = foodKey(f);
     let id = byKey.get(key);
     if (!id) {
@@ -461,16 +708,49 @@ export const planFoodImport = (
     foodIds.set(f.id, id);
   }
 
+  // A recipe the lifter already has (or the file's own twin) is reused, its food with it.
+  const recipeFood = new Map(held.recipes.map((r) => [r.key, r.foodId]));
+  const fresh: { recipe: FileRecipe; foodId: string }[] = [];
+  for (const r of file.recipes) {
+    const key = recipeKey(r);
+    let foodId = recipeFood.get(key);
+    if (foodId === undefined) {
+      foodId = newId();
+      recipeFood.set(key, foodId);
+      fresh.push({ recipe: r, foodId });
+    }
+    if (r.foodId && foodId) foodIds.set(r.foodId, foodId);
+  }
+
+  const link = (id: string | null): string | null => id && (foodIds.get(id) ?? id);
+  const mapLine = <L extends FileLine>(l: L): L => ({ ...l, foodId: link(l.foodId) });
+
   const food = counted(file.entries, logged, entryKey);
-  const entries = food.fresh.map((e) => ({
-    ...e,
-    foodId: e.foodId && (foodIds.get(e.foodId) ?? e.foodId),
-  }));
+  const entries = food.fresh.map(mapLine);
   const water = counted(file.water, drunk, waterKey);
   const codes = (file.codes ?? []).flatMap((c) => {
     const foodId = foodIds.get(c.foodId);
     return foodId ? [{ code: c.code, foodId }] : [];
   });
+
+  const mealKeys = new Set(held.meals);
+  const meals: FileSavedMeal[] = [];
+  for (const m of file.meals) {
+    const key = mealKey(m);
+    if (mealKeys.has(key)) continue;
+    mealKeys.add(key);
+    meals.push({ ...m, items: m.items.map(mapLine) });
+  }
+
+  const starred = new Set(held.favorites);
+  const favorites: string[] = [];
+  for (const id of file.favorites) {
+    const to = link(id);
+    if (!to || starred.has(to)) continue;
+    starred.add(to);
+    favorites.push(to);
+  }
+
   return {
     entries,
     skipped: food.skipped,
@@ -478,8 +758,27 @@ export const planFoodImport = (
     water: water.fresh,
     waterSkipped: water.skipped,
     codes,
+    recipes: fresh.map(({ recipe, foodId }) => ({
+      ...recipe,
+      foodId,
+      items: recipe.items.map(mapLine),
+    })),
+    meals,
+    favorites,
   };
 };
+
+/** Whether a read file holds anything at all to show. */
+export const fileHasContent = (file: FoodFile): boolean =>
+  [file.entries, file.invalidRows, file.foods, file.water, file.recipes, file.meals].some(
+    (l) => l.length > 0,
+  ) || file.favorites.length > 0;
+
+/** Whether a plan writes anything: a new own food, recipe, saved meal or star is news by itself. */
+export const planWrites = (plan: FoodImportPlan): boolean =>
+  [plan.entries, plan.foods, plan.water, plan.recipes, plan.meals, plan.favorites].some(
+    (l) => l.length > 0,
+  );
 
 /** First and last day of a set of entries ('YYYY-MM-DD' sorts as text); null when empty. */
 export const dateSpan = (

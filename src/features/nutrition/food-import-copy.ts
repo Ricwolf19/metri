@@ -13,8 +13,8 @@ type FoodImportCopy = {
 
 /**
  * The food import's confirm, one fact a line: what lands and when (food, then water), what is
- * already logged, the lifter's own foods it adds, and the rows that cannot be read with what a
- * row needs. The same lines say why a file with nothing to write has nothing. Pure: no render
+ * already logged, the lifter's own foods, recipes, saved meals and stars it adds, and the rows
+ * that cannot be read with what a row needs. The same lines say why a file with nothing to write has nothing. Pure: no render
  * to test it.
  */
 export const foodImportSummary = (
@@ -36,6 +36,11 @@ export const foodImportSummary = (
   const skipped = plan.skipped + plan.waterSkipped;
   if (skipped) lines.push(t('foodData.confirmSkipped', { n: skipped }));
   if (plan.foods.length) lines.push(t('foodData.confirmFoods', { n: plan.foods.length }));
+  if (plan.recipes.length) lines.push(t('foodsFile.confirmRecipes', { n: plan.recipes.length }));
+  if (plan.meals.length) lines.push(t('foodsFile.confirmMeals', { n: plan.meals.length }));
+  if (plan.favorites.length) {
+    lines.push(t('foodsFile.confirmFavorites', { n: plan.favorites.length }));
+  }
   if (file.invalidRows.length) {
     const { text, more } = rowSpans(file.invalidRows, style);
     const rows = more ? t('foodData.moreRows', { rows: text, n: more }) : text;

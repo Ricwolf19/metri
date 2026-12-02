@@ -11,12 +11,17 @@ import {
   exerciseSettings,
   exercises,
   foodBarcodes,
+  foodFavorites,
   foodLogs,
   programs,
   progressCheckins,
   progressPhotos,
+  recipeItems,
+  recipes,
   reminders,
   routines,
+  savedMealItems,
+  savedMeals,
   setLogs,
   trainingDays,
   userPrograms,
@@ -29,7 +34,7 @@ import {
   workoutLogs,
 } from '@/db/schema';
 
-export const EXPORT_VERSION = 10;
+export const EXPORT_VERSION = 11;
 
 /** What a file carries: everything (the full backup on /plan), or one module's tables —
  * @see TRAINING_TABLES / FOOD_TABLES in validate-import.ts, which the export tests hold these to. */
@@ -107,13 +112,19 @@ const trainingData = (userId: string) => {
   };
 };
 
-/** The Nutrition tab's tables: the lifter's own foods, every diary entry and every drink. */
+/** The Nutrition tab's tables: the lifter's own foods, every diary entry and every drink, and
+ * the diary's shortcuts — the stars, the saved meals and the recipes, each with its foods. */
 const foodData = (userId: string) => ({
   customFoods: db.select().from(customFoods).where(eq(customFoods.userId, userId)).all(),
   // Local only (sync never carries them): the file is how the codes on those foods travel.
   foodBarcodes: db.select().from(foodBarcodes).where(eq(foodBarcodes.userId, userId)).all(),
   foodLogs: db.select().from(foodLogs).where(eq(foodLogs.userId, userId)).all(),
   waterLogs: db.select().from(waterLogs).where(eq(waterLogs.userId, userId)).all(),
+  foodFavorites: db.select().from(foodFavorites).where(eq(foodFavorites.userId, userId)).all(),
+  savedMeals: db.select().from(savedMeals).where(eq(savedMeals.userId, userId)).all(),
+  savedMealItems: db.select().from(savedMealItems).where(eq(savedMealItems.userId, userId)).all(),
+  recipes: db.select().from(recipes).where(eq(recipes.userId, userId)).all(),
+  recipeItems: db.select().from(recipeItems).where(eq(recipeItems.userId, userId)).all(),
 });
 
 /** What only the full backup carries: body, reminders, calculator runs and the photo metadata. */
@@ -187,7 +198,10 @@ const profileOf = (userId: string) => {
  * still metadata only, never a path or a file. v8 adds the lifter's own `warmupRoutines` (the
  * shipped ones are the app's, never the lifter's to carry). v9 adds `waterLogs`, in the food
  * scope, and a diary entry may be filed under the `other` meal. v10 adds `foodBarcodes`, in the food
- * scope: the package codes on the lifter's own foods, local only like the notes. */
+ * scope: the package codes on the lifter's own foods, local only like the notes. v11 adds the
+ * diary's local-only shortcuts to the food scope: `foodFavorites`, `savedMeals` +
+ * `savedMealItems` and `recipes` + `recipeItems` (a recipe's `foodId` is one of the
+ * `customFoods`). */
 export const buildExport = (userId: string, scope: ExportScope = 'all') => ({
   app: 'metri',
   exportVersion: EXPORT_VERSION,

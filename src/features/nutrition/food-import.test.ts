@@ -47,6 +47,9 @@ describe('readFoodFile — CSV', () => {
       invalidRows: [],
       foods: [],
       water: [],
+      recipes: [],
+      meals: [],
+      favorites: [],
     });
   });
 
@@ -122,7 +125,15 @@ describe('readFoodFile — CSV', () => {
   });
 
   it('reads an empty file, or a header alone, as nothing', () => {
-    const nothing = { entries: [], invalidRows: [], foods: [], water: [] };
+    const nothing = {
+      entries: [],
+      invalidRows: [],
+      foods: [],
+      water: [],
+      recipes: [],
+      meals: [],
+      favorites: [],
+    };
     expect(read('')).toEqual(nothing);
     expect(read('date,meal,food,kcal\r\n')).toEqual(nothing);
   });
@@ -346,6 +357,9 @@ describe('planFoodImport', () => {
     invalidRows: [],
     foods,
     water: [],
+    recipes: [],
+    meals: [],
+    favorites: [],
   });
   const counter = () => {
     let n = 0;

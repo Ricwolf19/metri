@@ -91,6 +91,9 @@ describe('FoodDataCard', () => {
       foods: [],
       water: [],
       waterSkipped: 0,
+      recipes: [],
+      meals: [],
+      favorites: [],
     }));
 
     await pick(CSV);
@@ -151,6 +154,9 @@ describe('FoodDataCard', () => {
       foods: [],
       water: [],
       waterSkipped: 0,
+      recipes: [],
+      meals: [],
+      favorites: [],
     }));
 
     await pick(exportOf([]));

@@ -59,40 +59,41 @@ export const recipeItemsQuery = (userId: string, recipeId: string) =>
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
- * Write a recipe inside `tx`: the recipe row, its ingredients (replaced whole) and the own food
- * it logs as — rewritten from the ingredients, or made again when it is gone. Entries already
+ * Write a recipe inside `tx`: the recipe row (`at.id`, null for a new one), its ingredients
+ * (replaced whole) and the own food it logs as (`at.foodId`) — rewritten from the ingredients,
+ * or made under that id when it is not there (gone, or an import's new one). Entries already
  * logged keep their snapshot. Returns the recipe's id.
  */
 export const writeRecipe = (
   tx: Tx,
   userId: string,
   input: RecipeInput,
-  existing: { id: string; foodId: string | null } | null,
+  at: { id: string | null; foodId: string | null },
   now = new Date(),
 ): string => {
   const servings = Math.min(RECIPE_LIMIT.servings, Math.max(1, Math.round(input.servings)));
   const items = input.items.slice(0, RECIPE_LIMIT.items);
   const label = recipeFood({ name: input.name, servings, cookedG: input.cookedG }, items);
-  const id = existing?.id ?? randomId();
+  const id = at.id ?? randomId();
 
-  let foodId = existing?.foodId ?? null;
+  let foodId = at.foodId;
   const food = foodId
     ? tx.select({ id: customFoods.id }).from(customFoods).where(eq(customFoods.id, foodId)).all()
     : [];
-  if (label && food.length) {
+  if (label && foodId && food.length) {
     tx.update(customFoods)
       .set({ ...label, updatedAt: now })
-      .where(eq(customFoods.id, foodId!))
+      .where(eq(customFoods.id, foodId))
       .run();
   } else if (label) {
-    foodId = randomId();
+    foodId ??= randomId();
     tx.insert(customFoods)
       .values({ id: foodId, userId, ...label, createdAt: now, updatedAt: now })
       .run();
   }
 
   const row = { name: input.name, servings, cookedG: input.cookedG, foodId, updatedAt: now };
-  if (existing) tx.update(recipes).set(row).where(eq(recipes.id, id)).run();
+  if (at.id) tx.update(recipes).set(row).where(eq(recipes.id, id)).run();
   else
     tx.insert(recipes)
       .values({ id, userId, ...row, createdAt: now })
@@ -132,7 +133,7 @@ export const saveRecipe = (userId: string, id: string | null, input: RecipeInput
           .where(and(eq(recipes.userId, userId), eq(recipes.id, id)))
           .all()
       : [];
-    return writeRecipe(tx, userId, input, existing ?? null);
+    return writeRecipe(tx, userId, input, existing ?? { id: null, foodId: null });
   });
 
 /**

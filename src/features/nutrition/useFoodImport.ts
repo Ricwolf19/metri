@@ -7,7 +7,13 @@ import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { importFoodFile, previewFoodImport } from './food-data.repo';
-import { readFoodFile, type FoodFile, type FoodRead } from './food-import';
+import {
+  fileHasContent,
+  planWrites,
+  readFoodFile,
+  type FoodFile,
+  type FoodRead,
+} from './food-import';
 import { foodImportSummary } from './food-import-copy';
 
 /** What the picker offers: CSV under every type a phone files it as, and JSON. */
@@ -42,11 +48,19 @@ export const useFoodImport = (userId: string, run: (work: () => void) => void) =
         toast.error(t('plan.importErrFailed'));
         return;
       }
-      // New foods land in "My foods", a list the diary does not show: say so too.
-      const done = t(result.foods ? 'foodData.importedFoods' : 'foodData.imported', result);
-      toast.success(
-        result.water ? `${done} ${t('foodData.importedWater', { n: result.water })}` : done,
-      );
+      // New foods, recipes, saved meals and stars land in the add sheet, a list the diary does
+      // not show: say so too. A file of foods and recipes alone has no history to speak of.
+      const history =
+        result.added || result.skipped || !(result.recipes || result.meals || result.favorites);
+      const parts = [
+        history ? t(result.foods ? 'foodData.importedFoods' : 'foodData.imported', result) : '',
+        result.water ? t('foodData.importedWater', { n: result.water }) : '',
+        !history && result.foods ? t('foodsFile.importedFoods', { n: result.foods }) : '',
+        result.recipes ? t('foodsFile.importedRecipes', { n: result.recipes }) : '',
+        result.meals ? t('foodsFile.importedMeals', { n: result.meals }) : '',
+        result.favorites ? t('foodsFile.importedFavorites', { n: result.favorites }) : '',
+      ];
+      toast.success(parts.filter(Boolean).join(' '));
     });
 
   const review = (file: FoodFile) => {
@@ -54,8 +68,8 @@ export const useFoodImport = (userId: string, run: (work: () => void) => void) =
     const message = foodImportSummary(plan, file, { t, dateKey, style });
     // A new food of the lifter's own is news on its own: a file that brings only foods
     // (its entries all logged already, or none at all) still has something to write. So is
-    // water: a file of drinks alone imports.
-    if (plan.entries.length || plan.foods.length || plan.water.length) {
+    // water (a file of drinks alone imports), a recipe, a saved meal and a star.
+    if (planWrites(plan)) {
       dialog.confirm({
         title: t('foodData.confirmTitle'),
         message,
@@ -65,7 +79,7 @@ export const useFoodImport = (userId: string, run: (work: () => void) => void) =
       return;
     }
     // Nothing would land: say why, with nothing to confirm.
-    const read = file.entries.length || file.foods.length || file.water.length;
+    const read = fileHasContent({ ...file, invalidRows: [] });
     dialog.show({
       title: t(read ? 'foodData.nothingNewTitle' : 'foodData.nothingReadTitle'),
       message,
@@ -86,13 +100,7 @@ export const useFoodImport = (userId: string, run: (work: () => void) => void) =
     if (text === null) return;
     const read = readFoodFile(text, localDateKey());
     if (!read.ok) toast.error(t(READ_ERROR[read.reason]));
-    else if (
-      !read.file.entries.length &&
-      !read.file.invalidRows.length &&
-      !read.file.foods.length &&
-      !read.file.water.length
-    ) {
-      toast.info(t('foodData.errEmpty'));
-    } else review(read.file);
+    else if (!fileHasContent(read.file)) toast.info(t('foodData.errEmpty'));
+    else review(read.file);
   };
 };

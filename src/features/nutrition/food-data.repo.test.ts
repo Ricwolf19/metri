@@ -78,7 +78,15 @@ describe('importFoodFile', () => {
   it('writes snapshots like a quick add: fresh ids, the importer as owner, stamped for sync', () => {
     const before = Date.now();
 
-    expect(importFoodFile(A, fileOf(CSV))).toEqual({ added: 3, skipped: 0, foods: 0, water: 0 });
+    expect(importFoodFile(A, fileOf(CSV))).toEqual({
+      added: 3,
+      skipped: 0,
+      foods: 0,
+      water: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
 
     const rows = diaryOf(A);
     expect(rows).toHaveLength(3);
@@ -95,7 +103,15 @@ describe('importFoodFile', () => {
 
   it('adds nothing on a second import of the same file', () => {
     importFoodFile(A, fileOf(CSV));
-    expect(importFoodFile(A, fileOf(CSV))).toEqual({ added: 0, skipped: 3, foods: 0, water: 0 });
+    expect(importFoodFile(A, fileOf(CSV))).toEqual({
+      added: 0,
+      skipped: 3,
+      foods: 0,
+      water: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
     expect(diaryOf(A)).toHaveLength(3);
   });
 
@@ -121,7 +137,15 @@ describe('the diary out and back in', () => {
     importFoodFile(A, fileOf(CSV));
     const csv = diaryCsv(diaryRows(A));
 
-    expect(importFoodFile(B, fileOf(csv))).toEqual({ added: 3, skipped: 0, foods: 0, water: 0 });
+    expect(importFoodFile(B, fileOf(csv))).toEqual({
+      added: 3,
+      skipped: 0,
+      foods: 0,
+      water: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
     expect(eaten(diaryOf(B))).toEqual(eaten(diaryOf(A)));
     expect(importFoodFile(B, fileOf(csv))).toMatchObject({ added: 0, skipped: 3 });
   });
@@ -140,12 +164,36 @@ describe('the diary out and back in', () => {
 
   it('round-trips the water through the CSV, and a repeat adds nothing', () => {
     const file = fileOf('date,meal,food,kcal,water_ml\n2026-03-02,,,,500\n2026-03-02,,,,500');
-    expect(importFoodFile(A, file)).toEqual({ added: 0, skipped: 0, foods: 0, water: 2 });
+    expect(importFoodFile(A, file)).toEqual({
+      added: 0,
+      skipped: 0,
+      foods: 0,
+      water: 2,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
 
     const csv = diaryCsv(diaryRows(A), waterRows(A));
-    expect(importFoodFile(B, fileOf(csv))).toEqual({ added: 0, skipped: 0, foods: 0, water: 2 });
+    expect(importFoodFile(B, fileOf(csv))).toEqual({
+      added: 0,
+      skipped: 0,
+      foods: 0,
+      water: 2,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
     expect(drunkBy(B)).toEqual(['2026-03-02|500', '2026-03-02|500']);
-    expect(importFoodFile(B, fileOf(csv))).toEqual({ added: 0, skipped: 2, foods: 0, water: 0 });
+    expect(importFoodFile(B, fileOf(csv))).toEqual({
+      added: 0,
+      skipped: 2,
+      foods: 0,
+      water: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
   });
 
   it('round-trips the water through the JSON export, owned and stamped by the importer', () => {
@@ -193,13 +241,29 @@ describe('the diary out and back in', () => {
       .run();
     const json = JSON.stringify(buildExport(A, 'food'));
 
-    expect(importFoodFile(B, fileOf(json))).toEqual({ added: 1, skipped: 0, foods: 1, water: 0 });
+    expect(importFoodFile(B, fileOf(json))).toEqual({
+      added: 1,
+      skipped: 0,
+      foods: 1,
+      water: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
     const [food] = db.select().from(customFoods).where(eq(customFoods.userId, B)).all();
     expect(food).toMatchObject({ name: 'Protein bar', servingG: 60 });
     expect(food.id).not.toBe('bar');
     expect(diaryOf(B)[0].foodId).toBe(food.id);
 
-    expect(importFoodFile(B, fileOf(json))).toEqual({ added: 0, skipped: 1, foods: 0, water: 0 });
+    expect(importFoodFile(B, fileOf(json))).toEqual({
+      added: 0,
+      skipped: 1,
+      foods: 0,
+      water: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
     expect(db.select().from(customFoods).where(eq(customFoods.userId, B)).all()).toHaveLength(1);
   });
 
@@ -222,7 +286,15 @@ describe('the diary out and back in', () => {
       .run();
 
     const json = JSON.stringify(buildExport(A, 'food'));
-    expect(importFoodFile(A, fileOf(json))).toEqual({ added: 0, skipped: 1, foods: 0, water: 0 });
+    expect(importFoodFile(A, fileOf(json))).toEqual({
+      added: 0,
+      skipped: 1,
+      foods: 0,
+      water: 0,
+      recipes: 0,
+      meals: 0,
+      favorites: 0,
+    });
     expect(db.select().from(customFoods).where(eq(customFoods.userId, A)).all()).toHaveLength(1);
   });
 

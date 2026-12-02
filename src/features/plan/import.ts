@@ -11,10 +11,15 @@ import {
   exerciseSettings,
   exercises,
   foodBarcodes,
+  foodFavorites,
   foodLogs,
   programs,
+  recipeItems,
+  recipes,
   reminders,
   routines,
+  savedMealItems,
+  savedMeals,
   setLogs,
   trainingDays,
   userPrograms,
@@ -53,6 +58,11 @@ const TABLES: Record<ImportTable, Parameters<typeof getTableColumns>[0]> = {
   calculationHistory,
   warmupRoutines,
   waterLogs,
+  foodFavorites,
+  savedMeals,
+  savedMealItems,
+  recipes,
+  recipeItems,
 };
 
 type Row = Record<string, unknown>;
@@ -188,7 +198,9 @@ export const importRows = (
         // device is the lifter's latest word. `exerciseId` already went through the id
         // map, so one on an imported custom exercise lands on the fresh copy (no conflict).
         // A package code is one per (user, code): the food the device already finds it by wins.
+        // A star is one per (user, food): one already on a catalogue food stays as it is.
         if (
+          table === 'foodFavorites' ||
           table === 'trainingDays' ||
           table === 'bodyMetrics' ||
           table === 'bodyMeasurements' ||

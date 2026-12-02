@@ -82,20 +82,23 @@ const insertItems = (
   });
 };
 
-/** Save a meal under `name` with its foods as they were logged. Returns its id. */
-export const createSavedMeal = (
+/** A new saved meal and its foods inside `tx` (the import writes through here too). */
+export const insertSavedMeal = (
+  tx: Writer,
   userId: string,
   name: string,
   items: readonly FoodLine[],
+  now = new Date(),
 ): string => {
   const id = randomId();
-  const now = new Date();
-  db.transaction((tx) => {
-    tx.insert(savedMeals).values({ id, userId, name, createdAt: now, updatedAt: now }).run();
-    insertItems(tx, userId, id, items, now);
-  });
+  tx.insert(savedMeals).values({ id, userId, name, createdAt: now, updatedAt: now }).run();
+  insertItems(tx, userId, id, items, now);
   return id;
 };
+
+/** Save a meal under `name` with its foods as they were logged. Returns its id. */
+export const createSavedMeal = (userId: string, name: string, items: readonly FoodLine[]): string =>
+  db.transaction((tx) => insertSavedMeal(tx, userId, name, items));
 
 /** The saved meal's new name and foods, replacing what it held, in one transaction. */
 export const updateSavedMeal = (

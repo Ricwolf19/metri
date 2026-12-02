@@ -1,7 +1,17 @@
 import { and, asc, eq, gte, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { customFoods, foodBarcodes, foodLogs, waterLogs } from '@/db/schema';
+import {
+  customFoods,
+  foodBarcodes,
+  foodFavorites,
+  foodLogs,
+  recipeItems,
+  recipes,
+  savedMealItems,
+  savedMeals,
+  waterLogs,
+} from '@/db/schema';
 import { dayStartMs } from '@/lib/date';
 import { randomId } from '@/lib/crypto';
 
@@ -10,11 +20,16 @@ import type { DiaryRow, WaterRow } from './food-csv';
 import {
   dateSpan,
   entryKey,
+  mealKey,
   planFoodImport,
+  recipeKey,
   waterKey,
   type FoodFile,
   type FoodImportPlan,
+  type HeldShortcuts,
 } from './food-import';
+import { writeRecipe } from './recipes.repo';
+import { insertSavedMeal } from './saved-meals.repo';
 
 type Reader = Pick<typeof db, 'select'>;
 
@@ -65,7 +80,55 @@ const planAgainst = (
   const own = file.foods.length
     ? q.select().from(customFoods).where(eq(customFoods.userId, userId)).all()
     : [];
-  return planFoodImport(file, logged, own, newId, drunk);
+  return planFoodImport(file, logged, own, newId, drunk, heldShortcuts(q, userId, file));
+};
+
+/** The recipes, saved meals and stars `userId` holds, read only when the file brings some. */
+const heldShortcuts = (q: Reader, userId: string, file: FoodFile): HeldShortcuts => {
+  const groups = <T extends { id: string }, I>(
+    parents: T[],
+    items: I[],
+    parentOf: (item: I) => string,
+  ) =>
+    parents.map((parent) => ({
+      parent,
+      items: items.filter((item) => parentOf(item) === parent.id),
+    }));
+  const held: HeldShortcuts = { recipes: [], meals: [], favorites: [] };
+  if (file.recipes.length) {
+    const rows = q.select().from(recipes).where(eq(recipes.userId, userId)).all();
+    const items = q
+      .select()
+      .from(recipeItems)
+      .where(eq(recipeItems.userId, userId))
+      .orderBy(asc(recipeItems.orderIndex))
+      .all();
+    held.recipes = groups(rows, items, (i) => i.recipeId).map(({ parent, items: lines }) => ({
+      key: recipeKey({ ...parent, items: lines }),
+      foodId: parent.foodId,
+    }));
+  }
+  if (file.meals.length) {
+    const rows = q.select().from(savedMeals).where(eq(savedMeals.userId, userId)).all();
+    const items = q
+      .select()
+      .from(savedMealItems)
+      .where(eq(savedMealItems.userId, userId))
+      .orderBy(asc(savedMealItems.orderIndex))
+      .all();
+    held.meals = groups(rows, items, (i) => i.savedMealId).map(({ parent, items: lines }) =>
+      mealKey({ ...parent, items: lines }),
+    );
+  }
+  if (file.favorites.length) {
+    held.favorites = q
+      .select({ foodId: foodFavorites.foodId })
+      .from(foodFavorites)
+      .where(eq(foodFavorites.userId, userId))
+      .all()
+      .map((f) => f.foodId);
+  }
+  return held;
 };
 
 /** What importing `file` would do right now — the confirm's numbers — without writing. */
@@ -81,7 +144,15 @@ export const previewFoodImport = (userId: string, file: FoodFile): FoodImportPla
 export const importFoodFile = (
   userId: string,
   file: FoodFile,
-): { added: number; skipped: number; foods: number; water: number } =>
+): {
+  added: number;
+  skipped: number;
+  foods: number;
+  water: number;
+  recipes: number;
+  meals: number;
+  favorites: number;
+} =>
   db.transaction((tx) => {
     const plan = planAgainst(tx, userId, file, randomId);
     const now = new Date();
@@ -136,11 +207,26 @@ export const importFoodFile = (
         })
         .run();
     });
+    // A recipe writes its own food from its ingredients, under the id the plan gave it, so the
+    // entries and stars that link to it land on it.
+    for (const recipe of plan.recipes) {
+      writeRecipe(tx, userId, recipe, { id: null, foodId: recipe.foodId }, now);
+    }
+    for (const meal of plan.meals) insertSavedMeal(tx, userId, meal.name, meal.items, now);
+    for (const foodId of plan.favorites) {
+      tx.insert(foodFavorites)
+        .values({ id: randomId(), userId, foodId, createdAt: now, updatedAt: now })
+        .onConflictDoNothing()
+        .run();
+    }
     return {
       added: plan.entries.length,
       skipped: plan.skipped + plan.waterSkipped,
       foods: plan.foods.length,
       water: plan.water.length,
+      recipes: plan.recipes.length,
+      meals: plan.meals.length,
+      favorites: plan.favorites.length,
     };
   });
 
