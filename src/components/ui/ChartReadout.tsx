@@ -29,7 +29,7 @@ export const ChartReadout = ({
         <Text
           numberOfLines={1}
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="ml-1 shrink-0 text-xs text-ink-400"
+          className={`ml-1 shrink-0 ${META_TEXT}`}
         >
           {unit}
         </Text>

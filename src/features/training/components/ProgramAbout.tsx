@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { BadgeRow, SCREEN_GUTTER, TextLink } from '@/components/ui';
-import { ITEM_TITLE } from '@/components/ui/typography';
+import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { presetProgramAbout, type PresetMore } from '@/features/training/programs';
 import { useI18n, useT } from '@/i18n';
 
@@ -13,9 +13,6 @@ type Props = {
   /** The lead is that stand-in line: muted. */
   empty?: boolean;
 };
-
-/** A part's text: body copy (`BODY_TEXT`'s ink) at the tighter leading of the lead. */
-const BODY = 'text-sm leading-5 text-ink-200';
 
 /** One part of what the lead leaves out: a small heading over its text. */
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -33,29 +30,30 @@ const MoreParts = ({ more }: { more: PresetMore }) => {
   return (
     <View testID="program-more" className="gap-4">
       <Part title={t('program.aboutWho')}>
-        <Text className={BODY}>{more.who}</Text>
+        <Text className={BODY_TEXT}>{more.who}</Text>
       </Part>
       <Part title={t('program.aboutNeeds')}>
-        <Text className={BODY}>{more.needs}</Text>
+        <Text className={BODY_TEXT}>{more.needs}</Text>
       </Part>
       <Part title={t('program.aboutRuns')}>
         <View className="gap-1.5">
           {more.runs.map((line) => (
             <View key={line} className="flex-row gap-2">
-              {/* The bullet is drawn, not read: each line is its own sentence. */}
+              {/* The bullet is drawn, not read: each line is its own sentence. Centred on the
+                  first line (leading-6, 21 dp: a 3.5 dp dot from 8.75). */}
               <View
                 accessibilityElementsHidden
                 importantForAccessibility="no-hide-descendants"
-                className="mt-2 h-1 w-1 rounded-full bg-ink-400"
+                className="mt-2.5 h-1 w-1 rounded-full bg-ink-400"
               />
-              <Text className={`min-w-0 flex-1 ${BODY}`}>{line}</Text>
+              <Text className={`min-w-0 flex-1 ${BODY_TEXT}`}>{line}</Text>
             </View>
           ))}
         </View>
       </Part>
       {more.plainly ? (
         <Part title={t('program.aboutPlainly')}>
-          <Text className={BODY}>{more.plainly}</Text>
+          <Text className={BODY_TEXT}>{more.plainly}</Text>
         </Part>
       ) : null}
     </View>

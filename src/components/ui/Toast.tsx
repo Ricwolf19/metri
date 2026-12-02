@@ -36,6 +36,7 @@ import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { PAN_SLOP, swipeDismisses } from './toast-swipe';
 import { useTopBarHeight } from './top-bar-anchor';
+import { HINT_TEXT } from './typography';
 import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
 
@@ -265,7 +266,7 @@ const ToastView = ({ toast, onDone }: { toast: Toast; onDone: (id: number) => vo
             </View>
             <View className="flex-1">
               <Text className="text-sm font-sans-medium text-ink-100">{toast.message}</Text>
-              <Text className="mt-0.5 text-[10px] text-ink-400">{t('toast.swipeHint')}</Text>
+              <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('toast.swipeHint')}</Text>
             </View>
             {toast.action ? (
               <View className="ml-3 flex-row items-center gap-0.5">

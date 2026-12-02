@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
-import { ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
+import { BODY_TEXT, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useT, type TFunction, type TranslationKey } from '@/i18n';
 
 import { durationText } from '../session-report';
@@ -110,7 +110,7 @@ export const SessionTimeCard = ({
               );
             })}
           </View>
-          {verdict ? <Text className="mt-3 text-sm leading-5 text-ink-100">{verdict}</Text> : null}
+          {verdict ? <Text className={`mt-3 ${BODY_TEXT}`}>{verdict}</Text> : null}
           {pause ? (
             <Text className={`mt-1.5 ${LEAD_TEXT}`}>
               {t('training.timeLongestPause', {

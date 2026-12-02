@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui';
-import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT, type TranslationKey } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -107,10 +107,7 @@ export const NutritionLabel = ({ grams, totals, fiber, per100, extras = null }: 
   return (
     <Card className="gap-0 py-3">
       <View className="flex-row items-end gap-3 pb-2">
-        <Text
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className="flex-[1.4] font-mono-medium text-[10px] uppercase tracking-wider text-ink-300"
-        >
+        <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className={`flex-[1.4] ${LABEL_TEXT}`}>
           {t('foodLog.amount')}
         </Text>
         {columns.map((c) => (
@@ -120,7 +117,7 @@ export const NutritionLabel = ({ grams, totals, fiber, per100, extras = null }: 
             adjustsFontSizeToFit
             minimumFontScale={0.75}
             maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-            className="flex-1 text-right font-mono-medium text-[10px] uppercase tracking-wider text-ink-300"
+            className={`flex-1 text-right ${LABEL_TEXT}`}
           >
             {c.head}
           </Text>

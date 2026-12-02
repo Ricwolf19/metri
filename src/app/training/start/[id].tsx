@@ -164,9 +164,7 @@ const StartProgram = () => {
         <View className="gap-3">
           {problems.map((p, i) => (
             <Card key={`${p.kind}-${i}`} className="flex-row items-center">
-              <Text className="flex-1 pr-3 text-sm leading-5 text-ink-100">
-                {problemText(t, p)}
-              </Text>
+              <Text className={`flex-1 pr-3 ${BODY_TEXT}`}>{problemText(t, p)}</Text>
               <Button
                 size="sm"
                 fullWidth={false}

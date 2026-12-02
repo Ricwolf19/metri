@@ -26,7 +26,7 @@ import {
   valueAt,
   type Range,
 } from './range-math';
-import { CONTROL_FONT_SCALE, HINT_TEXT } from './typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT, META_TEXT } from './typography';
 
 /** The web slider's geometry (`components/ui/slider.tsx`): a 10 px track, a 24 px thumb. */
 const THUMB = 24;
@@ -306,7 +306,7 @@ export const RangeField = ({
           className={`shrink-0 font-mono text-sm ${text}`}
         >
           {shown}
-          {unit ? <Text className="text-xs text-ink-400"> {unit}</Text> : null}
+          {unit ? <Text className={META_TEXT}> {unit}</Text> : null}
         </Text>
       </View>
       <View className="flex-row items-center gap-2">

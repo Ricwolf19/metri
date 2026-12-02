@@ -121,7 +121,7 @@ export const MealBlock = ({ meal, entries, userId, date, previous = [] }: Props)
               <Text className="text-sm text-ink-50" numberOfLines={1}>
                 {name}
               </Text>
-              <Text className="text-[11px] text-ink-400">
+              <Text className={META_TEXT}>
                 {e.grams != null ? `${num(Math.round(e.grams))} g · ` : ''}
                 {t('diary.macroLine', {
                   p: Math.round(e.proteinG),
