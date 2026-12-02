@@ -360,6 +360,16 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   `LEAD_TEXT`, never capped; `mt-9` above unless the caller sets its own. Owner's call,
   2026-12-01: the 10.5 dp mono uppercase label was too small to read or to tell one section
   from the next. It heads a SECTION: a field's name inside a card is the field's `label`.
+- **Text colour is a role, never taste** (owner's call, 2026-12-02: grey on black made every
+  section's copy read as if it did not matter). Grey is for secondary DATA; anything read as a
+  sentence is light. One ink per role, named in `components/ui/typography.ts`: titles and the
+  number being read ink-50 (`LARGE_TITLE`, `SECTION_TITLE`, `CARD_TITLE`, `ITEM_TITLE`,
+  `VALUE_TEXT`), body copy ink-200 (`BODY_TEXT`), what a page, section or card is for and a
+  field's or stat's name ink-300 (`LEAD_TEXT`, `HINT_TEXT`, `LABEL_TEXT`), meta fragments ink-400
+  (`META_TEXT`: a date, a unit, a count, a caption), ink-500 only for disabled, a state (a future
+  day, a set not yet reached) or decoration. A sentence is never below ink-300. Use the
+  constant where its classes fit; a size of its own keeps its size and takes the role's ink:
+  `src/components/AGENTS.md`.
 - **Lists and stat rows**: a long list is a `FlashList` that IS the scroller, and a row of `<Stat>`
   shrinks, never wraps, three at most: `src/components/AGENTS.md`.
 - **No placeholders.** A field's name is its `label` (or an `accessibilityLabel` when a section

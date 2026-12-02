@@ -197,6 +197,34 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
   one.
 
+## The text hierarchy
+
+- **One ink per role** (root, "Text colour is a role"; `typography.ts`, held by
+  `typography.test.ts`: the order title → body → lead → meta, read copy at 7:1 and meta at 4.5:1
+  on ink-900/850/800, no role in ink-500). The roles, with what they look like:
+
+  | Role                 | Constant                          | Ink | Where                                                                |
+  | -------------------- | --------------------------------- | --- | -------------------------------------------------------------------- |
+  | Page / section title | `LARGE_TITLE`, `SECTION_TITLE`    | 50  | `TabHeader`, `ScreenTitle`, `SectionLabel`                           |
+  | Card title           | `CARD_TITLE` (base, semibold)     | 50  | a card's name, `SwitchRow`, `ReorderRow`                             |
+  | Row / item title     | `ITEM_TITLE` (sm, semibold)       | 50  | a row's name, a small block's heading                                |
+  | Value                | `VALUE_TEXT` (bold; caller sizes) | 50  | `Stat`, `Stepper`, `ChartReadout`                                    |
+  | Body                 | `BODY_TEXT` (sm, leading-6)       | 200 | a paragraph, a dialog's message, an answer, a step                   |
+  | Lead                 | `LEAD_TEXT` (sm, leading-5)       | 300 | `ScreenLead`, a section's hint, a card's description, an empty card  |
+  | Hint                 | `HINT_TEXT` (xs, leading-5)       | 300 | a field's hint, `SwitchRow`'s body, `EmptyState`, a note under a row |
+  | Label                | `LABEL_TEXT` (mono, uppercase)    | 300 | a field's or stat's name, a group's name in a sheet                  |
+  | Meta                 | `META_TEXT` (xs)                  | 400 | a date, a unit, a count, a caption, an axis, a row's data line       |
+  | Faint                | ink-500, no constant              | 500 | disabled, a state, a bullet or separator glyph                       |
+
+- **A row is its name over a data line**: the name `ITEM_TITLE` / `CARD_TITLE` (ink-50: the
+  sweep of 2026-12-02 lifted the names left in ink-100 and 200), the line under it `META_TEXT`
+  when it is data ("3 sets · 2 min rest") and `LEAD_TEXT` / `HINT_TEXT` when it is a sentence.
+  A label beside its value (a profile row, the load preview) is ink-300 and the value ink-50. A
+  control's own states (a chip, a segment, a disabled field, an unlit chart label) keep their
+  palette: the roles are for copy.
+- The exceptions keep their own palette (root, tokens): the share card, the PDF, the QR code
+  and the bar graphic.
+
 ## Lists and stat rows
 
 - **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
