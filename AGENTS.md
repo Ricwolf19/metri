@@ -1847,8 +1847,9 @@ The workflows' own comments carry the why (`.github/workflows/`). Breakable rule
   expo.dev link is in the run's summary), then dispatch `release-finish.yml` with the tag: a
   dispatched tag re-attaches its newest build even when the release has its files. A release
   still missing them needs only the first step; the next check attaches it. By hand,
-  `DRY_RUN=1 TAG=metri-v<version> bash scripts/release/resolve.sh` (then `attach.sh` with its
-  `build`) shows what the finisher would do and uploads nothing.
+  `TAG=metri-v<version> bash scripts/release/resolve.sh` (read-only; `FORCE=1` for a release that
+  has its files) shows what the finisher would do, and `attach.sh` with the same `TAG`, its
+  `BUILD` and `DRY_RUN=1` writes the files and uploads nothing (without `DRY_RUN=1` it uploads).
 - `release.json` keys (`version`, `tag`, `runtimeVersion`, `apk`, `sha256`, `sizeBytes`) are a
   contract with metri.info: add, never rename. That tagged release is the ONLY download source
   (the rolling `apk-beta` release is gone). In-app links open the website's download page, never
