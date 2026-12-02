@@ -1050,7 +1050,7 @@ export const es: Record<TranslationKey, string> = {
   'profile.workout': 'Entrenamiento',
   'profile.setPrefill': 'Rellenar la siguiente serie',
   'profile.setPrefillHint':
-    'Cada serie se abre con tus últimos números. Desactivado al principio en Metri Cimientos, para que quien empieza aprenda a rellenar cada serie.',
+    'Cada serie se abre con tus últimos números. Desactivado al principio en los planes para principiantes, Metri Cimientos y Metri Casa de 3 y 4 días, para que quien empieza aprenda a rellenar cada serie.',
   'clock.24': '24 horas',
   'clock.12': '12 horas',
   'profile.accountUpdatedToast': 'Cuenta actualizada',
@@ -1293,7 +1293,7 @@ export const es: Record<TranslationKey, string> = {
   'program.homeGuide': 'Lo que entrenar en casa puede y no puede hacer',
   'program.effortMode': 'Registro del esfuerzo',
   'program.effortModeHint':
-    'Cómo se registra el esfuerzo de cada serie en este programa. Metri Cimientos empieza en Sencillo.',
+    'Cómo se registra el esfuerzo de cada serie en este programa. Los planes para principiantes, Metri Cimientos y Metri Casa de 3 y 4 días, empiezan en Sencillo.',
   'program.effortRir': 'Profesional',
   'program.effortRirCaption': 'RIR: repeticiones en reserva, 0 a 5+',
   'program.effortRirBody':

@@ -1033,7 +1033,7 @@ export const en = {
   'profile.workout': 'Workout',
   'profile.setPrefill': 'Fill in the next set',
   'profile.setPrefillHint':
-    'Each set opens on your last numbers. Off to start with on Metri Foundations, so beginners learn to fill in every set.',
+    'Each set opens on your last numbers. Off to start with on the beginner plans, Metri Foundations and the 3- and 4-day Metri Home, so beginners learn to fill in every set.',
   'clock.24': '24-hour',
   'clock.12': '12-hour',
   'profile.accountUpdatedToast': 'Account updated',
@@ -1275,7 +1275,7 @@ export const en = {
   'program.homeGuide': "What training at home can and can't do",
   'program.effortMode': 'Effort logging',
   'program.effortModeHint':
-    "How each set's effort is logged on this program. Metri Foundations starts on Simple.",
+    "How each set's effort is logged on this program. The beginner plans, Metri Foundations and the 3- and 4-day Metri Home, start on Simple.",
   'program.effortRir': 'Professional',
   'program.effortRirCaption': 'RIR: reps in reserve, 0 to 5+',
   'program.effortRirBody':
