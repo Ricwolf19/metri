@@ -2077,6 +2077,8 @@ export const en = {
   'start.failed': 'The program could not be started. Try again.',
   'plan.importErrFailed': 'The import failed. Nothing was changed.',
   'plan.exportErrFailed': 'The export could not be prepared. Nothing was changed.',
+  // Jump row: a tab's sections as chips under its title (`SectionJump.tsx`)
+  'jump.hint': 'Scrolls to this section',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -6,6 +6,7 @@ import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { TabScreen } from './TabScreen';
+import { JumpRow } from './ui/SectionJump';
 
 // Jest hoists `jest.mock` above the imports: only `mock`-prefixed names may be
 // captured by a factory, and only read lazily (inside the returned functions).
@@ -51,5 +52,44 @@ describe('TabScreen', () => {
     );
     expect(screen.getByText('Nutrition / What you ate today.')).toBeTruthy();
     expect(screen.getByText('Body')).toBeTruthy();
+  });
+
+  it('has no jump row, and pins nothing, when the tab names no sections', async () => {
+    await renderWithProviders(
+      <TabScreen title="Home">
+        <Text>Body</Text>
+      </TabScreen>,
+    );
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    const props = mockScreen.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(props.stickyHeaderIndices).toBeUndefined();
+    expect(props.scrollRef).toBeUndefined();
+  });
+
+  // The row is the content's second child, after the title row: that is the one
+  // the scroll view pins, and it is handed the scroll view to move it.
+  it('puts the jump row under the title and pins it there', async () => {
+    await renderWithProviders(
+      <TabScreen
+        title="Nutrition"
+        jump={[
+          { id: 'today', label: 'diary.today' },
+          { id: 'reports', label: 'reports.title' },
+        ]}
+      >
+        <Text>Body</Text>
+      </TabScreen>,
+    );
+    expect(screen.getByText('Today')).toBeTruthy();
+    expect(screen.getByText('Reports')).toBeTruthy();
+    expect(mockScreen).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stickyHeaderIndices: [1],
+        scrollRef: expect.objectContaining({ current: null }),
+        scrollListener: expect.objectContaining({ onScroll: expect.any(Function) }),
+      }),
+    );
+    const { children } = mockScreen.mock.calls[0]?.[0] as { children: React.ReactElement[] };
+    expect(children[1]?.type).toBe(JumpRow);
   });
 });

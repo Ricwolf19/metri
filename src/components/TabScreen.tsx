@@ -2,12 +2,20 @@ import { useSpotlight } from '@/features/spotlight/SpotlightProvider';
 
 import { TabHeader } from './TabHeader';
 import { Screen } from './ui/Screen';
+import type { JumpItem } from './ui/section-jump';
+import { JumpScope, useSectionJump } from './ui/SectionJump';
+
+/** The jump row pins where it sits: the content's second child, after the title row. */
+const JUMP_ROW_INDEX = [1];
 
 type Props = {
   /** The tab's name, in its title row. */
   title: string;
   /** What the tab is for, under the title row; it wraps. */
   subtitle?: string;
+  /** The tab's sections, in page order, as a jump row under the title: each id
+   * is the `anchor` of its `SectionLabel`. Omitted, the tab has no row. */
+  jump?: readonly JumpItem[];
   children: React.ReactNode;
 };
 
@@ -16,14 +24,25 @@ type Props = {
  * `Screen` that pads the status bar only (the docked `TabBar` under it holds
  * the bottom inset), the screen gutter and the room after the last block, the
  * hold-at-top that opens the spotlight (only tabs opt in, src/components/AGENTS.md "Spotlight"),
- * and its `TabHeader` title row as the first block.
+ * and its `TabHeader` title row as the first block. A tab that names its
+ * sections (`jump`) gets the jump row under the title, pinned once the title
+ * scrolls away (`SectionJump.tsx`).
  */
-export const TabScreen = ({ title, subtitle, children }: Props) => {
+export const TabScreen = ({ title, subtitle, jump, children }: Props) => {
   const spotlight = useSpotlight();
+  const sections = useSectionJump(jump);
   return (
-    <Screen scroll edges={['top']} contentClassName="px-5 pb-12" onPullHold={spotlight?.open}>
+    <Screen
+      scroll
+      edges={['top']}
+      contentClassName="px-5 pb-12"
+      onPullHold={spotlight?.open}
+      stickyHeaderIndices={sections.row ? JUMP_ROW_INDEX : undefined}
+      {...sections.screen}
+    >
       <TabHeader title={title} subtitle={subtitle} />
-      {children}
+      {sections.row}
+      <JumpScope jump={sections.jump}>{children}</JumpScope>
     </Screen>
   );
 };

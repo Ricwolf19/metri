@@ -49,6 +49,21 @@ describe('SectionLabel', () => {
     expect(screen.getByText('Customize').parent?.parent).toBe(row);
   });
 
+  // The "?" of a section's manual sits right after its title, before any trailing control.
+  it('puts an info control after the title, on the same line', async () => {
+    await renderWithProviders(
+      <SectionLabel label="Reports" info={<Text>?</Text>} right={<Text>Arrows</Text>} />,
+    );
+    const row = screen.getByText('Reports').parent;
+    const info = screen.getByText('?').parent;
+    const arrows = screen.getByText('Arrows').parent;
+    expect(info?.parent).toBe(row);
+    const line = row?.children ?? [];
+    expect(line.indexOf(info!)).toBeLessThan(line.indexOf(arrows!));
+    expect(classes(info)).not.toContain('ml-auto');
+    expect(classes(arrows)).toContain('ml-auto');
+  });
+
   // Sections stand apart by default; a caller's class replaces only the space above.
   it('leaves room above unless the caller sets its own', async () => {
     await renderWithProviders(<SectionLabel label="Sessions" />);

@@ -267,3 +267,27 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   quick options list the knowledge base (`/explore`) and the quick answers (`/faq`) among the
   screens. Android never intercepts a drag on content that fits the screen, so a short tab has no
   spotlight gesture there (the knowledge base's search, one tap away in the header, still does).
+
+## The jump row
+
+- **Train, Metrics and Nutrition name their sections** (owner's request, 2026-12-02: "like Guides
+  & tools, a way to move across the subsections"): `<TabScreen jump={…}>` draws a row of chips
+  under the title (`SectionJump.tsx`), one per section in page order, and a tap scrolls the tab's
+  `Screen` there. Each stop is the `anchor` of that section's `SectionLabel`; the lists live beside
+  their feature (`metrics/jumps.ts`, `nutrition/jumps.ts`, `training/jumps.ts`, which lists only
+  the Train sections on the page), and `manuals.test.ts` fails a stop whose `anchor` is in no
+  source. The row PINS once the title scrolls away (the scroll view's `stickyHeaderIndices`, the
+  content's second child — never hiding, root "Nothing hides on scroll"); its frame is a `style`,
+  not classes, because React Native moves a pinned child's style onto the wrapper that pins it,
+  which then spans the page's whole width on ink-900, with a hairline only while pinned. Pinned,
+  it lights the section being read (`sectionInView`: past a third of the page under the row, or
+  the last one in view at the end) and keeps that chip in view (`ScrollRow`'s `focusX`); at rest
+  it lights nothing. Headings are measured against the scroll content ON DEMAND
+  (`measureLayout`, `getInnerViewRef`): a heading's own `onLayout` never fires when a block
+  above it grows. A tap on a section that has not mounted yet (`Deferred`) waits for its heading
+  and lands as it arrives; after a jump the row holds that section until a finger moves the page.
+  The bookkeeping is the module-scope `makeSectionJump` (`section-jump.ts`, vitest), fed by
+  `Screen`'s `scrollRef` and `scrollListener` (`scroll-relay.ts`: the screen's own handlers
+  first). Unlike `ChipRow`, the lit chip still fires: tapped, it goes back to its section's top.
+  No haptic (a jump is navigation), no animation under reduced motion. Device check pending:
+  the pin rides React Native's own sticky header under keyboard-controller's scroll view.

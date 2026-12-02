@@ -2107,4 +2107,6 @@ export const es: Record<TranslationKey, string> = {
   'start.failed': 'No se pudo iniciar el programa. Inténtalo de nuevo.',
   'plan.importErrFailed': 'La importación falló. No se cambió nada.',
   'plan.exportErrFailed': 'No se pudo preparar la exportación. No se cambió nada.',
+  // Fila de secciones: las secciones de una pestaña como chips bajo su título (`SectionJump.tsx`)
+  'jump.hint': 'Te lleva a esta sección',
 };

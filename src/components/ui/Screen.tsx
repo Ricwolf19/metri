@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView,
   KeyboardAwareScrollView,
   KeyboardStickyView,
+  type KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
@@ -12,6 +13,7 @@ import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-ar
 import { TOP_BAR_GAP } from './gutter';
 import { KEYBOARD_CLEARANCE, liftedFooterHeight } from './keyboard-room';
 import { makePullHoldController } from './pull-hold-controller';
+import { makeScrollRelay, type ScrollListener } from './scroll-relay';
 import { useScrollEdge, type ScrollEdge } from './scroll-edge';
 import { TopBarFrame } from './TopBarFrame';
 import { useSheetOwnsKeyboard } from './useSheetOwnsKeyboard';
@@ -40,6 +42,14 @@ type Props = ViewProps & {
   /** Static screens whose own list scrolls right under the top bar: the edge
    * that list reports to (`useScrollEdge`), so the bar's divider follows it. */
   scrollEdge?: ScrollEdge;
+  /** Scroll screens only: the scroll view's handle, for a caller that scrolls it
+   * (a tab's jump row). */
+  scrollRef?: React.Ref<KeyboardAwareScrollViewRef>;
+  /** Scroll screens only: told of every scroll after the screen's own handlers. */
+  scrollListener?: ScrollListener;
+  /** Scroll screens only: the children that pin to the top as the page scrolls
+   * under them (a tab's jump row), counted as the scroll view counts them. */
+  stickyHeaderIndices?: number[];
 };
 
 /**
@@ -65,6 +75,9 @@ export const Screen = ({
   footer,
   onPullHold,
   scrollEdge,
+  scrollRef,
+  scrollListener,
+  stickyHeaderIndices,
   children,
   ...rest
 }: Props) => {
@@ -83,6 +96,11 @@ export const Screen = ({
   useEffect(() => {
     pull.configure(onPullHold);
   }, [pull, onPullHold]);
+  // A caller's listener hears every scroll after the hold and the divider.
+  const [relay] = useState(() => makeScrollRelay(pull));
+  useEffect(() => {
+    relay.configure(scrollListener);
+  }, [relay, scrollListener]);
   const pullBarAnim = useAnimatedStyle(() => ({
     opacity: pullProgress.value > 0 ? 1 : 0,
     transform: [{ scaleX: pullProgress.value }],
@@ -99,6 +117,7 @@ export const Screen = ({
 
   const body = scroll ? (
     <KeyboardAwareScrollView
+      ref={scrollRef}
       enabled={!standBack}
       bottomOffset={KEYBOARD_CLEARANCE + footerLift}
       // Room to scroll that far: the keyboard's own inset alone cannot lift the
@@ -112,9 +131,11 @@ export const Screen = ({
       // it reads the drag events, and Android reports no negative offset.
       overScrollMode="never"
       contentContainerClassName={contentClassName}
-      onScroll={pull.onScroll}
-      onScrollBeginDrag={pull.onScrollBeginDrag}
-      onScrollEndDrag={pull.onScrollEndDrag}
+      stickyHeaderIndices={stickyHeaderIndices}
+      onScroll={relay.onScroll}
+      onScrollBeginDrag={relay.onScrollBeginDrag}
+      onScrollEndDrag={relay.onScrollEndDrag}
+      onMomentumScrollEnd={relay.onMomentumScrollEnd}
       scrollEventThrottle={16}
     >
       {/* Under the bar, the room before the first block; it scrolls away. */}

@@ -1,13 +1,19 @@
 import { Text, View } from 'react-native';
 
+import { useJumpAnchor } from './SectionJump';
 import { CONTROL_FONT_SCALE, LEAD_TEXT, SECTION_TITLE } from './typography';
 
 type Props = {
   label: string;
   hint?: string;
   icon?: React.ReactNode;
+  /** A small control right after the title (the "?" that opens the section's manual). */
+  info?: React.ReactNode;
   /** Trailing control on the label's own line (e.g. a screen's Customize link). */
   right?: React.ReactNode;
+  /** The tab's jump-row stop this heading marks (`TabScreen`'s `jump`): a tap
+   * on that chip scrolls here. Inert outside a tab. */
+  anchor?: string;
   /** Replaces the space above (`mt-9` by default); the space below stays. */
   className?: string;
 };
@@ -21,19 +27,28 @@ type Props = {
  * push it off-screen. The title wraps rather than clips; like the page title it
  * is capped against the OS font size, while the hint is body copy and never is.
  */
-export const SectionLabel = ({ label, hint, icon, right, className }: Props) => (
-  <View className={['mb-3', className ?? 'mt-9'].join(' ')}>
-    <View className="flex-row items-center gap-2">
-      {icon}
-      <Text
-        maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-        accessibilityRole="header"
-        className={`min-w-0 shrink ${SECTION_TITLE}`}
-      >
-        {label}
-      </Text>
-      {right ? <View className="ml-auto shrink-0">{right}</View> : null}
+export const SectionLabel = ({ label, hint, icon, info, right, anchor, className }: Props) => {
+  const attach = useJumpAnchor(anchor);
+  return (
+    // An anchor is measured, so its view must never be flattened away.
+    <View
+      ref={attach}
+      collapsable={attach ? false : undefined}
+      className={['mb-3', className ?? 'mt-9'].join(' ')}
+    >
+      <View className="flex-row items-center gap-2">
+        {icon}
+        <Text
+          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+          accessibilityRole="header"
+          className={`min-w-0 shrink ${SECTION_TITLE}`}
+        >
+          {label}
+        </Text>
+        {info ? <View className="shrink-0">{info}</View> : null}
+        {right ? <View className="ml-auto shrink-0">{right}</View> : null}
+      </View>
+      {hint ? <Text className={`mt-1 ${LEAD_TEXT}`}>{hint}</Text> : null}
     </View>
-    {hint ? <Text className={`mt-1 ${LEAD_TEXT}`}>{hint}</Text> : null}
-  </View>
-);
+  );
+};
