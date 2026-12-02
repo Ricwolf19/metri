@@ -6,6 +6,7 @@ import { createTestDb } from '@/test/sqlite';
 
 import { byMeal, progress, scale, sumTotals } from './diary';
 import { foodDocs } from './food-docs';
+import { recentFoods } from './food-log';
 import { FOOD_CATEGORIES, fromCatalog, searchFoods, sortFoods, type Food } from './foods';
 import { FOODS } from './foods.data';
 import { MEAL_SEEDS, mealById, mealIngredients, mealTotals } from './meals';
@@ -120,6 +121,14 @@ describe('searchFoods', () => {
     expect(searchFoods(foods, 'apple').map((f) => f.id)).toEqual(['c', 'a', 'b']);
   });
 
+  // A word typed is a word: "agua" listed Aguacate first, "water" Watermelon.
+  it('puts a name starting with the word whole before one starting with a longer word', () => {
+    const agua = [food('avocado', 'Aguacate'), food('tonic', 'Agua tónica')];
+    expect(searchFoods(agua, 'agua').map((f) => f.id)).toEqual(['tonic', 'avocado']);
+    const water = [food('melon', 'Watermelon'), food('tonic', 'Water, tonic')];
+    expect(searchFoods(water, 'water').map((f) => f.id)).toEqual(['tonic', 'melon']);
+  });
+
   it('ranks a later word starting with the query over a match inside a word', () => {
     const foods = [food('a', 'Licorice'), food('b', 'Brown rice, cooked')];
     expect(searchFoods(foods, 'rice').map((f) => f.id)).toEqual(['b', 'a']);
@@ -230,8 +239,10 @@ describe('food log repo', () => {
     repo.addEntry(U, entry({ foodId: 'banana', grams: 90 }));
     repo.addEntry(U, entry({ foodId: 'egg-whole', grams: 100 }));
 
-    const recent = repo.recentFoodIds(U);
+    const recent = recentFoods(repo.recentEntriesQuery(U, 12).all(), 12);
     expect(recent.map((r) => r.foodId).sort()).toEqual(['banana', 'egg-whole']);
+    // Never more foods than asked for.
+    expect(recentFoods(repo.recentEntriesQuery(U, 1).all(), 1)).toHaveLength(1);
   });
 
   it('changes an entry in place and stamps it for sync', () => {

@@ -150,6 +150,13 @@ describe('searchFoods over the whole catalogue', () => {
     for (const name of top(en, 'rice')) expect(fold(name)).toMatch(/^rice/);
   });
 
+  // A word typed is a word: "agua" listed Aguacate first, "water" Watermelon, "té" Tempeh.
+  it('lists the names starting with the word whole first', () => {
+    for (const name of top(es, 'agua')) expect(fold(name)).toMatch(/^agua(?![a-z])/);
+    for (const name of top(en, 'water')) expect(fold(name)).toMatch(/^water(?![a-z])/);
+    for (const name of top(es, 'té')) expect(fold(name)).toMatch(/^te(?![a-z])/);
+  });
+
   it('answers in the other language after every match in the app language', () => {
     // "egg" is no Spanish word: the Spanish UI still finds the eggs, by their English name.
     const hits = searchFoods(es, 'egg');

@@ -143,11 +143,17 @@ const WORD_SPLIT = /[\s,()/-]+/;
 /** Where a folded name stands against the query: lower is better (`searchFoods`). */
 const matchTier = (name: string, phrase: string, first: string): number => {
   if (name === phrase) return 0;
-  if (name.startsWith(phrase)) return 1;
-  if (name.startsWith(first)) return 2;
+  // Starting with the words WHOLE ("Agua tónica" for "agua", "Water, tonic" for "water") comes
+  // before starting with a longer word ("Aguacate", "Watermelon"): a word was typed, not the
+  // first letters of another.
+  if (name.startsWith(phrase)) return /[a-z0-9]/.test(name[phrase.length] ?? '') ? 2 : 1;
+  if (name.startsWith(first)) return 3;
   // A later word that starts with it: "Brown rice" for "rice", before "Licorice".
-  return name.split(WORD_SPLIT).some((w) => w.startsWith(first)) ? 3 : 4;
+  return name.split(WORD_SPLIT).some((w) => w.startsWith(first)) ? 4 : 5;
 };
+
+/** A match through the other language's name ranks after every tier in the app's. */
+const ALT_TIER = 6;
 
 const mineFirst = (a: Food, b: Food): number =>
   Number(b.source === 'custom') - Number(a.source === 'custom');
@@ -155,8 +161,9 @@ const mineFirst = (a: Food, b: Food): number =>
 /**
  * Every query word must appear in the name, folded (lower-case, accents stripped: "plátano" finds
  * "platano" and the reverse), a plural reading as its singular too. The name that IS the query
- * comes first, then names starting with it, then names with a word starting with its first word
- * ("Brown rice" for "rice"), then the rest; within a tier the lifter's own foods lead, then
+ * comes first, then names starting with it as whole words ("Agua tónica" for "agua"), then names
+ * starting with it inside a longer word ("Aguacate"), then names with a word starting with its
+ * first word ("Brown rice" for "rice"), then the rest; within a tier the lifter's own foods lead, then
  * shorter names, then A to Z. A catalogue food also answers in the OTHER language (`Food.alt`),
  * after every match in the app's: "egg" finds "Huevo" in Spanish and "huevos" finds "Egg" in
  * English — there each word must start a word of the name, so "pan" does not bring "Spanish rice".
@@ -184,8 +191,7 @@ export const searchFoods = (foods: readonly Food[], query: string): Food[] => {
     const k = keysOf(food);
     if (inName(k.name)) hits.push({ food, name: k.name, tier: tierOf(k.name) });
     else if (k.alt && inWords(k.alt)) {
-      // After every tier in the app's language.
-      hits.push({ food, name: k.alt, tier: 5 + tierOf(k.alt) });
+      hits.push({ food, name: k.alt, tier: ALT_TIER + tierOf(k.alt) });
     }
   }
   return hits
