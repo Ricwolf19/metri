@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { DownloadIcon, SparksIcon, XIcon } from '@/components/icons';
 import { Button, Card, TextLink } from '@/components/ui';
-import { useT } from '@/i18n';
+import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 import { startUpdate } from '../start-update';
@@ -24,6 +24,7 @@ type Props = {
  */
 export const UpdateCard = ({ update, onDismiss, className }: Props) => {
   const t = useT();
+  const { locale } = useI18n();
   const { brandContrast, muted } = useTheme();
   const [open, setOpen] = useState(false);
   const { release, kind } = update;
@@ -64,7 +65,7 @@ export const UpdateCard = ({ update, onDismiss, className }: Props) => {
             variant="brand"
             size="sm"
             label={ota ? t('release.restart') : t('release.download')}
-            onPress={() => startUpdate(update)}
+            onPress={() => startUpdate(update, locale)}
           />
         </View>
         <TextLink

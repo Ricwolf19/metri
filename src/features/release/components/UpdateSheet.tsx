@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { Button, ScrollArea, SectionLabel, Sheet, TextLink } from '@/components/ui';
 import { DocMarkdown } from '@/features/docs/DocMarkdown';
-import { useT } from '@/i18n';
+import { useI18n, useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { openExternal } from '@/lib/open-external';
@@ -24,6 +24,7 @@ const BYTES_PER_MB = 1_000_000;
  */
 export const UpdateSheet = ({ update, visible, onClose }: Props) => {
   const t = useT();
+  const { locale } = useI18n();
   const { date } = useDateFormat();
   const { num } = useNumberFormat();
   const { release, kind } = update;
@@ -51,7 +52,7 @@ export const UpdateSheet = ({ update, visible, onClose }: Props) => {
             variant="brand"
             fullWidth
             label={kind === 'ota' ? t('release.restart') : t('release.download')}
-            onPress={() => startUpdate(update)}
+            onPress={() => startUpdate(update, locale)}
           />
         </View>
 
