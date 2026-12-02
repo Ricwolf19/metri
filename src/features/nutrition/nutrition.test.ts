@@ -6,7 +6,7 @@ import { createTestDb } from '@/test/sqlite';
 
 import { byMeal, progress, scale, sumTotals } from './diary';
 import { foodDocs } from './food-docs';
-import { FOOD_CATEGORIES, fromCatalog, searchFoods, type Food } from './foods';
+import { FOOD_CATEGORIES, fromCatalog, searchFoods, sortFoods, type Food } from './foods';
 import { FOODS } from './foods.data';
 import { MEAL_SEEDS, mealById, mealIngredients, mealTotals } from './meals';
 import { PLAN_SEEDS, planMeals, planTotals } from './plans';
@@ -105,6 +105,41 @@ describe('searchFoods', () => {
 
   it('returns nothing for a blank query', () => {
     expect(searchFoods(en, '   ')).toEqual([]);
+  });
+
+  const food = (id: string, name: string, source: Food['source'] = 'catalog'): Food => ({
+    id,
+    name,
+    source,
+    servingG: 100,
+    ...RICE,
+  });
+
+  it('puts the name that is the query first, then names starting with it', () => {
+    const foods = [food('a', 'Apple juice'), food('b', 'Pineapple'), food('c', 'Apple')];
+    expect(searchFoods(foods, 'apple').map((f) => f.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('ranks a later word starting with the query over a match inside a word', () => {
+    const foods = [food('a', 'Licorice'), food('b', 'Brown rice, cooked')];
+    expect(searchFoods(foods, 'rice').map((f) => f.id)).toEqual(['b', 'a']);
+  });
+
+  it("puts the lifter's own food first among equal matches", () => {
+    const foods = [food('cat', 'Oats, dry'), food('mine', 'Oats, dry', 'custom')];
+    expect(searchFoods(foods, 'oats').map((f) => f.id)).toEqual(['mine', 'cat']);
+  });
+});
+
+describe('sortFoods', () => {
+  it("lists the lifter's own foods first, then A to Z ignoring accents", () => {
+    const foods: Food[] = [
+      { ...fromCatalog(FOODS[0], 'es'), id: 'z', name: 'Zanahoria' },
+      { ...fromCatalog(FOODS[0], 'es'), id: 'a', name: 'Átun' },
+      { ...fromCatalog(FOODS[0], 'es'), id: 'm', name: 'Mi licuado', source: 'custom' },
+      { ...fromCatalog(FOODS[0], 'es'), id: 'b', name: 'Arroz' },
+    ];
+    expect(sortFoods(foods).map((f) => f.id)).toEqual(['m', 'b', 'a', 'z']);
   });
 });
 

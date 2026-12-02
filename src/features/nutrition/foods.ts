@@ -73,27 +73,49 @@ export const fromCustom = (f: CustomFood): Food => ({
   fiberG: f.fiberG,
 });
 
-/** Lower-case, accents stripped — "plátano" must find "platano" and vice versa. */
+/** Where a folded name stands against the query: lower is better (`searchFoods`). */
+const matchTier = (name: string, phrase: string, first: string): number => {
+  if (name === phrase) return 0;
+  if (name.startsWith(phrase)) return 1;
+  if (name.startsWith(first)) return 2;
+  // A later word that starts with it: "Brown rice" for "rice", before "Licorice".
+  return name.split(/[\s,()/-]+/).some((w) => w.startsWith(first)) ? 3 : 4;
+};
+
+const mineFirst = (a: Food, b: Food): number =>
+  Number(b.source === 'custom') - Number(a.source === 'custom');
 
 /**
- * Every query word must appear in the name. Names starting with the query's
- * first word rank first, then shorter names — "rice" surfaces "Rice…" before
- * "Brown rice".
+ * Every query word must appear in the name, folded (lower-case, accents stripped: "plátano" finds
+ * "platano" and the reverse). The name that IS the query comes first, then names starting with
+ * it, then names with a word starting with its first word ("Brown rice" for "rice"), then the
+ * rest; within a tier the lifter's own foods lead, then shorter names, then A to Z.
  */
 export const searchFoods = (foods: readonly Food[], query: string): Food[] => {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
+  const phrase = words.join(' ');
   const first = words[0];
   return foods
     .map((food) => ({ food, name: fold(food.name) }))
     .filter(({ name }) => words.every((w) => name.includes(w)))
+    .map((m) => ({ ...m, tier: matchTier(m.name, phrase, first) }))
     .sort(
       (a, b) =>
-        Number(b.name.startsWith(first)) - Number(a.name.startsWith(first)) ||
-        a.name.length - b.name.length,
+        a.tier - b.tier ||
+        mineFirst(a.food, b.food) ||
+        a.name.length - b.name.length ||
+        a.name.localeCompare(b.name),
     )
     .map(({ food }) => food);
 };
+
+/** Every food A to Z by its folded name, the lifter's own first: the Search tab before a word is typed. */
+export const sortFoods = (foods: readonly Food[]): Food[] =>
+  foods
+    .map((food) => ({ food, name: fold(food.name) }))
+    .sort((a, b) => mineFirst(a.food, b.food) || a.name.localeCompare(b.name))
+    .map(({ food }) => food);
 
 /** The label for a logged entry: the catalogue's name in the CURRENT language
  * when the food is still known, else the name as it was logged. */
