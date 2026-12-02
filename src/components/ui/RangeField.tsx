@@ -210,19 +210,21 @@ export const RangeField = ({
   const shown = num(value, { maxDecimals: 2 });
   const spoken = unit ? `${shown} ${unit}` : shown;
   const named = unit ? `${label} (${unit})` : label;
-  const atMin = value <= min;
-  const atMax = value >= max;
+  // What a ± steps from, and so where it stops: the number being typed, else the value —
+  // a 100 typed over the top of the range can still go up.
+  const current = typedValue(draft, value, range);
+  const atMin = current <= min;
+  const atMax = current >= max;
 
   // Left as it was, the field reports nothing: a measured field turns what it shows back to
   // kg or cm, so even an unchanged 154.32 lb would rewrite the 70 kg it was read from.
   const commit = () => {
-    const next = typedValue(draft, value, range);
     setDraft(null);
-    if (next !== value) onChange(next);
+    if (current !== value) onChange(current);
   };
   const nudge = (direction: 1 | -1) => {
     haptic('tap');
-    onChange(stepFrom(typedValue(draft, value, range), direction, range));
+    onChange(stepFrom(current, direction, range));
     setDraft(null);
   };
   const pick = (next: number) => {

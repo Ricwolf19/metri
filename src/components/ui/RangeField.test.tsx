@@ -77,6 +77,19 @@ describe('RangeField', () => {
     ).toBe(true);
   });
 
+  // The ends read the value alone: at the top, a lower number typed could not step up.
+  it('steps from a number being typed, even one typed away from an end', async () => {
+    const onChange = jest.fn();
+    await renderWithProviders(<Weight initial={350} onChange={onChange} />);
+    const increase = () => screen.getByRole('button', { name: 'Increase Weight' });
+    expect(increase().props.accessibilityState.disabled).toBe(true);
+    await fireEvent(field(), 'focus');
+    await fireEvent.changeText(field(), '100');
+    expect(increase().props.accessibilityState.disabled).toBe(false);
+    await fireEvent.press(increase());
+    expect(onChange).toHaveBeenLastCalledWith(100.5);
+  });
+
   it('keeps a typed number as a draft, then clamps it to the range on blur', async () => {
     const onChange = jest.fn();
     await renderWithProviders(<Weight onChange={onChange} />);
