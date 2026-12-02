@@ -2241,7 +2241,8 @@ export const en = {
   'manual.nutrition.today.read2':
     'That’s why nothing here turns red: over or under is said in words.',
   'manual.nutrition.today.read3': 'Water has no calories and never makes a day count as logged.',
-  'manual.nutrition.today.read4': 'The arrows step back to earlier days; Today brings you back.',
+  'manual.nutrition.today.read4':
+    'The arrows step to earlier days, or up to a month ahead to see what you copied there; Today brings you back.',
   'manual.nutrition.today.act':
     'Log as you eat, and weigh food raw unless its name says cooked. Look at the week in Reports before changing anything.',
   'manual.nutrition.phase.what':

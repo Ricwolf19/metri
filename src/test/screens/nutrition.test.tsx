@@ -134,4 +134,22 @@ describe('the Nutrition tab', () => {
     expect(order).toEqual(['Today', 'Phase & targets', 'Your food data', 'Reports']);
     expect(screen.queryByText('Start your phase')).toBeNull();
   });
+
+  // A copy may land up to a month ahead: the day it lands on must be reachable to see it.
+  it('steps ahead to the days a copy may land on, and back to today', async () => {
+    await renderWithProviders(<Nutrition />);
+    const next = screen.getByRole('button', { name: 'Next day' });
+    expect(next.props.accessibilityState?.disabled).toBeFalsy();
+    await fireEvent.press(next);
+    expect(screen.queryByRole('header', { name: 'Today' })).toBeNull();
+    // 31 days ahead is the last: the arrow stops there.
+    for (let i = 0; i < 40; i += 1) {
+      await fireEvent.press(screen.getByRole('button', { name: 'Next day' }));
+    }
+    expect(
+      screen.getByRole('button', { name: 'Next day' }).props.accessibilityState?.disabled,
+    ).toBe(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Today' }));
+    expect(screen.getByRole('header', { name: 'Today' })).toBeTruthy();
+  });
 });

@@ -84,10 +84,19 @@ const divide = (t: Totals, n: number): Totals => ({
   fiberG: Math.round((t.fiberG / n) * 10) / 10,
 });
 
-/** The week starting `start`, from the entries that fall in it (others are ignored). */
-export const weekReport = (entries: readonly Eaten[], start: string): WeekReport => {
+/**
+ * The week starting `start`, from the entries that fall in it (others are ignored). A day after
+ * `today` is PLANNED, not eaten (a copy may land up to a month ahead, `copy-days.ts`): it reads
+ * as unlogged, as the streak reads it, so a week planned ahead never moves an average.
+ */
+export const weekReport = (
+  entries: readonly Eaten[],
+  start: string,
+  today?: string,
+): WeekReport => {
   const days = weekDays(start).map((date): DayReport => {
-    const eaten = entries.filter((e) => e.date === date);
+    const ahead = today !== undefined && date > today;
+    const eaten = ahead ? [] : entries.filter((e) => e.date === date);
     const meals = noMeals();
     // A meal this build does not know was still eaten: Other, as the diary files it.
     for (const e of eaten) meals[mealOf(e.meal)] += e.kcal;

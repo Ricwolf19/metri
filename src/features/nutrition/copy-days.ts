@@ -18,7 +18,8 @@ export const copyBounds = (today: string): { from: string; to: string } => ({
 /** What a copy starts on: the day after the one copied from, when it may land there. */
 export const defaultCopyDays = (source: string, today: string): string[] => {
   const next = addDays(source, 1);
-  return next <= copyBounds(today).to ? [next] : [];
+  const { from, to } = copyBounds(today);
+  return from <= next && next <= to ? [next] : [];
 };
 
 /** 'YYYY-MM' of a day. */

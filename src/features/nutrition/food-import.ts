@@ -5,6 +5,7 @@ import { fold } from '@/lib/text';
 
 import { canonicalCode } from './barcode';
 import { isCatalogId } from './catalog';
+import { copyBounds } from './copy-days';
 import {
   columnOf,
   headerKey,
@@ -25,7 +26,8 @@ import { MAX_WATER_ML } from './water';
  * export (any version `validateImport` accepts: a full backup or the diary's own
  * file), of which only the food tables are read.
  *
- * Every row is untrusted: a real day not after today, a known meal, a name, and
+ * Every row is untrusted: a real day no later than a copy may land (a month ahead,
+ * `copyBounds`: one's own planned days come back), a known meal, a name, and
  * finite numbers under caps no real diary reaches. A row that fails is named by
  * its number, never imported, never fatal to the rest.
  *
@@ -39,7 +41,7 @@ import { MAX_WATER_ML } from './water';
  * products. A food is per 100 g with its serving (`kcal_100g`, `protein_100g`, `carbs_100g`,
  * `fat_100g`, `fiber_100g`, `serving_g`); a recipe is its `name`, `servings`, an optional
  * `cooked_g` and its `ingredients`, each a `food` with its `grams` and the totals of that amount
- * (the CSV's keys). A metri export (v10) carries the same, and the saved meals and favourites.
+ * (the CSV's keys). A metri export (v11) carries the same, and the saved meals and favourites.
  */
 
 /** The foods and recipes file this build reads; a higher `version` is a newer metri's. */
@@ -157,7 +159,11 @@ const MEAL_WORDS = new Map<string, Meal>([
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/** A real calendar day as 'YYYY-MM-DD', not after `today`; null otherwise. */
+/**
+ * A real calendar day as 'YYYY-MM-DD', no later than the last day a copy may land on from
+ * `today` (`copyBounds`): a diary copied ahead exports its planned days, and its round trip must
+ * not read them as unreadable rows. Null otherwise.
+ */
 const dayOf = (raw: unknown, today: string): string | null => {
   if (typeof raw !== 'string') return null;
   const key = raw.trim();
@@ -166,7 +172,8 @@ const dayOf = (raw: unknown, today: string): string | null => {
   const [y, month, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const day = new Date(Date.UTC(y, month - 1, d));
   const real = day.getUTCFullYear() === y && day.getUTCMonth() === month - 1;
-  return real && day.getUTCDate() === d && y >= FIRST_YEAR && key <= today ? key : null;
+  const last = copyBounds(today).to;
+  return real && day.getUTCDate() === d && y >= FIRST_YEAR && key <= last ? key : null;
 };
 
 /**

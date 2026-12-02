@@ -21,12 +21,13 @@ import { MealBlock } from '@/features/nutrition/components/MealBlock';
 import { NutritionReports } from '@/features/nutrition/components/NutritionReports';
 import { StepArrows } from '@/features/nutrition/components/StepArrows';
 import { WaterQuickAdd } from '@/features/nutrition/components/WaterQuickAdd';
+import { copyBounds } from '@/features/nutrition/copy-days';
 import { MEALS } from '@/features/nutrition/diary';
 import { NUTRITION_JUMPS, NUTRITION_JUMPS_NO_PHASE } from '@/features/nutrition/jumps';
 import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
 import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { buildFoodsPrompt } from '@/features/nutrition/foods-prompt';
-import { useDiary } from '@/features/nutrition/useDiary';
+import { useDiary, usePhaseTargets } from '@/features/nutrition/useDiary';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
 import { AiPromptCard } from '@/features/plan/AiPromptCard';
@@ -54,20 +55,21 @@ const Nutrition = () => {
   const diary = useDiary(userId, date);
   // The day before, for an empty meal's "Same as yesterday".
   const before = useDiary(userId, addDays(date, -1));
+  const targets = usePhaseTargets(userId);
   const [copyingDay, setCopyingDay] = useState(false);
 
   if (!user) return null;
 
   const goal = log.goal;
-  const targets = goal
-    ? { kcal: goal.targetKcal, proteinG: goal.proteinG, carbsG: goal.carbsG, fatG: goal.fatG }
-    : null;
   const isToday = date === log.today;
+  // A copy may land up to a month ahead (`copy-days.ts`), so the stepper walks that far too: a
+  // day ahead is planned, titled by its date like a day back. Today stays the reset.
+  const lastDay = copyBounds(log.today).to;
   const thisWeekRow = log.calendar.find((r) => r.week === log.currentWeek) ?? null;
   const weightKg = bodyweightNow(log, user.weightKg);
   const step = (days: number) => {
     const next = addDays(date, days);
-    setPicked(next >= log.today ? null : next);
+    setPicked(next === log.today ? null : next > lastDay ? lastDay : next);
   };
 
   return (
@@ -87,7 +89,7 @@ const Nutrition = () => {
       )}
 
       <FadeInUp>
-        {/* The section's title IS the day it shows: "Today", or the day stepped back to. */}
+        {/* The section's title IS the day it shows: "Today", or the day stepped to. */}
         <SectionLabel
           className={goal ? 'mt-2' : undefined}
           label={isToday ? t('diary.today') : dateKey(date)}
@@ -97,7 +99,7 @@ const Nutrition = () => {
             <StepArrows
               onPrev={() => step(-1)}
               onNext={() => step(1)}
-              nextDisabled={isToday}
+              nextDisabled={date >= lastDay}
               prevLabel={t('diary.prevDay')}
               nextLabel={t('diary.nextDay')}
               reset={isToday ? null : { label: t('diary.today'), onPress: () => setPicked(null) }}

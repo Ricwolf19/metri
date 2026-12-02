@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { addDays } from '@/features/body/weekly';
+
 import {
   copyBounds,
   defaultCopyDays,
@@ -17,6 +19,11 @@ describe('copy days', () => {
     expect(defaultCopyDays('2026-11-30', TODAY)).toEqual(['2026-12-01']);
     // Past the last day a copy may land on, nothing is picked for the lifter.
     expect(defaultCopyDays(copyBounds(TODAY).to, TODAY)).toEqual([]);
+    // Nor before the first: a day two years back picks nothing the grid could not show.
+    expect(defaultCopyDays('2024-12-02', TODAY)).toEqual([]);
+    expect(defaultCopyDays(addDays(copyBounds(TODAY).from, -1), TODAY)).toEqual([
+      copyBounds(TODAY).from,
+    ]);
   });
 
   it('reaches a year back and a month ahead', () => {

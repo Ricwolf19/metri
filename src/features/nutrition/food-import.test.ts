@@ -90,7 +90,7 @@ describe('readFoodFile — CSV', () => {
         'date,meal,food,grams,kcal,protein_g',
         '2026-03-02,lunch,Rice,150,195,4', // 2
         '2026-02-30,lunch,Rice,150,195,4', // 3: no such day
-        '2026-12-01,lunch,Rice,150,195,4', // 4: after today
+        '2026-12-31,lunch,Rice,150,195,4', // 4: past the last day a copy may land on
         '02/03/2026,lunch,Rice,150,195,4', // 5: not YYYY-MM-DD
         '2026-03-02,brunch,Rice,150,195,4', // 6: no such meal
         '2026-03-02,lunch,,150,195,4', // 7: no name
@@ -108,6 +108,24 @@ describe('readFoodFile — CSV', () => {
     expect(file.entries.map((e) => e.row)).toEqual([2, 15]);
     expect(file.entries[1].grams).toBeNull();
     expect(file.invalidRows).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16]);
+  });
+
+  // A copy lands up to a month ahead (`copyBounds`): those planned days export, and must come
+  // back from their own file rather than read as unreadable rows.
+  it('reads the days ahead a copy may land on, and none past them', () => {
+    const file = read(
+      [
+        'date,meal,food,kcal,water_ml',
+        `${TODAY},lunch,Rice,195,`, // 2: today
+        '2026-12-30,lunch,Rice,195,', // 3: today + 31, the last a copy reaches
+        '2026-12-31,lunch,Rice,195,', // 4: one past it
+        '2026-12-30,,,,250', // 5: a drink ahead reads the same
+        '2026-12-31,,,,250', // 6: and one past it does not
+      ].join('\n'),
+    );
+    expect(file.entries.map((e) => e.date)).toEqual([TODAY, '2026-12-30']);
+    expect(file.water.map((w) => w.date)).toEqual(['2026-12-30']);
+    expect(file.invalidRows).toEqual([4, 6]);
   });
 
   it('reads both decimal marks when a number carries grouping', () => {

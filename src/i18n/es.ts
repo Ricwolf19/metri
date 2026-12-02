@@ -2278,7 +2278,8 @@ export const es: Record<TranslationKey, string> = {
     'Por eso aquí nada se pone en rojo: pasarte o quedarte corto se dice con palabras.',
   'manual.nutrition.today.read3':
     'El agua no tiene calorías y nunca hace que un día cuente como registrado.',
-  'manual.nutrition.today.read4': 'Las flechas te llevan a días anteriores; Hoy te regresa.',
+  'manual.nutrition.today.read4':
+    'Las flechas te llevan a días anteriores, o hasta un mes adelante para ver lo que copiaste ahí; Hoy te regresa.',
   'manual.nutrition.today.act':
     'Registra conforme comes y pesa la comida cruda, salvo que su nombre diga cocida. Revisa la semana en Reportes antes de cambiar algo.',
   'manual.nutrition.phase.what':

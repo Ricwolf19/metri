@@ -41,7 +41,7 @@ export const NutritionReports = ({ userId, today, targets }: Props) => {
   // Null follows the current week; set only once the lifter steps to another.
   const [picked, setPicked] = useState<string | null>(null);
   const start = picked ?? thisWeek;
-  const report = useWeekReport(userId, start);
+  const report = useWeekReport(userId, start, today);
   const days = dayLabels(
     report.days.map((d) => d.date),
     { t, locale, dayMonth },

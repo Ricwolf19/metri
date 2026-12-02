@@ -108,6 +108,26 @@ describe('weekReport', () => {
     expect(meals.map((m) => m.percent)).toEqual([0, 50, 0, 0, 50]);
   });
 
+  // A copy lands up to a month ahead: a day after today is planned, not eaten, as the streak
+  // reads it — it never joins the average, the goal's days or the split.
+  it('leaves the days after today out, however much is copied onto them', () => {
+    const planned = [...entries, eaten('2026-12-03', 'snack', 3000)];
+    const report = weekReport(planned, MONDAY, '2026-12-02');
+    expect(report.days.map((d) => d.logged)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(report.average?.kcal).toBe(1100);
+    expect(report.meals.find((m) => m.meal === 'snack')?.avgKcal).toBe(0);
+    // Today itself counts once anything is on it.
+    expect(weekReport(planned, MONDAY, '2026-12-03').daysLogged).toBe(3);
+  });
+
   it('reports an empty week as nothing logged, with no average', () => {
     const report = weekReport([], MONDAY);
     expect(report.daysLogged).toBe(0);
