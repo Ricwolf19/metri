@@ -177,6 +177,18 @@ describe('food log repo', () => {
     ]);
   });
 
+  // Home's evening nudge reads it (`usesDiary`): sync can hold another account's rows.
+  it("reads the day of the lifter's own newest entry, and nobody else's", () => {
+    expect(repo.lastEntryDateQuery(U).all()).toEqual([]);
+    db.insert(users).values({ id: 'u-2', email: null, authKind: 'local' }).run();
+    repo.addEntry('u-2', entry({ date: '2026-09-25' }));
+    expect(repo.lastEntryDateQuery(U).all()).toEqual([]);
+    repo.addEntry(U, entry({ date: '2026-09-18' }));
+    repo.addEntry(U, entry({ date: '2026-09-20' }));
+    repo.addEntry(U, entry({ date: '2026-09-19' }));
+    expect(repo.lastEntryDateQuery(U).all()).toEqual([{ date: '2026-09-20' }]);
+  });
+
   it('lists recent foods once each, newest first, skipping quick-adds', () => {
     repo.addEntry(U, entry({ foodId: 'banana', grams: 120 }));
     repo.addEntry(U, entry({ foodId: null, grams: null }));
