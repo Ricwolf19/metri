@@ -10,8 +10,9 @@ row in place (same id — `adoptLocalUser`); never create a second row for the s
 Local users must never hit the network (`revalidate`/`pushProfile` early-return). Export/import
 is **unconditional** — local users included — and each module carries its own, near the END of
 its tab: Train's "Your training data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
-.json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary and
-its water as CSV or JSON (`src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`)
+.json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary,
+its water and the lifter's own foods, recipes, saved meals and favorites (JSON; the CSV is the
+diary and water — `src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`)
 beside the body report; each import has its "Fill it with AI" prompt (`AiPromptCard`). Files only
 (`shareFile` out, the document picker in, both through `lib/file-transfer.ts` and behind
 `<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
