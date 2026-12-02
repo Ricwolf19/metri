@@ -25,7 +25,7 @@ const TITLES: Record<FoodCategory, Record<LocaleCode, string>> = {
 const LEAD: Record<FoodCategory, Record<LocaleCode, string>> = {
   protein: {
     en: 'Your protein anchors. Values are for **raw** weight unless the name says cooked — meat loses roughly 20–25% of its weight cooking, so the same piece reads higher per 100 g once it leaves the pan.',
-    es: 'Tus anclas de proteína. Los valores son en **crudo** salvo que el nombre diga cocido — la carne pierde cerca de 20–25% de su peso al cocinarse, así que la misma pieza marca más por 100 g al salir del sartén.',
+    es: 'Tu base de proteína. Los valores son en **crudo** salvo que el nombre diga cocido — la carne pierde cerca de 20–25% de su peso al cocinarse, así que la misma pieza marca más por 100 g al salir del sartén.',
   },
   dairy: {
     en: 'Protein that doubles as a snack. Fat is what separates most of these from each other, so it is the lever when calories need to move.',
@@ -41,7 +41,7 @@ const LEAD: Record<FoodCategory, Record<LocaleCode, string>> = {
   },
   vegetables: {
     en: 'Volume, fibre and micronutrients for very few calories. They are what makes a deficit feel like food instead of a rule.',
-    es: 'Volumen, fibra y micronutrientes por muy pocas calorías. Son lo que hace que un déficit se sienta comida y no una regla.',
+    es: 'Volumen, fibra y micronutrientes por muy pocas calorías. Son lo que hace que un déficit se sienta como comida de verdad y no como una regla.',
   },
   fruit: {
     en: 'Carbs with fibre and water. Easy to eat and easy to log — most of it is worth less than people assume.',

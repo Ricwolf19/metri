@@ -181,15 +181,15 @@ const ES: Tip[] = [
   },
   {
     title: 'La hidratación también mueve la barra',
-    body: 'Un par de puntos porcentuales de menos bastan para que una sesión normal se sienta pesada.',
+    body: 'Perder un par de puntos porcentuales de líquidos basta para que una sesión normal se sienta pesada.',
   },
   {
     title: 'No toda serie tiene que doler',
-    body: 'Las series de back-off existen para sumar volumen de calidad tras la serie top.',
+    body: 'Las series de back-off existen para sumar volumen de calidad tras la serie tope.',
   },
   {
-    title: 'Las agujetas no son una nota',
-    body: 'Miden novedad más que progreso. El registro te dice si el trabajo sirvió.',
+    title: 'El dolor muscular no es una calificación',
+    body: 'Mide novedad más que progreso. El registro te dice si el trabajo sirvió.',
   },
   {
     title: 'Cambia una cosa a la vez',
@@ -197,11 +197,11 @@ const ES: Tip[] = [
   },
   {
     title: 'Descarga a propósito',
-    body: 'Las semanas suaves planeadas drenan la fatiga y conservan la técnica. Pagan el siguiente bloque.',
+    body: 'Las semanas suaves planeadas bajan la fatiga sin perder la técnica, y preparan el siguiente bloque duro.',
   },
   {
     title: 'Controla la bajada',
-    body: 'La fase excéntrica construye tanto como subir. Dejarla caer regala reps gratis.',
+    body: 'La fase excéntrica construye tanto como subir. Apresurarla es regalar reps.',
   },
   {
     title: 'Respira y aprieta',
@@ -241,11 +241,11 @@ const ES: Tip[] = [
   },
   {
     title: 'El agarre falla antes que la espalda',
-    body: 'En tirones pesados, las cinchas dejan que termine la serie el músculo objetivo y no las manos.',
+    body: 'En jalones pesados, los straps dejan que termine la serie el músculo objetivo y no las manos.',
   },
   {
     title: 'Compara semanas, no sesiones',
-    body: 'Un entrenamiento plano dice poco. La línea de semana a semana es la que cuenta la historia.',
+    body: 'Una sesión floja dice poco. La línea de semana a semana es la que cuenta la historia.',
   },
 ];
 

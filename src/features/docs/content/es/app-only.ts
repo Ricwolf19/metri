@@ -39,10 +39,10 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | Señal | Significado |
 | --- | --- |
 | **Botón lima** | La única acción principal de esa pantalla. Nunca hay más de una. |
-| **Texto lima subrayado** | Conocimiento que se puede tocar: "Leer más", "Leer la guía". Abre una guía. |
-| **Botón rojo de mantener pulsado** | Irreversible. Mantén hasta que el relleno se complete; suelta antes para cancelar. |
+| **Texto lima subrayado** | Conocimiento que se puede tocar: «Leer más», «Leer la guía». Abre una guía. |
+| **Botón rojo de mantener presionado** | Irreversible. Mantén hasta que el relleno se complete; suelta antes para cancelar. |
 | **Botón con borde o gris** | Acción secundaria: cancelar, saltar, editar. |
-| **Leer más después de "…"** | El texto largo se recorta. Toca para expandirlo ahí mismo o abrir la guía completa. |
+| **Leer más después de «…»** | El texto largo se recorta. Toca para expandirlo ahí mismo o abrir la guía completa. |
 
 ## La barra superior
 
@@ -52,7 +52,7 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | **Libro** | En una pestaña: Guías y herramientas (las respuestas rápidas, Enviar comentarios, todas las guías y calculadoras). En cualquier otra pantalla: la guía de esa pantalla. |
 | **Engrane** | El menú: Buscar, Ajustes, Sincronización y cómo va, Notificaciones, Plan, el Programa beta (qué hay de nuevo en la versión beta), y Términos y privacidad. |
 | **Línea sobre las pestañas** | ${SYNC.lineRow} |
-| **Deslizar hacia abajo arriba de una pestaña** | Buscar: acciones rápidas, pantallas, ejercicios, guías y calculadoras. Suelta cuando diga "Suelta para buscar", o elige Buscar en el menú. |
+| **Deslizar hacia abajo desde lo alto de una pestaña** | Buscar: acciones rápidas, pantallas, ejercicios, guías y calculadoras. Suelta cuando diga «Suelta para buscar», o elige Buscar en el menú. |
 
 ${SYNC.lineColours}
 
@@ -71,10 +71,10 @@ Toca cualquier día para abrir su hoja de detalle.
 
 | Elemento | Significado |
 | --- | --- |
-| **Título grande en negritas, con una línea de pista debajo** | Encabezado de sección. Agrupa las tarjetas de abajo. |
+| **Título grande en negritas, con una línea de ayuda debajo** | Encabezado de sección. Agrupa las tarjetas de abajo. |
 | **Chips** | Filtros o etiquetas: días de la semana, grupos musculares, equipamiento. Toca para alternar. |
 | **Asa de arrastre en una hoja inferior** | Arrastra hacia abajo para cerrar; toca para expandir. |
-| **Asa de arrastre en una fila de lista** | Mantén pulsada la fila y arrastra para reordenar. |
+| **Asa de arrastre en una fila de lista** | Mantén presionada la fila y arrastra para reordenar. |
 | **Desvanecido en el borde de una lista o tira** | Hay más; desplázate para verlo. |
 | **Aviso arriba** | Lo que la pantalla no puede mostrar: un error o algo que pasó fuera de la vista. Se va solo, o deslízalo hacia arriba. |
 
@@ -98,7 +98,7 @@ export const appGlossaryTerms: GlossaryTerm[] = [
   {
     term: 'Volumen (bulk)',
     meaning:
-      'Fase en superávit calórico para ganar peso, idealmente 0,5–1% del peso corporal al mes',
+      'Fase en superávit calórico para ganar peso, idealmente 0.5–1% del peso corporal al mes',
   },
   {
     term: 'Concéntrica',
@@ -110,7 +110,7 @@ export const appGlossaryTerms: GlossaryTerm[] = [
   },
   {
     term: 'Deload (descarga)',
-    meaning: 'Semana ligera planificada para soltar fatiga y ver el progreso real',
+    meaning: 'Semana ligera planificada para disipar la fatiga y ver el progreso real',
   },
   {
     term: 'Densidad',
@@ -151,7 +151,7 @@ export const appGlossaryTerms: GlossaryTerm[] = [
   {
     term: 'Por mano',
     meaning:
-      'El peso de **una** mancuerna (el "peso por mancuerna" de la hoja): lo que registras en un ejercicio con mancuernas. Con una en cada mano, el peso movido (peso × reps) lo cuenta dos veces',
+      'El peso de **una** mancuerna (el «peso por mancuerna» de la hoja): lo que registras en un ejercicio con mancuernas. Con una en cada mano, el peso movido (peso × reps) lo cuenta dos veces',
   },
   {
     term: 'Series de aproximación',

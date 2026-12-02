@@ -40,7 +40,7 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
       },
       es: {
         title: 'Tu buzón',
-        body: 'La campana arriba de cada pestaña guarda lo que metri nota en tu entrenamiento, tu alimentación y tus pesajes, y lo nuevo de la app. Todo se calcula en tu teléfono y nada se envía a ningún lado.',
+        body: 'La campana en el encabezado de cada pestaña guarda lo que metri nota en tu entrenamiento, tu alimentación y tus pesajes, y lo nuevo de la app. Todo se calcula en tu teléfono y nada se envía a ningún lado.',
       },
     },
   },
@@ -172,7 +172,7 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
       },
       es: {
         title: 'Entrena en casa',
-        body: 'Los planes Metri Home y sus ejercicios, ligas de resistencia incluidas, están en la pestaña Entrenar.',
+        body: 'Los planes Metri Casa y sus ejercicios, bandas elásticas incluidas, están en la pestaña Entrenar.',
       },
     },
     link: { href: '/(tabs)/training' },

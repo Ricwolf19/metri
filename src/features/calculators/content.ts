@@ -55,7 +55,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `Epley:  1RM = peso × (1 + reps / 30)\nBrzycki: 1RM = peso × 36 / (37 − reps)`,
       how: [
-        `Introduce el peso que levantaste y las reps que completaste, y elige una fórmula. Epley tiende a dar algo más alto en reps altas; Brzycki es conservadora y mejor por debajo de ~10 reps. La tabla de porcentajes muestra cargas de entrenamiento derivadas de tu estimación.`,
+        `Ingresa el peso que levantaste y las reps que completaste, y elige una fórmula. Epley tiende a dar algo más alto en reps altas; Brzycki es conservadora y mejor por debajo de ~10 reps. La tabla de porcentajes muestra cargas de entrenamiento derivadas de tu estimación.`,
       ],
       interpret: [
         `Usa la estimación para fijar pesos de trabajo — la hipertrofia suele estar en 67–80% (8–12 reps) y la fuerza en 85%+ (1–5 reps). La precisión baja por encima de ~10 reps, así que estima el 1RM con series de 5 o menos cuando puedas.`,
@@ -67,7 +67,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿Cuántas reps debo usar?`,
-          a: `Series de 3–5 reps dan la estimación más fiable. Por encima de 10 reps la precisión cae porque domina la resistencia.`,
+          a: `Series de 3–5 reps dan la estimación más confiable. Por encima de 10 reps la precisión cae porque domina la resistencia.`,
         },
         {
           q: `¿Es seguro no hacer el máximo real?`,
@@ -118,7 +118,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `Mifflin-St Jeor:\nTMB = 10×kg + 6.25×cm − 5×edad + (hombre +5 / mujer −161)\nTDEE = TMB × factor de actividad`,
       how: [
-        `Introduce tus datos y nivel de actividad. Mifflin-St Jeor es la opción moderna por defecto; Harris-Benedict la clásica; Katch-McArdle usa tu % de grasa (la más precisa si lo conoces). Tu TMB se multiplica por un factor de 1.2 (sedentario) a 1.9 (muy activo).`,
+        `Ingresa tus datos y nivel de actividad. Mifflin-St Jeor es la opción moderna por defecto; Harris-Benedict la clásica; Katch-McArdle usa tu % de grasa (la más precisa si lo conoces). Tu TMB se multiplica por un factor de 1.2 (sedentario) a 1.9 (muy activo).`,
       ],
       interpret: [
         `El mantenimiento es una estimación inicial, no una verdad fija — sigue tu peso 2–3 semanas y ajusta. El resultado también muestra un déficit de ~500 kcal (pérdida suave) y un superávit de ~300 kcal (ganancia limpia). Pasa tu objetivo a la calculadora de macros.`,
@@ -130,7 +130,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿Qué fórmula elijo?`,
-          a: `Mifflin-St Jeor para la mayoría. Usa Katch-McArdle si tienes una medición fiable de grasa corporal, porque considera la masa magra.`,
+          a: `Mifflin-St Jeor para la mayoría. Usa Katch-McArdle si tienes una medición confiable de grasa corporal, porque considera la masa magra.`,
         },
         {
           q: `¿Por qué mi peso no coincide con la estimación?`,
@@ -177,14 +177,14 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       h1: `Calculadora de Macros`,
       tagline: `Reparte tus calorías en proteína, carbohidratos y grasa según tu meta.`,
       about: [
-        `Los macros son de donde salen tus calorías. Esta calculadora fija la proteína según tu masa magra (o tu peso) y tu meta, la grasa por kilo de peso para las hormonas, y rellena el resto con carbohidratos — tu principal combustible de entrenamiento.`,
+        `Los macros son de donde salen tus calorías. Esta calculadora fija la proteína según tu masa magra (o tu peso) y tu meta, la grasa por kilo de peso para las hormonas, y completa el resto con carbohidratos — tu principal combustible de entrenamiento.`,
       ],
       formula: `proteína = 2.2 g × kg de masa magra (o g/kg × peso)\ngrasa = 0.7–0.9 g × kg de peso, nunca menos de 0.5\ncarbos = (calorías − proteína×4 − grasa×9) ÷ 4`,
       how: [
-        `Introduce tus calorías diarias (de la calculadora de TDEE), tu peso y tu meta. Agrega tu % de grasa y la proteína se fija con tu masa magra (2.2 g/kg); sin él, con tu peso — 2.2 g/kg en déficit, 2.0 en mantenimiento, 1.8 en volumen. La grasa se fija por kilo (0.7 en déficit, 0.8 en mantenimiento, 0.9 en volumen) y nunca baja de 0.5 g/kg, y los carbohidratos toman el resto.`,
+        `Ingresa tus calorías diarias (de la calculadora de TDEE), tu peso y tu meta. Agrega tu % de grasa y la proteína se fija con tu masa magra (2.2 g/kg); sin él, con tu peso — 2.2 g/kg en déficit, 2.0 en mantenimiento, 1.8 en volumen. La grasa se fija por kilo (0.7 en déficit, 0.8 en mantenimiento, 0.9 en volumen) y nunca baja de 0.5 g/kg, y los carbohidratos toman el resto.`,
       ],
       interpret: [
-        `Cumple la proteína de forma fiable; carbohidratos y grasa tienen más margen. No necesitas clavar los gramos — quédate a ~5–10 g de proteína y mantén las calorías en rango, y la composición corporal acompañará.`,
+        `Cumple la proteína de forma confiable; carbohidratos y grasa tienen más margen. No necesitas clavar los gramos — quédate a ~5–10 g de proteína y mantén las calorías en rango, y la composición corporal acompañará.`,
       ],
       faq: [
         {
@@ -197,7 +197,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿De dónde saco mi número de calorías?`,
-          a: `Usa la calculadora de TDEE para el mantenimiento y ajústalo a tu meta antes de introducirlo aquí.`,
+          a: `Usa la calculadora de TDEE para el mantenimiento y ajústalo a tu meta antes de ingresarlo aquí.`,
         },
       ],
     },
@@ -244,7 +244,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `Hombres: 495 / (1.0324 − 0.19077·log10(cintura−cuello) + 0.15456·log10(altura)) − 450`,
       how: [
-        `Mide cuello, cintura (y cadera en mujeres) en centímetros, relajado y sin comprimir la piel. Introdúcelas con tu altura y sexo. La constancia importa más que la perfección — mide igual cada vez.`,
+        `Mide cuello, cintura (y cadera en mujeres) en centímetros, relajado y sin comprimir la piel. Ingrésalas con tu altura y sexo. La constancia importa más que la perfección — mide igual cada vez.`,
       ],
       interpret: [
         `Toma el resultado como estimación (±3–4%). Lo que importa es la tendencia: un número que baja con medidas consistentes significa que pierdes grasa. Las categorías van de grasa esencial a atlética, fitness, media y alta.`,
@@ -252,7 +252,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       faq: [
         {
           q: `¿Qué precisión tiene el método Navy?`,
-          a: `Suele quedar dentro de un 3–4% de métodos avanzados como DEXA, y es mucho más fiable para seguir el cambio que una báscula de grasa.`,
+          a: `Suele quedar dentro de un 3–4% de métodos avanzados como DEXA, y es mucho más confiable para seguir el cambio que una báscula de grasa.`,
         },
         {
           q: `¿Dónde mido exactamente?`,
@@ -303,19 +303,19 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       h1: `Calculadora de IMC`,
       tagline: `Tu índice de masa corporal y el rango de peso saludable para tu altura.`,
       about: [
-        `El Índice de Masa Corporal (IMC) es un número rápido de cribado que relaciona peso y altura. No mide la composición corporal, pero es una referencia útil a nivel poblacional y muestra el rango de peso saludable para tu altura.`,
+        `El índice de masa corporal (IMC) es un número rápido de tamizaje que relaciona peso y altura. No mide la composición corporal, pero es una referencia útil a nivel poblacional y muestra el rango de peso saludable para tu altura.`,
       ],
       formula: `IMC = peso(kg) / altura(m)²`,
       how: [
-        `Introduce tu altura y peso. El resultado te sitúa en una categoría de la OMS — bajo peso (<18.5), normal (18.5–24.9), sobrepeso (25–29.9) u obesidad (≥30) — y muestra el rango de peso que te mantiene en la banda saludable.`,
+        `Ingresa tu altura y peso. El resultado te sitúa en una categoría de la OMS — bajo peso (<18.5), normal (18.5–24.9), sobrepeso (25–29.9) u obesidad (≥30) — y muestra el rango de peso que te mantiene en la banda saludable.`,
       ],
       interpret: [
-        `El IMC no distingue músculo de grasa, así que un lifter musculado puede marcar 'sobrepeso' estando definido. Úsalo como guía aproximada junto al % de grasa y la cintura, no como un veredicto.`,
+        `El IMC no distingue músculo de grasa, así que alguien musculoso puede marcar «sobrepeso» estando definido. Úsalo como guía aproximada junto al % de grasa y la cintura, no como un veredicto.`,
       ],
       faq: [
         {
           q: `¿Es preciso el IMC para atletas?`,
-          a: `No de forma fiable — el músculo es denso, así que los lifters entrenados marcan 'sobrepeso' a menudo estando definidos. Combina el IMC con el % de grasa.`,
+          a: `No de forma confiable — el músculo es denso, así que quienes entrenan fuerza marcan «sobrepeso» a menudo estando definidos. Combina el IMC con el % de grasa.`,
         },
         {
           q: `¿Qué IMC es saludable?`,
@@ -362,15 +362,15 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
     },
     es: {
       seoTitle: `Calculadora de FFMI — Índice de masa libre de grasa`,
-      seoDescription: `Calculadora de FFMI gratis. Estima tu índice de masa libre de grasa y cuánto músculo llevas en relación a tu altura — la alternativa magra al IMC.`,
+      seoDescription: `Calculadora de FFMI gratis. Estima tu índice de masa libre de grasa y cuánto músculo tienes en relación a tu altura — la alternativa magra al IMC.`,
       h1: `Calculadora de FFMI`,
-      tagline: `Cuánto músculo llevas para tu altura, la versión magra del IMC.`,
+      tagline: `Cuánto músculo tienes para tu altura, la versión magra del IMC.`,
       about: [
-        `El Índice de Masa Libre de Grasa (FFMI) es como el IMC pero solo con masa magra. Indica cuánto músculo llevas en relación a la altura y es popular para valorar el desarrollo muscular y el potencial natural.`,
+        `El índice de masa libre de grasa (FFMI) es como el IMC pero solo con masa magra. Indica cuánto músculo tienes en relación a la altura y es popular para valorar el desarrollo muscular y el potencial natural.`,
       ],
       formula: `masa libre de grasa = peso × (1 − %grasa)\nFFMI = MLG / altura(m)²\nnormalizado = FFMI + 6.1 × (1.8 − altura_m)`,
       how: [
-        `Introduce tu peso, altura y porcentaje de grasa (usa la calculadora de grasa corporal si no lo sabes). Calculamos la masa libre de grasa, la dividimos por la altura al cuadrado y la normalizamos a una referencia de 1.8 m para poder comparar alturas distintas.`,
+        `Ingresa tu peso, altura y porcentaje de grasa (usa la calculadora de grasa corporal si no lo sabes). Calculamos la masa libre de grasa, la dividimos por la altura al cuadrado y la normalizamos a una referencia de 1.8 m para poder comparar alturas distintas.`,
       ],
       interpret: [
         `En hombres, ~18–20 es media, 22–23 es excelente y los 25 se acercan al techo natural; valores muy por encima de ~25 son raros sin genética excepcional. Úsalo para seguir la ganancia muscular, no como límite rígido.`,
@@ -433,7 +433,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `ml = peso(kg) × 35 + extra por actividad`,
       how: [
-        `Introduce tu peso y nivel de actividad. La base es ~35 ml por kg de peso, más 0–1000 ml según la actividad. El resultado se muestra en litros, mililitros y vasos de ~240 ml.`,
+        `Ingresa tu peso y nivel de actividad. La base es ~35 ml por kg de peso, más 0–1000 ml según la actividad. El resultado se muestra en litros, mililitros y vasos de ~240 ml.`,
       ],
       interpret: [
         `Es una base, no una regla rígida — el calor, la sudoración y la dieta cambian tus necesidades. Una comprobación simple: una orina de color pajizo claro suele indicar buena hidratación.`,
@@ -449,7 +449,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿Debo beber más los días de entreno?`,
-          a: `Sí — eso refleja el extra por actividad. Añade más para reponer el sudor en sesiones calurosas.`,
+          a: `Sí — eso refleja el extra por actividad. Agrega más para reponer el sudor en sesiones calurosas.`,
         },
       ],
     },
@@ -488,15 +488,15 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
     },
     es: {
       seoTitle: `Calculadora de Discos — Carga de barra`,
-      seoDescription: `Calculadora de discos gratis. Introduce un peso objetivo y el peso de la barra para ver exactamente qué discos cargar en cada lado.`,
+      seoDescription: `Calculadora de discos gratis. Ingresa un peso objetivo y el peso de la barra para ver exactamente qué discos cargar en cada lado.`,
       h1: `Calculadora de Discos`,
       tagline: `Qué discos cargar en cada lado de la barra para cualquier peso objetivo.`,
       about: [
-        `Deja de hacer cuentas en pleno calentamiento. Introduce tu peso total objetivo y el de la barra y verás los discos a poner en cada lado, con discos estándar en kg.`,
+        `Deja de hacer cuentas en pleno calentamiento. Ingresa tu peso total objetivo y el de la barra y verás los discos a poner en cada lado, con discos estándar en kg.`,
       ],
       formula: `por lado = (objetivo − barra) / 2, cargando del más pesado primero`,
       how: [
-        `Introduce el peso total que quieres en la barra y el peso de tu barra (20 kg olímpica por defecto). La calculadora resta la barra, divide el resto a la mitad y carga los discos más grandes primero: 25, 20, 15, 10, 5, 2.5, 1.25 kg.`,
+        `Ingresa el peso total que quieres en la barra y el peso de tu barra (20 kg olímpica por defecto). La calculadora resta la barra, divide el resto a la mitad y carga los discos más grandes primero: 25, 20, 15, 10, 5, 2.5, 1.25 kg.`,
       ],
       interpret: [
         `Cada fila es el disco y cuántos van en cada lado. Si queda un resto, tu objetivo no se alcanza con discos estándar y el incremento menor — redondea al peso cargable más cercano.`,
@@ -559,15 +559,15 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `Devine (hombre):  50 + 2.3 × (altura_in − 60)\nDevine (mujer):  45.5 + 2.3 × (altura_in − 60)\nRobinson (hombre): 52 + 1.9 × (altura_in − 60)`,
       how: [
-        `Introduce tu altura y sexo. Calculamos la estimación de Devine (el estándar clínico, también usado para dosificar fármacos), la algo distinta de Robinson y el rango de peso saludable de la OMS derivado de un IMC de 18.5–24.9.`,
+        `Ingresa tu altura y sexo. Calculamos la estimación de Devine (el estándar clínico, también usado para dosificar fármacos), la algo distinta de Robinson y el rango de peso saludable de la OMS derivado de un IMC de 18.5–24.9.`,
       ],
       interpret: [
-        `Usa el rango de IMC como tu banda saludable y los valores Devine/Robinson como referencia central. Las personas musculadas estarán por encima sin tener sobrepeso — combínalos con el % de grasa para una imagen completa.`,
+        `Usa el rango de IMC como tu banda saludable y los valores Devine/Robinson como referencia central. Las personas musculosas estarán por encima sin tener sobrepeso — combínalos con el % de grasa para una imagen completa.`,
       ],
       faq: [
         {
           q: `¿Qué fórmula es mejor?`,
-          a: `Devine es la más usada y el estándar clínico. Robinson es un refinamiento; ambas quedan cerca. El rango de IMC es la forma más respaldada por evidencia de definir 'saludable'.`,
+          a: `Devine es la más usada y el estándar clínico. Robinson es un refinamiento; ambas quedan cerca. El rango de IMC es la forma más respaldada por evidencia de definir «saludable».`,
         },
         {
           q: `¿Existe un peso perfecto?`,
@@ -575,7 +575,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿Sirven para atletas?`,
-          a: `Menos. El músculo añade peso sin añadir grasa, así que los lifters entrenados superan las cifras 'ideales' estando definidos. Úsalas junto al % de grasa.`,
+          a: `Menos. El músculo suma peso sin sumar grasa, así que quienes entrenan fuerza superan las cifras «ideales» estando definidos. Úsalas junto al % de grasa.`,
         },
       ],
     },
@@ -614,15 +614,15 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
     },
     es: {
       seoTitle: `Calculadora de Déficit Calórico — Plazo hasta tu peso objetivo`,
-      seoDescription: `Calculadora de déficit calórico gratis. Introduce tu peso actual y objetivo para obtener el déficit diario y un plazo realista en semanas y meses.`,
+      seoDescription: `Calculadora de déficit calórico gratis. Ingresa tu peso actual y objetivo para obtener el déficit diario y un plazo realista en semanas y meses.`,
       h1: `Calculadora de Déficit Calórico`,
       tagline: `Convierte un peso objetivo en un déficit diario y un plazo realista.`,
       about: [
-        `Perder grasa significa comer menos calorías de las que gastas. Esta calculadora convierte tu peso objetivo y el ritmo elegido en el déficit diario que necesitas y cuánto tardarás, según unas 7.700 kcal por kilo de masa corporal.`,
+        `Perder grasa significa comer menos calorías de las que gastas. Esta calculadora convierte tu peso objetivo y el ritmo elegido en el déficit diario que necesitas y cuánto tardarás, según unas 7,700 kcal por kilo de masa corporal.`,
       ],
       formula: `déficit diario = ritmo semanal × 7700 / 7\nsemanas = |actual − objetivo| / ritmo semanal`,
       how: [
-        `Introduce tu peso actual, tu peso objetivo y un ritmo semanal de cambio (0.5 kg/semana es un valor sostenible por defecto). Calculamos el déficit calórico diario y proyectamos las semanas y meses hasta tu meta. También funciona para ganar peso.`,
+        `Ingresa tu peso actual, tu peso objetivo y un ritmo semanal de cambio (0.5 kg/semana es un valor sostenible por defecto). Calculamos el déficit calórico diario y proyectamos las semanas y meses hasta tu meta. También funciona para ganar peso.`,
       ],
       interpret: [
         `Perder 0.25–0.75 kg por semana es sostenible para la mayoría; más rápido de ~1% del peso por semana arriesga músculo. El plazo es una estimación — el progreso real rara vez es perfectamente lineal, así que revísalo cada pocas semanas.`,
@@ -630,11 +630,11 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       faq: [
         {
           q: `¿Qué tamaño debe tener mi déficit?`,
-          a: `Un déficit que produzca 0.25–0.75 kg de pérdida por semana sirve a la mayoría. Los déficits agresivos funcionan a corto plazo pero cuestan de mantener y arriesgan músculo.`,
+          a: `Un déficit que produzca 0.25–0.75 kg de pérdida por semana sirve a la mayoría. Los déficits agresivos funcionan a corto plazo, pero son difíciles de sostener y arriesgan músculo.`,
         },
         {
-          q: `¿Por qué 7.700 kcal por kg?`,
-          a: `Es la aproximación habitual de la energía de un kilo de masa corporal. No es exacta para todos, pero es una cifra fiable para planificar.`,
+          q: `¿Por qué 7,700 kcal por kg?`,
+          a: `Es la aproximación habitual de la energía de un kilo de masa corporal. No es exacta para todos, pero es una cifra confiable para planificar.`,
         },
         {
           q: `¿Puedo usarla para ganar peso?`,
@@ -685,7 +685,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `proteína g/día = peso × factor\ndefinición 2.2 · mantenimiento 2.0 · volumen 1.8 g/kg`,
       how: [
-        `Introduce tu peso y tu meta. Multiplicamos por 2.2 g/kg en definición (para proteger el músculo en déficit), 2.0 en mantenimiento y 1.8 en volumen, y mostramos las calorías que aporta la proteína y un objetivo por comida en cuatro comidas.`,
+        `Ingresa tu peso y tu meta. Multiplicamos por 2.2 g/kg en definición (para proteger el músculo en déficit), 2.0 en mantenimiento y 1.8 en volumen, y mostramos las calorías que aporta la proteína y un objetivo por comida en cuatro comidas.`,
       ],
       interpret: [
         `Repartir la proteína en 3–5 comidas de 0.3–0.5 g/kg cada una maximiza la síntesis de proteína muscular. Lo que más importa es cumplir el total diario — la cifra por comida es una forma práctica de lograrlo.`,
@@ -748,7 +748,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `Boer (hombre):  0.407×kg + 0.267×cm − 19.2\nBoer (mujer):  0.252×kg + 0.473×cm − 48.3\nMLG = peso × (1 − %grasa)`,
       how: [
-        `Introduce tu sexo, peso, altura y porcentaje de grasa. Calculamos la MLG de dos formas — la fórmula de Boer (desde altura y peso) y directamente desde tu % de grasa — y mostramos tu masa grasa para comparar.`,
+        `Ingresa tu sexo, peso, altura y porcentaje de grasa. Calculamos la MLG de dos formas — la fórmula de Boer (desde altura y peso) y directamente desde tu % de grasa — y mostramos tu masa grasa para comparar.`,
       ],
       interpret: [
         `Si conoces tu % de grasa, la MLG directa suele ser la más precisa; la estimación de Boer es un buen contraste cuando no lo conoces. Al hacer dieta, la meta es perder masa grasa manteniendo estable la MLG.`,
@@ -759,8 +759,8 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
           a: `Casi. La masa libre de grasa excluye toda la grasa; la MLG incluye técnicamente algo de grasa esencial. En la práctica se usan indistintamente.`,
         },
         {
-          q: `¿Qué estimación es más fiable?`,
-          a: `Si tienes una medición fiable de grasa, la MLG desde el % de grasa es la mejor. Si no, la fórmula de Boer da una buena estimación desde altura y peso.`,
+          q: `¿Qué estimación es más confiable?`,
+          a: `Si tienes una medición confiable de grasa, la MLG desde el % de grasa es la mejor. Si no, la fórmula de Boer da una buena estimación desde altura y peso.`,
         },
         {
           q: `¿Por qué importa la MLG?`,
@@ -811,10 +811,10 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `FC máxima = 208 − 0.7 × edad   (Tanaka)\nzona ppm = reposo + %×(máx − reposo)   (Karvonen)`,
       how: [
-        `Introduce tu edad y tu frecuencia cardíaca en reposo (mídela nada más despertar). Estimamos la FC máxima con la fórmula de Tanaka y aplicamos el método de Karvonen (reserva cardíaca) para mapear cinco zonas, de recuperación (50–60%) a máxima (90–100%).`,
+        `Ingresa tu edad y tu frecuencia cardíaca en reposo (mídela al despertar). Estimamos la FC máxima con la fórmula de Tanaka y aplicamos el método de Karvonen (reserva cardíaca) para mapear cinco zonas, de recuperación (50–60%) a máxima (90–100%).`,
       ],
       interpret: [
-        `La mayoría del entrenamiento de resistencia debe estar en Z2 (base aeróbica); Z4–Z5 se reservan para intervalos. El método de Karvonen personaliza las zonas con tu FC en reposo, así que son más precisas que un porcentaje plano de la FC máxima.`,
+        `La mayoría del entrenamiento de resistencia debe estar en Z2 (base aeróbica); Z4–Z5 se reservan para intervalos. El método de Karvonen personaliza las zonas con tu FC en reposo, así que son más precisas que un porcentaje fijo de la FC máxima.`,
       ],
       faq: [
         {
@@ -823,7 +823,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿Qué es el método de Karvonen?`,
-          a: `Basa las zonas en la reserva cardíaca (máxima menos reposo) en lugar de solo la máxima, personalizándolas a tu nivel de forma.`,
+          a: `Basa las zonas en la reserva cardíaca (máxima menos reposo) en lugar de solo la máxima, personalizándolas a tu condición física.`,
         },
         {
           q: `¿En qué zona debo entrenar?`,
@@ -866,18 +866,18 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
     },
     es: {
       seoTitle: `Calculadora de Ratio Cintura-Altura — WHtR`,
-      seoDescription: `Calculadora de ratio cintura-altura gratis. Divide tu cintura entre tu altura para un cribado simple y preciso de grasa central y riesgo — mejor que el IMC.`,
+      seoDescription: `Calculadora de ratio cintura-altura gratis. Divide tu cintura entre tu altura para un tamizaje simple y preciso de grasa central y riesgo — mejor que el IMC.`,
       h1: `Calculadora de Ratio Cintura-Altura`,
-      tagline: `Un cribado simple de grasa central: mantén tu cintura por debajo de media altura.`,
+      tagline: `Un tamizaje simple de grasa central: mantén tu cintura por debajo de media altura.`,
       about: [
-        `El ratio cintura-altura (WHtR) es un cribado rápido de grasa central (abdominal), que conlleva más riesgo que la grasa de otras zonas. Suele predecir mejor el riesgo cardiometabólico que el IMC y funciona en distintas alturas y sexos.`,
+        `El ratio cintura-altura (WHtR) es un tamizaje rápido de grasa central (abdominal), que conlleva más riesgo que la grasa de otras zonas. Suele predecir mejor el riesgo cardiometabólico que el IMC y funciona en distintas alturas y sexos.`,
       ],
       formula: `WHtR = cintura (cm) / altura (cm)`,
       how: [
-        `Mide tu cintura a la altura del ombligo, relajado, e introdúcela con tu altura en las mismas unidades. El ratio cae en bandas: por debajo de 0.4 bajo, 0.4–0.5 saludable, 0.5–0.6 riesgo aumentado y 0.6 o más riesgo alto.`,
+        `Mide tu cintura a la altura del ombligo, relajado, e ingrésala con tu altura en las mismas unidades. El ratio cae en bandas: por debajo de 0.4 bajo, 0.4–0.5 saludable, 0.5–0.6 riesgo aumentado y 0.6 o más riesgo alto.`,
       ],
       interpret: [
-        `La regla simple es 'mantén tu cintura por debajo de la mitad de tu altura' — un ratio menor de 0.5. Un WHtR que sube señala grasa abdominal en aumento aunque tu peso parezca estable, así que es una tendencia útil de seguir.`,
+        `La regla simple es «mantén tu cintura por debajo de la mitad de tu altura» — un ratio menor de 0.5. Un WHtR que sube señala grasa abdominal en aumento aunque tu peso parezca estable, así que es una tendencia útil de seguir.`,
       ],
       faq: [
         {
@@ -937,7 +937,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `puntuación = total × 500 / (A·pc⁴ + B·pc³ + C·pc² + D·pc + E)`,
       how: [
-        `Introduce tu sexo, peso corporal y total de competición (sentadilla + press banca + peso muerto, todo en kg). Lo introducimos en el polinomio DOTS para producir una única puntuación de fuerza comparable — más alta es más fuerte, kilo por kilo.`,
+        `Ingresa tu sexo, peso corporal y total de competición (sentadilla + press banca + peso muerto, todo en kg). Lo aplicamos al polinomio DOTS para producir una única puntuación de fuerza comparable — más alta es más fuerte, kilo por kilo.`,
       ],
       interpret: [
         `Como guía: un DOTS de ~300 es un intermedio sólido, 400 es avanzado y 500+ es élite/competitivo. Como normaliza por peso corporal, puedes seguirlo al ganar o perder peso para ver el cambio real de fuerza.`,
@@ -949,7 +949,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿Necesita un total de competición?`,
-          a: `Usa sentadilla + press banca + peso muerto en kilos. Puedes introducir máximos de gimnasio, pero la puntuación es más significativa con un total real a máximo esfuerzo.`,
+          a: `Usa sentadilla + press banca + peso muerto en kilos. Puedes ingresar máximos de gimnasio, pero la puntuación es más significativa con un total real a máximo esfuerzo.`,
         },
         {
           q: `¿Qué puntuación DOTS es buena?`,
@@ -1000,19 +1000,19 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `kcal = MET × 3.5 × peso(kg) / 200 × minutos`,
       how: [
-        `Elige una actividad, introduce tu peso y cuántos minutos la hiciste. Cada actividad tiene un valor MET (equivalente metabólico) — caminar es ~3.5, correr ~9.8 — y la fórmula lo escala según tu peso y duración.`,
+        `Elige una actividad, ingresa tu peso y cuántos minutos la hiciste. Cada actividad tiene un valor MET (equivalente metabólico) — caminar es ~3.5, correr ~9.8 — y la fórmula lo escala según tu peso y duración.`,
       ],
       interpret: [
-        `Toma el resultado como una aproximación — el gasto real varía con la intensidad, la forma física y la eficiencia. Es más útil para comparar actividades y planificar a grandes rasgos que como cifra precisa para 'recuperar' caloría por caloría.`,
+        `Toma el resultado como una aproximación — el gasto real varía con la intensidad, la condición física y la eficiencia. Es más útil para comparar actividades y planificar a grandes rasgos que como cifra precisa para «recuperar» caloría por caloría.`,
       ],
       faq: [
         {
           q: `¿Qué es un MET?`,
-          a: `Un equivalente metabólico — la relación entre el coste energético de una actividad y el reposo. 1 MET es reposo; una actividad de 8 MET quema ocho veces más energía por minuto.`,
+          a: `Un equivalente metabólico — la relación entre el costo energético de una actividad y el reposo. 1 MET es reposo; una actividad de 8 MET quema ocho veces más energía por minuto.`,
         },
         {
           q: `¿Qué precisión tiene la estimación?`,
-          a: `Es una aproximación. Las tablas MET son promedios, así que tu gasto real depende de la intensidad, el terreno, la técnica y la forma física. Úsala como guía, no como dogma.`,
+          a: `Es una aproximación. Las tablas MET son promedios, así que tu gasto real depende de la intensidad, el terreno, la técnica y la condición física. Úsala como guía, no como dogma.`,
         },
         {
           q: `¿Debo recuperar estas calorías?`,
@@ -1070,7 +1070,7 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
       ],
       formula: `kg = lb × 0.45359237\nlb = kg ÷ 0.45359237`,
       how: [
-        `Introduce una cantidad y elige la dirección. Desde 1959 la libra internacional está definida como exactamente 0.45359237 kg, así que esto es una definición, no una aproximación; el único redondeo ocurre en el segundo decimal del resultado mostrado. Los botones rápidos cubren las cargas más habituales: discos bumper, el disco de 45 lb y los totales de barra de 135/225/315 lb.`,
+        `Ingresa una cantidad y elige la dirección. Desde 1959 la libra internacional está definida como exactamente 0.45359237 kg, así que esto es una definición, no una aproximación; el único redondeo ocurre en el segundo decimal del resultado mostrado. Los botones rápidos cubren las cargas más habituales: discos bumper, el disco de 45 lb y los totales de barra de 135/225/315 lb.`,
       ],
       interpret: [
         `Para calcular de cabeza, divide las libras entre 2.2 (o divide a la mitad y resta un 10%) para obtener kilos, y multiplica los kilos por 2.2 para volver. El error es inferior al 1%: suficiente para elegir un calentamiento, no para un pesaje de competición. Usa el resultado exacto cuando registres un levantamiento o reportes tu peso corporal.`,
@@ -1082,15 +1082,15 @@ export const CALC_CONTENT: Record<CalcId, Record<Locale, CalcContent>> = {
         },
         {
           q: `¿Por qué los discos no coinciden al convertir?`,
-          a: `Porque los discos se fabrican en unidades enteras de cada sistema, no convertidas. Un disco de 45 lb pesa 20.41 kg y uno de 20 kg pesa 44.09 lb, así que una barra 'igual' difiere en torno a un 1–2% entre un gimnasio en libras y uno en kilos.`,
+          a: `Porque los discos se fabrican en unidades enteras de cada sistema, no convertidas. Un disco de 45 lb pesa 20.41 kg y uno de 20 kg pesa 44.09 lb, así que una barra «igual» difiere en torno a un 1–2% entre un gimnasio en libras y uno en kilos.`,
         },
         {
           q: `¿La barra olímpica pesa 20 kg o 45 lb?`,
-          a: `La barra olímpica de competición pesa 20 kg, es decir 44.09 lb, no 45. Muchos gimnasios de EE. UU. venden una barra de 45 lb (20.41 kg). Revisa la marca de tu barra antes de fiarte de una conversión redondeada.`,
+          a: `La barra olímpica de competición pesa 20 kg, es decir 44.09 lb, no 45. Muchos gimnasios de EE. UU. venden una barra de 45 lb (20.41 kg). Revisa la marca de tu barra antes de confiar en una conversión redondeada.`,
         },
         {
           q: `¿225 lb son realmente 100 kg?`,
-          a: `No: 225 lb son 102.06 kg, y 100 kg son 220.46 lb. La marca de 'dos discos' es 225 lb en EE. UU. y 100 kg en el resto, así que no es el mismo levantamiento.`,
+          a: `No: 225 lb son 102.06 kg, y 100 kg son 220.46 lb. La marca de «dos discos» es 225 lb en EE. UU. y 100 kg en el resto, así que no es el mismo levantamiento.`,
         },
         {
           q: `¿Libra y libra-fuerza son lo mismo aquí?`,

@@ -33,7 +33,7 @@ export const MEAL_SEEDS: MealSeed[] = [
     slots: ['breakfast'],
     vegan: false,
     en: 'Avocado and egg toast',
-    es: 'Tostada de aguacate y huevo',
+    es: 'Pan tostado con aguacate y huevo',
     ingredients: [
       { foodId: 'bread-whole', grams: 60 },
       { foodId: 'avocado', grams: 100 },
@@ -73,7 +73,7 @@ export const MEAL_SEEDS: MealSeed[] = [
     slots: ['breakfast'],
     vegan: false,
     en: 'Smoked salmon and avocado toast',
-    es: 'Tostada de salmón ahumado y aguacate',
+    es: 'Pan tostado con salmón ahumado y aguacate',
     ingredients: [
       { foodId: 'bread-whole', grams: 60 },
       { foodId: 'salmon-smoked', grams: 50 },
@@ -138,7 +138,7 @@ export const MEAL_SEEDS: MealSeed[] = [
     slots: ['breakfast', 'snack'],
     vegan: false,
     en: 'Cottage cheese and berry toast',
-    es: 'Tostada de cottage con frutos rojos',
+    es: 'Pan tostado con cottage y frutos rojos',
     ingredients: [
       { foodId: 'bread-whole', grams: 60 },
       { foodId: 'cottage', grams: 100 },
@@ -411,7 +411,7 @@ export const MEAL_SEEDS: MealSeed[] = [
     slots: ['breakfast'],
     vegan: true,
     en: 'Tofu scramble with spinach and toast',
-    es: 'Tofu revuelto con espinaca y tostada',
+    es: 'Tofu revuelto con espinaca y pan tostado',
     ingredients: [
       { foodId: 'tofu', grams: 200 },
       { foodId: 'spinach', grams: 50 },
@@ -464,7 +464,7 @@ export const MEAL_SEEDS: MealSeed[] = [
     slots: ['breakfast', 'lunch'],
     vegan: true,
     en: 'Tempeh and avocado toast',
-    es: 'Tostada de tempeh y aguacate',
+    es: 'Pan tostado con tempeh y aguacate',
     ingredients: [
       { foodId: 'tempeh', grams: 150 },
       { foodId: 'avocado', grams: 100 },

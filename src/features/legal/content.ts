@@ -12,7 +12,7 @@ const SYNC_EN = SYNC_PAUSED
 
 const SYNC_ES = SYNC_PAUSED
   ? `La **sincronización en la nube** es una función de Premium, y está **en pausa por mantenimiento** desde diciembre de 2026: por ahora **nunca se ejecuta**, con o sin Premium, y nada sale de tu dispositivo por ella. Lo que copió antes de la pausa se queda con tu cuenta en nuestros servidores. Cuando vuelva será **automática**: tus datos de entrenamiento se copian a nuestros servidores cada vez que abres la app o recuperas conexión, para que tus otros dispositivos puedan leerlos. No hay botón ni interruptor.`
-  : `La **sincronización en la nube** es una función de Premium. Sin Premium **nunca se ejecuta** y nada sale de tu dispositivo. Con Premium es **automática**: tus datos de entrenamiento se copian a nuestros servidores cada vez que abres la app o recuperas conexión, para que tus otros dispositivos puedan leerlos. No hay botón ni interruptor — una línea sobre las pestañas te muestra cuando está trabajando, y la fila Sincronización del menú dice cómo va.`;
+  : `La **sincronización en la nube** es una función de Premium. Sin Premium **nunca se ejecuta** y nada sale de tu dispositivo. Con Premium es **automática**: tus datos de entrenamiento se copian a nuestros servidores cada vez que abres la app o recuperas conexión, para que tus otros dispositivos puedan leerlos. No hay botón ni interruptor — una línea sobre las pestañas aparece mientras sincroniza, y la fila Sincronización del menú dice cómo va.`;
 
 /**
  * In-app Terms & Privacy. metri is offline-first, so the privacy story is simple:
@@ -68,11 +68,11 @@ _Última actualización: diciembre de 2026._
 
 ## Privacidad
 
-metri es **gratis y open source**, y **no requiere cuenta**: el modo local ejecuta la app completa con tus datos solo en este teléfono — no guardamos absolutamente nada sobre ti. Exportar e importar tus datos está siempre disponible — sin cuenta y sin Premium. Una **cuenta gratuita** (correo y contraseña) es opcional; añade seguridad y restaura tu perfil al reinstalar. Si la creas, guardamos tu correo y tu nombre para identificarla. Crear la cuenta después conserva todo lo que registraste localmente. No hay pagos, ni tarjeta, ni periodo de prueba para nada de esto.
+metri es **gratis y open source**, y **no requiere cuenta**: el modo local ejecuta la app completa con tus datos solo en este teléfono — no guardamos absolutamente nada sobre ti. Exportar e importar tus datos está siempre disponible — sin cuenta y sin Premium. Una **cuenta gratuita** (correo y contraseña) es opcional; agrega seguridad y restaura tu perfil al reinstalar. Si la creas, guardamos tu correo y tu nombre para identificarla. Crear la cuenta después conserva todo lo que registraste localmente. No hay pagos, ni tarjeta, ni periodo de prueba para nada de esto.
 
 Con o sin cuenta, metri es **offline-first**: todo lo que registras se guarda primero en este dispositivo, en una base de datos y archivos locales, y la app funciona sin conexión. Sin cuenta, **nada sale de él**. **No** vendemos tus datos.
 
-Si creas una cuenta gratuita, esta refleja tu **perfil** para poder restaurarlo al reinstalar: nombre, sexo, edad, estatura, peso actual, % de grasa corporal, nivel de actividad, tu resultado guardado de TMB/GET y tus preferencias de idioma, unidades y reloj, además de si quieres correos de nuevas versiones. Una cuenta gratuita no envía nada más. Una vez al día, la app también consulta a metri.info cuál es la última versión, para ofrecerte la actualización: una petición anónima que no lleva datos de tu cuenta. El modo local nunca la hace.
+Si creas una cuenta gratuita, esta guarda una copia de tu **perfil** para poder restaurarlo al reinstalar: nombre, sexo, edad, estatura, peso actual, % de grasa corporal, nivel de actividad, tu resultado guardado de TMB/TDEE y tus preferencias de idioma, unidades y reloj, además de si quieres correos de nuevas versiones. Una cuenta gratuita no envía nada más. Una vez al día, la app también consulta a metri.info cuál es la última versión, para ofrecerte la actualización: una petición anónima que no lleva datos de tu cuenta. El modo local nunca la hace.
 
 ${SYNC_ES}
 
@@ -84,7 +84,7 @@ Cuando la app falla o encuentra un error inesperado, envía un reporte técnico 
 
 ### Correos
 
-Mientras metri está en beta, te escribimos al correo de tu cuenta (si creaste una) sobre las nuevas versiones. Solo avisos de release — sin marketing, sin listas, y termina cuando la app llegue a la tienda. Están activados por defecto; puedes desactivarlos cuando quieras en tu Perfil. En modo local no recibes correos — no tenemos dirección a la cual escribir.
+Mientras metri está en beta, te escribimos al correo de tu cuenta (si creaste una) sobre las nuevas versiones. Solo avisos de nuevas versiones — sin marketing, sin listas, y termina cuando la app llegue a la tienda. Están activados por defecto; puedes desactivarlos cuando quieras en tu Perfil. En modo local no recibes correos — no tenemos dirección a la cual escribir.
 
 ### Permisos
 
@@ -101,8 +101,8 @@ Puedes borrar todo en cualquier momento eliminando la app o limpiando su almacen
 
 ## Términos
 
-metri se ofrece **"tal cual"**, para seguimiento personal de fitness y uso educativo.
+metri se ofrece **«tal cual»**, para seguimiento personal de fitness y uso educativo.
 
-Las calculadoras y los docs son **informativos y no constituyen consejo médico**. Consulta a un profesional calificado antes de cambiar tu entrenamiento, nutrición o suplementación. Eres responsable de los datos que ingresas y de mantener seguro tu dispositivo.`;
+Las calculadoras y las guías son **informativas y no constituyen consejo médico**. Consulta a un profesional calificado antes de cambiar tu entrenamiento, nutrición o suplementación. Eres responsable de los datos que ingresas y de mantener seguro tu dispositivo.`;
 
 export const getLegal = (locale: Locale): string => (locale === 'es' ? ES : EN);
