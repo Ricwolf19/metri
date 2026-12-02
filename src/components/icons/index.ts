@@ -94,6 +94,10 @@ import {
   CloudSync,
   // A meal described in words (the add sheet's "Describe your meal").
   ChatLines,
+  // The diary's shortcuts: a star not yet given, a meal's menu, a copy to other days.
+  Star,
+  MoreHoriz,
+  Copy,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -218,3 +222,9 @@ export const LeafIcon = sized(Leaf, 'LeafIcon');
 export const CloudSyncIcon = sized(CloudSync, 'CloudSyncIcon');
 /** A meal described in words: the add sheet's "Describe your meal" tile. */
 export const ChatIcon = sized(ChatLines, 'ChatIcon');
+/** A food not starred yet (`StarIcon` is the star given): the food detail's favourite toggle. */
+export const StarOutlineIcon = sized(Star, 'StarOutlineIcon');
+/** More options: a meal's menu on the Nutrition tab. */
+export const MoreIcon = sized(MoreHoriz, 'MoreIcon');
+/** A copy to other days: an entry, a meal, a day. */
+export const CopyIcon = sized(Copy, 'CopyIcon');

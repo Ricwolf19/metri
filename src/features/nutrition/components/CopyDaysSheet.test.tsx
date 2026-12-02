@@ -1,0 +1,61 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import { addDays } from '@/features/body/weekly';
+import { localDateKey } from '@/features/training/dates';
+import { settings } from '@/lib/storage';
+import { renderWithProviders } from '@/test/render';
+
+import { CopyDaysForm } from './CopyDaysSheet';
+
+const onCopy = jest.fn();
+const today = localDateKey();
+
+const render = (from = today) =>
+  renderWithProviders(<CopyDaysForm from={from} lead="Lunch goes there." onCopy={onCopy} />);
+
+const picked = () => screen.getAllByRole('checkbox', { checked: true });
+
+describe('CopyDaysForm', () => {
+  beforeEach(() => {
+    settings.setLocale('en');
+    jest.clearAllMocks();
+  });
+
+  it('starts on the day after the one copied from, and copies there', async () => {
+    await render();
+    expect(screen.getByText('Lunch goes there.')).toBeTruthy();
+    expect(picked()).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: /^Copy to / }));
+    expect(onCopy).toHaveBeenCalledWith([addDays(today, 1)]);
+  });
+
+  it('never offers the day it copies from', async () => {
+    await render(addDays(today, -3));
+    expect(screen.getByRole('checkbox', { name: /the day it comes from$/ })).toBeDisabled();
+  });
+
+  it('copies to every day picked, in calendar order, and only once', async () => {
+    await render(addDays(today, -3));
+    const free = screen
+      .getAllByRole('checkbox', { checked: false })
+      .find((c) => !c.props.accessibilityState?.disabled);
+    await fireEvent.press(free!);
+    expect(picked()).toHaveLength(2);
+    const button = screen.getByRole('button', { name: 'Copy to 2 days' });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    expect(onCopy).toHaveBeenCalledTimes(1);
+    const [days] = onCopy.mock.calls[0] as [string[]];
+    expect(days).toHaveLength(2);
+    expect(days).toContain(addDays(today, -2));
+    expect([...days].sort()).toEqual(days);
+  });
+
+  it('copies nowhere until a day is picked', async () => {
+    await render();
+    await fireEvent.press(picked()[0]);
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeDisabled();
+  });
+});
