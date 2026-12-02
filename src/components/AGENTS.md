@@ -1,0 +1,234 @@
+# UI primitives (`src/components/`)
+
+Read with the root `AGENTS.md`, which holds the app-wide UI conventions (screens, tokens, forms,
+overlays, motion, text, accessibility). This file holds the primitives' own rules.
+
+## Screen, the top bar and the keyboard
+
+- **The top bar's hairline** (root, "Screens"). The bar is ink-900 like the page and draws its hairline
+  only while content sits under it (`scroll-edge.ts`, iOS's scroll-edge look): a scroll `Screen`
+  feeds it from its own scroll view; a static one whose list scrolls itself right under the bar
+  makes a `useScrollEdge()`, hands it over as `scrollEdge` and gives the list its `onScroll`
+  (`useReorderableScrollEdge` for a `ReorderableList`), with `TOP_BAR_GAP` in the list's content;
+  content pinned under the bar (a search above its list) keeps a fixed `pt-2` instead.
+- **`Screen` and the keyboard.** The `footer` rides the keyboard (`KeyboardStickyView`);
+  a scroll `Screen` keeps `KEYBOARD_CLEARANCE` (`components/ui/keyboard-room.ts`: a hint, then the
+  next field or the Save) plus the lifted footer between a focused field and the keyboard, and a
+  static one pads to the footer's top — measured from where its body really sits on screen
+  (`automaticOffset`): read relative to its parent it sat at y 0 under the top bar and padded short
+  by the bar and the status bar, so the workout screen's docked controls stayed behind the
+  keyboard. A screen with its own `KeyboardAwareScrollView` uses the
+  same constant (the workout screen adds its docked unit's measured height — the rest timer and
+  the set's ± bar — which rides the keyboard in the static `Screen`'s padding) — at 24 every
+  action under a field sat behind the keyboard.
+
+## Overlays and sheets
+
+- **iOS frosts, Android dims, and that is deliberate**: iOS blurs the window, so `BlurView` works inside a `Modal` with no setup, while
+  Android's blur copies a target view hierarchy into a bitmap every frame and our overlays live in
+  modals — a separate native window with nothing in reach to sample. Without a `blurTarget` the
+  native view silently renders NO blur (the method falls back to `'none'`), and naming one around
+  the whole app drags the entire tree through a per-frame capture: it arrived late, stuttered and
+  destabilised the render pass. Don't retry that. Never animate the blur layer either — changing a
+  blur view's opacity recomputes the effect per frame; only the dim carries a transition.
+- **`<Sheet>`.** An overlay's resting state must be visible without any animation running
+  (root, "Motion"). The ONE exception is `<Sheet>`, whose `shown` (0 closed … 1 open) starts CLOSED: `Animated.View`
+  paints its first frame from the shared value as it is at mount, so starting open drew every
+  first open fully shown for a frame, then dropped it below the edge to rise (the "double
+  render" seen in the gym). Its rise is a `useLayoutEffect` keyed on an open counter that
+  re-runs on every open and every close plays the fall before the Modal unmounts; the
+  memoization bug was an effect that did not re-run, not this shape. If a sheet ever opens
+  invisible, that layout effect is the first suspect. The slide travels the sheet's height CAP
+  (`sheetTranslate`: it can never be taller, so nothing waits on a measurement) and the scrim
+  follows `shown` alone (`scrimOpacity`) — dividing by the measured height, which lands a frame
+  late, dimmed, cleared and re-dimmed every first open. The handle is a static lime bar (the
+  sweep it played on open is gone, owner's call 2026-11-12).
+- The sheet's LAST scroll body (`ScrollArea inSheet`, so `SheetForm`, and `ExerciseList inSheet`) runs through the
+  sheet's bottom safe area to the physical edge — ONE rule, `useSheetBleed` (`sheet-bottom.tsx`):
+  a negative margin of the inset, a trailing spacer as tall after `SHEET_END`, the bottom fade
+  riding up by `covered` while the keyboard hides that strip; one with a footer after it passes
+  `beforeFooter`, and ScrollArea's outer box never takes bottom padding. A ScrollArea keeps a
+  tap on its buttons with the keyboard up (`keyboardShouldPersistTaps="handled"` by default). A body with no height of its own (a FlashList) needs `<Sheet fill>`
+  and a `flex: 1` body — content-sized, the add-exercise sheet opened as its search alone and the
+  spotlight resized under the finger; every other sheet hugs its content. **A sheet owns the
+  keyboard**: keyboard-controller reports a keyboard opened inside a Modal (and the event a Modal
+  fires as it attaches) to EVERY listener, so the screen behind padded and scrolled for a field it
+  could not see. A sheet counts itself up from its first frame to the end of its fall
+  (`holdSheetOpen`, `sheet-open.ts`) and the screen behind passes `enabled={!useSheetOwnsKeyboard()}`
+  to its keyboard-aware scroll view, avoiding view and sticky footer (`Screen` does; so does the
+  workout screen, from a leaf around its scroller so a keyboard showing re-renders that alone) —
+  handing over only while no keyboard is up, so neither side's keyboard is cut off mid-animation;
+  a screen that MOUNTS under a sheet starts with the sheet owning it (the spotlight pushes a
+  screen while its search keyboard is still up). Its Modal is edge to edge on both bars (`statusBarTranslucent` +
+  `navigationBarTranslucent`, as is `BlockingOverlay`'s): short of the navigation bar, an older
+  Android sat the sheet above the bar and could shift the screen behind at the end of its scroll.
+  A sheet with no `snapPoints` fits its WHOLE content up to 92% of the screen
+  (a form must never hide its own buttons below the fold); option pickers pass `PICKER_STOPS`
+  (half, pull up to 92%). The rise starts in a layout effect — a plain effect drew the first open
+  fully shown for a frame, then jumped away to rise. With the keyboard up a sheet rides it at its
+  own height while that fits under the ceiling and shrinks only past it (`keyboardLimit`). A sheet
+  holding a form uses `<SheetForm>` (not a bare `ScrollArea inSheet`): once the keyboard settles, a
+  field the keyboard covers comes up just far enough for itself and `KEYBOARD_CLEARANCE` under it,
+  never past its label, and a field already in view stays where it was tapped
+  (`fieldRevealOffset`, measured without the safe-area strip under the keyboard) — a plain
+  ScrollView never follows focus on iOS, and pulling every focused field to the top shoved the form
+  around on each tap.
+- The `Switch` keeps its track dark (ink off, a lime tint over the
+  card on) and gives lime to the thumb alone, which slides and grows on ONE reanimated progress
+  (180 ms ease-out, `ReduceMotion.System`) that starts AT the value, so its resting state draws
+  with nothing running (owner's call, 2026-12-01: the lime-flooded track was too bright; palette
+  in `switch-style.ts`).
+
+## Holds and toasts
+
+- **`<HoldButton>`** (every irreversible action, root "Editors"). Its fill leads with a soft edge (`SOFT_EDGE`, a ramp in the fill's own tint, on a track that runs that
+  far past the button so the solid part still reaches the end as it fires): paint only, where a
+  hard line used to sweep across. Its firing is the component's OWN timer (armed on press-in,
+  disarmed on press-out), never
+  `Pressable.onLongPress`: Pressability drops its long-press timer when the finger drifts more
+  than ten points while the press stays active, so a thumb that moved watched the fill reach
+  100 % and nothing fire.
+- **Toasts** (root "Editors": a toast only tells what the screen can't show). A toast drops in under the top chrome of the screen in focus — its top bar, or the status bar alone on a tab — by ONE rule
+  (`top-bar-anchor.ts`: a bar claims its measured height while its screen is focused, and a
+  release clears only its own claim, so the blur of the screen below never undoes the bar on top;
+  the old `insets.top + 60` hung every tab's toast under a pill that is gone), gliding when a
+  change of screen moves the anchor, and leaves with an UPWARD swipe (a heads-up banner's gesture), never a sideways one.
+  Its pan claims a sideways drag too (`PAN_SLOP` both ways) and only `swipeDismisses`
+  (`toast-swipe.ts`: up, and more up than sideways) lets it go: with the pan failing sideways, the
+  press underneath survived the drag and its release dismissed the toast like a tap.
+
+## Strips and fades
+
+- **A strip's fade** (root: a strip of badges scrolls, it never wraps). A fade must match the fill under it, so whatever PAINTS a fill declares it: `Card` (by its
+  `surface`) and `Sheet` wrap their content in `<OnSurface>` (`components/ui/surface.tsx`; nothing
+  declared = ink-900), a one-off box wraps its strips in `<OnSurface surface=…>`, and a
+  `ScrollRow`/`ScrollArea` placed straight on one takes `surface`. A TRANSLUCENT fill
+  (`bg-red-500/10`, `bg-ink-850/40`) is declared as `<OnSurface tint={{ token, alpha }}>`
+  beside its class, and the fade ends in that tint laid over the surface beneath it
+  (`tintedFill`: one opaque colour computed from the tokens, never raw hex — a Tailwind stock
+  colour the app tints with, like `--red-500`, gets its channels in `tokens.ts`). Owner's
+  report: fading into the card instead, the skipped set's red row ended in a dark band. The
+  gradient is RN's native `experimental_backgroundImage` (New Architecture), never a new
+  dependency, its colours from the tokens. **A strip runs to its surface's edge** (owner's
+  report 2026-11-24: content stopped at the padding line and its fade left a band of bare
+  background beside the edge): one that spans its
+  container's full padded width passes `bleed` = that padding (`gutter.ts`: `SCREEN_GUTTER` px-5,
+  `CARD_GUTTER` p-5, `TIGHT_GUTTER` p-4, `SHEET_GUTTER` the sheet body's 20 — rem is 14, so px-5
+  is 17.5) and its content keeps the same padding inside, so nothing moves at rest. Never bleed a
+  strip that shares its line (a label beside it, the session strip while a chip is lifted) or sits
+  in a nested inset box; inside a FlashList the padding goes in `contentContainerStyle`, or the
+  list's own frame clips the bleed. The gradient is an eased curve (1 − smoothstep, 9 stops; row
+  32 dp, area 36): opaque at the edge, never the solid band it once opened with, whose kink read
+  as a hard cut. A `ScrollRow` keeps a chip's tap with the keyboard up
+  (`keyboardShouldPersistTaps="handled"`, like every scroller holding buttons): by default the row
+  spent it on dismissing the keyboard, so a "Last training" weight needed a second tap after typing. `ScrollRow` and `ScrollArea` re-read their geometry on `onScrollEndDrag` and
+  `onMomentumScrollEnd` as well as `onScroll`, because a throttled `onScroll` misses the last frame
+  of a fling and leaves the fade over the very item just scrolled to.
+
+## Fields and feedback
+
+- **No placeholders** (root; owner's report 2026-12-01: an empty control is an empty box). The sweep that day took it out of `LoadPickerField`
+  (the unit stays; its dumbbell glyph went later that day, owner's call: the number alone;
+  empty, its spoken name is "Weight (kg)"), `Select` and
+  `ControlledSelect` (no `placeholder` prop: "—" on a new exercise's equipment is now its hint,
+  "Optional: …") and `TagPicker` (no `placeholder` prop: "Pick at least one muscle" is its
+  `hint`), and the never-drawn "Pick a time" of `StartTimeField`, whose value is always a time.
+  A `Select` or `TagPicker` is named by its `label` (`Select` takes `accessibilityLabel` when a
+  section label names it) and speaks its choice with it ("Equipment: Barbell").
+- **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
+  2026-12-01: metri.info's calculator field, ported): the label on the left with the value and
+  its unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
+  disabled at the ends) and a slider under it — a 10 dp ink track, a lime fill, a white thumb in
+  a lime ring. ± moves by `step` from wherever the value is — the number being typed, if any, and
+  its ends follow it; the slider snaps to the step counted from `min` (Radix's rule); a typed
+  number stays a draft until blur, then lands rounded to two decimals and clamped (`parseDecimal`
+  reads either separator), and a field left as it was reports nothing (a measured field turns
+  what it shows back to kg or cm, so an unchanged 154.32 lb rewrote its 70 kg) — the maths is `range-math.ts`,
+  tested on vitest. The slider is gesture-handler + reanimated, no native dependency: a tap or a
+  sideways drag picks on the UI thread and reports a value only when the step changes, a
+  vertical drag fails so the screen scrolls, and its resting place is laid out in PERCENTAGES
+  from the value, so it draws right on the first frame with nothing measured or running (the
+  measured width only turns a touch into a value). A screen reader hears one `adjustable`
+  control (the label, the value with its unit, `increment` / `decrement` a step) and the two
+  buttons.
+- **Touch feedback** (root: `lib/haptics.ts`, a named cue). Android plays through `performAndroidHapticsAsync`
+  (`View.performHapticFeedback`), which follows the system's own touch-feedback switch — so there
+  is NO in-app setting — and needs no VIBRATE permission; the richer constants exist only from
+  Android 11/14 and throw below, so every cue carries a fallback and a refused constant is never
+  tried again. Calls are fire-and-forget and swallowed. Where it fires: the primitives' changes
+  (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `RangeField` ± — never
+  its slider's steps —, a `WheelPicker` row passing the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
+  ± steps (a tick as a hold opens the step strip, `confirm` as a preset is kept), a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
+  workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
+  one.
+
+## Lists and stat rows
+
+- **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
+  `Screen scroll` renders every row, so its screen is a non-scroll `Screen` (its list carries
+  `TOP_BAR_GAP` and reports its scroll to the bar, "Screens") with the search fixed above the
+  list and the rest as `ListHeaderComponent`. `ExerciseList`
+  (library, editor picker, the session's add sheet — `inSheet` shrinks it to the sheet's cap and
+  the keyboard the way `ScrollArea inSheet` does), session history (headings and rows as one flat
+  list), the food search and the Guides & tools index (labels, guide rows and tool cards as one
+  flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `CARD_SLICE`
+  from `Card.tsx`, never a copy of its classes.
+- **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
+  uppercase mono label with wide tracking is the widest text the app renders — the label
+  auto-shrinks (`adjustsFontSizeToFit`) and the unit is `shrink-0`, so Spanish can't knock the
+  values off a shared baseline. Never four to a row: `ExerciseTrendCard` runs its four as two by
+  two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
+  targets, a food, an amount, a meal, a day plan, the day sheet's food). A list row never carries a third column of copy (a session count, a set total) beside a
+  name — it rides on a line under the name, which may take two lines.
+
+## Charts
+
+- **Charts** are `TrendChart` (series over time) and `BarChart` (Nutrition's weekly reports) in
+  `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'
+  visuals. Every word is React Native `Text` — the readout above (`ChartReadout`, always two lines
+  so scrubbing never moves the plot), the axis values beside, the dates and bar labels under —
+  because canvas text ignores the OS font size; Skia draws shapes only. A tap picks the nearest
+  point or bar, a sideways drag scrubs, a vertical drag fails the pan so the screen still scrolls
+  (`useChartScrub`; the pick is JS state, changed only when the index does). The chart calls
+  `onScaleChange` on every render, so whatever it stores there is equality-guarded (it looped
+  otherwise), and its y scale is NICED: axis values come from `yScale.domain()`, never from the
+  domain passed in. Bar labels thin out from the last bar, which always keeps its own
+  (`labelStride`). `BarChart` takes, additively (2026-12-01, for Nutrition's reports): `current`,
+  the bar read at rest (the last by default); `guides`, levels across the plot told apart by MARK
+  (a goal dashed, an average solid) and named with their values in a legend of RN text, the y
+  domain reaching the highest (`barDomainMax`); and `stack`, each bar's `parts` in their colours
+  with a legend. A pick belongs to the series as drawn (`seriesKey`: x and y, a stacked bar's parts
+  included — `barSeries`), so new data, or new values on the same bars, drops it. No entering animation: a chart's resting state is drawn. `victory-native` is
+  pinned to 42.x — 43 imports a renamed `react-native-skia` package, not the
+  `@shopify/react-native-skia` Expo SDK 57 ships.
+
+## Deferred mounting and focus reads
+
+- **Synchronous reads a tab refreshes on return go through `useFocusRead`** (`lib/useFocusRead.ts`: once at mount, again after each focus
+  transition has FINISHED) — reading them in the focus event, or on every render, re-ran the
+  muscle model and three queries while the tab animation was still drawing. A CHANGED `read`
+  (a new window, a resolved user) re-reads in that same render: waiting for the transition
+  there meant its 450 ms fallback, and the body map drew the old window's sets against the new
+  window's target (the colour flash).
+- Every Metrics section (the body map, the heaviest block, leads), the knowledge base's topics past the second and a doc's
+  markdown body mount through `<Deferred>` (staggered), so a push paints its header first. **"After the transition" means the
+  navigator's `transitionEnd`** (`lib/useTransitionSettled.ts`, with a 450 ms fallback for a
+  screen mounted without one): `InteractionManager.runAfterInteractions` is a deprecated stub in
+  RN 0.86 (`setImmediate`), so `Deferred` and `useFocusRead` used to mount and re-read INSIDE
+  the push — the docs screen's remaining jank. A deferred block holds a `Skeleton` meanwhile
+  (the one loading look; a spinner is for work the user started).
+
+## Spotlight
+
+- **Spotlight** (`features/spotlight/`) opens from `Screen`'s `onPullHold` — at the top of a tab,
+  drag down and hold the finger for `HOLD_MS` (1 s; the progress hairline only starts after
+  `HOLD_DEBOUNCE_MS`, so a scroll that merely began at the top never flashes it). The sheet opens
+  at a FIXED 60 % with the screens as quick options until something is typed — it must not resize
+  under the finger as results come and go. It is detected from the scroll view's OWN
+  `onScrollBeginDrag` / `onScroll` / `onScrollEndDrag` through the pure reducer in `pull-hold.ts`;
+  **never put a gesture detector on the scroll view** — a `Gesture.Native` + `Pan` wrapper stole its
+  touches on the emulator and nothing scrolled. Sources are read once per open; only the four tab
+  screens opt in (`TabScreen`) — a nested screen, the knowledge base included, has no hold. Its
+  quick options list the knowledge base (`/explore`) and the quick answers (`/faq`) among the
+  screens. Android never intercepts a drag on content that fits the screen, so a short tab has no
+  spotlight gesture there (the knowledge base's search, one tap away in the header, still does).

@@ -436,13 +436,6 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `LEAD_TEXT`, never capped; `mt-9` above unless the caller sets its own. Owner's call,
   2026-12-01: the 10.5 dp mono uppercase label was too small to read or to tell one section
   from the next. It heads a SECTION: a field's name inside a card is the field's `label`.
-- **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
-  uppercase mono label with wide tracking is the widest text the app renders — the label
-  auto-shrinks (`adjustsFontSizeToFit`) and the unit is `shrink-0`, so Spanish can't knock the
-  values off a shared baseline. Never four to a row: `ExerciseTrendCard` runs its four as two by
-  two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
-  targets, a food, an amount, a meal, a day plan, the day sheet's food). A list row never carries a third column of copy (a session count, a set total) beside a
-  name — it rides on a line under the name, which may take two lines.
 - **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
   2026-12-01: metri.info's calculator field, ported): the label on the left with the value and
   its unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
@@ -471,33 +464,6 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   rack by 5 lb with 135 / 225 / 315 among its chips and the load sheet's lb bars
   (`barsFor`) as the bar's. `measures.test.ts` puts every default and chip of both on its
   slider's grid.
-- **Charts** are `TrendChart` (series over time) and `BarChart` (Nutrition's weekly reports) in
-  `components/ui`, drawn by `victory-native` on Skia; `CalcChart` stays for the calculators'
-  visuals. Every word is React Native `Text` — the readout above (`ChartReadout`, always two lines
-  so scrubbing never moves the plot), the axis values beside, the dates and bar labels under —
-  because canvas text ignores the OS font size; Skia draws shapes only. A tap picks the nearest
-  point or bar, a sideways drag scrubs, a vertical drag fails the pan so the screen still scrolls
-  (`useChartScrub`; the pick is JS state, changed only when the index does). The chart calls
-  `onScaleChange` on every render, so whatever it stores there is equality-guarded (it looped
-  otherwise), and its y scale is NICED: axis values come from `yScale.domain()`, never from the
-  domain passed in. Bar labels thin out from the last bar, which always keeps its own
-  (`labelStride`). `BarChart` takes, additively (2026-12-01, for Nutrition's reports): `current`,
-  the bar read at rest (the last by default); `guides`, levels across the plot told apart by MARK
-  (a goal dashed, an average solid) and named with their values in a legend of RN text, the y
-  domain reaching the highest (`barDomainMax`); and `stack`, each bar's `parts` in their colours
-  with a legend. A pick belongs to the series as drawn (`seriesKey`: x and y, a stacked bar's parts
-  included — `barSeries`), so new data, or new values on the same bars, drops it. No entering animation: a chart's resting state is drawn. `victory-native` is
-  pinned to 42.x — 43 imports a renamed `react-native-skia` package, not the
-  `@shopify/react-native-skia` Expo SDK 57 ships.
-- **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
-  `Screen scroll` renders every row, so its screen is a non-scroll `Screen` (its list carries
-  `TOP_BAR_GAP` and reports its scroll to the bar, "Screens") with the search fixed above the
-  list and the rest as `ListHeaderComponent`. `ExerciseList`
-  (library, editor picker, the session's add sheet — `inSheet` shrinks it to the sheet's cap and
-  the keyboard the way `ScrollArea inSheet` does), session history (headings and rows as one flat
-  list), the food search and the Guides & tools index (labels, guide rows and tool cards as one
-  flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `CARD_SLICE`
-  from `Card.tsx`, never a copy of its classes.
 - **No placeholders.** A field's name is its `label` (or an `accessibilityLabel` when a section
   label above names it) and guidance or an example is its `hint`, which wraps — `Input`'s type has
   no `placeholder` (owner's call 2026-11-21: placeholders clipped, in Spanish above all). The one
@@ -561,18 +527,6 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
 - **Weekdays are expo-numbered (1=Sun…7=Sat)** in every column and API (`workout_days.weekday`,
   `user_programs.training_weekdays`, notification schedules, `WeekdayChips`); Monday-first display
   order comes only from `DAY_ORDER` in `features/training/labels.ts`.
-- **Spotlight** (`features/spotlight/`) opens from `Screen`'s `onPullHold` — at the top of a tab,
-  drag down and hold the finger for `HOLD_MS` (1 s; the progress hairline only starts after
-  `HOLD_DEBOUNCE_MS`, so a scroll that merely began at the top never flashes it). The sheet opens
-  at a FIXED 60 % with the screens as quick options until something is typed — it must not resize
-  under the finger as results come and go. It is detected from the scroll view's OWN
-  `onScrollBeginDrag` / `onScroll` / `onScrollEndDrag` through the pure reducer in `pull-hold.ts`;
-  **never put a gesture detector on the scroll view** — a `Gesture.Native` + `Pan` wrapper stole its
-  touches on the emulator and nothing scrolled. Sources are read once per open; only the four tab
-  screens opt in (`TabScreen`) — a nested screen, the knowledge base included, has no hold. Its
-  quick options list the knowledge base (`/explore`) and the quick answers (`/faq`) among the
-  screens. Android never intercepts a drag on content that fits the screen, so a short tab has no
-  spotlight gesture there (the knowledge base's search, one tap away in the header, still does).
 - **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
   (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
   simpler tab that reads the same on every phone): the body map, this week's sets per muscle
