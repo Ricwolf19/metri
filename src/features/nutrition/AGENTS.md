@@ -91,9 +91,13 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   words only, so "egg" finds the eggs in Spanish and "pan" never brings "Spanish rice"),
   the quick-action tiles (Scan barcode, Describe your meal, Quick add, New food, Meal ideas — ONE
   `actions` list, built in `FoodLogger`, three to a row; a search with no result offers New food
-  and Quick add), then History (`recentFoodIds`, at the amount last
-  logged) | Search (A to Z until a word is typed; typing on History moves to Search) | My foods,
-  one `FlashList`. A row is the name with its variant in parentheses (`foodTitle`: the text after
+  and Quick add), then History (the favorites first, each with a star, then `recentFoodIds` at
+  the amount last logged, a food once) | Search (A to Z until a word is typed; typing on History
+  moves to Search) | My foods, with a chip row under the tabs for the lifter's Foods, saved Meals
+  and Recipes (2026-12-02: the three tabs stay three, uncluttered — a fourth and fifth segment
+  would not fit "Mis alimentos" — and favorites lead the tab the sheet opens on, so they need no
+  tab of their own), one `FlashList`. A row is the name with its variant in parentheses
+  (`foodTitle`: the text after
   the first comma), the amount in lime with a ▾ cycling `servingsFor` (the last amount, the food's
   serving, its first four household portions, 100 g — an amount a portion weighs reads as that
   portion, "1 cup (158 g)"), its kcal and their share of the phase's target (`targetShare`; no phase, no
@@ -201,9 +205,11 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
 - **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,
   pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `useFoodImport`
   asks and reports, as `useJsonImport` does for the JSON cards, its confirm written by the pure
-  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Three shapes: the CSV, a plain JSON list with the CSV's keys (what an
-  assistant writes), and any metri export, of which only `customFoods`, `foodLogs` and `waterLogs`
-  are read. The CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams`
+  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Four shapes: the CSV, a plain JSON list with the CSV's keys (what an
+  assistant writes), the foods and recipes file (below, "The diary's shortcuts"), and any metri
+  export, of which only the food scope is read (`FOOD_TABLES`: `customFoods`, `foodBarcodes`, `foodLogs`,
+  `waterLogs`, and since v11 `foodFavorites`, `savedMeals` + `savedMealItems`, `recipes` +
+  `recipeItems`). The CSV is one row per entry — `date` (YYYY-MM-DD), `meal`, `food`, `grams`
   (optional), `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g` (optional; any missing macro is
   0, like a quick add), `water_ml` (2026-12-01: a drink is a row with the date and `water_ml`
   alone — a `food` of water and no energy read the same — written after its day's food; a row
@@ -225,9 +231,61 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   kcal) are COUNTED, never collapsed: an entry is skipped while the diary holds as many copies as
   the file does, so a re-import adds nothing and two eggs logged one by one survive an export
   round trip (collapsing lost one); the file's own foods reuse an identical one. Water is counted
-  the same way by (date, ml). Both AI prompts
-  (`plan/import-prompt.ts`, `nutrition/food-prompt.ts`) end on an example a test imports, so a
-  prompt can never drift from its importer. Training imports JSON only.
+  the same way by (date, ml). Every AI prompt (`plan/import-prompt.ts`,
+  `nutrition/food-prompt.ts`, `nutrition/foods-prompt.ts`) ends on an example a test imports, so
+  a prompt can never drift from its importer. Training imports JSON only.
+
+## The diary's shortcuts
+
+FatSecret's everyday shortcuts, several of them Premium there, free and offline here (owner's
+brief, 2026-12-02). Their tables are NEW and LOCAL ONLY for now (`food_favorites`,
+`saved_meals` + `saved_meal_items`, `recipes` + `recipe_items`, none in `SYNC_TABLES`, so no
+delete of theirs records a tombstone — `src/features/sync/AGENTS.md`); every row carries its
+`user_id`, children too, so the export, the backup and a later sync read them by owner.
+
+- **Copy** an entry (its detail), a meal (its ⋯, or a long press on its name) or a whole day
+  ("Copy this day to other days", under the meals) to any days picked on a month grid
+  (`CopyDaysSheet`, `copy-days.ts`: a year back to a month ahead, the day after the source picked
+  to start with, the source day never a target; a pick is a filled disc, the source a ring).
+  Each lands in its own meal as a NEW entry (`copyEntries`: fresh id, stamped now, its snapshot
+  as it was, the source's order kept) in one transaction; the copies land out of sight, so a
+  toast says where (`useCopyToDays`). An empty meal whose day before had that meal offers it in
+  one tap ("Same as yesterday", or "Same as <date>" on a past day), spoken, since it lands right
+  there.
+- **Favorites**: the star in a food's detail (a catalogue slug or an own food's id, one per user
+  and food); the starred foods lead History. A star on a food that is gone shows nothing.
+- **Saved meals**: a logged meal's ⋯ → Save as a meal (its name to start with, every food at
+  its logged amount, snapshotted like a `food_logs` row so a quick add and a deleted own food
+  survive). My foods → Meals lists them; the + logs every food as its own entry (as a meal idea
+  does) and the row opens `/food/saved/[id]` — name, amounts, foods dropped or added
+  (`FoodLinesCard`, `FoodSearchSheet`, `food-lines.ts`: an amount rescales from the line's own
+  snapshot), all buffered until Save, and "Add to <meal>" logging what it shows.
+- **Recipes** (`/food/recipe/[id]`, `new` for one): a name, the servings the pot makes, its
+  cooked weight when weighed, and its ingredients at raw weights from the catalogue and the
+  lifter's own foods. A recipe is LOGGED THROUGH ONE OF THE LIFTER'S OWN FOODS (`recipes.foodId`),
+  which every save rewrites from the ingredients in the same transaction (`recipe.ts`, pure:
+  per 100 g of the dish to 0.01, a serving's grams the dish's weight over the servings — cooked
+  when weighed, else the raw sum, which moves the grams and never the calories). The choice
+  (2026-12-02): search, History, favorites, the food detail's servings/grams and the import's
+  food links then work on a recipe unchanged, and "log N servings" is the detail's Servings
+  unit. The food shows under Recipes, not Foods; its detail says "My recipe" and edits the
+  recipe, never the plain food form; deleting the recipe deletes its food (a synced row:
+  tombstoned) and that food's star, and every entry keeps its snapshot.
+- **The habit line** (`FoodStreak`, under the day's totals): this week Monday first, a filled dot
+  on each day food was logged, a ring on the rest, today's letter underlined, the days to come
+  dashed, and "Logged food N days in a row" (`streak.ts`: a streak runs on through today until
+  the day is over; a day copied ahead never counts). Never red, never "missed".
+- **The foods and recipes file** (`FOODS_FILE_VERSION` 1, read by the same import):
+  `{ "metri": "foods", "version": 1, "foods": [...], "recipes": [...] }` — a food per 100 g as a
+  label prints it (`kcal_100g`, `protein_100g`, `carbs_100g`, `fat_100g`, `fiber_100g`,
+  `serving_g`), a recipe its `name`, whole `servings`, optional `cooked_g` and `ingredients`, each
+  a `food`, its `grams` and the totals of that amount (the CSV's keys). Foods are numbered first,
+  then recipes; one unweighed or unreadable ingredient refuses its recipe; a newer `version` is
+  "update metri". The second "with AI" card (`foods-prompt.ts`) has an assistant write it from a
+  recipe or a list of products. On import (and from a v11 export) a recipe or saved meal the
+  lifter already holds with the same name and foods is reused (`recipeKey`, `mealKey`), a
+  recipe's food is written by the recipe under the id the plan gave it (entries and stars linking
+  to it land on it), and a star already given is kept.
 
 ## Meal ideas and day plans
 

@@ -36,6 +36,13 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   `water_logs` shipped while sync was paused (owner's call, 2026-12-01: no push could reject
   it), so the web's `SYNC_TABLES` must carry it BEFORE sync runs again.
 - Repo delete sites for synced tables must call `recordDeletion` right after the hard delete.
+- **Local-only tables** (not in `SYNC_TABLES`): `calculation_history` and `exercise_notes` by
+  design, and — local only FOR NOW, added while sync is paused (2026-12-02) — the diary's
+  shortcuts `food_favorites`, `saved_meals`, `saved_meal_items`, `recipes` and `recipe_items`
+  (`src/features/nutrition/AGENTS.md`). Their deletes record no tombstone (`recordDeletion` takes
+  a `SyncTable` only); the export files carry them. Syncing them later is a new synced table like
+  any (web-first, `lib/sync/contract.ts`). Until then a recipe's own food, a `custom_foods` row,
+  syncs as a plain own food without its recipe.
 - Failures are silent by design — the line over the tab bar (`SyncLine`, red after a failure)
   is the only user-facing signal, and the menu's Sync row says it in words (root "Screens").
 - **A new synced COLUMN needs no web change** — the mirror is opaque jsonb and the client

@@ -25,8 +25,10 @@ Read with the root `AGENTS.md`, whose "What this is" holds the export/import pro
   entry name the `other` meal (owner's call, 2026-12-01: water and a catch-all meal are part of
   what a lifter logs); 10 adds the local-only `foodBarcodes` to the food scope (a package's code on
   one of the lifter's own foods; a code whose food is not in the file is skipped, and the device's
-  link wins — `src/features/nutrition/AGENTS.md`). Bumps only ever ADD keys, so
-  `validate-import.ts` accepts 2–10.
+  link wins — `src/features/nutrition/AGENTS.md`); 11 adds the diary's local-only shortcuts to the
+  food scope — `foodFavorites`, `savedMeals` + `savedMealItems`, `recipes` + `recipeItems` (a
+  recipe's `foodId` is one of the file's `customFoods`, remapped like any id; a star already on
+  the device wins). Bumps only ever ADD keys, so `validate-import.ts` accepts 2–11.
 
 ## Sharing a program by QR
 
