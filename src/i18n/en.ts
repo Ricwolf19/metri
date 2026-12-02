@@ -635,7 +635,7 @@ export const en = {
   'goal.startMaintenance': 'Maintenance',
   'goal.startBodyFat': 'Body fat',
   'goal.startSuggested':
-    'Your body fat suggests a {phase}. The first step lets you pick any phase.',
+    'Your body fat suggests this phase: {phase}. The first step lets you pick any phase.',
   'goal.startNeedsWeight': 'Log a weigh-in first: a phase plans its weekly targets from it.',
   'goal.weekOf': 'Week {n} of {total}',
   'goal.losing': 'Losing {n} {unit} per week',
@@ -1879,8 +1879,8 @@ export const en = {
   'calc.profilePrefilled': 'Filled in from your profile and latest logs. Edit anything below.',
   'calc.prefilledField': 'From your data',
   'calc.prefillUseDefaults': 'Use defaults',
-  'calc.prefillCleared': 'The fields are back on their defaults.',
   'calc.prefillHide': 'Hide this note',
+  'calc.prefillCleared': 'The fields are back on their defaults.',
 
   // --- Training: schedule, editors, sheets, sharing, date format ---
   // A screen reader confirms a hold button with two activations, never a hold.
@@ -2302,7 +2302,7 @@ export const en = {
   'foodLog.tabHistory': 'History',
   'foodLog.tabSearch': 'Search',
   'foodLog.tabMine': 'My foods',
-  'foodLog.noMine': 'Foods you make from a package label show up here. New food makes one.',
+  'foodLog.noMine': 'Foods you create, copy or import show up here. New food makes one.',
   'foodLog.ideas': 'Meal ideas',
   'foodLog.oneServing': '1 serving ({g} g)',
   'foodLog.gramsAmount': '{g} g',

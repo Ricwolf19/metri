@@ -643,7 +643,7 @@ export const es: Record<TranslationKey, string> = {
   'goal.startMaintenance': 'Mantenimiento',
   'goal.startBodyFat': 'Grasa corporal',
   'goal.startSuggested':
-    'Tu grasa corporal sugiere {phase}. En el primer paso puedes elegir cualquier fase.',
+    'Por tu grasa corporal, la fase sugerida es {phase}. En el primer paso puedes elegir cualquier fase.',
   'goal.startNeedsWeight':
     'Registra tu peso primero: la fase calcula sus metas semanales a partir de él.',
   'goal.weekOf': 'Semana {n} de {total}',
@@ -731,7 +731,7 @@ export const es: Record<TranslationKey, string> = {
     'Tu mantenimiento es de unas {tdee} kcal al día. Para tu ritmo, esta fase queda {diff} kcal {direction}.',
   'goal.below': 'por debajo',
   'goal.above': 'por encima',
-  'goal.atMaintenance': 'Esta fase come en mantenimiento: unas {kcal} kcal al día.',
+  'goal.atMaintenance': 'En esta fase comes en mantenimiento: unas {kcal} kcal al día.',
   'goal.replaces':
     'Al iniciarla termina la fase que llevas ahora ({phase}). Sus semanas quedan en tu historial.',
   'goal.guidesTitle': '¿Dudas sobre este paso?',
@@ -869,7 +869,7 @@ export const es: Record<TranslationKey, string> = {
   'trainingData.aiStepTell':
     'Pégalo en cualquier chat de IA y descríbele tu entrenamiento: programas, ejercicios y las sesiones que hiciste con sus pesos y repeticiones.',
   'trainingData.aiStepImport':
-    'Guarda su respuesta como archivo .json y elígelo con “{button}”, más arriba.',
+    'Guarda su respuesta como archivo .json y elígelo con «{button}», más arriba.',
   'foodData.title': 'Tus datos de alimentación',
   'foodData.body':
     'Desde una hoja de cálculo, otra app, un chat de IA o una exportación de metri: tu diario, o un archivo con tus propios alimentos y recetas. Lo que ya está en tu diario se omite, así que importar el mismo archivo dos veces no agrega nada.',
@@ -912,7 +912,7 @@ export const es: Record<TranslationKey, string> = {
   'foodData.aiStepTell':
     'Pégalo en cualquier chat de IA y cuéntale qué comiste y bebiste. Te pregunta día por día y comida por comida, y estima los números que no sepas.',
   'foodData.aiStepImport':
-    'Guarda su respuesta como archivo .csv y elígelo con “{button}”, más arriba.',
+    'Guarda su respuesta como archivo .csv y elígelo con «{button}», más arriba.',
 
   // Documentos imprimibles (expo-print) — el formato de impresión de la página de cuerpo de metri.info
   'print.bodyTitle': 'Informe corporal y de entreno',
@@ -1909,8 +1909,8 @@ export const es: Record<TranslationKey, string> = {
     'Rellenado con tu perfil y tus últimos registros. Edita lo que quieras abajo.',
   'calc.prefilledField': 'De tus datos',
   'calc.prefillUseDefaults': 'Usar valores predeterminados',
-  'calc.prefillCleared': 'Los campos volvieron a sus valores predeterminados.',
   'calc.prefillHide': 'Ocultar este aviso',
+  'calc.prefillCleared': 'Los campos volvieron a sus valores predeterminados.',
 
   // --- Training: schedule, editors, sheets, sharing, date format ---
   // Un lector de pantalla confirma un botón de mantener con dos activaciones.
@@ -2342,7 +2342,7 @@ export const es: Record<TranslationKey, string> = {
   'foodLog.tabSearch': 'Buscar',
   'foodLog.tabMine': 'Mis alimentos',
   'foodLog.noMine':
-    'Aquí aparecen los alimentos que creas desde la etiqueta de un empaque. Con Nuevo alimento creas uno.',
+    'Aquí aparecen los alimentos que creas, copias o importas. Con Nuevo alimento creas uno.',
   'foodLog.ideas': 'Ideas de comidas',
   'foodLog.oneServing': '1 porción ({g} g)',
   'foodLog.gramsAmount': '{g} g',
@@ -2353,7 +2353,7 @@ export const es: Record<TranslationKey, string> = {
   'foodLog.addedTo': 'Agregado a {meal}.',
   'foodLog.ofTarget': '{pct}% de tu meta',
   'foodLog.amount': 'Cantidad',
-  'foodLog.countIn': 'Contar en',
+  'foodLog.countIn': 'Medido en',
   'foodLog.unitServing': 'Porciones ({g} g)',
   'foodLog.unitGrams': 'Gramos',
   'foodLog.meal': 'Comida',
@@ -2500,7 +2500,7 @@ export const es: Record<TranslationKey, string> = {
   'labelScan.reading': 'Leyendo la etiqueta…',
   'labelScan.read':
     'Leído de la etiqueta: {fields}. Revisa cada número contra el empaque antes de guardar.',
-  'labelScan.missing': 'No se encontró en la foto: {fields}. Escríbelo desde la etiqueta.',
+  'labelScan.missing': 'No se encontraron en la foto: {fields}. Escríbelos desde la etiqueta.',
   'labelScan.fromServing':
     'Esta tabla cuenta por porción: metri lo calculó por 100 g con su porción de {grams} g.',
   'labelScan.perMl': 'Esta tabla cuenta por 100 ml: metri toma cada mililitro como un gramo.',
@@ -2528,7 +2528,7 @@ export const es: Record<TranslationKey, string> = {
   'mealText.hint':
     'Por ejemplo: 2 huevos revueltos, 1 tortilla de maíz y una taza de arroz. Tip: toca el micrófono del teclado para dictarlo.',
   'mealText.found': 'Lo que encontró metri',
-  'mealText.said': '“{text}”',
+  'mealText.said': '«{text}»',
   'mealText.notePartial':
     'Lo más parecido: no se encontraron todas las palabras. Toca para elegir otro alimento.',
   'mealText.noteUnit':
@@ -2544,7 +2544,7 @@ export const es: Record<TranslationKey, string> = {
   'mealText.changeAmount': 'Cambiar la cantidad',
   'mealText.useAmount': 'Usar esta cantidad',
   'mealText.pickTitle': 'Elige el alimento',
-  'mealText.pickFor': 'Para “{text}”.',
+  'mealText.pickFor': 'Para «{text}».',
   'mealText.pickNone': 'Nada coincide. Prueba con una palabra más simple o con otro nombre.',
   'mealText.per100': '{n} kcal por 100 g',
   'mealText.servings': '{n} porciones ({g} g)',
@@ -2571,7 +2571,7 @@ export const es: Record<TranslationKey, string> = {
   'barcode.title': 'Escanear un código de barras',
   'barcode.hint':
     'Apunta la cámara al código de barras del empaque. metri lo busca en este teléfono, entre alimentos empacados que se venden en México: no se envía nada.',
-  'barcode.camera': 'Cámara leyendo códigos de barras',
+  'barcode.camera': 'Cámara, leyendo códigos de barras',
   'barcode.permTitle': 'Acceso a la cámara',
   'barcode.permBody':
     'metri necesita la cámara para leer el código de barras de un empaque. Las imágenes se leen en este teléfono y nunca se guardan ni se envían.',
@@ -2657,7 +2657,7 @@ export const es: Record<TranslationKey, string> = {
   'recipe.servingsHint': 'Cuántas porciones rinde la olla completa.',
   'recipe.cooked': 'Peso ya cocinado (g)',
   'recipe.cookedHint':
-    'Opcional. Pesa el platillo completo ya cocinado y una porción en gramos coincide con tu plato. Si lo dejas vacío, se cuentan los ingredientes en crudo.',
+    'Opcional. Si pesas el platillo completo ya cocinado, una porción en gramos coincide con lo que sirves. Si lo dejas vacío, se cuentan los ingredientes en crudo.',
   'recipe.ingredients': 'Ingredientes',
   'recipe.ingredientsHint': 'Pesos en crudo, para la olla completa.',
   'recipe.addIngredient': 'Agregar un ingrediente',
@@ -2678,7 +2678,7 @@ export const es: Record<TranslationKey, string> = {
   'foodStreak.keep': 'Registraste comida {n} días seguidos. Registra hoy para seguir.',
   'foodStreak.keepOne': 'Registraste comida ayer. Registra hoy para seguir.',
   'foodStreak.none': 'Registra un alimento hoy para empezar una racha.',
-  'foodStreak.weekA11y': 'Esta semana, comida registrada el: {days}',
+  'foodStreak.weekA11y': 'Esta semana registraste comida: {days}',
   'foodStreak.weekNone': 'Esta semana, todavía sin comida registrada',
   'foodsFile.confirmRecipes': 'Recetas agregadas: {n}',
   'foodsFile.confirmMeals': 'Comidas guardadas agregadas: {n}',
@@ -2693,5 +2693,5 @@ export const es: Record<TranslationKey, string> = {
   'foodsFile.aiStepTell':
     'Pégalo en cualquier chat de IA y luego pega tu receta, o los productos con los números de su etiqueta.',
   'foodsFile.aiStepImport':
-    'Guarda su respuesta como archivo .json y elígelo con “{button}”, más arriba.',
+    'Guarda su respuesta como archivo .json y elígelo con «{button}», más arriba.',
 };
