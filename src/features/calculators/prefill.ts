@@ -90,43 +90,81 @@ const seedOf = (field: CalcField, fact: number | string, units: CalcUnits) => {
 /** Seed `values` (metric) from the lifter's facts (metric too). A fact only
  * lands when the field would accept it — inside its range in the lifter's unit,
  * or one of its options — so a prefill never opens a calculator on a value its
- * own input would refuse. */
+ * own input would refuse. `filled` names every field a fact landed in, in the
+ * calculator's order, so the screen marks exactly those (never guessing from
+ * the values): one the fact left as it was counts too — a profile's `male` on
+ * a `male` default is still the lifter's. `changed` says whether any value moved
+ * (metri.info's flag). */
 export const applyFactsToValues = (
   config: CalcConfig,
   values: CalcValues,
   facts: CalcFacts,
   units: CalcUnits,
-): { values: CalcValues; changed: boolean } => {
+): { values: CalcValues; changed: boolean; filled: string[] } => {
   const map = PREFILL[config.id];
-  if (!map) return { values, changed: false };
+  if (!map) return { values, changed: false, filled: [] };
 
   const next = { ...values };
   let changed = false;
+  const filled: string[] = [];
   for (const field of config.fields) {
     const key = map[field.name];
     const fact = key ? facts[key] : null;
     if (fact === null || fact === undefined) continue;
     const value = seedOf(field, fact, units);
-    if (value === null || next[field.name] === value) continue;
+    if (value === null) continue;
+    filled.push(field.name);
+    if (next[field.name] === value) continue;
     next[field.name] = value;
     changed = true;
   }
-  return { values: next, changed };
+  return { values: next, changed, filled };
 };
 
-/** The field defaults in the lifter's units, then whatever the facts fill in —
- * all in kg and cm. Read once, when the calculator opens: every value stays
- * editable and nothing re-seeds under the lifter's edits. A unit select
+/** The field defaults in the lifter's units, in kg and cm. A unit select
  * (`gymUnit`) starts unpicked, so it reads the gym's unit (`valuesIn`). */
-export const initialCalcValues = (
-  config: CalcConfig,
-  facts: CalcFacts | null,
-  units: CalcUnits,
-): CalcValues => {
+export const defaultCalcValues = (config: CalcConfig, units: CalcUnits): CalcValues => {
   const defaults: CalcValues = {};
   for (const f of config.fields) {
     if (f.kind === 'number') defaults[f.name] = metricValue(f, scaleOf(f, units).default, units);
     else if (!f.gymUnit) defaults[f.name] = f.default;
   }
-  return facts ? applyFactsToValues(config, defaults, facts, units).values : defaults;
+  return defaults;
+};
+
+/** What a calculator opens on: the defaults in the lifter's units, then whatever
+ * the facts fill in — all in kg and cm — and which fields they filled. Read once,
+ * when the calculator opens: every value stays editable and nothing re-seeds
+ * under the lifter's edits. */
+export const seedCalcValues = (
+  config: CalcConfig,
+  facts: CalcFacts | null,
+  units: CalcUnits,
+): { values: CalcValues; filled: string[] } => {
+  const defaults = defaultCalcValues(config, units);
+  if (!facts) return { values: defaults, filled: [] };
+  const { values, filled } = applyFactsToValues(config, defaults, facts, units);
+  return { values, filled };
+};
+
+/** `seedCalcValues`' values alone. */
+export const initialCalcValues = (
+  config: CalcConfig,
+  facts: CalcFacts | null,
+  units: CalcUnits,
+): CalcValues => seedCalcValues(config, facts, units).values;
+
+/** "Use defaults": the named fields (the ones still holding what the facts filled)
+ * back on the calculator's defaults in the lifter's units, every other value — the
+ * lifter's own edits — kept. Touches nothing stored. */
+export const withDefaults = (
+  config: CalcConfig,
+  values: CalcValues,
+  fields: readonly string[],
+  units: CalcUnits,
+): CalcValues => {
+  const defaults = defaultCalcValues(config, units);
+  const next = { ...values };
+  for (const name of fields) if (name in defaults) next[name] = defaults[name];
+  return next;
 };

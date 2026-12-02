@@ -11,7 +11,15 @@ import { waterTarget } from '@/features/nutrition/water';
 import { buildCalcFacts, type SavedCalc } from './facts';
 import { KG_PER_LB, bodyFatNavy } from './math';
 import { type CalcUnits, shownValue, valuesIn } from './measures';
-import { applyFactsToValues, type CalcFacts, initialCalcValues, PREFILL } from './prefill';
+import {
+  applyFactsToValues,
+  type CalcFacts,
+  defaultCalcValues,
+  initialCalcValues,
+  PREFILL,
+  seedCalcValues,
+  withDefaults,
+} from './prefill';
 import type { CalcConfig, CalcId, CalcValues, NumberField } from './types';
 
 const KG: CalcUnits = { body: 'kg', equipment: 'kg' };
@@ -70,6 +78,9 @@ const FACTS: CalcFacts = {
 
 const def = (config: CalcConfig, name: string) =>
   config.fields.find((f) => f.name === name)?.default;
+
+const field = (config: CalcConfig, name: string) =>
+  config.fields.find((f) => f.name === name) as NumberField;
 
 describe('initialCalcValues', () => {
   it('opens the body-fat calculator on the lifter and their latest tape', () => {
@@ -172,11 +183,108 @@ describe('applyFactsToValues', () => {
     expect(seed(onerm, FACTS).changed).toBe(false);
   });
 
+  it("names every field a fact landed in, in the calculator's order", () => {
+    const { filled } = seed(tdeeConfig, { ...FACTS, bmrFormula: 'katch' });
+    expect(filled).toEqual(['sex', 'age', 'height', 'weight', 'bodyFat', 'activity', 'formula']);
+  });
+
+  // The field holds the lifter's own value, whatever the default happened to be.
+  it('counts a fact that matches the default as filled, but not as a change', () => {
+    const male = { ...NONE, sex: 'male' };
+    expect(seed(idealweight, male)).toMatchObject({ changed: false, filled: ['sex'] });
+  });
+
+  it('leaves out a fact the field refused, and every field of a calculator with no map', () => {
+    expect(seed(heartrate, { ...NONE, age: 7, restingHr: 58 }).filled).toEqual(['resting']);
+    expect(seed(onerm, FACTS).filled).toEqual([]);
+    expect(seed(lbkgConfig, FACTS).filled).toEqual([]);
+  });
+
   it('only maps fields that exist on each calculator', () => {
     for (const [id, map] of Object.entries(PREFILL)) {
       const names = CALCULATORS[id as CalcId].fields.map((f) => f.name);
       for (const field of Object.keys(map)) expect(names).toContain(field);
     }
+  });
+});
+
+describe('seedCalcValues', () => {
+  it('opens on the facts and says which fields they filled', () => {
+    const { values, filled } = seedCalcValues(bodyfat, FACTS, KG);
+    expect(values).toMatchObject({ sex: 'female', height: 165, neck: 32, waist: 71.5, hip: 97 });
+    expect(filled).toEqual(['sex', 'height', 'neck', 'waist', 'hip']);
+  });
+
+  it('fills nothing without facts', () => {
+    expect(seedCalcValues(bmiConfig, null, KG)).toEqual({
+      values: defaultCalcValues(bmiConfig, KG),
+      filled: [],
+    });
+  });
+
+  it('is what initialCalcValues opens on', () => {
+    for (const config of Object.values(CALCULATORS))
+      expect(initialCalcValues(config, FACTS, KG)).toEqual(
+        seedCalcValues(config, FACTS, KG).values,
+      );
+  });
+
+  // The app leads the web: a bulk's plan seeds the deficit calculator, read as a surplus.
+  it("opens the deficit calculator on a bulk's planned end weight", () => {
+    const facts = buildCalcFacts({
+      profile: null,
+      logs: {
+        weightKg: 70,
+        bodyFatPct: null,
+        tape: {},
+        goal: {
+          phase: 'bulk',
+          startWeightKg: 70,
+          rateKgPerWeek: 0.25,
+          durationWeeks: 16,
+          tdeeAtStart: null,
+        },
+      },
+      saved: [],
+      now: new Date('2026-12-01T12:00:00Z'),
+    });
+    const { values, filled } = seedCalcValues(deficit, facts, KG);
+    expect(values).toMatchObject({ current: 70, goal: 74, rate: 0.25 });
+    expect(filled).toEqual(['current', 'goal', 'rate']);
+    expect(deficit.compute(values, calcFormat('comma-point'), KG)?.primaryLabelKey).toBe(
+      'calc.result.dailySurplus',
+    );
+  });
+});
+
+describe('withDefaults', () => {
+  const LB: CalcUnits = { body: 'lb', equipment: 'lb' };
+
+  it("puts the named fields back on the calculator's defaults, keeping every other value", () => {
+    const opened = seedCalcValues(tdeeConfig, FACTS, KG).values;
+    // The lifter moved the weight themselves: "Use defaults" leaves it.
+    const edited = { ...opened, weight: 70 };
+    const cleared = withDefaults(tdeeConfig, edited, ['sex', 'age', 'height', 'activity'], KG);
+    expect(cleared).toMatchObject({
+      sex: def(tdeeConfig, 'sex'),
+      age: def(tdeeConfig, 'age'),
+      height: def(tdeeConfig, 'height'),
+      activity: def(tdeeConfig, 'activity'),
+      weight: 70,
+      bodyFat: 24,
+    });
+  });
+
+  it("uses the defaults of the lifter's units", () => {
+    const opened = seedCalcValues(bmiConfig, FACTS, LB);
+    const cleared = withDefaults(bmiConfig, opened.values, opened.filled, LB);
+    expect(cleared).toEqual(defaultCalcValues(bmiConfig, LB));
+    expect(shownValue(field(bmiConfig, 'weight'), Number(cleared.weight), LB)).toBe(180);
+  });
+
+  it('touches nothing when no field is named', () => {
+    const values = seedCalcValues(water, FACTS, KG).values;
+    expect(withDefaults(water, values, [], KG)).toEqual(values);
   });
 });
 
@@ -216,9 +324,6 @@ describe('a run kept in kg, opened in lb', () => {
     saved: [tdee, hydration],
     now: NOW,
   });
-  const field = (config: CalcConfig, name: string) =>
-    config.fields.find((f) => f.name === name) as NumberField;
-
   it("opens on the same body in the lifter's unit, and works out the same", () => {
     const lb = initialCalcValues(tdeeConfig, facts, LB);
     expect(shownValue(field(tdeeConfig, 'height'), Number(lb.height), LB)).toBe(70.87);
