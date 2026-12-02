@@ -75,7 +75,7 @@ export const TopicBrowser = ({ visible, onClose, currentId, onJump }: Props) => 
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS} expandable>
+    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS}>
       <ScrollArea inSheet>
         <Text accessibilityRole="header" className="mb-2 text-xl font-sans-bold text-ink-50">
           {t('docs.browseTitle')}

@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronDownIcon, ChevronRightIcon, ListIcon } from '@/components/icons';
 import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, ITEM_TITLE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 import { PRESS_RIPPLE } from '@/theme/tokens';
@@ -49,7 +49,7 @@ export const OnThisPageSheet = ({
   const t = useT();
   const { muted } = useTheme();
   return (
-    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS} expandable>
+    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS}>
       <ScrollArea inSheet>
         <Text accessibilityRole="header" className="mb-2 text-xl font-sans-bold text-ink-50">
           {t('docs.onThisPage')}
@@ -66,7 +66,7 @@ export const OnThisPageSheet = ({
               accessibilityRole="button"
               className="min-h-12 flex-row items-center gap-3 border-b border-ink-700 py-3"
             >
-              <Text className="flex-1 text-base text-ink-100">{heading.title}</Text>
+              <Text className={`flex-1 ${ITEM_TITLE}`}>{heading.title}</Text>
               <ChevronRightIcon color={muted} size={16} />
             </Pressable>
           ))}

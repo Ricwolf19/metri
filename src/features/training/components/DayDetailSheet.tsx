@@ -150,7 +150,7 @@ export const DayDetailSheet = ({
   };
 
   return (
-    <Sheet visible={date !== null} onClose={onClose} snapPoints={['75%', '100%']} expandable>
+    <Sheet visible={date !== null} onClose={onClose} snapPoints={['75%', '100%']}>
       <ScrollArea inSheet>
         <Text className="text-lg font-sans-bold text-ink-50">{title}</Text>
 

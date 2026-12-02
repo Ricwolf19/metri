@@ -36,7 +36,7 @@ type Entry = {
 };
 
 /** The sheets an entry opens over the screen, rather than a screen it pushes. */
-type Sheet = 'sync' | 'search';
+type MenuSheet = 'sync' | 'search';
 
 /** The gear and the entries' glyphs: ink-300, quiet. */
 const GLYPH = tokenHex('--ink-300');
@@ -72,7 +72,7 @@ export const HeaderMenu = () => {
   const spotlight = useSpotlight();
   const [syncPanel, setSyncPanel] = useState(false);
   // The sheet an entry opens, waiting for the dropdown to be gone (iOS).
-  const [after, setAfter] = useState<Sheet | null>(null);
+  const [after, setAfter] = useState<MenuSheet | null>(null);
   // Kept after closing, so the dropdown fades out where it hung.
   const [anchor, setAnchor] = useState(() =>
     menuAnchor({ x: 0, y: 0, width: 0, height: 0 }, width, insets.top),
@@ -99,11 +99,11 @@ export const HeaderMenu = () => {
 
   // A sheet opened from an entry: iOS cannot present it while the dropdown's own
   // Modal is still leaving, so it waits for `onDismiss` there; Android stacks them.
-  const openSheet = (sheet: Sheet) => {
+  const openSheet = (sheet: MenuSheet) => {
     if (sheet === 'sync') setSyncPanel(true);
     else spotlight?.open();
   };
-  const closeThen = (sheet: Sheet) => {
+  const closeThen = (sheet: MenuSheet) => {
     close();
     if (Platform.OS === 'ios') setAfter(sheet);
     else openSheet(sheet);

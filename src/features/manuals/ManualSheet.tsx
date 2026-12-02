@@ -46,7 +46,7 @@ export const ManualSheet = ({ manual, visible, onClose }: Props) => {
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS} expandable>
+    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS}>
       <ScrollArea inSheet>
         <View className="pb-6">
           <Text accessibilityRole="header" className="text-xl font-sans-bold text-ink-50">

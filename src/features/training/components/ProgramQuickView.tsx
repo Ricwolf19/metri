@@ -112,7 +112,7 @@ export const ProgramQuickView = ({
   const schedule = day ? scheduleLabel(day, t) : null;
 
   return (
-    <Sheet visible={target !== null} onClose={onClose} snapPoints={STOPS} expandable={false}>
+    <Sheet visible={target !== null} onClose={onClose} snapPoints={STOPS}>
       <View style={{ minHeight: height * 0.6, flexShrink: 1 }}>
         <View className="px-5">
           {routines.length > 1 ? (
