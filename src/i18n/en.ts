@@ -631,6 +631,12 @@ export const en = {
   'goal.emptyBody':
     'Every target on this tab (calories, protein, carbs and fat) comes from a phase. Pick cut, maintain, recomp or bulk, and in four short steps metri works out your numbers and a week-by-week target weight.',
   'goal.setUp': 'Set up a phase',
+  'goal.startWeight': 'Weight',
+  'goal.startMaintenance': 'Maintenance',
+  'goal.startBodyFat': 'Body fat',
+  'goal.startSuggested':
+    'Your body fat suggests a {phase}. The first step lets you pick any phase.',
+  'goal.startNeedsWeight': 'Log a weigh-in first: a phase plans its weekly targets from it.',
   'goal.weekOf': 'Week {n} of {total}',
   'goal.losing': 'Losing {n} {unit} per week',
   'goal.gaining': 'Gaining {n} {unit} per week',

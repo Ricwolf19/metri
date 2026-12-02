@@ -17,10 +17,12 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   sections** (owner's call 2026-12-01, after FatSecret's reports, read on one screen), in this
   order since 2026-12-02 (owner's call: the phase and its targets up, the reports last): while no
   phase runs, START YOUR PHASE (`StartPhaseCard`) leads under the header, since every target on
-  the tab comes from one; then TODAY (its title IS the day, with the stepper beside it; the
+  the tab comes from one — and is then ALL the tab says about phases (owner's call, 2026-12-02):
+  the numbers a phase starts from (the weight it plans on, maintenance, body fat), the phase
+  they suggest, where a missing one comes from, and the dietitians near you; then TODAY (its title IS the day, with the stepper beside it; the
   calories as a ring and the macros and fiber as bars against the phase, `DayTotalsCard`; water;
-  the meals; meal ideas), PHASE & TARGETS (the phase, its weekly weight check, the energy card —
-  the energy card alone while no phase runs), YOUR FOOD DATA, and REPORTS last
+  the meals; meal ideas), PHASE & TARGETS (only while a phase runs: the phase, its weekly weight
+  check, the energy card; the jump row drops its chip otherwise), YOUR FOOD DATA, and REPORTS last
   (`NutritionReports`, a calendar week at a time, Monday first: calories per day with the goal
   dashed and the daily average solid, the split by meal with %, macros per day as shares of their
   energy, and a nutrients table of Total / Goal / ±). The sections below the fold mount through

@@ -11,3 +11,8 @@ export const NUTRITION_JUMPS: readonly JumpItem[] = [
   { id: 'foodData', label: 'jump.foodData' },
   { id: 'reports', label: 'reports.title' },
 ];
+
+/** With no phase running the start card leads the tab and the phase's section is not drawn. */
+export const NUTRITION_JUMPS_NO_PHASE: readonly JumpItem[] = NUTRITION_JUMPS.filter(
+  (j) => j.id !== 'phase',
+);

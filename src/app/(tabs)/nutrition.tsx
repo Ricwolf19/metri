@@ -20,7 +20,7 @@ import { NutritionReports } from '@/features/nutrition/components/NutritionRepor
 import { StepArrows } from '@/features/nutrition/components/StepArrows';
 import { WaterQuickAdd } from '@/features/nutrition/components/WaterQuickAdd';
 import { MEALS } from '@/features/nutrition/diary';
-import { NUTRITION_JUMPS } from '@/features/nutrition/jumps';
+import { NUTRITION_JUMPS, NUTRITION_JUMPS_NO_PHASE } from '@/features/nutrition/jumps';
 import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
 import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
 import { useDiary } from '@/features/nutrition/useDiary';
@@ -68,12 +68,15 @@ const Nutrition = () => {
     <TabScreen
       title={t('nutrition.title')}
       subtitle={t('nutrition.subtitle')}
-      jump={NUTRITION_JUMPS}
+      jump={goal ? NUTRITION_JUMPS : NUTRITION_JUMPS_NO_PHASE}
     >
-      {/* No phase yet: the way into one leads, since every target below comes from it. */}
+      {/* No phase yet: the way into one leads, since every target below comes from it, and it
+          is all the tab says about phases until one runs (owner's call, 2026-12-02). */}
       {goal ? null : (
         <FadeInUp>
-          <StartPhaseCard />
+          <StartPhaseCard weightKg={weightKg} />
+          {/* A dietitian near you: a Maps search, nothing sent. */}
+          <NearbyLinks places={['nutritionist']} bleed={SCREEN_GUTTER} className="mt-4" />
         </FadeInUp>
       )}
 
@@ -118,33 +121,31 @@ const Nutrition = () => {
         </View>
       </FadeInUp>
 
-      {/* Below the fold: mounted once the tab has painted, a frame apart. */}
-      <Deferred order={0} fallback={null}>
-        <SectionLabel
-          label={t('nutrition.phaseSection')}
-          hint={t('nutrition.phaseSectionHint')}
-          anchor="phase"
-          info={<ManualButton manual={NUTRITION_MANUALS.phase} />}
-        />
-        <View className="gap-3">
-          {goal ? (
-            <>
-              <PhaseCard goal={goal} currentWeek={log.currentWeek} />
-              {/* A re-run TDEE never rewrites a running phase silently: it is offered here. */}
-              <TargetsRefreshCard goal={goal} weightKg={weightKg} />
-              <View className="mt-2">
-                <Text className={ITEM_TITLE}>{t('goal.thisWeek')}</Text>
-                <Text className={`mb-2 mt-0.5 ${HINT_TEXT}`}>{t('goal.thisWeekHint')}</Text>
-                <WeightVsTargetCard row={thisWeekRow} />
-              </View>
-            </>
-          ) : null}
-          {/* With no phase the way in leads the tab; the energy one starts from stays here. */}
-          <EnergyCard />
-        </View>
-        {/* A dietitian near you, with or without a phase: a Maps search, nothing sent. */}
-        <NearbyLinks places={['nutritionist']} bleed={SCREEN_GUTTER} className="mt-4" />
-      </Deferred>
+      {/* Below the fold: mounted once the tab has painted, a frame apart. The phase's own
+          section exists only while one runs; before that the start card above holds it. */}
+      {goal ? (
+        <Deferred order={0} fallback={null}>
+          <SectionLabel
+            label={t('nutrition.phaseSection')}
+            hint={t('nutrition.phaseSectionHint')}
+            anchor="phase"
+            info={<ManualButton manual={NUTRITION_MANUALS.phase} />}
+          />
+          <View className="gap-3">
+            <PhaseCard goal={goal} currentWeek={log.currentWeek} />
+            {/* A re-run TDEE never rewrites a running phase silently: it is offered here. */}
+            <TargetsRefreshCard goal={goal} weightKg={weightKg} />
+            <View className="mt-2">
+              <Text className={ITEM_TITLE}>{t('goal.thisWeek')}</Text>
+              <Text className={`mb-2 mt-0.5 ${HINT_TEXT}`}>{t('goal.thisWeekHint')}</Text>
+              <WeightVsTargetCard row={thisWeekRow} />
+            </View>
+            <EnergyCard />
+          </View>
+          {/* A dietitian near you: a Maps search, nothing sent. */}
+          <NearbyLinks places={['nutritionist']} bleed={SCREEN_GUTTER} className="mt-4" />
+        </Deferred>
+      ) : null}
 
       {/* The diary in and out: a tool, kept out of the day's way. */}
       <Deferred order={1} fallback={null}>

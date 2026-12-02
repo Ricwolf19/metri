@@ -107,10 +107,24 @@ describe('the Nutrition tab', () => {
   it('leads with the way into a phase when none is running, and ends on the reports', async () => {
     await renderWithProviders(<Nutrition />);
     const order = (await headings()).filter((h) => SECTIONS.includes(h));
-    expect(order).toEqual(SECTIONS);
+    // Owner's call, 2026-12-02: with no phase the start card is all the tab says about
+    // phases; the phase's own section waits for one.
+    expect(order).toEqual(['Start your phase', 'Today', 'Your food data', 'Reports']);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Set up a phase' }));
     expect(mockPush).toHaveBeenCalledWith('/body/goal');
+  });
+
+  it('starts the phase from the numbers it plans on, and says where a missing one comes from', async () => {
+    await renderWithProviders(<Nutrition />);
+    await headings();
+    expect(screen.getByText('Weight')).toBeTruthy();
+    expect(screen.getByText('Maintenance')).toBeTruthy();
+    expect(screen.getByText('Body fat')).toBeTruthy();
+    // No weigh-in and no maintenance yet: each says how to get it before the steps ask.
+    expect(screen.getByText(/Log a weigh-in first/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Open the BMR calculator' }));
+    expect(mockPush).toHaveBeenCalledWith('/calculators/tdee');
   });
 
   it('opens on today once a phase runs, its targets right after the day', async () => {
