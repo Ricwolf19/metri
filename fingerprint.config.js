@@ -17,7 +17,10 @@ const { 'enriched-markdown': enrichedMarkdown } = require('./package.json');
  * hashes it — only the root `scripts` are. Without it a flipped flag would ship
  * over OTA to binaries built without the feature.
  *
- * @see README.md "CI & Release Pipeline"
+ * The release reads it too: a release whose fingerprint matches the newest APK
+ * release's ships as an OTA update, any other as a new APK.
+ *
+ * @see .github/AGENTS.md "CI & release"
  * @type {import('@expo/fingerprint').Config}
  */
 module.exports = {

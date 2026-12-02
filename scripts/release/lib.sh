@@ -1,33 +1,31 @@
 # shellcheck shell=bash
 # Shared by scripts/release/*.sh: sourced, never run on its own. They run in
-# .github/workflows/release-finish.yml, and by hand from a checkout with `gh`
-# and `eas` logged in (DRY_RUN=1 writes files but uploads, dispatches and
-# notifies nothing). Everything arrives through the environment: a tag typed
-# into a dispatch form is data here, never shell.
+# .github/workflows/release.yml (and release-finish.yml, its manual re-attach),
+# and by hand from a checkout with `gh` and `eas` logged in (DRY_RUN=1: attach.sh
+# writes the files and uploads nothing, notify.sh sends nothing). Everything
+# arrives through the environment: a tag typed into a dispatch form is data
+# here, never shell.
 #
 # The contract with metri.info (lib/releases/github.ts there): a release tag is
-# `metri-v<version>` (its TAG_RE) and carries `metri-<version>.apk`,
-# `metri-<version>.apk.sha256` and `release.json`. Never `releases/latest`:
-# release-please creates the release well before its files are attached.
+# `metri-v<version>` (its TAG_RE) and carries `release.json`, and an APK release
+# also `metri-<version>.apk` and `metri-<version>.apk.sha256`. Never
+# `releases/latest`: release-please creates the release well before its files
+# are attached.
 
 set -euo pipefail
 
 TAG_RE='^metri-v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$'
 
-# The profile release-apk.yml builds: an APK on the `beta` channel.
-EAS_PROFILE=preview
+# Android only for now. The fingerprint, the build and the update all take this
+# platform, so iOS is a second value here (and its own files), not a rewrite.
+PLATFORM=android
 
-# Coupled to release-apk.yml's `run-name`: how a dispatched run names its tag.
-RELEASE_APK_TITLE='Release APK'
+# The profile release.yml builds (an APK) and the channel it listens on, which
+# is the channel an OTA release publishes to.
+EAS_PROFILE=preview
+EAS_CHANNEL=beta
 
 NOTIFY_URL=https://metri.info/api/releases/notify
-
-# jq: `missing` is the list of files a release (a GitHub API release object)
-# still lacks. An asset mid-upload is not `uploaded`, so it counts as missing.
-JQ_MISSING='def missing:
-  (.tag_name | sub("^metri-v"; "")) as $v
-  | ["metri-\($v).apk", "metri-\($v).apk.sha256", "release.json"]
-    - [.assets[] | select(.state == "uploaded") | .name];'
 
 # jq: the expo.dev page of an EAS build object. Current eas-cli calls the
 # project `app`, older ones `project`; $owner and $slug (app.json) cover both.
@@ -72,9 +70,6 @@ annotate() {
 }
 
 # Fails the step with an annotation that names the problem on the run page.
-# For a defect only (a call that fails, an answer that cannot be read): a red
-# run emails the owner, and a state that holds until someone acts would do so
-# on every 15-minute check. resolve.sh's `stuck` is the green way to say one.
 fail() {
   annotate error "$*"
   say "**Failed:** $*"
@@ -86,4 +81,49 @@ fail() {
 read_tag() {
   [[ ${TAG:-} =~ $TAG_RE ]] || fail "'${TAG:-}' is not a release tag (metri-v<version>)."
   VERSION=${BASH_REMATCH[1]}
+}
+
+# Sets RELEASE_JSON to a release's release.json, or to nothing when it has
+# none (an APK release before its files are attached). $1 is the GitHub
+# release object. A global, not printed: `fail` in a $(…) would only end the
+# subshell, its annotation swallowed with the output.
+read_release_json() {
+  local id
+  RELEASE_JSON=
+  id=$(jq -r '[.assets[] | select(.name == "release.json" and .state == "uploaded")][0].id // empty' <<<"$1")
+  [ -n "$id" ] || return 0
+  RELEASE_JSON=$(gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$id") ||
+    fail "Cannot read the release.json of \`$(jq -r .tag_name <<<"$1")\`."
+}
+
+# Sets APK_RELEASE to the release.json of the newest release before VERSION
+# (by version number; drafts never count) whose release.json describes an APK
+# it carries: `kind` "apk", or no `kind` (every release before OTA releases),
+# and its `metri-<version>.apk` uploaded. With $1, only one whose
+# runtimeVersion is $1. Empty when there is none: the first release ever, or a
+# runtime no APK release has. A release without release.json is passed over,
+# and so is an OTA release (it names its APK release instead).
+find_apk_release() {
+  local runtime=${1:-} releases tag
+  APK_RELEASE=
+  releases=$(gh api --paginate "repos/$REPO/releases?per_page=100" --jq '.[]') ||
+    fail "Cannot list the releases of $REPO."
+  while IFS= read -r tag; do
+    read_release_json "$(jq -c --arg tag "$tag" 'select(.tag_name == $tag)' <<<"$releases")"
+    if jq -e --arg tag "$tag" --arg runtime "$runtime" '
+        (.kind // "apk") == "apk" and .tag == $tag
+        and .apk == "metri-\($tag | ltrimstr("metri-v")).apk"
+        and ($runtime == "" or .runtimeVersion == $runtime)' <<<"$RELEASE_JSON" >/dev/null 2>&1; then
+      APK_RELEASE=$RELEASE_JSON
+      return 0
+    fi
+  done < <(jq -rs --arg re "$TAG_RE" --arg version "$VERSION" '
+    def number: split("-")[0] | split(".") | map(tonumber);
+    [.[] | select((.draft | not) and (.tag_name | test($re)))
+      | (.tag_name | ltrimstr("metri-v")) as $v
+      | select(($v | number) < ($version | number))
+      | select(["release.json", "metri-\($v).apk"]
+          - [.assets[] | select(.state == "uploaded") | .name] == [])
+      | {tag: .tag_name, n: ($v | number)}]
+    | sort_by(.n) | reverse | .[].tag' <<<"$releases")
 }

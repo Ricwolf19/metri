@@ -1,100 +1,47 @@
 name: Release finish
+run-name: Release finish ${{ inputs.tag }}
 
-# Attaches each release's APK once EAS has built it: the half of the release
-# that waits, by checking back instead of holding a runner. release-apk.yml
-# only queues the build, because Expo's queue once outlasted a 90-minute job
-# (metri-v1.25.0 shipped with no files and no webhook while EAS finished the
-# build anyway). A release is complete only once this has attached its files.
-#
-# Every 15 minutes the scan job (no installs, a GitHub API call) lists the
-# newest five `metri-v*` releases missing any of `metri-<version>.apk`,
-# `metri-<version>.apk.sha256` or `release.json`, and ends there when none is.
-# For each one that is, the attach job takes the newest EAS `preview` build of
-# that tag's exact commit and version and acts on its status:
-#   finished             → write the three files, upload them, notify metri.info
-#   new/queued/building  → note "waiting" and succeed; the next check retries
-#   no build at all      → dispatch release-apk.yml for the tag, once (and only
-#                          30 minutes after publishing, so the release-please
-#                          run that cut the release queues its own first)
-#   errored, cancelled,  → a warning with the build's state and link, and how
-#   expired, or that       to rebuild (dispatch release-apk.yml with the tag),
-#   dispatch left no       and the run SUCCEEDS. Never rebuilt here: a build
-#   build                  that keeps failing would loop every 15 minutes
-# A run fails only on a defect: a gh or eas call that fails, an answer that
-# cannot be read, a failed upload. A stuck release is a state that holds until
-# someone acts, and failing every check on it sent up to 96 failure emails a
-# day (owner's call, 2026-12-01: notify only once it all succeeded, which is
-# the webhook after the upload); the run page's warnings show it instead.
-# The logic lives in scripts/release/ (resolve.sh explains each case), so it
-# runs by hand too: DRY_RUN=1 uploads, dispatches and notifies nothing.
-#
-# workflow_dispatch with a tag checks only that tag, and re-attaches its
-# newest build even if the release has its files: how a rebuilt APK replaces
-# the old one (dispatch release-apk.yml, wait for its build, then this).
+# The manual way out for a release whose run in release.yml did publish but
+# could not finish: its wait on EAS ran out (the build finished later), or its
+# upload or the metri.info webhook failed. It never builds or publishes; it
+# re-attaches what the run left, then notifies metri.info:
+#   APK release → the tag's newest EAS build, once finished: the APK, its
+#                 .sha256 and release.json again
+#   OTA release → release.json again (its release.json says so)
+# A build still running, errored, cancelled or expired, or a release that has
+# neither a build nor an OTA release.json, fails with the way out: dispatch
+# release.yml with the tag (it decides, publishes and attaches in one run).
+# The logic is scripts/release/resolve.sh, so it runs by hand too.
 on:
-  schedule:
-    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       tag:
-        description: Re-attach this tag's newest build even if it has its files (e.g. metri-v1.25.0). Empty checks the newest releases.
+        description: Release tag to finish (e.g. metri-v1.27.0).
         type: string
-        required: false
+        required: true
 
-# Nothing by default; each job asks for what it uses.
+# Nothing by default; the job asks for what it uses.
 permissions: {}
 
 jobs:
-  scan:
-    name: Find releases missing files
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      tags: ${{ steps.scan.outputs.tags }}
-    # The tag reaches scripts through the environment only — never interpolated
-    # into a `run:` body, where a crafted dispatch input would become shell.
-    env:
-      TAG: ${{ inputs.tag }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: scripts/release
-          persist-credentials: false
-
-      - name: Scan the newest releases
-        id: scan
-        run: bash scripts/release/scan.sh
-
-  attach:
-    name: Attach ${{ matrix.tag }}
-    needs: scan
-    if: ${{ needs.scan.outputs.tags != '' && needs.scan.outputs.tags != '[]' }}
+  finish:
+    name: Finish ${{ inputs.tag }}
     runs-on: ubuntu-latest
     # Download and upload a ~120 MB APK; nothing here waits on EAS.
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        tag: ${{ fromJSON(needs.scan.outputs.tags) }}
-    # Two checks never upload the same tag at once. Its own group, never
-    # release-apk.yml's: GitHub cancels a PENDING job when a newer one joins
-    # its group, so a check sharing it could cancel the release-apk.yml run it
-    # had just dispatched, and that run left no build. resolve.sh waits while
-    # a release-apk.yml run of the tag is under way instead.
+    # release.yml's group: a re-attach dispatched while the release run still
+    # waits on EAS runs after it, never beside it.
     concurrency:
-      group: release-finish-${{ matrix.tag }}
+      group: release-${{ inputs.tag }}
       cancel-in-progress: false
     permissions:
       contents: write # upload the files to the release
-      actions: write # dispatch release-apk.yml for a release with no build
+    # The tag reaches scripts through the environment only — never interpolated
+    # into a `run:` body, where a crafted dispatch input would become shell.
     # GH_TOKEN can write to the repo here, so it goes only to the steps that
     # call `gh`: never to the npm install of eas-cli and its dependencies.
     env:
-      TAG: ${{ matrix.tag }}
-      FORCE: ${{ inputs.tag && '1' || '0' }}
+      TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -127,39 +74,26 @@ jobs:
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
 
-      # `action` is attach, wait, queue, done or stuck. Stuck (a rebuild only a
-      # person can start) leaves a warning and the summary and runs nothing.
-      - name: Find the tag's build
+      - name: Find what to attach
         id: resolve
         if: ${{ steps.guard.outputs.skip != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/release/resolve.sh
 
-      # workflow_dispatch is the one GITHUB_TOKEN event that does start a
-      # workflow, hence `actions: write`. Once per tag: resolve.sh answers
-      # `queue` only when release-apk.yml was never dispatched for it, and the
-      # next check finds the build queued.
-      - name: Queue the build
-        if: ${{ steps.resolve.outputs.action == 'queue' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh workflow run release-apk.yml --repo "$GITHUB_REPOSITORY" \
-            --ref "$GITHUB_REF_NAME" -f tag="$TAG"
-          echo "Dispatched release-apk.yml for \`$TAG\`." >> "$GITHUB_STEP_SUMMARY"
-
       - name: Attach to the tagged release
-        if: ${{ steps.resolve.outputs.action == 'attach' }}
+        if: ${{ steps.guard.outputs.skip != 'true' }}
         env:
+          KIND: ${{ steps.resolve.outputs.kind }}
           BUILD: ${{ steps.resolve.outputs.build }}
+          RUNTIME: ${{ steps.resolve.outputs.runtime }}
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/release/attach.sh
 
-      # The APK is public by now: a failed notify only delays the site, so it
-      # never fails the release (notify.sh says so in the summary).
+      # The release is public by now: a failed notify only delays the site, so
+      # it never fails the run (notify.sh says so in the summary).
       - name: Notify metri.info
-        if: ${{ steps.resolve.outputs.action == 'attach' }}
+        if: ${{ steps.guard.outputs.skip != 'true' }}
         continue-on-error: true
         env:
           SECRET: ${{ secrets.METRI_RELEASE_WEBHOOK_SECRET }}

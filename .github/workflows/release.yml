@@ -1,0 +1,195 @@
+name: Release
+run-name: Release ${{ inputs.tag }}
+
+# Ships one release in ONE run: an APK or an OTA update, decided by the
+# runtime fingerprint (owner's call, 2026-12-02; the contract is shared with
+# metri.info). The tag's Android fingerprint is compared with the
+# runtimeVersion of the newest earlier APK release (its release.json):
+#   different, or none → APK: EAS builds it and this job WAITS for the build,
+#                        then attaches `metri-<version>.apk`, its `.sha256` and
+#                        release.json (kind "apk")
+#   the same           → OTA: `eas update` on the beta channel, then
+#                        release.json alone (kind "ota", `apkTag` naming the
+#                        APK release whose APK takes the update)
+# and then notifies metri.info. That tagged release is the ONLY download
+# source. The logic lives in scripts/release/, one script per step.
+#
+# Two triggers on purpose:
+#   workflow_call     — invoked by release-please.yml when a release is cut,
+#                       with the new tag. A `release: published` trigger would
+#                       NOT work: that release is created with GITHUB_TOKEN,
+#                       and GitHub does not fire workflows from token-generated
+#                       events.
+#   workflow_dispatch — manual button: the whole release again for an existing
+#                       tag (e.g. `metri-v1.27.0`), to rebuild an APK whose
+#                       build errored, or publish an update whose publish
+#                       failed. It replaces the files the release has. To only
+#                       re-attach what a run left (its wait ran out, its upload
+#                       or webhook failed), dispatch release-finish.yml.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to ship.
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to ship again (e.g. metri-v1.27.0).
+        type: string
+        required: true
+
+jobs:
+  release:
+    name: Release ${{ inputs.tag }} (Android)
+    runs-on: ubuntu-latest
+    # The APK path holds the runner while EAS builds: 1.25.0's build took about
+    # two hours in Expo's queue, and an earlier 90-minute cap cancelled the job
+    # mid-wait, leaving the release with no files. GitHub's own cap is 360. A
+    # wait that still runs out is finished by release-finish.yml.
+    timeout-minutes: 330
+    # One run per tag at a time, shared with release-finish.yml: two uploads of
+    # one tag never overlap, and a re-attach dispatched while this waits on EAS
+    # runs after it. Never cancelled: a cancelled wait leaves the release
+    # without its files. Per tag, not one group for every release: GitHub
+    # cancels a PENDING run when a newer one joins its group.
+    concurrency:
+      group: release-${{ inputs.tag }}
+      cancel-in-progress: false
+    # Uploads the files to the release. The token reaches only the steps that
+    # call `gh` (decide, attach): never the install, the fingerprint or eas-cli,
+    # which run third-party code.
+    permissions:
+      contents: write
+    # The tag reaches scripts through the environment only — never interpolated
+    # into a `run:` body, where a crafted dispatch input would become shell.
+    # EXPO_PUBLIC_AUTH_URL pins the API origin wherever the app config is
+    # evaluated: this runner sets no NODE_ENV, and app.config.ts must resolve
+    # the same `extra.apiUrl` here as on the EAS builder (eas.json sets the
+    # same env) — the first beta APK shipped pointing at the emulator's
+    # localhost because these contexts disagreed. The fingerprint skips that
+    # section either way (fingerprint.config.js).
+    env:
+      TAG: ${{ inputs.tag }}
+      EXPO_PUBLIC_AUTH_URL: https://metri.info
+    steps:
+      # The scripts come from this workflow's own commit, so they always match
+      # the steps calling them (a dispatch of an older tag would otherwise run
+      # that tag's). They are kept OUTSIDE the workspace: EAS uploads the
+      # checkout, untracked files included, and nothing else may land in it.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/release
+          persist-credentials: false
+          path: release-scripts
+      - name: Keep the release scripts out of the upload
+        run: |
+          mv release-scripts/scripts/release "$RUNNER_TEMP/release-scripts"
+          rm -rf release-scripts
+          echo "SCRIPTS=$RUNNER_TEMP/release-scripts" >> "$GITHUB_ENV"
+
+      # Building the tagged commit (not whatever main is now) is what makes the
+      # APK or the update, its version and its runtimeVersion describe the
+      # release they are attached to. No credentials left in .git/config: this
+      # job's token can write, and the install and EAS run third-party code.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Guard EXPO_TOKEN
+        id: guard
+        # Through env, never interpolated into the script body.
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "EXPO_TOKEN not set — skipping the release." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The fingerprint hashes the native modules node_modules links, so it
+      # needs the tag's install, and eas-cli bundles from it.
+      - uses: ./.github/actions/setup-repo
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        with:
+          cache: true
+
+      - name: Fingerprint the tag
+        id: fingerprint
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        run: bash "$SCRIPTS/fingerprint.sh"
+
+      - name: APK or OTA
+        id: decide
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        env:
+          FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$SCRIPTS/decide.sh"
+
+      - name: Setup EAS
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      # APK: the `preview` profile builds an APK on the `beta` channel, the
+      # channel an OTA release publishes to, so a fresh sideload keeps
+      # receiving updates. The profile name is EAS's scaffolding convention and
+      # stays; the channel is what the binary listens on. The `production`
+      # profile builds an AAB, which can only go to Play Store.
+      - name: Build the APK (waits for EAS) or publish the update
+        id: publish
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        env:
+          KIND: ${{ steps.decide.outputs.kind }}
+          FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+        run: bash "$SCRIPTS/publish.sh"
+
+      - name: Attach to the tagged release
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        env:
+          KIND: ${{ steps.decide.outputs.kind }}
+          BUILD: ${{ steps.publish.outputs.build }}
+          RUNTIME: ${{ steps.publish.outputs.runtime }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$SCRIPTS/attach.sh"
+
+      # The release is public by now: a failed notify only delays the site, so
+      # it never fails the release (notify.sh says so in the summary).
+      - name: Notify metri.info
+        if: ${{ steps.guard.outputs.skip != 'true' }}
+        continue-on-error: true
+        env:
+          SECRET: ${{ secrets.METRI_RELEASE_WEBHOOK_SECRET }}
+        run: bash "$SCRIPTS/notify.sh"
+
+      # Without sourcemaps every OTA stack trace arrives minified (a build
+      # uploads its own on EAS). Org/project come from the Sentry plugin config
+      # in app.json; skips cleanly until the SENTRY_AUTH_TOKEN secret exists,
+      # and never fails the release.
+      - name: Upload OTA sourcemaps to Sentry
+        if: ${{ steps.guard.outputs.skip != 'true' && steps.decide.outputs.kind == 'ota' }}
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then
+            echo "SENTRY_AUTH_TOKEN not set — skipping sourcemap upload."
+            exit 0
+          fi
+          bunx sentry-expo-upload-sourcemaps dist
+
+      # A run cancelled mid-wait (its timeout, or by hand) leaves EAS building
+      # and the release without its files.
+      - name: Say how to finish the release
+        if: ${{ cancelled() }}
+        run: |
+          {
+            echo "### \`$TAG\` was cancelled before it had its files"
+            echo "If EAS goes on to finish the build, dispatch release-finish.yml with \`$TAG\` to attach it."
+            echo "If nothing was built or published, dispatch release.yml with \`$TAG\`."
+          } >> "$GITHUB_STEP_SUMMARY"

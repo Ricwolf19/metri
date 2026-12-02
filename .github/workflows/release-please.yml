@@ -4,10 +4,6 @@ on:
   push:
     branches: [main]
 
-concurrency:
-  group: release-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
-
 permissions:
   contents: write
   pull-requests: write
@@ -16,6 +12,13 @@ jobs:
   release-please:
     name: Release PR / tag
     runs-on: ubuntu-latest
+    # On this job, not the workflow: a workflow-level group would also hold
+    # the release job below, which can wait hours on EAS, and keep every push
+    # to main from updating the release PR until it ended. The release job has
+    # its own group, per tag (release.yml).
+    concurrency:
+      group: release-please-${{ github.ref }}
+      cancel-in-progress: false
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
@@ -27,19 +30,19 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Ships the sideloadable APK the website links for download. The AAB build
-  # that used to live here was dropped: it can only go to Play Store, and
-  # nothing consumed it. Re-add it as a separate job when the store listing is
-  # ready.
+  # Ships the release the website links for download: a sideloadable APK, or
+  # an OTA update when the native layer has not changed since the last APK
+  # (release.yml decides by the runtime fingerprint, builds or publishes, and
+  # attaches the files in the same run). The AAB build that used to live here
+  # was dropped: it can only go to Play Store, and nothing consumed it. Re-add
+  # it as a separate job when the store listing is ready.
   #
-  # The tag is passed so the APK is built from the tagged commit. This only
-  # queues the EAS build; release-finish.yml attaches it to that release as
-  # versioned assets once EAS has finished it (see release-apk.yml).
-  apk:
-    name: Release APK
+  # The tag is passed so the release is built from the tagged commit.
+  release:
+    name: Release
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created == 'true' }}
-    uses: ./.github/workflows/release-apk.yml
+    uses: ./.github/workflows/release.yml
     with:
       tag: ${{ needs.release-please.outputs.tag_name }}
     secrets: inherit
