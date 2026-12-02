@@ -43,6 +43,15 @@ const NOUNS: Record<string, Noun> = {
   rod: noun('barra', true),
   egg: noun('huevo', false),
   'egg white': noun('clara', true),
+  // Whole phrases a word-by-word reading gets wrong ("egg roll" is no "pan de huevo").
+  'egg roll': noun('rollo primavera', false, 'rollos primavera'),
+  'pizza roll': noun('rollito de pizza', false, 'rollitos de pizza'),
+  'chicken fry': noun('tira de pollo', true, 'tiras de pollo'),
+  'bagel chip': noun('chip de bagel', false, 'chips de bagel'),
+  'cracker chip': noun('chip de galleta', false, 'chips de galleta'),
+  'sandwich thin': noun('pan delgado para sándwich', false, 'panes delgados para sándwich'),
+  'serving packet': noun('sobre de una porción', false, 'sobres de una porción'),
+  'half circle': noun('medio círculo', false, 'medios círculos'),
   frankfurter: noun('salchicha', true),
   oyster: noun('ostión', false, 'ostiones'),
   sundae: noun('sundae', false),
@@ -292,6 +301,24 @@ const QUALIFIERS: Record<string, string | null> = {
   crumbled: 'desmoronado',
   crushed: 'triturado',
   pieces: 'en trozos',
+  'pieces or slices': 'en trozos o rebanadas',
+  'pieces or chips': 'en trozos',
+  strips: 'en tiras',
+  'strips or slices': 'en tiras o rebanadas',
+  sections: 'en gajos',
+  kernels: 'en granos',
+  'whole kernels': 'en granos enteros',
+  flowerets: 'en floretes',
+  sprigs: 'en ramitas',
+  leaves: 'en hojas',
+  'oyster crackers': 'galletas ostioneras',
+  chips: null,
+  'large chips': null,
+  'mini chips': null,
+  nuggets: null,
+  'bite size': 'tamaño bocado',
+  'very thin': 'muy delgada',
+  'thin/small': 'delgada o chica',
   chunks: 'en trozos',
   halves: 'en mitades',
   whole: 'entero',
@@ -358,7 +385,7 @@ const measureEs = (text: string): string =>
   text
     .replace(/\babout\b/gi, 'unas')
     .replace(/\bapprox\.?/gi, 'aprox.')
-    .replace(/\s*\bdiameter\b|\s*\bdia\b/gi, ' de diámetro')
+    .replace(/\s*\bdiameter\b|\s*\bdia\b\.?/gi, ' de diámetro')
     .replace(/\blong\b/gi, 'de largo')
     .replace(/\bsquare\b/gi, 'en cuadro')
     .replace(/\bor\b/gi, 'o')
@@ -391,6 +418,30 @@ const longest = <T>(table: Record<string, T>, words: string[]): [T, number] | nu
   return null;
 };
 
+/** The longest measure at the start of `words`, a plural read as its singular ("egg rolls"). */
+const longestNoun = (words: string[]): [Noun, number] | null => {
+  for (let n = Math.min(3, words.length); n > 0; n--) {
+    const phrase = words.slice(0, n);
+    const key = [...phrase.slice(0, -1), singularOf(phrase[n - 1])].join(' ');
+    const first = [singularOf(phrase[0]), ...phrase.slice(1)].join(' ');
+    if (Object.hasOwn(NOUNS, key)) return [NOUNS[key], n];
+    if (Object.hasOwn(NOUNS, first)) return [NOUNS[first], n];
+  }
+  return null;
+};
+
+/** Invariable size words: "mini", "jumbo", and the ones that are a phrase ("de desayuno"). */
+const INVARIABLE = /^(de|para|tipo|tamaño|sin|con) |^(mini|jumbo|baby|cambray|light)$/;
+
+/** A size word agreeing in number with many of a measure: "grande" → "grandes", "regular" → "regulares". */
+const pluralAdjective = (word: string): string => {
+  if (INVARIABLE.test(word)) return word;
+  if (/[aeo]$/.test(word)) return `${word}s`;
+  if (/és$/.test(word)) return `${word.slice(0, -2)}eses`;
+  if (/[lr]$/.test(word)) return `${word}es`;
+  return word;
+};
+
 const tokenize = (head: string): Token[] | null => {
   const words = head.toLowerCase().replace(/\//g, ' / ').split(/\s+/).filter(Boolean);
   const out: Token[] = [];
@@ -401,7 +452,8 @@ const tokenize = (head: string): Token[] | null => {
     if (/^\d+(\.\d+)?$/.test(rest[0])) {
       const unit = longest(NOUNS, rest.slice(1));
       if (unit) {
-        out.push({ kind: 'measure', value: `${rest[0]} ${unit[0].many}` });
+        const one = Number(rest[0]) === 1;
+        out.push({ kind: 'measure', value: `${rest[0]} ${one ? unit[0].one : unit[0].many}` });
         i += 1 + unit[1];
         continue;
       }
@@ -420,7 +472,7 @@ const tokenize = (head: string): Token[] | null => {
     // The longer phrase wins; on a tie a word with more after it is a size ("half circle"), and
     // the last word is the measure ("1 half").
     const a = longest(ADJECTIVES, rest);
-    const n = longest(NOUNS, [singularOf(rest[0]), ...rest.slice(1)]);
+    const n = longestNoun(rest);
     const isAdj = a && (!n || a[1] > n[1] || (a[1] === n[1] && i + a[1] < words.length));
     if (isAdj) {
       out.push({ kind: 'adj', value: a[0] });
@@ -453,7 +505,8 @@ const headEs = (head: string, many: boolean): string | null => {
       return;
     }
     if (t.kind === 'adj') {
-      const word = main.f ? t.value.f : t.value.m;
+      const one = main.f ? t.value.f : t.value.m;
+      const word = many ? pluralAdjective(one) : one;
       if (join && groups.length) groups[groups.length - 1] += `${join}${word}`;
       else groups.push(word);
     } else if (t.kind === 'noun' && t.value !== main) {
@@ -497,8 +550,31 @@ export const portionEs = (description: string): string | null => {
   return out;
 };
 
+/** Kitchen measures: the words after one say what is in it ("1 cup slices"). */
+const VOLUMES = new Set(['cup', 'tablespoon', 'tbsp', 'teaspoon', 'tsp']);
+
+/** A qualifier that is only size words ("small", "extra large"), none the qualifiers table reads. */
+const isSizeOnly = (text: string): boolean => {
+  const key = text.toLowerCase().trim();
+  if (!key || Object.hasOwn(QUALIFIERS, key)) return false;
+  const tokens = tokenize(key);
+  return !!tokens?.length && tokens.every((t) => t.kind === 'adj' || t.kind === 'or');
+};
+
 const translate = (description: string): string | null => {
-  const m = AMOUNT.exec(description.trim());
+  const trimmed = description.trim();
+  // "5 oz package" is one package of 5 oz, not five.
+  const sized = /^\d+(?:\.\d+)?\s+(?:fl oz|oz|lb|ml|g)\s+(\S+)/i.exec(trimmed);
+  if (sized && Object.hasOwn(NOUNS, singularOf(sized[1].toLowerCase()))) {
+    return translate(`1 ${trimmed}`);
+  }
+  // "1 tsp or 1 packet": two measures, each read on its own.
+  const either = /^(\d.*?) or (\d.*)$/.exec(trimmed);
+  if (either && !trimmed.includes('(')) {
+    const [a, b] = [translate(either[1]), translate(either[2])];
+    return a && b ? `${a} o ${b}` : null;
+  }
+  const m = AMOUNT.exec(trimmed);
   if (!m) return null;
   const [, amount, rest] = m;
   const many = isPlural(amount);
@@ -508,8 +584,23 @@ const translate = (description: string): string | null => {
     parens.push(inner);
     return ' ';
   });
-  const [first, ...quals] = bare.split(',').map((s) => s.trim());
-  let head = first;
+  let [head, ...quals] = bare.split(',').map((s) => s.trim());
+  // "1 cup slices", "1 cup pieces": what follows a kitchen measure is about the food in it.
+  const words = head.split(/\s+/);
+  if (
+    words.length > 1 &&
+    !/^\d/.test(words[1]) &&
+    VOLUMES.has(singularOf(words[0].toLowerCase()))
+  ) {
+    quals.unshift(words.slice(1).join(' '));
+    head = words[0];
+  }
+  // "1 fruit, small", "1 drink, small (16 fl oz)": a size after the comma sizes the measure.
+  quals = quals.filter((q) => {
+    if (!isSizeOnly(q)) return true;
+    head = `${q} ${head}`;
+    return false;
+  });
   let lead = headEs(head, many);
   // "1 cup sliced", "1 cup penne": a qualifier written without its comma.
   const last = head.lastIndexOf(' ');

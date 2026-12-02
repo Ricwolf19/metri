@@ -62,6 +62,45 @@ describe('portionEs', () => {
     expect(portionEs('1 fl oz (no ice)')).toBe('1 fl oz (sin hielo)');
   });
 
+  // Each of these read wrong in Spanish before the 2026-12-02 pass ("1 pan de huevo" for an egg
+  // roll, "1 rebanada de taza" for a cup of slices, "1 pieza, pieza chica" for a small fruit).
+  it('reads a whole phrase that word by word would mean something else', () => {
+    expect(portionEs('1 egg roll')).toBe('1 rollo primavera');
+    expect(portionEs('2 egg rolls')).toBe('2 rollos primavera');
+    expect(portionEs('1 miniature egg roll')).toBe('1 rollo primavera mini');
+    expect(portionEs('1 chicken fry')).toBe('1 tira de pollo');
+    expect(portionEs('1 pizza roll')).toBe('1 rollito de pizza');
+    expect(portionEs('1 half circle')).toBe('1 medio círculo');
+  });
+
+  it('reads the words after a kitchen measure as the food in it', () => {
+    expect(portionEs('1 cup slices')).toBe('1 taza, en rebanadas');
+    expect(portionEs('1/2 cup pieces')).toBe('1/2 taza, en trozos');
+    expect(portionEs('1 cup strips or slices')).toBe('1 taza, en tiras o rebanadas');
+    expect(portionEs('1 cup, chips')).toBe('1 taza');
+  });
+
+  it('sizes the measure with a size written after the comma', () => {
+    expect(portionEs('1 fruit, small')).toBe('1 pieza chica');
+    expect(portionEs('1 drink, small (16 fl oz)')).toBe('1 bebida chica (16 fl oz)');
+    expect(portionEs('1 ear, medium (6-3/4" to 7-1/2" long)')).toBe(
+      '1 elote mediano (6-3/4" a 7-1/2" de largo)',
+    );
+    expect(portionEs('1 slice, thin')).toBe('1 rebanada, delgada');
+  });
+
+  it('makes the size words agree with many of a measure', () => {
+    expect(portionEs('10 small')).toBe('10 piezas chicas');
+    expect(portionEs('2 large eggs')).toBe('2 huevos grandes');
+    expect(portionEs('10 rings, medium (2-3" dia)')).toBe('10 aros medianos (2-3" de diámetro)');
+  });
+
+  it('reads a weight before a measure as one measure of that weight, and two measures apart', () => {
+    expect(portionEs('5 oz package')).toBe('1 paquete de 5 oz');
+    expect(portionEs('1 tsp or 1 packet')).toBe('1 cucharadita o 1 sobre');
+    expect(portionEs('1 head small (4" dia.)')).toBe('1 cabeza chica (4" de diámetro)');
+  });
+
   // A half-English portion is worse than none: the build drops it.
   it('refuses a description with a word it does not know', () => {
     expect(portionEs('1 oz yields')).toBeNull();
