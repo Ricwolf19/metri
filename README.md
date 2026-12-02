@@ -25,6 +25,10 @@
   <a href="https://github.com/Ricwolf19/metri/issues/new">Report a bug</a>
 </p>
 
+<p align="center">
+  <sub><strong>English</strong> · <a href="./README.es.md">Español</a></sub>
+</p>
+
 ---
 
 metri plans, logs and reads your training, with or without a connection. Everything lives in a
