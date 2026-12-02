@@ -161,7 +161,9 @@ const FRACTIONS: Record<string, string> = {
 /**
  * SR Legacy writes an amount as a number and a modifier ("0.5", "cup, chopped"). A whole number
  * stays, a kitchen fraction becomes one ("1/2 cup"), anything else is no household portion (null):
- * a description never carries a decimal point, which reads as a thousands mark in Mexico.
+ * a description is stored text, so a decimal in it could not follow the lifter's number format
+ * (where a point groups thousands, "1.234,5", "1.5 cups" misreads), and a kitchen measure is said
+ * as a fraction anyway.
  */
 export const srPortionText = (amount: number, modifier: string): string | null => {
   const n = Number.isInteger(amount) ? String(amount) : FRACTIONS[String(amount)];

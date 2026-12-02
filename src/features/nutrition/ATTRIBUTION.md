@@ -64,7 +64,8 @@ builds it. Changes made for metri, and nothing else:
 
 - Kept: products sold in Mexico (OFF lists them there, or their code carries
   GS1 Mexico's prefix, 750) with a valid EAN-13, EAN-8, UPC-A or UPC-E code, a
-  name, and energy, protein, carbohydrate and fat per 100 g or 100 ml.
+  name and its energy per 100 g or 100 ml. 536 of them lack a macro (protein,
+  carbohydrate or fat) and only prefill a new food; the rest log as they are.
 - Left out: products whose numbers cannot be right — over 900 kcal or 105 g of
   macros per 100 g, or energy their macros cannot make (4 kcal per gram of
   protein and carbohydrate, 2.4 for polyols, 9 for fat, 7 for alcohol, ±40 %).

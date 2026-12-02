@@ -6,7 +6,7 @@
  * names in parentheses stays as USDA wrote it, and no brand is ever added.
  *
  * The build (`scripts/build-foods.ts`) refuses a name that uses a word in `AVOID`, and
- * `glossary.test.ts` holds every shipped name to it, so a later batch cannot drift into another
+ * `transform.test.ts` holds every shipped name to it, so a later batch cannot drift into another
  * country's Spanish.
  *
  * How a name is written:

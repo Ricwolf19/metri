@@ -37,9 +37,9 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   it), so the web's `SYNC_TABLES` must carry it BEFORE sync runs again.
 - Repo delete sites for synced tables must call `recordDeletion` right after the hard delete.
 - **Local-only tables** (not in `SYNC_TABLES`): `calculation_history` and `exercise_notes` by
-  design, and — local only FOR NOW, added while sync is paused (2026-12-02) — the diary's
-  shortcuts `food_favorites`, `saved_meals`, `saved_meal_items`, `recipes` and `recipe_items`
-  (`src/features/nutrition/AGENTS.md`). Their deletes record no tombstone (`recordDeletion` takes
+  design, and — local only FOR NOW, added while sync is paused (2026-12-02) — a package's
+  `food_barcodes` and the diary's shortcuts `food_favorites`, `saved_meals`, `saved_meal_items`,
+  `recipes` and `recipe_items` (`src/features/nutrition/AGENTS.md`). Their deletes record no tombstone (`recordDeletion` takes
   a `SyncTable` only); the export files carry them. Syncing them later is a new synced table like
   any (web-first, `lib/sync/contract.ts`). Until then a recipe's own food, a `custom_foods` row,
   syncs as a plain own food without its recipe.
