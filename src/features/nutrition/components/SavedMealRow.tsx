@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { CheckIcon, ChevronRightIcon, PlusIcon } from '@/components/icons';
-import { CARD_SLICE } from '@/components/ui';
+import { cardSlice } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -24,14 +24,6 @@ type Props = {
   index: number;
   count: number;
 };
-
-/** Row `index` of `count` as a slice of one card, as `FoodRow` draws its rows. */
-const slice = (index: number, count: number): string =>
-  [
-    `border-x ${CARD_SLICE}`,
-    index === 0 ? 'rounded-t-card border-t pt-1' : '',
-    index === count - 1 ? 'rounded-b-card border-b pb-1' : '',
-  ].join(' ');
 
 /**
  * A saved meal in the add sheet's My foods: its name, how many foods and their calories (with
@@ -64,7 +56,7 @@ export const SavedMealRow = ({
   const logLabel = t('savedMeal.logA11y', { name, meal: mealName });
 
   return (
-    <View className={slice(index, count)}>
+    <View className={cardSlice(index, count)}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"

@@ -7,7 +7,7 @@ import {
   PlusIcon,
   StarIcon,
 } from '@/components/icons';
-import { CARD_SLICE } from '@/components/ui';
+import { cardSlice } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -36,15 +36,6 @@ type Props = {
   index: number;
   count: number;
 };
-
-/** Row `index` of `count` as one slice of a card (`CARD_SLICE`, so the rows sit exactly where a
- * `Card` would put them): the first rounds the top, the last the bottom. */
-const slice = (index: number, count: number): string =>
-  [
-    `border-x ${CARD_SLICE}`,
-    index === 0 ? 'rounded-t-card border-t pt-1' : '',
-    index === count - 1 ? 'rounded-b-card border-b pb-1' : '',
-  ].join(' ');
 
 /**
  * One food in the add sheet, as a food diary lists one: its name with the variant in
@@ -77,7 +68,7 @@ export const FoodRow = ({
   const cycleLabel = t('foodLog.otherAmount');
 
   return (
-    <View className={slice(index, count)}>
+    <View className={cardSlice(index, count)}>
       <Pressable
         onPress={onOpen}
         accessibilityRole="button"

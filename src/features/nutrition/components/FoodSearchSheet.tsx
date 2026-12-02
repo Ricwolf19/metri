@@ -7,7 +7,7 @@ import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
 import { ChevronRightIcon, XIcon } from '@/components/icons';
 import {
   Button,
-  CARD_SLICE,
+  cardSlice,
   EmptyState,
   Input,
   Sheet,
@@ -87,13 +87,6 @@ const Body = ({
   return <SearchList userId={userId} exclude={exclude ?? null} onPick={setPicked} />;
 };
 
-const slice = (index: number, count: number): string =>
-  [
-    `border-x ${CARD_SLICE}`,
-    index === 0 ? 'rounded-t-card border-t pt-1' : '',
-    index === count - 1 ? 'rounded-b-card border-b pb-1' : '',
-  ].join(' ');
-
 const SearchList = ({
   userId,
   exclude,
@@ -155,7 +148,7 @@ const SearchList = ({
           const amount = serving ? servingText(serving, t) : '';
           const kcal = serving ? t('foodLog.kcal', { n: scale(item, serving.grams).kcal }) : '';
           return (
-            <View className={slice(index, rows.length)}>
+            <View className={cardSlice(index, rows.length)}>
               <Pressable
                 onPress={() => onPick(item)}
                 accessibilityRole="button"

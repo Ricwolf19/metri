@@ -18,6 +18,18 @@ const FILL = { raised: 'bg-ink-800', sunken: 'bg-ink-850' } as const;
  */
 export const CARD_SLICE = `${EDGE} ${FILL.raised} px-5`;
 
+/**
+ * Row `index` of `count` as one slice of a card (`CARD_SLICE`, so the rows sit exactly where a
+ * `Card` would put them): the first rounds the top, the last the bottom, each with a sliver of
+ * padding at the card's own edge.
+ */
+export const cardSlice = (index: number, count: number): string =>
+  [
+    `border-x ${CARD_SLICE}`,
+    index === 0 ? 'rounded-t-card border-t pt-1' : '',
+    index === count - 1 ? 'rounded-b-card border-b pb-1' : '',
+  ].join(' ');
+
 /** A surface — the standard raised container on the ink background. */
 export const Card = ({
   padded = true,
