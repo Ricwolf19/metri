@@ -411,7 +411,9 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   libs (`react-native-reorderable-list`, `sql.js`, `react-native-body-highlighter` and
   `react-native-qrcode-svg` — both draw on the `react-native-svg` already bundled — `victory-native`
   on the bundled Skia, `@shopify/flash-list` v2, `fflate`) ship over OTA. Dev-only tools (`jest-expo`,
-  Testing Library, `expo-atlas`) never reach the app.
+  Testing Library, `expo-atlas`) never reach the app. Nobody picks: each release is an APK or an
+  OTA update by its fingerprint (CI decides), and OTA updates ship only with a release, never on
+  a push to main.
   Why Skia and the markdown renderer sit in `trustedDependencies`: `.github/AGENTS.md`.
 - The APK ships arm ABIs only (`expo-build-properties` → `buildArchs`) with R8 minification on;
   resource shrinking stays OFF (it cannot see `res/raw` sounds or images resolved by name). R8
