@@ -218,6 +218,43 @@ describe('FoodDetailSheet', () => {
       expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 100, ...scale(RICE, 100) });
     });
 
+    // A switch rounds: 100 g as 30 g servings is "3.33", and back in grams that read 99.9 g, the
+    // entry dirty though nothing was changed.
+    it('keeps its exact grams through a switch of units and back', async () => {
+      mockOwn = [
+        {
+          id: 'own-1',
+          userId: 'u-1',
+          name: 'Licuado',
+          kcal: 60,
+          proteinG: 5,
+          carbsG: 8,
+          fatG: 1,
+          fiberG: 0,
+          servingG: 30,
+          createdAt: new Date(0),
+          updatedAt: new Date(0),
+        },
+      ];
+      const own = { kcal: 60, proteinG: 5, carbsG: 8, fatG: 1, fiberG: 0 };
+      await open({
+        kind: 'entry',
+        entry: entry({ foodId: 'own-1', name: 'Licuado', grams: 100, ...scale(own, 100) }),
+      });
+      await fireEvent.press(screen.getByRole('button', { name: 'Servings (30 g)' }));
+      expect(amountField().props.value).toBe('3.33');
+      // While the rounded amount stands, it is the same 100 g: nothing to save.
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+      await fireEvent.press(screen.getByRole('button', { name: 'Grams' }));
+      expect(amountField().props.value).toBe('100');
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+      // A number typed is the lifter's: it reads as typed.
+      await fireEvent.press(screen.getByRole('button', { name: 'Servings (30 g)' }));
+      await fireEvent.changeText(amountField(), '2');
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 60, ...scale(own, 60) });
+    });
+
     // Its own food deleted, an entry still rescales from what it logged.
     it('rescales from its own snapshot once the food behind it is gone', async () => {
       await open({ kind: 'entry', entry: entry({ foodId: 'deleted-own', name: 'Licuado' }) });

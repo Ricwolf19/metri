@@ -155,7 +155,13 @@ const DetailForm = ({
         ? (servingG ?? 100)
         : (portions[Number(unit.slice(1))]?.grams ?? null);
 
+  // The grams a unit switch wrote its amount from. A switch rounds (100 g as 30 g servings is
+  // "3.33"), so while that amount stands untouched it means these grams exactly: switching back
+  // gives 100 g, not 99.9, and the form stays clean.
+  const [exact, setExact] = useState<{ unit: UnitKey; amount: string; grams: number } | null>(null);
+
   const toGrams = (v: Draft): number | null => {
+    if (exact && exact.unit === v.unit && exact.amount === v.amount) return exact.grams;
     const per = unitGrams(v.unit);
     return gramsFor(parseDecimal(v.amount), per == null ? 'g' : 'serving', per ?? 100);
   };
@@ -214,10 +220,9 @@ const DetailForm = ({
     const per = unitGrams(next);
     form.setValue('unit', next, { shouldDirty: true });
     if (g != null) {
-      form.setValue('amount', String(per == null ? g : trimFloat(g / per, 2)), {
-        shouldDirty: true,
-        shouldValidate: true,
-      });
+      const text = String(per == null ? g : trimFloat(g / per, 2));
+      setExact({ unit: next, amount: text, grams: g });
+      form.setValue('amount', text, { shouldDirty: true, shouldValidate: true });
     }
   };
 
