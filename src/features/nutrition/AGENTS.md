@@ -27,7 +27,8 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   energy, and a nutrients table of Total / Goal / ±). The sections below the fold mount through
   `Deferred` in that order (`src/test/screens/nutrition.test.tsx` holds it). The judged number is the week's average over LOGGED days (an
   unlogged day is unknown, not zero: it draws no bar and joins no average or goal — the table's
-  goal is the daily target times the days logged), and the reports' percents add up to 100
+  goal is the daily target times the days logged; a day after today is PLANNED, not eaten, and
+  reads as unlogged whatever was copied onto it, `weekReport`'s `today`), and the reports' percents add up to 100
   (`percentages`, largest remainder). Fiber's goal is 14 g per 1,000 kcal of the target (the
   DRI's adequate intake), the phase setting none. No red, no "failed" states on food: over or
   under is said in words or signed, never coloured. **Water** is its own table, `water_logs`
@@ -85,14 +86,17 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   call 2026-12-02, after FatSecret). Home's meal buttons and the "Log food" shortcut open the same
   `FoodLogger` as the `/food/add` screen. Top to bottom: the meal it goes to (▾ switches it), the
   search (`useDebounced`, 150 ms; `searchFoods` puts the name that IS the query first, then names
-  starting with it, then a later word starting with it, the lifter's own foods first in a tier; a
+  starting with it as whole words ("Agua tónica" for "agua"), then names starting with it inside
+  a longer word ("Aguacate"), then a later word starting with it, the lifter's own foods first in
+  a tier; a
   plural reads as its singular — "huevos" finds "Huevo", "tamales" "Tamal" — and a catalogue food
   also answers by its name in the OTHER language, after every match in the app's and by whole
   words only, so "egg" finds the eggs in Spanish and "pan" never brings "Spanish rice"),
   the quick-action tiles (Scan barcode, Describe your meal, Quick add, New food, Meal ideas — ONE
   `actions` list, built in `FoodLogger`, three to a row; a search with no result offers New food
-  and Quick add), then History (the favorites first, each with a star, then `recentFoodIds` at
-  the amount last logged, a food once) | Search (A to Z until a word is typed; typing on History
+  and Quick add), then History (the favorites first, each with a star, then `recentFoods` at
+  the amount last logged, a food once — a LIVE read, `recentEntriesQuery`, so what a row's + just
+  logged shows at once) | Search (A to Z until a word is typed; typing on History
   moves to Search) | My foods, with a chip row under the tabs for the lifter's Foods, saved Meals
   and Recipes (2026-12-02: the three tabs stay three, uncluttered — a fourth and fifth segment
   would not fit "Mis alimentos" — and favorites lead the tab the sheet opens on, so they need no
@@ -105,7 +109,9 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
 - **The food detail** (`FoodDetailSheet`, full height, over the search or over the diary) is one
   food or one logged entry: the amount in servings, household portions (a `Select` listing them
   when the food has any, the serving left out when a portion weighs as much) or grams
-  (`gramsFor`; switching the unit keeps the grams), Add or Save, `MacroStats` with each share of
+  (`gramsFor`; switching the unit keeps the grams EXACTLY: the rounded amount a switch writes,
+  "3.33" servings, stands for the grams it came from until it is edited, so 100 g switched there
+  and back is 100 g and the entry stays unchanged), Add or Save, `MacroStats` with each share of
   its target, and the `NutritionLabel` (also on the knowledge base's `/food/[id]`, its amount
   chips the same servings): kcal with kJ (× 4.184), protein, carbohydrates with fiber and sugars
   under them, fat with its saturated fat, and sodium (mg), for the amount and per 100 g — the
@@ -136,9 +142,12 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   (`measureOf` reads a portion's words). Ranking over the search's own: the phrase named in
   order, then the name that IS the words ("Egg, whole" for "eggs"), a dish last unless a join
   was said, then as eaten (a cooked twin over its raw one unless "crudo"/"raw"/"dry" was said);
-  plurals are stemmed. Nothing is guessed silently: words that find no food are `unmatched`
-  ("Not found", "Search for it"), a match on part of the words (the food's end of the phrase:
-  first in Spanish, last in English) or a guessed amount carries a note in words. A draft's row
+  plurals are stemmed, and a word matches a name's WHOLE word or its plural, never the start of a
+  longer one ("agua" is not "Aguacate", "té" not "Tempeh"). Nothing is guessed silently: words
+  that find no food are `unmatched` ("Not found", "Search for it"), a match on part of the words
+  (the food's end of the phrase: first in Spanish, last in English), a top match whose name (in
+  either language) holds no word said whole ("sal" finding "Salsa", `holdsWords`) or a guessed
+  amount carries a note in words. A draft's row
   picks another food (`FoodMatchSheet`: its match and alternatives first, a search on its words)
   or changes its amount in `FoodDetailSheet` ("Use this amount", `confirmLabel`). "Add N foods"
   is a `create` form (one write per press) and writes the matched drafts in ONE transaction
@@ -161,8 +170,11 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   serving's grams, and NEVER fills what the photo does not show or cannot place (one number
   under two headings, "<1 g", a value no label prints). It returns saturated fat, sugars and
   sodium too, which the form has no field for yet. Read values fill the form with a "From the
-  label" `PrefillTag` per field until it is edited, and the card says what was read, what was
-  not, and a per-serving or per-ml basis; nothing saves until Save. R8 breakage would only show
+  label" `SourceTag` (`@/components/ui`) per field until it is edited, and the card says what was
+  read, what was not, and a per-serving or per-ml basis — and, when no column heading was read and
+  nothing else told the basis (a lone column, its heading cut off), that the numbers were TAKEN as
+  per 100 g, to check (`basisAssumed`). One heading read over two columns takes the number under
+  it by position, never the first in the row; nothing saves until Save. R8 breakage would only show
   in a release build: smoke-test a scan (camera and gallery) on an EAS preview APK after a bump.
 
 ## Scanning a barcode
@@ -217,7 +229,8 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   date and `water_ml` alone imports) — READ forgivingly (English or Spanish headers and meal words, `,` or `;`, decimal commas, RFC
   4180 quotes, a BOM; lookups are Maps, so a cell reading `constructor` finds nothing) and WRITTEN
   strictly (comma, CRLF, the English header, dot decimals, a BOM so spreadsheets read accents).
-  Every row is untrusted: a real day not after today, a known meal, a name of at most 120
+  Every row is untrusted: a real day no later than a copy may land (`copyBounds`, a month ahead:
+  one's own planned days come back from their export), a known meal, a name of at most 120
   characters, finite numbers under `LIMIT`; a bad row is named by its spreadsheet row number
   (blank lines count, a quoted line break does not) and never sinks the rest. The confirm — new
   entries, their days, what is skipped, the lifter's own foods it adds, the unreadable rows as
@@ -246,20 +259,27 @@ delete of theirs records a tombstone — `src/features/sync/AGENTS.md`); every r
 - **Copy** an entry (its detail), a meal (its ⋯, or a long press on its name) or a whole day
   ("Copy this day to other days", under the meals) to any days picked on a month grid
   (`CopyDaysSheet`, `copy-days.ts`: a year back to a month ahead, the day after the source picked
-  to start with, the source day never a target; a pick is a filled disc, the source a ring).
+  to start with when it is in that span, the source day never a target; a pick is a filled disc,
+  the source a ring). Copying AHEAD is planning (owner's call, 2026-12-02), and the rest of the tab
+  agrees: the day stepper walks as far ahead as a copy lands (a day ahead titled by its date,
+  Today the reset), the reports and the streak read a day after today as planned, not eaten, and
+  the food import reads those days back.
   Each lands in its own meal as a NEW entry (`copyEntries`: fresh id, stamped now, its snapshot
   as it was, the source's order kept) in one transaction; the copies land out of sight, so a
   toast says where (`useCopyToDays`). An empty meal whose day before had that meal offers it in
   one tap ("Same as yesterday", or "Same as <date>" on a past day), spoken, since it lands right
   there.
 - **Favorites**: the star in a food's detail (a catalogue slug or an own food's id, one per user
-  and food); the starred foods lead History. A star on a food that is gone shows nothing.
+  and food); the starred foods lead History. Deleting an own food takes its star with it
+  (`deleteCustomFood`); a star on a food that is gone anyway shows nothing.
 - **Saved meals**: a logged meal's ⋯ → Save as a meal (its name to start with, every food at
   its logged amount, snapshotted like a `food_logs` row so a quick add and a deleted own food
   survive). My foods → Meals lists them; the + logs every food as its own entry (as a meal idea
   does) and the row opens `/food/saved/[id]` — name, amounts, foods dropped or added
   (`FoodLinesCard`, `FoodSearchSheet`, `food-lines.ts`: an amount rescales from the line's own
-  snapshot), all buffered until Save, and "Add to <meal>" logging what it shows.
+  snapshot), all buffered until Save, and "Add to <meal>" logging what it shows, once per press
+  (`useOnePress`). Every write to a saved meal or a recipe checks its owner (`updateSavedMeal`,
+  `deleteSavedMeal`, `writeRecipe`): another lifter's id, or a food of theirs, is never touched.
 - **Recipes** (`/food/recipe/[id]`, `new` for one): a name, the servings the pot makes, its
   cooked weight when weighed, and its ingredients at raw weights from the catalogue and the
   lifter's own foods. A recipe is LOGGED THROUGH ONE OF THE LIFTER'S OWN FOODS (`recipes.foodId`),
@@ -300,8 +320,9 @@ delete of theirs records a tombstone — `src/features/sync/AGENTS.md`); every r
   are READ against the phase's (`targetGaps`, signed, never coloured), not forced to them. The
   rounding moves the day a little, so the day's own total is the key number (in the accent) and
   the copy names the target it was fitted to ("Adjusted to your 2,350 kcal"), never claims to be
-  it; what is shown is what gets logged, and a meal opened from a fitted plan (`plan` param)
-  takes the same factor. Without a phase a plan is the example as written and says so, with the
+  it; what is shown is what gets logged — the day's meals in ONE transaction (`addMealsEntries`),
+  and "Log this day" and a meal's "Log meal" once per press (`useOnePress`: a double tap wrote
+  twice) — and a meal opened from a fitted plan (`plan` param) takes the same factor. Without a phase a plan is the example as written and says so, with the
   way into a phase. A meal idea on its own is never fitted: it has no day to fit. The knowledge
   base's food pages are GENERATED from the catalogue
   (`food-docs.ts`, one per `FoodCategory`, in the nutrition section after the web's guides) and
