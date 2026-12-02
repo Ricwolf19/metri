@@ -25,6 +25,11 @@ jest.mock('expo-router', () => ({
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 jest.mock('@/db/useLiveQuery', () => ({ useLiveQuery: () => ({ data: [], updatedAt: 1 }) }));
 jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
+// A new food carries no barcode here (`food-new-code.test.tsx` covers the scanned code).
+jest.mock('@/features/nutrition/barcode.repo', () => ({
+  foodCodesQuery: () => 'codes',
+  createFoodWithCode: jest.fn(),
+}));
 const mockToast = { success: jest.fn(), error: jest.fn(), info: jest.fn() };
 jest.mock('@/components/ui', () => ({
   ...jest.requireActual<object>('@/components/ui'),
