@@ -13,7 +13,12 @@
  * - Keep USDA's comma structure, the food first and its variants after the first comma: the app
  *   shows "Taco, tortilla de maíz, res, queso" as "Taco (tortilla de maíz, res, queso)".
  * - Drop "NFS" (not further specified): "Tortilla, NFS" → "Tortilla". "NS as to X" becomes
- *   "X sin especificar" only where the X still tells foods apart.
+ *   "X sin especificar" only where the X still tells foods apart; "NS as to fat type" after "fat
+ *   added" is just "con grasa".
+ * - USDA's bookkeeping is no part of a name: "potatoes reported separately", "from raw" (the
+ *   default: a dish cooked from the raw food) and "starch item" are left out or said plainly.
+ * - A state agrees with the food, never "de congelado" / "de fresco" / "de seco": "Pizza de queso,
+ *   congelada", "Papa fresca, hervida", "Frijoles negros de olla", "Lentejas, cocidas".
  * - Sentence case, adjectives agreeing with the food ("Pechuga de pollo, horneada").
  * - Numbers, percentages and sizes stay as written ("Leche semidescremada (2%)", "6 pulgadas").
  */
@@ -31,6 +36,8 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['sweet potato, yam', 'camote'],
   ['green beans, string beans', 'ejotes'],
   ['peas, green peas', 'chícharos'],
+  ['collards', 'berza'],
+  ['dark-green leafy (vegetables)', 'hojas verdes'],
   ['zucchini, summer squash', 'calabacita'],
   ['winter squash, pumpkin', 'calabaza'],
   ['beet', 'betabel'],
@@ -56,6 +63,7 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['raisins', 'pasas'],
   // Legumes, nuts and seeds
   ['beans', 'frijoles'],
+  ['beans from dried', 'frijoles de olla'],
   ['refried beans', 'frijoles refritos'],
   ['black / pinto / kidney beans', 'frijoles negros / pintos / rojos'],
   ['lima beans', 'frijoles lima'],
@@ -84,10 +92,15 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['lamb', 'cordero'],
   ['goat', 'chivo'],
   ['shrimp', 'camarón'],
+  ['whiting', 'merluza (a pescadilla, in Mexico, is a fried fish turnover)'],
+  ['scallops', 'callos de hacha'],
+  ['veal', 'ternera (Mexico says it for veal; beef is res)'],
+  ['barbecue', 'BBQ'],
+  ['meatless chicken / bacon / meatball', 'pollo / tocino vegetariano, albóndiga vegetariana'],
   ['crab', 'jaiba'],
   ['oyster', 'ostión'],
   ['egg, egg white, egg yolk', 'huevo, clara de huevo, yema de huevo'],
-  ['scrambled / fried / hard-boiled egg', 'huevo revuelto / estrellado / cocido'],
+  ['scrambled / fried / hard-boiled egg', 'huevo revuelto / estrellado (frito) / cocido'],
   // Dairy
   ['milk, whole', 'leche entera'],
   ['milk, reduced fat (2%) / low fat (1%)', 'leche semidescremada (2%) / light (1%)'],
@@ -104,10 +117,13 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['lard', 'manteca de cerdo'],
   ['ice cream', 'helado'],
   ['milk shake', 'malteada'],
-  ['smoothie', 'licuado'],
+  ['smoothie, licuado or batido', 'licuado'],
+  ['non-dairy (smoothie)', 'con leche vegetal'],
+  ['eggnog', 'rompope'],
   // Grains, bakery and sweets
   ['bread, white bread, whole wheat bread', 'pan, pan blanco, pan integral'],
-  ['roll, bun', 'bollo, pan para hamburguesa'],
+  ['roll', 'panecillo'],
+  ['bun (sandwich, hamburger, hot dog)', 'pan ("en pan blanco"), pan para hamburguesa / hot dog'],
   ['Mexican roll, bolillo', 'bolillo'],
   ['sweet bread, pan dulce', 'pan dulce'],
   ['tortilla, corn / flour', 'tortilla de maíz / de harina'],
@@ -115,7 +131,13 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['potato chips', 'papas fritas de bolsa'],
   ['French fries', 'papas a la francesa'],
   ['popcorn', 'palomitas de maíz'],
-  ['pancakes', 'hot cakes'],
+  ['pancakes', 'hot cakes (one: hot cake)'],
+  ['Chinese pancake', 'crepa china'],
+  ['biscuit', 'bísquet'],
+  ['potato patty / potato pancake', 'tortita de papa / tortita de papa rallada'],
+  ['masa harina', 'masa de maíz'],
+  ['powdered sugar', 'azúcar glass'],
+  ['agave syrup', 'miel de agave'],
   ['French toast', 'pan francés'],
   ['cookie', 'galleta'],
   ['cracker', 'galleta salada'],
@@ -132,6 +154,7 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['torta (Mexican sandwich on a roll)', 'torta'],
   ['hamburger, burger', 'hamburguesa'],
   ['stew', 'guisado'],
+  ['casserole', 'guiso al horno'],
   ['soup', 'sopa'],
   ['broth', 'caldo'],
   ['tamale', 'tamal'],
@@ -152,7 +175,8 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['breaded, coated', 'empanizado'],
   ['battered', 'capeado'],
   ['canned / frozen / dried', 'enlatado / congelado / seco'],
-  ['from fresh / frozen / canned', 'de fresco / de congelado / de lata'],
+  ['from fresh / frozen / canned', 'fresco / congelado (agreeing) / de lata'],
+  ['from pre-cooked', 'precocido (agreeing)'],
   ['fat added / no added fat', 'con grasa / sin grasa añadida'],
   ['made with oil / butter / margarine', 'hecho con aceite / mantequilla / margarina'],
   ['skin eaten / skin not eaten', 'con piel / sin piel'],
@@ -162,6 +186,7 @@ export const GLOSSARY: readonly (readonly [en: string, es: string])[] = [
   ['sugar free, unsweetened / sweetened', 'sin azúcar, sin endulzar / endulzado'],
   ['diet', 'de dieta'],
   ['restaurant / fast food', 'de restaurante / de comida rápida'],
+  ['school, school cafeteria', 'de comedor escolar'],
   ['home recipe, homemade', 'casero'],
   ['Mexican style', 'estilo mexicano'],
 ];
@@ -225,7 +250,48 @@ export const AVOID: readonly (readonly [word: string, use: string])[] = [
   ['queque', 'pastel / panqué'],
   ['ketchup', 'cátsup'],
   ['torrija', 'pan francés'],
+  // Added in the 2026-12-02 Latin American pass.
+  ['bollo', 'panecillo / pan (para hamburguesa, para hot dog)'],
+  ['bollos', 'panecillos'],
+  ['pescadilla', 'merluza (in Mexico a pescadilla is a fried fish turnover)'],
+  ['pescadillas', 'merluza'],
+  ['batido', 'licuado / malteada (the drink)'],
+  ['batidos', 'licuados / malteadas'],
+  ['desnatada', 'descremada'],
+  ['desnatado', 'descremado'],
+  ['semidesnatada', 'semidescremada'],
+  ['soja', 'soya'],
+  ['sesamo', 'ajonjolí'],
+  ['panqueque', 'hot cake'],
+  ['panqueques', 'hot cakes'],
+  ['batata', 'camote'],
+  ['batatas', 'camotes'],
+  ['boniato', 'camote'],
+  ['damasco', 'chabacano'],
+  ['zapallo', 'calabaza'],
+  ['zapallito', 'calabacita'],
+  ['guineo', 'plátano'],
+  ['caraota', 'frijol'],
+  ['caraotas', 'frijoles'],
+  ['vainitas', 'ejotes'],
+  ['pimenton', 'paprika'],
+  ['crispetas', 'palomitas'],
+  ['calabacines', 'calabacitas'],
+  ['pomelos', 'toronjas'],
+  ['albaricoques', 'chabacanos'],
+  ['remolachas', 'betabeles'],
+  ['magdalenas', 'panqués / muffins'],
+  ['tartas', 'pasteles / pays'],
+  ['bocadillos', 'sándwiches / tortas'],
 ];
 
-/** Phrases Mexico does say that hold an `AVOID` word: the tomatillo, and the dessert. */
-export const ALLOW: readonly string[] = ['tomate verde', 'tomates verdes', 'banana split'];
+/**
+ * Phrases Mexico does say that hold an `AVOID` word (folded): the tomatillo, the dessert, and
+ * "batido" as a participle (beaten egg), not the drink.
+ */
+export const ALLOW: readonly string[] = [
+  'tomate verde',
+  'tomates verdes',
+  'banana split',
+  'huevo batido',
+];
