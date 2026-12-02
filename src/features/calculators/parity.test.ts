@@ -44,7 +44,7 @@ describe("the calculators against metri.info's", () => {
     expect(macrosConfig.compute(base, fmt, KG)?.noteKey).toBeUndefined();
     const lean = macrosConfig.compute({ ...base, bodyFat: 15 }, fmt, KG);
     expect(lean?.noteKey).toBe('calc.macrosLeanBasis');
-    expect(lean?.noteVars).toEqual({ perKg: 2.2 });
+    expect(lean?.noteVars).toEqual({ rate: '2.2', unit: 'kg' });
     // 120 kg on 800 kcal: protein and fat alone pass the calories.
     expect(macrosConfig.compute({ ...base, calories: 800, weight: 120 }, fmt, KG)?.noteKey).toBe(
       'calc.macrosCarbsExhausted',

@@ -1,9 +1,12 @@
+import type { Units } from '@/lib/storage';
+
 import {
   ACTIVITY_METS,
   type ActivityLevel,
   type BmrFormula,
   type Goal,
   type Sex,
+  KG_PER_LB,
   bmr,
   calorieDeficit,
   caloriesBurned,
@@ -25,6 +28,10 @@ import {
 } from '../_shared';
 import { weightIn } from '../measures';
 import type { CalcConfig, FieldCondition } from '../types';
+
+/** Protein per unit of lean mass, in the unit the lifter weighs in: 2.2 g/kg is 1.0 g/lb. */
+const leanProteinRate = (unit: Units): number =>
+  unit === 'lb' ? PROTEIN_PER_KG_LEAN * KG_PER_LB : PROTEIN_PER_KG_LEAN;
 
 /** Katch-McArdle works from lean mass alone, so sex and age drop out. */
 const KATCH_SKIPS: FieldCondition = {
@@ -201,7 +208,7 @@ export const macrosConfig: CalcConfig = {
       default: 0,
     },
   ],
-  compute: (v, fmt) => {
+  compute: (v, fmt, { body }) => {
     const cals = num(v, 'calories');
     if (cals <= 0) return null;
     const t = macroTargets({
@@ -221,7 +228,10 @@ export const macrosConfig: CalcConfig = {
         : t.basis === 'lean'
           ? 'calc.macrosLeanBasis'
           : undefined,
-      noteVars: t.basis === 'lean' ? { perKg: PROTEIN_PER_KG_LEAN } : undefined,
+      noteVars:
+        t.basis === 'lean'
+          ? { rate: fmt(leanProteinRate(body), { decimals: 1 }), unit: body }
+          : undefined,
       rows: [
         { labelKey: 'calc.result.protein', value: `${fmt(m.protein)} g` },
         { labelKey: 'calc.result.carbs', value: `${fmt(m.carbs)} g` },

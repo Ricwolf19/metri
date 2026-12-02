@@ -1726,7 +1726,7 @@ export const en = {
   'calc.hint.caloriesTdee': 'Your daily maintenance calories (TDEE).',
   'calc.hint.caloriesTdeeLink': 'Find yours with the TDEE calculator.',
   'calc.macrosLeanBasis':
-    'Protein is scaled to your lean mass ({perKg} g/kg), not your bodyweight.',
+    'Protein is scaled to your lean mass ({rate} g/{unit}), not your bodyweight.',
   'calc.macrosCarbsExhausted':
     'Protein and fat alone already use up these calories. Raise calories or lower the targets.',
   'calc.result.oneRm': 'Estimated 1RM',

@@ -160,8 +160,9 @@ type CalcResult = {
   primaryUnit?: string;
   rows?: ResultRow[];
   noteKey?: TranslationKey;
-  /** Numbers the note names, written in the lifter's style. */
-  noteVars?: Record<string, number>;
+  /** What the note names: a number is written in the lifter's style by `t`; a string (a
+   * rate `fmt` wrote to a fixed precision, a unit) goes in as it is. */
+  noteVars?: Record<string, string | number>;
   chart?: CalcChart;
 } | null;
 

@@ -1750,7 +1750,7 @@ export const es: Record<TranslationKey, string> = {
   'calc.hint.caloriesTdee': 'Tus calorías diarias de mantenimiento (TDEE).',
   'calc.hint.caloriesTdeeLink': 'Calcúlalas con la calculadora de TDEE.',
   'calc.macrosLeanBasis':
-    'La proteína se calcula con tu masa magra ({perKg} g/kg), no con tu peso.',
+    'La proteína se calcula con tu masa magra ({rate} g/{unit}), no con tu peso.',
   'calc.macrosCarbsExhausted':
     'La proteína y la grasa ya agotan estas calorías. Sube las calorías o baja los objetivos.',
   'calc.result.oneRm': '1RM estimado',

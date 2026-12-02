@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
+import { interpolate } from '@/i18n/interpolate';
+import type { NumberStyle } from '@/lib/number-format';
 
 import { calcFormat } from './_shared';
 import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './configs/body';
@@ -254,5 +256,38 @@ describe('a result in the lifter’s unit', () => {
   it('keeps water in litres: the water card logs ml', () => {
     const result = water.compute(initialCalcValues(water, null, LB), fmt, LB);
     expect(result?.primaryUnit).toBe('L');
+  });
+
+  // The lean-basis note said "(2.2 g/kg)" to a lifter weighing in pounds.
+  describe('the protein rate on lean mass', () => {
+    const leanNote = (units: CalcUnits, style: NumberStyle, dict: Record<string, string>) => {
+      const values = { ...initialCalcValues(macrosConfig, null, units), bodyFat: 15 };
+      const result = macrosConfig.compute(values, calcFormat(style), units);
+      expect(result?.noteKey).toBe('calc.macrosLeanBasis');
+      return interpolate(dict['calc.macrosLeanBasis'], result?.noteVars, style);
+    };
+
+    it('writes g/kg in kg', () => {
+      expect(leanNote(KG, 'comma-point', en)).toBe(
+        'Protein is scaled to your lean mass (2.2 g/kg), not your bodyweight.',
+      );
+      expect(leanNote(KG, 'point-comma', es)).toBe(
+        'La proteína se calcula con tu masa magra (2,2 g/kg), no con tu peso.',
+      );
+    });
+
+    it('writes the same rate per pound in lb: 2.2 g/kg is 1.0 g/lb', () => {
+      expect(leanNote(LB, 'comma-point', en)).toBe(
+        'Protein is scaled to your lean mass (1.0 g/lb), not your bodyweight.',
+      );
+      expect(leanNote(LB, 'point-comma', es)).toBe(
+        'La proteína se calcula con tu masa magra (1,0 g/lb), no con tu peso.',
+      );
+    });
+
+    it('follows the body unit, not the gym', () => {
+      expect(leanNote({ body: 'lb', equipment: 'kg' }, 'comma-point', en)).toContain('1.0 g/lb');
+      expect(leanNote({ body: 'kg', equipment: 'lb' }, 'comma-point', en)).toContain('2.2 g/kg');
+    });
   });
 });
