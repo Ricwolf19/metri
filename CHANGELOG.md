@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.27.0](https://github.com/Ricwolf19/metri/compare/metri-v1.26.0...metri-v1.27.0) (2026-12-02)
+
+
+### Features
+
+* **release:** offer an update once as a popup ([e026da3](https://github.com/Ricwolf19/metri/commit/e026da337c4e2f93c90e7662ae2096d44c958925))
+
+
+### Bug Fixes
+
+* **release:** open the download page, never the apk ([2f2c4a6](https://github.com/Ricwolf19/metri/commit/2f2c4a627a6f79b9af32ee2d8e064266df1205f5))
+
 ## [1.26.0](https://github.com/Ricwolf19/metri/compare/metri-v1.25.0...metri-v1.26.0) (2026-12-02)
 
 
