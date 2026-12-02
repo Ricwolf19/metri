@@ -43,13 +43,9 @@ export const OptionSheet = <T extends string>({
   }, [visible]);
 
   return (
-    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS}>
+    // The field's name heads the sheet, beside its X: it stays in view as the list scrolls.
+    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS} title={label}>
       <ScrollArea inSheet ref={listRef}>
-        {label ? (
-          <Text className="mb-1 px-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-            {label}
-          </Text>
-        ) : null}
         {items.map((item) => {
           const active = item.value === value;
           return (

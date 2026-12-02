@@ -110,7 +110,7 @@ export const TagPicker = ({ label, sections, value, onChange, hint, doneLabel }:
 
       {hint ? <Text className="mt-1.5 text-xs text-ink-400">{hint}</Text> : null}
 
-      <Sheet visible={open} onClose={() => setOpen(false)} snapPoints={PICKER_STOPS}>
+      <Sheet visible={open} onClose={() => setOpen(false)} snapPoints={PICKER_STOPS} title={label}>
         <ScrollArea inSheet ref={listRef}>
           {sections.map((section) => (
             <View

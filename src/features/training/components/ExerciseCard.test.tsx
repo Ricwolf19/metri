@@ -23,12 +23,27 @@ jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
 // starts a timer at load that keeps the Jest worker alive after the run.
 jest.mock('@/lib/telemetry', () => ({ captureError: jest.fn() }));
 // The sheets' surface (a Modal driven by gestures and the keyboard) is not
-// under test, only what they hold: each renders its children while visible.
-jest.mock('@/components/ui/Sheet', () => ({
-  PICKER_STOPS: [],
-  Sheet: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
-    visible ? children : null,
-}));
+// under test, only what they hold: each renders its title (the header's) and
+// its children while visible.
+jest.mock('@/components/ui/Sheet', () => {
+  const { createElement, Fragment } = jest.requireActual<typeof import('react')>('react');
+  const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+  return {
+    PICKER_STOPS: [],
+    Sheet: ({
+      visible,
+      title,
+      children,
+    }: {
+      visible: boolean;
+      title?: string;
+      children: React.ReactNode;
+    }) =>
+      visible
+        ? createElement(Fragment, null, title ? createElement(Text, null, title) : null, children)
+        : null,
+  };
+});
 jest.mock('@/components/ui/SheetForm', () => ({
   SheetForm: ({ children }: { children: React.ReactNode }) => children,
 }));
