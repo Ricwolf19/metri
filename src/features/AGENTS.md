@@ -1,0 +1,97 @@
+# Smaller feature modules (`src/features/`)
+
+Read with the root `AGENTS.md`. The larger features keep an `AGENTS.md` of their own (the root's
+index lists them); these modules are each too small for one.
+
+## The widget (`widget/`)
+
+- **The widget** (Android only, `features/widget/`) draws a snapshot built by `computeWidgetSnapshot`
+  — the workout in progress (from the notification's MMKV record) or the split up next
+  (`nextPendingSplit`, the Train tab's rule), six months of finished sessions, the current week
+  Monday-first in the adherence colours (`dayVisual`, hex resolved from `THEME_VARS`) — with
+  its copy resolved through `tFor(resolveLocale())`, since a headless render has no provider.
+  It refreshes on mount, foreground and BACKGROUND (`useWidgetSync`). "Mark today" shows only
+  while today is unmarked and no workout is open, and the headless handler re-checks both: a
+  stale render must never overwrite a rest or missed day.
+
+## App-icon shortcuts (`quick-actions/`)
+
+- **App-icon shortcuts** (`features/quick-actions/`, `expo-quick-actions`): Train (the Train tab —
+  the one Start, and a session under way reopens from there), Check-in, Log food, Progress photo.
+  `useQuickActions` lives in the TABS layout (the navigator is up and a lifter exists; the root
+  layout would navigate before either) and sets them only for an onboarded user, clearing them
+  otherwise; titles come from the dictionaries and are re-set on a language change. A delivered
+  action routes by its id through our own table (`quickActionHref`), never by a payload href, and
+  the cold-start action is consumed once. Ids are kept by the OS between launches: never rename one.
+  Android draws the launcher icon on each (per-action icons need `androidIcons` in the plugin). A tab
+  shortcut is switched to, never pushed (`isTabHref`): over a nested screen `dismissTo(href)`, on
+  the tabs `navigate(href)` — a push from a screen stacked over the tabs mounted a second `(tabs)`
+  tree.
+
+## The phone-calendar mirror (`calendar/`)
+
+- **The phone-calendar mirror** (`features/calendar/`, `sync.ts` the only module importing
+  `expo-calendar`) is OPT-IN (`settings.calendarSync`, its switch on the notifications screen,
+  outside the master switch — it is not a notification). It writes the ACTIVE enrollment's
+  planned training days for the next `WEEKS_AHEAD` (4) weeks into a calendar metri creates for
+  itself ("metri"; on Android a LOCAL-account calendar so no Google account syncs it), as
+  ALL-DAY events with no alarms (owner's call, 2026-12-01: the training-time reminder whose hour
+  it borrowed is gone, and a training day is a day). `allDayBounds` writes them the way each
+  platform stores one: Android's provider keeps all-day events on UTC midnights (it snaps any
+  other start to the UTC midnight before it, a day early east of Greenwich), iOS reads the local
+  day. The pure `planSessions` assumes the plan keeps pace (this calendar week is the cursor's
+  program week, each later one the next, rolling into the next phase) and the sync re-runs as the
+  cursor really moves: `useCalendarSync` in the tabs layout on mount, on foreground and whenever
+  the enrollment row changes. It DIFFS against what it wrote (`settings.calendarState`: the
+  calendar id + each event's id and `date|all-day|title` key — the timed `date|minute|title` keys
+  older builds wrote never match, so the first sync deletes those upcoming events and writes their
+  days again all-day, never twice), keeps past events, and runs one reconcile at a time. It never reads
+  another calendar's events — `getCalendars` only finds its own again after a reinstall. Turning
+  it off deletes metri's calendar and everything in it. A refused permission is an answer: the
+  switch stays off and says where access is granted.
+
+## The privacy lock (`app-lock/`)
+
+- **The privacy lock** (`features/app-lock/`, `lock.ts` the only module importing
+  `expo-local-authentication`) is optional per section — progress photos (every `/progress*`
+  route: the timeline, a check-in, the viewer, the camera, compare and share) and the
+  profile/settings screen — chosen in settings
+  (`PrivacyLockCard`); either switch flips only after a successful authentication, and on only
+  when the phone has a screen lock at all. `<LockGate section>` wraps the screen: locked, it draws a
+  SOLID surface and mounts NOTHING of the screen (no photo is read behind it), asks the OS once
+  on arrival and offers Unlock after a cancel, and Back always works. The unlock is IN MEMORY:
+  one success opens every locked section until the app goes to the background (never on iOS's
+  'inactive', never during the prompt itself — Android's PIN screen is another activity), and a
+  process start begins locked. A system screen metri opens over a private section (the photo pickers, the camera permission dialog, the share sheet) goes through `keepUnlockedWhile`: Android reports it as
+  going to the background, and the relock unmounted the very screen waiting for the answer. Only
+  the two booleans are stored; biometrics and PINs never reach
+  metri. A phone whose screen lock was removed opens (removing one takes the old PIN, and a lock
+  nothing can satisfy would shut the owner out).
+
+## The release check (`release/`)
+
+- **Release check** (`features/release/`, accounts only): once a day `useAppUpdate` fetches
+  metri.info `/api/latest-version`, validates it (`parseLatestRelease`) and caches it in MMKV; a
+  failure is silent. "Newer" is not "download an APK": `updateKind` sends a same-`runtimeVersion`
+  release through OTA (stage, then "Restart to update") and only a runtime change to the APK. Each
+  newer version gets ONE local notification (master switch + existing permission, never prompts;
+  an OTA version is announced only once staged, so the tap lands on a card). Release emails are an
+  account toggle mirrored by `pushProfile` (`releaseEmails`, server default on). Local users never
+  fetch — they get the installed version and the language-aware web download link only.
+  `features/release/ota.ts` is the only caller of expo-updates.
+
+## The demo seed (`dev/`)
+
+- **Dev-only demo data**: `bun run dev:seed` (`scripts/dev-seed.ts`, `--ios` for the simulator)
+  opens the deep link `metri://dev/seed`; the `src/app/dev/seed.tsx` screen (mounts under
+  `__DEV__` only, redirects otherwise) wipes the user's training, body and diary rows, creates a
+  local test lifter if the device has none, and writes three months through
+  `features/dev/demo-seed.ts`. Its copy is not in the dictionaries on purpose.
+
+## Near you (`nearby/`)
+
+- Every link out goes through `openExternal` (root, "External URLs"). "Near you" (`features/nearby/`, a port of metri.info's `lib/nearby.ts` plus `sporting-goods`)
+  is one of these: a keyless Google Maps search (`mapsSearchUrl`) worded in the app's language,
+  drawn as chips by `NearbyLinks` — no location permission, no request from the app, nothing
+  counted (the web's `nearby_opened` event has no counterpart: telemetry is for surprises), so a
+  local user may tap one like any link out. `legal/content.ts` says so under Permissions.
