@@ -12,7 +12,9 @@ run-name: Release ${{ inputs.tag }}
 #                        release.json alone (kind "ota", `apkTag` naming the
 #                        APK release whose APK takes the update)
 # and then notifies metri.info. That tagged release is the ONLY download
-# source. The logic lives in scripts/release/, one script per step.
+# source, and OTA updates are published by releases only (eas-update.yml, which
+# published one on every push to main, is gone). The logic lives in
+# scripts/release/, one script per step.
 #
 # Two triggers on purpose:
 #   workflow_call     — invoked by release-please.yml when a release is cut,
