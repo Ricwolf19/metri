@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Card, EmptyState, Stat } from '@/components/ui';
+import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
@@ -27,16 +28,16 @@ export const WeightVsTargetCard = ({ row }: { row: CalendarRow | null }) => {
         <Stat label={t('goal.planned')} value={num(fromKg(row.targetKg, units))} unit={units} />
         <Stat label={t('body.weekAverage')} value={num(fromKg(row.actualKg, units))} unit={units} />
       </View>
-      <Text className="mt-4 text-sm leading-6 text-ink-200">
+      <Text className={`mt-4 ${BODY_TEXT}`}>
         {verdict ? t(`goal.verdict.${verdict}`) : t('goal.verdict.thin')}
       </Text>
       {verdict === 'push' ? (
         <View className="mt-3 gap-1.5">
-          <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-500">
+          <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-300">
             {t('goal.leversTitle')}
           </Text>
           {LEVERS.map((lever) => (
-            <Text key={lever} className="text-xs leading-5 text-ink-400">
+            <Text key={lever} className={HINT_TEXT}>
               · {t(leverKey(lever))}
             </Text>
           ))}

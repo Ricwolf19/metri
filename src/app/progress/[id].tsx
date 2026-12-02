@@ -14,6 +14,7 @@ import {
   SectionLabel,
   useToast,
 } from '@/components/ui';
+import { META_TEXT } from '@/components/ui/typography';
 import type { ProgressPhoto, ProgressPose } from '@/db/schema';
 import { keepUnlockedWhile } from '@/features/app-lock/lock';
 import { LockGate } from '@/features/app-lock/LockGate';
@@ -95,7 +96,7 @@ const MediaScreen = ({ media, entry, onDeleted }: ScreenProps) => {
         </View>
       )}
 
-      <Text className="mt-3 text-xs text-ink-400">
+      <Text className={`mt-3 ${META_TEXT}`}>
         {t(isClip ? 'photos.recordedAt' : 'photos.takenAt', when)}
       </Text>
 

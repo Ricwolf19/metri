@@ -7,6 +7,7 @@ import type { Units } from '@/lib/storage';
 
 import { avgWeightText, phaseLine } from '../format';
 import type { ProgressEntry } from '../useProgressLog';
+import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 
 /** Under a compared photo: which side it is, its date, and the phase week or weekly average. */
 export const CompareCaption = ({
@@ -32,11 +33,11 @@ export const CompareCaption = ({
       >
         {side}
       </Text>
-      <Text numberOfLines={1} className="text-sm font-sans-semibold text-ink-50">
+      <Text numberOfLines={1} className={ITEM_TITLE}>
         {dateKey(entry.checkin.date)}
       </Text>
       {detail ? (
-        <Text numberOfLines={2} className="text-xs text-ink-400">
+        <Text numberOfLines={2} className={META_TEXT}>
           {detail}
         </Text>
       ) : null}

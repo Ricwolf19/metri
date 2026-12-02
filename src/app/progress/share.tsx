@@ -164,7 +164,7 @@ const ShareContent = () => {
             value={stats}
             onChange={setStats}
           />
-          <Text className="mt-1.5 text-xs text-ink-400">{t('progressShare.statsHint')}</Text>
+          <Text className="mt-1.5 text-xs text-ink-300">{t('progressShare.statsHint')}</Text>
         </View>
         <Card className="gap-1">
           {look === 'clean' ? (
@@ -192,7 +192,7 @@ const ShareContent = () => {
             />
           ) : null}
         </Card>
-        <Text className="text-xs text-ink-400">{t('progressShare.privacy')}</Text>
+        <Text className="text-xs text-ink-300">{t('progressShare.privacy')}</Text>
         <Button
           variant="brand"
           label={t('share.action')}

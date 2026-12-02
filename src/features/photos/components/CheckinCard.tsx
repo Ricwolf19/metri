@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/icons';
 import { Card, PressableScale, ScrollRow, TIGHT_GUTTER } from '@/components/ui';
+import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
 import type { ProgressPhoto, ProgressPose } from '@/db/schema';
 import { siteLabelKey, type SiteId } from '@/features/body/sites';
 import { useT } from '@/i18n';
@@ -65,15 +66,11 @@ export const CheckinCard = ({
 
   const facts = (
     <>
-      <Text
-        numberOfLines={1}
-        className="text-base font-sans-semibold text-ink-50"
-        accessibilityRole="header"
-      >
+      <Text numberOfLines={1} className={CARD_TITLE} accessibilityRole="header">
         {date}
       </Text>
       {phase ? (
-        <Text numberOfLines={1} className="mt-0.5 text-xs text-ink-400">
+        <Text numberOfLines={1} className={`mt-0.5 ${META_TEXT}`}>
           {phase}
         </Text>
       ) : null}

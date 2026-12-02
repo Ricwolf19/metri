@@ -17,7 +17,7 @@ import {
   useScrollEdge,
   type ChipItem,
 } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT } from '@/components/ui/typography';
 import { dateFromKey } from '@/features/training/dates';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
@@ -116,7 +116,7 @@ const ProgressContent = () => {
               </Text>
             </Pressable>
           ) : (
-            <Text className="mt-3 text-xs leading-5 text-ink-500">{t('photos.needTwo')}</Text>
+            <Text className={`mt-3 ${HINT_TEXT}`}>{t('photos.needTwo')}</Text>
           )}
         </>
       ) : null}

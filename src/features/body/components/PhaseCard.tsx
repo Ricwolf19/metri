@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Button, Card, HoldButton } from '@/components/ui';
+import { HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
 import type { BodyGoal } from '@/db/schema';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { fromKg } from '@/features/training/progression';
@@ -26,19 +27,19 @@ export const PhaseCard = ({ goal, currentWeek }: Props) => {
         <Text className="min-w-0 flex-1 pr-3 text-lg font-sans-bold text-ink-50">
           {t(`goal.phase.${goal.phase}`)}
         </Text>
-        <Text className="shrink-0 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
+        <Text className={`shrink-0 ${LABEL_TEXT}`}>
           {t('goal.weekOf', { n: week, total: goal.durationWeeks })}
         </Text>
       </View>
       {goal.rateKgPerWeek !== 0 ? (
-        <Text className="mt-1 text-sm text-ink-400">
+        <Text className="mt-1 text-sm text-ink-300">
           {t(goal.rateKgPerWeek < 0 ? 'goal.losing' : 'goal.gaining', {
             n: fromKg(Math.abs(goal.rateKgPerWeek), units),
             unit: units,
           })}
         </Text>
       ) : (
-        <Text className="mt-1 text-sm text-ink-400">{t('goal.holding')}</Text>
+        <Text className="mt-1 text-sm text-ink-300">{t('goal.holding')}</Text>
       )}
 
       <MacroStats
@@ -51,7 +52,7 @@ export const PhaseCard = ({ goal, currentWeek }: Props) => {
         }}
         wholeGrams
       />
-      <Text className="mt-4 text-xs leading-5 text-ink-500">{t('goal.carbsLever')}</Text>
+      <Text className={`mt-4 ${HINT_TEXT}`}>{t('goal.carbsLever')}</Text>
 
       <View className="mt-5 gap-2">
         <Button

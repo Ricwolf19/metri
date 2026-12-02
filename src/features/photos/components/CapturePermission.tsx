@@ -2,6 +2,7 @@ import type { PermissionResponse } from 'expo-camera';
 import { Linking, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE } from '@/components/ui/typography';
 import { keepUnlockedWhile } from '@/features/app-lock/lock';
 import { useT } from '@/i18n';
 
@@ -21,8 +22,8 @@ export const CapturePermission = ({
   const canAsk = permission.canAskAgain;
   return (
     <View className="flex-1 justify-center p-5">
-      <Text className="text-base font-sans-semibold text-ink-50">{t('capture.permTitle')}</Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-300">{t('capture.permBody')}</Text>
+      <Text className={CARD_TITLE}>{t('capture.permTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{t('capture.permBody')}</Text>
       <View className="mt-4">
         <Button
           label={t(canAsk ? 'capture.permAllow' : 'capture.permSettings')}

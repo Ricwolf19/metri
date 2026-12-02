@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { CameraIcon } from '@/components/icons';
 import { Button, Card } from '@/components/ui';
+import { LEAD_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -15,9 +16,7 @@ export const ProgressEmpty = ({ onStart }: { onStart: () => void }) => {
       <Text className="mt-3 text-center text-base font-sans-semibold text-ink-50">
         {t('photos.empty')}
       </Text>
-      <Text className="mt-2 text-center text-sm leading-5 text-ink-400">
-        {t('photos.emptyBody')}
-      </Text>
+      <Text className={`mt-2 text-center ${LEAD_TEXT}`}>{t('photos.emptyBody')}</Text>
       <View className="mt-5 w-full">
         <Button variant="brand" label={t('photos.startCheckin')} onPress={onStart} />
       </View>

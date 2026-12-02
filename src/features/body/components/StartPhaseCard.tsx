@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { Button, Card } from '@/components/ui';
+import { BODY_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 
 /**
@@ -17,7 +18,7 @@ export const StartPhaseCard = () => {
       <Text accessibilityRole="header" className="text-lg font-sans-bold text-ink-50">
         {t('goal.emptyTitle')}
       </Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-300">{t('goal.emptyBody')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{t('goal.emptyBody')}</Text>
       <View className="mt-4">
         <Button label={t('goal.setUp')} variant="brand" onPress={() => router.push('/body/goal')} />
       </View>

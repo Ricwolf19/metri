@@ -45,7 +45,7 @@ export const PhaseSummary = ({
           ].join(' ')}
         >
           <View className="min-w-0 flex-1">
-            <Text className="text-xs text-ink-400">{row.label}</Text>
+            <Text className="text-xs text-ink-300">{row.label}</Text>
             <Text className="mt-0.5 text-sm font-sans-semibold leading-5 text-ink-50">
               {row.value}
             </Text>

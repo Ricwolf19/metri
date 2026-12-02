@@ -15,6 +15,7 @@ import {
   type ChipItem,
   type Segment,
 } from '@/components/ui';
+import { LABEL_TEXT } from '@/components/ui/typography';
 import type { MediaAlign, ProgressPhoto, ProgressPose } from '@/db/schema';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
@@ -247,12 +248,8 @@ const CompareContent = () => {
                 valueText={(v) => t('compare.percent', { n: Math.round(v * 100) })}
               />
               <View className="flex-row justify-between">
-                <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-                  {t('photos.before')}
-                </Text>
-                <Text className="font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-                  {t('photos.after')}
-                </Text>
+                <Text className={LABEL_TEXT}>{t('photos.before')}</Text>
+                <Text className={LABEL_TEXT}>{t('photos.after')}</Text>
               </View>
             </View>
           </View>
@@ -319,7 +316,7 @@ const CompareContent = () => {
             ) : null}
           </View>
           {aligning ? (
-            <Text className="mt-2 text-sm text-ink-400">{t('compare.alignHint')}</Text>
+            <Text className="mt-2 text-sm text-ink-300">{t('compare.alignHint')}</Text>
           ) : null}
         </View>
       ) : null}
@@ -330,11 +327,11 @@ const CompareContent = () => {
 
       <View className="mt-5 gap-2">
         {mode === 'grid' ? (
-          <Text className="text-sm text-ink-400">{t('compare.pickGrid')}</Text>
+          <Text className="text-sm text-ink-300">{t('compare.pickGrid')}</Text>
         ) : (
           <>
             <SegmentedControl size="sm" segments={slotSegments} value={slot} onChange={setSlot} />
-            <Text className="text-sm text-ink-400">{t('compare.pickSlot')}</Text>
+            <Text className="text-sm text-ink-300">{t('compare.pickSlot')}</Text>
           </>
         )}
         <ComparePicker entries={list} pose={pose} marks={marks} onPick={pick} />

@@ -17,6 +17,7 @@ import {
   UnitSuffix,
   useUnsavedGuard,
 } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
 import { db } from '@/db/client';
 import { bodyMeasurements, bodyMetrics } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
@@ -247,7 +248,7 @@ const BodyCheckin = () => {
           accessibilityRole="button"
           className="flex-row items-center justify-between"
         >
-          <Text className="text-base font-sans-semibold text-ink-50">{dateKey(date)}</Text>
+          <Text className={CARD_TITLE}>{dateKey(date)}</Text>
           <Text className="text-sm text-brand">
             {pickingDate ? t('common.done') : t('body.changeDay')}
           </Text>
@@ -283,7 +284,7 @@ const BodyCheckin = () => {
               keyboardType="decimal-pad"
               maxLength={6}
             />
-            <Text className="mt-1 text-[11px] leading-4 text-ink-500">{t(siteHintKey(site))}</Text>
+            <Text className="mt-1 text-[11px] leading-4 text-ink-300">{t(siteHintKey(site))}</Text>
           </View>
         ))}
         <TextLink label={t('body.manageSites')} onPress={() => router.push('/body/sites')} />
@@ -291,10 +292,8 @@ const BodyCheckin = () => {
 
       {navyNow != null ? (
         <Card className="mt-3">
-          <Text className="text-sm leading-6 text-ink-200">
-            {t('body.navyEstimate', { n: navyNow })}
-          </Text>
-          <Text className="mt-1 text-xs leading-5 text-ink-500">{t('body.navyAutoSaved')}</Text>
+          <Text className={BODY_TEXT}>{t('body.navyEstimate', { n: navyNow })}</Text>
+          <Text className={`mt-1 ${HINT_TEXT}`}>{t('body.navyAutoSaved')}</Text>
         </Card>
       ) : null}
 

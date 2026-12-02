@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, Screen, SectionLabel, Switch } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
 import { MEASUREMENT_SITES, PRO_SITES, siteHintKey, siteLabelKey } from '@/features/body/sites';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
@@ -26,7 +27,7 @@ const BodySites = () => {
     >
       <SectionLabel label={t('body.sitesCore')} hint={t('body.sitesCoreHint')} className="mt-2" />
       <Card>
-        <Text className="text-sm leading-6 text-ink-300">
+        <Text className={BODY_TEXT}>
           {MEASUREMENT_SITES.filter((s) => s.set === 'core')
             .map((s) => t(siteLabelKey(s.id)))
             .join(' · ')}
@@ -38,10 +39,8 @@ const BodySites = () => {
         {PRO_SITES.map((site) => (
           <View key={site.id} className="flex-row items-center gap-3">
             <View className="min-w-0 flex-1">
-              <Text className="text-base font-sans-semibold text-ink-50">
-                {t(siteLabelKey(site.id))}
-              </Text>
-              <Text className="mt-0.5 text-xs leading-5 text-ink-400">
+              <Text className={CARD_TITLE}>{t(siteLabelKey(site.id))}</Text>
+              <Text className={`mt-0.5 ${HINT_TEXT}`}>
                 {site.id === 'neck' ? t('body.neckUnlocks') : t(siteHintKey(site.id))}
               </Text>
             </View>

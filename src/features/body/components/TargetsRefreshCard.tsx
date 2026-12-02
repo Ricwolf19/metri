@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 
 import { Button, Card, useDialog } from '@/components/ui';
+import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import type { BodyGoal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
@@ -54,8 +55,8 @@ export const TargetsRefreshCard = ({
 
   return (
     <Card className="mt-3 border-amber-500/40">
-      <Text className="text-sm font-sans-semibold text-ink-50">{t('goal.refreshTitle')}</Text>
-      <Text className="mt-1 text-sm leading-6 text-ink-300">
+      <Text className={ITEM_TITLE}>{t('goal.refreshTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>
         {goal.tdeeAtStart != null
           ? t('goal.refreshBody', {
               from: Math.round(goal.tdeeAtStart),

@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { CheckCircleIcon } from '@/components/icons';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, LEAD_TEXT } from '@/components/ui/typography';
 import type { BodyPhase } from '@/db/schema';
 import { useT } from '@/i18n';
 import { haptic } from '@/lib/haptics';
@@ -67,9 +67,7 @@ export const PhasePicker = ({ value, onChange, suggested }: Props) => {
                   </View>
                 ) : null}
               </View>
-              <Text className="mt-1 text-sm leading-5 text-ink-300">
-                {t(`goal.about.${phase}`)}
-              </Text>
+              <Text className={`mt-1 ${LEAD_TEXT}`}>{t(`goal.about.${phase}`)}</Text>
             </View>
             {/* A ring for every option, filled with a check on the chosen one. */}
             {chosen ? (

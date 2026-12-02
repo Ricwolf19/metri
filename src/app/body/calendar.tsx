@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, EmptyState, Screen, SectionLabel, useDialog } from '@/components/ui';
+import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { applyAdjustment } from '@/features/body/body-goals.repo';
 import { judgedTrend, type WeekStatus } from '@/features/body/calendar';
@@ -19,7 +20,7 @@ const STATUS_CLASS: Record<WeekStatus, string> = {
   on: 'text-brand',
   behind: 'text-amber-500',
   'low-data': 'text-ink-400',
-  pending: 'text-ink-600',
+  pending: 'text-ink-500',
 };
 
 /** The phase week by week: the weight the plan asked for, next to what happened. */
@@ -75,7 +76,7 @@ const BodyCalendar = () => {
         <>
           {canAdjust ? (
             <Card className="mt-2 border-amber-500/40">
-              <Text className="text-sm leading-6 text-ink-200">{t('goal.adjustPrompt')}</Text>
+              <Text className={BODY_TEXT}>{t('goal.adjustPrompt')}</Text>
               <Text
                 onPress={onAdjust}
                 accessibilityRole="button"
@@ -97,12 +98,10 @@ const BodyCalendar = () => {
                 ].join(' ')}
               >
                 <View className="min-w-0 flex-1">
-                  <Text className="text-sm font-sans-semibold text-ink-100">
-                    {t('goal.weekN', { n: row.week + 1 })}
-                  </Text>
-                  <Text className="text-[11px] text-ink-500">{dateKey(row.weekStart)}</Text>
+                  <Text className={ITEM_TITLE}>{t('goal.weekN', { n: row.week + 1 })}</Text>
+                  <Text className="text-[11px] text-ink-400">{dateKey(row.weekStart)}</Text>
                 </View>
-                <Text className="w-16 text-right text-sm text-ink-400">
+                <Text className="w-16 text-right text-sm text-ink-300">
                   {num(fromKg(row.targetKg, units))}
                 </Text>
                 <Text className="w-16 text-right text-sm font-sans-semibold text-ink-50">

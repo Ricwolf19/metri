@@ -21,6 +21,7 @@ import {
   useToast,
   type Segment,
 } from '@/components/ui';
+import { HINT_TEXT } from '@/components/ui/typography';
 import type { ProgressPose } from '@/db/schema';
 import { keepUnlockedWhile } from '@/features/app-lock/lock';
 import { LockGate } from '@/features/app-lock/LockGate';
@@ -435,7 +436,7 @@ const CaptureContent = () => {
               valueText={(v) => t('compare.percent', { n: Math.round(v * 100) })}
             />
           ) : hint ? (
-            <Text numberOfLines={2} className="text-center text-xs leading-5 text-ink-300">
+            <Text numberOfLines={2} className={`text-center ${HINT_TEXT}`}>
               {hint}
             </Text>
           ) : null}

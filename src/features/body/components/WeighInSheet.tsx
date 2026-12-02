@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
 import { Button, Sheet, SheetForm, UnitSuffix } from '@/components/ui';
+import { HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
 import { lbToKg } from '@/features/bmr/calc';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
@@ -58,10 +59,8 @@ const WeighInForm = ({ onClose, userId, date, previousKg }: Omit<Props, 'visible
 
   return (
     <SheetForm>
-      <Text className="mb-1 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-        {t('body.weighIn')}
-      </Text>
-      <Text className="mb-4 text-xs leading-5 text-ink-500">{t('body.weighInHint')}</Text>
+      <Text className={`mb-1 ${LABEL_TEXT}`}>{t('body.weighIn')}</Text>
+      <Text className={`mb-4 ${HINT_TEXT}`}>{t('body.weighInHint')}</Text>
       <ControlledInput
         control={form.control}
         name="weight"
@@ -79,7 +78,7 @@ const WeighInForm = ({ onClose, userId, date, previousKg }: Omit<Props, 'visible
         autoFocus
       />
       {kg != null && isWaterJump(previousKg, kg) ? (
-        <Text className="mt-3 text-xs leading-5 text-ink-300">{t('body.waterNote')}</Text>
+        <Text className={`mt-3 ${HINT_TEXT}`}>{t('body.waterNote')}</Text>
       ) : null}
       <View className="mt-4">
         <Button

@@ -15,7 +15,7 @@ import {
   Stat,
   useUnsavedGuard,
 } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CARD_TITLE, CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import type { ProgressPose } from '@/db/schema';
 import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
@@ -167,14 +167,14 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
         className="mt-6"
       >
         <Card className="min-h-11 flex-row items-center justify-between gap-3">
-          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-sm text-ink-400">
+          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-sm text-ink-300">
             {t('photos.date')}
           </Text>
           <View className="min-w-0 shrink flex-row items-center gap-1">
             <Text
               numberOfLines={1}
               maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-              className="shrink text-base font-sans-semibold text-ink-50"
+              className={`shrink ${CARD_TITLE}`}
             >
               {dateKey(checkin.date)}
             </Text>

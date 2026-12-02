@@ -14,6 +14,7 @@ import {
   useScrollEdge,
   type SelectItem,
 } from '@/components/ui';
+import { BODY_TEXT, CARD_TITLE, HINT_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import type { BodyPhase, TrainingLevel } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { startGoal } from '@/features/body/body-goals.repo';
@@ -63,8 +64,8 @@ const Block = ({
 }) => (
   <Card className="gap-4">
     <View>
-      <Text className="text-base font-sans-semibold text-ink-50">{title}</Text>
-      {hint ? <Text className="mt-1 text-sm leading-5 text-ink-400">{hint}</Text> : null}
+      <Text className={CARD_TITLE}>{title}</Text>
+      {hint ? <Text className={`mt-1 ${LEAD_TEXT}`}>{hint}</Text> : null}
     </View>
     {children}
   </Card>
@@ -248,7 +249,7 @@ const BodyGoalEditor = () => {
 
   const needsTdee = (
     <Card>
-      <Text className="text-sm leading-6 text-ink-300">{t('goal.needsTdee')}</Text>
+      <Text className={BODY_TEXT}>{t('goal.needsTdee')}</Text>
       <View className="mt-4">
         <Button
           label={t('home.openBmr')}
@@ -339,7 +340,7 @@ const BodyGoalEditor = () => {
                 setGoalKg(null);
               }}
             />
-            <Text className="text-xs leading-5 text-ink-400">
+            <Text className={HINT_TEXT}>
               {suggestion ? t(suggestion.reasonKey) : t('goal.noSuggestion')}
             </Text>
           </View>
@@ -358,7 +359,7 @@ const BodyGoalEditor = () => {
                   step={GOAL_STEP}
                   format={inUnits}
                 />
-                <Text className="text-xs leading-5 text-ink-400">
+                <Text className={HINT_TEXT}>
                   {!goal
                     ? t('goal.goalNoData')
                     : goal.alreadyLean
@@ -402,7 +403,7 @@ const BodyGoalEditor = () => {
                   step={RATE_STEP}
                   format={inUnits}
                 />
-                <Text className="text-xs leading-5 text-ink-400">
+                <Text className={HINT_TEXT}>
                   {t('goal.rateRange', {
                     min: inUnits(band.minKg),
                     max: inUnits(band.maxKg),
@@ -422,7 +423,7 @@ const BodyGoalEditor = () => {
                   <Text className="text-xl font-sans-bold text-ink-50">
                     {t('goal.weeks', { n: plan.firstBlockWeeks })}
                   </Text>
-                  <Text className="mt-1 text-xs leading-5 text-ink-400">
+                  <Text className={`mt-1 ${HINT_TEXT}`}>
                     {plan.blocks > 1
                       ? t('goal.blocks', {
                           total: plan.totalWeeks,
@@ -457,7 +458,7 @@ const BodyGoalEditor = () => {
             <Card>
               <MacroStats macros={macros} wholeGrams />
               {/* Where the number comes from: maintenance, moved by what the pace costs. */}
-              <Text className="mt-4 text-sm leading-5 text-ink-300">
+              <Text className={`mt-4 ${LEAD_TEXT}`}>
                 {kcalGap === 0
                   ? t('goal.atMaintenance', { kcal: num(macros.kcal) })
                   : t('goal.fromMaintenance', {
@@ -466,7 +467,7 @@ const BodyGoalEditor = () => {
                       direction: t(kcalGap < 0 ? 'goal.below' : 'goal.above'),
                     })}
               </Text>
-              <Text className="mt-2 text-xs leading-5 text-ink-400">
+              <Text className={`mt-2 ${HINT_TEXT}`}>
                 {t(macros.basis === 'lean' ? 'goal.basisLean' : 'goal.basisBodyweight')}{' '}
                 {t('goal.carbsLever')}
               </Text>
@@ -495,7 +496,7 @@ const BodyGoalEditor = () => {
               />
             </Block>
             {log.goal ? (
-              <Text className="text-xs leading-5 text-ink-400">
+              <Text className={HINT_TEXT}>
                 {t('goal.replaces', { phase: t(`goal.phase.${log.goal.phase}`) })}
               </Text>
             ) : null}

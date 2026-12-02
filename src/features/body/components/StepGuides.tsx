@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { BookIcon, ChevronRightIcon } from '@/components/icons';
 import { Card } from '@/components/ui';
+import { HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { getDocById } from '@/features/docs';
 import { useI18n, useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -25,8 +26,8 @@ export const StepGuides = ({ ids }: { ids: readonly string[] }) => {
 
   return (
     <View className="mt-8">
-      <Text className="text-sm font-sans-semibold text-ink-200">{t('goal.guidesTitle')}</Text>
-      <Text className="mb-2 mt-0.5 text-xs leading-5 text-ink-400">{t('goal.guidesHint')}</Text>
+      <Text className={ITEM_TITLE}>{t('goal.guidesTitle')}</Text>
+      <Text className={`mb-2 mt-0.5 ${HINT_TEXT}`}>{t('goal.guidesHint')}</Text>
       <Card padded={false} className="px-4 py-1">
         {docs.map((doc, i) => (
           <Pressable
@@ -42,8 +43,8 @@ export const StepGuides = ({ ids }: { ids: readonly string[] }) => {
           >
             <BookIcon color={muted} size={18} />
             <View className="min-w-0 flex-1">
-              <Text className="text-sm font-sans-semibold leading-5 text-ink-100">{doc.title}</Text>
-              <Text numberOfLines={2} className="mt-0.5 text-xs leading-5 text-ink-400">
+              <Text className="text-sm font-sans-semibold leading-5 text-ink-50">{doc.title}</Text>
+              <Text numberOfLines={2} className={`mt-0.5 ${HINT_TEXT}`}>
                 {doc.description}
               </Text>
             </View>
