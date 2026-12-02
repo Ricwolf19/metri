@@ -7,10 +7,11 @@ import { Button, Card, Screen, SectionLabel, useToast } from '@/components/ui';
 import { BODY_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { PlanTotalsCard } from '@/features/nutrition/components/PlanTotalsCard';
-import { addMealEntries } from '@/features/nutrition/food-log.repo';
+import { addMealsEntries } from '@/features/nutrition/food-log.repo';
 import { mealName } from '@/features/nutrition/meals';
 import { fitPlan, planById, planDescription, planName } from '@/features/nutrition/plans';
-import { useDayTargets } from '@/features/nutrition/useDayTargets';
+import { usePhaseTargets } from '@/features/nutrition/useDiary';
+import { useOnePress } from '@/features/nutrition/useOnePress';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
@@ -31,7 +32,8 @@ const PlanDetail = () => {
   const { user } = useAuth();
   const today = useTodayKey();
   const { muted } = useTheme();
-  const targets = useDayTargets(user?.id ?? '');
+  const targets = usePhaseTargets(user?.id ?? '');
+  const once = useOnePress();
 
   const plan = planById(String(id));
   if (!plan || !user) {
@@ -44,26 +46,29 @@ const PlanDetail = () => {
 
   const fitted = fitPlan(plan, targets?.kcal ?? null);
 
-  const logDay = () => {
-    for (const { slot, items } of fitted.meals) {
-      addMealEntries(user.id, {
-        date: today,
-        meal: slot,
-        items: items.map((i) => ({
-          foodId: i.food.id,
-          name: locale === 'es' ? i.food.es : i.food.en,
-          grams: i.grams,
-          ...i.totals,
+  // Once per press (a double tap logged the day twice), every meal in one transaction.
+  const logDay = () =>
+    once(() => {
+      addMealsEntries(
+        user.id,
+        fitted.meals.map(({ slot, items }) => ({
+          date: today,
+          meal: slot,
+          items: items.map((i) => ({
+            foodId: i.food.id,
+            name: locale === 'es' ? i.food.es : i.food.en,
+            grams: i.grams,
+            ...i.totals,
+          })),
         })),
-      });
-    }
-    toast.success(
-      targets
-        ? t('food.planLoggedFitted', { kcal: num(Math.round(targets.kcal)) })
-        : t('food.planLogged'),
-    );
-    router.back();
-  };
+      );
+      toast.success(
+        targets
+          ? t('food.planLoggedFitted', { kcal: num(Math.round(targets.kcal)) })
+          : t('food.planLogged'),
+      );
+      router.back();
+    });
 
   return (
     <Screen

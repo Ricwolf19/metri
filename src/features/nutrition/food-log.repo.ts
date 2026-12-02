@@ -1,7 +1,14 @@
 import { and, asc, desc, eq, gte, isNotNull, lte } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { customFoods, foodBarcodes, foodLogs, type FoodLog, type Meal } from '@/db/schema';
+import {
+  customFoods,
+  foodBarcodes,
+  foodFavorites,
+  foodLogs,
+  type FoodLog,
+  type Meal,
+} from '@/db/schema';
 import { recordDeletion } from '@/features/sync/tombstones';
 import { randomId } from '@/lib/crypto';
 
@@ -81,24 +88,16 @@ export const entriesBetweenQuery = (userId: string, from: string, to: string) =>
     .where(and(eq(foodLogs.userId, userId), gte(foodLogs.date, from), lte(foodLogs.date, to)));
 
 /**
- * Food ids most recently logged, newest first, each once — what people eat is
- * mostly what they ate last week, so this list is the fastest path to an entry.
+ * Live query: the newest entries that link a food, enough of them for `limit` foods once each
+ * (`recentFoods` reduces them) — so History shows what a row's + logged a moment ago.
  */
-export const recentFoodIds = (userId: string, limit = 12): { foodId: string; grams: number }[] => {
-  const rows = db
+export const recentEntriesQuery = (userId: string, limit: number) =>
+  db
     .select({ foodId: foodLogs.foodId, grams: foodLogs.grams })
     .from(foodLogs)
     .where(and(eq(foodLogs.userId, userId), isNotNull(foodLogs.foodId)))
     .orderBy(desc(foodLogs.createdAt))
-    .limit(limit * 6)
-    .all();
-  const seen = new Map<string, number>();
-  for (const r of rows) {
-    if (r.foodId && !seen.has(r.foodId)) seen.set(r.foodId, r.grams ?? 100);
-    if (seen.size >= limit) break;
-  }
-  return [...seen].map(([foodId, grams]) => ({ foodId, grams }));
-};
+    .limit(limit * 6);
 
 export type CustomFoodInput = {
   name: string;
@@ -143,27 +142,35 @@ export const updateCustomFood = (id: string, input: CustomFoodInput): void => {
 };
 
 /** Logged entries keep their own snapshot, so deleting a food never touches history. Its
- * barcodes go with it (local only: no tombstone). */
+ * barcodes and its star go with it (both local only: no tombstone). */
 export const deleteCustomFood = (id: string): void => {
-  db.delete(customFoods).where(eq(customFoods.id, id)).run();
-  db.delete(foodBarcodes).where(eq(foodBarcodes.customFoodId, id)).run();
+  db.transaction((tx) => {
+    tx.delete(customFoods).where(eq(customFoods.id, id)).run();
+    tx.delete(foodBarcodes).where(eq(foodBarcodes.customFoodId, id)).run();
+    tx.delete(foodFavorites).where(eq(foodFavorites.foodId, id)).run();
+  });
   recordDeletion('custom_foods', id);
 };
+
+type MealEntries = { date: string; meal: Meal; items: Omit<NewEntry, 'date' | 'meal'>[] };
 
 /**
  * Log a meal idea as its INGREDIENT rows, not as one lump: the lifter can then
  * drop the avocado they skipped or change the rice without losing the rest.
  * `scaled` lets a plan or a portion tweak scale every ingredient at once.
  */
-export const addMealEntries = (
-  userId: string,
-  { date, meal, items }: { date: string; meal: Meal; items: Omit<NewEntry, 'date' | 'meal'>[] },
-): void => {
+export const addMealEntries = (userId: string, meal: MealEntries): void =>
+  addMealsEntries(userId, [meal]);
+
+/** Several meals' ingredient rows (a day plan's) in ONE transaction: all of them land, or none. */
+export const addMealsEntries = (userId: string, meals: readonly MealEntries[]): void => {
   db.transaction((tx) => {
-    for (const item of items) {
-      tx.insert(foodLogs)
-        .values({ id: randomId(), userId, ...item, date, meal })
-        .run();
+    for (const { date, meal, items } of meals) {
+      for (const item of items) {
+        tx.insert(foodLogs)
+          .values({ id: randomId(), userId, ...item, date, meal })
+          .run();
+      }
     }
   });
 };

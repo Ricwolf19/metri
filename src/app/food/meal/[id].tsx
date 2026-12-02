@@ -13,7 +13,7 @@ import {
   useToast,
   type Segment,
 } from '@/components/ui';
-import { HINT_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import type { Meal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
@@ -22,7 +22,8 @@ import { addMealEntries } from '@/features/nutrition/food-log.repo';
 import { MEAL_GLYPH } from '@/features/nutrition/meal-glyphs';
 import { mealById, mealName } from '@/features/nutrition/meals';
 import { fitIngredients, planById, planFactor, planName } from '@/features/nutrition/plans';
-import { useDayTargets } from '@/features/nutrition/useDayTargets';
+import { usePhaseTargets } from '@/features/nutrition/useDiary';
+import { useOnePress } from '@/features/nutrition/useOnePress';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
@@ -51,7 +52,8 @@ const MealDetail = () => {
   const { user } = useAuth();
   const today = useTodayKey();
   const { muted } = useTheme();
-  const targets = useDayTargets(user?.id ?? '');
+  const targets = usePhaseTargets(user?.id ?? '');
+  const once = useOnePress();
 
   const meal = mealById(String(id));
   const plan = planId ? planById(String(planId)) : undefined;
@@ -77,20 +79,22 @@ const MealDetail = () => {
     icon: MEAL_GLYPH[m],
   }));
 
-  const logIt = () => {
-    addMealEntries(user.id, {
-      date: today,
-      meal: target,
-      items: items.map((i) => ({
-        foodId: i.food.id,
-        name: locale === 'es' ? i.food.es : i.food.en,
-        grams: i.grams,
-        ...i.totals,
-      })),
+  // Once per press: a double tap logged the meal twice.
+  const logIt = () =>
+    once(() => {
+      addMealEntries(user.id, {
+        date: today,
+        meal: target,
+        items: items.map((i) => ({
+          foodId: i.food.id,
+          name: locale === 'es' ? i.food.es : i.food.en,
+          grams: i.grams,
+          ...i.totals,
+        })),
+      });
+      toast.success(t(fittedTo != null ? 'food.mealLoggedFitted' : 'food.mealLogged'));
+      router.back();
     });
-    toast.success(t(fittedTo != null ? 'food.mealLoggedFitted' : 'food.mealLogged'));
-    router.back();
-  };
 
   return (
     <Screen
@@ -136,7 +140,7 @@ const MealDetail = () => {
               <Text className="text-sm text-ink-50" numberOfLines={1}>
                 {locale === 'es' ? i.food.es : i.food.en}
               </Text>
-              <Text className="text-[11px] text-ink-400">
+              <Text className={META_TEXT}>
                 {num(i.grams)} g · {num(i.totals.kcal)} kcal
               </Text>
             </View>

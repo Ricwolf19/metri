@@ -39,6 +39,7 @@ import {
   savedMealQuery,
   updateSavedMeal,
 } from '@/features/nutrition/saved-meals.repo';
+import { useOnePress } from '@/features/nutrition/useOnePress';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
@@ -98,6 +99,7 @@ const SavedMealForm = ({
   const toast = useToast();
   const [picking, setPicking] = useState(false);
   const added = useRef(0);
+  const once = useOnePress();
 
   const form = useSaveForm<Draft>({
     defaultValues: {
@@ -123,12 +125,15 @@ const SavedMealForm = ({
 
   const logIt = () => {
     if (!logTo || !ready) return;
-    // What is shown is what gets logged: the foods at the amounts on screen.
-    addMealEntries(userId, { date: logTo.date, meal: logTo.meal, items: ready });
-    haptic('confirm');
-    // The diary it lands in is behind this screen.
-    toast.success(t('foodLog.addedTo', { meal: t(`diary.meal.${logTo.meal}`) }));
-    router.back();
+    // Once per press (a double tap logged the meal twice). What is shown is what gets logged:
+    // the foods at the amounts on screen.
+    once(() => {
+      addMealEntries(userId, { date: logTo.date, meal: logTo.meal, items: ready });
+      haptic('confirm');
+      // The diary it lands in is behind this screen.
+      toast.success(t('foodLog.addedTo', { meal: t(`diary.meal.${logTo.meal}`) }));
+      router.back();
+    });
   };
 
   return (
@@ -197,12 +202,12 @@ const SavedMealForm = ({
         <MacroStats macros={lines.length ? totals : null} />
       </Card>
 
-      <Text className={`mt-6 ${LEAD_TEXT}`}>{t('recipe.deleteNote')}</Text>
+      <Text className={`mt-6 ${LEAD_TEXT}`}>{t('foodLines.deleteNote')}</Text>
       <View className="mt-4">
         <HoldButton
           label={t('savedMeal.delete')}
           onComplete={() => {
-            deleteSavedMeal(saved.id);
+            deleteSavedMeal(userId, saved.id);
             announce(t('savedMeal.deleted'));
             guard.leave(() => router.back());
           }}

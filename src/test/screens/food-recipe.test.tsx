@@ -172,4 +172,14 @@ describe('a saved meal', () => {
     expect(mockToast.success).toHaveBeenCalledWith('Added to Breakfast.');
     expect(mockBack).toHaveBeenCalled();
   });
+
+  // A double tap, or a second press before the screen is gone, logged the meal twice.
+  it('logs it once however often the button is pressed', async () => {
+    await renderWithProviders(<SavedMealScreen />);
+    const add = screen.getByRole('button', { name: 'Add to Breakfast' });
+    await fireEvent.press(add);
+    await fireEvent.press(add);
+    expect(mockAddMeal).toHaveBeenCalledTimes(1);
+    expect(mockToast.success).toHaveBeenCalledTimes(1);
+  });
 });
