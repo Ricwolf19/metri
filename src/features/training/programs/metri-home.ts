@@ -7,7 +7,8 @@ import type { PresetCopy, ProgramSeed, SlotSeed, WeekSeed } from './types';
  * "Metri Home" — powerbuilding for a home with a pair of adjustable dumbbells,
  * an adjustable bench, a doorway pull-up bar and bands (a kettlebell only among
  * the alternatives): 3, 4 or 5 days a week, 12 weeks as three 4-week phases —
- * paused base (1 s pauses on the main lifts), longer pauses (2 s), more reps.
+ * paused base (a plain pause at the bottom of the main lifts), longer pauses
+ * (2 s), more reps.
  *
  * Every prescription is a rep RANGE (double progression): adjustable dumbbells
  * jump about 10 % at a time, so reps come before load, and the ranges rise by
