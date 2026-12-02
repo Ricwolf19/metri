@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  carriedOverFrom,
   deriveTrainingWeekdays,
   formatClockTime,
   isPickComplete,
@@ -181,6 +182,27 @@ describe('plannedSplitForDate', () => {
   it('is null when nothing is planned that weekday, or when two splits share it', () => {
     expect(plannedSplitForDate(days, '2026-09-16')).toBeNull();
     expect(plannedSplitForDate(days, '2026-09-14')).toBeNull();
+  });
+});
+
+// Weekdays are expo-numbered: 1 = Sunday … 7 = Saturday.
+describe('carriedOverFrom', () => {
+  const [SUN, MON, TUE, WED, SAT] = [1, 2, 3, 4, 7];
+
+  it('names a planned day that already passed this week', () => {
+    expect(carriedOverFrom(MON, TUE)).toBe(MON);
+    expect(carriedOverFrom(SAT, SUN)).toBe(SAT); // Sunday ends a Monday-first week
+  });
+
+  // The emulator, on a Tuesday: Wednesday's split read "Carried over from Wednesday".
+  it('never carries a split over from a day still to come', () => {
+    expect(carriedOverFrom(WED, TUE)).toBeNull();
+    expect(carriedOverFrom(SUN, MON)).toBeNull();
+  });
+
+  it('says nothing for today or an unscheduled split', () => {
+    expect(carriedOverFrom(TUE, TUE)).toBeNull();
+    expect(carriedOverFrom(null, TUE)).toBeNull();
   });
 });
 

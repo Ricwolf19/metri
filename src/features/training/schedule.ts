@@ -2,6 +2,7 @@ import type { Routine, WorkoutDay } from '@/db/schema';
 import type { ClockFormat } from '@/lib/storage';
 
 import { dateFromKey } from './dates';
+import { DAY_ORDER } from './labels';
 
 /** Pure schedule logic (no DB). Weekday + start minute live on the enrolled copy only —
  * src/features/training/AGENTS.md (Program schedule). */
@@ -145,6 +146,15 @@ export const nextPendingSplit = <T extends ScheduledDay>(
   resolved: ReadonlySet<string>,
 ): T | null =>
   [...days].sort((a, b) => a.orderIndex - b.orderIndex).find((d) => !resolved.has(d.id)) ?? null;
+
+/**
+ * The weekday the split up next is CARRIED OVER from, or null: only a split whose
+ * planned day already passed this week, read Monday first (`DAY_ORDER`, as the week
+ * strip reads it). A split planned later in the week is just early: on a Tuesday,
+ * Wednesday's split once read "Carried over from Wednesday", a day still to come.
+ */
+export const carriedOverFrom = (planned: number | null, today: number): number | null =>
+  planned != null && DAY_ORDER.indexOf(planned) < DAY_ORDER.indexOf(today) ? planned : null;
 
 /**
  * The one split planned on a calendar day ('YYYY-MM-DD'), or null when none is

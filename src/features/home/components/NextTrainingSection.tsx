@@ -9,7 +9,7 @@ import { dateFromKey } from '@/features/training/adherence.repo';
 import { SplitPreviewSheet } from '@/features/training/components/SplitPreviewSheet';
 import { dayDisplayName, scheduleLabel, WEEKDAY_KEY } from '@/features/training/labels';
 import { presetProgramCopy } from '@/features/training/programs';
-import { weekdayOfDate, type ScheduledDay } from '@/features/training/schedule';
+import { carriedOverFrom, weekdayOfDate, type ScheduledDay } from '@/features/training/schedule';
 import { activeWorkoutQuery, completedDaysQuery } from '@/features/training/session.repo';
 import { useEnrollment } from '@/features/training/useEnrollment';
 import { useStartSplit } from '@/features/training/useStartSplit';
@@ -96,10 +96,9 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
         const name = dayDisplayName(day, t);
         const routine = structure?.currentRoutine ?? null;
         // A split whose weekday passed is still the one up next: say it is carried over.
+        const from = carriedOverFrom(day.weekday, weekday);
         const carried =
-          day.weekday != null && day.weekday !== weekday
-            ? t('training.carriedOver', { day: t(WEEKDAY_KEY[day.weekday]) })
-            : null;
+          from != null ? t('training.carriedOver', { day: t(WEEKDAY_KEY[from]) }) : null;
         return (
           <View className="flex-row items-center rounded-card border border-brand/30 bg-brand/10 p-4">
             <Pressable

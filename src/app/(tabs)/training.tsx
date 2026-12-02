@@ -42,7 +42,12 @@ import {
   scheduleLabel,
 } from '@/features/training/labels';
 import { ownProgramsQuery, recommendedProgramsQuery } from '@/features/training/programs.repo';
-import { nextPendingSplit, weekdayOfDate, type ScheduledDay } from '@/features/training/schedule';
+import {
+  carriedOverFrom,
+  nextPendingSplit,
+  weekdayOfDate,
+  type ScheduledDay,
+} from '@/features/training/schedule';
 import { activeWorkoutQuery, completedDaysQuery } from '@/features/training/session.repo';
 import { useEnrollment } from '@/features/training/useEnrollment';
 import { useStartSplit } from '@/features/training/useStartSplit';
@@ -118,11 +123,11 @@ const Training = () => {
     const status = resolvedStatus.get(dayId);
     return status === 'completed' ? 'done' : status === 'skipped' ? 'skipped' : null;
   };
-  // The split up next was planned for another weekday: say so, it is carried over.
-  const carriedNote = (day: ScheduledDay) =>
-    day.weekday != null && day.weekday !== today
-      ? t('training.carriedOver', { day: t(WEEKDAY_KEY[day.weekday]) })
-      : null;
+  // The split up next was planned for a weekday that passed: say so, it is carried over.
+  const carriedNote = (day: ScheduledDay) => {
+    const from = carriedOverFrom(day.weekday, today);
+    return from != null ? t('training.carriedOver', { day: t(WEEKDAY_KEY[from]) }) : null;
+  };
 
   // Both flows write a tree of rows synchronously; the overlay paints first so
   // the tap never looks ignored.
