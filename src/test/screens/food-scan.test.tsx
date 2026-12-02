@@ -54,7 +54,8 @@ jest.mock('@/features/nutrition/favorites.repo', () => ({
 jest.mock('@/features/nutrition/recipes.repo', () => ({ recipeForFoodQuery: () => 'recipeFor' }));
 // The lifter's own food carrying the scanned code, if any: read live, and once on the scan.
 let mockOwn: { food: CustomFood }[] = [];
-const mockOwnQuery = { all: () => mockOwn };
+const mockOwnRead = jest.fn(() => mockOwn);
+const mockOwnQuery = { all: () => mockOwnRead() };
 jest.mock('@/db/useLiveQuery', () => ({
   useLiveQuery: (query: unknown) => ({ data: query === mockOwnQuery ? mockOwn : [] }),
 }));
@@ -112,6 +113,9 @@ describe('scanning a barcode', () => {
 
     await scan('7501030467090');
     expect(mockAnnounce).toHaveBeenCalledWith('Found: Pan Bimbo cero.');
+    // Said once, from the lookup the screen shows: no second read just to say it.
+    expect(mockAnnounce).toHaveBeenCalledTimes(1);
+    expect(mockOwnRead).not.toHaveBeenCalled();
     expect(screen.getByText('Bimbo')).toBeTruthy();
     expect(screen.getByText('Pan Bimbo cero')).toBeTruthy();
     // The package's serving is the amount it opens at.

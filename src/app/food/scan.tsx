@@ -74,6 +74,19 @@ const ScanFood = () => {
     [result, away],
   );
 
+  // A scan is spoken once its result is in: the lookup the screen shows, never a second one run
+  // just to say it. Coming back with a food made from the package says nothing again.
+  const toAnnounce = useRef(false);
+  useEffect(() => {
+    if (!result || !toAnnounce.current) return;
+    toAnnounce.current = false;
+    announce(
+      result.kind === 'found'
+        ? t('barcode.found', { name: result.food.name })
+        : t(result.kind === 'partial' ? 'barcode.partialTitle' : 'barcode.notFoundTitle'),
+    );
+  }, [result, t]);
+
   // Ask for the camera on arrival, once; a refusal leaves the card's button.
   const asked = useRef(false);
   useEffect(() => {
@@ -90,16 +103,7 @@ const ScanFood = () => {
     if (!keys.length) return;
     settled.current = true;
     haptic('confirm');
-    const first = scanResult(
-      keys,
-      ownFoodByCodesQuery(user.id, keys).all()[0]?.food ?? null,
-      findPackaged(keys),
-    );
-    announce(
-      first.kind === 'found'
-        ? t('barcode.found', { name: first.food.name })
-        : t(first.kind === 'partial' ? 'barcode.partialTitle' : 'barcode.notFoundTitle'),
-    );
+    toAnnounce.current = true;
     setCodes(keys);
   };
 
