@@ -23,7 +23,7 @@ import { useTheme } from '@/theme/theme-context';
 
 import { catalogFoodsFor } from '../catalog';
 import { MEALS } from '../diary';
-import { servingsFor } from '../food-log';
+import { portionLabels, servingsFor } from '../food-log';
 import { customFoodsQuery, recentFoodIds } from '../food-log.repo';
 import { fromCustom, searchFoods, sortFoods, type Food } from '../foods';
 import { packagedFoodById } from '../packaged';
@@ -276,7 +276,11 @@ export const FoodPicker = ({
         }
         renderItem={({ item, index }) => {
           const key = `${tab}:${item.food.id}`;
-          const servings = servingsFor(item.food.servingG, item.last);
+          const servings = servingsFor(
+            item.food.servingG,
+            item.last,
+            portionLabels(item.food.portions, locale),
+          );
           const at = (picks[key] ?? 0) % servings.length;
           const serving = servings[at];
           return (

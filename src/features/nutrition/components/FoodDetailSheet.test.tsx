@@ -83,11 +83,11 @@ describe('FoodDetailSheet', () => {
   });
 
   describe('a food about to be logged', () => {
-    it('opens on one serving, with its share of every target', async () => {
+    it('opens on the household portion it was picked at, with its share of every target', async () => {
       await open({ kind: 'food', food: RICE, grams: 158 });
       expect(screen.getByText('White rice, cooked')).toBeTruthy();
       expect(amountField().props.value).toBe('1');
-      expect(screen.getByRole('button', { name: 'Servings (158 g)', selected: true })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Counted in: 1 cup (158 g)' })).toBeTruthy();
       // 205 of 2,000 kcal.
       expect(screen.getByText('205')).toBeTruthy();
       expect(screen.getByText('10% of your target')).toBeTruthy();
@@ -105,10 +105,12 @@ describe('FoodDetailSheet', () => {
       expect(screen.queryByText(/sodium|sugar|saturated/i)).toBeNull();
     });
 
-    it('keeps the amount when the unit changes', async () => {
+    it('lists the household portions as units, and keeps the amount when the unit changes', async () => {
       await open({ kind: 'food', food: RICE, grams: 158 });
       await fireEvent.changeText(amountField(), '1.5');
-      await fireEvent.press(screen.getByRole('button', { name: 'Grams' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Counted in: 1 cup (158 g)' }));
+      expect(screen.getByText('1 cup, cooked (163 g)')).toBeTruthy();
+      await fireEvent.press(screen.getByText('Grams'));
       expect(amountField().props.value).toBe('237');
     });
 

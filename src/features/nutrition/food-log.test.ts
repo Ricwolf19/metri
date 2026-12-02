@@ -13,6 +13,7 @@ import {
   gramsFor,
   kilojoules,
   knownFiber,
+  portionLabels,
   servingsFor,
   servingText,
   targetShare,
@@ -90,7 +91,58 @@ describe('servingsFor', () => {
   });
 });
 
+describe('servingsFor with household portions', () => {
+  const portions = portionLabels(
+    [
+      { grams: 15, text: '1 tablespoon' },
+      { grams: 30, text: '1 slice' },
+      { grams: 170, text: '1 cup' },
+      { grams: 250, text: '1 large' },
+      { grams: 400, text: '1 large bowl' },
+    ],
+    'es',
+  );
+
+  it('offers the serving, the first portions, then 100 g', () => {
+    expect(servingsFor(120, null, portions)).toEqual([
+      { grams: 120, named: true },
+      { grams: 15, named: true, label: '1 cucharada' },
+      { grams: 30, named: true, label: '1 rebanada' },
+      { grams: 170, named: true, label: '1 taza' },
+      { grams: 250, named: true, label: '1 pieza grande' },
+      { grams: 100, named: false },
+    ]);
+  });
+
+  // FNDDS's default serving often IS a household portion: "1 cup (170 g)" says more than "1 serving".
+  it('names an amount by the portion that weighs it', () => {
+    expect(servingsFor(170, null, portions)[0]).toEqual({
+      grams: 170,
+      named: true,
+      label: '1 taza',
+    });
+    expect(servingsFor(120, 30, portions)[0]).toEqual({
+      grams: 30,
+      named: true,
+      label: '1 rebanada',
+    });
+  });
+
+  it('keeps the old shape without portions', () => {
+    expect(servingsFor(158, null, [])).toEqual(servingsFor(158));
+  });
+});
+
 describe('servingText', () => {
+  it('names a household portion with its grams', () => {
+    expect(servingText({ grams: 240, named: true, label: '1 cup' }, tIn(en, 'comma-point'))).toBe(
+      '1 cup (240 g)',
+    );
+    expect(
+      servingText({ grams: 28.3, named: true, label: '1 rebanada' }, tIn(es, 'point-comma')),
+    ).toBe('1 rebanada (28,3 g)');
+  });
+
   it('names a serving with its grams, and grams alone otherwise', () => {
     const t = tIn(en, 'comma-point');
     expect(servingText({ grams: 158, named: true }, t)).toBe('1 serving (158 g)');

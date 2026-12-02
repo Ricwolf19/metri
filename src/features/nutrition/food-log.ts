@@ -1,7 +1,9 @@
 import type { FoodLog } from '@/db/schema';
 import type { TFunction } from '@/i18n';
+import type { LocaleCode } from '@/lib/storage';
 
-import type { Per100 } from './foods';
+import type { Per100, Portion } from './foods';
+import { portionText } from './portions';
 
 /**
  * The pure half of logging a food — what the add sheet's rows and the food detail write and
@@ -20,32 +22,57 @@ export const foodTitle = (name: string): { name: string; variant: string | null 
   return head && tail ? { name: head, variant: tail } : { name, variant: null };
 };
 
-/** An amount a row offers: the food's own serving ("1 serving (158 g)") or plain grams. */
-export type Serving = { grams: number; named: boolean };
+/**
+ * An amount a row offers: the food's own serving ("1 serving (158 g)"), one of its household
+ * portions ("1 cup (240 g)", `label` in the app's language) or plain grams.
+ */
+export type Serving = { grams: number; named: boolean; label?: string };
+
+/** A household portion as the screens show it: its weight and its description in the app's language. */
+export type PortionLabel = { grams: number; label: string };
+
+/** A food's household portions in the app's language (`portionText`), lightest first. */
+export const portionLabels = (
+  portions: readonly Portion[] | undefined,
+  locale: LocaleCode,
+): PortionLabel[] =>
+  (portions ?? []).map((p) => ({ grams: p.grams, label: portionText(p.text, locale) }));
+
+/** How many household portions a row's ▾ cycles through; the detail lists them all. */
+const ROW_PORTIONS = 4;
 
 const tenth = (n: number): number => Math.round(n * 10) / 10;
 
 /**
  * The amounts a row cycles through, the first being its default: what was logged last time (the
- * History tab), the food's serving, and 100 g — each amount once, named as the food's serving
- * when it is one. A serving of exactly 100 g is just "100 g".
+ * History tab), the food's serving, its first household portions, and 100 g — each amount once,
+ * named as a portion when one weighs that much ("1 cup (240 g)"), else as the food's serving. A
+ * serving of exactly 100 g is just "100 g".
  */
-export const servingsFor = (servingG: number, lastGrams?: number | null): Serving[] => {
+export const servingsFor = (
+  servingG: number,
+  lastGrams?: number | null,
+  portions: readonly PortionLabel[] = [],
+): Serving[] => {
   const named = servingG > 0 && servingG !== 100 ? tenth(servingG) : null;
+  const shown = portions.slice(0, ROW_PORTIONS);
   const out: Serving[] = [];
-  for (const raw of [lastGrams ?? null, servingG, 100]) {
+  for (const raw of [lastGrams ?? null, servingG, ...shown.map((p) => p.grams), 100]) {
     if (raw == null || !Number.isFinite(raw) || raw <= 0) continue;
     const grams = tenth(raw);
     if (out.some((s) => s.grams === grams)) continue;
-    out.push({ grams, named: grams === named });
+    const label = portions.find((p) => tenth(p.grams) === grams)?.label;
+    out.push(label ? { grams, named: true, label } : { grams, named: grams === named });
   }
   return out;
 };
 
 export const servingText = (serving: Serving, t: TFunction): string =>
-  serving.named
-    ? t('foodLog.oneServing', { g: serving.grams })
-    : t('foodLog.gramsAmount', { g: serving.grams });
+  serving.label
+    ? t('foodLog.portionAmount', { portion: serving.label, g: serving.grams })
+    : serving.named
+      ? t('foodLog.oneServing', { g: serving.grams })
+      : t('foodLog.gramsAmount', { g: serving.grams });
 
 /**
  * A value's share of its daily target as a whole percent ("443 kcal (18%)"), or null with no

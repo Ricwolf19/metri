@@ -92,10 +92,15 @@ describe('FoodLogger', () => {
   it("cycles a row's amounts with its ▾", async () => {
     await render();
     await fireEvent.press(screen.getByRole('button', { name: '200 g. Show another amount' }));
-    expect(screen.getByText('1 serving (158 g)')).toBeTruthy();
+    // The serving weighs what a cup does, so it reads as the cup.
+    expect(screen.getByText('1 cup (158 g)')).toBeTruthy();
     expect(screen.getByText('205 kcal (10%)')).toBeTruthy();
     await fireEvent.press(
-      screen.getByRole('button', { name: '1 serving (158 g). Show another amount' }),
+      screen.getByRole('button', { name: '1 cup (158 g). Show another amount' }),
+    );
+    expect(screen.getByText('1 cup, cooked (163 g)')).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole('button', { name: '1 cup, cooked (163 g). Show another amount' }),
     );
     expect(screen.getByText('100 g')).toBeTruthy();
   });

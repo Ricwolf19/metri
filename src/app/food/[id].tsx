@@ -9,11 +9,11 @@ import type { CalcChart as Chart } from '@/features/calculators/types';
 import { catalogFood } from '@/features/nutrition/catalog';
 import { NutritionLabel } from '@/features/nutrition/components/NutritionLabel';
 import { scale } from '@/features/nutrition/diary';
+import { portionLabels, servingsFor, servingText } from '@/features/nutrition/food-log';
 import { fromCatalog } from '@/features/nutrition/foods';
 import { MEAL_SEEDS, mealName } from '@/features/nutrition/meals';
 import { C } from '@/features/calculators/_shared';
 import { useI18n, useT } from '@/i18n';
-import { useNumberFormat } from '@/lib/useNumberFormat';
 
 /**
  * A catalogue food's card: its nutrition label for a portion and per 100 g (the same label the
@@ -24,7 +24,6 @@ const FoodDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const t = useT();
   const { locale } = useI18n();
-  const { num } = useNumberFormat();
   const router = useRouter();
 
   const food = useMemo(() => {
@@ -48,9 +47,8 @@ const FoodDetail = () => {
 
   const { view } = food;
   const portion = scale(view, grams);
-  const portions = [food.raw.servingG, 50, 100, 200].filter(
-    (g, i, arr) => g > 0 && arr.indexOf(g) === i,
-  );
+  // The serving, the household portions ("1 cup (240 g)") and 100 g, as the food search offers them.
+  const portions = servingsFor(food.raw.servingG, null, portionLabels(food.raw.portions, locale));
   const kcalFrom = {
     protein: view.proteinG * 4,
     carbs: view.carbsG * 4,
@@ -79,7 +77,7 @@ const FoodDetail = () => {
         className="mt-2"
       />
       <ChipRow
-        items={portions.map((g) => ({ value: String(g), label: `${num(g)} g` }))}
+        items={portions.map((p) => ({ value: String(p.grams), label: servingText(p, t) }))}
         value={String(grams)}
         onChange={(g) => setGrams(Number(g))}
         bleed={SCREEN_GUTTER}

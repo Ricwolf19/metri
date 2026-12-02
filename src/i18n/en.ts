@@ -2337,6 +2337,7 @@ export const en = {
   'foodLog.foodGone': 'That food is no longer here: it was deleted.',
   'foodLog.editNote':
     'Entries you already logged keep the numbers they had, and deleting the food never touches them either.',
+  'foodLog.portionAmount': '{portion} ({g} g)',
   'plan.aiPromptLead':
     'No file to bring? An AI chat can write one from what you remember, in three steps.',
   'plan.aiStepCopy': 'Copy the prompt. It tells the AI exactly what metri can read.',

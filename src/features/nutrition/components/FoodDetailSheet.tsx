@@ -10,6 +10,7 @@ import {
   HoldButton,
   SectionLabel,
   SegmentedControl,
+  Select,
   SHEET_GUTTER,
   Sheet,
   SheetForm,
@@ -24,7 +25,7 @@ import { parseDecimal, trimFloat } from '@/lib/numbers';
 
 import { catalogFood } from '../catalog';
 import { MEALS, scale, type Totals } from '../diary';
-import { entryBasis, gramsFor, knownFiber, type AmountUnit } from '../food-log';
+import { entryBasis, gramsFor, knownFiber, portionLabels, type AmountUnit } from '../food-log';
 import { customFoodQuery, deleteEntry, updateEntry } from '../food-log.repo';
 import { entryLabel, fromCatalog, fromCustom, type Food } from '../foods';
 import { packagedFood, packagedProductById } from '../packaged';
@@ -56,7 +57,10 @@ type Props = {
   onLeave: (href: Href) => void;
 };
 
-type Draft = { amount: string; unit: AmountUnit; meal: Meal };
+/** What the amount counts: the food's serving, one of its household portions (`p<index>`), or grams. */
+type UnitKey = AmountUnit | `p${number}`;
+
+type Draft = { amount: string; unit: UnitKey; meal: Meal };
 
 /**
  * One food, or one logged entry, the way a food diary opens it: its name, the amount (in
@@ -116,16 +120,33 @@ const DetailForm = ({
   const basis =
     target.kind === 'food' ? target.food : entry && weighed ? entryBasis(entry, food) : null;
   const servingG = food && food.servingG > 0 ? food.servingG : null;
+  // The food's household portions ("1 cup (240 g)"), offered as units beside the serving.
+  const portions = servingG != null ? portionLabels(food?.portions, locale) : [];
   const startGrams = target.kind === 'food' ? target.grams : (entry?.grams ?? null);
-  const startUnit: AmountUnit = servingG != null && startGrams === servingG ? 'serving' : 'g';
+  const startPortion = portions.findIndex((p) => p.grams === startGrams);
+  const startUnit: UnitKey =
+    startPortion >= 0
+      ? `p${startPortion}`
+      : servingG != null && startGrams === servingG
+        ? 'serving'
+        : 'g';
+  /** The grams one of a unit weighs; null for grams themselves. */
+  const unitGrams = (unit: UnitKey): number | null =>
+    unit === 'g'
+      ? null
+      : unit === 'serving'
+        ? (servingG ?? 100)
+        : (portions[Number(unit.slice(1))]?.grams ?? null);
 
-  const toGrams = (v: Draft): number | null =>
-    gramsFor(parseDecimal(v.amount), v.unit, servingG ?? 100);
+  const toGrams = (v: Draft): number | null => {
+    const per = unitGrams(v.unit);
+    return gramsFor(parseDecimal(v.amount), per == null ? 'g' : 'serving', per ?? 100);
+  };
 
   const form = useSaveForm<Draft>({
     kind: target.kind === 'food' ? 'create' : 'edit',
     defaultValues: {
-      amount: startGrams == null ? '' : startUnit === 'serving' ? '1' : String(startGrams),
+      amount: startGrams == null ? '' : startUnit === 'g' ? String(startGrams) : '1',
       unit: startUnit,
       meal: entry ? entry.meal : hostMeal,
     },
@@ -170,12 +191,13 @@ const DetailForm = ({
         ? knownFiber(entry)
         : (totals?.fiberG ?? null);
 
-  const switchUnit = (next: AmountUnit) => {
+  const switchUnit = (next: UnitKey) => {
     if (next === unit || servingG == null) return;
     const g = toGrams({ amount, unit, meal });
+    const per = unitGrams(next);
     form.setValue('unit', next, { shouldDirty: true });
     if (g != null) {
-      form.setValue('amount', String(next === 'serving' ? trimFloat(g / servingG, 2) : g), {
+      form.setValue('amount', String(per == null ? g : trimFloat(g / per, 2)), {
         shouldDirty: true,
         shouldValidate: true,
       });
@@ -209,8 +231,7 @@ const DetailForm = ({
                   control={form.control}
                   name="amount"
                   rules={{
-                    validate: (v, all) =>
-                      gramsFor(parseDecimal(v), all.unit, servingG ?? 100) != null,
+                    validate: (v, all) => toGrams({ ...all, amount: v }) != null,
                   }}
                   label={t('foodLog.amount')}
                   keyboardType="decimal-pad"
@@ -218,7 +239,31 @@ const DetailForm = ({
                   selectTextOnFocus
                 />
               </View>
-              {servingG != null ? (
+              {servingG != null && portions.length ? (
+                <View className="flex-[1.4]">
+                  <Select
+                    label={t('foodLog.countIn')}
+                    items={[
+                      // The serving, unless a household portion already weighs as much.
+                      ...(portions.some((p) => p.grams === servingG)
+                        ? []
+                        : [
+                            {
+                              value: 'serving' as const,
+                              label: t('foodLog.unitServing', { g: servingG }),
+                            },
+                          ]),
+                      ...portions.map((p, i) => ({
+                        value: `p${i}` as const,
+                        label: t('foodLog.portionAmount', { portion: p.label, g: p.grams }),
+                      })),
+                      { value: 'g', label: t('foodLog.unitGrams') },
+                    ]}
+                    value={unit}
+                    onChange={switchUnit}
+                  />
+                </View>
+              ) : servingG != null ? (
                 <View className="flex-[1.4]">
                   <SegmentedControl
                     label={t('foodLog.countIn')}

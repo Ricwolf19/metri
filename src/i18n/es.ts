@@ -2378,6 +2378,7 @@ export const es: Record<TranslationKey, string> = {
   'foodLog.foodGone': 'Ese alimento ya no está: se eliminó.',
   'foodLog.editNote':
     'Los registros que ya hiciste conservan sus números, y borrar el alimento tampoco los toca.',
+  'foodLog.portionAmount': '{portion} ({g} g)',
   'plan.aiPromptLead':
     '¿No tienes un archivo? Un chat de IA puede escribirlo con lo que recuerdes, en tres pasos.',
   'plan.aiStepCopy': 'Copia el prompt. Le dice a la IA exactamente qué puede leer metri.',
