@@ -46,9 +46,11 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   was the hard way). Every sheet opens with ONE header row: its optional `title` on the left (the
   body's gutter, so it lines up with the body), and in the corner the X (`IconButton`, "Close")
   and, on a sheet that can grow, a chevron beside it — ^ takes it to FULL height, up to the status
-  bar (the safe area kept, the same 28 dp top radius, no gap), v back to its first stop. "Can grow"
-  is `computeStops`'s: two or more `snapPoints`, `expandable`, and content that overflows the
-  first stop (the latch), so a short picker never shows a chevron that would stretch nothing; the
+  bar (the safe area kept, the same 28 dp top radius, no gap), v back to its first stop. The two
+  sit `gap-5` apart (17.5 dp), so their 8 dp slops never overlap (at `gap-3` a tap between them
+  was a toss-up). "Can grow" is `computeStops`'s: two or more `snapPoints`, `expandable`, and
+  content that overflows the first stop (the latch), so a short picker never shows a chevron that
+  would stretch nothing; the
   top stop of such a sheet is always full height, whatever percentage the caller wrote. The
   chevron's direction is JS state keyed on the open counter, told by every resize (`toggleTarget`
   / `isExpanded` / `nearestStop`, `sheet-math.ts`). The resize is a timing (`SNAP_MS`), which
@@ -153,7 +155,10 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   as its label, and it opens on the chosen one (`centerX`; `ScrollRow` spends that one shot only
   once the row overflows). No caller picks: the rule is the primitive's, so a Spanish label or a
   large font scrolls where English fits. The chosen segment stays a light pill (a shape, never
-  colour alone), every target 44 dp. A `Segment` and a `ChipItem` take an optional `icon`
+  colour alone), every target 44 dp — rem is 14, so a `md` segment is 35 dp (a 17.5 dp line,
+  `py-2.5`) and an `sm` one 21 (`py-1`), slopped to 45, and a `ChipRow` or jump-row pill is
+  33.5 (`py-2` and a 1 dp border), slopped to 45.5. A `Segment` and a `ChipItem` take an
+  optional `icon`
   (Iconoir, from the barrel) drawn before the label in its ink — for options a glyph says faster,
   like the meals (`nutrition/meal-glyphs.ts`); never decoration on every row.
 
@@ -234,7 +239,7 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   (library, editor picker, the session's add sheet — `inSheet` shrinks it to the sheet's cap and
   the keyboard the way `ScrollArea inSheet` does), session history (headings and rows as one flat
   list), the food search and the Guides & tools index (labels, guide rows and tool cards as one
-  flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `CARD_SLICE`
+  flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `cardSlice(index, count)` (`CARD_SLICE`)
   from `Card.tsx`, never a copy of its classes.
 - **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
   uppercase mono label with wide tracking is the widest text the app renders — the label
@@ -303,7 +308,9 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   back past half of it; Android (`overScrollMode="never"`) emits no scroll event at all while a
   finger pulls at the top, so there a drag that never moved the content arms after `ARM_MS`
   (300 ms). Letting go armed opens; sooner, or scrolling the content, does nothing; a drag whose
-  end never comes is let go after `STALE_MS`. `PullIndicator` says it in words in the accent
+  end never comes is let go after `STALE_MS`; a screen that unmounts mid-pull stops its timers
+  (`dispose`, from `Screen`'s cleanup), so nothing arms, buzzes or fires for it. `PullIndicator`
+  says it in words in the accent
   colour over the top of the content — "Pull to search" after `SHOW_MS` (so a scroll that merely
   began at the top never flashes it), "Release to search" once armed, with `haptic('tap')` —
   fading, no spring. It is detected from the scroll view's OWN `onScrollBeginDrag` / `onScroll` /
@@ -319,7 +326,10 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   typed: the last picks that still exist (`spotlight.recent` in MMKV, `hitKey` = kind + id, eight
   kept, four shown) and the quick actions. Typed (`useDebounced`, 130 ms: the first letter at once): Quick
   actions, Screens, Exercises, Guides, Calculators under small headers, five each; the keyboard's
-  search key opens the first. `search.ts` is pure and tested: case and accents folded (`fold`),
+  search key opens the first hit for the field's text as it stands, never the debounced list's (a
+  quick "squ" + Search opened a hit for "s"). A pick is taken once per open: the sheet stays
+  pressable through its fall, and a double tap pushed the screen twice. `search.ts` is pure and
+  tested: case and accents folded (`fold`),
   title prefix > word prefix > anywhere > every typed word, a title in the other language matched
   too. The actions are the app-icon shortcuts' and Home's routes (`catalog.ts`); a tab is
   switched to, never pushed (`isTabHref`). Sources are read once per open, so typing never
@@ -339,7 +349,8 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   not classes, because React Native moves a pinned child's style onto the wrapper that pins it,
   which then spans the page's whole width on ink-900, with a hairline only while pinned. Pinned,
   it lights the section being read (`sectionInView`: past a third of the page under the row, or
-  the last one in view at the end) and keeps that chip in view (`ScrollRow`'s `focusX`); at rest
+  the last one in view at the end) and keeps that chip in view (`ScrollRow`'s `focusX`, a jump
+  rather than a glide under reduced motion); at rest
   it lights nothing. Headings are measured against the scroll content ON DEMAND
   (`measureLayout`, `getInnerViewRef`): a heading's own `onLayout` never fires when a block
   above it grows. A tap on a section that has not mounted yet (`Deferred`) waits for its heading

@@ -121,8 +121,9 @@ describe('knowledge base parity', () => {
       );
   });
 
-  // The avatar opens the sync panel: settings and notifications sit behind the gear
-  // of a tab's header, and the guides went on sending people to the avatar for them.
+  // Settings and notifications sit behind the gear of a tab's header (the avatar
+  // that once opened the sync panel left the row on 2026-12-02, its sync ring now
+  // the line over the tab bar), and the guides went on sending people to the avatar.
   it('never sends anyone to the avatar for settings', () => {
     for (const d of [...en, ...es])
       expect(d.body, d.id).not.toMatch(

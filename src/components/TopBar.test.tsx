@@ -65,8 +65,9 @@ describe('TopBar', () => {
     expect(finish).toHaveBeenCalledTimes(1);
   });
 
-  // The avatar and its sync ring live in a tab's title row (`TabHeader`); a
-  // nested bar keeps back, title and actions only.
+  // No avatar and no sync control here: the profile is the menu's Settings and
+  // sync's glance is the line over the tab bar (`SyncLine`); a nested bar keeps
+  // back, title and actions only.
   it('never draws the avatar', async () => {
     await renderWithProviders(<TopBar showBack title="History" />);
     expect(screen.queryByRole('button', { name: /sync/i })).toBeNull();
