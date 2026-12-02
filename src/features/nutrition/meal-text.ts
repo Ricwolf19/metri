@@ -373,15 +373,30 @@ const queryOf = (tokens: readonly Token[]): string => tokens.map((t) => stem(t.k
 
 const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
+/**
+ * A food word as a name holds it: the word or its plural, whole ("huevo" in "Huevos", "tomates" in
+ * "Tomate"), never the start of a longer word ("agua" is not "Aguacate", "té" not "Tempeh").
+ */
+const wordPattern = (t: Token): string => `${escape(stem(t.key))}(?:e|s|es)?(?![a-z])`;
+
 /** The phrase in the order it was said, word after word, as a name must hold it to be "named". */
 const phraseIn = (tokens: readonly Token[]): RegExp =>
   new RegExp(
     `(^|[^a-z0-9])${tokens
-      .map((t) =>
-        STOP.has(t.key) || CONJUNCTIONS.has(t.key) ? escape(t.key) : `${escape(stem(t.key))}[a-z]*`,
-      )
+      .map((t) => (STOP.has(t.key) || CONJUNCTIONS.has(t.key) ? escape(t.key) : wordPattern(t)))
       .join('[^a-z0-9]+')}`,
   );
+
+/**
+ * Whether a food's name — or its name in the other language, which the search reads too — holds
+ * every food word said, each whole, in any order. A match that does not ("sal" finding "Salsa")
+ * is only the closest the search had, and the draft says so.
+ */
+const holdsWords = (food: Food, words: readonly Token[]): boolean =>
+  [food.name, food.alt ?? ''].some((name) => {
+    const folded = fold(name);
+    return words.every((t) => new RegExp(`(^|[^a-z0-9])${wordPattern(t)}`).test(folded));
+  });
 
 const isRaw = (food: Food): boolean => RAW.test(fold(food.name));
 
@@ -453,7 +468,9 @@ const lookUp = (
   const whole = search(queryOf(food));
   const hits = whole.length ? whole : search(queryOf(content));
   if (hits.length) {
-    return { hits: rank(hits, food, rawSaid), words: content, partial: false, others: [] };
+    const ranked = rank(hits, food, rawSaid);
+    // Words found only inside longer ones ("agua" in "Aguacate") are a closest match: said so.
+    return { hits: ranked, words: content, partial: !holdsWords(ranked[0], content), others: [] };
   }
   // Part of it: the longest run of words that names a food ("huevos" of "huevos revueltos").
   for (let len = Math.min(content.length - 1, MAX_WINDOW); len >= 1; len--) {

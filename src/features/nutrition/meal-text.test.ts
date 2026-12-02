@@ -301,6 +301,22 @@ describe('parseMealText', () => {
       expect(milk.alternatives.map((f) => f.id)).toContain('chocolate');
     });
 
+    // "un vaso de agua" was Aguacate, "un té" Tempeh and "sal" Salsa, all with high confidence.
+    it('never reads a word as the start of a longer one, and says when no name holds it', () => {
+      expect(only(es('un vaso de agua')).food.id).not.toBe('avocado');
+      // With nothing better to offer, the closest match is said to be one.
+      const water = only(es('un vaso de agua', [food('avocado', 'Aguacate', 150, 160)]));
+      expect(water.notes).toContain('partial');
+      expect(water.confidence).toBe('low');
+      const salt = only(es('sal', [...ES, food('salsa', 'Salsa verde', 30, 20)]));
+      expect(salt.notes).toContain('partial');
+      expect(salt.confidence).toBe('low');
+      const drinks = [...ES, food('tempeh', 'Tempeh', 85, 190), food('tea', 'Té negro', 240, 2)];
+      const tea = only(es('un té', drinks));
+      expect(tea.food.id).toBe('tea');
+      expect(tea.notes).toEqual([]);
+    });
+
     it('returns words that find nothing as unmatched, never a guess', () => {
       const [item] = es('pizza hawaiana');
       expect(item).toMatchObject({ kind: 'unmatched', query: 'pizza hawaiana' });
