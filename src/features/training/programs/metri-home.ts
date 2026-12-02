@@ -207,8 +207,8 @@ const HOME_NEEDS: Record<Locale, string> = {
   en: 'A pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands. A kettlebell is optional.',
 };
 const HOME_REP_TEST: Record<Locale, string> = {
-  es: 'La semana 4 pone a prueba cada básico: una serie de todas las repeticiones limpias que puedas con el peso de la semana 3.',
-  en: 'Week 4 tests each main lift: one set of every clean rep you can at your week-3 weight.',
+  es: 'La semana 4 de cada fase pone a prueba los básicos: una serie de todas las repeticiones limpias que puedas con el peso de la semana 3.',
+  en: 'Week 4 of each phase tests the main lifts: one set of every clean rep you can at your week-3 weight.',
 };
 const HOME_PLAINLY: Record<Locale, string> = {
   es: 'Las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
@@ -1060,7 +1060,7 @@ export const HOME_CONTENT_5: HomeContent = {
         'Tres fases de 4 semanas: base con pausa, pausas largas y más repeticiones.',
         'Cada semana: dos días de pierna, un día de torso para los básicos, un día de empuje y uno de tirón.',
         'Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2; los accesorios van al fallo.',
-        'La semana 4 pone a prueba los básicos con una serie al fallo.',
+        'La semana 4 de cada fase pone a prueba los básicos con una serie al fallo.',
       ],
       plainly: HOME_PLAINLY.es,
     },
@@ -1078,7 +1078,7 @@ export const HOME_CONTENT_5: HomeContent = {
         'Three 4-week phases: a paused base, longer pauses, then more reps.',
         'Each week: two lower-body days, an upper day for the main lifts, a push day and a pull day.',
         'The main lifts tighten from 3–4 reps in reserve to 1–2; accessories go to failure.',
-        'Week 4 tests the main lifts with one set to failure.',
+        'Week 4 of each phase tests the main lifts with one set to failure.',
       ],
       plainly: HOME_PLAINLY.en,
     },
