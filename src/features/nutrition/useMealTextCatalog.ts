@@ -3,27 +3,25 @@ import { useMemo } from 'react';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useI18n } from '@/i18n';
 
+import { catalogFoodsFor } from './catalog';
 import { customFoodsQuery } from './food-log.repo';
-import { fromCatalog, fromCustom, searchFoods, type Food } from './foods';
-import { FOODS } from './foods.data';
-import type { FoodPortion, MealTextCatalog } from './meal-text';
-
-const NO_PORTIONS: readonly FoodPortion[] = [];
+import { fromCustom, searchFoods, type Food } from './foods';
+import { portionsOfFood, type MealTextCatalog } from './meal-text';
 
 /**
  * What a described meal is read against: the lifter's own foods and the catalogue, searched as
  * the add sheet searches them (`searchFoods`), behind answers kept per query — a keystroke
  * re-reads the whole text, and only the words that changed are looked up again.
  *
- * The catalogue names no household measure yet, so a count is the food's servings; once its
- * foods carry their portions they reach the parser through `portions` here (`measureOf` reads
- * a portion's words into its measure), and "una taza de arroz" becomes a cup.
+ * A catalogue food's household portions reach the parser through `portions` (`portionsOfFood`:
+ * "1 cup" a cup, "2 slices" two of a slice), so "una taza de arroz" is a cup; a food with none,
+ * or a count with no measure said, falls back to its serving.
  */
 export const useMealTextCatalog = (userId: string): MealTextCatalog => {
   const { locale } = useI18n();
   const { data: custom } = useLiveQuery(customFoodsQuery(userId), [userId]);
   return useMemo(() => {
-    const foods: Food[] = [...custom.map(fromCustom), ...FOODS.map((f) => fromCatalog(f, locale))];
+    const foods: Food[] = [...custom.map(fromCustom), ...catalogFoodsFor(locale)];
     const answers = new Map<string, readonly Food[]>();
     return {
       locale,
@@ -35,7 +33,7 @@ export const useMealTextCatalog = (userId: string): MealTextCatalog => {
         }
         return hits;
       },
-      portions: () => NO_PORTIONS,
+      portions: portionsOfFood,
     };
   }, [custom, locale]);
 };

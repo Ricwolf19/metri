@@ -714,3 +714,22 @@ export const measureOf = (label: string): Measure | null => {
   }
   return tokens.some((t) => SIZES.has(t.key)) ? 'piece' : null;
 };
+
+/** How many of a measure a portion's words weigh: "1/2 cup" 0.5, "2 slices" 2, "1 large" 1. */
+const portionCount = (text: string): number => {
+  const m = /^\s*(?:(\d+)\s*\/\s*(\d+)|(\d+(?:[.,]\d+)?))/.exec(text);
+  if (!m) return 1;
+  const n = m[1] ? Number(m[1]) / Number(m[2]) : Number((m[3] ?? '1').replace(',', '.'));
+  return n > 0 ? n : 1;
+};
+
+/**
+ * A food's household portions as the parser reads them: one measure each, in grams for ONE of
+ * it ("2 slices (56 g)" is a slice of 28 g), lightest first as the catalogue lists them. A
+ * portion whose words name no measure ("1 serving") is left out: a count falls back to it.
+ */
+export const portionsOfFood = (food: Pick<Food, 'portions'>): readonly FoodPortion[] =>
+  (food.portions ?? []).flatMap((p) => {
+    const measure = measureOf(p.text);
+    return measure && p.grams > 0 ? [{ measure, grams: p.grams / portionCount(p.text) }] : [];
+  });

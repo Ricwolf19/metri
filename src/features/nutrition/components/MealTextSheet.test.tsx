@@ -15,6 +15,8 @@ jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', ()
   jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
 );
 // A catalogue of its own: the drafts are tested on what the sheet does, not on the shipped data.
+// The FNDDS set stays out (a FlashList renders every row under Jest); the staples below stand in.
+jest.mock('../fndds.data', () => ({ fnddsRows: () => [] }));
 jest.mock('../foods.data', () => {
   const food = (id: string, en: string, servingG: number, kcal: number) => ({
     id,

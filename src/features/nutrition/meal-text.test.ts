@@ -7,6 +7,7 @@ import {
   lookupQuery,
   measureOf,
   parseMealText,
+  portionsOfFood,
   type FoodPortion,
   type MatchedItem,
   type MealTextCatalog,
@@ -403,5 +404,29 @@ describe('measureOf', () => {
     ['1 serving', null],
   ])('"%s" is %s', (label, measure) => {
     expect(measureOf(label)).toBe(measure);
+  });
+});
+
+describe('portionsOfFood', () => {
+  it("reads the catalogue's portions as one measure each, in grams for one of it", () => {
+    const portions = portionsOfFood({
+      portions: [
+        { grams: 28, text: '1 slice' },
+        { grams: 60, text: '1/2 cup' },
+        { grams: 112, text: '2 slices' },
+        { grams: 50, text: '1 large' },
+        { grams: 100, text: '1 serving' },
+      ],
+    });
+    expect(portions).toEqual([
+      { measure: 'slice', grams: 28 },
+      { measure: 'cup', grams: 120 },
+      { measure: 'slice', grams: 56 },
+      { measure: 'piece', grams: 50 },
+    ]);
+  });
+
+  it('gives nothing for a food with no portions', () => {
+    expect(portionsOfFood({})).toEqual([]);
   });
 });
