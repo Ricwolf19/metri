@@ -13,6 +13,7 @@ import { SYNC_PAUSED } from './paused';
 import { SyncPausedNote } from './SyncPausedNote';
 import { SyncLineSwatch } from './SyncLine';
 import { SYNC_LEGEND } from './sync-signal';
+import { LABEL_TEXT } from '@/components/ui/typography';
 
 const useSyncLog = () => useSyncExternalStore(subscribeSyncLog, getSyncLog, getSyncLog);
 
@@ -64,16 +65,14 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
             </View>
 
             {/* Recent activity */}
-            <Text className="mb-2 mt-5 font-mono-medium text-xs uppercase tracking-wider text-ink-400">
-              {t('sync.recent')}
-            </Text>
+            <Text className={`mb-2 mt-5 ${LABEL_TEXT}`}>{t('sync.recent')}</Text>
             {log.length === 0 ? (
-              <Text className="text-sm text-ink-400">{t('sync.noActivity')}</Text>
+              <Text className="text-sm text-ink-300">{t('sync.noActivity')}</Text>
             ) : (
               <View>
                 {log.slice(0, 10).map((entry) => (
                   <View key={entry.ts} className="flex-row items-start gap-3 py-1.5">
-                    <Text className="font-mono text-xs text-ink-500">{hhmm(entry.ts)}</Text>
+                    <Text className="font-mono text-xs text-ink-400">{hhmm(entry.ts)}</Text>
                     <View className="flex-1">
                       <ClampedText
                         lines={2}
@@ -95,7 +94,7 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
             <View className="h-12 w-12 items-center justify-center rounded-full bg-brand/15">
               <StarIcon color={brand} size={22} />
             </View>
-            <Text className="mt-3 text-center text-sm leading-6 text-ink-300">
+            <Text className="mt-3 text-center text-sm leading-6 text-ink-200">
               {t('sync.freeBody')}
             </Text>
             <SyncPausedNote className="mt-3 w-full" />

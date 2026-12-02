@@ -3,7 +3,7 @@ import { Pressable, Text, View, type ScrollView, type TextInput } from 'react-na
 
 import { XIcon } from '@/components/icons';
 import { Input, ScrollArea } from '@/components/ui';
-import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
 import { useT, type TranslationKey } from '@/i18n';
 import { useDebounced } from '@/lib/useDebounced';
 import { useFocusAfterOpen } from '@/lib/useFocusAfterOpen';
@@ -59,7 +59,7 @@ const SpotlightRow = ({ hit, onPress }: { hit: SpotlightHit; onPress: () => void
         <Icon color={hit.kind === 'action' ? brand : muted} size={17} />
       </View>
       <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className="text-base text-ink-100">
+        <Text numberOfLines={1} className="text-base text-ink-50">
           {hit.title}
         </Text>
         <Text numberOfLines={1} className="text-xs text-ink-400">
@@ -118,14 +118,14 @@ export const SpotlightPalette = ({ visible, sources, recent, onPick }: Props) =>
     <View className="flex-1">
       <ScrollArea ref={listRef} inSheet beforeFooter className="flex-1">
         {typed && groups.length === 0 ? (
-          <Text className="py-8 text-center text-sm text-ink-400">{t('spotlight.empty')}</Text>
+          <Text className="py-8 text-center text-sm text-ink-300">{t('spotlight.empty')}</Text>
         ) : (
           groups.map((group) => (
             <View key={group.key} className="mb-3">
               <Text
                 accessibilityRole="header"
                 maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-                className="mb-1 px-2 font-mono-medium text-xs uppercase tracking-wider text-ink-400"
+                className={`mb-1 px-2 ${LABEL_TEXT}`}
               >
                 {t(GROUP_KEY[group.key])}
               </Text>
@@ -135,9 +135,7 @@ export const SpotlightPalette = ({ visible, sources, recent, onPick }: Props) =>
             </View>
           ))
         )}
-        {typed ? null : (
-          <Text className="mt-2 px-2 text-xs leading-5 text-ink-500">{t('spotlight.hint')}</Text>
-        )}
+        {typed ? null : <Text className={`mt-2 px-2 ${HINT_TEXT}`}>{t('spotlight.hint')}</Text>}
       </ScrollArea>
       <View className="border-t border-ink-800 px-5 pb-2 pt-3">
         <Input

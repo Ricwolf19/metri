@@ -210,8 +210,8 @@ export const HeaderMenu = () => {
                 >
                   <Icon color={GLYPH} size={18} />
                   <View className="shrink pr-6">
-                    <Text className="text-base text-ink-100">{label}</Text>
-                    {detail ? <Text className="mt-0.5 text-sm text-ink-400">{detail}</Text> : null}
+                    <Text className="text-base text-ink-50">{label}</Text>
+                    {detail ? <Text className="mt-0.5 text-sm text-ink-300">{detail}</Text> : null}
                   </View>
                 </Pressable>
               ))}
@@ -223,7 +223,7 @@ export const HeaderMenu = () => {
                   className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3.5"
                 >
                   <StarIcon color={brand} size={18} />
-                  <Text className="pr-6 text-base text-ink-100">
+                  <Text className="pr-6 text-base text-ink-50">
                     {t('profile.createAccountCta')}
                   </Text>
                 </Pressable>
