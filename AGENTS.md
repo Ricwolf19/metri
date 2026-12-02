@@ -714,33 +714,6 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `DocMarkdown` (native text, tables as cards, its styles and flags module constants so nothing
   re-sends — "Docs markdown"), and a long body mounts a `##` section a frame (`docSections`). `searchDocs` folds each
   locale's docs once (`WeakMap` on the array), so pass the module array, never a copy.
-- **Body & goals** (`features/body/`). Weight is judged as a WEEKLY AVERAGE (`weekly.ts`; under 3
-  weigh-ins a week is shown but never judged) and never alone — `interpretWeek` reads it with the
-  key tape site (waist for men, hips for women). Tape sites are a code catalogue (`sites.ts`) over
-  the long-format `body_measurements` table: add a site there, never a column; ids are wire
-  format. A nutrition phase is a `body_goals` ROW — history, not a setting: the weight calendar is
-  derived from its start date/weight/rate, weeks anchor to `startDate` (never ISO weeks), "active"
-  is the newest row with `endedAt` NULL (no unique index — `startGoal` ends the previous one in the
-  same transaction), and a calorie adjustment moves CARBS ONLY and appends to `adjustments` without
-  resetting the start. **A cut is planned from its goal** (`plan.ts`): the lifter names a goal
-  weight (opening on `cutGoal`'s recommended end, 10–12 % / 18–20 % body fat — `suggestPhase`'s bulk
-  edge — or the healthy-BMI top without a reading, never under the lean floor), the pace stays
-  inside the body-fat band (`suggestRate`: leaner = slower, 0.25–1 % a week), and the LENGTH follows
-  from both in blocks of `CUT_BLOCK_WEEKS` with `BREAK_WEEKS` at maintenance between them — the
-  phase saved is the first block; a length is never picked first for a cut. Calories derive from the
-  pace (`energyTarget`), floored near BMR — the floor raises a notice, it never silently changes
-  the pace; the editor and a refresh share one computation (`phaseTargets`). **A running phase
-  never re-plans itself**: its `*AtStart` inputs are frozen, so a re-run TDEE (or a check-in that
-  refreshed it) is OFFERED on the Nutrition tab (`TargetsRefreshCard`, from `refreshedTargets`)
-  once the target would move at least one adjustment step — the carb steps already taken are
-  kept, since they corrected the same formula's error — and `refreshGoalTargets` replaces the
-  frozen inputs, so the offer only returns when they move again. Navy body fat from the tape is SAVED
-  automatically with a full check-in (checkin.tsx) and the same sitting refreshes the TDEE snapshot
-  when the profile is complete; weekly re-scaling of protein with tape noise is accepted and
-  surfaced via the lean-basis notice. Calculator runs the user keeps are stored in the local-only
-  `calculation_history` table (deliberately not synced — a synced table ships web-first). All rate/phase/matrix bands
-  are data tables; tune them there. **One macro model**: `macroTargets` in `calculators/math`
-  (g/kg, carbs = remainder) serves the calculator and the phase, mirrored 1:1 in the web repo.
 - **Health data** (`features/health/`) is READ-ONLY and never kept. `health-connect.ts` is the only
   module importing `react-native-health-connect` (Android's Health Connect): steps, active energy
   and sleep — the three `android.permission.health.READ_*` entries in `app.json` match
