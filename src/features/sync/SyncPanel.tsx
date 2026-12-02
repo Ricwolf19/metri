@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 
 import { StarIcon } from '@/components/icons';
 import { Button, ClampedText, ScrollArea, Sheet } from '@/components/ui';
+import { BODY_TEXT, LABEL_TEXT, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -13,7 +14,6 @@ import { SYNC_PAUSED } from './paused';
 import { SyncPausedNote } from './SyncPausedNote';
 import { SyncLineSwatch } from './SyncLine';
 import { SYNC_LEGEND } from './sync-signal';
-import { LABEL_TEXT } from '@/components/ui/typography';
 
 const useSyncLog = () => useSyncExternalStore(subscribeSyncLog, getSyncLog, getSyncLog);
 
@@ -41,13 +41,11 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
   };
 
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose} title={t('sync.panelTitle')}>
       <ScrollArea inSheet>
-        <Text className="text-lg font-sans-bold text-ink-50">{t('sync.panelTitle')}</Text>
-
         {isPremium && SYNC_PAUSED ? (
           <>
-            <SyncPausedNote textKey="sync.pausedBody" className="mt-3" />
+            <SyncPausedNote textKey="sync.pausedBody" />
             <View className="mt-4">
               <Button label={t('plan.title')} variant="secondary" onPress={openPlan} />
             </View>
@@ -55,11 +53,11 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
         ) : isPremium ? (
           <>
             {/* Legend */}
-            <View className="mt-3 gap-2">
+            <View className="gap-2">
               {SYNC_LEGEND.map(({ tone, key }) => (
                 <View key={key} className="flex-row items-center gap-2.5">
                   <SyncLineSwatch tone={tone} />
-                  <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
+                  <Text className={`min-w-0 flex-1 ${LEAD_TEXT}`}>{t(key)}</Text>
                 </View>
               ))}
             </View>
@@ -67,12 +65,12 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
             {/* Recent activity */}
             <Text className={`mb-2 mt-5 ${LABEL_TEXT}`}>{t('sync.recent')}</Text>
             {log.length === 0 ? (
-              <Text className="text-sm text-ink-300">{t('sync.noActivity')}</Text>
+              <Text className={LEAD_TEXT}>{t('sync.noActivity')}</Text>
             ) : (
               <View>
                 {log.slice(0, 10).map((entry) => (
                   <View key={entry.ts} className="flex-row items-start gap-3 py-1.5">
-                    <Text className="font-mono text-xs text-ink-400">{hhmm(entry.ts)}</Text>
+                    <Text className={`font-mono ${META_TEXT}`}>{hhmm(entry.ts)}</Text>
                     <View className="flex-1">
                       <ClampedText
                         lines={2}
@@ -90,13 +88,11 @@ export const SyncPanel = ({ visible, onClose }: { visible: boolean; onClose: () 
             )}
           </>
         ) : (
-          <View className="mt-3 items-center py-4">
+          <View className="items-center py-4">
             <View className="h-12 w-12 items-center justify-center rounded-full bg-brand/15">
               <StarIcon color={brand} size={22} />
             </View>
-            <Text className="mt-3 text-center text-sm leading-6 text-ink-200">
-              {t('sync.freeBody')}
-            </Text>
+            <Text className={`mt-3 text-center ${BODY_TEXT}`}>{t('sync.freeBody')}</Text>
             <SyncPausedNote className="mt-3 w-full" />
             <View className="mt-4 w-full">
               <Button label={t('plan.title')} variant="brand" onPress={openPlan} />

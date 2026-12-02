@@ -24,12 +24,27 @@ jest.mock('expo-router', () => ({
   ...jest.requireActual<object>('expo-router'),
   useRouter: () => ({ push: mockPush }),
 }));
-// The sheet's surface (a Modal driven by gestures) is not under test, only what it holds.
-jest.mock('@/components/ui/Sheet', () => ({
-  PICKER_STOPS: [],
-  Sheet: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
-    visible ? children : null,
-}));
+// The sheet's surface (a Modal driven by gestures) is not under test, only what
+// it holds: its header's title, as the sheet draws it, and its body.
+jest.mock('@/components/ui/Sheet', () => {
+  const { Text: MockText } = jest.requireActual<typeof import('react-native')>('react-native');
+  const MockSheet = ({
+    visible,
+    title,
+    children,
+  }: {
+    visible: boolean;
+    title?: string;
+    children: React.ReactNode;
+  }) =>
+    visible ? (
+      <>
+        {title ? <MockText accessibilityRole="header">{title}</MockText> : null}
+        {children}
+      </>
+    ) : null;
+  return { PICKER_STOPS: [], Sheet: MockSheet };
+});
 
 const LEGEND = 'A red line over the tabs: the last sync failed';
 
@@ -60,6 +75,13 @@ describe('SyncPanel', () => {
     await renderWithProviders(<SyncPanel visible onClose={jest.fn()} />);
     expect(screen.getByText(/It is a Premium perk/)).toBeTruthy();
     expect(screen.getByText(/Cloud sync is paused for maintenance for now/)).toBeTruthy();
+  });
+
+  // Its name is the sheet's header, not a second title under an empty header row.
+  it('is titled by its sheet’s header, once', async () => {
+    await renderWithProviders(<SyncPanel visible onClose={jest.fn()} />);
+    expect(screen.getByRole('header', { name: 'Sync status' })).toBeTruthy();
+    expect(screen.getAllByText('Sync status')).toHaveLength(1);
   });
 
   it('shows the sync line’s legend again once the switch is off', async () => {
