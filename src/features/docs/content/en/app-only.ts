@@ -55,8 +55,9 @@ know them, you never have to guess what a tap will do.
 
 | Icon | Meaning |
 | --- | --- |
+| **Bell** | Your inbox: notes worked out on your phone from what you log (a training gap, a muscle past 20 sets this week, calories off target, getting-started steps) and What's new in the app. A number on it counts what you have not read. |
 | **Book** | On a tab: Guides & tools (the quick answers, Send feedback, every guide and calculator). On any other screen: the guide for that screen. |
-| **Gear** | The menu: Settings, Sync and where it stands, Notifications, Plan, the Beta program (what is new in the beta build), and Terms & Privacy. |
+| **Gear** | The menu: Search, Settings, Sync and where it stands, Notifications, Plan, the Beta program (what is new in the beta build), and Terms & Privacy. |
 | **Line over the tabs** | ${SYNC.lineRow} |
 | **Pull down at the top of a tab** | Search: quick actions, screens, exercises, guides and calculators. Let go once it says "Release to search", or pick Search in the menu. |
 
