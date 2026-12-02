@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ExternalLinkIcon, XIcon } from '@/components/icons';
-import { ClampedText, IconButton } from '@/components/ui';
+import { Button, ClampedText, IconButton } from '@/components/ui';
 import { CONTROL_FONT_SCALE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
@@ -10,10 +10,23 @@ import { PRESS_RIPPLE } from '@/theme/tokens';
 
 const RIPPLE = { color: PRESS_RIPPLE };
 
+/** A small button's 31.5 dp (`min-h-9`, rem 14) reaches 44 dp with this above and below. */
+export const ACTION_SLOP = { top: 7, bottom: 7 };
+
+/** A button under the row: what can be done with it ("Do it", "Mark as read", "Restore"). */
+export type RowAction = {
+  label: string;
+  /** Its spoken name, which names the row too: 'Mark "…" as read'. */
+  accessibilityLabel: string;
+  onPress: () => void;
+  /** The row's main action: drawn as a button, the rest as quiet text buttons. */
+  primary?: boolean;
+};
+
 type Props = {
   /** The kind's glyph, sized 17. */
   glyph: ReactNode;
-  /** What the row is and when: "Insight · 2 Dec 2026". */
+  /** What the row is and when: "Insight · 2 Dec 2026", "Step 2 · Done". */
   meta: string;
   title: string;
   body: string;
@@ -23,17 +36,20 @@ type Props = {
   unreadLabel: string;
   /** The tap opens a web page in the browser. */
   external?: boolean;
-  /** Absent: the row only reads (news with nowhere to go). */
+  /** Absent: the row only reads (news with nowhere to go, a dismissed note). */
   onOpen?: () => void;
   /** Present: a cross beside the row puts the note away. */
   onDismiss?: () => void;
+  /** Buttons under the text, each one reachable on its own by a screen reader. */
+  actions?: readonly RowAction[];
 };
 
 /**
- * One line of the inbox, a note or a piece of news: its glyph, what it is and
- * when, the title, two lines of body ("Read more" opens the rest in place) and,
- * for a page on metri.info, that it opens there. A screen reader hears the
- * whole row as one button, the body in full.
+ * One line of the inbox, a note, a first step or a piece of news: its glyph,
+ * what it is and when, the title, two lines of body ("Read more" opens the
+ * rest in place), for a page on metri.info that it opens there, and the row's
+ * actions under it. A screen reader hears the text as one button, the body in
+ * full, then each action and the cross on their own — never nested in it.
  */
 export const InboxRow = ({
   glyph,
@@ -45,6 +61,7 @@ export const InboxRow = ({
   external = false,
   onOpen,
   onDismiss,
+  actions = [],
 }: Props) => {
   const t = useT();
   const { muted } = useTheme();
@@ -90,21 +107,43 @@ export const InboxRow = ({
 
   return (
     <View className="flex-row items-start gap-2 border-b border-ink-700 py-3">
-      {onOpen ? (
-        <Pressable
-          onPress={onOpen}
-          android_ripple={RIPPLE}
-          accessibilityRole="button"
-          accessibilityLabel={spoken}
-          className="min-h-11 flex-1 flex-row gap-3"
-        >
-          {content}
-        </Pressable>
-      ) : (
-        <View accessible accessibilityLabel={spoken} className="flex-1 flex-row gap-3">
-          {content}
-        </View>
-      )}
+      <View className="min-w-0 flex-1">
+        {onOpen ? (
+          <Pressable
+            onPress={onOpen}
+            android_ripple={RIPPLE}
+            accessibilityRole="button"
+            accessibilityLabel={spoken}
+            className="min-h-11 flex-row gap-3"
+          >
+            {content}
+          </Pressable>
+        ) : (
+          <View accessible accessibilityLabel={spoken} className="flex-row gap-3">
+            {content}
+          </View>
+        )}
+        {actions.length ? (
+          // Under the text, past the glyph's column.
+          <View className="mt-2 flex-row gap-3">
+            <View className="w-9" />
+            <View className="min-w-0 flex-1 flex-row flex-wrap gap-2">
+              {actions.map((action) => (
+                <Button
+                  key={action.label}
+                  label={action.label}
+                  accessibilityLabel={action.accessibilityLabel}
+                  onPress={action.onPress}
+                  variant={action.primary ? 'secondary' : 'ghost'}
+                  size="sm"
+                  fullWidth={false}
+                  hitSlop={ACTION_SLOP}
+                />
+              ))}
+            </View>
+          </View>
+        ) : null}
+      </View>
       {onDismiss ? (
         <IconButton
           icon={<XIcon color={muted} size={16} />}

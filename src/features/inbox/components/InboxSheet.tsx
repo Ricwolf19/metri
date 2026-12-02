@@ -5,16 +5,9 @@ import { Text, View } from 'react-native';
 // Not the form barrel: it loads telemetry, whose Sentry import starts a timer, into every tab
 // header (and its tests, which then never exit).
 import { useOpenKey } from '@/components/form/useOpenKey';
-import {
-  ActivityIcon,
-  CheckIcon,
-  ExternalLinkIcon,
-  SparksIcon,
-  TimerIcon,
-} from '@/components/icons';
+import { CheckIcon, ExternalLinkIcon, SparksIcon } from '@/components/icons';
 import {
   Button,
-  EmptyState,
   ScrollArea,
   SegmentedControl,
   Sheet,
@@ -30,12 +23,13 @@ import { openExternal } from '@/lib/open-external';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useTheme } from '@/theme/theme-context';
 
-import { KIND_LABEL, messageCopy, newsLink, targetLink, type InboxLink } from '../copy';
+import { newsLink, type InboxLink } from '../copy';
+import { startTaskId, unreadTasks } from '../start';
 import { inboxList } from '../state';
-import { dismissMessage, markMessagesRead, markNewsSeen, useInboxState } from '../store';
-import { RULE_META, type InboxKind, type InboxMessage } from '../types';
+import { markMessagesRead, markNewsSeen, useInboxState } from '../store';
 import { whatsNewList, type WhatsNewItem } from '../whats-new';
 import { InboxRow } from './InboxRow';
+import { MessagesPane } from './MessagesPane';
 
 /**
  * Tall from the start, and the same height on either segment: a sheet that
@@ -45,12 +39,6 @@ const INBOX_STOPS = ['75%', '92%'];
 
 type Tab = 'messages' | 'news';
 
-const KIND_GLYPH: Record<InboxKind, typeof ActivityIcon> = {
-  insight: ActivityIcon,
-  reminder: TimerIcon,
-  news: SparksIcon,
-};
-
 type Props = {
   visible: boolean;
   onClose: () => void;
@@ -58,9 +46,10 @@ type Props = {
 };
 
 /**
- * The inbox, opened from the bell: the notes metri wrote from the lifter's own
- * data (Messages) and the app's news (What's new). Each open is a fresh body
- * (`useOpenKey`), so it starts on the segment with something unread.
+ * The inbox, opened from the bell: the first steps and the notes metri wrote
+ * from the lifter's own data (Messages) and the app's news (What's new). Each
+ * open is a fresh body (`useOpenKey`), so it starts on the segment with
+ * something unread and forgets what was dismissed during the last visit.
  */
 export const InboxSheet = ({ visible, onClose, userId }: Props) => {
   const openKey = useOpenKey(visible);
@@ -77,17 +66,20 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
   const router = useRouter();
   const { muted } = useTheme();
   const { dateKey } = useDateFormat();
-  const { messages, read, dismissed, seen } = useInboxState(userId);
+  const { messages, tasks, read, dismissed, seen } = useInboxState(userId);
+  // Dismissed during this visit: drawn in place with Undo until the inbox closes.
+  const [visit, setVisit] = useState<ReadonlySet<string>>(() => new Set());
 
   const list = useMemo(() => inboxList(messages, dismissed), [messages, dismissed]);
   const news = useMemo(() => whatsNewList(), []);
-  const unread = list.filter((m) => !read.has(m.id));
+  const unread =
+    list.filter((m) => !read.has(m.id)).length + unreadTasks(tasks, read, dismissed).length;
   const unseen = news.filter((n) => !seen.has(n.id));
   // Looking at What's new marks it seen at once (the bell's number drops), but
   // its "New" marks stay on what was new when the inbox opened.
   const [newAtOpen] = useState(() => new Set(unseen.map((n) => n.id)));
   const [tab, setTab] = useState<Tab>(() =>
-    unread.length === 0 && unseen.length > 0 ? 'news' : 'messages',
+    unread === 0 && unseen.length > 0 ? 'news' : 'messages',
   );
   useEffect(() => {
     if (tab === 'news') markNewsSeen(news.map((n) => n.id));
@@ -96,9 +88,7 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
   const segments: Segment<Tab>[] = [
     {
       value: 'messages',
-      label: unread.length
-        ? t('inbox.tabMessagesCount', { count: unread.length })
-        : t('inbox.tabMessages'),
+      label: unread ? t('inbox.tabMessagesCount', { count: unread }) : t('inbox.tabMessages'),
     },
     {
       value: 'news',
@@ -120,20 +110,19 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
     else router.push(link.href);
   };
 
-  const openMessage = (m: InboxMessage) => {
-    markMessagesRead([m.id]);
-    follow(targetLink(RULE_META[m.rule].target, locale));
-  };
+  const onVisit = (id: string, gone: boolean) =>
+    setVisit((prev) => {
+      const next = new Set(prev);
+      if (gone) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   const openNews = (item: WhatsNewItem) => {
     markNewsSeen([item.id]);
     follow(newsLink(item, locale));
   };
-  const dismiss = (m: InboxMessage) => {
-    dismissMessage(m.id);
-    announce(t('inbox.dismissed'));
-  };
   const markAll = () => {
-    markMessagesRead(list.map((m) => m.id));
+    markMessagesRead([...list.map((m) => m.id), ...tasks.map((task) => startTaskId(task.step))]);
     markNewsSeen(news.map((n) => n.id));
     announce(t('inbox.allRead'));
   };
@@ -159,7 +148,7 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
           >
             {t('inbox.title')}
           </Text>
-          {unread.length + unseen.length > 0 ? (
+          {unread + unseen.length > 0 ? (
             <Button
               label={t('inbox.markAllRead')}
               variant="ghost"
@@ -175,29 +164,7 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
       </View>
       <ScrollArea inSheet>
         {tab === 'messages' ? (
-          list.length ? (
-            list.map((m) => {
-              const { kind, target } = RULE_META[m.rule];
-              const Glyph = KIND_GLYPH[kind];
-              const { title, body } = messageCopy(m, t);
-              return (
-                <InboxRow
-                  key={m.id}
-                  glyph={<Glyph color={muted} size={17} />}
-                  meta={`${t(KIND_LABEL[kind])} · ${dateKey(m.date)}`}
-                  title={title}
-                  body={body}
-                  unread={!read.has(m.id)}
-                  unreadLabel={t('inbox.unread')}
-                  external={'url' in targetLink(target, locale)}
-                  onOpen={() => openMessage(m)}
-                  onDismiss={() => dismiss(m)}
-                />
-              );
-            })
-          ) : (
-            <EmptyState hint={t('inbox.empty')} />
-          )
+          <MessagesPane userId={userId} visit={visit} onVisit={onVisit} onFollow={follow} />
         ) : (
           <>
             {news.map((item) => {
