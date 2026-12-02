@@ -2079,6 +2079,138 @@ export const en = {
   'plan.exportErrFailed': 'The export could not be prepared. Nothing was changed.',
   // Jump row: a tab's sections as chips under its title (`SectionJump.tsx`)
   'jump.hint': 'Scrolls to this section',
+
+  // Manuals: the "?" beside a section's title and its half sheet (`features/manuals`)
+  'manual.open': 'How to read this: {name}',
+  'manual.whatHeading': 'What it shows',
+  'manual.howHeading': 'How it is worked out',
+  'manual.readHeading': 'How to read it',
+  'manual.actHeading': 'What to do with it',
+  'manual.guide': 'Read the guide',
+  'manual.metrics.bodyMap.what':
+    'Where your logged training landed, muscle by muscle, over the window you pick: this week, a month or three months. Its three views read the same sets.',
+  'manual.metrics.bodyMap.how':
+    'Each working set counts for the muscles it trains: a whole set for the main mover, half a set for a muscle that assists. Warm-ups never count.',
+  'manual.metrics.bodyMap.read1':
+    'Balance: your sets per muscle as a weekly average, against the 10–20 hard sets a week that build muscle.',
+  'manual.metrics.bodyMap.read2':
+    'Fatigue: an estimate, not a measurement. Recent sets weigh more the closer to failure they went, and fade as you recover: about two days to halve for smaller muscles, three for larger ones.',
+  'manual.metrics.bodyMap.read3':
+    'Strength: how recently each muscle was trained, and its best estimated max. Two weeks untouched reads as losing ground.',
+  'manual.metrics.bodyMap.read4':
+    'The colours always come with the legend under the map. Tap a muscle for its numbers and the exercises behind them.',
+  'manual.metrics.bodyMap.act':
+    'Give the muscles below target or losing ground a few sets in your next sessions. Fatigue is a model: how you feel and lift has the last word.',
+  'manual.metrics.weekSets.what':
+    'Your working sets since Monday for each muscle, against the 10–20 hard sets a week that build muscle.',
+  'manual.metrics.weekSets.how':
+    'A set counts whole for the muscle that leads the lift and as half for one that assists, so a total can include half sets. Warm-ups never count.',
+  'manual.metrics.weekSets.read1':
+    'Each bar runs from 0 to 30 sets; the framed band is the 10–20 target.',
+  'manual.metrics.weekSets.read2': 'Under 10: maintenance, or a deload.',
+  'manual.metrics.weekSets.read3': '10 to 20: the productive range for most people.',
+  'manual.metrics.weekSets.read4': 'Over 20: only worth it while you recover and keep improving.',
+  'manual.metrics.weekSets.act':
+    'Midweek, a short bar only means days are left. Past 20, more sets rarely help: more weight, or more reps on the same sets, is the progress that counts. Tap a muscle to see what filled it.',
+  'manual.metrics.trends.what':
+    'How many exercises and sessions you logged in the last 30 days, and the lifts whose estimated max rose the most over the last 90.',
+  'manual.metrics.trends.how':
+    'The estimated max (e1RM) is weight × (1 + (reps + reps in reserve) / 30). Most improved compares an exercise’s first two and last two sessions at similar reps.',
+  'manual.metrics.trends.read1':
+    'An exercise needs 4 or more sessions in those 90 days to be compared.',
+  'manual.metrics.trends.read2':
+    'Under 3 % is normal day-to-day variation, so it never shows as progress.',
+  'manual.metrics.trends.read3':
+    'A set logged without its effort is read as taken to failure, so it can only read low.',
+  'manual.metrics.trends.act':
+    'Log the effort of every set you can: the estimate needs it. Judge a lift over 3–4 weeks, never on one bad session. Tap one to see its history.',
+  'manual.metrics.body.what':
+    'Your weigh-ins as a weekly average, how it moved since last week, and your key tape site beside it: the waist for men, the hips for women.',
+  'manual.metrics.body.how':
+    'The dots are single weigh-ins and the line is each week’s average. With a phase running, the plan line shows each week’s target weight.',
+  'manual.metrics.body.read1':
+    'A week needs 3 weigh-ins to be judged; with fewer it shows, but isn’t judged.',
+  'manual.metrics.body.read2':
+    'A jump of 1–2 kg (2–4 lb) overnight is water, glycogen and food, not fat.',
+  'manual.metrics.body.read3':
+    'Weight up with the tape down is recomposition; weight flat with the tape up is fat gain.',
+  'manual.metrics.body.read4': 'Judge the weight over 2–3 weeks and the tape over 3–4.',
+  'manual.metrics.body.act':
+    'Weigh in on waking, after the bathroom, at least three mornings a week, and check in with the tape once a month or more. Change course on a trend, never on one morning.',
+  'manual.metrics.health.what':
+    'Steps, active energy and sleep that your phone, watch or band records, read from Health Connect on Android once you connect it.',
+  'manual.metrics.health.how':
+    'Read on this phone each time you open Metrics, never stored or sent. The 7-day average leaves today out, since it isn’t over, and a night’s sleep counts for the morning it ends.',
+  'manual.metrics.health.read1':
+    'A day with nothing recorded is unknown, not zero, and stays out of the average.',
+  'manual.metrics.health.read2':
+    'A dash means there’s no data for that number yet, or you didn’t share it.',
+  'manual.metrics.health.read3':
+    'Weight and body fat never come from here: your week is judged from your own weigh-ins and tape.',
+  'manual.metrics.health.act':
+    'Read the average, not a single day. Steps are the cheapest lever you have: they raise what you burn with almost no fatigue.',
+  'manual.nutrition.today.what':
+    'The day’s calories as a ring, and protein, carbs, fat and fiber as bars against your phase’s targets. Then water and the day’s meals.',
+  'manual.nutrition.today.how':
+    'The targets come from your running phase; fiber’s is 14 g per thousand kcal of it. Water’s is the hydration calculator’s kept result, else an estimate from your weight, else 2 L.',
+  'manual.nutrition.today.read1':
+    'One day over or under changes nothing: what counts is the week’s average over the days you logged.',
+  'manual.nutrition.today.read2':
+    'That’s why nothing here turns red: over or under is said in words.',
+  'manual.nutrition.today.read3': 'Water has no calories and never makes a day count as logged.',
+  'manual.nutrition.today.read4': 'The arrows step back to earlier days; Today brings you back.',
+  'manual.nutrition.today.act':
+    'Log as you eat, and weigh food raw unless its name says cooked. Look at the week in Reports before changing anything.',
+  'manual.nutrition.phase.what':
+    'Your phase (cut, maintain, recomp or bulk), its calories and macros, this week’s weight against the plan, and the energy it all starts from.',
+  'manual.nutrition.phase.how':
+    'BMR is what your body burns at rest; TDEE adds your day’s activity and is your maintenance. The phase sets calories from your TDEE and the pace you chose, keeps protein and fat fixed, and moves carbs.',
+  'manual.nutrition.phase.read1':
+    'Each week has a target weight; your weekly average is what’s compared with it, never one weigh-in.',
+  'manual.nutrition.phase.read2':
+    'A calorie change is proposed only after two weeks in a row off plan, and it’s small on purpose.',
+  'manual.nutrition.phase.read3':
+    'A running phase never re-plans itself: when a new TDEE would move your targets, this section offers them and you decide.',
+  'manual.nutrition.phase.read4':
+    'If a pace would take you under a safe intake, calories hold at a floor: make up the pace with steps and cardio.',
+  'manual.nutrition.phase.act':
+    'Give a phase two to three weeks before judging it, and keep your body metrics current so the energy estimate stays right.',
+  'manual.nutrition.reports.what':
+    'A calendar week at a time, Monday first: calories per day against your goal, the split by meal, each day’s macros as shares of its calories, and a table of total, goal and difference.',
+  'manual.nutrition.reports.how':
+    'Averages and goals count only the days you logged: a day with nothing in it is unknown, not zero. The table’s goal is your daily target times the days logged.',
+  'manual.nutrition.reports.read1':
+    'On the calories chart, the dashed line is your goal and the solid line your daily average.',
+  'manual.nutrition.reports.read2': 'Tap a bar, or drag across them, to read any day.',
+  'manual.nutrition.reports.read3': 'Percentages always add up to 100.',
+  'manual.nutrition.reports.act':
+    'Judge the week’s average against the goal, not single days. If you meet it and your weekly weight still misses the plan two weeks running, Phase & targets proposes an adjustment.',
+  'manual.training.program.what':
+    'The program you’re running: its phase, the week you’re on, the split up next with its Start, and the week’s other splits.',
+  'manual.training.program.how':
+    'A program is phases, blocks of weeks with one goal; each week of a phase is a set of splits, one session each. Splits unlock in order, whatever the weekday.',
+  'manual.training.program.read1': 'Up next is the first split you haven’t trained this week.',
+  'manual.training.program.read2':
+    'A split whose day has passed is carried over to your next session: the week gets finished, never left with a hole.',
+  'manual.training.program.read3':
+    'The week’s other splits open to read, and the ones done say so.',
+  'manual.training.program.read4':
+    'A test-week chip means this week checks your strength: tap it to see how.',
+  'manual.training.program.act':
+    'Train the split up next and the program moves on by itself. Abandoning it keeps every workout you logged.',
+  'manual.training.calendar.what':
+    'One mark per day: trained, rest, missed or other activity. The control beside the title opens the whole month, and any day opens its details.',
+  'manual.training.calendar.how':
+    'Only the days your program plans can be missed. A planned day that passes with nothing logged is marked missed for you; finishing a session marks its day trained.',
+  'manual.training.calendar.read1':
+    'Each state has its own shape as well as its colour: lime trained, red missed, gray rest.',
+  'manual.training.calendar.read2':
+    'Train a day or two late and the missed day before counts as moved, so your streak holds.',
+  'manual.training.calendar.read3':
+    'Rest and other activity never break a streak; only a missed planned day does.',
+  'manual.training.calendar.read4': 'A red day changes only with a reason, from its day sheet.',
+  'manual.training.calendar.act':
+    'Open a past day to see its sets, food and water, share a session or mark the day by hand.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

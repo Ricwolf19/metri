@@ -117,3 +117,18 @@ index lists them); these modules are each too small for one.
   drawn as chips by `NearbyLinks` — no location permission, no request from the app, nothing
   counted (the web's `nearby_opened` event has no counterpart: telemetry is for surprises), so a
   local user may tap one like any link out. `legal/content.ts` says so under Permissions.
+
+## Section manuals (`manuals/`)
+
+- **A section that takes reading carries a manual** (owner's request, 2026-12-02, after
+  metri.info's ⓘ explainers on its analytics cards): a ghost "?" right after its title
+  (`SectionLabel`'s `info`, `ManualButton`, 44 dp, named "How to read this: <section>") opens a
+  half sheet (`ManualSheet`, `PICKER_STOPS`, mounted on the first tap): the section's name, What it
+  shows, How it is worked out (optional), How to read it (two to four short bullets), What to do
+  with it, and the guide that goes deeper (`/docs/<id>`, the sheet closing first). The content is
+  dictionary keys in a typed module beside each feature (`metrics/manuals.ts`,
+  `nutrition/manuals.ts`, `training/manuals.ts` — the calendar's lives there and shows on Home),
+  `manual.*` in both dictionaries; `manuals.test.ts` holds every line to both languages and every
+  `docId` to a guide in both (`app-links.test.ts` reads the `docId`s too). The copy is the app's
+  real rules and the guides' numbers, never new science: change what a section does, change its
+  manual.

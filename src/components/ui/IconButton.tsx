@@ -6,8 +6,9 @@ type Props = {
   icon: ReactNode;
   onPress: () => void;
   accessibilityLabel: string;
-  /** `neutral` = raised gray disc (the default); `brand` = lime disc for the one confirming action. */
-  tone?: 'neutral' | 'brand';
+  /** `neutral` = raised gray disc (the default); `brand` = lime disc for the one confirming action;
+   * `ghost` = the glyph alone, a disc only while pressed (a "?" beside a section's title). */
+  tone?: 'neutral' | 'brand' | 'ghost';
   disabled?: boolean;
 };
 
@@ -32,7 +33,11 @@ export const IconButton = ({
     accessibilityLabel={accessibilityLabel}
     className={[
       'h-9 w-9 items-center justify-center rounded-full',
-      tone === 'brand' ? 'bg-brand' : 'bg-ink-800 active:bg-ink-700',
+      tone === 'brand'
+        ? 'bg-brand'
+        : tone === 'ghost'
+          ? 'active:bg-ink-800'
+          : 'bg-ink-800 active:bg-ink-700',
       disabled ? 'opacity-40' : '',
     ].join(' ')}
   >

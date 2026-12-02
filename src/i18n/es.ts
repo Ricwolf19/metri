@@ -2109,4 +2109,140 @@ export const es: Record<TranslationKey, string> = {
   'plan.exportErrFailed': 'No se pudo preparar la exportación. No se cambió nada.',
   // Fila de secciones: las secciones de una pestaña como chips bajo su título (`SectionJump.tsx`)
   'jump.hint': 'Te lleva a esta sección',
+
+  // Manuales: el "?" junto al título de una sección y su media hoja (`features/manuals`)
+  'manual.open': 'Cómo leer esto: {name}',
+  'manual.whatHeading': 'Qué muestra',
+  'manual.howHeading': 'Cómo se calcula',
+  'manual.readHeading': 'Cómo leerlo',
+  'manual.actHeading': 'Qué hacer con esto',
+  'manual.guide': 'Leer la guía',
+  'manual.metrics.bodyMap.what':
+    'Dónde cayó el entrenamiento que registraste, músculo por músculo, en el periodo que elijas: esta semana, un mes o tres meses. Sus tres vistas leen las mismas series.',
+  'manual.metrics.bodyMap.how':
+    'Cada serie efectiva cuenta para los músculos que trabaja: una serie entera para el motor principal y media para un músculo que solo ayuda. Los calentamientos nunca cuentan.',
+  'manual.metrics.bodyMap.read1':
+    'Balance: tus series por músculo como promedio semanal, contra las 10–20 series duras por semana que hacen crecer el músculo.',
+  'manual.metrics.bodyMap.read2':
+    'Fatiga: es una estimación, no una medición. Las series recientes pesan más cuanto más cerca del fallo las llevaste, y bajan mientras te recuperas: tardan unos dos días en reducirse a la mitad en los músculos chicos y tres en los grandes.',
+  'manual.metrics.bodyMap.read3':
+    'Fuerza: hace cuánto entrenaste cada músculo y su mejor máximo estimado. Dos semanas sin tocarlo se lee como perdiendo terreno.',
+  'manual.metrics.bodyMap.read4':
+    'Los colores siempre van con la leyenda bajo el mapa. Toca un músculo para ver sus números y los ejercicios que lo trabajaron.',
+  'manual.metrics.bodyMap.act':
+    'Dales unas series en tus próximas sesiones a los músculos por debajo de la meta o perdiendo terreno. La fatiga es un modelo: lo que sientes y lo que levantas tienen la última palabra.',
+  'manual.metrics.weekSets.what':
+    'Tus series efectivas desde el lunes por músculo, contra las 10–20 series duras por semana que hacen crecer el músculo.',
+  'manual.metrics.weekSets.how':
+    'Una serie cuenta entera para el músculo que dirige el ejercicio y como media para uno que ayuda, así que un total puede incluir medias series. Los calentamientos nunca cuentan.',
+  'manual.metrics.weekSets.read1':
+    'Cada barra va de 0 a 30 series; la franja marcada es la meta de 10–20.',
+  'manual.metrics.weekSets.read2': 'Menos de 10: mantenimiento, o una semana de descarga.',
+  'manual.metrics.weekSets.read3': 'De 10 a 20: el rango productivo para la mayoría.',
+  'manual.metrics.weekSets.read4':
+    'Más de 20: solo vale la pena si te recuperas y sigues mejorando.',
+  'manual.metrics.weekSets.act':
+    'A media semana, una barra corta solo significa que aún quedan días. Pasando de 20, más series rara vez ayudan: más peso, o más reps en las mismas series, es el progreso que cuenta. Toca un músculo para ver qué lo llenó.',
+  'manual.metrics.trends.what':
+    'Cuántos ejercicios y sesiones registraste en los últimos 30 días, y los ejercicios cuyo máximo estimado más subió en los últimos 90.',
+  'manual.metrics.trends.how':
+    'El máximo estimado (e1RM) es peso × (1 + (reps + reps en reserva) / 30). Los que más mejoraron comparan las dos primeras y las dos últimas sesiones de un ejercicio a reps parecidas.',
+  'manual.metrics.trends.read1':
+    'Un ejercicio necesita 4 sesiones o más en esos 90 días para compararse.',
+  'manual.metrics.trends.read2':
+    'Menos de un 3 % es variación normal de un día a otro, así que nunca se muestra como progreso.',
+  'manual.metrics.trends.read3':
+    'Una serie registrada sin su esfuerzo se lee como si hubiera llegado al fallo, así que solo puede quedar baja.',
+  'manual.metrics.trends.act':
+    'Registra el esfuerzo de cada serie que puedas: la estimación lo necesita. Juzga un ejercicio en 3–4 semanas, nunca por una mala sesión. Tócalo para ver su historial.',
+  'manual.metrics.body.what':
+    'Tus pesajes como promedio semanal, cuánto cambió desde la semana pasada y, a su lado, tu medida clave: la cintura en hombres, la cadera en mujeres.',
+  'manual.metrics.body.how':
+    'Los puntos son pesajes sueltos y la línea, el promedio de cada semana. Con una fase en curso, la línea del plan marca el peso meta de cada semana.',
+  'manual.metrics.body.read1':
+    'Una semana necesita 3 pesajes para juzgarse; con menos se muestra, pero no se juzga.',
+  'manual.metrics.body.read2':
+    'Un salto de 1–2 kg (2–4 lb) de un día a otro es agua, glucógeno y comida, no grasa.',
+  'manual.metrics.body.read3':
+    'Peso arriba con la cinta abajo es recomposición; peso estable con la cinta arriba es grasa ganada.',
+  'manual.metrics.body.read4': 'Juzga el peso en 2–3 semanas y la cinta en 3–4.',
+  'manual.metrics.body.act':
+    'Pésate al despertar, después de ir al baño, al menos tres mañanas por semana, y mídete con la cinta una vez al mes o más. Cambia el rumbo por una tendencia, nunca por una mañana.',
+  'manual.metrics.health.what':
+    'Pasos, energía activa y sueño que registran tu teléfono, reloj o pulsera, leídos de Health Connect en Android una vez que lo conectas.',
+  'manual.metrics.health.how':
+    'Se leen en este teléfono cada vez que abres Métricas; nunca se guardan ni se envían. El promedio de 7 días deja fuera el día de hoy, que aún no termina, y una noche de sueño cuenta para la mañana en que acaba.',
+  'manual.metrics.health.read1':
+    'Un día sin nada registrado es desconocido, no cero, y queda fuera del promedio.',
+  'manual.metrics.health.read2':
+    'Un guion significa que aún no hay datos de ese número, o que no lo compartiste.',
+  'manual.metrics.health.read3':
+    'El peso y la grasa corporal nunca vienen de aquí: tu semana se juzga con tus propios pesajes y medidas.',
+  'manual.metrics.health.act':
+    'Lee el promedio, no un solo día. Los pasos son la palanca más barata que tienes: suben lo que gastas casi sin generar fatiga.',
+  'manual.nutrition.today.what':
+    'Las calorías del día en un anillo, y la proteína, los carbohidratos, la grasa y la fibra en barras contra las metas de tu fase. Luego, el agua y las comidas del día.',
+  'manual.nutrition.today.how':
+    'Las metas vienen de tu fase en curso; la de fibra es de 14 g por cada mil kcal de tu meta. La de agua es el resultado que guardaste en la calculadora de hidratación; si no hay, una estimación según tu peso, y si tampoco, 2 L.',
+  'manual.nutrition.today.read1':
+    'Un día arriba o abajo no cambia nada: lo que cuenta es el promedio de la semana en los días que registraste.',
+  'manual.nutrition.today.read2':
+    'Por eso aquí nada se pone en rojo: pasarte o quedarte corto se dice con palabras.',
+  'manual.nutrition.today.read3':
+    'El agua no tiene calorías y nunca hace que un día cuente como registrado.',
+  'manual.nutrition.today.read4': 'Las flechas te llevan a días anteriores; Hoy te regresa.',
+  'manual.nutrition.today.act':
+    'Registra conforme comes y pesa la comida cruda, salvo que su nombre diga cocida. Revisa la semana en Reportes antes de cambiar algo.',
+  'manual.nutrition.phase.what':
+    'Tu fase (definir, mantener, recomposición o volumen), sus calorías y macros, el peso de esta semana contra el plan, y la energía de la que parte todo.',
+  'manual.nutrition.phase.how':
+    'El BMR es lo que tu cuerpo gasta en reposo; el TDEE le suma la actividad del día y es tu mantenimiento. La fase fija las calorías a partir de tu TDEE y del ritmo que elegiste, deja fijas la proteína y la grasa, y mueve los carbohidratos.',
+  'manual.nutrition.phase.read1':
+    'Cada semana tiene un peso meta; con él se compara tu promedio semanal, nunca un solo pesaje.',
+  'manual.nutrition.phase.read2':
+    'Un cambio de calorías solo se propone tras dos semanas seguidas fuera del plan, y es pequeño a propósito.',
+  'manual.nutrition.phase.read3':
+    'Una fase en curso nunca se replanea sola: si un TDEE nuevo movería tus metas, esta sección te las ofrece y tú decides.',
+  'manual.nutrition.phase.read4':
+    'Si un ritmo te dejaría por debajo de un consumo seguro, las calorías se quedan en un piso: completa el ritmo con pasos y cardio.',
+  'manual.nutrition.phase.act':
+    'Dale a una fase dos o tres semanas antes de juzgarla, y mantén al día tus datos corporales para que la estimación de energía siga siendo correcta.',
+  'manual.nutrition.reports.what':
+    'Una semana de calendario a la vez, empezando el lunes: calorías por día contra tu meta, el reparto por comida, los macros de cada día como parte de sus calorías, y una tabla de total, meta y diferencia.',
+  'manual.nutrition.reports.how':
+    'Los promedios y las metas solo cuentan los días que registraste: un día sin nada es desconocido, no cero. La meta de la tabla es tu meta diaria por los días registrados.',
+  'manual.nutrition.reports.read1':
+    'En la gráfica de calorías, la línea punteada es tu meta y la continua, tu promedio diario.',
+  'manual.nutrition.reports.read2':
+    'Toca una barra, o desliza sobre ellas, para leer cualquier día.',
+  'manual.nutrition.reports.read3': 'Los porcentajes siempre suman 100.',
+  'manual.nutrition.reports.act':
+    'Juzga el promedio de la semana contra la meta, no días sueltos. Si cumples la meta y aun así tu peso semanal se sale del plan dos semanas seguidas, Fase y metas te propone un ajuste.',
+  'manual.training.program.what':
+    'El programa que llevas: su fase, la semana en que vas, el split que sigue con su botón para empezar, y los demás splits de la semana.',
+  'manual.training.program.how':
+    'Un programa son fases, bloques de semanas con un objetivo; cada semana de una fase es un grupo de splits, una sesión cada uno. Los splits se desbloquean en orden, sin importar el día de la semana.',
+  'manual.training.program.read1': 'Siguiente es el primer split que no has entrenado esta semana.',
+  'manual.training.program.read2':
+    'Un split cuyo día ya pasó queda pendiente para tu próxima sesión: la semana se termina, nunca se queda con huecos.',
+  'manual.training.program.read3':
+    'Los demás splits de la semana se abren para leerlos, y los que ya hiciste lo indican.',
+  'manual.training.program.read4':
+    'Una etiqueta de semana de test indica que esta semana mide tu fuerza: tócala para ver cómo.',
+  'manual.training.program.act':
+    'Entrena el split que sigue y el programa avanza solo. Si lo abandonas, conservas todos los entrenamientos que registraste.',
+  'manual.training.calendar.what':
+    'Una marca por día: entrené, descanso, falté u otra actividad. El control junto al título abre el mes completo, y cualquier día abre sus detalles.',
+  'manual.training.calendar.how':
+    'Solo los días que tu programa planea pueden contar como falta. Un día planeado que pasa sin nada registrado se marca como falta por ti; terminar una sesión marca su día como entrenado.',
+  'manual.training.calendar.read1':
+    'Cada estado tiene su propia forma además de su color: verde lima, entrené; rojo, falté; gris, descanso.',
+  'manual.training.calendar.read2':
+    'Si entrenas uno o dos días tarde, la falta anterior cuenta como movida y tu racha se mantiene.',
+  'manual.training.calendar.read3':
+    'El descanso y otra actividad nunca rompen la racha; solo la rompe faltar a un día planeado.',
+  'manual.training.calendar.read4':
+    'Un día en rojo solo cambia con un motivo, desde la hoja de ese día.',
+  'manual.training.calendar.act':
+    'Abre un día pasado para ver sus series, comida y agua, compartir una sesión o marcarlo a mano.',
 };
