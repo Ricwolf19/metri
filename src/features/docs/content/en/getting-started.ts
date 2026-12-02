@@ -203,9 +203,9 @@ muscle map, which you can export as CSV, Excel or PDF. While sync is paused,
 both show what the app synced before the pause. Phases, check-ins and calorie
 adjustments are changed in the app.
 
-During the beta, Premium is free on request: ask from the
-[contact page](/contact?topic=premium) with the email of your account, or open
-an issue on the [GitHub repository](https://github.com/Ricwolf19/metri/issues).
+Premium is still being built, so there is nothing to request yet. When its
+first test phase opens, it will be announced, and you'll be able to ask to join
+it.
 
 ## The emails an account gets
 
@@ -317,10 +317,9 @@ screen, or before you have a plan: the [roadmap](/roadmap) and the
   a password or with Google or GitHub. No card, nothing to pay. On the website
   it keeps your calculation history, favorites, knowledge-check attempts and
   roadmap; [What metri.info is](/docs/metri-info#your-account) has the rest.
-- **Premium** needs a free account first, and it's free during the open beta,
-  on request: ask from the [contact page](/contact?topic=premium) with the
-  email of your account, or open an issue on the
-  [GitHub repository](https://github.com/Ricwolf19/metri/issues).
+- **Premium** is a work in progress: it's still being built, so there is
+  nothing to request yet. When its first test phase opens, it will be
+  announced, and you'll be able to ask to join it with a free account.
 
 ## Your data
 
@@ -608,7 +607,7 @@ with its own controls:
 
 **Plan**: the full backup, everything in one .json file, out and back in with
 no account, and the printable body report. It also shows which plan you're on
-and how to get Premium. Training and food carry their own import and export at
+and that Premium is a work in progress. Training and food carry their own import and export at
 the end of their tabs.
 
 ## Signals worth knowing
@@ -886,12 +885,12 @@ recovery and your profile restored after a reinstall.
 Premium sync, meant to back up the app's training, body and food data to your
 account and keep it the same on every phone you sign in on, plus a read-only
 view of it on metri.info: your activity page and the
-[Body & training map](/account/body). Sync is a work in progress and it's
-paused for now: nothing syncs, and the web view shows what the app synced
-before the pause. Premium stays on offer. It needs a free account, and it's
-free during the open beta, on request: ask from the
-[contact page](/contact?topic=premium) with the email of your account, or open
-an issue on the [GitHub repository](https://github.com/Ricwolf19/metri/issues).
+[Body & training map](/account/body). Premium is a work in progress: it's
+still being built, so there is nothing to request yet. Its sync is paused for
+now: nothing syncs, and the web view shows what the app synced before the
+pause. When its first test phase opens, it will be announced, and you'll be
+able to ask to join it with a free account. There is nothing to pay, and
+everything else in metri is free.
 
 **I started in the app without an account. Can I create one later?**
 
@@ -959,13 +958,12 @@ stay on the old phone, so copy them yourself.
 
 **How do I delete my account?**
 
-There's no delete button yet. Ask through either of the two official routes:
-open an issue on the [GitHub repository](https://github.com/Ricwolf19/metri/issues),
-or write from the [contact page](/contact) with the email of your account. It's
-deleted in one step, along with everything stored with it: your profile, saved
-calculations, favorites, knowledge-check attempts, roadmap and, with Premium,
-the synced copy of your app data. What's on your phone stays there until you
-uninstall the app.
+There's no delete button yet. Ask from the [contact page](/contact) with the
+email of your account, never in a GitHub issue: issues are public, and yours
+would show your email to everyone. It's deleted in one step, along with
+everything stored with it: your profile, saved calculations, favorites,
+knowledge-check attempts, roadmap and, with Premium, the synced copy of your
+app data. What's on your phone stays there until you uninstall the app.
 
 **Does metri track me?**
 

@@ -896,6 +896,8 @@ Prices vary a lot by country and brand; the whole kit costs about one to two
 years of a budget gym. Buy dumbbells heavier than you need today: the legs
 will ask for them first.
 
+> **Near you:** [Sporting goods stores](/nearby/sporting-goods). Opens Google Maps. metri doesn't see or store your location, and the results are Google's, not our picks.
+
 ## Making light weights hard
 
 One lever at a time, in this order, with the same setup every session so the
@@ -907,8 +909,8 @@ log stays comparable (see [progressive overload](/docs/progressive-overload)):
    body and 25 for legs, raises and bands, at the same effort.
 3. **Slower lowering.** 3–4 s down: reps lasting up to about 8 s still build
    muscle.
-4. **Pauses.** 1 s, then 2 s at the bottom; the app's home programs prescribe
-   them in phases 1 and 2.
+4. **Pauses.** A dead stop at the bottom, then a 2 s hold there; the app's
+   home programs prescribe them in phases 1 and 2.
 5. **One side, or more range.** Goblet squat, then split squat, Bulgarian
    split squat, front foot raised; RDL, then single-leg RDL; push-up, then
    deficit, then feet raised.
@@ -936,9 +938,9 @@ estimated maxes, which drift past about ten reps. See
 ## The app's home programs
 
 Metri Home trains with a pair of dumbbells, a bench, a doorway bar and bands,
-3, 4 or 5 days a week, for 12 weeks in three 4-week phases: 1 s pauses on the
-main lifts, then 2 s pauses, then more reps. Every slot is a rep range, so
-reps come before load.
+3, 4 or 5 days a week, for 12 weeks in three 4-week phases: a dead stop at the
+bottom of the main lifts, then 2 s pauses, then more reps. Every slot is a rep
+range, so reps come before load.
 
 The 3- and 4-day plans are for beginners: every working set goes to failure,
 effort is logged in plain words, and each set opens empty, so you fill it in

@@ -213,10 +213,8 @@ Mientras la sincronización esté en pausa, los dos muestran lo que la app
 sincronizó antes de la pausa. Las fases, los check-ins y los ajustes de
 calorías se cambian en la app.
 
-Durante la beta, Premium es gratis si lo pides: pídelo desde la
-[página de contacto](/es/contacto?topic=premium) con el correo de tu cuenta, o
-abre un issue en el
-[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues).
+Premium todavía se está construyendo, así que aún no hay nada que solicitar.
+Cuando abra su primera fase de prueba, se anunciará y podrás pedir unirte.
 
 ## Los correos que recibe una cuenta
 
@@ -332,11 +330,9 @@ ahí.
   guarda tu historial de cálculos, tus favoritos, tus intentos del test de
   conocimientos y tu ruta; [Qué es metri.info](/docs/metri-info#tu-cuenta)
   tiene el resto.
-- **Premium** necesita primero una cuenta gratis, y es gratis durante la beta
-  abierta, a petición: pídelo desde la
-  [página de contacto](/es/contacto?topic=premium) con el correo de tu cuenta,
-  o abre un issue en el
-  [repositorio de GitHub](https://github.com/Ricwolf19/metri/issues).
+- **Premium** está en desarrollo: todavía se está construyendo, así que aún
+  no hay nada que solicitar. Cuando abra su primera fase de prueba, se
+  anunciará y podrás pedir unirte con una cuenta gratis.
 
 ## Tus datos
 
@@ -637,7 +633,7 @@ recordatorio, cada uno con sus propios controles:
 
 **Plan**: el respaldo completo, todo en un solo archivo .json, de ida y de
 vuelta y sin necesidad de cuenta, y el reporte corporal para imprimir. También
-muestra en qué plan estás y cómo conseguir Premium. El entrenamiento y la
+muestra en qué plan estás y que Premium está en desarrollo. El entrenamiento y la
 comida tienen su propio importar y exportar al final de sus pestañas.
 
 ## Señales que conviene conocer
@@ -932,14 +928,12 @@ app: recuperar tu contraseña y restaurar tu perfil al reinstalar.
 La sincronización Premium, pensada para respaldar en tu cuenta los datos de
 entrenamiento, cuerpo y comida de la app y mantenerlos iguales en cada
 teléfono donde inicies sesión, más una vista de solo lectura en metri.info: tu página
-de actividad y el [mapa corporal y de entreno](/es/cuenta/cuerpo). La
-sincronización sigue en desarrollo y está en pausa por ahora: no se sincroniza
-nada, y la vista web muestra lo que la app sincronizó antes de la pausa.
-Premium sigue disponible. Necesita una cuenta gratis, y es gratis durante la
-beta abierta, a petición: pídelo desde la
-[página de contacto](/es/contacto?topic=premium) con el correo de tu cuenta, o
-abre un issue en el
-[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues).
+de actividad y el [mapa corporal y de entreno](/es/cuenta/cuerpo). Premium
+está en desarrollo: todavía se está construyendo, así que aún no hay nada que
+solicitar. Su sincronización está en pausa por ahora: no se sincroniza nada, y
+la vista web muestra lo que la app sincronizó antes de la pausa. Cuando abra su
+primera fase de prueba, se anunciará y podrás pedir unirte con una cuenta
+gratis. No hay nada que pagar, y todo lo demás en metri es gratis.
 
 **Empecé en la app sin cuenta. ¿Puedo crear una después?**
 
@@ -1014,14 +1008,13 @@ cópialos tú.
 
 **¿Cómo borro mi cuenta?**
 
-Todavía no hay un botón para hacerlo. Pídelo por cualquiera de las dos vías
-oficiales: abre un issue en el
-[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues), o escribe
-desde la [página de contacto](/es/contacto) con el correo de tu cuenta. Se
-borra en un solo paso, junto con todo lo que guarda: tu perfil, cálculos
-guardados, favoritos, intentos del test, la ruta y, con Premium, la copia
-sincronizada de los datos de tu app. Lo que está en tu teléfono se queda ahí
-hasta que desinstales la app.
+Todavía no hay un botón para hacerlo. Pídelo desde la
+[página de contacto](/es/contacto) con el correo de tu cuenta, nunca en un
+issue de GitHub: los issues son públicos y el tuyo dejaría tu correo a la vista
+de todos. Se borra en un solo paso, junto con todo lo que guarda: tu perfil,
+cálculos guardados, favoritos, intentos del test, la ruta y, con Premium, la
+copia sincronizada de los datos de tu app. Lo que está en tu teléfono se queda
+ahí hasta que desinstales la app.
 
 **¿metri me rastrea?**
 

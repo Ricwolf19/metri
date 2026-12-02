@@ -960,6 +960,8 @@ Los precios cambian mucho según el país y la marca; todo el equipo cuesta más
 menos lo que uno o dos años de un gimnasio económico. Compra mancuernas más
 pesadas de lo que necesitas hoy: las piernas las pedirán primero.
 
+> **Cerca de ti:** [Tiendas de deportes](/nearby/sporting-goods). Se abre Google Maps. metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.
+
 ## Cómo hacer que un peso ligero cueste
 
 Una palanca a la vez, en este orden, con la misma colocación en cada sesión
@@ -972,8 +974,8 @@ para que el registro siga siendo comparable (mira
    en torso y 25 en piernas, elevaciones y bandas, con el mismo esfuerzo.
 3. **Bajada más lenta.** 3–4 s abajo: repeticiones de hasta unos 8 s siguen
    construyendo músculo.
-4. **Pausas.** 1 s y luego 2 s abajo; los programas en casa de la app las piden
-   en las fases 1 y 2.
+4. **Pausas.** Primero detente en seco abajo, luego aguanta ahí 2 s; los
+   programas en casa de la app las piden en las fases 1 y 2.
 5. **Un lado, o más recorrido.** Sentadilla goblet, luego desplante estático,
    búlgara, pie delantero elevado; peso muerto rumano, luego a una pierna;
    lagartija, luego con déficit, luego declinada.
@@ -1006,8 +1008,8 @@ pasadas unas diez repeticiones. Mira
 
 Los programas en casa entrenan con un par de mancuernas, un banco, una barra
 de puerta y bandas, 3, 4 o 5 días por semana, durante 12 semanas en tres fases
-de 4 semanas: pausas de 1 s en los levantamientos principales, luego pausas de
-2 s, luego más repeticiones. Cada ejercicio pide un rango de repeticiones, así que
+de 4 semanas: una pausa en seco abajo en los levantamientos principales, luego
+pausas de 2 s, luego más repeticiones. Cada ejercicio pide un rango de repeticiones, así que
 las repeticiones van antes que la carga.
 
 Los planes de 3 y 4 días son para principiantes: cada serie de trabajo llega al
