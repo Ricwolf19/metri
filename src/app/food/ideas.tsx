@@ -48,6 +48,7 @@ const FoodIdeas = () => {
     const totals = mealTotals(meal);
     return (
       <Pressable
+        key={meal.id}
         onPress={() => router.push({ pathname: '/food/meal/[id]', params: { id: meal.id } })}
         accessibilityRole="button"
         className={['flex-row items-center py-3', index > 0 ? 'border-t border-ink-700' : ''].join(
