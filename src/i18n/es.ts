@@ -2163,8 +2163,7 @@ export const es: Record<TranslationKey, string> = {
   'spotlight.guides': 'Guías',
   'spotlight.calculators': 'Calculadoras',
   'spotlight.empty': 'Nada coincide.',
-  'spotlight.hint':
-    'Arriba de cualquier pestaña, desliza hacia abajo y suelta para abrir esto desde donde estés.',
+  'spotlight.hint': 'Arriba de cualquier pestaña, desliza hacia abajo y suelta para abrir esto.',
   'spotlight.pull': 'Desliza para buscar',
   'spotlight.release': 'Suelta para buscar',
   'spotlight.recent': 'Recientes',
@@ -2175,7 +2174,7 @@ export const es: Record<TranslationKey, string> = {
   'spotlight.kindGuide': 'Guía',
   'spotlight.kindCalculator': 'Calculadora',
   'spotlight.clear': 'Borrar búsqueda',
-  'spotlight.actionTrain': 'Empezar el entrenamiento de hoy',
+  'spotlight.actionTrain': 'Entrenamiento de hoy',
   'spotlight.actionWater': 'Registrar agua',
   'spotlight.actionCheckin': 'Registrar un check-in',
   'spotlight.actionPhoto': 'Tomar una foto de progreso',

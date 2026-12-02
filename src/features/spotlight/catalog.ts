@@ -38,9 +38,9 @@ type Entry = { id: string; key: TranslationKey; href: Href; icon: ComponentType<
 
 /**
  * Quick actions: what the app-icon shortcuts and Home already start, one tap
- * away. A tab is switched to, never pushed (`isTabHref`): starting today's
- * training is the Train tab's one Play, and water is logged on the Nutrition
- * tab's water card.
+ * away. A tab is switched to, never pushed (`isTabHref`): "Today's training"
+ * opens the Train tab, whose one Play starts it (so it is not called "Start"),
+ * and water is logged on the Nutrition tab's water card.
  */
 const ACTIONS: Entry[] = [
   { id: 'train', key: 'spotlight.actionTrain', href: '/(tabs)/training', icon: PlayIcon },

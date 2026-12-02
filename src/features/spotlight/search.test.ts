@@ -31,7 +31,7 @@ const action = (id: string, title: string, terms?: string[]): SpotlightHit => ({
 
 const sources: SpotlightSources = {
   actions: [
-    action('train', 'Start today’s training', ['Empezar el entrenamiento de hoy']),
+    action('train', 'Today’s training', ['Entrenamiento de hoy']),
     action('food', 'Log food', ['Registrar comida']),
     action('water', 'Log water', ['Registrar agua']),
   ],
