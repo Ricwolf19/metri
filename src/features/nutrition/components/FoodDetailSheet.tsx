@@ -22,11 +22,11 @@ import { useI18n, useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { parseDecimal, trimFloat } from '@/lib/numbers';
 
+import { catalogFood } from '../catalog';
 import { MEALS, scale, type Totals } from '../diary';
 import { entryBasis, gramsFor, knownFiber, type AmountUnit } from '../food-log';
 import { customFoodQuery, deleteEntry, updateEntry } from '../food-log.repo';
 import { entryLabel, fromCatalog, fromCustom, type Food } from '../foods';
-import { FOODS } from '../foods.data';
 import { packagedFood, packagedProductById } from '../packaged';
 import { usePhaseTargets } from '../useDiary';
 import { MacroStats } from './MacroStats';
@@ -98,7 +98,7 @@ const DetailForm = ({
   const foodId = target.kind === 'food' ? target.food.id : (entry?.foodId ?? null);
   // The food behind it, read live so an edited own food shows its new label.
   const { data: own } = useLiveQuery(customFoodQuery(userId, foodId ?? ''), [userId, foodId]);
-  const catalog = foodId ? (FOODS.find((f) => f.id === foodId) ?? null) : null;
+  const catalog = foodId ? (catalogFood(foodId) ?? null) : null;
   // A product of the bundled Open Food Facts extract (`off:<code>`); any other id never loads it.
   const packaged = foodId ? packagedProductById(foodId) : null;
   const food: Food | null =
@@ -182,7 +182,7 @@ const DetailForm = ({
     }
   };
 
-  const title = entry ? entryLabel(entry, FOODS, locale) : (food?.name ?? '');
+  const title = entry ? entryLabel(entry, catalogFood, locale) : (food?.name ?? '');
   const source = catalog
     ? t(`food.category.${catalog.category}`)
     : food?.source === 'custom'

@@ -40,6 +40,9 @@ jest.mock('../food-log.repo', () => ({
   updateEntry: () => {},
   deleteEntry: () => {},
 }));
+// The staples only: five thousand FNDDS rows would all render in a list Jest never lays out
+// (the search over them is `catalog.test.ts`'s).
+jest.mock('../fndds.data', () => ({ fnddsRows: () => [] }));
 const mockAnnounce = jest.fn();
 jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
 // The bundled Open Food Facts extract, cut down to one product.

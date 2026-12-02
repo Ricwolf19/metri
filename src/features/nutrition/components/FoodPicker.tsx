@@ -21,11 +21,11 @@ import { useDebounced } from '@/lib/useDebounced';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
+import { catalogFoodsFor } from '../catalog';
 import { MEALS } from '../diary';
 import { servingsFor } from '../food-log';
 import { customFoodsQuery, recentFoodIds } from '../food-log.repo';
-import { fromCatalog, fromCustom, searchFoods, sortFoods, type Food } from '../foods';
-import { FOODS } from '../foods.data';
+import { fromCustom, searchFoods, sortFoods, type Food } from '../foods';
 import { packagedFoodById } from '../packaged';
 import { FoodRow } from './FoodRow';
 
@@ -95,10 +95,8 @@ export const FoodPicker = ({
 
   const { data: custom } = useLiveQuery(customFoodsQuery(userId), [userId]);
   const mine = useMemo(() => custom.map(fromCustom), [custom]);
-  const foods = useMemo<Food[]>(
-    () => [...mine, ...FOODS.map((f) => fromCatalog(f, locale))],
-    [mine, locale],
-  );
+  // The whole catalogue, loaded on the picker's first open and kept (`catalog.ts`).
+  const foods = useMemo<Food[]>(() => [...mine, ...catalogFoodsFor(locale)], [mine, locale]);
   const history = useMemo<Row[]>(() => {
     const byId = new Map(foods.map((f) => [f.id, f]));
     return recentFoodIds(userId, HISTORY_SIZE).flatMap((r) => {

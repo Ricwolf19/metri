@@ -421,7 +421,8 @@ export const es: Record<TranslationKey, string> = {
   'diary.fiber': 'Fibra',
   'diary.servingG': 'Porción g',
   'diary.servingHint': 'La porción solo es la cantidad que aparece al registrarlo.',
-  'diary.dataCredit': 'Datos de alimentos: USDA FoodData Central.',
+  'diary.dataCredit':
+    'Datos de alimentos: USDA FoodData Central (FNDDS 2021–2023 y SR Legacy). Nombres en español: traducción de metri.',
   'energy.title': 'Gasto energético',
   'energy.bmr': 'TMB',
   'energy.tdee': 'GET',

@@ -9,8 +9,8 @@ import { useTheme } from '@/theme/theme-context';
 
 import { mealColor, waterColor } from '../colors';
 import { byMeal, MEALS, sumTotals } from '../diary';
+import { useCatalogLookup } from '../catalog';
 import { entryLabel } from '../foods';
-import { FOODS } from '../foods.data';
 import { litres, totalMl } from '../water';
 import { MacroStats } from './MacroStats';
 
@@ -25,6 +25,7 @@ type Props = { entries: readonly FoodLog[]; drinks: readonly WaterLog[] };
 export const DayFoodSummary = ({ entries, drinks }: Props) => {
   const t = useT();
   const { locale } = useI18n();
+  const lookup = useCatalogLookup();
   const { num } = useNumberFormat();
   const { brand } = useTheme();
   if (!entries.length && !drinks.length) return null;
@@ -70,7 +71,7 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
           {meals[meal].map((e) => (
             <View key={e.id} className="mt-1 flex-row items-baseline gap-3 pl-5">
               <Text numberOfLines={1} className="min-w-0 flex-1 text-xs text-ink-300">
-                {entryLabel(e, FOODS, locale)}
+                {entryLabel(e, lookup, locale)}
                 {e.grams != null ? ` · ${num(Math.round(e.grams))} g` : ''}
               </Text>
               <Text className={META_TEXT}>{num(Math.round(e.kcal))}</Text>

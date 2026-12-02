@@ -12,8 +12,8 @@ import { useTheme } from '@/theme/theme-context';
 
 import { mealColor } from '../colors';
 import { sumTotals } from '../diary';
+import { useCatalogLookup } from '../catalog';
 import { entryLabel } from '../foods';
-import { FOODS } from '../foods.data';
 import { AddFoodSheet } from './AddFoodSheet';
 import { FoodDetailSheet, type DetailTarget } from './FoodDetailSheet';
 
@@ -26,6 +26,7 @@ type Props = { meal: Meal; entries: FoodLog[]; userId: string; date: string };
 export const MealBlock = ({ meal, entries, userId, date }: Props) => {
   const t = useT();
   const { locale } = useI18n();
+  const lookup = useCatalogLookup();
   const { num } = useNumberFormat();
   const { brand, muted } = useTheme();
   const router = useRouter();
@@ -57,7 +58,7 @@ export const MealBlock = ({ meal, entries, userId, date }: Props) => {
       </View>
 
       {entries.map((e) => {
-        const name = entryLabel(e, FOODS, locale);
+        const name = entryLabel(e, lookup, locale);
         const kcalText = num(Math.round(e.kcal));
         return (
           <Pressable

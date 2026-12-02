@@ -6,10 +6,10 @@ import { TopBar } from '@/components/TopBar';
 import { Card, ChipRow, Screen, SCREEN_GUTTER, SectionLabel, TextLink } from '@/components/ui';
 import { CalcChart } from '@/features/calculators/components/CalcChart';
 import type { CalcChart as Chart } from '@/features/calculators/types';
+import { catalogFood } from '@/features/nutrition/catalog';
 import { NutritionLabel } from '@/features/nutrition/components/NutritionLabel';
 import { scale } from '@/features/nutrition/diary';
 import { fromCatalog } from '@/features/nutrition/foods';
-import { FOODS } from '@/features/nutrition/foods.data';
 import { MEAL_SEEDS, mealName } from '@/features/nutrition/meals';
 import { C } from '@/features/calculators/_shared';
 import { useI18n, useT } from '@/i18n';
@@ -28,7 +28,7 @@ const FoodDetail = () => {
   const router = useRouter();
 
   const food = useMemo(() => {
-    const raw = FOODS.find((f) => f.id === id);
+    const raw = catalogFood(id);
     return raw ? { raw, view: fromCatalog(raw, locale) } : null;
   }, [id, locale]);
   const [grams, setGrams] = useState(food?.raw.servingG ?? 100);

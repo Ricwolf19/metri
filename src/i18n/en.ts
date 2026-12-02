@@ -421,7 +421,7 @@ export const en = {
   'diary.fiber': 'Fiber',
   'diary.servingG': 'Serving g',
   'diary.servingHint': 'The serving is only the amount prefilled when you log it.',
-  'diary.dataCredit': 'Food data: USDA FoodData Central.',
+  'diary.dataCredit': 'Food data: USDA FoodData Central (FNDDS 2021–2023 and SR Legacy).',
   'energy.title': 'Energy expenditure',
   'energy.bmr': 'BMR',
   'energy.tdee': 'TDEE',

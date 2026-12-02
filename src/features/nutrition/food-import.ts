@@ -4,8 +4,8 @@ import { listSeparator, type NumberStyle } from '@/lib/number-format';
 import { fold } from '@/lib/text';
 
 import { canonicalCode } from './barcode';
+import { isCatalogId } from './catalog';
 import { columnOf, readCsv, REQUIRED_COLUMNS, WATER_COLUMNS, type FoodCsvColumn } from './food-csv';
-import { FOODS } from './foods.data';
 import { packagedProductById } from './packaged';
 import { MAX_WATER_ML } from './water';
 
@@ -113,8 +113,6 @@ const MEAL_WORDS = new Map<string, Meal>([
   ['otra', 'other'],
   ['otras', 'other'],
 ]);
-
-const CATALOG_IDS = new Set(FOODS.map((f) => f.id));
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -315,7 +313,7 @@ const fromExport = (data: Record<string, unknown>, today: string): FoodFile => {
       const link = item.foodId;
       const foodId =
         typeof link === 'string' &&
-        (known.has(link) || CATALOG_IDS.has(link) || packagedProductById(link) != null)
+        (known.has(link) || isCatalogId(link) || packagedProductById(link) != null)
           ? link
           : null;
       entry = toEntry(

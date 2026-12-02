@@ -29,7 +29,7 @@ import {
   updateCustomFood,
   type CustomFoodInput,
 } from '@/features/nutrition/food-log.repo';
-import { FOODS } from '@/features/nutrition/foods.data';
+import { catalogFood } from '@/features/nutrition/catalog';
 import { labelFields, type LabelReading } from '@/features/nutrition/label-parse';
 import { packagedFoodName, packagedRowById, type PackagedRow } from '@/features/nutrition/packaged';
 import { useI18n, useT } from '@/i18n';
@@ -129,7 +129,7 @@ const NewFood = () => {
       </Screen>
     );
   }
-  const copy = !own && from ? FOODS.find((f) => f.id === from) : undefined;
+  const copy = !own && from ? catalogFood(from) : undefined;
   const packaged = !own && from ? packagedRowById(from) : null;
   // The package's code the new food will carry: the scanned product's, or a code found nowhere.
   const code = own

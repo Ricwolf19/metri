@@ -693,8 +693,9 @@ export type BodyGoal = typeof bodyGoals.$inferSelect;
 
 /**
  * Foods the user defined themselves. The shipped catalogue is NOT in the
- * database — it is a generated module (`features/nutrition/foods.data.ts`) —
- * so this table only ever holds user-owned rows. Values are per 100 g.
+ * database — it is generated modules (`features/nutrition/foods.data.ts` and
+ * `fndds.data.ts`, read through `catalog.ts`) — so this table only ever holds
+ * user-owned rows. Values are per 100 g.
  */
 export const customFoods = sqliteTable(
   'custom_foods',
