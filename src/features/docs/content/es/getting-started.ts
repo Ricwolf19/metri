@@ -290,8 +290,8 @@ comida en la mesa. El sitio web explica y calcula; la app lleva el registro.
 ## Sus pestañas
 
 Cuatro pestañas tienen el trabajo diario. Arriba en cada una, una campana abre
-tu buzón (notas que la app calcula a partir de tus propios datos, y las
-novedades), un libro abre Guías y herramientas y un engrane abre el menú:
+tu buzón (tus primeros pasos, notas que la app calcula a partir de tus propios
+datos, y las novedades), un libro abre Guías y herramientas y un engrane abre el menú:
 Buscar, Ajustes, Sincronización, Notificaciones, tu plan, el programa beta, y
 los términos y la privacidad.
 
@@ -349,7 +349,7 @@ Premium que sigue en desarrollo, pensada para respaldar en tu cuenta los datos
 de entrenamiento, cuerpo y comida de la app y llevarlos a cada teléfono donde
 inicies sesión. Mientras está en pausa no se sincroniza nada, y lo que
 registras se queda en el teléfono donde lo registraste. Con Premium, una línea
-delgada sobre las pestañas muestra la sincronización trabajando y
+delgada sobre las pestañas aparece mientras se sincroniza y
 **Sincronización** en el menú dice cómo va; mientras está en pausa, no aparece
 ninguna línea y el menú lo dice.
 
@@ -408,7 +408,7 @@ desinstalarla antes, y tus datos se quedan en el teléfono.
     order: 4,
     title: 'Usar la app: módulos y consejos',
     description:
-      'Un recorrido por la app de metri: Inicio, Entrenar, Métricas y Nutrición, el buzón, las guías y el menú de arriba de cada pestaña, y los hábitos que agilizan el día a día.',
+      'Un recorrido por la app de metri: Inicio, Entrenar, Métricas y Nutrición, el buzón, las guías y el menú de cada pestaña, y los hábitos que agilizan el día a día.',
     tags: [
       'app',
       'guía',
@@ -580,22 +580,30 @@ privacidad en Ajustes puede protegerlas con tu huella, tu cara o tu PIN.
 
 ## El buzón
 
-Toca la **campana** arriba en cualquier pestaña. Un globo lima en ella cuenta
+Toca la **campana** arriba en cualquier pestaña. Un número lima en ella cuenta
 lo que aún no lees. El buzón tiene dos listas:
 
-- **Mensajes**: notas que la app calcula en el teléfono, una vez al día, a
-  partir de tu propio entrenamiento, tu comida y tus pesajes, cuando algo
-  vale la pena revisar: varios días sin sesión en un día de entreno, un
-  músculo que pasó sus series de la semana o uno que tu plan entrena y no tuvo
-  series últimamente, calorías lejos de la meta de tu fase o proteína corta en
-  la mayoría de los días que registraste, ningún pesaje en un buen tiempo
+- **Mensajes**: primero, mientras quede alguno, **Primeros pasos**: siete
+  pasos para empezar (completar tu perfil, elegir un programa y tus días de
+  entrenamiento, registrar tu primer entrenamiento y tu primer pesaje, empezar
+  una fase de nutrición, registrar tu primer alimento y tomar tu primera foto
+  de progreso), que se marcan solos cuando los haces, con **Hazlo** para ir a
+  cada uno. Luego, las notas que la app calcula en el teléfono, una vez al día
+  y de nuevo cada vez que abres el buzón, a partir de tu propio entrenamiento,
+  tu comida y tus pesajes, cuando vale la pena revisar algo: varios días sin
+  sesión en un día de entreno, un músculo con más series de la cuenta esta
+  semana o uno que tu plan entrena y no tuvo series últimamente, calorías lejos
+  de la meta de tu fase o poca proteína en la mayoría de los días que
+  registraste, ningún pesaje en un buen tiempo
   durante una fase y, una vez cada uno, la ruta y el test de conocimientos de
-  la web. Cada tipo llega como mucho una vez por semana. Toca una nota para ir
-  a donde apunta, o su cruz para descartarla.
-- **Novedades**: lo que cambió en la app, de lo más nuevo a lo más viejo, y
+  la web. Cada tipo llega como mucho una vez por semana. Cada nota tiene
+  **Abrir** (o **Hazlo**), **Marcar como leído** y una cruz para descartarla;
+  **Deshacer** la regresa, y **Ver descartados** muestra las demás con
+  **Restaurar**.
+- **Novedades**: lo que cambió en la app, de lo más reciente a lo más antiguo, y
   noticias de metri.info. **Ver todas las versiones** abre la lista completa.
 
-**Marcar todo como leído** quita el globo. Nada del buzón se envía ni se
+**Marcar todo como leído** quita el número. Nada del buzón se envía ni se
 descarga: las notas se calculan y se guardan en el teléfono, y la web solo se
 abre cuando tocas un enlace a ella.
 
@@ -622,8 +630,8 @@ sección. En cualquier otra pantalla, el libro abre la guía de esa pantalla.
 
 El engrane abre el menú: **Buscar**, **Ajustes**, **Sincronización**,
 **Notificaciones**, **Plan**, el **Programa beta** y **Términos y privacidad**.
-**Buscar** abre la misma búsqueda a la que llegas deslizando hacia abajo arriba
-de una pestaña. **Sincronización** dice con palabras cómo va la sincronización
+**Buscar** abre la misma búsqueda a la que llegas deslizando hacia abajo desde lo
+alto de una pestaña. **Sincronización** dice con palabras cómo va la sincronización
 en la nube de Premium, y abre sus detalles. El **Programa beta** explica cómo
 te llegan las actualizaciones, con el APK más reciente y el registro de
 cambios. En **Ajustes** defines:
@@ -678,7 +686,7 @@ partes:
 | **Texto lima subrayado**                       | Abre una guía: "Leer más", "Leer la guía"                                           |
 | **Botón rojo que se llena al mantenerlo**      | Irreversible (borrar, abandonar, descartar); si sueltas antes, no pasa nada         |
 | **Globo en la campana**                        | Notas y novedades que aún no lees; toca la campana para leerlas                     |
-| **Línea sobre las pestañas**                   | La sincronización de Premium trabajando; no aparece mientras está [en pausa](/docs/metri-app#tus-datos), y **Sincronización** en el menú siempre dice cómo va |
+| **Línea sobre las pestañas**                   | La sincronización de Premium en curso; no aparece mientras está [en pausa](/docs/metri-app#tus-datos), y **Sincronización** en el menú siempre dice cómo va |
 | **Aviso bajo la barra superior**               | Noticias que la pantalla no puede mostrar, como un error o un prompt copiado; deslízalo hacia arriba para cerrarlo |
 
 Nada rebota. Si algo se anima más que un parpadeo, te está pidiendo que
@@ -1108,11 +1116,12 @@ serie. Cuando se acaba el tiempo, suena y cambia a "Descanso terminado".
 
 **¿Qué es la campana arriba de cada pestaña?**
 
-Tu buzón. **Mensajes** son notas cortas que la app calcula en el teléfono a
-partir de tu propio entrenamiento, tu comida y tus pesajes, como un músculo
-que pasó sus series de la semana o ningún pesaje en un buen tiempo;
-**Novedades** es lo que cambió en la app. Para eso no se envía ni se descarga
-nada, y el globo cuenta lo que aún no lees.
+Tu buzón. **Mensajes** empieza con tus primeros pasos, que se marcan solos,
+y luego trae notas cortas que la app calcula en el teléfono a partir de tu
+propio entrenamiento, tu comida y tus pesajes, como un músculo con más series
+de la cuenta esta semana o ningún pesaje en un buen tiempo; **Novedades** es
+lo que cambió en la app. Para eso no se envía ni se descarga nada, y el número
+sobre la campana cuenta lo que aún no lees.
 
 **¿Cómo busco en la app?**
 
@@ -1122,10 +1131,10 @@ pantallas, ejercicios, guías y calculadoras.
 
 **¿Dónde veo que la sincronización funciona?**
 
-Con Premium, una línea delgada sobre las pestañas muestra la sincronización
-trabajando, y **Sincronización** en el menú dice cómo va. Mientras la
-sincronización está en pausa por ahora no aparece ninguna línea y el menú dice
-que está en pausa: no pasa nada malo, y lo que registras se queda en el
+Con Premium, una línea delgada sobre las pestañas aparece mientras se
+sincroniza, y **Sincronización** en el menú dice cómo va. La
+sincronización está en pausa por ahora, así que no aparece ninguna línea y el
+menú lo dice: no pasa nada malo, y lo que registras se queda en el
 teléfono. Toca **Sincronización** para ver los detalles.
 
 **¿Cómo envío comentarios o pregunto algo?**

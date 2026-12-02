@@ -278,7 +278,7 @@ table. The website explains and works numbers out; the app keeps the record.
 ## Its tabs
 
 Four tabs hold the daily work. At the top of each, a bell opens your inbox
-(notes the app works out from your own data, and what's new), a book opens
+(your first steps, notes the app works out from your own data, and what's new), a book opens
 Guides & tools and a gear opens the menu: Search, Settings, Sync,
 Notifications, your plan, the beta program, and the terms and privacy.
 
@@ -554,21 +554,27 @@ fingerprint, face or PIN.
 
 ## The inbox
 
-Tap the **bell** at the top of any tab. A lime badge on it counts what you
+Tap the **bell** at the top of any tab. A lime number on it counts what you
 haven't read yet. The inbox has two lists:
 
-- **Messages**: notes the app works out on the phone, once a day, from your
-  own training, food and weigh-ins, when something is worth a look: several
+- **Messages**: first, while any is left, **Getting started**: seven first
+  steps (fill in your profile, pick a program and your training days, log a
+  first workout, a first weigh-in, start a nutrition phase, log a first food,
+  take a first progress photo), each ticking itself off once done, with **Do
+  it** to go there. Then the notes the app works out on the phone, once a day
+  and again each time you open the inbox, from your own training, food and
+  weigh-ins, when something is worth a look: several
   days without a session on a training day, a muscle past its sets for the
   week or one your plan trains that got no set lately, calories off your
   phase's target or protein short on most of the days you logged, no weigh-in
   for a while during a phase, and, once each, the roadmap and the knowledge
-  check on the website. Each kind comes at most once a week. Tap a note to go
-  where it points, or its cross to dismiss it.
+  check on the website. Each kind comes at most once a week. Each note has
+  **Open** (or **Do it**), **Mark as read** and a cross to dismiss it; **Undo**
+  brings it back, and **Show dismissed** lists the rest with **Restore**.
 - **What's new**: what changed in the app, newest first, and news from
   metri.info. **See every release** opens the full list.
 
-**Mark all as read** clears the badge. Nothing in the inbox is sent or
+**Mark all as read** clears the number. Nothing in the inbox is sent or
 fetched: the notes are worked out and kept on the phone, and the website only
 opens when you tap a link to it.
 
@@ -1051,10 +1057,11 @@ turns into "Rest over".
 
 **What is the bell at the top of each tab?**
 
-Your inbox. **Messages** are short notes the app works out on the phone from
-your own training, food and weigh-ins, such as a muscle past its sets for the
-week or no weigh-in for a while; **What's new** is what changed in the app.
-Nothing is sent or fetched for it, and the badge counts what you haven't read.
+Your inbox. **Messages** start with your first steps, which tick themselves
+off, then short notes the app works out on the phone from your own training,
+food and weigh-ins, such as a muscle past its sets for the week or no weigh-in
+for a while; **What's new** is what changed in the app. Nothing is sent or
+fetched for it, and the number on the bell counts what you haven't read.
 
 **How do I search the app?**
 
@@ -1065,7 +1072,7 @@ exercises, guides and calculators.
 **Where do I see sync working?**
 
 With Premium, a thin line over the tabs shows sync at work, and **Sync** in
-the menu says where it stands. While sync is paused for now no line shows and
+the menu says where it stands. While sync is paused for now, no line shows and
 the menu says it's paused: nothing is wrong, and what you log stays on the
 phone. Tap **Sync** for the details.
 
