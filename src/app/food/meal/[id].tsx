@@ -18,6 +18,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
 import { MEALS } from '@/features/nutrition/diary';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
+import { MEAL_GLYPH } from '@/features/nutrition/meal-glyphs';
 import { mealById, mealIngredients, mealName, mealTotals } from '@/features/nutrition/meals';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -54,6 +55,7 @@ const MealDetail = () => {
   const slotSegments: Segment<Meal>[] = MEALS.map((m) => ({
     value: m,
     label: t(`diary.meal.${m}`),
+    icon: MEAL_GLYPH[m],
   }));
 
   const logIt = () => {

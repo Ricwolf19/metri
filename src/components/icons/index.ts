@@ -84,6 +84,12 @@ import {
   RulerArrows,
   Trophy,
   Weight,
+  // The meals, a time of day each (`nutrition/meal-glyphs.ts`), and a plant-only meal.
+  CoffeeCup,
+  SunLight,
+  HalfMoon,
+  Cookie,
+  Leaf,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -195,3 +201,10 @@ export const RulerIcon = sized(Ruler, 'RulerIcon');
 export const TapeIcon = sized(RulerArrows, 'TapeIcon');
 export const TrophyIcon = sized(Trophy, 'TrophyIcon');
 export const ScaleIcon = sized(Weight, 'ScaleIcon');
+/** The meals' glyphs (`nutrition/meal-glyphs.ts`): breakfast, lunch, dinner, a snack. */
+export const CoffeeIcon = sized(CoffeeCup, 'CoffeeIcon');
+export const SunIcon = sized(SunLight, 'SunIcon');
+export const MoonIcon = sized(HalfMoon, 'MoonIcon');
+export const CookieIcon = sized(Cookie, 'CookieIcon');
+/** Plant-only: the meal ideas' vegan filter. */
+export const LeafIcon = sized(Leaf, 'LeafIcon');

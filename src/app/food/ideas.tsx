@@ -2,9 +2,10 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { ChevronRightIcon } from '@/components/icons';
+import { ChevronRightIcon, GridIcon, LeafIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Card, Screen, SectionLabel, SegmentedControl, type Segment } from '@/components/ui';
+import { MEAL_GLYPH } from '@/features/nutrition/meal-glyphs';
 import { mealTotals, mealName, MEAL_SEEDS, type MealSeed } from '@/features/nutrition/meals';
 import {
   planDescription,
@@ -33,11 +34,11 @@ const FoodIdeas = () => {
   const [filter, setFilter] = useState<Filter>('all');
 
   const segments: Segment<Filter>[] = [
-    { value: 'all', label: t('common.all') },
-    { value: 'breakfast', label: t('diary.meal.breakfast') },
-    { value: 'lunch', label: t('diary.meal.lunch') },
-    { value: 'dinner', label: t('diary.meal.dinner') },
-    { value: 'vegan', label: t('food.vegan') },
+    { value: 'all', label: t('common.all'), icon: GridIcon },
+    { value: 'breakfast', label: t('diary.meal.breakfast'), icon: MEAL_GLYPH.breakfast },
+    { value: 'lunch', label: t('diary.meal.lunch'), icon: MEAL_GLYPH.lunch },
+    { value: 'dinner', label: t('diary.meal.dinner'), icon: MEAL_GLYPH.dinner },
+    { value: 'vegan', label: t('food.vegan'), icon: LeafIcon },
   ];
 
   const meals = MEAL_SEEDS.filter((m) =>
