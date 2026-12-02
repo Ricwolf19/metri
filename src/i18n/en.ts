@@ -370,6 +370,25 @@ export const en = {
   'food.exampleNote':
     'These amounts are an example. Log it, then adjust to your own targets — a meal idea does not know your body.',
   'food.openIdeas': 'Meal ideas and plans',
+  // Day plans fitted to the running phase (features/nutrition/plans.ts, fitPlan)
+  'food.plansHintFitted':
+    'A whole day of eating, every amount fitted to your daily calories. Log it, then change anything you like.',
+  'food.planFitted': 'Adjusted to your {kcal} kcal',
+  'food.planAsWritten': 'An example day',
+  'food.fitTitle': 'Set your targets to fit these plans to you',
+  'food.fitBody':
+    "As written, each plan is one example day. Start a phase and metri scales every amount to your daily calories, keeping the plan's proportions.",
+  'food.fitTitleOne': 'Set your targets to fit this plan to you',
+  'food.fitNote':
+    "Every amount × {factor}, rounded to kitchen steps, so the day lands near your {kcal} kcal. The plan's proportions stay the same, so its macros can differ from yours.",
+  'food.planDay': 'This day',
+  'food.yourTarget': 'Your target',
+  'food.planLoggedFitted':
+    'Day logged, fitted to your {kcal} kcal. Change any amount from your diary.',
+  'food.mealInPlan': 'Part of {plan}',
+  'food.mealFittedNote':
+    'Amounts fitted to your {kcal} kcal day, as in {plan}. Log it, then change anything you like.',
+  'food.mealLoggedFitted': 'Meal logged at the amounts fitted to your day.',
   'diary.prevDay': 'Previous day',
   'diary.nextDay': 'Next day',
   'diary.left': '{n} kcal left',

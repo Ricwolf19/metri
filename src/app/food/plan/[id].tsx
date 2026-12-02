@@ -5,22 +5,21 @@ import { ChevronRightIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
-import { MacroStats } from '@/features/nutrition/components/MacroStats';
+import { PlanTotalsCard } from '@/features/nutrition/components/PlanTotalsCard';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
-import { mealIngredients, mealName, mealTotals } from '@/features/nutrition/meals';
-import {
-  planById,
-  planDescription,
-  planMeals,
-  planName,
-  planTotals,
-} from '@/features/nutrition/plans';
+import { mealName } from '@/features/nutrition/meals';
+import { fitPlan, planById, planDescription, planName } from '@/features/nutrition/plans';
+import { useDayTargets } from '@/features/nutrition/useDayTargets';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
-/** A day plan: its meals, what the day adds up to, and one tap to log all of it. */
+/**
+ * A day plan: its meals, what the day adds up to, and one tap to log all of it. With a phase
+ * running, every amount is fitted to its calories (`fitPlan`) — what is shown is what gets
+ * logged — and the day is read against its targets; without one it is the example as written.
+ */
 const PlanDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const t = useT();
@@ -31,6 +30,7 @@ const PlanDetail = () => {
   const { user } = useAuth();
   const today = useTodayKey();
   const { muted } = useTheme();
+  const targets = useDayTargets(user?.id ?? '');
 
   const plan = planById(String(id));
   if (!plan || !user) {
@@ -41,15 +41,14 @@ const PlanDetail = () => {
     );
   }
 
-  const meals = planMeals(plan);
-  const totals = planTotals(plan);
+  const fitted = fitPlan(plan, targets?.kcal ?? null);
 
   const logDay = () => {
-    for (const { slot, meal } of meals) {
+    for (const { slot, items } of fitted.meals) {
       addMealEntries(user.id, {
         date: today,
         meal: slot,
-        items: mealIngredients(meal).map((i) => ({
+        items: items.map((i) => ({
           foodId: i.food.id,
           name: locale === 'es' ? i.food.es : i.food.en,
           grams: i.grams,
@@ -57,7 +56,11 @@ const PlanDetail = () => {
         })),
       });
     }
-    toast.success(t('food.planLogged'));
+    toast.success(
+      targets
+        ? t('food.planLoggedFitted', { kcal: num(Math.round(targets.kcal)) })
+        : t('food.planLogged'),
+    );
     router.back();
   };
 
@@ -73,40 +76,37 @@ const PlanDetail = () => {
       </Card>
 
       <SectionLabel label={t('food.dayTotals')} />
-      <Card>
-        <MacroStats macros={totals} wholeGrams />
-        <Text className="mt-4 text-xs leading-5 text-ink-500">{t('food.exampleNote')}</Text>
-      </Card>
+      <PlanTotalsCard fitted={fitted} targets={targets} />
 
       <SectionLabel label={t('food.theDay')} />
       <Card className="gap-0 py-1">
-        {meals.map(({ slot, meal }, i) => {
-          const mt = mealTotals(meal);
-          return (
-            <Pressable
-              key={`${slot}-${meal.id}`}
-              onPress={() =>
-                router.push({ pathname: '/food/meal/[id]', params: { id: meal.id, slot } })
-              }
-              accessibilityRole="button"
-              className={[
-                'flex-row items-center py-3',
-                i > 0 ? 'border-t border-ink-700' : '',
-              ].join(' ')}
-            >
-              <View className="min-w-0 flex-1 pr-2">
-                <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-500">
-                  {t(`diary.meal.${slot}`)}
-                </Text>
-                <Text className="mt-0.5 text-sm text-ink-100" numberOfLines={1}>
-                  {mealName(meal, locale)}
-                </Text>
-                <Text className="text-[11px] text-ink-500">{num(mt.kcal)} kcal</Text>
-              </View>
-              <ChevronRightIcon color={muted} size={16} />
-            </Pressable>
-          );
-        })}
+        {fitted.meals.map(({ slot, meal, totals }, i) => (
+          <Pressable
+            key={`${slot}-${meal.id}`}
+            onPress={() =>
+              router.push({
+                pathname: '/food/meal/[id]',
+                // The meal opens at this plan's amounts, fitted the same way.
+                params: { id: meal.id, slot, plan: plan.id },
+              })
+            }
+            accessibilityRole="button"
+            className={['flex-row items-center py-3', i > 0 ? 'border-t border-ink-700' : ''].join(
+              ' ',
+            )}
+          >
+            <View className="min-w-0 flex-1 pr-2">
+              <Text className="font-mono-medium text-[10px] uppercase tracking-wider text-ink-500">
+                {t(`diary.meal.${slot}`)}
+              </Text>
+              <Text className="mt-0.5 text-sm text-ink-100" numberOfLines={1}>
+                {mealName(meal, locale)}
+              </Text>
+              <Text className="text-[11px] text-ink-500">{num(totals.kcal)} kcal</Text>
+            </View>
+            <ChevronRightIcon color={muted} size={16} />
+          </Pressable>
+        ))}
       </Card>
     </Screen>
   );

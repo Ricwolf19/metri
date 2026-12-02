@@ -369,6 +369,25 @@ export const es: Record<TranslationKey, string> = {
   'food.exampleNote':
     'Estas cantidades son un ejemplo. Regístralo y después ajústalo a tus objetivos — una idea de comida no conoce tu cuerpo.',
   'food.openIdeas': 'Ideas de comidas y planes',
+  // Planes del día ajustados a la fase en curso (features/nutrition/plans.ts, fitPlan)
+  'food.plansHintFitted':
+    'Un día completo de comidas, con cada cantidad ajustada a tus calorías diarias. Regístralo y luego cambia lo que quieras.',
+  'food.planFitted': 'Ajustado a tus {kcal} kcal',
+  'food.planAsWritten': 'Un día de ejemplo',
+  'food.fitTitle': 'Fija tus objetivos para ajustar estos planes a ti',
+  'food.fitBody':
+    'Tal como están, cada plan es un día de ejemplo. Inicia una fase y metri ajusta cada cantidad a tus calorías diarias, sin cambiar las proporciones del plan.',
+  'food.fitTitleOne': 'Fija tus objetivos para ajustar este plan a ti',
+  'food.fitNote':
+    'Cada cantidad × {factor}, redondeada a medidas de cocina, para que el día quede cerca de tus {kcal} kcal. Las proporciones del plan no cambian, así que sus macros pueden ser distintos a los tuyos.',
+  'food.planDay': 'Este día',
+  'food.yourTarget': 'Tu objetivo',
+  'food.planLoggedFitted':
+    'Día registrado, ajustado a tus {kcal} kcal. Cambia cualquier cantidad desde tu diario.',
+  'food.mealInPlan': 'Parte de {plan}',
+  'food.mealFittedNote':
+    'Cantidades ajustadas a tu día de {kcal} kcal, como en {plan}. Regístrala y luego cambia lo que quieras.',
+  'food.mealLoggedFitted': 'Comida registrada con las cantidades ajustadas a tu día.',
   'diary.prevDay': 'Día anterior',
   'diary.nextDay': 'Día siguiente',
   'diary.left': 'Quedan {n} kcal',

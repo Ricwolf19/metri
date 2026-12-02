@@ -4,16 +4,20 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ChevronRightIcon, GridIcon, LeafIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Card, Screen, SectionLabel, SegmentedControl, type Segment } from '@/components/ui';
+import {
+  Button,
+  Card,
+  Screen,
+  SectionLabel,
+  SegmentedControl,
+  type Segment,
+} from '@/components/ui';
+import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
+import { useAuth } from '@/features/auth/auth-context';
 import { MEAL_GLYPH } from '@/features/nutrition/meal-glyphs';
 import { mealTotals, mealName, MEAL_SEEDS, type MealSeed } from '@/features/nutrition/meals';
-import {
-  planDescription,
-  planMeals,
-  planName,
-  planTotals,
-  PLAN_SEEDS,
-} from '@/features/nutrition/plans';
+import { fitPlan, planDescription, planName, PLAN_SEEDS } from '@/features/nutrition/plans';
+import { useDayTargets } from '@/features/nutrition/useDayTargets';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
@@ -23,12 +27,17 @@ type Filter = 'all' | 'breakfast' | 'lunch' | 'dinner' | 'vegan';
 /**
  * Meal ideas and day plans. Worked examples: they show what a balanced plate
  * and a balanced day look like, and log in one tap — the amounts are then the
- * lifter's to adjust.
+ * lifter's to adjust. With a phase running, each day plan is fitted to its
+ * calories (`fitPlan`, owner's call 2026-12-02), its total the card's key number;
+ * without one, the plans are the examples as written and the page says how to fit
+ * them.
  */
 const FoodIdeas = () => {
   const t = useT();
   const { locale } = useI18n();
   const { num } = useNumberFormat();
+  const { user } = useAuth();
+  const targets = useDayTargets(user?.id ?? '');
   const router = useRouter();
   const { muted } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
@@ -80,10 +89,28 @@ const FoodIdeas = () => {
       contentClassName="px-5 pb-10"
       header={<TopBar showBack title={t('food.ideasTitle')} subtitle={t('food.ideasSubtitle')} />}
     >
-      <SectionLabel label={t('food.plans')} hint={t('food.plansHint')} className="mt-2" />
+      <SectionLabel
+        label={t('food.plans')}
+        hint={t(targets ? 'food.plansHintFitted' : 'food.plansHint')}
+        className="mt-2"
+      />
       <View className="gap-3">
+        {/* Without a phase the plans are examples as written: say how to make them fit. */}
+        {targets ? null : (
+          <Card>
+            <Text className="text-base font-sans-semibold text-ink-50">{t('food.fitTitle')}</Text>
+            <Text className="mt-1 text-sm leading-6 text-ink-400">{t('food.fitBody')}</Text>
+            <View className="mt-4">
+              <Button
+                label={t('goal.setUp')}
+                variant="brandSoft"
+                onPress={() => router.push('/body/goal')}
+              />
+            </View>
+          </Card>
+        )}
         {PLAN_SEEDS.map((plan) => {
-          const totals = planTotals(plan);
+          const fitted = fitPlan(plan, targets?.kcal ?? null);
           return (
             <Pressable
               key={plan.id}
@@ -91,19 +118,29 @@ const FoodIdeas = () => {
               accessibilityRole="button"
             >
               <Card>
-                <View className="flex-row items-center justify-between">
+                <View className="flex-row items-start justify-between">
                   <Text className="min-w-0 flex-1 pr-3 text-base font-sans-semibold text-ink-50">
                     {planName(plan, locale)}
                   </Text>
-                  <Text className="shrink-0 font-mono-medium text-xs text-ink-400">
-                    {num(totals.kcal)} kcal
-                  </Text>
+                  {/* The day's calories are the card's key number. */}
+                  <View className="shrink-0 flex-row items-baseline">
+                    <Text
+                      maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                      className="text-2xl font-sans-bold text-accent"
+                    >
+                      {num(Math.round(fitted.totals.kcal))}
+                    </Text>
+                    <Text className="ml-1 text-xs text-ink-400">{t('diary.kcal')}</Text>
+                  </View>
                 </View>
                 <Text className="mt-1 text-sm leading-6 text-ink-400" numberOfLines={3}>
                   {planDescription(plan, locale)}
                 </Text>
-                <Text className="mt-2 text-[11px] text-ink-500">
-                  {t('food.planMeals', { n: planMeals(plan).length })}
+                <Text className="mt-2 text-xs text-ink-400">
+                  {t('food.planMeals', { n: fitted.meals.length })} ·{' '}
+                  {targets
+                    ? t('food.planFitted', { kcal: num(Math.round(targets.kcal)) })
+                    : t('food.planAsWritten')}
                 </Text>
               </Card>
             </Pressable>

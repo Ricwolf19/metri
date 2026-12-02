@@ -107,8 +107,18 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
 - **Meal ideas and day plans** (`meals.ts`, `plans.ts`) are CONTENT, not tables: read-only presets
   in code, bilingual copy beside the data (never the i18n dictionaries), ids a contract. Logging a
   meal expands it into its INGREDIENT rows so the lifter can drop or change one part. They are
-  examples and the copy must keep saying so — the amounts come from the source recipes, not from
-  anyone's targets. The knowledge base's food pages are GENERATED from the catalogue
+  examples and the copy must keep saying so — the amounts come from the source recipes. **A day
+  plan is FITTED to a running phase** (owner's call, 2026-12-02: calories differ from one lifter
+  to the next): `fitPlan` multiplies every amount by the ONE factor that takes the plan's day to
+  the phase's `targetKcal` and rounds it to kitchen steps (`kitchenGrams`: 1 g under 10 g, 5 g
+  under 50 g, 10 g past it, never to nothing), so the plan keeps its proportions and its macros
+  are READ against the phase's (`targetGaps`, signed, never coloured), not forced to them. The
+  rounding moves the day a little, so the day's own total is the key number (in the accent) and
+  the copy names the target it was fitted to ("Adjusted to your 2,350 kcal"), never claims to be
+  it; what is shown is what gets logged, and a meal opened from a fitted plan (`plan` param)
+  takes the same factor. Without a phase a plan is the example as written and says so, with the
+  way into a phase. A meal idea on its own is never fitted: it has no day to fit. The knowledge
+  base's food pages are GENERATED from the catalogue
   (`food-docs.ts`, one per `FoodCategory`, in the nutrition section after the web's guides) and
   their rows link to `/food/<id>`, which
   `openContentLink` routes into the app; adding a category needs an i18n key, a title/lead entry

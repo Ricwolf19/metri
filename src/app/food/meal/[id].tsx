@@ -16,18 +16,32 @@ import {
 import type { Meal } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { MacroStats } from '@/features/nutrition/components/MacroStats';
-import { MEALS } from '@/features/nutrition/diary';
+import { MEALS, sumTotals } from '@/features/nutrition/diary';
 import { addMealEntries } from '@/features/nutrition/food-log.repo';
 import { MEAL_GLYPH } from '@/features/nutrition/meal-glyphs';
-import { mealById, mealIngredients, mealName, mealTotals } from '@/features/nutrition/meals';
+import { mealById, mealName } from '@/features/nutrition/meals';
+import { fitIngredients, planById, planFactor, planName } from '@/features/nutrition/plans';
+import { useDayTargets } from '@/features/nutrition/useDayTargets';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
 
-/** A meal idea: what is in it, what it adds up to, and one tap to log it. */
+/**
+ * A meal idea: what is in it, what it adds up to, and one tap to log it. Opened from a day
+ * plan (`plan`) with a phase running, its amounts are the plan's fitted ones — the same
+ * factor the plan's day took (`planFactor`), so the meal reads as it did there.
+ */
 const MealDetail = () => {
-  const { id, slot } = useLocalSearchParams<{ id: string; slot?: string }>();
+  const {
+    id,
+    slot,
+    plan: planId,
+  } = useLocalSearchParams<{
+    id: string;
+    slot?: string;
+    plan?: string;
+  }>();
   const t = useT();
   const { locale } = useI18n();
   const { num } = useNumberFormat();
@@ -36,8 +50,10 @@ const MealDetail = () => {
   const { user } = useAuth();
   const today = useTodayKey();
   const { muted } = useTheme();
+  const targets = useDayTargets(user?.id ?? '');
 
   const meal = mealById(String(id));
+  const plan = planId ? planById(String(planId)) : undefined;
   const [target, setTarget] = useState<Meal>(
     MEALS.includes(slot as Meal) ? (slot as Meal) : (meal?.slots[0] ?? 'lunch'),
   );
@@ -50,8 +66,10 @@ const MealDetail = () => {
     );
   }
 
-  const items = mealIngredients(meal);
-  const totals = mealTotals(meal);
+  // Fitted only inside a plan the phase fits; a meal idea on its own stays as written.
+  const fittedTo = plan && targets ? targets.kcal : null;
+  const items = fitIngredients(meal, plan ? planFactor(plan, fittedTo) : 1);
+  const totals = sumTotals(items.map((i) => i.totals));
   const slotSegments: Segment<Meal>[] = MEALS.map((m) => ({
     value: m,
     label: t(`diary.meal.${m}`),
@@ -69,7 +87,7 @@ const MealDetail = () => {
         ...i.totals,
       })),
     });
-    toast.success(t('food.mealLogged'));
+    toast.success(t(fittedTo != null ? 'food.mealLoggedFitted' : 'food.mealLogged'));
     router.back();
   };
 
@@ -77,13 +95,28 @@ const MealDetail = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={<TopBar showBack title={mealName(meal, locale)} subtitle={t('food.mealIdea')} />}
+      header={
+        <TopBar
+          showBack
+          title={mealName(meal, locale)}
+          subtitle={
+            plan ? t('food.mealInPlan', { plan: planName(plan, locale) }) : t('food.mealIdea')
+          }
+        />
+      }
       footer={<Button label={t('food.logMeal')} variant="brand" fullWidth onPress={logIt} />}
     >
       <SectionLabel label={t('food.totals')} className="mt-2" />
       <Card>
         <MacroStats macros={totals} wholeGrams />
-        <Text className="mt-4 text-xs leading-5 text-ink-500">{t('food.exampleNote')}</Text>
+        <Text className="mt-4 text-xs leading-5 text-ink-500">
+          {plan && fittedTo != null
+            ? t('food.mealFittedNote', {
+                kcal: num(Math.round(fittedTo)),
+                plan: planName(plan, locale),
+              })
+            : t('food.exampleNote')}
+        </Text>
       </Card>
 
       <SectionLabel label={t('food.ingredients')} />
