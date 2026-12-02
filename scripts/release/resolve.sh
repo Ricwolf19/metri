@@ -67,9 +67,11 @@ printf '{ "private": true }\n' >"$project/package.json"
 jq '{expo: {name: .expo.name, slug: .expo.slug, owner: .expo.owner,
   extra: {eas: {projectId: .expo.extra.eas.projectId}}}}' <<<"$app_json" >"$project/app.json"
 
-if ! (cd "$project" && eas build:list --platform android --build-profile "$EAS_PROFILE" \
-  --app-version "$VERSION" --git-commit-hash "$commit" --limit 10 \
-  --json --non-interactive) >"$work/builds.json" 2>"$work/eas.log"; then
+# eas-cli needs no GitHub token, and in the workflow that one can write to the
+# repo: it never reaches eas-cli or its dependencies.
+if ! (cd "$project" && env -u GH_TOKEN -u GITHUB_TOKEN eas build:list --platform android \
+  --build-profile "$EAS_PROFILE" --app-version "$VERSION" --git-commit-hash "$commit" \
+  --limit 10 --json --non-interactive) >"$work/builds.json" 2>"$work/eas.log"; then
   cat "$work/eas.log" >&2
   fail "\`eas build:list\` failed for \`$TAG\`."
 fi

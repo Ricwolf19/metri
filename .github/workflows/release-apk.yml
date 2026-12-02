@@ -63,7 +63,6 @@ jobs:
     # into a `run:` body, where a crafted dispatch input would become shell.
     env:
       TAG: ${{ inputs.tag }}
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       # Building the tagged commit (not whatever main is now) is what makes the
       # APK, its version and its runtimeVersion describe the release it is
@@ -87,9 +86,13 @@ jobs:
       # Fail in seconds, not after an EAS build nobody can attach: the tag must
       # have a release to attach to, and its app.json must carry the version
       # the tag names (release-please bumps both in the same commit).
+      # The one step that calls `gh`, so the only one given the token: the
+      # install and the EAS upload after it run third-party code.
       - name: Resolve version
         id: meta
         if: ${{ steps.guard.outputs.skip != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version=$(jq -er '.expo.version' app.json)
           echo "version=$version" >> "$GITHUB_OUTPUT"

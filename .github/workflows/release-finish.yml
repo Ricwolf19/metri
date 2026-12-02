@@ -80,10 +80,11 @@ jobs:
     permissions:
       contents: write # upload the files to the release
       actions: write # dispatch release-apk.yml for a release with no build
+    # GH_TOKEN can write to the repo here, so it goes only to the steps that
+    # call `gh`: never to the npm install of eas-cli and its dependencies.
     env:
       TAG: ${{ matrix.tag }}
       FORCE: ${{ inputs.tag && '1' || '0' }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,6 +120,8 @@ jobs:
       - name: Find the tag's build
         id: resolve
         if: ${{ steps.guard.outputs.skip != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: bash scripts/release/resolve.sh
 
       # workflow_dispatch is the one GITHUB_TOKEN event that does start a
@@ -127,6 +130,8 @@ jobs:
       # next check finds the build queued.
       - name: Queue the build
         if: ${{ steps.resolve.outputs.action == 'queue' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh workflow run release-apk.yml --repo "$GITHUB_REPOSITORY" \
             --ref "$GITHUB_REF_NAME" -f tag="$TAG"
@@ -136,6 +141,7 @@ jobs:
         if: ${{ steps.resolve.outputs.action == 'attach' }}
         env:
           BUILD: ${{ steps.resolve.outputs.build }}
+          GH_TOKEN: ${{ github.token }}
         run: bash scripts/release/attach.sh
 
       # The APK is public by now: a failed notify only delays the site, so it
