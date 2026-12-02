@@ -24,7 +24,7 @@ jest.mock('expo-router', () => ({
 jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 // The running phase's targets: the test gives them or withholds them.
 let mockTargets: Targets | null = null;
-jest.mock('@/features/nutrition/useDayTargets', () => ({ useDayTargets: () => mockTargets }));
+jest.mock('@/features/nutrition/useDiary', () => ({ usePhaseTargets: () => mockTargets }));
 
 const TARGETS: Targets = { kcal: 2350, proteinG: 170, carbsG: 250, fatG: 75 };
 

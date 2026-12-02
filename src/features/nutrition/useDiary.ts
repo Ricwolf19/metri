@@ -4,9 +4,9 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { activeGoalQuery } from '@/features/body/body-goals.repo';
 import { addDays } from '@/features/body/weekly';
 
-import { byMeal, sumTotals, type Totals } from './diary';
+import { byMeal, sumTotals } from './diary';
 import { dayEntriesQuery, entriesBetweenQuery } from './food-log.repo';
-import { weekReport } from './reports';
+import { weekReport, type Targets } from './reports';
 import { dayWaterQuery } from './water.repo';
 
 /** One day of the diary: its entries, by meal, and their totals. */
@@ -19,10 +19,12 @@ export const useDiary = (userId: string, date: string) => {
 };
 
 /**
- * The running phase's daily targets — calories and macros — or null with no phase: what a food's
- * share is measured against. Deps: the user resolves after mount (`useLiveQuery`'s rule).
+ * The running phase's daily targets — calories and macros — live, or null while no phase runs:
+ * what a food's share is measured against, the day's totals are read against and a day plan is
+ * fitted to (`fitPlan`). The same object while the goal row is. Deps: the user resolves after
+ * mount (`useLiveQuery`'s rule).
  */
-export const usePhaseTargets = (userId: string): PhaseTargets | null => {
+export const usePhaseTargets = (userId: string): Targets | null => {
   const { data } = useLiveQuery(activeGoalQuery(userId), [userId]);
   const goal = data[0];
   return useMemo(
@@ -34,13 +36,12 @@ export const usePhaseTargets = (userId: string): PhaseTargets | null => {
   );
 };
 
-export type PhaseTargets = Pick<Totals, 'kcal' | 'proteinG' | 'carbsG' | 'fatG'>;
-
-/** The report of the week starting `start` (a Monday, `weekStartOf`). */
-export const useWeekReport = (userId: string, start: string) => {
+/** The report of the week starting `start` (a Monday, `weekStartOf`), its days after `today`
+ * left out: planned, not eaten. */
+export const useWeekReport = (userId: string, start: string, today: string) => {
   const end = addDays(start, 6);
   const { data } = useLiveQuery(entriesBetweenQuery(userId, start, end), [userId, start, end]);
-  return useMemo(() => weekReport(data, start), [data, start]);
+  return useMemo(() => weekReport(data, start, today), [data, start, today]);
 };
 
 /**

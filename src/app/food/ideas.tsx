@@ -17,7 +17,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { MEAL_GLYPH } from '@/features/nutrition/meal-glyphs';
 import { mealTotals, mealName, MEAL_SEEDS, type MealSeed } from '@/features/nutrition/meals';
 import { fitPlan, planDescription, planName, PLAN_SEEDS } from '@/features/nutrition/plans';
-import { useDayTargets } from '@/features/nutrition/useDayTargets';
+import { usePhaseTargets } from '@/features/nutrition/useDiary';
 import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
@@ -37,7 +37,7 @@ const FoodIdeas = () => {
   const { locale } = useI18n();
   const { num } = useNumberFormat();
   const { user } = useAuth();
-  const targets = useDayTargets(user?.id ?? '');
+  const targets = usePhaseTargets(user?.id ?? '');
   const router = useRouter();
   const { muted } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
