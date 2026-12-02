@@ -1698,6 +1698,7 @@ export const es: Record<TranslationKey, string> = {
   'calc.savedWaterToast': 'Guardada como tu meta diaria de agua',
   'calc.history': 'Resultados anteriores',
   'calc.weight': 'Peso',
+  'calc.bodyWeight': 'Peso corporal',
   'calc.reps': 'Reps',
   'calc.height': 'Altura',
   'calc.age': 'Edad',

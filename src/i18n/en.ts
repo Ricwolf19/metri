@@ -1674,6 +1674,7 @@ export const en = {
   'calc.savedWaterToast': 'Saved as your daily water target',
   'calc.history': 'Previous results',
   'calc.weight': 'Weight',
+  'calc.bodyWeight': 'Body weight',
   'calc.reps': 'Reps',
   'calc.height': 'Height',
   'calc.age': 'Age',

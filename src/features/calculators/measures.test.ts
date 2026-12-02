@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { en } from '@/i18n/en';
+import { es } from '@/i18n/es';
+
 import { calcFormat } from './_shared';
 import { bmiConfig, bodyfat, ffmiConfig, idealweight, leanmass, whtr } from './configs/body';
 import { heartrate, water } from './configs/cardio';
@@ -192,8 +195,18 @@ describe('the maths, unchanged, in either unit', () => {
     expect(result?.primaryValue).toBe(fmt(dotsScore('male', 90, 1100 * KG_PER_LB)));
     expect(result?.rows).toEqual([
       { labelKey: 'calc.liftTotal', value: '1,100 lb' },
-      { labelKey: 'calc.weight', value: '90 kg' },
+      { labelKey: 'calc.bodyWeight', value: '90 kg' },
     ]);
+  });
+
+  // Beside "Lift total", which may be in another unit, a bare "Weight" read as the bar's.
+  it("names the lifter's own weight as body weight, beside the lift total", () => {
+    expect(numberField(wilks, 'bodyweight').labelKey).toBe('calc.bodyWeight');
+    expect(numberField(wilks, 'total').labelKey).toBe('calc.liftTotal');
+    expect(en['calc.bodyWeight']).toBe('Body weight');
+    expect(es['calc.bodyWeight']).toBe('Peso corporal');
+    // Every other calculator keeps its plain "Weight".
+    expect(numberField(onerm, 'weight').labelKey).toBe('calc.weight');
   });
 });
 

@@ -168,7 +168,9 @@ export const wilks: CalcConfig = {
     {
       name: 'bodyweight',
       kind: 'number',
-      labelKey: 'calc.weight',
+      // The lifter's own weight, named as such: beside "Lift total", which may be in
+      // another unit, a bare "Weight" read as the bar's.
+      labelKey: 'calc.bodyWeight',
       unit: 'kg',
       min: 30,
       max: 250,
@@ -200,7 +202,7 @@ export const wilks: CalcConfig = {
       primaryValue: fmt(score),
       rows: [
         { labelKey: 'calc.liftTotal', value: `${fmt(total)} ${equipment}` },
-        { labelKey: 'calc.weight', value: `${fmt(bodyweight)} ${body}` },
+        { labelKey: 'calc.bodyWeight', value: `${fmt(bodyweight)} ${body}` },
       ],
     };
   },
