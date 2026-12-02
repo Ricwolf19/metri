@@ -1385,6 +1385,7 @@ export const es: Record<TranslationKey, string> = {
   'program.aboutNeeds': 'Qué necesitas',
   'program.aboutRuns': 'Cómo funciona',
   'program.aboutPlainly': 'Sin rodeos',
+  'program.readMoreNamed': 'Leer más sobre {name}',
   'editor.rmTestWeek': 'Semana de test de RM',
   'editor.rmTestNone': 'Ninguna',
   'training.enroll': 'Empezar programa',

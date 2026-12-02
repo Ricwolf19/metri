@@ -1360,6 +1360,7 @@ export const en = {
   'program.aboutNeeds': 'What you need',
   'program.aboutRuns': 'How it runs',
   'program.aboutPlainly': 'Said plainly',
+  'program.readMoreNamed': 'Read more about {name}',
   'editor.rmTestWeek': 'RM test week',
   'editor.rmTestNone': 'None',
   'training.enroll': 'Start program',

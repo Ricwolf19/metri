@@ -58,7 +58,13 @@ export const ProgramCard = ({ program }: Props) => {
             <View className="mt-3">
               <BadgeRow items={about.facts.map((value) => ({ value }))} bleed={CARD_GUTTER} />
             </View>
-            <TextLink className="mt-3" label={t('common.readMore')} onPress={openDetail} />
+            {/* One "Read more" per card: its spoken name says which program it opens. */}
+            <TextLink
+              className="mt-3"
+              label={t('common.readMore')}
+              accessibilityLabel={t('program.readMoreNamed', { name })}
+              onPress={openDetail}
+            />
           </>
         ) : (
           <ClampedText

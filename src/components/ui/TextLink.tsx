@@ -7,14 +7,24 @@ type Props = {
   /** Centers the link in its row instead of hugging the left edge. */
   center?: boolean;
   className?: string;
+  /** Its spoken name when the words alone repeat down a list ("Read more about …"). */
+  accessibilityLabel?: string;
 };
 
 /** Inline tappable text (lime + underline): the one look for "this is knowledge you can open". */
-export const TextLink = ({ label, onPress, size = 'sm', center, className }: Props) => (
+export const TextLink = ({
+  label,
+  onPress,
+  size = 'sm',
+  center,
+  className,
+  accessibilityLabel,
+}: Props) => (
   <Pressable
     onPress={onPress}
     hitSlop={6}
     accessibilityRole="link"
+    accessibilityLabel={accessibilityLabel}
     className={[center ? 'self-center' : 'self-start', className ?? ''].join(' ')}
   >
     <Text
