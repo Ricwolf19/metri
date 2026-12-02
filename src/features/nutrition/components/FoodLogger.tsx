@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router';
 import { useState } from 'react';
 
-import { CutleryIcon, EditIcon, ZapIcon } from '@/components/icons';
+import { ChatIcon, CutleryIcon, EditIcon, ZapIcon } from '@/components/icons';
 import type { Meal } from '@/db/schema';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
@@ -13,6 +13,7 @@ import type { Food } from '../foods';
 import { usePhaseTargets } from '../useDiary';
 import { FoodDetailSheet, type DetailTarget } from './FoodDetailSheet';
 import { FoodPicker, type QuickAction } from './FoodPicker';
+import { MealTextSheet } from './MealTextSheet';
 import { QuickAddSheet } from './QuickAddSheet';
 
 type Props = {
@@ -41,6 +42,7 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
   const [meal, setMeal] = useState(initialMeal);
   const [detail, setDetail] = useState<DetailTarget | null>(null);
   const [quick, setQuick] = useState(false);
+  const [describing, setDescribing] = useState(false);
   const mealName = t(`diary.meal.${meal}`);
 
   const log = (food: Food, grams: number) => {
@@ -61,11 +63,13 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
   const finish = () => {
     setDetail(null);
     setQuick(false);
+    setDescribing(false);
     onDone();
   };
   const leave = (href: Href) => {
     setDetail(null);
     setQuick(false);
+    setDescribing(false);
     onLeave(href);
   };
 
@@ -79,6 +83,12 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
       label: t('foodLog.ideas'),
       Icon: CutleryIcon,
       onPress: () => leave('/food/ideas'),
+    },
+    {
+      key: 'describe',
+      label: t('mealText.action'),
+      Icon: ChatIcon,
+      onPress: () => setDescribing(true),
     },
   ];
 
@@ -114,6 +124,15 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
           announce(t('foodLog.addedTo', { meal: mealName }));
           finish();
         }}
+      />
+      <MealTextSheet
+        visible={describing}
+        onClose={() => setDescribing(false)}
+        userId={userId}
+        date={date}
+        meal={meal}
+        onLogged={finish}
+        onLeave={leave}
       />
     </>
   );

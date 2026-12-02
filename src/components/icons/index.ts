@@ -91,6 +91,8 @@ import {
   Cookie,
   Leaf,
   CloudSync,
+  // A meal described in words (the add sheet's "Describe your meal").
+  ChatLines,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -211,3 +213,5 @@ export const CookieIcon = sized(Cookie, 'CookieIcon');
 export const LeafIcon = sized(Leaf, 'LeafIcon');
 /** Cloud sync: the menu's Sync row, which opens its panel. */
 export const CloudSyncIcon = sized(CloudSync, 'CloudSyncIcon');
+/** A meal described in words: the add sheet's "Describe your meal" tile. */
+export const ChatIcon = sized(ChatLines, 'ChatIcon');

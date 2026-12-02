@@ -143,8 +143,15 @@ describe('FoodLogger', () => {
     mockRecent = [];
     await render();
     expect(screen.getByRole('button', { name: 'Search', selected: true })).toBeTruthy();
-    for (const tile of ['Quick add', 'New food', 'Meal ideas']) {
+    for (const tile of ['Quick add', 'New food', 'Meal ideas', 'Describe your meal']) {
       expect(screen.getByRole('button', { name: tile })).toBeTruthy();
     }
+  });
+
+  it('opens a meal described in words, for the meal in the header', async () => {
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: 'Describe your meal' }));
+    expect(screen.getByLabelText('What did you eat?')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add to Lunch' })).toBeDisabled();
   });
 });
