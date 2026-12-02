@@ -2360,4 +2360,60 @@ export const es: Record<TranslationKey, string> = {
     '¿No tienes un archivo? Un chat de IA puede escribirlo con lo que recuerdes, en tres pasos.',
   'plan.aiStepCopy': 'Copia el prompt. Le dice a la IA exactamente qué puede leer metri.',
   'plan.aiStep': 'Paso {n}: {text}',
+  // Inbox: the bell in every tab's header, its notes and what's new (features/inbox)
+  'inbox.title': 'Buzón',
+  'inbox.bell': 'Buzón',
+  'inbox.bellUnread': 'Buzón, {count} sin leer',
+  'inbox.tabMessages': 'Mensajes',
+  'inbox.tabMessagesCount': 'Mensajes ({count})',
+  'inbox.tabNews': 'Novedades',
+  'inbox.tabNewsCount': 'Novedades ({count})',
+  'inbox.markAllRead': 'Marcar todo como leído',
+  'inbox.allRead': 'Todo quedó marcado como leído.',
+  'inbox.unread': 'Sin leer',
+  'inbox.new': 'Nuevo',
+  'inbox.dismissNamed': 'Descartar «{title}»',
+  'inbox.dismissed': 'Descartado.',
+  'inbox.opensWeb': 'Abre metri.info',
+  'inbox.empty':
+    'Por ahora no hay nada pendiente. Una vez al día metri revisa en este teléfono tu entrenamiento, tu alimentación y tus pesajes, y te deja aquí una nota cuando algo merece tu atención.',
+  'inbox.kind.insight': 'Análisis',
+  'inbox.kind.reminder': 'Recordatorio',
+  'inbox.kind.news': 'Novedad',
+  'inbox.web': 'En la web',
+  'inbox.version': 'Versión {version}',
+  'inbox.allReleases': 'Ver todas las versiones',
+  'inbox.notTraining.title': '{days} días desde tu última sesión',
+  'inbox.notTraining.today':
+    'Hoy toca entrenar según tu plan. Una sesión corta también cuenta: mantiene el hábito.',
+  'inbox.notTraining.yesterday':
+    'Ayer tocaba entrenar según tu plan. Hoy funciona igual de bien: tu siguiente split te espera en la pestaña Entrenar.',
+  'inbox.volumeHigh.titleOne': '{muscle}: más de {max} series esta semana',
+  'inbox.volumeHigh.titleMany': '{count} músculos con más de {max} series esta semana',
+  'inbox.volumeHigh.bodyOne':
+    '{sets} series desde el lunes. Pasando el rango de {min}–{max}, más series suman sobre todo fatiga: bájale con este músculo el resto de la semana.',
+  'inbox.volumeHigh.bodyMany':
+    '{muscles}, con hasta {sets} series desde el lunes. Pasando el rango de {min}–{max}, más series suman sobre todo fatiga: bájale con ellos el resto de la semana.',
+  'inbox.volumeNone.titleOne': 'Sin series de {muscle} en {days} días',
+  'inbox.volumeNone.titleMany': '{count} músculos sin una serie en {days} días',
+  'inbox.volumeNone.bodyOne':
+    'Tu plan lo entrena, pero no ha tenido series efectivas últimamente. Si te sigues saltando su día, cambia el ejercicio o mueve el día.',
+  'inbox.volumeNone.bodyMany':
+    'Tu plan entrena {muscles}, pero ninguno ha tenido series efectivas últimamente. Si te sigues saltando un día, cambia sus ejercicios o muévelo.',
+  'inbox.kcalOff.titleOver': 'Comes {percent}% por encima de tu meta',
+  'inbox.kcalOff.titleUnder': 'Comes {percent}% por debajo de tu meta',
+  'inbox.kcalOff.body':
+    '{kcal} kcal al día en promedio en los {days} días que registraste esta última semana, frente a una meta de {target} kcal. Tus pesajes semanales te dicen si hay que ajustar.',
+  'inbox.proteinLow.title': 'Proteína baja en {short} de {days} días',
+  'inbox.proteinLow.body':
+    'Tu meta es de {target} g al día. Una fuente de proteína en cada comida es la forma más fácil de alcanzarla.',
+  'inbox.weighIn.title': 'Sin pesarte en {days} días',
+  'inbox.weighIn.body':
+    'Tu fase se evalúa con el promedio semanal, que necesita unos tres pesajes por semana. Pésate en la mañana y regístralo.',
+  'inbox.roadmap.title': 'Encuentra tu siguiente paso',
+  'inbox.roadmap.body':
+    'Diez preguntas en la ruta de metri.info te dan una fase para empezar y los pasos a seguir, en orden.',
+  'inbox.quiz.title': 'Pon a prueba lo que sabes',
+  'inbox.quiz.body':
+    'La prueba de conocimientos de metri.info empieza fácil y se detiene en tu nivel, para que las guías que leas después vayan con lo que sabes.',
 };

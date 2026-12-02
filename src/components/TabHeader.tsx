@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
+import { InboxBell } from '@/features/inbox/components/InboxBell';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
@@ -61,6 +62,8 @@ export const TabHeader = ({ title, subtitle }: Props) => {
           >
             <FlaskIcon color={brand} size={17} />
           </Pressable>
+          {/* The inbox: what metri noticed and what's new (features/inbox). */}
+          <InboxBell />
           <IconButton
             icon={<BookIcon color={BOOK_GLYPH} size={18} />}
             onPress={() => router.push('/explore')}

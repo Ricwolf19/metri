@@ -2322,6 +2322,62 @@ export const en = {
     'No file to bring? An AI chat can write one from what you remember, in three steps.',
   'plan.aiStepCopy': 'Copy the prompt. It tells the AI exactly what metri can read.',
   'plan.aiStep': 'Step {n}: {text}',
+  // Inbox: the bell in every tab's header, its notes and what's new (features/inbox)
+  'inbox.title': 'Inbox',
+  'inbox.bell': 'Inbox',
+  'inbox.bellUnread': 'Inbox, {count} unread',
+  'inbox.tabMessages': 'Messages',
+  'inbox.tabMessagesCount': 'Messages ({count})',
+  'inbox.tabNews': "What's new",
+  'inbox.tabNewsCount': "What's new ({count})",
+  'inbox.markAllRead': 'Mark all as read',
+  'inbox.allRead': 'All marked as read.',
+  'inbox.unread': 'Unread',
+  'inbox.new': 'New',
+  'inbox.dismissNamed': 'Dismiss "{title}"',
+  'inbox.dismissed': 'Dismissed.',
+  'inbox.opensWeb': 'Opens metri.info',
+  'inbox.empty':
+    'Nothing needs you right now. Once a day metri reads your training, food and weigh-ins on this phone, and leaves a note here when something is worth a look.',
+  'inbox.kind.insight': 'Insight',
+  'inbox.kind.reminder': 'Reminder',
+  'inbox.kind.news': 'News',
+  'inbox.web': 'On the web',
+  'inbox.version': 'Version {version}',
+  'inbox.allReleases': 'See every release',
+  'inbox.notTraining.title': '{days} days since your last session',
+  'inbox.notTraining.today':
+    'Today is a training day in your plan. A short session still counts: it keeps the habit going.',
+  'inbox.notTraining.yesterday':
+    'Yesterday was a training day in your plan. Today works just as well: your next split is waiting on the Train tab.',
+  'inbox.volumeHigh.titleOne': '{muscle}: over {max} sets this week',
+  'inbox.volumeHigh.titleMany': '{count} muscles over {max} sets this week',
+  'inbox.volumeHigh.bodyOne':
+    '{sets} sets since Monday. Past the {min}–{max} range, more sets mostly add fatigue: go lighter on it for the rest of the week.',
+  'inbox.volumeHigh.bodyMany':
+    '{muscles}, with up to {sets} sets since Monday. Past the {min}–{max} range, more sets mostly add fatigue: go lighter on them for the rest of the week.',
+  'inbox.volumeNone.titleOne': 'No sets for {muscle} in {days} days',
+  'inbox.volumeNone.titleMany': '{count} muscles without a set in {days} days',
+  'inbox.volumeNone.bodyOne':
+    'Your plan trains it, but it got no working set lately. If you keep skipping its day, swap the exercise or move the day.',
+  'inbox.volumeNone.bodyMany':
+    'Your plan trains {muscles}, but none got a working set lately. If you keep skipping a day, swap its exercises or move it.',
+  'inbox.kcalOff.titleOver': 'Eating {percent}% over your target',
+  'inbox.kcalOff.titleUnder': 'Eating {percent}% under your target',
+  'inbox.kcalOff.body':
+    '{kcal} kcal a day on average over the {days} days you logged this past week, against a target of {target} kcal. Your weekly weigh-ins tell you whether to adjust.',
+  'inbox.proteinLow.title': 'Protein short on {short} of {days} days',
+  'inbox.proteinLow.body':
+    'Your target is {target} g a day. A protein source at every meal is the easiest way to close the gap.',
+  'inbox.weighIn.title': 'No weigh-in for {days} days',
+  'inbox.weighIn.body':
+    'Your phase is judged on the weekly average, which needs about three weigh-ins a week. Weigh yourself in the morning and log it.',
+  'inbox.roadmap.title': 'Find your next step',
+  'inbox.roadmap.body':
+    "Ten questions on metri.info's roadmap give you a phase to start from and the steps to take, in order.",
+  'inbox.quiz.title': 'Test what you know',
+  'inbox.quiz.body':
+    'The knowledge check on metri.info starts easy and stops at your level, so the guides you read next fit what you know.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
