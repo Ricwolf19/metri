@@ -1723,6 +1723,7 @@ export const en = {
   'calc.result.pounds': 'Pounds',
   'calc.result.factor': 'Conversion factor',
   'calc.hint.useKatch': 'Use Katch-McArdle',
+  'calc.quickValues': 'Quick values for {field}',
   'calc.hint.caloriesTdee': 'Your daily maintenance calories (TDEE).',
   'calc.hint.caloriesTdeeLink': 'Find yours with the TDEE calculator.',
   'calc.macrosLeanBasis':

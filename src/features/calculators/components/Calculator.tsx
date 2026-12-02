@@ -185,6 +185,9 @@ const Field = ({
             }))}
             value={presets.includes(current) ? String(current) : null}
             onChange={(v) => onChange(metricValue(number, Number(v), units))}
+            // The quick values follow their field: inert while the formula ignores it.
+            disabled={!inUse}
+            accessibilityLabel={t('calc.quickValues', { field: t(field.labelKey) })}
           />
         </View>
       ) : null}

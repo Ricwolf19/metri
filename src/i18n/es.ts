@@ -1747,6 +1747,7 @@ export const es: Record<TranslationKey, string> = {
   'calc.result.pounds': 'Libras',
   'calc.result.factor': 'Factor de conversión',
   'calc.hint.useKatch': 'Usar Katch-McArdle',
+  'calc.quickValues': 'Valores rápidos de {field}',
   'calc.hint.caloriesTdee': 'Tus calorías diarias de mantenimiento (TDEE).',
   'calc.hint.caloriesTdeeLink': 'Calcúlalas con la calculadora de TDEE.',
   'calc.macrosLeanBasis':

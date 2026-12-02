@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { haptic } from '@/lib/haptics';
 
@@ -16,6 +16,11 @@ type Props<T extends string> = {
   onChange: (value: T) => void;
   /** The padding of the box the strip spans, to run through to its edge (`ScrollRow`). */
   bleed?: number;
+  /** Shown but inert, like the field it serves (a calculator input the formula ignores). */
+  disabled?: boolean;
+  /** What the strip as a whole offers ("Quick values for Weight"), when nothing on screen
+   * says it. */
+  accessibilityLabel?: string;
 };
 
 /**
@@ -24,37 +29,53 @@ type Props<T extends string> = {
  * session's exercise strip has its own (`SessionChipStrip`): its chips carry
  * progress states this primitive does not, and it follows the page in view.
  */
-export const ChipRow = <T extends string>({ items, value, onChange, bleed }: Props<T>) => (
-  <ScrollRow bleed={bleed}>
-    {items.map((item) => {
-      const active = item.value === value;
-      return (
-        <Pressable
-          key={item.value}
-          // The chip already chosen is no change: a re-tap must not re-run what a pick does.
-          onPress={() => {
-            if (active) return;
-            haptic('tick');
-            onChange(item.value);
-          }}
-          accessibilityRole="button"
-          accessibilityState={{ selected: active }}
-          // A 36 dp pill; the slop brings the target to 44.
-          hitSlop={{ top: 4, bottom: 4 }}
-          className={[
-            'shrink-0 flex-row items-center rounded-full border px-4 py-2',
-            active ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',
-          ].join(' ')}
-        >
-          <Text
-            className={['text-sm font-sans-semibold', active ? 'text-brand' : 'text-ink-300'].join(
-              ' ',
-            )}
+export const ChipRow = <T extends string>({
+  items,
+  value,
+  onChange,
+  bleed,
+  disabled = false,
+  accessibilityLabel,
+}: Props<T>) => (
+  <View accessibilityLabel={accessibilityLabel}>
+    <ScrollRow bleed={bleed}>
+      {items.map((item) => {
+        const active = item.value === value;
+        return (
+          <Pressable
+            key={item.value}
+            // The chip already chosen is no change: a re-tap must not re-run what a pick does.
+            onPress={() => {
+              if (active || disabled) return;
+              haptic('tick');
+              onChange(item.value);
+            }}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active, disabled }}
+            // A 36 dp pill; the slop brings the target to 44.
+            hitSlop={{ top: 4, bottom: 4 }}
+            // Each chip dims itself rather than a view around the strip: a Pressable is
+            // always a stacking context, so its opacity flipping never re-hosts the label
+            // (the `collapsable={false}` rule), and a wrapper's dimmed layer would clip the
+            // chips the strip bleeds past it.
+            className={[
+              'shrink-0 flex-row items-center rounded-full border px-4 py-2',
+              active ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',
+              disabled ? 'opacity-40' : '',
+            ].join(' ')}
           >
-            {item.label}
-          </Text>
-        </Pressable>
-      );
-    })}
-  </ScrollRow>
+            <Text
+              className={[
+                'text-sm font-sans-semibold',
+                active ? 'text-brand' : 'text-ink-300',
+              ].join(' ')}
+            >
+              {item.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollRow>
+  </View>
 );
