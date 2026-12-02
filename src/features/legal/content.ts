@@ -54,7 +54,7 @@ While metri is in beta, we email the address on your account (if you created one
 - **Fingerprint, face or screen lock** — optional, to lock your progress photos and clips or settings. The check is your phone's own: metri only learns whether it succeeded, and never sees, stores or sends your biometrics or PIN.
 - **Find near you** — some guides, the home programs and the nutrition tab link to a Google Maps search for a kind of place (gyms, stores, dietitians). metri asks for no location and sends nothing; the search and the results are between you and Google.
 
-You can erase everything at any time by deleting the app or clearing its storage.
+You can erase everything at any time by deleting the app or clearing its storage. To have your account deleted, with everything it keeps on our servers, or for any other question, open an issue on metri's GitHub repository or write to us from the contact page on metri.info.
 
 ## Terms
 
@@ -97,7 +97,7 @@ Mientras metri está en beta, te escribimos al correo de tu cuenta (si creaste u
 - **Huella, cara o bloqueo de pantalla** — opcional, para bloquear tus fotos y clips de progreso o los ajustes. La comprobación es del propio teléfono: metri solo sabe si salió bien, y nunca ve, guarda ni envía tus datos biométricos ni tu PIN.
 - **Cerca de ti** — algunas guías, los programas en casa y la pestaña de nutrición enlazan a una búsqueda de Google Maps de un tipo de lugar (gimnasios, tiendas, nutriólogos). metri no pide tu ubicación ni envía nada; la búsqueda y los resultados quedan entre tú y Google.
 
-Puedes borrar todo en cualquier momento eliminando la app o limpiando su almacenamiento.
+Puedes borrar todo en cualquier momento eliminando la app o limpiando su almacenamiento. Para que eliminemos tu cuenta, con todo lo que guarda en nuestros servidores, o para cualquier otra duda, abre un issue en el repositorio de GitHub de metri o escríbenos desde la página de contacto de metri.info.
 
 ## Términos
 
