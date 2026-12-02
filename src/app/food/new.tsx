@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
@@ -17,6 +18,8 @@ import { LEAD_TEXT } from '@/components/ui/typography';
 import type { CustomFood } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
+import { PrefillTag } from '@/features/calculators/components/PrefillTag';
+import { LabelScan } from '@/features/nutrition/components/LabelScan';
 import {
   createCustomFood,
   customFoodQuery,
@@ -25,6 +28,7 @@ import {
   type CustomFoodInput,
 } from '@/features/nutrition/food-log.repo';
 import { FOODS } from '@/features/nutrition/foods.data';
+import { labelFields, type LabelReading } from '@/features/nutrition/label-parse';
 import { useI18n, useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 
@@ -148,6 +152,18 @@ const FoodForm = ({
   });
   const guard = useUnsavedGuard({ dirty: own != null && form.isDirty, onSave: form.saveNow });
 
+  // What a label scan wrote in each field: its tag stays until the field is edited.
+  const [scanned, setScanned] = useState<Partial<Record<NumberField, string>>>({});
+  const values = useWatch({ control: form.control });
+  const onScan = (reading: LabelReading) => {
+    const filled: Partial<Record<NumberField, string>> = {};
+    for (const [name, value] of Object.entries(labelFields(reading)) as [NumberField, number][]) {
+      filled[name] = String(value);
+      form.setValue(name, String(value), { shouldDirty: true, shouldValidate: true });
+    }
+    setScanned((prev) => ({ ...prev, ...filled }));
+  };
+
   const field = (label: string, name: NumberField, required = false) => (
     <View className="flex-1">
       <ControlledInput
@@ -158,6 +174,9 @@ const FoodForm = ({
         keyboardType="decimal-pad"
         maxLength={6}
       />
+      {scanned[name] !== undefined && values[name] === scanned[name] ? (
+        <PrefillTag label={t('labelScan.fromLabel')} />
+      ) : null}
     </View>
   );
 
@@ -193,6 +212,8 @@ const FoodForm = ({
           maxLength={60}
         />
       </Card>
+
+      {own ? null : <LabelScan onRead={onScan} />}
 
       <SectionLabel label={t('diary.per100Label')} hint={t('diary.per100Hint')} />
       <Card className="gap-3">

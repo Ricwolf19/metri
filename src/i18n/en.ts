@@ -2442,6 +2442,33 @@ export const en = {
   'inbox.start.photo.title': 'Take your first progress photo',
   'inbox.start.photo.body':
     'A few poses in the same light show changes the scale misses. They stay on this phone.',
+  'labelScan.title': 'Scan the label',
+  'labelScan.body':
+    'Photograph the nutrition table and metri fills in the numbers it reads. The photo is read on this phone and deleted right after; nothing is sent.',
+  'labelScan.camera': 'Open the camera',
+  'labelScan.gallery': 'Choose a photo',
+  'labelScan.frameHint': 'Fit the whole table in the frame, straight on and in good light.',
+  'labelScan.take': 'Take the photo',
+  'labelScan.reading': 'Reading the label…',
+  'labelScan.read':
+    'Read from the label: {fields}. Check each number against the package before you save.',
+  'labelScan.missing': 'Not found in the photo: {fields}. Type them from the label.',
+  'labelScan.fromServing':
+    'This table counts per serving: metri worked it out per 100 g from its {grams} g serving.',
+  'labelScan.perMl': 'This table counts per 100 ml: metri takes each millilitre as a gram.',
+  'labelScan.nothing':
+    'No nutrition table found in that photo. Try again closer, straight on and in good light, or type the numbers.',
+  'labelScan.failed': "The photo couldn't be read. Try again.",
+  'labelScan.again': 'Scan again',
+  'labelScan.fromLabel': 'From the label',
+  'labelScan.permBody':
+    'metri needs the camera to read the label. The photo is read on this phone and deleted right after.',
+  'labelScan.field.kcal': 'calories',
+  'labelScan.field.protein': 'protein',
+  'labelScan.field.carbs': 'carbs',
+  'labelScan.field.fat': 'fat',
+  'labelScan.field.fiber': 'fiber',
+  'labelScan.field.serving': 'serving',
 } as const;
 
 export type TranslationKey = keyof typeof en;

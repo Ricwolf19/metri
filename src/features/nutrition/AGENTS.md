@@ -71,6 +71,26 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   the lifter's own food on `/food/new?id=`, a catalogue food only as a copy (`?from=<slug>`) —
   the USDA rows stay as published — and an entry already logged keeps its snapshot either way.
 
+## Reading a label
+
+- **"Scan the label" fills the New food form from a photo of the nutrition table** (`LabelScan`
+  on `/food/new` while creating; owner's call 2026-12-02: free and offline). The camera opens
+  inline (the program QR scan's pattern, `CapturePermission` for access) or a gallery photo is
+  picked (`pickFromLibrary`); `label-ocr.ts` reads it with `expo-mlkit-ocr` — ML Kit's Latin
+  model BUNDLED in the APK (~18 MB over the two ABIs, measured on a release build), so it reads
+  offline from the first scan and on a phone without Play services; iOS runs Apple's Vision
+  (`iosEngine: "vision"`) — and DELETES the photo right after, read or not, and only ever a file
+  in metri's cache (a picked photo's original stays in the gallery). The legal page and the
+  permission strings say so. `label-parse.ts` is pure: it joins the recognizer's lines into rows
+  by height (de-tilted), reads NOM-051 ("Contenido energético", "por 100 g", "por porción") and
+  US Nutrition Facts, prefers the per-100 column and otherwise scales the per-serving one by the
+  serving's grams, and NEVER fills what the photo does not show or cannot place (one number
+  under two headings, "<1 g", a value no label prints). It returns saturated fat, sugars and
+  sodium too, which the form has no field for yet. Read values fill the form with a "From the
+  label" `PrefillTag` per field until it is edited, and the card says what was read, what was
+  not, and a per-serving or per-ml basis; nothing saves until Save. R8 breakage would only show
+  in a release build: smoke-test a scan (camera and gallery) on an EAS preview APK after a bump.
+
 ## The food import
 
 - **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,

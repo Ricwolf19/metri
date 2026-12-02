@@ -14,16 +14,19 @@ import { useT } from '@/i18n';
 export const CapturePermission = ({
   permission,
   request,
+  body,
 }: {
   permission: PermissionResponse;
   request: () => Promise<PermissionResponse>;
+  /** Why this camera is wanted, when it is not the progress photos' (the food label scan). */
+  body?: string;
 }) => {
   const t = useT();
   const canAsk = permission.canAskAgain;
   return (
     <View className="flex-1 justify-center p-5">
       <Text className={CARD_TITLE}>{t('capture.permTitle')}</Text>
-      <Text className={`mt-1 ${BODY_TEXT}`}>{t('capture.permBody')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{body ?? t('capture.permBody')}</Text>
       <View className="mt-4">
         <Button
           label={t(canAsk ? 'capture.permAllow' : 'capture.permSettings')}

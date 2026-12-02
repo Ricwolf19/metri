@@ -2482,4 +2482,31 @@ export const es: Record<TranslationKey, string> = {
   'inbox.start.photo.title': 'Toma tu primera foto de progreso',
   'inbox.start.photo.body':
     'Unas cuantas poses con la misma luz muestran cambios que la báscula no ve. Se quedan en este teléfono.',
+  'labelScan.title': 'Escanear la etiqueta',
+  'labelScan.body':
+    'Toma una foto de la tabla nutrimental y metri llena los números que lea. La foto se lee en este teléfono y se borra enseguida; no se envía nada.',
+  'labelScan.camera': 'Abrir la cámara',
+  'labelScan.gallery': 'Elegir una foto',
+  'labelScan.frameHint': 'Encuadra toda la tabla, de frente y con buena luz.',
+  'labelScan.take': 'Tomar la foto',
+  'labelScan.reading': 'Leyendo la etiqueta…',
+  'labelScan.read':
+    'Leído de la etiqueta: {fields}. Revisa cada número contra el empaque antes de guardar.',
+  'labelScan.missing': 'No se encontró en la foto: {fields}. Escríbelo desde la etiqueta.',
+  'labelScan.fromServing':
+    'Esta tabla cuenta por porción: metri lo calculó por 100 g con su porción de {grams} g.',
+  'labelScan.perMl': 'Esta tabla cuenta por 100 ml: metri toma cada mililitro como un gramo.',
+  'labelScan.nothing':
+    'No se encontró una tabla nutrimental en esa foto. Intenta de nuevo más cerca, de frente y con buena luz, o escribe los números.',
+  'labelScan.failed': 'No se pudo leer la foto. Intenta de nuevo.',
+  'labelScan.again': 'Escanear otra vez',
+  'labelScan.fromLabel': 'De la etiqueta',
+  'labelScan.permBody':
+    'metri necesita la cámara para leer la etiqueta. La foto se lee en este teléfono y se borra enseguida.',
+  'labelScan.field.kcal': 'calorías',
+  'labelScan.field.protein': 'proteína',
+  'labelScan.field.carbs': 'carbohidratos',
+  'labelScan.field.fat': 'grasa',
+  'labelScan.field.fiber': 'fibra',
+  'labelScan.field.serving': 'porción',
 };
