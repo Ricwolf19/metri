@@ -807,6 +807,122 @@ export const waterLogs = sqliteTable(
 
 export type WaterLog = typeof waterLogs.$inferSelect;
 
+/*
+ * The diary's shortcuts (2026-12-02): favourites, saved meals and recipes. LOCAL ONLY for now —
+ * none is in `SYNC_TABLES` (sync is paused, and a new synced table ships web-first), so a
+ * delete records no tombstone; the export files carry them (`EXPORT_VERSION` 11).
+ */
+
+/**
+ * A food the lifter starred: a catalogue slug or one of their own foods' ids (a recipe's food
+ * too). It leads the add sheet's History. One row per (user, food); a star on a food that is
+ * gone reads as nothing.
+ */
+export const foodFavorites = sqliteTable(
+  'food_favorites',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    foodId: text('food_id').notNull(),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [uniqueIndex('idx_food_favorites_user_food').on(t.userId, t.foodId)],
+);
+
+export type FoodFavorite = typeof foodFavorites.$inferSelect;
+
+/** A meal the lifter saved from the diary ("My usual breakfast"), logged again in one tap. */
+export const savedMeals = sqliteTable(
+  'saved_meals',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [index('idx_saved_meals_user').on(t.userId)],
+);
+
+export type SavedMeal = typeof savedMeals.$inferSelect;
+
+/**
+ * One food of a saved meal, SNAPSHOTTED like a `food_logs` row (its totals at its amount): a
+ * quick add has no weight and no food, and a deleted own food must not empty the meal.
+ */
+export const savedMealItems = sqliteTable(
+  'saved_meal_items',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    savedMealId: text('saved_meal_id').notNull(),
+    foodId: text('food_id'),
+    name: text('name').notNull(),
+    /** NULL for a quick add. */
+    grams: real('grams'),
+    kcal: real('kcal').notNull(),
+    proteinG: real('protein_g').notNull().default(0),
+    carbsG: real('carbs_g').notNull().default(0),
+    fatG: real('fat_g').notNull().default(0),
+    fiberG: real('fiber_g').notNull().default(0),
+    orderIndex: integer('order_index').notNull().default(0),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [index('idx_saved_meal_items_meal').on(t.savedMealId)],
+);
+
+export type SavedMealItem = typeof savedMealItems.$inferSelect;
+
+/**
+ * A dish the lifter cooks: its ingredients (`recipe_items`) and how many servings it makes. It is
+ * LOGGED through one of their own foods (`foodId`, written with every save from the ingredients,
+ * `nutrition/recipe.ts`), so search, History, favourites and the food detail's servings all work
+ * on it unchanged. `cookedG` is the dish's weight once cooked, when weighed: it sets the food's
+ * per 100 g (the raw ingredients' sum otherwise).
+ */
+export const recipes = sqliteTable(
+  'recipes',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    servings: integer('servings').notNull().default(1),
+    cookedG: real('cooked_g'),
+    foodId: text('food_id'),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [index('idx_recipes_user').on(t.userId)],
+);
+
+export type Recipe = typeof recipes.$inferSelect;
+
+/** One ingredient of a recipe: a weighed food, snapshotted like a saved meal's item. */
+export const recipeItems = sqliteTable(
+  'recipe_items',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    recipeId: text('recipe_id').notNull(),
+    foodId: text('food_id'),
+    name: text('name').notNull(),
+    grams: real('grams').notNull(),
+    kcal: real('kcal').notNull(),
+    proteinG: real('protein_g').notNull().default(0),
+    carbsG: real('carbs_g').notNull().default(0),
+    fatG: real('fat_g').notNull().default(0),
+    fiberG: real('fiber_g').notNull().default(0),
+    orderIndex: integer('order_index').notNull().default(0),
+    createdAt: tsMs('created_at').notNull().default(NOW_MS),
+    updatedAt: tsMs('updated_at').notNull().default(NOW_MS),
+  },
+  (t) => [index('idx_recipe_items_recipe').on(t.recipeId)],
+);
+
+export type RecipeItem = typeof recipeItems.$inferSelect;
+
 /**
  * Per-user defaults for an exercise, applied whenever it is added to a split
  * (rest, badges, alternatives) — "configure once, reuse in every plan". One

@@ -37,6 +37,7 @@ import m0032 from './0032_icy_juggernaut.sql';
 import m0033 from './0033_clammy_ben_urich.sql';
 import m0034 from './0034_rapid_lady_mastermind.sql';
 import m0035 from './0035_windy_george_stacy.sql';
+import m0036 from './0036_fluffy_white_tiger.sql';
 
   export default {
     journal,
@@ -76,7 +77,8 @@ m0031,
 m0032,
 m0033,
 m0034,
-m0035
+m0035,
+m0036
     }
   }
   
