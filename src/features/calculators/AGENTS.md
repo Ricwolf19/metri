@@ -48,10 +48,9 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   a lifted load never is (1RM and the plates' target and bar, the DOTS total), nor the burned
   calories' activity (an exercise), minutes or reps, nor the lb ↔ kg converter. A resting heart
   rate comes only from a kept heart-rate run: Health Connect reads steps, energy and sleep, and
-  nothing else stores one. The app LEADS the web twice (`buildCalcFacts`): weight and body fat read
-  the profile first, and a BULK seeds the deficit calculator with its planned end weight and rate
-  (read there as a surplus) where the web turns only a cut into them — mirror it there before
-  calling them equal. `seedCalcValues` returns the values AND `filled`, the fields a fact landed
+  nothing else stores one. The app LEADS the web once (`buildCalcFacts`): weight and body fat read
+  the profile first. A BULK seeds the deficit calculator with its planned end weight and rate
+  (read there as a surplus) as a cut does, on both sides (the web mirrored it on 2026-12-02). `seedCalcValues` returns the values AND `filled`, the fields a fact landed
   in (one it left as it was too: a profile's `male` on a `male` default is still the lifter's), so
   the screen never guesses; `initialCalcValues` is its values alone. While any field is filled,
   `PrefillNotice` sits above the inputs: the web's dot and sentence (`calc.profilePrefilled`, its

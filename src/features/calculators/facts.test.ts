@@ -122,7 +122,7 @@ describe('buildCalcFacts', () => {
     expect(facts.maintenanceKcal).toBe(2400);
   });
 
-  // The app leads the web here: a bulk's planned end weight is on the phone as a cut's is,
+  // As on the web (mirrored 2026-12-02): a bulk's planned end weight seeds like a cut's,
   // and the deficit calculator reads a goal above the current weight as a surplus.
   it('turns an active bulk into a surplus target and rate, and a recomp into nothing', () => {
     const at = (phase: string) =>

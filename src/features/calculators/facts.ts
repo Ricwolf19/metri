@@ -10,7 +10,7 @@ import type { CalcId } from './types';
  * Merges the lifter's profile, their latest body logs and the calculations
  * they kept into `CalcFacts`. Pure, so the precedence is tested without a
  * database; `facts.repo.ts` reads the sources. Mirrors metri.info's
- * `buildCalcFacts` with TWO deliberate differences, documented on it below.
+ * `buildCalcFacts` with ONE deliberate difference, documented on it below.
  */
 
 /** `users.bmr_formula` (the stored enum) → the calculator's formula id. */
@@ -113,11 +113,10 @@ const estimateMaintenance = (f: CalcFacts): number | null => {
  * order: a dated log beats the profile, and both beat what the lifter typed
  * into a calculator last time.
  *
- * The second difference: a BULK seeds the deficit calculator too — its planned
- * end weight (start + rate × weeks) and its weekly rate, which that calculator
- * reads as a surplus. The web turns only a cut into them; a bulk's plan is on
- * this phone just as a cut's is, and opening on a made-up 90 → 80 kg cut
- * beside it read as the app not knowing.
+ * A BULK seeds the deficit calculator like a cut — its planned end weight
+ * (start + rate × weeks) and its weekly rate, which that calculator reads as a
+ * surplus (2026-12-02, the app first, the web mirrored the same day): opening
+ * on a made-up 90 → 80 kg cut beside a running bulk read as the app not knowing.
  */
 export const buildCalcFacts = ({
   profile,
