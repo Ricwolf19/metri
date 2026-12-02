@@ -11,34 +11,45 @@ Local users must never hit the network (`revalidate`/`pushProfile` early-return)
 is **unconditional** — local users included — and each module carries its own, near the END of
 its tab: Train's "Your training data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
 .json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary and
-its water as CSV or JSON (the food bullet below), and /plan keeps the full backup of every table (`DataCard`)
+its water as CSV or JSON (`src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`)
 beside the body report; each import has its "Fill it with AI" prompt (`AiPromptCard`). Files only
 (`shareFile` out, the document picker in, both through `lib/file-transfer.ts` and behind
 `<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
 whole export on Android's sheet as text). Sync is the only paid capability; nothing may ever gate
 a user out of their own data. **Scoped means scoped**: a module's import validates and writes only
 its own tables, whatever the file holds (a full backup included), and its export writes only them,
-with no profile. The JSON import is additive: every id is regenerated (FKs rewritten, including
-inside JSON payloads), ownership is forced to the importer (a NOT NULL owner the file left out
-included, and whatever a file creates — an exercise, a template, a warm-up — lands as the lifter's
-own `isCustom` row: an AI-written one without them read as shipped, a catalog entry or a
-"Recommended" program nobody could edit), `updatedAt` is stamped so sync pushes the rows, a
-program or phase already running on the device wins (the file's lands abandoned / ended), and a
-repeated import duplicates rather than merges — the food import alone skips what is logged. A
-timestamp the importer keeps that does not parse refuses the file as invalid (`TIMESTAMPS` in
-`validate-import.ts`, held to the schema by a test): it fell to NULL on the way in, so a session's
-NOT NULL start failed the whole import with a raw constraint error and a nullable end was lost.
-`EXPORT_VERSION` 3 added export-only `progressPhotos` metadata (never the file paths); 4 adds the
-body and food tables; 5 adds the local-only `exerciseNotes` and `calculationHistory` (sync never
-carries them — a note on an existing exercise keeps the device's copy); 6 adds `exerciseSettings`
-(one per (user, exercise), the device's copy wins) — the `load` and `unilateral` columns ride on
-rows already exported; 7 adds export-only `progressCheckins` (id, date, note) and each media row's
-checkin id, kind, pose and clip length — never a path; 8 adds the lifter's own `warmupRoutines`
-(`is_custom` rows, never the shipped ones); 9 adds `waterLogs` to the food scope and lets a diary
-entry name the `other` meal (owner's call, 2026-12-01: water and a catch-all meal are part of
-what a lifter logs). Bumps only ever ADD keys, so `validate-import.ts` accepts 2–9. Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
-(the Sync section's note). `README.md` is the presentation card only; this file holds the rules
+with no profile.
+How a JSON import writes (fresh ids, the importer as owner, stamped timestamps) and what each
+`EXPORT_VERSION` added: `src/features/plan/AGENTS.md`.
+Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
+(the note in `src/features/sync/AGENTS.md`). `README.md` is the presentation card only; this file and
+the nested `AGENTS.md` files it indexes hold the rules
 (the sync protocol's server half lives in the web repo's `docs/sync.md`).
+
+## Where the rules live
+
+This file holds what every task needs. An area with more rules than that keeps them in an
+`AGENTS.md` beside its code, with a one-line `CLAUDE.md` (`@AGENTS.md`) so Claude Code loads
+it; read it before working there.
+
+| Area               | File                                   | What it holds                                                                               |
+| ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Training           | `src/features/training/AGENTS.md`      | Programs, adherence, the session, sets and load, prefill, effort, records, swaps, analytics |
+| Notifications      | `src/features/notifications/AGENTS.md` | The training notification, the session service, the rest timer, channels, reminders         |
+| Sync               | `src/features/sync/AGENTS.md`          | The pause, the engine's non-negotiables, synced tables and columns, 401/403 and 503         |
+| Nutrition          | `src/features/nutrition/AGENTS.md`     | The food diary, water, the reports, the CSV/JSON food import, meal ideas                    |
+| Body               | `src/features/body/AGENTS.md`          | Weekly-average weight, tape sites, nutrition phases, planning a cut                         |
+| Progress photos    | `src/features/photos/AGENTS.md`        | Where media lives, check-ins, the camera, compare                                           |
+| Knowledge base     | `src/features/docs/AGENTS.md`          | `DocMarkdown`, the guides from metri.info, Guides & tools, the knowledge check              |
+| Export, import, QR | `src/features/plan/AGENTS.md`          | How a JSON import writes, each `EXPORT_VERSION`, sharing a program by QR                    |
+| Print              | `src/features/print/AGENTS.md`         | The PDF format, paper that never cuts a word, the program sheet's grid                      |
+| Share cards        | `src/features/share/AGENTS.md`         | The session card's styles and formats, the progress card                                    |
+| Calculators        | `src/features/calculators/AGENTS.md`   | Their two units, parity with metri.info                                                     |
+| Home               | `src/features/home/AGENTS.md`          | The Home tab's order, the carousel                                                          |
+| Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                     |
+| Smaller modules    | `src/features/AGENTS.md`               | Widget, app-icon shortcuts, phone calendar, privacy lock, release check, Near you           |
+| UI primitives      | `src/components/AGENTS.md`             | `Screen` and the keyboard, sheets, holds, toasts, fades, `RangeField`, charts, spotlight    |
+| CI & release       | `.github/AGENTS.md`                    | EAS builds, the OTA channel, the fingerprint, the release workflows, `release.json`         |
 
 ## Layout
 
@@ -81,6 +92,9 @@ bun run db:generate    # regenerate SQL migrations after editing src/db/schema.t
 bun scripts/build-foods.ts <sr-legacy.json>   # regenerate the food catalogue, then `bun run format`
 bun scripts/sync-docs.ts [--source <metri.info>/content/docs]   # regenerate the knowledge base from the web's guides
 ```
+
+`bun run dev:seed` (a development build only) writes three months of demo data:
+`src/features/AGENTS.md`.
 
 A knip or i18n:check finding FAILS the gate: delete/unexport dead code, remove orphaned dictionary
 keys.
@@ -142,6 +156,14 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   wired via babel-preset-expo). React Compiler rules apply: write `.value` only in effects or
   module-scope factories, and before `useAnimatedStyle` captures the value.
 
+## Sync (Premium)
+
+Paused since 2026-12-01: `SYNC_PAUSED` (`features/sync/paused.ts`) is the only switch, and the
+engine stays compiled and tested. Read `src/features/sync/AGENTS.md` (and the web repo's
+`docs/sync.md`) before touching sync. Every feature that owns a synced table follows it: synced
+column names are wire format (add, never rename), a new synced table ships web-first, and a repo
+delete site for a synced table calls `recordDeletion` right after the hard delete.
+
 ## Conventions
 
 - **Arrow functions everywhere** (ESLint-enforced); default-export screens as
@@ -200,61 +222,32 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `<TabHeader title subtitle?>`: the title (one line, shrinking beside the controls rather than
   wrapping under them) and the avatar in its sync ring (the app's only sync signal), the beta
   flask, the book and the menu (last: its dropdown hangs from the gear's measured frame,
-  `menu-anchor.ts`, since the row scrolls away with the content). The book opens the knowledge
-  base, `/explore` ("Guides & tools", `explore.title`): a NESTED screen (`src/app/explore.tsx`,
-  the URL every link, redirect and deep link already named), its search and its Guides / Tools
-  split fixed under the bar and the list scrolling beneath, the quick answers (`/faq`, which the
-  header's question mark used to open) its first card. **Nested screens** pass
-  `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
+  `menu-anchor.ts`, since the row scrolls away with the content).
+  The book opens `/explore` (`src/features/docs/AGENTS.md`).
+  **Nested screens** pass `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
   holds FIXED in the layout above the content (never floating over it: the content starts under
   it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two
   lines, the subtitle one, and a sentence that explains the page is a `<ScreenLead>` in the content
   (the bar's one-line subtitle cut it off). The one exception is a guide (`/docs/[id]`, owner's
   call 2026-12-01: big, readable titles, as on metri.info): its bar names its section and the
-  guide's own title is the page's heading, large, with its description under it. The bar is ink-900 like the page and draws its hairline
-  only while content sits under it (`scroll-edge.ts`, iOS's scroll-edge look): a scroll `Screen`
-  feeds it from its own scroll view; a static one whose list scrolls itself right under the bar
-  makes a `useScrollEdge()`, hands it over as `scrollEdge` and gives the list its `onScroll`
-  (`useReorderableScrollEdge` for a `ReorderableList`), with `TOP_BAR_GAP` in the list's content;
-  content pinned under the bar (a search above its list) keeps a fixed `pt-2` instead.
+  guide's own title is the page's heading, large, with its description under it.
+  How the bar draws its hairline (`scroll-edge.ts`, `useScrollEdge`): `src/components/AGENTS.md`.
   `ScreenTitle` is left to the account forms' headings, and the bar has no avatar (it lives in
-  `TabHeader`). The `footer` rides the keyboard (`KeyboardStickyView`);
-  a scroll `Screen` keeps `KEYBOARD_CLEARANCE` (`components/ui/keyboard-room.ts`: a hint, then the
-  next field or the Save) plus the lifted footer between a focused field and the keyboard, and a
-  static one pads to the footer's top — measured from where its body really sits on screen
-  (`automaticOffset`): read relative to its parent it sat at y 0 under the top bar and padded short
-  by the bar and the status bar, so the workout screen's docked controls stayed behind the
-  keyboard. A screen with its own `KeyboardAwareScrollView` uses the
-  same constant (the workout screen adds its docked unit's measured height — the rest timer and
-  the set's ± bar — which rides the keyboard in the static `Screen`'s padding) — at 24 every
-  action under a field sat behind the keyboard.
+  `TabHeader`).
+  How the `footer` and a focused field clear the keyboard (`KEYBOARD_CLEARANCE`): `src/components/AGENTS.md`.
 - **Editors** buffer a draft + `dirty`, persist structure (add/delete/reorder) immediately, and
   guard leaving with `useUnsavedGuard` (Save & leave / Discard / Cancel). Every irreversible action
   is a `<HoldButton>` (press-and-hold) — inline and inside dialogs (`style: 'destructive'` renders
   one; `ghost` draws only the glyph — but a glyph is a small target to hold: among a row's
-  inputs a tap that opens the dialog reads better, as the set correction's delete does). Its fill
-  leads with a soft edge (`SOFT_EDGE`, a ramp in the fill's own tint, on a track that runs that
-  far past the button so the solid part still reaches the end as it fires): paint only, where a
-  hard line used to sweep across. Its firing is the component's OWN timer (armed on press-in,
-  disarmed on press-out), never
-  `Pressable.onLongPress`: Pressability drops its long-press timer when the finger drifts more
-  than ten points while the press stays active, so a thumb that moved watched the fill reach
-  100 % and nothing fire. **A toast only tells what the screen can't show** (owner's call,
+  inputs a tap that opens the dialog reads better, as the set correction's delete does).
+  **A toast only tells what the screen can't show** (owner's call,
   2026-11-29: a toast over the note just saved was noise): an error or refusal not shown inline,
   an outcome that lands out of sight (a program abandoned, a result kept on the profile, a prompt
   on the clipboard, a new exercise or food in a list that does not show it) or one that carries
   news (the program moved back to its week, "adjust the amounts to your targets", a profile
   restored). A confirmation the screen already shows — a note or an editor saved, a deletion, a
   weigh-in, a program started — is spoken instead (`announce`, the same words), never drawn.
-  A toast drops in under the
-  top chrome of the screen in focus — its top bar, or the status bar alone on a tab — by ONE rule
-  (`top-bar-anchor.ts`: a bar claims its measured height while its screen is focused, and a
-  release clears only its own claim, so the blur of the screen below never undoes the bar on top;
-  the old `insets.top + 60` hung every tab's toast under a pill that is gone), gliding when a
-  change of screen moves the anchor, and leaves with an UPWARD swipe (a heads-up banner's gesture), never a sideways one.
-  Its pan claims a sideways drag too (`PAN_SLOP` both ways) and only `swipeDismisses`
-  (`toast-swipe.ts`: up, and more up than sideways) lets it go: with the pan failing sideways, the
-  press underneath survived the drag and its release dismissed the toast like a tap.
+  A `<HoldButton>`'s fill and timer, a toast's place and swipe: `src/components/AGENTS.md`.
 - **Forms are react-hook-form through `@/components/form`** — `useSaveForm` + `ControlledInput` /
   `ControlledSegmentedControl` / `ControlledSelect` (a one-off control gets RHF's `Controller`). An
   edit form takes the loaded row as `defaultValues` ONCE (a new day/row is a `reset(next)` from the
@@ -278,14 +271,8 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `router.dismissTo`, never `replace`**: a replace at the root stack pushed a SECOND `(tabs)`
   tree (all four tabs, `lazy: false`) on every finish.
 - **Overlays** sit behind `<Scrim>`, never a bare translucent black — one backdrop for dialogs,
-  sheets, the blocking wait and full-screen viewers. **iOS frosts, Android dims, and that is
-  deliberate**: iOS blurs the window, so `BlurView` works inside a `Modal` with no setup, while
-  Android's blur copies a target view hierarchy into a bitmap every frame and our overlays live in
-  modals — a separate native window with nothing in reach to sample. Without a `blurTarget` the
-  native view silently renders NO blur (the method falls back to `'none'`), and naming one around
-  the whole app drags the entire tree through a per-frame capture: it arrived late, stuttered and
-  destabilised the render pass. Don't retry that. Never animate the blur layer either — changing a
-  blur view's opacity recomputes the effect per frame; only the dim carries a transition.
+  sheets, the blocking wait and full-screen viewers.
+  Why iOS frosts and Android dims: `src/components/AGENTS.md`.
   `<BlockingOverlay>` is a `Modal` for the same reason a sheet is: as a child of a scrolling
   `Screen` an absolute overlay anchors to the CONTENT, so it drifted off centre on a scrolled page.
 - **A strip of badges scrolls, it never wraps** — `<BadgeRow>` (read-only: muscles, cues, tags) and
@@ -293,32 +280,8 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   it wherever content is still hidden (`<EdgeFade>`, `edge-fade.ts`; the chevrons were removed
   2026-11-21, owner's call: a fade takes no room and invites no tap). Wrapped strips grew
   downwards and pushed the screen's real subject below the fold, and a `+3` counter names what it
-  hides without letting anyone see it. The fades do not animate: these rows repeat down a list. A
-  fade must match the fill under it, so whatever PAINTS a fill declares it: `Card` (by its
-  `surface`) and `Sheet` wrap their content in `<OnSurface>` (`components/ui/surface.tsx`; nothing
-  declared = ink-900), a one-off box wraps its strips in `<OnSurface surface=…>`, and a
-  `ScrollRow`/`ScrollArea` placed straight on one takes `surface`. A TRANSLUCENT fill
-  (`bg-red-500/10`, `bg-ink-850/40`) is declared as `<OnSurface tint={{ token, alpha }}>`
-  beside its class, and the fade ends in that tint laid over the surface beneath it
-  (`tintedFill`: one opaque colour computed from the tokens, never raw hex — a Tailwind stock
-  colour the app tints with, like `--red-500`, gets its channels in `tokens.ts`). Owner's
-  report: fading into the card instead, the skipped set's red row ended in a dark band. The
-  gradient is RN's native `experimental_backgroundImage` (New Architecture), never a new
-  dependency, its colours from the tokens. **A strip runs to its surface's edge** (owner's
-  report 2026-11-24: content stopped at the padding line and its fade left a band of bare
-  background beside the edge): one that spans its
-  container's full padded width passes `bleed` = that padding (`gutter.ts`: `SCREEN_GUTTER` px-5,
-  `CARD_GUTTER` p-5, `TIGHT_GUTTER` p-4, `SHEET_GUTTER` the sheet body's 20 — rem is 14, so px-5
-  is 17.5) and its content keeps the same padding inside, so nothing moves at rest. Never bleed a
-  strip that shares its line (a label beside it, the session strip while a chip is lifted) or sits
-  in a nested inset box; inside a FlashList the padding goes in `contentContainerStyle`, or the
-  list's own frame clips the bleed. The gradient is an eased curve (1 − smoothstep, 9 stops; row
-  32 dp, area 36): opaque at the edge, never the solid band it once opened with, whose kink read
-  as a hard cut. A `ScrollRow` keeps a chip's tap with the keyboard up
-  (`keyboardShouldPersistTaps="handled"`, like every scroller holding buttons): by default the row
-  spent it on dismissing the keyboard, so a "Last training" weight needed a second tap after typing. `ScrollRow` and `ScrollArea` re-read their geometry on `onScrollEndDrag` and
-  `onMomentumScrollEnd` as well as `onScroll`, because a throttled `onScroll` misses the last frame
-  of a fling and leaves the fade over the very item just scrolled to.
+  hides without letting anyone see it. The fades do not animate: these rows repeat down a list.
+  A fade's surface and a strip's bleed to the edge: `src/components/AGENTS.md`.
 - **Motion**: no springs, no bounce. Dialogs only fade (the Modal's own fade); sheets are `<Sheet>`,
   a plain RN `Modal` with a timing rise + scrim fade; the handle drags between `snapPoints` (pull
   down to close), scrim/handle tap/back close too. No third-party sheet: `@gorhom/bottom-sheet` was
@@ -327,54 +290,10 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   state must be visible without any animation running**: shared values start at the shown
   position and effects only decorate. A Modal-hosted view whose visibility depended on an
   effect-started reanimated animation opened invisible (touches landed, nothing drew) once the
-  React Compiler memoized it — verified on the emulator, so don't reintroduce that shape. The
-  ONE exception is `<Sheet>`, whose `shown` (0 closed … 1 open) starts CLOSED: `Animated.View`
-  paints its first frame from the shared value as it is at mount, so starting open drew every
-  first open fully shown for a frame, then dropped it below the edge to rise (the "double
-  render" seen in the gym). Its rise is a `useLayoutEffect` keyed on an open counter that
-  re-runs on every open and every close plays the fall before the Modal unmounts; the
-  memoization bug was an effect that did not re-run, not this shape. If a sheet ever opens
-  invisible, that layout effect is the first suspect. The slide travels the sheet's height CAP
-  (`sheetTranslate`: it can never be taller, so nothing waits on a measurement) and the scrim
-  follows `shown` alone (`scrimOpacity`) — dividing by the measured height, which lands a frame
-  late, dimmed, cleared and re-dimmed every first open. The handle is a static lime bar (the
-  sweep it played on open is gone, owner's call 2026-11-12). Press
-  feedback is a 110ms timing. The `Switch` keeps its track dark (ink off, a lime tint over the
-  card on) and gives lime to the thumb alone, which slides and grows on ONE reanimated progress
-  (180 ms ease-out, `ReduceMotion.System`) that starts AT the value, so its resting state draws
-  with nothing running (owner's call, 2026-12-01: the lime-flooded track was too bright; palette
-  in `switch-style.ts`). Bounded lists that may overflow use `<ScrollArea>`, whose top/bottom
-  edge fades where there is more — inside a sheet use `<ScrollArea inSheet>`. The sheet's LAST
-  scroll body (`ScrollArea inSheet`, so `SheetForm`, and `ExerciseList inSheet`) runs through the
-  sheet's bottom safe area to the physical edge — ONE rule, `useSheetBleed` (`sheet-bottom.tsx`):
-  a negative margin of the inset, a trailing spacer as tall after `SHEET_END`, the bottom fade
-  riding up by `covered` while the keyboard hides that strip; one with a footer after it passes
-  `beforeFooter`, and ScrollArea's outer box never takes bottom padding. A ScrollArea keeps a
-  tap on its buttons with the keyboard up (`keyboardShouldPersistTaps="handled"` by default). A body with no height of its own (a FlashList) needs `<Sheet fill>`
-  and a `flex: 1` body — content-sized, the add-exercise sheet opened as its search alone and the
-  spotlight resized under the finger; every other sheet hugs its content. **A sheet owns the
-  keyboard**: keyboard-controller reports a keyboard opened inside a Modal (and the event a Modal
-  fires as it attaches) to EVERY listener, so the screen behind padded and scrolled for a field it
-  could not see. A sheet counts itself up from its first frame to the end of its fall
-  (`holdSheetOpen`, `sheet-open.ts`) and the screen behind passes `enabled={!useSheetOwnsKeyboard()}`
-  to its keyboard-aware scroll view, avoiding view and sticky footer (`Screen` does; so does the
-  workout screen, from a leaf around its scroller so a keyboard showing re-renders that alone) —
-  handing over only while no keyboard is up, so neither side's keyboard is cut off mid-animation;
-  a screen that MOUNTS under a sheet starts with the sheet owning it (the spotlight pushes a
-  screen while its search keyboard is still up). Its Modal is edge to edge on both bars (`statusBarTranslucent` +
-  `navigationBarTranslucent`, as is `BlockingOverlay`'s): short of the navigation bar, an older
-  Android sat the sheet above the bar and could shift the screen behind at the end of its scroll.
-  A sheet with no `snapPoints` fits its WHOLE content up to 92% of the screen
-  (a form must never hide its own buttons below the fold); option pickers pass `PICKER_STOPS`
-  (half, pull up to 92%). The rise starts in a layout effect — a plain effect drew the first open
-  fully shown for a frame, then jumped away to rise. With the keyboard up a sheet rides it at its
-  own height while that fits under the ceiling and shrinks only past it (`keyboardLimit`). A sheet
-  holding a form uses `<SheetForm>` (not a bare `ScrollArea inSheet`): once the keyboard settles, a
-  field the keyboard covers comes up just far enough for itself and `KEYBOARD_CLEARANCE` under it,
-  never past its label, and a field already in view stays where it was tapped
-  (`fieldRevealOffset`, measured without the safe-area strip under the keyboard) — a plain
-  ScrollView never follows focus on iOS, and pulling every focused field to the top shoved the form
-  around on each tap.
+  React Compiler memoized it — verified on the emulator, so don't reintroduce that shape.
+  Press feedback is a 110ms timing. Bounded lists that may overflow use `<ScrollArea>`, whose top/bottom
+  edge fades where there is more — inside a sheet use `<ScrollArea inSheet>`.
+  `<Sheet>` (the one overlay that starts closed) and the `Switch`: `src/components/AGENTS.md`.
 - **No overscroll stretch** (`overScrollMode="never"` on every scroller: `Screen`, `ScrollArea`,
   `ScrollRow`, the FlashLists, the reorderable lists, the session's): while Android 12+'s stretch
   relaxes it takes the next touch, so a swipe on a strip right after a vertical scroll, or a field
@@ -385,25 +304,8 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   dumbbells, stacks and every number measured on them (volume, e1RM, trends, session cards) —
   read through `useEquipmentUnits` / `settings.getEquipmentUnits()`, falling back to the
   app-wide unit until chosen. The session's kg/lb toggle writes the equipment unit only. It is a
-  DEVICE setting: syncing it needs a profile field on the web side first. **The calculators
-  follow both** (owner's call, 2026-12-01: they were the last screens still kg-only beside a
-  lifter's own lb setting): a body weight, a height or a tape (the field's `measure`,
-  `calculators/measures.ts`) in the app-wide unit — kg with cm, lb with inches, the check-in's
-  pairing (`lengthUnitFor`) — and a load on the bar (1RM, the plates' target and bar, the DOTS
-  total) in the gym's. DOTS splits on purpose: the lifter in the scale's unit, the total in the
-  bar's; the score has none. The plate rack reads the gym's unit until the lifter picks one
-  (`gymUnit`). A calculator HOLDS kg and cm — what the maths (metri.info's, 1:1, never touched)
-  reads and what every kept run stores: `calculation_history` inputs and the profile's BMR/TDEE
-  snapshot stay metric, so the water target and the prefill read them as before — and converts
-  at the field (`shownValue` / `metricValue`, to the cent) and at the result (`weightIn`). A
-  fact seeds an lb or inch field AS STORED, never back from the field's cent (`seedOf`): that
-  round trip read a check-in's tape 0.1 % off its own estimate (C1). A switch while one is open only rewrites the fields (`valuesIn`, derived in render): nothing
-  re-seeds, and a value past the new unit's range is held at its end without being lost. Kept
-  results are kcal, % and litres, which no setting writes: water stays in L and ml (the water
-  card logs ml; no setting names a volume), macros in grams. A result that echoes the typed
-  numbers is read in their unit — Epley and Brzycki run on the load as lifted (through kg's
-  tenth, 225 lb × 5 read 262.6), what is left to lose is the two weights' difference. The
-  lb ↔ kg converter follows neither: its direction names the unit.
+  DEVICE setting: syncing it needs a profile field on the web side first.
+  How the calculators follow both: `src/features/calculators/AGENTS.md`.
 - **Dates** render through `useDateFormat()` (user preset in Settings), never `toLocaleDateString`
   in a screen. Storage keys stay 'YYYY-MM-DD'.
 - **Numbers** render through `useNumberFormat()` (`lib/number-format.ts`), never `String(n)`,
@@ -436,49 +338,17 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `LEAD_TEXT`, never capped; `mt-9` above unless the caller sets its own. Owner's call,
   2026-12-01: the 10.5 dp mono uppercase label was too small to read or to tell one section
   from the next. It heads a SECTION: a field's name inside a card is the field's `label`.
-- **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
-  2026-12-01: metri.info's calculator field, ported): the label on the left with the value and
-  its unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
-  disabled at the ends) and a slider under it — a 10 dp ink track, a lime fill, a white thumb in
-  a lime ring. ± moves by `step` from wherever the value is — the number being typed, if any, and
-  its ends follow it; the slider snaps to the step counted from `min` (Radix's rule); a typed
-  number stays a draft until blur, then lands rounded to two decimals and clamped (`parseDecimal`
-  reads either separator), and a field left as it was reports nothing (a measured field turns
-  what it shows back to kg or cm, so an unchanged 154.32 lb rewrote its 70 kg) — the maths is `range-math.ts`,
-  tested on vitest. The slider is gesture-handler + reanimated, no native dependency: a tap or a
-  sideways drag picks on the UI thread and reports a value only when the step changes, a
-  vertical drag fails so the screen scrolls, and its resting place is laid out in PERCENTAGES
-  from the value, so it draws right on the first frame with nothing measured or running (the
-  measured width only turns a touch into a value). A screen reader hears one `adjustable`
-  control (the label, the value with its unit, `increment` / `decrement` a step) and the two
-  buttons. Every calculator number field is one, so its `min` and `max` are required; a range
-  ends where its model still reads (the macros body fat stops at 59.5: at 60 `macroTargets` reads
-  body fat as unknown, and the slider's end put protein back on bodyweight). Under it the
-  calculator draws the web's `presets` (a `ChipRow`) and `hint` (a line, plus a link to the
-  calculator that finds the value or a one-tap switch of a sibling field). The calculators carry
-  metri.info's seventeen ids, fields, ranges, steps, quick values, hints and notes
-  (`parity.test.ts`), and `CALC_DOC` is the first guide of the web's `CALC_GUIDES`. Those are
-  the METRIC scales; a measured field also carries its lb / inch one (`measure.imperial`, "Two
-  units"), a range that makes sense in that unit and never the kg numbers relabelled: a body
-  weight 55–770 lb by the pound, a height by the half inch, a tape by the quarter inch, a pound
-  rack by 5 lb with 135 / 225 / 315 among its chips and the load sheet's lb bars
-  (`barsFor`) as the bar's. `measures.test.ts` puts every default and chip of both on its
-  slider's grid.
+- **Lists and stat rows**: a long list is a `FlashList` that IS the scroller, and a row of `<Stat>`
+  shrinks, never wraps, three at most: `src/components/AGENTS.md`.
 - **No placeholders.** A field's name is its `label` (or an `accessibilityLabel` when a section
   label above names it) and guidance or an example is its `hint`, which wraps — `Input`'s type has
   no `placeholder` (owner's call 2026-11-21: placeholders clipped, in Spanish above all). The one
   exception is a search field: `search="Search exercises"` draws the magnifier and the short
   placeholder, which is also its spoken name. **Nor does any other control draw stand-in text
   while empty** (owner's report 2026-12-01: "Pick the load" in the weight field was never fully
-  shown): an empty control is an empty box. The sweep that day took it out of `LoadPickerField`
-  (the unit stays; its dumbbell glyph went later that day, owner's call: the number alone;
-  empty, its spoken name is "Weight (kg)"), `Select` and
-  `ControlledSelect` (no `placeholder` prop: "—" on a new exercise's equipment is now its hint,
-  "Optional: …") and `TagPicker` (no `placeholder` prop: "Pick at least one muscle" is its
-  `hint`), and the never-drawn "Pick a time" of `StartTimeField`, whose value is always a time.
-  A `Select` or `TagPicker` is named by its `label` (`Select` takes `accessibilityLabel` when a
-  section label names it) and speaks its choice with it ("Equipment: Barbell"). A "—" that READS a
-  value — a stat with no data, an unset `Stepper`, the effort chip's dash — is a value, not a
+  shown): an empty control is an empty box.
+  Which controls the 2026-12-01 sweep cleared: `src/components/AGENTS.md`.
+  A "—" that READS a value — a stat with no data, an unset `Stepper`, the effort chip's dash — is a value, not a
   placeholder, and stays. No marquee: moving text is unreadable and ignores reduced motion.
 - **Text on any device**: never a hard `h-*` on a container that holds text (use `min-h-*` and let
   it grow — ES copy runs ~20% longer than EN and phones differ in font/display scale). One-line
@@ -513,67 +383,20 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   text). Functional progress (the
   hold fill, countdowns) uses `ReduceMotion.Never`; decoration follows the system setting.
 - **Touch feedback** goes through `lib/haptics.ts` — the only module importing `expo-haptics`. A
-  screen names a cue (`haptic('confirm')`; the set is `HapticCue`), never a vibration. Android
-  plays through `performAndroidHapticsAsync`
-  (`View.performHapticFeedback`), which follows the system's own touch-feedback switch — so there
-  is NO in-app setting — and needs no VIBRATE permission; the richer constants exist only from
-  Android 11/14 and throw below, so every cue carries a fallback and a refused constant is never
-  tried again. Calls are fire-and-forget and swallowed. Where it fires: the primitives' changes
-  (`ChipRow`, `SegmentedControl`, `OptionSheet`, `Switch`, `Stepper`, a `RangeField` ± — never
-  its slider's steps —, a `WheelPicker` row passing the band), a `HoldButton` (a tick as the fill starts, `heavy` as it fires), and the session —
-  ± steps (a tick as a hold opens the step strip, `confirm` as a preset is kept), a set logged or corrected, an effort picked, a chip lifted / moved / put down, the
-  workout finished. Rest-over has none: the alarm's repeating buzz (`lib/sounds.ts`) already is
-  one. Never on navigation, scrolling or keystrokes.
+  screen names a cue (`haptic('confirm')`; the set is `HapticCue`), never a vibration.
+  Where each cue fires and how Android plays it: `src/components/AGENTS.md`.
+  Never on navigation, scrolling or keystrokes.
 - **Weekdays are expo-numbered (1=Sun…7=Sat)** in every column and API (`workout_days.weekday`,
   `user_programs.training_weekdays`, notification schedules, `WeekdayChips`); Monday-first display
   order comes only from `DAY_ORDER` in `features/training/labels.ts`.
-- **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
-  (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
-  simpler tab that reads the same on every phone): the body map, this week's sets per muscle
-  right under it, exercise trends, the body, and activity & sleep last. **The week's sets**
-  (`WeekSetsCard`, `metrics/muscle-week.ts`) are the working sets since Monday per head, counted
-  through `muscleBalance` (so `headShares`' fractional sets, the map's one rule) against
-  `WEEKLY_SET_TARGET` (10–20, the guides' range): a bar per muscle on a 0–30 scale, the band
-  framed OVER the fill from a third to two thirds, two muscles to a row, each a 44 dp button into
-  the map's drilldown. They read the map's rows (its window always
-  reaches back to Monday, one read), and `muscleDetails` builds both drilldowns: from the bars it
-  counts the week but keeps the window's fatigue and recency, so a muscle trained last Friday is
-  not "never". The customize screen, `useMetricsLayout` and its MMKV key are gone —
-  `metrics.layout` is retired, never reuse it — so a section is added by one entry in its place,
-  and its id is only a React key. The same call took off the progress photos (Home has them), the
-  consistency calendar, the streak and week's volume, the training counters and volume charts,
-  effort, recent workouts and the exercise history; don't bring them back here. Energy
-  expenditure lives in Nutrition's "Phase & targets", beside the phase it sets (moved from Home,
-  owner's call 2026-12-01), not here. **Synchronous reads a tab refreshes on return
-  go through `useFocusRead`** (`lib/useFocusRead.ts`: once at mount, again after each focus
-  transition has FINISHED) — reading them in the focus event, or on every render, re-ran the
-  muscle model and three queries while the tab animation was still drawing. A CHANGED `read`
-  (a new window, a resolved user) re-reads in that same render: waiting for the transition
-  there meant its 450 ms fallback, and the body map drew the old window's sets against the new
-  window's target (the colour flash). The body map's window answers the tap at once and reads
-  in a `useTransition`; the map dims (after 120 ms, so a fast read never flickers) until every
-  number lands together. Its views are a `<ChoiceCarousel>` — cards with an icon and a caption,
-  for a few modes whose names alone don't say what they show. Every Metrics section (the body
-  map, the heaviest block, leads), the knowledge base's topics past the second and a doc's
-  markdown body mount through `<Deferred>` (staggered), so a push paints its header first. **"After the transition" means the
-  navigator's `transitionEnd`** (`lib/useTransitionSettled.ts`, with a 450 ms fallback for a
-  screen mounted without one): `InteractionManager.runAfterInteractions` is a deprecated stub in
-  RN 0.86 (`setImmediate`), so `Deferred` and `useFocusRead` used to mount and re-read INSIDE
-  the push — the docs screen's remaining jank. A deferred block holds a `Skeleton` meanwhile
-  (the one loading look; a spinner is for work the user started). Markdown renders through
-  `DocMarkdown` (native text, tables as cards, its styles and flags module constants so nothing
-  re-sends — "Docs markdown"), and a long body mounts a `##` section a frame (`docSections`). `searchDocs` folds each
-  locale's docs once (`WeakMap` on the array), so pass the module array, never a copy.
 - **External URLs go through `openExternal`** (`lib/open-external.ts`): a web page, a `mailto:`,
   the APK download. It swallows the OS refusal (no browser, an unhandled scheme) on purpose —
-  environmental, never a `captureError`. Notification deep links are the other path (below).
-  "Near you" (`features/nearby/`, a port of metri.info's `lib/nearby.ts` plus `sporting-goods`)
-  is one of these: a keyless Google Maps search (`mapsSearchUrl`) worded in the app's language,
-  drawn as chips by `NearbyLinks` — no location permission, no request from the app, nothing
-  counted (the web's `nearby_opened` event has no counterpart: telemetry is for surprises), so a
-  local user may tap one like any link out. `legal/content.ts` says so under Permissions.
-- Conventional Commits (commitlint); husky runs lint-staged pre-commit and `bun run ci` pre-push.
+  environmental, never a `captureError`. Notification deep links are the other path (`src/features/notifications/AGENTS.md`).
+  "Near you" links are links out too: `src/features/AGENTS.md`.
 
+## Commits & release
+
+- Conventional Commits (commitlint); husky runs lint-staged pre-commit and `bun run ci` pre-push.
 - **Native vs JS-only dependencies**: a native module (e.g. `react-native-view-shot`,
   `expo-sharing`, `react-native-notify-kit`, `expo-audio`, `expo-blur`, `react-native-health-connect`,
   `expo-haptics`, `expo-quick-actions`, `expo-calendar`, `expo-local-authentication`,
@@ -582,16 +405,11 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `react-native-qrcode-svg` — both draw on the `react-native-svg` already bundled — `victory-native`
   on the bundled Skia, `@shopify/flash-list` v2, `fflate`) ship over OTA. Dev-only tools (`jest-expo`,
   Testing Library, `expo-atlas`) never reach the app.
-  `@shopify/react-native-skia` is native (its postinstall copies the prebuilt binaries from its
-  sibling packages, so it sits in `trustedDependencies` — bun skips it otherwise and the build
-  has no Skia). `react-native-enriched-markdown` sits there too, though its postinstall downloads
-  nothing: the `enriched-markdown` block in package.json turns off code highlighting, math and
-  video, which its Gradle build and podspec read to compile them out (a smaller APK, no second
-  Media3 beside expo-video's, and a `node_modules` copy the same on every machine, which the
-  fingerprint hashes). No default fingerprint source sees that block, hence the extra source:
-  flipping a flag there is a native change and needs a new APK.
+  Why Skia and the markdown renderer sit in `trustedDependencies`: `.github/AGENTS.md`.
 - The APK ships arm ABIs only (`expo-build-properties` → `buildArchs`) with R8 minification on;
   resource shrinking stays OFF (it cannot see `res/raw` sounds or images resolved by name). R8
   breakage only shows in a release build: smoke-test an EAS preview APK after any native change.
 - Versions (`package.json`, `CHANGELOG.md`, `app.json → expo.version`) are release-please's; never
   bump by hand.
+- The workflows, the EAS build, the OTA channel, the `runtimeVersion` fingerprint,
+  `app.config.ts`'s API URL and the release contract: `.github/AGENTS.md`.
