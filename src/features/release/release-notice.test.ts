@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { shouldNotifyRelease } from './release-notice';
+import { isUnannounced, shouldNotifyRelease } from './release-notice';
 
 describe('shouldNotifyRelease', () => {
   it('announces the first actionable release', () => {
@@ -40,5 +40,17 @@ describe('shouldNotifyRelease', () => {
     expect(shouldNotifyRelease({ kind: 'apk', version: '1.15.0', notifiedVersion: 'junk' })).toBe(
       true,
     );
+  });
+});
+
+describe('isUnannounced', () => {
+  it('holds for a first version and for one newer than the last', () => {
+    expect(isUnannounced('1.15.0', null)).toBe(true);
+    expect(isUnannounced('1.16.0', '1.15.0')).toBe(true);
+  });
+
+  it('fails for the same version and for an older one', () => {
+    expect(isUnannounced('1.15.0', '1.15.0')).toBe(false);
+    expect(isUnannounced('1.14.0', '1.15.0')).toBe(false);
   });
 });
