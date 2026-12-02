@@ -11,7 +11,9 @@ import { handleInboxOpen, readInboxCache } from './store';
 
 /**
  * A write lands as many row changes (a finished session, a check-in's sites):
- * the first steps are checked once, after they settle.
+ * the first change schedules ONE check of the first steps this long after it,
+ * and every change in between rides along (`makeLiveRunner`: a throttle, not a
+ * debounce — a write still running past it is checked again after).
  */
 const STEP_CHECK_DELAY_MS = 1000;
 
@@ -41,8 +43,8 @@ const mayCheckOff = (table: string, userId: string): boolean => {
  * works them out afresh whenever the inbox opens (`inboxOpened`), the one
  * moment they are read: a lapse already trained away goes, a weigh-in just
  * logged counts. A first step is checked off as it is done: a write to a table
- * an open step reads re-checks the steps alone (`refreshStartTasks`), once the
- * write settles.
+ * an open step reads re-checks the steps alone (`refreshStartTasks`), a second
+ * after the write's first change.
  */
 export const useInboxRefresh = (userId: string | undefined): void => {
   useEffect(() => {

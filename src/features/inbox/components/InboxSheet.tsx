@@ -25,10 +25,10 @@ import { useTheme } from '@/theme/theme-context';
 
 import { newsLink, type InboxLink } from '../copy';
 import { startTaskId, unreadTasks } from '../start';
-import { inboxList } from '../state';
+import { inboxList, unreadMessages } from '../state';
 import { markMessagesRead, markNewsSeen, useInboxState } from '../store';
 import { whatsNewList, type WhatsNewItem } from '../whats-new';
-import { InboxRow } from './InboxRow';
+import { ACTION_SLOP, InboxRow } from './InboxRow';
 import { MessagesPane } from './MessagesPane';
 
 /**
@@ -73,7 +73,7 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
   const list = useMemo(() => inboxList(messages, dismissed), [messages, dismissed]);
   const news = useMemo(() => whatsNewList(), []);
   const unread =
-    list.filter((m) => !read.has(m.id)).length + unreadTasks(tasks, read, dismissed).length;
+    unreadMessages(messages, read, dismissed).length + unreadTasks(tasks, read, dismissed).length;
   const unseen = news.filter((n) => !seen.has(n.id));
   // Looking at What's new marks it seen at once (the bell's number drops), but
   // its "New" marks stay on what was new when the inbox opened.
@@ -154,6 +154,8 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
               variant="ghost"
               size="sm"
               leftIcon={<CheckIcon color={muted} size={15} />}
+              // A small button, lifted to 44 dp like every row action.
+              hitSlop={ACTION_SLOP}
               onPress={markAll}
             />
           ) : null}

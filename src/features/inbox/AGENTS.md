@@ -53,16 +53,25 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
 - **Fully offline.** Nothing here fetches or sends: the notes are worked out on the phone from
   SQLite, the marks stay in MMKV, and metri.info is only ever opened as a link. No push
   notification comes from it either — the reminders stay `features/notifications`'.
-- **Notes** are pure rules (`rules.ts`) over ONE read pass (`inbox.repo.ts`: the active enrollment
-  and its current phase's exercises, the last finished session, two weeks of working sets through
-  `loadedSets` + `muscleIndex`, the running phase, the diary's seven days before today, the last
-  weigh-in WITH a weight). Every rule reuses a number the app already computes — never new maths
-  — and every threshold is a named constant with its reason beside it: not training
-  (`NOT_TRAINING_MIN_DAYS`, past the plan's own longest rest, on a planned day or the day after),
-  too much volume (the Metrics bars: `setsThisWeek` + `muscleBalance` past `WEEKLY_SET_TARGET`;
-  the fatigue model is left out on purpose — a model, never a reading to alarm on), a planned
-  primary mover with no set in `UNDER_TRAINED_DAYS`, calories off the phase target by more than
-  `KCAL_TOLERANCE` and protein short (`PROTEIN_SHORT_SHARE`) on most days — both only with
+- **Notes** are pure rules (`rules.ts`) over ONE read pass (`inbox.repo.ts`: the active enrollment,
+  its current phase's exercises and this week's prescription of them — `startWorkout`'s read, the
+  slot joined to its `currentWeek` config, `setGroups` summed — the last finished session, the
+  lifter's own last calendar mark, two weeks of working sets through `loadedSets` +
+  `muscleIndex`, the running phase, the diary's seven days before today, the last weigh-in WITH a
+  weight). Every rule reuses a number the app already computes — never new maths — and every
+  threshold is a named constant with its reason beside it: not training
+  (`NOT_TRAINING_MIN_DAYS`, past the plan's own longest rest, on a planned day or the day after,
+  counted from the newest of the last session, the lifter's own last mark on the calendar — a day
+  marked trained or active, a rest, a skip with a reason; never an automatic miss, `isAutoMissed`
+  — and the program's start; never before a first session, which the first steps already ask
+  for), too much volume (the Metrics bars: `setsThisWeek` + `muscleBalance` past
+  `WEEKLY_SET_TARGET` AND past what the running phase plans the muscle this week, counted the
+  bars' way — `headShares` × the week's sets: Foundations asks 24 triceps sets from its second
+  week, and the plan done as written is never a note; its words are the Metrics manual's "past
+  20, more sets rarely help"; the fatigue model is left out on purpose — a model, never a reading
+  to alarm on), a planned primary mover with no set in `UNDER_TRAINED_DAYS` (the body map's
+  `DETRAINED_DAYS`), calories off the phase target by more than `KCAL_TOLERANCE` and protein
+  short (`PROTEIN_SHORT_SHARE`) on most days — both only with
   `MIN_LOGGED_DAYS` logged, read through `weekReport` so an unlogged day stays unknown — no
   weigh-in for `WEIGH_IN_GAP_DAYS` while a phase runs, and once each the roadmap and (after a
   first session) the knowledge check on metri.info (`roadmapUrl`, `quizUrl`). No red, no

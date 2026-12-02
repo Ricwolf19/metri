@@ -183,6 +183,25 @@ export const MessagesPane = ({ userId, visit, onVisit, onFollow }: Props) => {
     );
   };
 
+  /** A row dismissed before this visit, under "Show dismissed": read-only, with Restore. */
+  const awayRow = (
+    id: string,
+    Glyph: typeof ActivityIcon,
+    meta: string,
+    { title, body }: { title: string; body: string },
+  ) => (
+    <InboxRow
+      key={id}
+      glyph={<Glyph color={muted} size={17} />}
+      meta={meta}
+      title={title}
+      body={body}
+      unread={false}
+      unreadLabel={t('inbox.unread')}
+      actions={[restoreAction(id, title)]}
+    />
+  );
+
   const noteRow = (m: InboxMessage) => {
     const { title, body } = messageCopy(m, t);
     if (visit.has(m.id)) return <DismissedRow key={m.id} title={title} onUndo={() => undo(m.id)} />;
@@ -249,39 +268,17 @@ export const MessagesPane = ({ userId, visit, onVisit, onFollow }: Props) => {
               >
                 {t('inbox.dismissedTitle')}
               </Text>
-              {awaySteps.map((task) => {
-                const id = startTaskId(task.step);
-                const { title, body } = startCopy(task.step, t);
-                const Glyph = STEP_GLYPH[task.step];
-                return (
-                  <InboxRow
-                    key={id}
-                    glyph={<Glyph color={muted} size={17} />}
-                    meta={stepMeta(task.step)}
-                    title={title}
-                    body={body}
-                    unread={false}
-                    unreadLabel={t('inbox.unread')}
-                    actions={[restoreAction(id, title)]}
-                  />
-                );
-              })}
-              {awayNotes.map((m) => {
-                const { title, body } = messageCopy(m, t);
-                const Glyph = KIND_GLYPH[RULE_META[m.rule].kind];
-                return (
-                  <InboxRow
-                    key={m.id}
-                    glyph={<Glyph color={muted} size={17} />}
-                    meta={noteMeta(m)}
-                    title={title}
-                    body={body}
-                    unread={false}
-                    unreadLabel={t('inbox.unread')}
-                    actions={[restoreAction(m.id, title)]}
-                  />
-                );
-              })}
+              {awaySteps.map((task) =>
+                awayRow(
+                  startTaskId(task.step),
+                  STEP_GLYPH[task.step],
+                  stepMeta(task.step),
+                  startCopy(task.step, t),
+                ),
+              )}
+              {awayNotes.map((m) =>
+                awayRow(m.id, KIND_GLYPH[RULE_META[m.rule].kind], noteMeta(m), messageCopy(m, t)),
+              )}
             </>
           ) : null}
         </View>
