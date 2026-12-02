@@ -27,12 +27,15 @@ type Props = {
   bleed?: number;
 };
 
-const PILL: Record<Tone, string> = {
+/** A badge's pill (its shape, then each tone's fill) and its words: shared with `SourceTag`. */
+export const BADGE_SHAPE = 'rounded-full px-2.5 py-1';
+export const BADGE_PILL: Record<Tone, string> = {
   muted: 'bg-ink-800',
   brand: 'border border-brand/25 bg-brand/10',
   info: 'border border-info/25 bg-info/10',
 };
-const LABEL: Record<Tone, string> = {
+export const BADGE_TEXT = 'text-[11px] font-sans-medium';
+export const BADGE_LABEL: Record<Tone, string> = {
   muted: 'text-ink-300',
   brand: 'text-brand',
   info: 'text-info',
@@ -55,16 +58,14 @@ export const BadgeRow = ({ items, tone = 'muted', mono = false, bleed }: Props) 
           <Text
             numberOfLines={1}
             className={[
-              itemMono
-                ? 'font-mono-medium text-[10px] tracking-wide'
-                : 'text-[11px] font-sans-medium',
-              LABEL[itemTone],
+              itemMono ? 'font-mono-medium text-[10px] tracking-wide' : BADGE_TEXT,
+              BADGE_LABEL[itemTone],
             ].join(' ')}
           >
             {item.label ?? item.value}
           </Text>
         );
-        const className = ['shrink-0 rounded-full px-2.5 py-1', PILL[itemTone]].join(' ');
+        const className = ['shrink-0', BADGE_SHAPE, BADGE_PILL[itemTone]].join(' ');
 
         return item.onPress ? (
           <Pressable

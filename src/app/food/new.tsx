@@ -11,6 +11,7 @@ import {
   HoldButton,
   Screen,
   SectionLabel,
+  SourceTag,
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
@@ -18,7 +19,6 @@ import { HINT_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import type { CustomFood } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
-import { PrefillTag } from '@/features/calculators/components/PrefillTag';
 import { LabelScan } from '@/features/nutrition/components/LabelScan';
 import { canonicalCode } from '@/features/nutrition/barcode';
 import { createFoodWithCode, foodCodesQuery } from '@/features/nutrition/barcode.repo';
@@ -221,7 +221,7 @@ const FoodForm = ({
         maxLength={6}
       />
       {scanned[name] !== undefined && values[name] === scanned[name] ? (
-        <PrefillTag label={t('labelScan.fromLabel')} />
+        <SourceTag label={t('labelScan.fromLabel')} />
       ) : null}
     </View>
   );
@@ -280,7 +280,7 @@ const FoodForm = ({
           {field(`${t('diary.fiber')} g`, 'fiber')}
           {field(t('diary.servingG'), 'serving')}
         </View>
-        <Text className="text-[11px] leading-4 text-ink-300">{t('diary.servingHint')}</Text>
+        <Text className={HINT_TEXT}>{t('diary.servingHint')}</Text>
       </Card>
 
       {own ? (

@@ -57,6 +57,7 @@ export { anySheetOpen } from './sheet-open';
 export { KEYBOARD_CLEARANCE } from './keyboard-room';
 export { Skeleton } from './Skeleton';
 export { Slider } from './Slider';
+export { SourceTag } from './SourceTag';
 export { Stat } from './Stat';
 export { OnSurface } from './surface';
 export { ChipRow, type ChipItem } from './ChipRow';

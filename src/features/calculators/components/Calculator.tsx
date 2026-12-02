@@ -14,6 +14,7 @@ import {
   SectionLabel,
   SegmentedControl,
   Select,
+  SourceTag,
   TextLink,
   useToast,
 } from '@/components/ui';
@@ -46,7 +47,6 @@ import {
 } from '../types';
 import { CalcChart } from './CalcChart';
 import { PrefillNotice } from './PrefillNotice';
-import { PrefillTag } from './PrefillTag';
 
 /** Reserved height per chart kind (size="lg") — the plate stack, bar rows or
  * gauge can redraw with every input without ever resizing the layout. */
@@ -218,7 +218,7 @@ const Field = ({
           ) : null}
         </View>
       ) : null}
-      {prefilled ? <PrefillTag /> : null}
+      {prefilled ? <SourceTag /> : null}
     </View>
   );
 };
