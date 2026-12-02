@@ -52,8 +52,8 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   `FoodLogger` as the `/food/add` screen. Top to bottom: the meal it goes to (▾ switches it), the
   search (`useDebounced`, 150 ms; `searchFoods` puts the name that IS the query first, then names
   starting with it, then a later word starting with it, the lifter's own foods first in a tier),
-  the quick-action tiles (Quick add, New food, Meal ideas — a barcode scan joins that list once a
-  lookup exists, as a disclosed opt-in), then History (`recentFoodIds`, at the amount last
+  the quick-action tiles (Quick add, New food, Meal ideas, Describe your meal — a barcode scan
+  joins that list once a lookup exists, as a disclosed opt-in), then History (`recentFoodIds`, at the amount last
   logged) | Search (A to Z until a word is typed; typing on History moves to Search) | My foods,
   one `FlashList`. A row is the name with its variant in parentheses (`foodTitle`: the text after
   the first comma), the amount in lime with a ▾ cycling `servingsFor` (the last amount, the food's
@@ -70,6 +70,32 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   keeps its typed numbers, corrected in the quick-add sheet. A label is edited where it lives:
   the lifter's own food on `/food/new?id=`, a catalogue food only as a copy (`?from=<slug>`) —
   the USDA rows stay as published — and an entry already logged keeps its snapshot either way.
+- **Describing a meal** (`MealTextSheet`, the "Describe your meal" tile; owner's call 2026-12-02:
+  every free, offline nutrition feature is approved). The lifter types or DICTATES the meal —
+  the keyboard's own microphone (Gboard's), never metri's: `RECORD_AUDIO` stays blocked and
+  "metri never asks for the microphone" stays true. `meal-text.ts` (pure, vitest on a fixture
+  catalogue) reads the words into drafts: cut at commas, full stops, new lines and a new amount
+  mid-phrase (dictation drops the commas), and at "y"/"and"/"con"/"with" UNLESS the catalogue
+  names the phrase whole in that order ("café con leche", "arroz con leche" stay one food);
+  amounts in digits (decimal comma or point, "1,500" as thousands, fractions, "½") or words
+  ("media docena", "half a", "taza y media"), before the food or after it ("pollo 200 g",
+  "huevos x2"); units are metric (ml as grams), the food's serving, or a household measure
+  matched against the food's own portions — a bare count is its pieces, else its servings, and a
+  measure it has no size for falls back to its serving with a note. Foods come through the
+  search and the portions through `MealTextCatalog` (`useMealTextCatalog`: `searchFoods` over
+  the lifter's foods and the catalogue, answers kept per query), NEVER the data file, so a
+  better catalogue reads better unchanged — the catalogue's household portions plug in there
+  (`measureOf` reads a portion's words). Ranking over the search's own: the phrase named in
+  order, then the name that IS the words ("Egg, whole" for "eggs"), a dish last unless a join
+  was said, then as eaten (a cooked twin over its raw one unless "crudo"/"raw"/"dry" was said);
+  plurals are stemmed. Nothing is guessed silently: words that find no food are `unmatched`
+  ("Not found", "Search for it"), a match on part of the words (the food's end of the phrase:
+  first in Spanish, last in English) or a guessed amount carries a note in words. A draft's row
+  picks another food (`FoodMatchSheet`: its match and alternatives first, a search on its words)
+  or changes its amount in `FoodDetailSheet` ("Use this amount", `confirmLabel`). "Add N foods"
+  is a `create` form (one write per press) and writes the matched drafts in ONE transaction
+  (`addMealEntries`), snapshots like any entry; what was not found is left out, and the sheet
+  says so before the button.
 
 ## Reading a label
 
