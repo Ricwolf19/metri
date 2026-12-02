@@ -26,6 +26,17 @@ describe('MacroStats', () => {
     expectValues(['413', '31', '41', '12']);
   });
 
+  it("says each value's share of its target", async () => {
+    await renderWithProviders(
+      <MacroStats macros={MACROS} targets={{ kcal: 2000, proteinG: 150, carbsG: 0, fatG: 60 }} />,
+    );
+    // 412.6 of 2,000 kcal and 31.4 of 150 g are both 21 %; 12.2 of 60 g, 20 %.
+    expect(screen.getAllByText('21% of your target')).toHaveLength(2);
+    expect(screen.getByText('20% of your target')).toBeTruthy();
+    // A target of nothing measures nothing: no share is made up.
+    expect(screen.getAllByText(/of your target/)).toHaveLength(3);
+  });
+
   it('holds every value open while there is nothing to count', async () => {
     await renderWithProviders(<MacroStats macros={null} />);
     expect(screen.getAllByText('—')).toHaveLength(4);

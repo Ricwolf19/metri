@@ -1,12 +1,31 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, SectionLabel, useToast } from '@/components/ui';
+import {
+  Button,
+  Card,
+  HoldButton,
+  Screen,
+  SectionLabel,
+  useToast,
+  useUnsavedGuard,
+} from '@/components/ui';
+import type { CustomFood } from '@/db/schema';
+import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
-import { createCustomFood } from '@/features/nutrition/food-log.repo';
-import { useT } from '@/i18n';
+import {
+  createCustomFood,
+  customFoodQuery,
+  deleteCustomFood,
+  updateCustomFood,
+  type CustomFoodInput,
+} from '@/features/nutrition/food-log.repo';
+import { FOODS } from '@/features/nutrition/foods.data';
+import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 
 const num = (raw: string): number => {
   const v = Number(raw.replace(',', '.'));
@@ -25,42 +44,108 @@ type FoodDraft = {
 
 type NumberField = Exclude<keyof FoodDraft, 'name'>;
 
-/** A food from its label: per-100 g values, exactly as printed on the package. */
+const BLANK: FoodDraft = {
+  name: '',
+  kcal: '',
+  protein: '',
+  carbs: '',
+  fat: '',
+  fiber: '',
+  serving: '100',
+};
+
+/** A stored label back as the form's text. */
+const draftOf = (food: CustomFoodInput): FoodDraft => ({
+  name: food.name,
+  kcal: String(food.kcal),
+  protein: String(food.proteinG),
+  carbs: String(food.carbsG),
+  fat: String(food.fatG),
+  fiber: String(food.fiberG),
+  serving: String(food.servingG),
+});
+
+const inputOf = (v: FoodDraft): CustomFoodInput => ({
+  name: v.name.trim(),
+  kcal: num(v.kcal),
+  proteinG: num(v.protein),
+  carbsG: num(v.carbs),
+  fatG: num(v.fat),
+  fiberG: num(v.fiber),
+  servingG: num(v.serving) || 100,
+});
+
+/**
+ * A food from its label: per-100 g values, exactly as printed on the package. Three ways in:
+ * blank (New food), one of the lifter's own foods to correct (`?id=`, the food detail's "Edit
+ * this food"), or a catalogue food as a starting copy (`?from=<slug>`, "Save a copy to edit") —
+ * the catalogue itself stays as USDA published it. Entries already logged keep their snapshot
+ * whatever this form saves.
+ */
 const NewFood = () => {
+  const t = useT();
+  const { locale } = useI18n();
+  const { user } = useAuth();
+  const { id, from } = useLocalSearchParams<{ id?: string; from?: string }>();
+  const userId = user?.id ?? '';
+  // Deps: the user resolves after mount (`useLiveQuery`'s rule).
+  const { data } = useLiveQuery(customFoodQuery(userId, id ?? ''), [userId, id]);
+  // The food as last seen: deleting it from this form must not unmount the form mid-leave.
+  const [kept, setKept] = useState<CustomFood | null>(null);
+  if (data[0] && data[0] !== kept) setKept(data[0]);
+
+  if (!user) return null;
+
+  const own = id ? (data[0] ?? kept) : null;
+  if (id && !own) {
+    return (
+      <Screen contentClassName="px-5" header={<TopBar showBack title={t('foodLog.editTitle')} />}>
+        <Text className="mt-8 text-sm text-ink-400">{t('foodLog.foodGone')}</Text>
+      </Screen>
+    );
+  }
+  const copy = !own && from ? FOODS.find((f) => f.id === from) : undefined;
+  const seed = own
+    ? draftOf(own)
+    : copy
+      ? draftOf({ ...copy, name: locale === 'es' ? copy.es : copy.en })
+      : BLANK;
+
+  return <FoodForm key={own?.id ?? copy?.id ?? 'new'} userId={user.id} own={own} seed={seed} />;
+};
+
+const FoodForm = ({
+  userId,
+  own,
+  seed,
+}: {
+  userId: string;
+  /** The lifter's food being corrected; null for a new one (blank or a copy). */
+  own: CustomFood | null;
+  seed: FoodDraft;
+}) => {
   const t = useT();
   const router = useRouter();
   const toast = useToast();
-  const { user } = useAuth();
-  // `create`: one food per visit — a double tap on Save used to store two.
+  // A new food: `create`, one food per visit — a double tap on Save used to store two. A
+  // correction: `edit`, Save once something changed, and leaving with changes asks first.
   const form = useSaveForm<FoodDraft>({
-    kind: 'create',
-    defaultValues: {
-      name: '',
-      kcal: '',
-      protein: '',
-      carbs: '',
-      fat: '',
-      fiber: '',
-      serving: '100',
-    },
+    kind: own ? 'edit' : 'create',
+    defaultValues: seed,
+    normalize: (v) => ({ ...v, name: v.name.trim() }),
     onSave: (v) => {
-      if (!user) return false;
-      createCustomFood(user.id, {
-        name: v.name.trim(),
-        kcal: num(v.kcal),
-        proteinG: num(v.protein),
-        carbsG: num(v.carbs),
-        fatG: num(v.fat),
-        fiberG: num(v.fiber),
-        servingG: num(v.serving) || 100,
-      });
-      // Back on the add screen the list is recents: a new food shows only once searched for.
-      toast.success(t('diary.foodSaved'));
-      router.back();
+      if (own) {
+        updateCustomFood(own.id, inputOf(v));
+        announce(t('diary.foodSaved'));
+      } else {
+        createCustomFood(userId, inputOf(v));
+        // Back where it was made the food sits in My foods, out of sight until that tab is open.
+        toast.success(t('diary.foodSaved'));
+      }
+      guard.leave(() => router.back());
     },
   });
-
-  if (!user) return null;
+  const guard = useUnsavedGuard({ dirty: own != null && form.isDirty, onSave: form.saveNow });
 
   const field = (label: string, name: NumberField, required = false) => (
     <View className="flex-1">
@@ -79,7 +164,13 @@ const NewFood = () => {
     <Screen
       scroll
       contentClassName="px-5 pb-10"
-      header={<TopBar showBack title={t('diary.newFood')} subtitle={t('diary.newFoodSubtitle')} />}
+      header={
+        <TopBar
+          showBack
+          title={own ? t('foodLog.editTitle') : t('diary.newFood')}
+          subtitle={t('diary.newFoodSubtitle')}
+        />
+      }
       footer={
         <Button
           label={t('editor.save')}
@@ -118,6 +209,22 @@ const NewFood = () => {
         </View>
         <Text className="text-[11px] leading-4 text-ink-500">{t('diary.servingHint')}</Text>
       </Card>
+
+      {own ? (
+        <>
+          <Text className="mt-6 text-sm leading-5 text-ink-400">{t('foodLog.editNote')}</Text>
+          <View className="mt-4">
+            <HoldButton
+              label={t('diary.deleteFood')}
+              onComplete={() => {
+                deleteCustomFood(own.id);
+                announce(t('diary.foodDeleted'));
+                guard.leave(() => router.back());
+              }}
+            />
+          </View>
+        </>
+      ) : null}
     </Screen>
   );
 };

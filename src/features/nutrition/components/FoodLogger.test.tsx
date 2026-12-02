@@ -1,0 +1,150 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+
+import { settings } from '@/lib/storage';
+import { renderWithProviders } from '@/test/render';
+
+import { FoodLogger } from './FoodLogger';
+
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+// The meal picker and the detail are sheets: the gesture handler's native module is not
+// registered under Jest, so its own mock stands in (as in Sheet.test).
+jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
+  jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
+);
+jest.mock('expo-router', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  return {
+    ...jest.requireActual<object>('expo-router'),
+    useFocusEffect: (effect: () => void | (() => void)) => useEffect(effect, [effect]),
+    useRouter: () => ({ back: () => {}, push: () => {} }),
+  };
+});
+// The picker's reads are stubbed: the phase's targets, the lifter's own foods, the history.
+let mockGoal: { targetKcal: number; proteinG: number; carbsG: number; fatG: number }[] = [];
+jest.mock('@/db/useLiveQuery', () => ({
+  useLiveQuery: (query: string) => ({ data: query === 'goal' ? mockGoal : [] }),
+}));
+jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
+jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
+let mockRecent: { foodId: string; grams: number }[] = [];
+const mockAdd = jest.fn();
+jest.mock('../food-log.repo', () => ({
+  customFoodsQuery: () => 'custom',
+  customFoodQuery: () => 'own',
+  recentFoodIds: () => mockRecent,
+  addEntry: (...args: unknown[]) => mockAdd(...args),
+  updateEntry: () => {},
+  deleteEntry: () => {},
+}));
+const mockAnnounce = jest.fn();
+jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
+
+const PHASE = { targetKcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 };
+
+const render = () =>
+  renderWithProviders(
+    <FoodLogger
+      userId="u-1"
+      date="2026-12-02"
+      initialMeal="lunch"
+      onDone={jest.fn()}
+      onLeave={jest.fn()}
+    />,
+  );
+
+describe('FoodLogger', () => {
+  beforeEach(() => {
+    settings.setLocale('en');
+    jest.clearAllMocks();
+    mockGoal = [PHASE];
+    mockRecent = [{ foodId: 'rice-white-cooked', grams: 200 }];
+  });
+
+  it('lists what was logged before, at the amount it was, with its share of the target', async () => {
+    await render();
+    expect(screen.getByText('White rice (cooked)')).toBeTruthy();
+    expect(screen.getByText('200 g')).toBeTruthy();
+    // 130 kcal per 100 g; 260 of 2,000 kcal.
+    expect(screen.getByText('260 kcal (13%)')).toBeTruthy();
+  });
+
+  it('writes no share at all with no phase to measure against', async () => {
+    mockGoal = [];
+    await render();
+    expect(screen.getByText('260 kcal')).toBeTruthy();
+    expect(screen.queryByText(/%/)).toBeNull();
+  });
+
+  it("cycles a row's amounts with its ▾", async () => {
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: '200 g. Show another amount' }));
+    expect(screen.getByText('1 serving (158 g)')).toBeTruthy();
+    expect(screen.getByText('205 kcal (10%)')).toBeTruthy();
+    await fireEvent.press(
+      screen.getByRole('button', { name: '1 serving (158 g). Show another amount' }),
+    );
+    expect(screen.getByText('100 g')).toBeTruthy();
+  });
+
+  it("logs the row's amount with its +, to the meal in the header", async () => {
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: 'Log 200 g of White rice, cooked' }));
+    expect(mockAdd).toHaveBeenCalledWith('u-1', {
+      date: '2026-12-02',
+      meal: 'lunch',
+      foodId: 'rice-white-cooked',
+      name: 'White rice, cooked',
+      grams: 200,
+      kcal: 260,
+      proteinG: 5.4,
+      carbsG: 56.4,
+      fatG: 0.6,
+      fiberG: 0.8,
+    });
+    expect(mockAnnounce).toHaveBeenCalledWith('Added to Lunch.');
+  });
+
+  it('switches the meal the entries go to', async () => {
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: 'Adding to Lunch. Change the meal' }));
+    await fireEvent.press(screen.getByText('Dinner'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Log 200 g of White rice, cooked' }));
+    expect(mockAdd).toHaveBeenCalledWith('u-1', expect.objectContaining({ meal: 'dinner' }));
+  });
+
+  // History holds only what was eaten before: a typed word looks through everything.
+  it('searches the catalogue once a word is typed', async () => {
+    await render();
+    await fireEvent.changeText(screen.getByLabelText('Search for food'), 'banana');
+    expect(screen.getByRole('button', { name: 'Search', selected: true })).toBeTruthy();
+    expect(screen.getByText('Banana')).toBeTruthy();
+    expect(screen.queryByText('White rice (cooked)')).toBeNull();
+    // The catalogue offers its serving first.
+    expect(screen.getByText('1 serving (126 g)')).toBeTruthy();
+    // The next word lands after a pause in the typing.
+    await fireEvent.changeText(screen.getByLabelText('Search for food'), 'oats');
+    await waitFor(() => expect(screen.getByText('Oats (dry)')).toBeTruthy());
+    expect(screen.queryByText('Banana')).toBeNull();
+  });
+
+  it('clears the search with its ×', async () => {
+    await render();
+    await fireEvent.changeText(screen.getByLabelText('Search for food'), 'banana');
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear the search' }));
+    expect(screen.getByLabelText('Search for food').props.value).toBe('');
+    expect(screen.queryByRole('button', { name: 'Clear the search' })).toBeNull();
+  });
+
+  it('opens on Search, with the ways to log without a list, when nothing was logged yet', async () => {
+    mockRecent = [];
+    await render();
+    expect(screen.getByRole('button', { name: 'Search', selected: true })).toBeTruthy();
+    for (const tile of ['Quick add', 'New food', 'Meal ideas']) {
+      expect(screen.getByRole('button', { name: tile })).toBeTruthy();
+    }
+  });
+});

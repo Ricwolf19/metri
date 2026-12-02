@@ -1,0 +1,192 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, screen } from '@testing-library/react-native';
+
+import type { FoodLog } from '@/db/schema';
+import { settings } from '@/lib/storage';
+import { renderWithProviders } from '@/test/render';
+
+import { scale } from '../diary';
+import { fromCatalog } from '../foods';
+import { FOODS } from '../foods.data';
+import { FoodDetailSheet, type DetailTarget } from './FoodDetailSheet';
+
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
+  jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
+);
+let mockGoal: { targetKcal: number; proteinG: number; carbsG: number; fatG: number }[] = [];
+let mockOwn: object[] = [];
+jest.mock('@/db/useLiveQuery', () => ({
+  useLiveQuery: (query: string) => ({ data: query === 'goal' ? mockGoal : mockOwn }),
+}));
+jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
+jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
+const mockUpdate = jest.fn();
+const mockDelete = jest.fn();
+jest.mock('../food-log.repo', () => ({
+  customFoodQuery: () => 'own',
+  updateEntry: (...args: unknown[]) => mockUpdate(...args),
+  deleteEntry: (...args: unknown[]) => mockDelete(...args),
+}));
+jest.mock('@/lib/announce', () => ({ announce: () => {} }));
+
+const RICE = fromCatalog(
+  FOODS.find((f) => f.id === 'rice-white-cooked')!,
+  'en',
+);
+
+const entry = (over: Partial<FoodLog> = {}): FoodLog => ({
+  id: 'e-1',
+  userId: 'u-1',
+  date: '2026-12-02',
+  meal: 'lunch',
+  foodId: RICE.id,
+  name: RICE.name,
+  grams: 200,
+  ...scale(RICE, 200),
+  createdAt: new Date(0),
+  updatedAt: new Date(0),
+  ...over,
+});
+
+const onLog = jest.fn();
+const onLeave = jest.fn();
+const onClose = jest.fn();
+
+const open = (target: DetailTarget) =>
+  renderWithProviders(
+    <FoodDetailSheet
+      userId="u-1"
+      target={target}
+      meal="lunch"
+      onClose={onClose}
+      onLog={onLog}
+      onLeave={onLeave}
+    />,
+  );
+
+const amountField = () => screen.getByLabelText('Amount');
+
+describe('FoodDetailSheet', () => {
+  beforeEach(() => {
+    settings.setLocale('en');
+    jest.clearAllMocks();
+    mockGoal = [{ targetKcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 }];
+    mockOwn = [];
+  });
+
+  describe('a food about to be logged', () => {
+    it('opens on one serving, with its share of every target', async () => {
+      await open({ kind: 'food', food: RICE, grams: 158 });
+      expect(screen.getByText('White rice, cooked')).toBeTruthy();
+      expect(amountField().props.value).toBe('1');
+      expect(screen.getByRole('button', { name: 'Servings (158 g)', selected: true })).toBeTruthy();
+      // 205 of 2,000 kcal.
+      expect(screen.getByText('205')).toBeTruthy();
+      expect(screen.getByText('10% of your target')).toBeTruthy();
+    });
+
+    it('prints its label for the amount and per 100 g, kJ beside kcal', async () => {
+      await open({ kind: 'food', food: RICE, grams: 158 });
+      expect(screen.getByText('Nutritional information')).toBeTruthy();
+      expect(screen.getByText('205 kcal')).toBeTruthy();
+      expect(screen.getByText('858 kJ')).toBeTruthy();
+      expect(screen.getByText('130 kcal')).toBeTruthy();
+      expect(screen.getByText('544 kJ')).toBeTruthy();
+      expect(screen.getByText('Carbohydrates')).toBeTruthy();
+      // Nothing metri does not record.
+      expect(screen.queryByText(/sodium|sugar|saturated/i)).toBeNull();
+    });
+
+    it('keeps the amount when the unit changes', async () => {
+      await open({ kind: 'food', food: RICE, grams: 158 });
+      await fireEvent.changeText(amountField(), '1.5');
+      await fireEvent.press(screen.getByRole('button', { name: 'Grams' }));
+      expect(amountField().props.value).toBe('237');
+    });
+
+    it('logs its grams to the meal', async () => {
+      await open({ kind: 'food', food: RICE, grams: 158 });
+      await fireEvent.changeText(amountField(), '2');
+      await fireEvent.press(screen.getByRole('button', { name: 'Add to Lunch' }));
+      expect(onLog).toHaveBeenCalledWith(RICE, 316);
+    });
+
+    // The USDA rows stay as published: a correction is the lifter's own copy.
+    it('offers a catalogue food only as a copy to edit', async () => {
+      await open({ kind: 'food', food: RICE, grams: 158 });
+      expect(screen.queryByText('Edit this food')).toBeNull();
+      await fireEvent.press(screen.getByText('Save a copy to edit'));
+      expect(onLeave).toHaveBeenCalledWith({
+        pathname: '/food/new',
+        params: { from: 'rice-white-cooked' },
+      });
+    });
+
+    it("opens the lifter's own food on its form", async () => {
+      const mine = { ...RICE, id: 'own-1', name: 'Licuado', source: 'custom' as const };
+      await open({ kind: 'food', food: mine, grams: 158 });
+      await fireEvent.press(screen.getByText('Edit this food'));
+      expect(onLeave).toHaveBeenCalledWith({ pathname: '/food/new', params: { id: 'own-1' } });
+    });
+  });
+
+  describe('an entry already logged', () => {
+    it('saves nothing until something changes', async () => {
+      await open({ kind: 'entry', entry: entry() });
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    });
+
+    it('moves to another meal, its snapshot untouched', async () => {
+      await open({ kind: 'entry', entry: entry() });
+      await fireEvent.press(screen.getByRole('button', { name: 'Dinner' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      expect(mockUpdate).toHaveBeenCalledWith('e-1', { meal: 'dinner' });
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('rescales to a new amount', async () => {
+      await open({ kind: 'entry', entry: entry() });
+      expect(amountField().props.value).toBe('200');
+      await fireEvent.changeText(amountField(), '100');
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      expect(mockUpdate).toHaveBeenCalledWith('e-1', { grams: 100, ...scale(RICE, 100) });
+    });
+
+    // Its own food deleted, an entry still rescales from what it logged.
+    it('rescales from its own snapshot once the food behind it is gone', async () => {
+      await open({ kind: 'entry', entry: entry({ foodId: 'deleted-own', name: 'Licuado' }) });
+      expect(screen.queryByRole('button', { name: 'Grams' })).toBeNull();
+      await fireEvent.changeText(amountField(), '400');
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      expect(mockUpdate).toHaveBeenCalledWith(
+        'e-1',
+        expect.objectContaining({ grams: 400, kcal: 520 }),
+      );
+    });
+
+    it('shows a quick add as typed: no amount, and no fiber nobody asked for', async () => {
+      await open({
+        kind: 'entry',
+        entry: entry({
+          foodId: null,
+          name: 'Tacos',
+          grams: null,
+          kcal: 650,
+          proteinG: 30,
+          carbsG: 60,
+          fatG: 30,
+          fiberG: 0,
+        }),
+      });
+      expect(screen.queryByLabelText('Amount')).toBeNull();
+      expect(screen.getByText(/A quick add has no weight/)).toBeTruthy();
+      expect(screen.getByText('This entry')).toBeTruthy();
+      expect(screen.getByText('—')).toBeTruthy();
+      expect(screen.queryByText('Is this information accurate?')).toBeNull();
+    });
+  });
+});

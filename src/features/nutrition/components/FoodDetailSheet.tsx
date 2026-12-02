@@ -1,0 +1,325 @@
+import type { Href } from 'expo-router';
+import { useState } from 'react';
+import { useWatch } from 'react-hook-form';
+import { Text, View } from 'react-native';
+
+import { ControlledInput, useOpenKey, useSaveForm } from '@/components/form';
+import {
+  Button,
+  ChipRow,
+  HoldButton,
+  SectionLabel,
+  SegmentedControl,
+  SHEET_GUTTER,
+  Sheet,
+  SheetForm,
+  TextLink,
+} from '@/components/ui';
+import type { FoodLog, Meal } from '@/db/schema';
+import { useLiveQuery } from '@/db/useLiveQuery';
+import { useI18n, useT } from '@/i18n';
+import { announce } from '@/lib/announce';
+import { parseDecimal, trimFloat } from '@/lib/numbers';
+
+import { MEALS, scale, type Totals } from '../diary';
+import { entryBasis, gramsFor, knownFiber, type AmountUnit } from '../food-log';
+import { customFoodQuery, deleteEntry, updateEntry } from '../food-log.repo';
+import { entryLabel, fromCatalog, fromCustom, type Food } from '../foods';
+import { FOODS } from '../foods.data';
+import { usePhaseTargets } from '../useDiary';
+import { MacroStats } from './MacroStats';
+import { NutritionLabel } from './NutritionLabel';
+import { QuickAddSheet } from './QuickAddSheet';
+
+/** What the detail shows: a food about to be logged, or an entry already in the diary. */
+export type DetailTarget =
+  { kind: 'food'; food: Food; grams: number } | { kind: 'entry'; entry: FoodLog };
+
+type Props = {
+  userId: string;
+  /** Null closes the sheet. */
+  target: DetailTarget | null;
+  /** The meal a food is logged to (the picker's); an entry carries its own. */
+  meal: Meal;
+  onClose: () => void;
+  /** A food's Add: the host writes it, then closes. */
+  onLog?: (food: Food, grams: number) => void;
+  /** Off to another screen (editing a food): the host closes its sheets first. */
+  onLeave: (href: Href) => void;
+};
+
+type Draft = { amount: string; unit: AmountUnit; meal: Meal };
+
+/**
+ * One food, or one logged entry, the way a food diary opens it: its name, the amount (in
+ * servings or grams) and Save, its calories and macros as shares of the day's targets, and its
+ * nutrition label. An entry can change its amount and its meal, or go (held); a quick add keeps
+ * the numbers it was typed with, which its own sheet edits. A food's label is edited where it
+ * lives: the lifter's own food on its form, a catalogue food only as a copy — the USDA rows stay
+ * as published. A full-height sheet, so over the add sheet the search stays where it was.
+ */
+export const FoodDetailSheet = ({ target, onClose, ...props }: Props) => {
+  const openKey = useOpenKey(target != null);
+  // The last target stays drawn while the close plays.
+  const [shown, setShown] = useState(target);
+  if (target && target !== shown) setShown(target);
+  return (
+    <Sheet visible={target != null} onClose={onClose} snapPoints={['100%']}>
+      {shown ? <DetailForm key={openKey} target={shown} onClose={onClose} {...props} /> : null}
+    </Sheet>
+  );
+};
+
+const DetailForm = ({
+  userId,
+  target,
+  meal: hostMeal,
+  onClose,
+  onLog,
+  onLeave,
+}: Omit<Props, 'target'> & { target: DetailTarget }) => {
+  const t = useT();
+  const { locale } = useI18n();
+  const targets = usePhaseTargets(userId);
+  const [editingNumbers, setEditingNumbers] = useState(false);
+
+  const entry = target.kind === 'entry' ? target.entry : null;
+  const foodId = target.kind === 'food' ? target.food.id : (entry?.foodId ?? null);
+  // The food behind it, read live so an edited own food shows its new label.
+  const { data: own } = useLiveQuery(customFoodQuery(userId, foodId ?? ''), [userId, foodId]);
+  const catalog = foodId ? (FOODS.find((f) => f.id === foodId) ?? null) : null;
+  const food: Food | null =
+    target.kind === 'food'
+      ? target.food
+      : catalog
+        ? fromCatalog(catalog, locale)
+        : own[0]
+          ? fromCustom(own[0])
+          : null;
+  // A quick add (no weight) keeps the numbers it was typed with: nothing to scale.
+  const weighed = target.kind === 'food' || entry?.grams != null;
+  const basis =
+    target.kind === 'food' ? target.food : entry && weighed ? entryBasis(entry, food) : null;
+  const servingG = food && food.servingG > 0 ? food.servingG : null;
+  const startGrams = target.kind === 'food' ? target.grams : (entry?.grams ?? null);
+  const startUnit: AmountUnit = servingG != null && startGrams === servingG ? 'serving' : 'g';
+
+  const toGrams = (v: Draft): number | null =>
+    gramsFor(parseDecimal(v.amount), v.unit, servingG ?? 100);
+
+  const form = useSaveForm<Draft>({
+    kind: target.kind === 'food' ? 'create' : 'edit',
+    defaultValues: {
+      amount: startGrams == null ? '' : startUnit === 'serving' ? '1' : String(startGrams),
+      unit: startUnit,
+      meal: entry ? entry.meal : hostMeal,
+    },
+    // An amount is its grams: "1 serving" and "158 g" are the same entry.
+    normalize: (v) => {
+      const grams = toGrams(v);
+      return { amount: grams == null ? v.amount.trim() : String(grams), unit: 'g', meal: v.meal };
+    },
+    onSave: (v) => {
+      const grams = basis ? parseDecimal(v.amount) : null;
+      if (target.kind === 'food') {
+        if (grams == null || !onLog) return false;
+        onLog(target.food, grams);
+        return;
+      }
+      if (!entry) return false;
+      const patch: Parameters<typeof updateEntry>[1] = {};
+      if (v.meal !== entry.meal) patch.meal = v.meal;
+      if (basis && grams != null && grams !== entry.grams) {
+        Object.assign(patch, { grams }, scale(basis, grams));
+      }
+      updateEntry(entry.id, patch);
+      announce(t('foodLog.saved'));
+      onClose();
+    },
+  });
+
+  const [amount, unit, meal] = useWatch({
+    control: form.control,
+    name: ['amount', 'unit', 'meal'],
+  });
+  const grams = basis ? toGrams({ amount, unit, meal }) : null;
+  // An entry at its logged amount reads its own snapshot: what was eaten stays as logged.
+  const unchanged = entry != null && grams === entry.grams;
+  const totals: Totals | null =
+    entry && (unchanged || !basis) ? entry : basis && grams != null ? scale(basis, grams) : null;
+  const fiber = entry && (unchanged || !basis) ? knownFiber(entry) : (totals?.fiberG ?? null);
+
+  const switchUnit = (next: AmountUnit) => {
+    if (next === unit || servingG == null) return;
+    const g = toGrams({ amount, unit, meal });
+    form.setValue('unit', next, { shouldDirty: true });
+    if (g != null) {
+      form.setValue('amount', String(next === 'serving' ? trimFloat(g / servingG, 2) : g), {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+  };
+
+  const title = entry ? entryLabel(entry, FOODS, locale) : (food?.name ?? '');
+  const source = catalog
+    ? t(`food.category.${catalog.category}`)
+    : food?.source === 'custom'
+      ? t('foodLog.myFood')
+      : entry && !weighed
+        ? t('diary.quickAdd')
+        : null;
+  const mealName = t(`diary.meal.${target.kind === 'food' ? hostMeal : meal}`);
+
+  return (
+    <>
+      <SheetForm>
+        {source ? <Text className="text-sm text-ink-400">{source}</Text> : null}
+        <Text className="mt-0.5 text-2xl font-sans-bold text-ink-50">{title}</Text>
+
+        {basis ? (
+          <View className="mt-5">
+            <View className="flex-row items-start gap-3">
+              <View className="flex-1">
+                <ControlledInput
+                  control={form.control}
+                  name="amount"
+                  rules={{
+                    validate: (v, all) =>
+                      gramsFor(parseDecimal(v), all.unit, servingG ?? 100) != null,
+                  }}
+                  label={t('foodLog.amount')}
+                  keyboardType="decimal-pad"
+                  maxLength={7}
+                  selectTextOnFocus
+                />
+              </View>
+              {servingG != null ? (
+                <View className="flex-[1.4]">
+                  <SegmentedControl
+                    label={t('foodLog.countIn')}
+                    segments={[
+                      { value: 'serving', label: t('foodLog.unitServing', { g: servingG }) },
+                      { value: 'g', label: t('foodLog.unitGrams') },
+                    ]}
+                    value={unit}
+                    onChange={switchUnit}
+                  />
+                </View>
+              ) : null}
+            </View>
+            <Text className="mt-1.5 text-sm leading-5 text-ink-400">{t('diary.rawHint')}</Text>
+          </View>
+        ) : (
+          <View className="mt-4">
+            <Text className="text-sm leading-5 text-ink-300">{t('foodLog.quickAddNote')}</Text>
+            <View className="mt-3">
+              <Button
+                label={t('foodLog.editNumbers')}
+                variant="secondary"
+                onPress={() => setEditingNumbers(true)}
+              />
+            </View>
+          </View>
+        )}
+
+        {entry ? (
+          <View className="mt-4">
+            <Text className="mb-1.5 font-mono-medium text-xs uppercase tracking-wider text-ink-300">
+              {t('foodLog.meal')}
+            </Text>
+            <ChipRow
+              items={MEALS.map((m) => ({ value: m, label: t(`diary.meal.${m}`) }))}
+              value={meal}
+              onChange={(m) => form.setValue('meal', m, { shouldDirty: true })}
+              bleed={SHEET_GUTTER}
+              accessibilityLabel={t('foodLog.meal')}
+            />
+          </View>
+        ) : null}
+
+        <View className="mt-5">
+          <Button
+            label={target.kind === 'food' ? t('diary.addTo', { meal: mealName }) : t('editor.save')}
+            variant="brand"
+            size="lg"
+            fullWidth
+            disabled={!form.canSave}
+            onPress={() => form.submit()}
+          />
+        </View>
+
+        <MacroStats className="mt-6" macros={totals} targets={targets} />
+
+        <SectionLabel label={t('foodLog.nutrition')} hint={t('foodLog.nutritionHint')} />
+        {totals ? (
+          <NutritionLabel
+            grams={basis ? grams : null}
+            totals={totals}
+            fiber={fiber}
+            per100={basis}
+          />
+        ) : null}
+
+        {food ? (
+          <View className="mt-6">
+            <Text className="text-sm font-sans-semibold text-ink-100">{t('foodLog.accurate')}</Text>
+            <Text className="mb-2 mt-0.5 text-sm leading-5 text-ink-400">
+              {food.source === 'custom' ? t('foodLog.accurateMine') : t('foodLog.accurateCatalog')}
+            </Text>
+            <TextLink
+              label={food.source === 'custom' ? t('foodLog.editFood') : t('foodLog.copyFood')}
+              onPress={() =>
+                onLeave(
+                  food.source === 'custom'
+                    ? { pathname: '/food/new', params: { id: food.id } }
+                    : { pathname: '/food/new', params: { from: food.id } },
+                )
+              }
+            />
+          </View>
+        ) : null}
+
+        {entry ? (
+          <View className="mt-6">
+            <HoldButton
+              label={t('foodLog.removeEntry')}
+              onComplete={() => {
+                deleteEntry(entry.id);
+                announce(t('foodLog.removed'));
+                onClose();
+              }}
+            />
+          </View>
+        ) : null}
+
+        {catalog ? (
+          <Text className="mt-6 text-center text-xs leading-4 text-ink-500">
+            {t('diary.dataCredit')}
+          </Text>
+        ) : null}
+      </SheetForm>
+
+      {/* Beside the form, not in its scroll: a sheet over this one (`DayDetailSheet`'s share). */}
+      {entry && !weighed ? (
+        <QuickAddSheet
+          visible={editingNumbers}
+          onClose={() => setEditingNumbers(false)}
+          initial={entry}
+          onConfirm={(name, typed) => {
+            updateEntry(entry.id, {
+              name,
+              kcal: typed.kcal,
+              proteinG: typed.proteinG,
+              carbsG: typed.carbsG,
+              fatG: typed.fatG,
+            });
+            announce(t('foodLog.saved'));
+            setEditingNumbers(false);
+            onClose();
+          }}
+        />
+      ) : null}
+    </>
+  );
+};

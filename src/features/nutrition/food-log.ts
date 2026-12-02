@@ -1,0 +1,105 @@
+import type { FoodLog } from '@/db/schema';
+import type { TFunction } from '@/i18n';
+
+import type { Per100 } from './foods';
+
+/**
+ * The pure half of logging a food — what the add sheet's rows and the food detail write and
+ * compute. The writes are `food-log.repo.ts`.
+ */
+
+/**
+ * A name as a row shows it: the food, and its variant in parentheses. The catalogue writes the
+ * variant after the first comma ("White rice, raw", "Atún, enlatado en agua"); a name without one
+ * stays whole.
+ */
+export const foodTitle = (name: string): { name: string; variant: string | null } => {
+  const at = name.indexOf(',');
+  const head = at > 0 ? name.slice(0, at).trim() : '';
+  const tail = at > 0 ? name.slice(at + 1).trim() : '';
+  return head && tail ? { name: head, variant: tail } : { name, variant: null };
+};
+
+/** An amount a row offers: the food's own serving ("1 serving (158 g)") or plain grams. */
+export type Serving = { grams: number; named: boolean };
+
+const tenth = (n: number): number => Math.round(n * 10) / 10;
+
+/**
+ * The amounts a row cycles through, the first being its default: what was logged last time (the
+ * History tab), the food's serving, and 100 g — each amount once, named as the food's serving
+ * when it is one. A serving of exactly 100 g is just "100 g".
+ */
+export const servingsFor = (servingG: number, lastGrams?: number | null): Serving[] => {
+  const named = servingG > 0 && servingG !== 100 ? tenth(servingG) : null;
+  const out: Serving[] = [];
+  for (const raw of [lastGrams ?? null, servingG, 100]) {
+    if (raw == null || !Number.isFinite(raw) || raw <= 0) continue;
+    const grams = tenth(raw);
+    if (out.some((s) => s.grams === grams)) continue;
+    out.push({ grams, named: grams === named });
+  }
+  return out;
+};
+
+export const servingText = (serving: Serving, t: TFunction): string =>
+  serving.named
+    ? t('foodLog.oneServing', { g: serving.grams })
+    : t('foodLog.gramsAmount', { g: serving.grams });
+
+/**
+ * A value's share of its daily target as a whole percent ("443 kcal (18%)"), or null with no
+ * target to measure against — then nothing is shown, never a made-up 0 %.
+ */
+export const targetShare = (value: number, target: number | null | undefined): number | null =>
+  target != null && target > 0 && Number.isFinite(value)
+    ? Math.round((Math.max(0, value) / target) * 100)
+    : null;
+
+/** How the detail's amount is counted: servings of the food, or grams. */
+export type AmountUnit = 'serving' | 'g';
+
+/** The grams an amount means, to a tenth; null for an amount that is not one. */
+export const gramsFor = (
+  amount: number | null,
+  unit: AmountUnit,
+  servingG: number,
+): number | null => {
+  if (amount == null || !Number.isFinite(amount) || amount <= 0) return null;
+  const grams = tenth(unit === 'serving' ? amount * servingG : amount);
+  return grams > 0 ? grams : null;
+};
+
+/** Energy as a label prints it beside the calories: kJ, 4.184 to the kcal. */
+export const kilojoules = (kcal: number): number => Math.round(kcal * 4.184);
+
+type Snapshot = Pick<
+  FoodLog,
+  'foodId' | 'grams' | 'kcal' | 'proteinG' | 'carbsG' | 'fatG' | 'fiberG'
+>;
+
+/**
+ * What 100 g of a LOGGED entry holds, to change its amount: the food behind it while it is known
+ * (the catalogue, the lifter's own food), else the entry's own snapshot divided out — a deleted
+ * own food or an imported row still rescales. Null for a quick add: it has no weight to scale.
+ */
+export const entryBasis = (entry: Snapshot, food: Per100 | null): Per100 | null => {
+  if (food) return food;
+  if (entry.grams == null || entry.grams <= 0) return null;
+  const k = 100 / entry.grams;
+  return {
+    kcal: entry.kcal * k,
+    proteinG: entry.proteinG * k,
+    carbsG: entry.carbsG * k,
+    fatG: entry.fatG * k,
+    fiberG: entry.fiberG * k,
+  };
+};
+
+/**
+ * An entry's fiber, or null when nobody ever said it: a quick add never asks for fiber and an
+ * imported row may leave it out, both storing 0 — shown as "—", never as a measured zero. A food
+ * behind the entry means the 0 is the food's own.
+ */
+export const knownFiber = (entry: Pick<FoodLog, 'foodId' | 'fiberG'>): number | null =>
+  entry.foodId == null && entry.fiberG === 0 ? null : entry.fiberG;

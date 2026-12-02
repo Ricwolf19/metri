@@ -1,0 +1,120 @@
+import type { Href } from 'expo-router';
+import { useState } from 'react';
+
+import { CutleryIcon, EditIcon, ZapIcon } from '@/components/icons';
+import type { Meal } from '@/db/schema';
+import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
+import { haptic } from '@/lib/haptics';
+
+import { scale } from '../diary';
+import { addEntry } from '../food-log.repo';
+import type { Food } from '../foods';
+import { usePhaseTargets } from '../useDiary';
+import { FoodDetailSheet, type DetailTarget } from './FoodDetailSheet';
+import { FoodPicker, type QuickAction } from './FoodPicker';
+import { QuickAddSheet } from './QuickAddSheet';
+
+type Props = {
+  userId: string;
+  /** The diary day an entry goes to. */
+  date: string;
+  /** The meal it starts on (the + that opened it); the picker's header switches it. */
+  initialMeal: Meal;
+  /** In the add sheet (`AddFoodSheet`), as its body; else on the `/food/add` screen. */
+  inSheet?: boolean;
+  /** Logged from the detail or a quick add: the sheet closes, the screen goes back. */
+  onDone: () => void;
+  /** Off to another screen (a new food, the meal ideas, a food's own form): the host closes first. */
+  onLeave: (href: Href) => void;
+};
+
+/**
+ * Adding food to a meal, wherever it is opened: the picker, the food's detail over it, and the
+ * quick add. Shared by the add sheet over the Nutrition tab and the `/food/add` screen (Home's
+ * meal buttons, the "Log food" app-icon shortcut), so both log the same way. A row's + logs and
+ * stays — several foods to one meal in a row — while the detail's Add and a quick add are done.
+ */
+export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave }: Props) => {
+  const t = useT();
+  const targets = usePhaseTargets(userId);
+  const [meal, setMeal] = useState(initialMeal);
+  const [detail, setDetail] = useState<DetailTarget | null>(null);
+  const [quick, setQuick] = useState(false);
+  const mealName = t(`diary.meal.${meal}`);
+
+  const log = (food: Food, grams: number) => {
+    addEntry(userId, {
+      date,
+      meal,
+      foodId: food.id,
+      name: food.name,
+      grams,
+      ...scale(food, grams),
+    });
+    haptic('confirm');
+    // Behind the sheet: the diary that would show it is out of sight.
+    announce(t('foodLog.addedTo', { meal: mealName }));
+  };
+
+  // Sheets over this one close with it, rather than vanish when it is gone.
+  const finish = () => {
+    setDetail(null);
+    setQuick(false);
+    onDone();
+  };
+  const leave = (href: Href) => {
+    setDetail(null);
+    setQuick(false);
+    onLeave(href);
+  };
+
+  // The tiles over the list. A barcode scan joins here as one more action, once a food lookup
+  // exists — an online one only as a disclosed opt-in (`features/nutrition/AGENTS.md`).
+  const actions: QuickAction[] = [
+    { key: 'quick', label: t('diary.quickAdd'), Icon: ZapIcon, onPress: () => setQuick(true) },
+    { key: 'new', label: t('diary.newFood'), Icon: EditIcon, onPress: () => leave('/food/new') },
+    {
+      key: 'ideas',
+      label: t('foodLog.ideas'),
+      Icon: CutleryIcon,
+      onPress: () => leave('/food/ideas'),
+    },
+  ];
+
+  return (
+    <>
+      <FoodPicker
+        userId={userId}
+        date={date}
+        meal={meal}
+        onMealChange={setMeal}
+        targetKcal={targets?.kcal ?? null}
+        actions={actions}
+        onOpen={(food, grams) => setDetail({ kind: 'food', food, grams })}
+        onLog={log}
+        inSheet={inSheet}
+      />
+      <FoodDetailSheet
+        userId={userId}
+        target={detail}
+        meal={meal}
+        onClose={() => setDetail(null)}
+        onLog={(food, grams) => {
+          log(food, grams);
+          finish();
+        }}
+        onLeave={leave}
+      />
+      <QuickAddSheet
+        visible={quick}
+        onClose={() => setQuick(false)}
+        onConfirm={(name, totals) => {
+          addEntry(userId, { date, meal, foodId: null, name, grams: null, ...totals });
+          announce(t('foodLog.addedTo', { meal: mealName }));
+          finish();
+        }}
+      />
+    </>
+  );
+};

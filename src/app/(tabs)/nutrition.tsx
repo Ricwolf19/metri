@@ -96,7 +96,8 @@ const Nutrition = () => {
               key={meal}
               meal={meal}
               entries={diary.meals[meal]}
-              onAdd={() => router.push({ pathname: '/food/add', params: { meal, date } })}
+              userId={user.id}
+              date={date}
             />
           ))}
           <Button
