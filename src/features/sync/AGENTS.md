@@ -20,7 +20,10 @@ table follows. This file holds the engine's.
 > `classifySyncFailure` says `paused`, the loop stops quietly, nothing reports. Don't delete or
 > comment out the engine: it stays compiled and tested (`engine.test.ts` runs it with the switch
 > off), and flipping the flag resumes it. Recorded deletions keep queueing in `sync_deletions`
-> meanwhile.
+> meanwhile. Resuming is a step in BOTH repos, web first: metri.info's `docs/sync.md` ("Before
+> sync resumes") turns its `SYNC_PAUSED` off and sets `SYNC_RESUMED_ON` the same day — its
+> tombstone purge stays held for 90 days after that date, since no device pulled during the
+> pause — and adds `water_logs` to its `SYNC_TABLES`; only then does this app's flag flip.
 
 Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it. Non-negotiables:
 
