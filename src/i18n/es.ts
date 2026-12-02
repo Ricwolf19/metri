@@ -2503,6 +2503,8 @@ export const es: Record<TranslationKey, string> = {
   'labelScan.fromServing':
     'Esta tabla cuenta por porción: metri lo calculó por 100 g con su porción de {grams} g.',
   'labelScan.perMl': 'Esta tabla cuenta por 100 ml: metri toma cada mililitro como un gramo.',
+  'labelScan.assumed100':
+    'La foto no muestra «por 100 g»: revisa que estos valores sean por 100 g.',
   'labelScan.nothing':
     'No se encontró una tabla nutrimental en esa foto. Intenta de nuevo más cerca, de frente y con buena luz, o escribe los números.',
   'labelScan.failed': 'No se pudo leer la foto. Intenta de nuevo.',

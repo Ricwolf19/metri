@@ -123,7 +123,7 @@ export const LabelScan = ({ onRead }: { onRead: (reading: LabelReading) => void 
     const filled = (Object.keys(FIELD_NAME) as Field[]).filter((f) => fields[f] !== undefined);
     const missing = NUTRIENT_FIELDS.filter((f) => fields[f] === undefined);
     return (
-      // The dot is the legend of the tag each filled field carries (`PrefillTag`).
+      // The dot is the legend of the tag each filled field carries (`SourceTag`).
       <View className="flex-row items-start gap-2 rounded-field border border-info/25 bg-info/5 p-3">
         <View className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-info" />
         <View className="flex-1 gap-1">
@@ -137,6 +137,9 @@ export const LabelScan = ({ onRead }: { onRead: (reading: LabelReading) => void 
             </Text>
           ) : null}
           {reading.perMl ? <Text className={HINT_TEXT}>{t('labelScan.perMl')}</Text> : null}
+          {reading.basisAssumed ? (
+            <Text className={HINT_TEXT}>{t('labelScan.assumed100')}</Text>
+          ) : null}
         </View>
       </View>
     );

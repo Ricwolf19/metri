@@ -310,6 +310,27 @@ describe('readLabel — Mexican NOM-051 tables', () => {
     expect(r.fromServing).toBe(true);
   });
 
+  // One heading read over the RIGHT of two columns: the per-serving numbers on its left used to
+  // fill the form as if they were per 100 g.
+  it('places every number under a lone heading by position, not by order', () => {
+    const rows: [string, number][][] = [
+      [['Por 100 g', 700]],
+      [
+        ['Contenido energético', 40],
+        ['141 kcal', 520],
+        ['470 kcal', 720],
+      ],
+      [
+        ['Proteínas', 40],
+        ['2.0 g', 520],
+        ['6.8 g', 720],
+      ],
+    ];
+    const r = readLabel(photo(rows));
+    expect(r.values).toEqual({ kcal: 470, protein: 6.8 });
+    expect(r.basisAssumed).toBe(false);
+  });
+
   it('takes "Porción: 30 g" alone on its row as the serving, not as a column', () => {
     const r = readLabel(
       text(`
@@ -347,6 +368,23 @@ describe('readLabel — Mexican NOM-051 tables', () => {
       `),
     );
     expect(r.values).toEqual({ kcal: 390, protein: 12.5, fat: 8, carbs: 64 });
+    // The numbers themselves told the basis.
+    expect(r.basisAssumed).toBe(false);
+  });
+
+  // A photo that cut the heading off: one column read as per 100 g, and the scan must say so.
+  it('says when it took a lone column as per 100 g with no heading to tell it', () => {
+    const r = readLabel(
+      text(`
+        Contenido energético 141 kcal
+        Proteínas 2.0 g
+      `),
+    );
+    expect(r.values).toEqual({ kcal: 141, protein: 2 });
+    expect(r.basisAssumed).toBe(true);
+    // A heading read, it is no assumption.
+    const headed = readLabel(text('Por 100 g\nContenido energético 141 kcal\nProteínas 2.0 g'));
+    expect(headed.basisAssumed).toBe(false);
   });
 
   it('reads the numbers wrapped onto the line under a name', () => {
@@ -395,7 +433,14 @@ describe('readLabel — Mexican NOM-051 tables', () => {
 
   it('finds nothing in a photo without a table', () => {
     const r = readLabel(text('Hecho en México\nConsérvese en refrigeración\nLote 2026-11'));
-    expect(r).toEqual({ values: {}, found: [], servingG: null, fromServing: false, perMl: false });
+    expect(r).toEqual({
+      values: {},
+      found: [],
+      servingG: null,
+      fromServing: false,
+      perMl: false,
+      basisAssumed: false,
+    });
     expect(readLabel([])).toEqual(r);
   });
 });

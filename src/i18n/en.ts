@@ -2463,6 +2463,7 @@ export const en = {
   'labelScan.fromServing':
     'This table counts per serving: metri worked it out per 100 g from its {grams} g serving.',
   'labelScan.perMl': 'This table counts per 100 ml: metri takes each millilitre as a gram.',
+  'labelScan.assumed100': 'The photo shows no “per 100 g” heading: check these are per 100 g.',
   'labelScan.nothing':
     'No nutrition table found in that photo. Try again closer, straight on and in good light, or type the numbers.',
   'labelScan.failed': "The photo couldn't be read. Try again.",

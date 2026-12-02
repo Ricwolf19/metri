@@ -46,6 +46,12 @@ export type LabelReading = {
   fromServing: boolean;
   /** The table counts per 100 ml (a drink): metri reads its ml as grams. */
   perMl: boolean;
+  /**
+   * No column heading was read and nothing else told the basis: the numbers were TAKEN as per
+   * 100 g (a lone column of them, most likely a per-serving one on a photo that cut its heading).
+   * The scan says so, so the lifter checks them before saving.
+   */
+  basisAssumed: boolean;
 };
 
 /** Past these per 100 g a reading is a misread (pure fat is 900 kcal, table salt ~39 g sodium). */
@@ -341,11 +347,11 @@ const COLUMN_OF: Partial<Record<Kind, ColumnKind>> = {
 
 /**
  * One number per column. With word positions a number belongs to the column whose heading sits
- * nearest above it; without them, in order — but only when every column has its number, since
+ * nearest above it — one heading read over the RIGHT of two columns takes the right-hand number,
+ * never the first; without them, in order — but only when every column has its number, since
  * one number under two headings could belong to either.
  */
 const perColumn = (tokens: Token[], columns: Column[]): (Token | undefined)[] => {
-  if (columns.length === 1) return [tokens[0]];
   const placed = tokens.every((t) => t.cx != null) && columns.every((c) => c.cx != null);
   if (placed) {
     const best: { token: Token; distance: number }[] = [];
@@ -360,6 +366,7 @@ const perColumn = (tokens: Token[], columns: Column[]): (Token | undefined)[] =>
     }
     return columns.map((_, i) => best[i]?.token);
   }
+  if (columns.length === 1) return [tokens[0]];
   return tokens.length >= columns.length
     ? columns.map((_, i) => tokens[i])
     : columns.map(() => undefined);
@@ -531,6 +538,8 @@ export const readLabel = (input: OcrLine[]): LabelReading => {
   // A heading misread (or the two swapped) is corrected by the numbers themselves.
   let at100 = columns.findIndex((c) => c.kind === 'per100');
   let atServing = columns.findIndex((c) => c.kind === 'serving');
+  // Whether the numbers themselves told the columns apart (a per-serving one that fits).
+  let told = false;
   if (serving != null && at100 >= 0 && atServing >= 0) {
     let agree = 0;
     let swapped = 0;
@@ -542,10 +551,12 @@ export const readLabel = (input: OcrLine[]): LabelReading => {
       if (fits(a, b, serving)) swapped++;
     }
     if (swapped > agree) [at100, atServing] = [atServing, at100];
+    told = agree + swapped > 0;
   }
 
   const values: LabelReading['values'] = {};
   let fromServing = false;
+  let fromPer100 = false;
   for (const n of LABEL_NUTRIENTS) {
     const cols = raw.get(n);
     if (!cols) continue;
@@ -561,6 +572,7 @@ export const readLabel = (input: OcrLine[]): LabelReading => {
     if (value == null || !(value >= 0) || value > LIMIT[n]) continue;
     values[n] = round(n, value, derived);
     if (derived) fromServing = true;
+    else fromPer100 = true;
   }
 
   const found = LABEL_NUTRIENTS.filter((n) => values[n] !== undefined);
@@ -570,6 +582,7 @@ export const readLabel = (input: OcrLine[]): LabelReading => {
     servingG: serving,
     fromServing,
     perMl: per100Ml || (at100 < 0 && servingMl),
+    basisAssumed: !headings.length && !usLike && !told && fromPer100,
   };
 };
 

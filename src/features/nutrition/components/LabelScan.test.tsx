@@ -86,6 +86,20 @@ describe('LabelScan', () => {
       screen.getByText('Not found in the photo: fiber. Type them from the label.'),
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Scan again' })).toBeTruthy();
+    // Its heading was read: the basis is the label's, not a guess.
+    expect(screen.queryByText(/shows no “per 100 g” heading/)).toBeNull();
+  });
+
+  // A photo that cut off the heading: a lone column was taken as per 100 g, never silently.
+  it('says when it took the numbers as per 100 g with no heading to tell it', async () => {
+    mockPick.mockResolvedValue('file:///cache/ImagePicker/label.jpeg');
+    mockRead.mockResolvedValue(
+      readLabel([{ text: 'Contenido energético 141 kcal' }, { text: 'Proteínas 2.0 g' }]),
+    );
+    await renderWithProviders(<LabelScan onRead={onRead} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Choose a photo' }));
+
+    await screen.findByText('The photo shows no “per 100 g” heading: check these are per 100 g.');
   });
 
   it('takes the photo with the camera', async () => {
