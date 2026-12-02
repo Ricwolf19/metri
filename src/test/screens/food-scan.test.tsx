@@ -46,6 +46,12 @@ jest.mock('expo-camera', () => {
 jest.mock('@/features/app-lock/lock', () => ({ keepUnlockedWhile: () => Promise.resolve() }));
 jest.mock('@/features/auth/auth-context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
+// The detail's star and its recipe link read tables this test does not hold.
+jest.mock('@/features/nutrition/favorites.repo', () => ({
+  favoriteQuery: () => 'star',
+  setFavorite: () => {},
+}));
+jest.mock('@/features/nutrition/recipes.repo', () => ({ recipeForFoodQuery: () => 'recipeFor' }));
 // The lifter's own food carrying the scanned code, if any: read live, and once on the scan.
 let mockOwn: { food: CustomFood }[] = [];
 const mockOwnQuery = { all: () => mockOwn };

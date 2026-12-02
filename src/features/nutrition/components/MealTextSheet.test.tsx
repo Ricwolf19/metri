@@ -45,6 +45,12 @@ jest.mock('@/db/useLiveQuery', () => ({
   useLiveQuery: (query: string) => ({ data: query === 'goal' ? mockGoal : [] }),
 }));
 jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
+// The detail's star and its recipe link read tables this test does not hold.
+jest.mock('@/features/nutrition/favorites.repo', () => ({
+  favoriteQuery: () => 'star',
+  setFavorite: () => {},
+}));
+jest.mock('@/features/nutrition/recipes.repo', () => ({ recipeForFoodQuery: () => 'recipeFor' }));
 jest.mock('@/features/body/body-goals.repo', () => ({ activeGoalQuery: () => 'goal' }));
 const mockAddMeal = jest.fn();
 jest.mock('../food-log.repo', () => ({
