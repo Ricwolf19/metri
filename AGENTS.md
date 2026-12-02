@@ -449,7 +449,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   reads and what every kept run stores: `calculation_history` inputs and the profile's BMR/TDEE
   snapshot stay metric, so the water target and the prefill read them as before — and converts
   at the field (`shownValue` / `metricValue`, to the cent) and at the result (`weightIn`). A
-  switch while one is open only rewrites the fields (`valuesIn`, derived in render): nothing
+  fact seeds an lb or inch field AS STORED, never back from the field's cent (`seedOf`): that
+  round trip read a check-in's tape 0.1 % off its own estimate (C1). A switch while one is open only rewrites the fields (`valuesIn`, derived in render): nothing
   re-seeds, and a value past the new unit's range is held at its end without being lost. Kept
   results are kcal, % and litres, which no setting writes: water stays in L and ml (the water
   card logs ml; no setting names a volume), macros in grams. A result that echoes the typed
