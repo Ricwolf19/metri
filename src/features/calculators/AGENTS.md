@@ -1,0 +1,36 @@
+# Calculators (`src/features/calculators/`)
+
+Read with the root `AGENTS.md` ("Two units" names the two settings) and
+`src/components/AGENTS.md` (`RangeField`).
+
+- **The calculators follow both** (owner's call, 2026-12-01: they were the last screens still kg-only beside a
+  lifter's own lb setting): a body weight, a height or a tape (the field's `measure`,
+  `calculators/measures.ts`) in the app-wide unit — kg with cm, lb with inches, the check-in's
+  pairing (`lengthUnitFor`) — and a load on the bar (1RM, the plates' target and bar, the DOTS
+  total) in the gym's. DOTS splits on purpose: the lifter in the scale's unit, the total in the
+  bar's; the score has none. The plate rack reads the gym's unit until the lifter picks one
+  (`gymUnit`). A calculator HOLDS kg and cm — what the maths (metri.info's, 1:1, never touched)
+  reads and what every kept run stores: `calculation_history` inputs and the profile's BMR/TDEE
+  snapshot stay metric, so the water target and the prefill read them as before — and converts
+  at the field (`shownValue` / `metricValue`, to the cent) and at the result (`weightIn`). A
+  fact seeds an lb or inch field AS STORED, never back from the field's cent (`seedOf`): that
+  round trip read a check-in's tape 0.1 % off its own estimate (C1). A switch while one is open only rewrites the fields (`valuesIn`, derived in render): nothing
+  re-seeds, and a value past the new unit's range is held at its end without being lost. Kept
+  results are kcal, % and litres, which no setting writes: water stays in L and ml (the water
+  card logs ml; no setting names a volume), macros in grams. A result that echoes the typed
+  numbers is read in their unit — Epley and Brzycki run on the load as lifted (through kg's
+  tenth, 225 lb × 5 read 262.6), what is left to lose is the two weights' difference. The
+  lb ↔ kg converter follows neither: its direction names the unit.
+- **`RangeField`** (`src/components/AGENTS.md`). Every calculator number field is one, so its `min` and `max` are required; a range
+  ends where its model still reads (the macros body fat stops at 59.5: at 60 `macroTargets` reads
+  body fat as unknown, and the slider's end put protein back on bodyweight). Under it the
+  calculator draws the web's `presets` (a `ChipRow`) and `hint` (a line, plus a link to the
+  calculator that finds the value or a one-tap switch of a sibling field). The calculators carry
+  metri.info's seventeen ids, fields, ranges, steps, quick values, hints and notes
+  (`parity.test.ts`), and `CALC_DOC` is the first guide of the web's `CALC_GUIDES`. Those are
+  the METRIC scales; a measured field also carries its lb / inch one (`measure.imperial`, "Two
+  units"), a range that makes sense in that unit and never the kg numbers relabelled: a body
+  weight 55–770 lb by the pound, a height by the half inch, a tape by the quarter inch, a pound
+  rack by 5 lb with 135 / 225 / 315 among its chips and the load sheet's lb bars
+  (`barsFor`) as the bar's. `measures.test.ts` puts every default and chip of both on its
+  slider's grid.
