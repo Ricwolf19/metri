@@ -234,6 +234,61 @@ describe('food log repo', () => {
     expect(recent.map((r) => r.foodId).sort()).toEqual(['banana', 'egg-whole']);
   });
 
+  it('changes an entry in place and stamps it for sync', () => {
+    const row = repo.addEntry(U, entry());
+    db.update(foodLogs)
+      .set({ updatedAt: new Date(1_000) })
+      .where(eq(foodLogs.id, row.id))
+      .run();
+
+    repo.updateEntry(row.id, { meal: 'dinner', grams: 160, ...scale(RICE, 160) });
+
+    const [after] = repo.dayEntriesQuery(U, '2026-09-20').all();
+    expect(after).toMatchObject({ id: row.id, meal: 'dinner', grams: 160, kcal: 584 });
+    expect(after.createdAt).toEqual(row.createdAt);
+    expect(after.updatedAt.getTime()).toBeGreaterThan(1_000);
+  });
+
+  it("corrects an own food's label without touching what was logged from it", () => {
+    const label = {
+      name: 'Licuado',
+      kcal: 90,
+      proteinG: 8,
+      carbsG: 10,
+      fatG: 2,
+      fiberG: 1,
+      servingG: 300,
+    };
+    const food = repo.createCustomFood(U, label);
+    repo.addEntry(U, entry({ foodId: food.id, name: food.name, grams: 300, ...scale(label, 300) }));
+
+    repo.updateCustomFood(food.id, { ...label, name: 'Licuado verde', kcal: 120 });
+
+    expect(repo.customFoodQuery(U, food.id).all()).toMatchObject([
+      { name: 'Licuado verde', kcal: 120, servingG: 300 },
+    ]);
+    expect(repo.dayEntriesQuery(U, '2026-09-20').all()[0]).toMatchObject({
+      name: 'Licuado',
+      kcal: 270,
+    });
+  });
+
+  // Sync can hold another account's rows: an id alone must not open someone else's food.
+  it("reads one own food by id, and nobody else's", () => {
+    db.insert(users).values({ id: 'u-2', email: null, authKind: 'local' }).run();
+    const theirs = repo.createCustomFood('u-2', {
+      name: 'Theirs',
+      kcal: 100,
+      proteinG: 0,
+      carbsG: 0,
+      fatG: 0,
+      fiberG: 0,
+      servingG: 100,
+    });
+    expect(repo.customFoodQuery(U, theirs.id).all()).toEqual([]);
+    expect(repo.customFoodQuery('u-2', theirs.id).all()).toHaveLength(1);
+  });
+
   it('keeps logged entries when the custom food behind them is deleted', () => {
     const food = repo.createCustomFood(U, {
       name: 'Licuado',

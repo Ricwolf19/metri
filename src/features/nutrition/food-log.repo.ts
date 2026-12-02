@@ -25,6 +25,21 @@ export const addEntry = (userId: string, entry: NewEntry): FoodLog => {
   return row;
 };
 
+/**
+ * Change a logged entry in place (the food detail's entry mode): its meal, or its amount with the
+ * totals that amount holds — a new snapshot the caller computes. `updatedAt` moves so sync carries
+ * the change.
+ */
+export const updateEntry = (
+  id: string,
+  patch: Partial<Pick<NewEntry, 'meal' | 'name' | 'grams' | keyof Totals>>,
+): void => {
+  db.update(foodLogs)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(foodLogs.id, id))
+    .run();
+};
+
 export const deleteEntry = (id: string): void => {
   db.delete(foodLogs).where(eq(foodLogs.id, id)).run();
   recordDeletion('food_logs', id);
@@ -102,6 +117,14 @@ export const customFoodsQuery = (userId: string) =>
     .where(eq(customFoods.userId, userId))
     .orderBy(asc(customFoods.name));
 
+/** Live query: one of the lifter's own foods, as at most one row (the edit form's load). */
+export const customFoodQuery = (userId: string, id: string) =>
+  db
+    .select()
+    .from(customFoods)
+    .where(and(eq(customFoods.userId, userId), eq(customFoods.id, id)))
+    .limit(1);
+
 export const createCustomFood = (userId: string, input: CustomFoodInput) => {
   const [row] = db
     .insert(customFoods)
@@ -109,6 +132,14 @@ export const createCustomFood = (userId: string, input: CustomFoodInput) => {
     .returning()
     .all();
   return row;
+};
+
+/** A corrected label. Entries already logged keep their snapshot: what was eaten stays eaten. */
+export const updateCustomFood = (id: string, input: CustomFoodInput): void => {
+  db.update(customFoods)
+    .set({ ...input, updatedAt: new Date() })
+    .where(eq(customFoods.id, id))
+    .run();
 };
 
 /** Logged entries keep their own snapshot, so deleting a food never touches history. */
