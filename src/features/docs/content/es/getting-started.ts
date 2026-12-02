@@ -289,9 +289,11 @@ comida en la mesa. El sitio web explica y calcula; la app lleva el registro.
 
 ## Sus pestañas
 
-Cuatro pestañas tienen el trabajo diario. Arriba en cada una, un libro abre
-Guías y herramientas y un engrane abre el menú: Ajustes, Notificaciones, tu
-plan, y los términos y la privacidad.
+Cuatro pestañas tienen el trabajo diario. Arriba en cada una, una campana abre
+tu buzón (notas que la app calcula a partir de tus propios datos, y las
+novedades), un libro abre Guías y herramientas y un engrane abre el menú:
+Buscar, Ajustes, Sincronización, Notificaciones, tu plan, el programa beta, y
+los términos y la privacidad.
 
 | Pestaña                     | Qué guarda                                                                                                   |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -346,9 +348,10 @@ archivo, con o sin cuenta.
 Premium que sigue en desarrollo, pensada para respaldar en tu cuenta los datos
 de entrenamiento, cuerpo y comida de la app y llevarlos a cada teléfono donde
 inicies sesión. Mientras está en pausa no se sincroniza nada, y lo que
-registras se queda en el teléfono donde lo registraste. Con Premium, el anillo
-alrededor de tu avatar muestra el estado de la sincronización, y mientras esté
-en pausa queda como un círculo gris uniforme.
+registras se queda en el teléfono donde lo registraste. Con Premium, una línea
+delgada sobre las pestañas muestra la sincronización trabajando y
+**Sincronización** en el menú dice cómo va; mientras está en pausa, no aparece
+ninguna línea y el menú lo dice.
 
 Las fotos de progreso, los clips y los recordatorios nunca salen del teléfono,
 tampoco con Premium. Si cambias de teléfono, copia tú mismo las fotos.
@@ -405,7 +408,7 @@ desinstalarla antes, y tus datos se quedan en el teléfono.
     order: 4,
     title: 'Usar la app: módulos y consejos',
     description:
-      'Un recorrido por la app de metri: Inicio, Entrenar, Métricas y Nutrición, las guías y ajustes de la barra superior y los hábitos que agilizan el día a día.',
+      'Un recorrido por la app de metri: Inicio, Entrenar, Métricas y Nutrición, el buzón, las guías y el menú de arriba de cada pestaña, y los hábitos que agilizan el día a día.',
     tags: [
       'app',
       'guía',
@@ -413,17 +416,20 @@ desinstalarla antes, y tus datos se quedan en el teléfono.
       'entrenar',
       'métricas',
       'nutrición',
+      'buzón',
+      'búsqueda',
       'ajustes',
       'notificaciones',
       'widget',
       'iconos',
     ],
     body: `La app tiene cuatro pestañas abajo: **Inicio**, **Entrenar**, **Métricas** y
-**Nutrición**. Arriba en cada una hay un **libro**, que abre Guías y
-herramientas, y un **engrane**, que abre el menú. Esta guía las recorre en el
-orden en que las vas a encontrar, y luego repasa las pocas señales que usa la
-app y los hábitos que agilizan el uso diario. Para qué sirve la app, sus planes
-y dónde viven tus datos están en [La app de metri](/docs/metri-app).
+**Nutrición**. Arriba en cada una hay una **campana**, que abre tu buzón, un
+**libro**, que abre Guías y herramientas, y un **engrane**, que abre el menú.
+Esta guía las recorre en el orden en que las vas a encontrar, y luego repasa
+las pocas señales que usa la app y los hábitos que agilizan el uso diario.
+Para qué sirve la app, sus planes y dónde viven tus datos están en
+[La app de metri](/docs/metri-app).
 
 ## Inicio
 
@@ -572,6 +578,27 @@ cuadrícula. Las
 fotos nunca salen del teléfono salvo que tú compartas una, y el bloqueo de
 privacidad en Ajustes puede protegerlas con tu huella, tu cara o tu PIN.
 
+## El buzón
+
+Toca la **campana** arriba en cualquier pestaña. Un globo lima en ella cuenta
+lo que aún no lees. El buzón tiene dos listas:
+
+- **Mensajes**: notas que la app calcula en el teléfono, una vez al día, a
+  partir de tu propio entrenamiento, tu comida y tus pesajes, cuando algo
+  vale la pena revisar: varios días sin sesión en un día de entreno, un
+  músculo que pasó sus series de la semana o uno que tu plan entrena y no tuvo
+  series últimamente, calorías lejos de la meta de tu fase o proteína corta en
+  la mayoría de los días que registraste, ningún pesaje en un buen tiempo
+  durante una fase y, una vez cada uno, la ruta y el test de conocimientos de
+  la web. Cada tipo llega como mucho una vez por semana. Toca una nota para ir
+  a donde apunta, o su cruz para descartarla.
+- **Novedades**: lo que cambió en la app, de lo más nuevo a lo más viejo, y
+  noticias de metri.info. **Ver todas las versiones** abre la lista completa.
+
+**Marcar todo como leído** quita el globo. Nada del buzón se envía ni se
+descarga: las notas se calculan y se guardan en el teléfono, y la web solo se
+abre cuando tocas un enlace a ella.
+
 ## Guías y herramientas
 
 Toca el **libro** arriba en cualquier pestaña. Guías y herramientas se divide
@@ -593,8 +620,13 @@ sección. En cualquier otra pantalla, el libro abre la guía de esa pantalla.
 
 ## Ajustes y el menú
 
-El engrane abre el menú: **Ajustes**, **Notificaciones**, **Plan**, y
-**Términos y privacidad**. En **Ajustes** defines:
+El engrane abre el menú: **Buscar**, **Ajustes**, **Sincronización**,
+**Notificaciones**, **Plan**, el **Programa beta** y **Términos y privacidad**.
+**Buscar** abre la misma búsqueda a la que llegas deslizando hacia abajo arriba
+de una pestaña. **Sincronización** dice con palabras cómo va la sincronización
+en la nube de Premium, y abre sus detalles. El **Programa beta** explica cómo
+te llegan las actualizaciones, con el APK más reciente y el registro de
+cambios. En **Ajustes** defines:
 
 - **Unidades**: kg o lb para toda la app (peso corporal, metas, check-ins y
   los números del cuerpo en las calculadoras), y otra para el equipo de tu gym:
@@ -645,8 +677,8 @@ partes:
 | **Botón lima**                                 | La única acción principal de la pantalla; nunca hay más de una                      |
 | **Texto lima subrayado**                       | Abre una guía: "Leer más", "Leer la guía"                                           |
 | **Botón rojo que se llena al mantenerlo**      | Irreversible (borrar, abandonar, descartar); si sueltas antes, no pasa nada         |
-| **Matraz en la barra superior**                | Estás en la versión beta; tócalo para ver qué hay de nuevo                          |
-| **Anillo alrededor de tu avatar**              | El estado de la sincronización de Premium; un círculo gris uniforme mientras está [en pausa](/docs/metri-app#tus-datos) |
+| **Globo en la campana**                        | Notas y novedades que aún no lees; toca la campana para leerlas                     |
+| **Línea sobre las pestañas**                   | La sincronización de Premium trabajando; no aparece mientras está [en pausa](/docs/metri-app#tus-datos), y **Sincronización** en el menú siempre dice cómo va |
 | **Aviso bajo la barra superior**               | Noticias que la pantalla no puede mostrar, como un error o un prompt copiado; deslízalo hacia arriba para cerrarlo |
 
 Nada rebota. Si algo se anima más que un parpadeo, te está pidiendo que
@@ -654,9 +686,11 @@ esperes, por ejemplo mientras se guarda un entrenamiento.
 
 ## Consejos prácticos
 
-- **Busca desde cualquier parte**: arriba en cualquier pestaña, arrastra hacia
-  abajo y mantén un segundo para buscar pantallas, ejercicios, guías y
-  calculadoras.
+- **Busca desde cualquier parte**: arriba en cualquier pestaña, desliza hacia
+  abajo hasta que diga **Suelta para buscar**, y suelta. Una sola búsqueda
+  encuentra acciones rápidas, pantallas, ejercicios, guías y calculadoras; sin
+  nada escrito, muestra lo último que elegiste y las acciones rápidas.
+  **Buscar** en el menú también la abre.
 - **Mantén pulsado el ícono de la app** para Entrenar, Check-in, Registrar
   comida y Foto de progreso.
 - **Salir de un editor con cambios** pregunta Guardar y salir, Descartar o
@@ -1047,9 +1081,10 @@ app, en Ajustes, Actualizaciones. Quitar uno nunca quita el otro.
 
 En español e inglés, en la web y en la app. En la web, cámbialo desde el
 encabezado; cada calculadora y cada guía existe en los dos. En la app, el
-engrane abre Ajustes, donde Idioma, Formato de hora, Formato de fecha y
-Formato de números se aplican al instante. El idioma de la app que eliges en
-tu página de cuenta le llega a la app la próxima vez que inicia sesión.
+engrane abre el menú, y sus Ajustes tienen Idioma, Formato de hora, Formato de
+fecha y Formato de números, que se aplican al instante. El idioma de la app
+que eliges en tu página de cuenta le llega a la app la próxima vez que inicia
+sesión.
 
 **¿Kilos o libras?**
 
@@ -1071,12 +1106,27 @@ plano o la pantalla apagada. Sus botones **Omitir**, **+30 s** y **+1 min**
 funcionan desde la pantalla de bloqueo, y al tocarla vuelves a la siguiente
 serie. Cuando se acaba el tiempo, suena y cambia a "Descanso terminado".
 
-**¿Qué significa el anillo alrededor de mi avatar?**
+**¿Qué es la campana arriba de cada pestaña?**
 
-Con Premium, muestra el estado de la sincronización. Mientras la
-sincronización está en pausa queda como un círculo gris uniforme: no pasa nada
-malo, y lo que registras se queda en el teléfono. Toca el avatar para ver los
-detalles.
+Tu buzón. **Mensajes** son notas cortas que la app calcula en el teléfono a
+partir de tu propio entrenamiento, tu comida y tus pesajes, como un músculo
+que pasó sus series de la semana o ningún pesaje en un buen tiempo;
+**Novedades** es lo que cambió en la app. Para eso no se envía ni se descarga
+nada, y el globo cuenta lo que aún no lees.
+
+**¿Cómo busco en la app?**
+
+Arriba en cualquier pestaña, desliza hacia abajo hasta que diga **Suelta para
+buscar**, y suelta, o elige **Buscar** en el menú. Encuentra acciones rápidas,
+pantallas, ejercicios, guías y calculadoras.
+
+**¿Dónde veo que la sincronización funciona?**
+
+Con Premium, una línea delgada sobre las pestañas muestra la sincronización
+trabajando, y **Sincronización** en el menú dice cómo va. Mientras la
+sincronización está en pausa por ahora no aparece ninguna línea y el menú dice
+que está en pausa: no pasa nada malo, y lo que registras se queda en el
+teléfono. Toca **Sincronización** para ver los detalles.
 
 **¿Cómo envío comentarios o pregunto algo?**
 

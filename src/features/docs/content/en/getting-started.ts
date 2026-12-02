@@ -277,9 +277,10 @@ table. The website explains and works numbers out; the app keeps the record.
 
 ## Its tabs
 
-Four tabs hold the daily work. At the top of each, a book opens Guides & tools
-and a gear opens the menu: Settings, Notifications, your plan, and the terms
-and privacy.
+Four tabs hold the daily work. At the top of each, a bell opens your inbox
+(notes the app works out from your own data, and what's new), a book opens
+Guides & tools and a gear opens the menu: Search, Settings, Sync,
+Notifications, your plan, the beta program, and the terms and privacy.
 
 | Tab                | What it keeps                                                                                                   |
 | ------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -333,8 +334,8 @@ without an account.
 progress, meant to back up the app's training, body and food data to your
 account and bring it to every phone you sign in on. While it's paused,
 nothing syncs, and what you log stays on the phone you logged it on. With
-Premium, the ring around your avatar shows sync's state, and while it's paused
-it stays a plain gray circle.
+Premium, a thin line over the tabs shows sync at work and **Sync** in the menu
+says where it stands; while it's paused, no line shows and the menu says so.
 
 Progress photos, clips and reminders never leave the phone, Premium included.
 To keep photos when you change phones, copy them yourself.
@@ -388,7 +389,7 @@ app, without uninstalling first, and your data stays on the phone.
     order: 4,
     title: 'Using the app: modules and tips',
     description:
-      'A tour of the metri app: Home, Train, Metrics and Nutrition, the guides and settings behind the top bar, and the habits that make daily use faster.',
+      'A tour of the metri app: Home, Train, Metrics and Nutrition, the inbox, guides and menu at the top of each tab, and the habits that make daily use faster.',
     tags: [
       'app',
       'guide',
@@ -396,17 +397,20 @@ app, without uninstalling first, and your data stays on the phone.
       'train',
       'metrics',
       'nutrition',
+      'inbox',
+      'search',
       'settings',
       'notifications',
       'widget',
       'icons',
     ],
     body: `The app has four tabs along the bottom: **Home**, **Train**, **Metrics** and
-**Nutrition**. At the top of each sit a **book**, which opens Guides & tools,
-and a **gear**, which opens the menu. This guide walks through them in the
-order you'll meet them, then the few signals the app uses and the habits that
-make daily use faster. What the app is for, its plans and where your data
-lives are in [The metri app](/docs/metri-app).
+**Nutrition**. At the top of each sit a **bell**, which opens your inbox, a
+**book**, which opens Guides & tools, and a **gear**, which opens the menu.
+This guide walks through them in the order you'll meet them, then the few
+signals the app uses and the habits that make daily use faster. What the app
+is for, its plans and where your data lives are in
+[The metri app](/docs/metri-app).
 
 ## Home
 
@@ -548,6 +552,26 @@ side, as a slider, a fade or a grid. Photos never leave the phone unless you
 share one yourself, and the privacy lock in Settings can keep them behind your
 fingerprint, face or PIN.
 
+## The inbox
+
+Tap the **bell** at the top of any tab. A lime badge on it counts what you
+haven't read yet. The inbox has two lists:
+
+- **Messages**: notes the app works out on the phone, once a day, from your
+  own training, food and weigh-ins, when something is worth a look: several
+  days without a session on a training day, a muscle past its sets for the
+  week or one your plan trains that got no set lately, calories off your
+  phase's target or protein short on most of the days you logged, no weigh-in
+  for a while during a phase, and, once each, the roadmap and the knowledge
+  check on the website. Each kind comes at most once a week. Tap a note to go
+  where it points, or its cross to dismiss it.
+- **What's new**: what changed in the app, newest first, and news from
+  metri.info. **See every release** opens the full list.
+
+**Mark all as read** clears the badge. Nothing in the inbox is sent or
+fetched: the notes are worked out and kept on the phone, and the website only
+opens when you tap a link to it.
+
 ## Guides & tools
 
 Tap the **book** at the top of any tab. Guides & tools is split like this
@@ -569,8 +593,12 @@ other screen, the book opens that screen's own guide.
 
 ## Settings and the menu
 
-The gear opens the menu: **Settings**, **Notifications**, **Plan**, and
-**Terms & Privacy**. **Settings** holds:
+The gear opens the menu: **Search**, **Settings**, **Sync**,
+**Notifications**, **Plan**, the **Beta program** and **Terms & Privacy**.
+**Search** opens the search you also reach by pulling down at the top of a
+tab. **Sync** says in words where Premium's cloud sync stands, and opens its
+details. The **Beta program** explains how updates reach you, with the newest
+APK and the changelog. **Settings** holds:
 
 - **Units**: kg or lb for the whole app (body weight, goals, check-ins and
   the calculators' body numbers), and one for your gym's equipment: plates,
@@ -619,8 +647,8 @@ The app keeps a small set of visual signals and uses them everywhere:
 | **Lime button**                       | The one primary action on the screen; there is never more than one                 |
 | **Lime underlined text**              | Opens a guide: "Read more", "Read the guide"                                       |
 | **Red button that fills as you hold** | Irreversible (delete, abandon, discard); let go early and nothing happens          |
-| **Flask in the top bar**              | You're on the beta build; tap it for what's new                                    |
-| **Ring around your avatar**           | Premium's sync status; a plain gray circle while sync is [paused](/docs/metri-app#your-data) |
+| **Badge on the bell**                 | Notes and news you haven't read yet; tap the bell to read them                     |
+| **Line over the tabs**                | Premium's sync at work; none shows while sync is [paused](/docs/metri-app#your-data), and **Sync** in the menu always says where it stands |
 | **Toast under the top bar**           | News the screen can't show, such as an error or a prompt copied; swipe it up to close |
 
 Nothing bounces. If something animates for longer than a blink, it's asking
@@ -628,8 +656,10 @@ you to wait, for example while a workout is saved.
 
 ## Practical tips
 
-- **Search from anywhere**: at the top of any tab, drag down and hold for a
-  second to search screens, exercises, guides and calculators.
+- **Search from anywhere**: at the top of any tab, pull down until it says
+  **Release to search**, then let go. One search finds quick actions, screens,
+  exercises, guides and calculators; with nothing typed it shows your recent
+  picks and the quick actions. **Search** in the menu opens it too.
 - **Long-press the app icon** for Train, Check-in, Log food and Progress
   photo.
 - **Leaving an editor with changes** asks Save & leave, Discard or Cancel.
@@ -996,9 +1026,9 @@ Turning one off never turns off the other.
 
 English and Spanish, on the website and in the app. On the website, switch
 from the header; every calculator and guide exists in both. In the app, the gear
-opens Settings, where Language, Time format, Date format and Number format
-apply at once. The app language on your account page reaches the app the next
-time it signs in.
+opens the menu, and its Settings holds Language, Time format, Date format and
+Number format, which apply at once. The app language on your account page
+reaches the app the next time it signs in.
 
 **Kilos or pounds?**
 
@@ -1019,11 +1049,25 @@ off. Its **Skip**, **+30 s** and **+1 min** buttons work from the lock screen,
 and tapping it brings you back to the next set. When time is up it rings and
 turns into "Rest over".
 
-**What does the ring around my avatar mean?**
+**What is the bell at the top of each tab?**
 
-With Premium, it shows the state of sync. While sync is paused it stays a
-plain gray circle: nothing is wrong, and what you log stays on the phone. Tap
-the avatar for the details.
+Your inbox. **Messages** are short notes the app works out on the phone from
+your own training, food and weigh-ins, such as a muscle past its sets for the
+week or no weigh-in for a while; **What's new** is what changed in the app.
+Nothing is sent or fetched for it, and the badge counts what you haven't read.
+
+**How do I search the app?**
+
+At the top of any tab, pull down until it says **Release to search**, then let
+go, or pick **Search** in the menu. It finds quick actions, screens,
+exercises, guides and calculators.
+
+**Where do I see sync working?**
+
+With Premium, a thin line over the tabs shows sync at work, and **Sync** in
+the menu says where it stands. While sync is paused for now no line shows and
+the menu says it's paused: nothing is wrong, and what you log stays on the
+phone. Tap **Sync** for the details.
 
 **How do I send feedback or ask something?**
 
