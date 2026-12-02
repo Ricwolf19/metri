@@ -144,6 +144,13 @@ describe('RangeField', () => {
     expect(onChange).toHaveBeenLastCalledWith(80);
   });
 
+  it('draws a value that is not a number without looping', async () => {
+    await renderWithProviders(
+      <RangeField label="Weight" unit="kg" min={25} max={350} value={NaN} onChange={() => {}} />,
+    );
+    expect(slider().props.accessibilityLabel).toBe('Weight');
+  });
+
   it('moves nothing while disabled', async () => {
     const onChange = jest.fn();
     await renderWithProviders(<Weight onChange={onChange} disabled />);

@@ -187,7 +187,8 @@ type Props = {
  * is and stops at the ends; the slider snaps to the step, counted from `min`; a
  * typed number (either decimal separator) stays a draft until the field loses
  * focus, then lands rounded to two decimals and clamped to the range — so a
- * result never recomputes under the thumb mid-typing. A screen reader hears one
+ * result never recomputes under the thumb mid-typing — unless the ±, the slider
+ * or a value set from outside replaces it first. A screen reader hears one
  * adjustable control (its name, the value with its unit, a swipe per step) and
  * two 44 dp step buttons; numbers are written in the lifter's style.
  */
@@ -205,6 +206,14 @@ export const RangeField = ({
   const { num } = useNumberFormat();
   const range = useMemo(() => ({ min, max, step }), [min, max, step]);
   const [draft, setDraft] = useState<string | null>(null);
+  // A value set from outside while a number is being typed (a quick-value chip keeps the field
+  // focused) replaces the draft: left in place, the blur wrote the typed number back over it.
+  // `Object.is`, so a NaN from a caller is the same value twice, not a render loop.
+  const [held, setHeld] = useState(value);
+  if (!Object.is(value, held)) {
+    setHeld(value);
+    setDraft(null);
+  }
 
   const machine = formatNumber(value);
   const shown = num(value, { maxDecimals: 2 });

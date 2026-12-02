@@ -116,6 +116,19 @@ describe('a calculator', () => {
     });
   });
 
+  // The chip keeps the field focused (taps persist over the keyboard), so the number typed
+  // there stayed its draft, and leaving the field wrote it back over the chip's.
+  it('keeps a quick value picked while a number is being typed', async () => {
+    await open('plates');
+    const target = () => screen.getByLabelText('Target weight (kg)');
+    await fireEvent(target(), 'focus');
+    await fireEvent.changeText(target(), '123');
+    await fireEvent.press(screen.getByText('140 kg'));
+    expect(target().props.value).toBe('140');
+    await fireEvent(target(), 'blur');
+    expect(sliders()[0]).toEqual(['Target weight', '140 kg']);
+  });
+
   // Owner's call, 2026-12-01: the calculators follow the lifter's units.
   it('weighs and measures a body in pounds and inches', async () => {
     settings.setUnits('lb');
