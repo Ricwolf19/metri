@@ -335,7 +335,6 @@ export const es: Record<TranslationKey, string> = {
   'nutrition.subtitle': 'Lo que comiste hoy, contra la fase en la que estás.',
   'diary.today': 'Hoy',
   'food.notFound': 'Ese elemento ya no está en el catálogo.',
-  'food.per100': 'Por 100 g',
   'food.energySplit': 'De dónde vienen las calorías',
   'food.energySplitHint': 'Proteína y carbohidratos aportan 4 kcal por gramo; la grasa, 9.',
   'food.portion': 'Porción',

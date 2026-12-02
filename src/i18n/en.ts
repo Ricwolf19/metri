@@ -336,7 +336,6 @@ export const en = {
   'nutrition.subtitle': 'What you ate today, against the phase you are in.',
   'diary.today': 'Today',
   'food.notFound': 'That item is no longer in the catalogue.',
-  'food.per100': 'Per 100 g',
   'food.energySplit': 'Where the calories come from',
   'food.energySplitHint': 'Protein and carbs carry 4 kcal per gram, fat 9.',
   'food.portion': 'Portion',

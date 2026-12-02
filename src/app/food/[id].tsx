@@ -3,10 +3,10 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen, SectionLabel, Stat, TextLink } from '@/components/ui';
+import { Card, ChipRow, Screen, SCREEN_GUTTER, SectionLabel, TextLink } from '@/components/ui';
 import { CalcChart } from '@/features/calculators/components/CalcChart';
 import type { CalcChart as Chart } from '@/features/calculators/types';
-import { MacroStats } from '@/features/nutrition/components/MacroStats';
+import { NutritionLabel } from '@/features/nutrition/components/NutritionLabel';
 import { scale } from '@/features/nutrition/diary';
 import { fromCatalog } from '@/features/nutrition/foods';
 import { FOODS } from '@/features/nutrition/foods.data';
@@ -16,9 +16,9 @@ import { useI18n, useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
 /**
- * A food's card: what 100 g holds, what a typical serving holds, where its
- * energy comes from, and which meal ideas use it. Reached from the add screen
- * and from the knowledge base.
+ * A catalogue food's card: its nutrition label for a portion and per 100 g (the same label the
+ * food detail shows when logging), where its energy comes from, and which meal ideas use it.
+ * Reached from the knowledge base's food pages.
  */
 const FoodDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -48,6 +48,9 @@ const FoodDetail = () => {
 
   const { view } = food;
   const portion = scale(view, grams);
+  const portions = [food.raw.servingG, 50, 100, 200].filter(
+    (g, i, arr) => g > 0 && arr.indexOf(g) === i,
+  );
   const kcalFrom = {
     protein: view.proteinG * 4,
     carbs: view.carbsG * 4,
@@ -70,35 +73,25 @@ const FoodDetail = () => {
         <TopBar showBack title={view.name} subtitle={t(`food.category.${food.raw.category}`)} />
       }
     >
-      <SectionLabel label={t('food.per100')} className="mt-2" />
-      <Card>
-        <MacroStats macros={view} />
-        <View className="mt-4 flex-row">
-          <Stat label={t('diary.fiber')} value={num(view.fiberG)} unit="g" />
-          <View className="flex-1" />
-        </View>
-      </Card>
+      <SectionLabel
+        label={t('foodLog.nutrition')}
+        hint={t('foodLog.nutritionHint')}
+        className="mt-2"
+      />
+      <ChipRow
+        items={portions.map((g) => ({ value: String(g), label: `${num(g)} g` }))}
+        value={String(grams)}
+        onChange={(g) => setGrams(Number(g))}
+        bleed={SCREEN_GUTTER}
+        accessibilityLabel={t('food.portion')}
+      />
+      <View className="mt-3">
+        <NutritionLabel grams={grams} totals={portion} fiber={portion.fiberG} per100={view} />
+      </View>
 
       <SectionLabel label={t('food.energySplit')} hint={t('food.energySplitHint')} />
       <Card>
         <CalcChart chart={chart} />
-      </Card>
-
-      <SectionLabel label={t('food.portion')} />
-      <Card>
-        <View className="flex-row flex-wrap gap-2">
-          {[50, 100, food.raw.servingG, 200]
-            .filter((g, i, arr) => g > 0 && arr.indexOf(g) === i)
-            .map((g) => (
-              <Button
-                key={g}
-                label={`${num(g)} g`}
-                variant={g === grams ? 'brand' : 'secondary'}
-                onPress={() => setGrams(g)}
-              />
-            ))}
-        </View>
-        <MacroStats className="mt-4" macros={portion} />
       </Card>
 
       {usedIn.length ? (
