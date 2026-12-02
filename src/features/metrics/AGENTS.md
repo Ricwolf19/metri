@@ -1,0 +1,46 @@
+# Metrics (`src/features/metrics/`, `src/features/health/`)
+
+Read with the root `AGENTS.md`. Deferred mounting and `useFocusRead`, which every Metrics
+section relies on, are in `src/components/AGENTS.md`.
+
+## The Metrics tab
+
+- **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
+  (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
+  simpler tab that reads the same on every phone): the body map, this week's sets per muscle
+  right under it, exercise trends, the body, and activity & sleep last. **The week's sets**
+  (`WeekSetsCard`, `metrics/muscle-week.ts`) are the working sets since Monday per head, counted
+  through `muscleBalance` (so `headShares`' fractional sets, the map's one rule) against
+  `WEEKLY_SET_TARGET` (10–20, the guides' range): a bar per muscle on a 0–30 scale, the band
+  framed OVER the fill from a third to two thirds, two muscles to a row, each a 44 dp button into
+  the map's drilldown. They read the map's rows (its window always
+  reaches back to Monday, one read), and `muscleDetails` builds both drilldowns: from the bars it
+  counts the week but keeps the window's fatigue and recency, so a muscle trained last Friday is
+  not "never". The customize screen, `useMetricsLayout` and its MMKV key are gone —
+  `metrics.layout` is retired, never reuse it — so a section is added by one entry in its place,
+  and its id is only a React key. The same call took off the progress photos (Home has them), the
+  consistency calendar, the streak and week's volume, the training counters and volume charts,
+  effort, recent workouts and the exercise history; don't bring them back here. Energy
+  expenditure lives in Nutrition's "Phase & targets", beside the phase it sets (moved from Home,
+  owner's call 2026-12-01), not here.
+  The body map's window answers the tap at once and reads
+  in a `useTransition`; the map dims (after 120 ms, so a fast read never flickers) until every
+  number lands together. Its views are a `<ChoiceCarousel>` — cards with an icon and a caption,
+  for a few modes whose names alone don't say what they show.
+
+## Health data
+
+- **Health data** (`features/health/`) is READ-ONLY and never kept. `health-connect.ts` is the only
+  module importing `react-native-health-connect` (Android's Health Connect): steps, active energy
+  and sleep — the three `android.permission.health.READ_*` entries in `app.json` match
+  `HEALTH_METRICS`, add both together — read live by the Metrics "Activity & sleep" section on
+  focus and on foreground (grants change in Health Connect's own screens), summarised by the pure
+  `summarizeHealth` (an unrecorded day is unknown, not zero; today stays out of the average; sleep
+  is per night, 18:00 to 18:00, keyed by the morning). Nothing is stored, synced or written to
+  Health Connect, and `legal/content.ts` says exactly that — a cache or a sync of it changes the
+  privacy claim first. Weight and body fat are deliberately NOT imported: the week is judged from
+  the lifter's own weigh-ins and tape. iOS reads `unsupported` until HealthKit is added. The
+  library needs `minSdkVersion` 26 (`expo-build-properties`). A spent read quota (`UNDERLYING_ERROR` naming
+  the quota) or a grant revoked mid-read (`PERMISSION_ERROR`) is an answer, never a
+  `captureError` (`isExpectedRefusal`); each metric is read on its own, so one refusal blanks
+  only its own number.

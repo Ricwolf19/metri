@@ -623,20 +623,6 @@ Connect, the camera) is mocked in the test, and a `jest.mock` factory may only c
   `DocMarkdown` (native text, tables as cards, its styles and flags module constants so nothing
   re-sends — "Docs markdown"), and a long body mounts a `##` section a frame (`docSections`). `searchDocs` folds each
   locale's docs once (`WeakMap` on the array), so pass the module array, never a copy.
-- **Health data** (`features/health/`) is READ-ONLY and never kept. `health-connect.ts` is the only
-  module importing `react-native-health-connect` (Android's Health Connect): steps, active energy
-  and sleep — the three `android.permission.health.READ_*` entries in `app.json` match
-  `HEALTH_METRICS`, add both together — read live by the Metrics "Activity & sleep" section on
-  focus and on foreground (grants change in Health Connect's own screens), summarised by the pure
-  `summarizeHealth` (an unrecorded day is unknown, not zero; today stays out of the average; sleep
-  is per night, 18:00 to 18:00, keyed by the morning). Nothing is stored, synced or written to
-  Health Connect, and `legal/content.ts` says exactly that — a cache or a sync of it changes the
-  privacy claim first. Weight and body fat are deliberately NOT imported: the week is judged from
-  the lifter's own weigh-ins and tape. iOS reads `unsupported` until HealthKit is added. The
-  library needs `minSdkVersion` 26 (`expo-build-properties`). A spent read quota (`UNDERLYING_ERROR` naming
-  the quota) or a grant revoked mid-read (`PERMISSION_ERROR`) is an answer, never a
-  `captureError` (`isExpectedRefusal`); each metric is read on its own, so one refusal blanks
-  only its own number.
 - **App-icon shortcuts** (`features/quick-actions/`, `expo-quick-actions`): Train (the Train tab —
   the one Start, and a session under way reopens from there), Check-in, Log food, Progress photo.
   `useQuickActions` lives in the TABS layout (the navigator is up and a lifter exists; the root
