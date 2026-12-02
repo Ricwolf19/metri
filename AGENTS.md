@@ -1796,7 +1796,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
 
 The workflows' own comments carry the why (`.github/workflows/`). Breakable rules:
 
-- Never pass `--output` to a cloud `eas build`; the APK job resolves the artifact via `--json`.
+- Never pass `--output` to a cloud `eas build`; the finisher downloads the artifact from the URL
+  `eas build:list --json` reports.
 - OTA publishes with `--channel beta`, never `--auto`. The build profile stays named `preview` —
   profile and channel names are independent.
 - `runtimeVersion` = `fingerprint` policy + `fingerprint.config.js` (skips `ExpoConfigVersions` and
@@ -1821,14 +1822,31 @@ The workflows' own comments carry the why (`.github/workflows/`). Breakable rule
   flipping a flag there is a native change and needs a new APK.
 - `app.config.ts` fails safe to the production API URL (dev URL only under
   `NODE_ENV === 'development'`); `eas.json`/workflows pin `EXPO_PUBLIC_AUTH_URL` on top.
-- `release-apk.yml` (called by release-please with the new tag, or dispatched with an existing one)
-  attaches `metri-<version>.apk`, `.apk.sha256` and `release.json` (`version`, `tag`,
-  `runtimeVersion`, `apk`, `sha256`, `sizeBytes`) to that tag's release, built from that tag.
-  `release.json` keys are a contract with metri.info: add, never rename. That tagged release is the
-  ONLY download source (the rolling `apk-beta` release is gone). In-app links open the website's
-  download page, never an asset URL or `releases/latest` — GitHub creates the release about an hour
-  before its APK is attached.
-- The metri.info notify webhook (`METRI_RELEASE_WEBHOOK_SECRET`) runs last and never fails a release.
+- **A release is two workflows, and it is complete only once the second has attached its files.**
+  `release-apk.yml` (called by release-please with the new tag, or dispatched with an existing one)
+  only queues the EAS `preview` build of the tagged commit (`--no-wait`) and ends: it never waits
+  on Expo's queue, which once outlasted a 90-minute job (1.25.0 shipped with no files).
+  `release-finish.yml` checks every 15 minutes (its logic is `scripts/release/`): a scan of the
+  newest five `metri-v*` releases lists any missing `metri-<version>.apk`, `.apk.sha256` or
+  `release.json`, and for each it takes the newest EAS build of the tag's exact commit, version and
+  profile. Finished: it writes the three files, uploads them (`release.json` last) and calls the
+  webhook. Queued or building: it waits for the next check. Errored or cancelled: a red run with
+  the build's link, never an automatic rebuild (it would loop). No build at all, 30 minutes after
+  publishing: it dispatches `release-apk.yml` once. Both share the `release-apk-<tag>` concurrency
+  group. EAS expires an internal build's APK (`expirationDate`, two weeks for 1.25.0); past it,
+  only a rebuild helps.
+- **Rebuild or replace an APK**: dispatch `release-apk.yml` with the tag, wait for that build (its
+  expo.dev link is in the run's summary), then dispatch `release-finish.yml` with the tag: a
+  dispatched tag re-attaches its newest build even when the release has its files. A release
+  still missing them needs only the first step; the next check attaches it. By hand,
+  `DRY_RUN=1 TAG=metri-v<version> bash scripts/release/resolve.sh` (then `attach.sh` with its
+  `build`) shows what the finisher would do and uploads nothing.
+- `release.json` keys (`version`, `tag`, `runtimeVersion`, `apk`, `sha256`, `sizeBytes`) are a
+  contract with metri.info: add, never rename. That tagged release is the ONLY download source
+  (the rolling `apk-beta` release is gone). In-app links open the website's download page, never
+  an asset URL or `releases/latest` — GitHub creates the release well before its APK is attached.
+- The metri.info notify webhook (`METRI_RELEASE_WEBHOOK_SECRET`) runs last in the finisher and
+  never fails a release.
 - The APK ships arm ABIs only (`expo-build-properties` → `buildArchs`) with R8 minification on;
   resource shrinking stays OFF (it cannot see `res/raw` sounds or images resolved by name). R8
   breakage only shows in a release build: smoke-test an EAS preview APK after any native change.

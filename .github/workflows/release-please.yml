@@ -32,8 +32,9 @@ jobs:
   # nothing consumed it. Re-add it as a separate job when the store listing is
   # ready.
   #
-  # The tag is passed so the APK is built from the tagged commit and attached
-  # to that release as versioned assets (see release-apk.yml).
+  # The tag is passed so the APK is built from the tagged commit. This only
+  # queues the EAS build; release-finish.yml attaches it to that release as
+  # versioned assets once EAS has finished it (see release-apk.yml).
   apk:
     name: Release APK
     needs: release-please

@@ -1,10 +1,21 @@
 name: Release APK
+# release-finish.yml finds the runs it dispatched by this title (lib.sh's
+# RELEASE_APK_TITLE), so it never queues a tag twice. A workflow_call run takes
+# its caller's title instead.
+run-name: Release APK ${{ inputs.tag }}
 
-# Builds the sideloadable APK for a release and attaches it to that tag's
-# GitHub release: `metri-<version>.apk`, its `.sha256` and `release.json`
-# (version, tag, runtimeVersion, apk, sha256, sizeBytes). That tagged release
-# is the ONLY download source — metri.info reads release.json to link the
-# newest build, and gets a webhook so it refreshes without waiting on a cache.
+# Queues the EAS build of a release's sideloadable APK, then ends. It never
+# waits on Expo: for metri-v1.25.0 the queue outlasted this job's 90-minute
+# cap, GitHub cancelled the job mid-wait, and the release shipped with no files
+# and no webhook while EAS went on to finish the build.
+#
+# release-finish.yml is the other half. Every 15 minutes it finds a release
+# missing its files, takes the newest EAS build of that tag's exact commit and
+# version once it has finished, and attaches `metri-<version>.apk`, its
+# `.sha256` and `release.json` (version, tag, runtimeVersion, apk, sha256,
+# sizeBytes) to that tag's release, then notifies metri.info. That tagged
+# release is the ONLY download source: metri.info reads release.json to link
+# the newest build. A release is complete only once the finisher has run.
 #
 # Two triggers on purpose:
 #   workflow_call     — invoked by release-please.yml when a release is cut,
@@ -12,14 +23,18 @@ name: Release APK
 #                       NOT work: that release is created with GITHUB_TOKEN,
 #                       and GitHub does not fire workflows from token-generated
 #                       events.
-#   workflow_dispatch — manual button: rebuilds an existing tag (e.g.
-#                       `metri-v1.11.0`) and re-attaches its assets, for a
-#                       release whose build failed or predates this workflow.
+#   workflow_dispatch — manual button: queues a fresh build of an existing tag
+#                       (e.g. `metri-v1.11.0`). A release missing its files
+#                       gets the new build attached by the next check; to
+#                       REPLACE files already attached, dispatch
+#                       release-finish.yml with the tag once the build has
+#                       finished. release-finish.yml also dispatches this
+#                       itself, once, for a release with no build at all.
 on:
   workflow_call:
     inputs:
       tag:
-        description: Release tag to build and attach the APK to.
+        description: Release tag to build the APK for.
         type: string
         required: true
   workflow_dispatch:
@@ -31,20 +46,19 @@ on:
 
 jobs:
   apk:
-    name: Build and attach the APK
+    name: Queue the APK build
     runs-on: ubuntu-latest
-    # A cloud build runs ~30-60 min (queue included). Cap it so a hung EAS job
-    # fails in an hour instead of burning the 6h default.
-    timeout-minutes: 90
-    # One build per tag at a time: a manual rebuild racing the automatic run
-    # would `--clobber` each other's assets mid-upload.
+    # Install, upload the project and queue: about a minute for 1.25.0. The
+    # build itself runs on EAS, on no runner's clock.
+    timeout-minutes: 15
+    # One job per tag at a time, shared with release-finish.yml's attach job:
+    # a finisher never uploads while this queues a build of the same tag.
     concurrency:
       group: release-apk-${{ inputs.tag }}
       cancel-in-progress: false
-    # The repo default for GITHUB_TOKEN is read-only; the upload needs write.
-    # Scoped to this job rather than the whole workflow.
+    # Read only: release-finish.yml does the uploading. Scoped to this job.
     permissions:
-      contents: write
+      contents: read
     # The tag reaches scripts through the environment only — never interpolated
     # into a `run:` body, where a crafted dispatch input would become shell.
     env:
@@ -53,7 +67,8 @@ jobs:
     steps:
       # Building the tagged commit (not whatever main is now) is what makes the
       # APK, its version and its runtimeVersion describe the release it is
-      # attached to.
+      # attached to, and it is the commit release-finish.yml looks the build up
+      # by. Nothing else may land in this checkout: EAS uploads it.
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag }}
@@ -69,9 +84,9 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Fail in seconds, not after an hour of EAS build: the tag must have a
-      # release to attach to, and its app.json must carry the version the tag
-      # names (release-please bumps both in the same commit).
+      # Fail in seconds, not after an EAS build nobody can attach: the tag must
+      # have a release to attach to, and its app.json must carry the version
+      # the tag names (release-please bumps both in the same commit).
       - name: Resolve version
         id: meta
         if: ${{ steps.guard.outputs.skip != 'true' }}
@@ -107,106 +122,32 @@ jobs:
       # updates. The profile name is EAS's scaffolding convention and stays;
       # the channel is what the binary listens on. The `production` profile
       # builds an AAB, which can only be submitted to Play Store.
-      # `--wait` blocks until the build finishes. `--output` is NOT usable here:
-      # EAS rejects it for cloud builds ("allowed only for local builds"), so the
-      # artifact is pulled from the URL that `--json` reports once the build ends.
-      - name: Build APK
+      # `--no-wait` returns as soon as EAS has the build queued. The artifact is
+      # never fetched here (and `--output` is no option: EAS rejects it for
+      # cloud builds); release-finish.yml downloads it from the URL the
+      # finished build reports.
+      - name: Queue the build
         if: ${{ steps.guard.outputs.skip != 'true' }}
         run: |
           eas build --platform android --profile preview \
-            --non-interactive --wait --json > "${{ runner.temp }}/build.json"
-          url=$(jq -r \
-            '.[0].artifacts.applicationArchiveUrl // .[0].artifacts.buildUrl // empty' \
-            "${{ runner.temp }}/build.json")
-          if [ -z "$url" ]; then
-            echo "EAS returned no artifact URL — build result:" >&2
-            cat "${{ runner.temp }}/build.json" >&2
+            --non-interactive --no-wait --json > "$RUNNER_TEMP/build.json"
+          id=$(jq -r '.[0].id // empty' "$RUNNER_TEMP/build.json")
+          if [ -z "$id" ]; then
+            echo "EAS returned no build id — result:" >&2
+            cat "$RUNNER_TEMP/build.json" >&2
             exit 1
           fi
-          curl -fsSL "$url" -o "${{ runner.temp }}/metri.apk"
-
-      # The runtimeVersion is what decides which OTA updates an install can
-      # take, so the site shows it next to each build. It comes from the build
-      # EAS actually made (fingerprint policy), not from a local recomputation
-      # that could disagree with it.
-      - name: Write versioned assets
-        if: ${{ steps.guard.outputs.skip != 'true' }}
-        env:
-          VERSION: ${{ steps.meta.outputs.version }}
-        working-directory: ${{ runner.temp }}
-        run: |
-          # EAS reports it as `runtime.version` (the fingerprint hash, which is
-          # what `Updates.runtimeVersion` returns on the device); there is no
-          # top-level `runtimeVersion` in `--json` output.
-          runtime=$(jq -r '.[0].runtime.version // .[0].runtimeVersion // empty' build.json)
-          if [ -z "$runtime" ]; then
-            echo "EAS build result has no runtimeVersion:" >&2
-            cat build.json >&2
-            exit 1
-          fi
-          apk="metri-$VERSION.apk"
-          cp metri.apk "$apk"
-          sha256sum "$apk" > "$apk.sha256"
-          jq -n \
-            --arg version "$VERSION" \
-            --arg tag "$TAG" \
-            --arg runtimeVersion "$runtime" \
-            --arg apk "$apk" \
-            --arg sha256 "$(cut -d' ' -f1 "$apk.sha256")" \
-            --argjson sizeBytes "$(stat -c %s "$apk")" \
-            '{version: $version,
-              tag: $tag,
-              runtimeVersion: $runtimeVersion,
-              apk: $apk,
-              sha256: $sha256,
-              sizeBytes: $sizeBytes}' > release.json
-          cat release.json
+          # Current eas-cli calls the project `app`, older ones `project`;
+          # app.json covers both (same link as scripts/release/lib.sh, which
+          # this tag's checkout may predate).
+          link=$(jq -r \
+            --arg owner "$(jq -r '.expo.owner' app.json)" \
+            --arg slug "$(jq -r '.expo.slug' app.json)" \
+            '.[0] | (.app // .project // {}) as $p
+              | "https://expo.dev/accounts/\($p.ownerAccount.name // $owner)/projects/\($p.slug // $slug)/builds/\(.id)"' \
+            "$RUNNER_TEMP/build.json")
           {
-            echo "### APK $VERSION"
-            echo '```json'
-            cat release.json
-            echo '```'
+            echo "### APK build queued for \`$TAG\`"
+            echo "EAS build [\`$id\`]($link)."
+            echo "release-finish.yml attaches it to the release once EAS has finished it (it checks every 15 minutes)."
           } >> "$GITHUB_STEP_SUMMARY"
-
-      # --clobber makes a manual re-run for the same tag replace its assets
-      # instead of failing. GitHub's automatic "Source code" archives stay on
-      # the release; they cannot be removed and the site ignores them. The
-      # SHA-256 ships beside the APK: sideloaded installs bypass Play integrity
-      # checks, so it is the one way to verify a download by hand.
-      - name: Attach to the tagged release
-        if: ${{ steps.guard.outputs.skip != 'true' }}
-        env:
-          VERSION: ${{ steps.meta.outputs.version }}
-        working-directory: ${{ runner.temp }}
-        run: |
-          gh release upload "$TAG" \
-            "metri-$VERSION.apk" "metri-$VERSION.apk.sha256" release.json \
-            --clobber --repo "$GITHUB_REPOSITORY"
-
-      # Tells metri.info a release has assets so it revalidates now instead of
-      # on its cache timer. By the time this runs the APK is already public, so
-      # a failed notify only delays the site: it must never fail the release,
-      # and the summary is where anyone would look for it. A missing secret
-      # skips it, same as EXPO_TOKEN (forks, a repo not yet wired to the site).
-      - name: Notify metri.info
-        if: ${{ steps.guard.outputs.skip != 'true' }}
-        continue-on-error: true
-        env:
-          SECRET: ${{ secrets.METRI_RELEASE_WEBHOOK_SECRET }}
-        run: |
-          if [ -z "$SECRET" ]; then
-            echo "Release webhook: skipped (METRI_RELEASE_WEBHOOK_SECRET not set)." \
-              >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if curl -fsS --retry 3 --retry-all-errors -X POST \
-            https://metri.info/api/releases/notify \
-            -H "Authorization: Bearer $SECRET" \
-            -H 'content-type: application/json' \
-            -d "$(jq -n --arg tag "$TAG" '{tag: $tag}')"; then
-            echo "Release webhook: metri.info notified for \`$TAG\`." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Release webhook: FAILED for \`$TAG\` — the APK is published; re-run this job or revalidate the site by hand." \
-              >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
