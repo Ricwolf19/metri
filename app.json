@@ -149,6 +149,12 @@
       ],
       "expo-quick-actions",
       [
+        "expo-mlkit-ocr",
+        {
+          "iosEngine": "vision"
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

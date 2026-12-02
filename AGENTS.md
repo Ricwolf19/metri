@@ -432,7 +432,9 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
 - **Native vs JS-only dependencies**: a native module (e.g. `react-native-view-shot`,
   `expo-sharing`, `react-native-notify-kit`, `expo-audio`, `expo-blur`, `react-native-health-connect`,
   `expo-haptics`, `expo-quick-actions`, `expo-calendar`, `expo-local-authentication`,
-  `expo-camera`, `expo-print`, `expo-video`, `react-native-enriched-markdown`) changes the `runtimeVersion` fingerprint → needs a new APK; JS-only
+  `expo-camera`, `expo-print`, `expo-video`, `react-native-enriched-markdown`, `expo-mlkit-ocr` —
+  the label scan's on-device text recognition, `src/features/nutrition/AGENTS.md`) changes the
+  `runtimeVersion` fingerprint → needs a new APK; JS-only
   libs (`react-native-reorderable-list`, `sql.js`, `react-native-body-highlighter` and
   `react-native-qrcode-svg` — both draw on the `react-native-svg` already bundled — `victory-native`
   on the bundled Skia, `@shopify/flash-list` v2, `fflate`) ship over OTA. Dev-only tools (`jest-expo`,
