@@ -44,7 +44,7 @@ type Item =
 /**
  * The progress timeline: every photo check-in, newest first under month
  * headings, narrowed by pose or to the clips. It grows a card a week for
- * years, so the list virtualizes and IS the scroller (AGENTS "Long lists");
+ * years, so the list virtualizes and IS the scroller (src/components/AGENTS.md "Long lists");
  * the lead line, the filter and the compare action ride as its header.
  */
 const ProgressContent = () => {

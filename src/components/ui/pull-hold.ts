@@ -5,7 +5,7 @@
  *
  *   idle ──drag begins at the top──▶ holding ──HOLD_MS──▶ fired
  *
- * Fed by the scroll view's own drag events (@see AGENTS.md "Spotlight" for why
+ * Fed by the scroll view's own drag events (@see src/components/AGENTS.md "Spotlight" for why
  * never a gesture handler). Scrolling away from the top or letting go cancels;
  * `fired` stays until the drag ends, so one hold opens one spotlight. Android
  * reports no negative offset (no bounce), so "at the top" is `y <= 0` when the

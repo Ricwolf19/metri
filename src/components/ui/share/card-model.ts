@@ -3,7 +3,7 @@ import { FORMAT_RATIO, type ShareFormat } from './formats';
 /**
  * What the session card can say, as plain data: `sessionShareModel`
  * (`features/share/models.ts`) fills it and `ShareCard` draws it, so the copy
- * is tested without a view. @see AGENTS.md "Share cards".
+ * is tested without a view. @see src/features/share/AGENTS.md "Share cards".
  */
 
 /** The session card's styles: the session, its records, or a sticker for a photo. */

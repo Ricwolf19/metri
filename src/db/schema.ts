@@ -268,7 +268,8 @@ export const workoutDays = sqliteTable(
     name: text('name').notNull(),
     focusMuscles: text('focus_muscles', { mode: 'json' }).$type<string[]>(),
     orderIndex: integer('order_index').notNull().default(0),
-    // Enrolled copy only; weekday is expo-numbered — @see AGENTS.md#conventions.
+    // Enrolled copy only (src/features/training/AGENTS.md, Program schedule); weekday is
+    // expo-numbered — @see AGENTS.md#conventions (Weekdays).
     // startMinute: minutes after local midnight (0–1439), one integer that sorts naturally.
     weekday: integer('weekday'),
     startMinute: integer('start_minute'),

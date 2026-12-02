@@ -15,7 +15,7 @@ type Props = {
  * The frame every tab screen shares, so the four never drift apart: a scroll
  * `Screen` that pads the status bar only (the docked `TabBar` under it holds
  * the bottom inset), the screen gutter and the room after the last block, the
- * hold-at-top that opens the spotlight (only tabs opt in, AGENTS "Spotlight"),
+ * hold-at-top that opens the spotlight (only tabs opt in, src/components/AGENTS.md "Spotlight"),
  * and its `TabHeader` title row as the first block.
  */
 export const TabScreen = ({ title, subtitle, children }: Props) => {

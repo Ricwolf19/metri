@@ -34,7 +34,8 @@ type Props = ViewProps & {
   /** Sticky bottom slot (e.g. a Continue button) rendered outside the scroll. It
    * rides the keyboard, so a form's Save stays in reach while a field is typed in. */
   footer?: React.ReactNode;
-  /** Scroll screens only: fires after a drag held at the very top for `HOLD_MS`. @see AGENTS.md "Spotlight" */
+  /** Scroll screens only: fires after a drag held at the very top for `HOLD_MS`.
+   * @see src/components/AGENTS.md "Spotlight" */
   onPullHold?: () => void;
   /** Static screens whose own list scrolls right under the top bar: the edge
    * that list reports to (`useScrollEdge`), so the bar's divider follows it. */

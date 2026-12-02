@@ -10,7 +10,7 @@ import type { TranslationKey } from '@/i18n/en';
  * Deliberately FINER than `MUSCLES` above — collapsing the three deltoid heads
  * (or lats vs mid-back) would make the balance view unable to show the
  * imbalances it exists to show.
- * @see AGENTS.md#analytics
+ * @see src/features/training/AGENTS.md#analytics
  */
 export const MUSCLE_HEADS = [
   'chest',

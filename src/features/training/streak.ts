@@ -2,7 +2,7 @@ import type { TrainingDayStatus } from '@/db/schema';
 
 import { dateFromKey, localDateKey, weekdayOf } from './dates';
 
-/** Consecutive trained days ending `today` (rule: @see AGENTS.md#conventions, Adherence).
+/** Consecutive trained days ending `today` (rule: @see src/features/training/AGENTS.md#adherence).
  * Today may be blank without breaking yesterday's carry. */
 export const streakFromEntries = (
   byDate: Map<string, TrainingDayStatus>,

@@ -186,7 +186,8 @@ const makePan = (
  *
  * By default the sheet is **content-sized** — a five-option picker is five options
  * tall, a form shows every field and its buttons — up to nearly the full
- * screen, then its `<ScrollArea inSheet>` scrolls. Motion rules: AGENTS.md#conventions.
+ * screen, then its `<ScrollArea inSheet>` scrolls. Motion rules: AGENTS.md#conventions
+ * (Motion) and src/components/AGENTS.md#overlays-and-sheets.
  *
  * Resting states: CLOSED is `shown = 0` (also its initial value), which puts
  * the sheet a full height CAP below the edge — it can never be taller, so the
