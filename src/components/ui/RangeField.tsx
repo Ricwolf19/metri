@@ -33,6 +33,8 @@ const THUMB = 24;
 const TRACK = 10;
 /** The slider's own height: the 44 dp touch floor, the thumb centred in it. */
 const SLIDER_HEIGHT = 44;
+/** How far the fill's start cap runs under the fill, so no seam shows between them. */
+const CAP_OVERLAP = 1;
 
 const GLYPH = tokenHex('--ink-100');
 
@@ -141,9 +143,19 @@ const RangeSlider = ({ value, range, onPick, label, spoken, disabled }: SliderPr
       className={['justify-center', disabled ? 'opacity-50' : ''].join(' ')}
     >
       <View style={{ height: TRACK }} className="overflow-hidden rounded-full bg-ink-700">
-        {/* Under the thumb at the start of the range: the fill runs from the track's end. */}
-        <View style={{ width: THUMB / 2 }} className="absolute bottom-0 left-0 top-0 bg-brand" />
-        <View style={{ left: THUMB / 2, right: THUMB / 2 }} className="absolute bottom-0 top-0">
+        {/* Under the thumb at the start of the range: the fill runs from the track's end. The cap
+            reaches CAP_OVERLAP past where the fill starts (still under the thumb at the start):
+            meeting edge to edge on a fractional pixel, the two left a dark seam in the lime. */}
+        <View
+          testID="range-cap"
+          style={{ width: THUMB / 2 + CAP_OVERLAP }}
+          className="absolute bottom-0 left-0 top-0 bg-brand"
+        />
+        <View
+          testID="range-fill"
+          style={{ left: THUMB / 2, right: THUMB / 2 }}
+          className="absolute bottom-0 top-0"
+        >
           <Animated.View style={fill} className="h-full bg-brand" />
         </View>
       </View>

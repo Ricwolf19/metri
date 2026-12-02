@@ -57,6 +57,16 @@ describe('RangeField', () => {
   // The row over the field is for the eye: the field and the slider carry both to a reader.
   const seen = { includeHiddenElements: true };
 
+  // On the emulator every slider showed a 1 px dark line near its left end: the cap and the
+  // fill met edge to edge, and the track showed through the fractional pixel between them.
+  it('lays the fill over its start cap, with no gap for the track to show through', async () => {
+    await renderWithProviders(<Weight initial={80.5} />);
+    const cap = screen.getByTestId('range-cap', seen);
+    const fill = screen.getByTestId('range-fill', seen);
+    const styleOf = (v: typeof cap) => Object.assign({}, ...[v.props.style].flat());
+    expect(styleOf(cap).width).toBeGreaterThan(styleOf(fill).left);
+  });
+
   it('shows the label, and the value with its unit beside it', async () => {
     await renderWithProviders(<Weight initial={80.5} />);
     expect(screen.getByText('Weight', seen)).toBeTruthy();
