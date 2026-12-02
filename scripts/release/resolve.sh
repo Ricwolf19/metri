@@ -13,14 +13,37 @@
 #           queueing it; the next check looks again
 #   queue   there is no build, and release-apk.yml was never dispatched for the
 #           tag: the workflow dispatches it, once
+#   stuck   only a rebuild helps: the newest build errored, was cancelled or
+#           its APK expired, or a dispatched release-apk.yml run left no build.
+#           A warning on the run page and the summary say so and how to
+#           rebuild, and the step SUCCEEDS (`stuck` below says why)
 #   done    another run attached the files meanwhile
-# It fails (a red run, and nothing retried on its own) on a tag app.json
-# disagrees with, an errored or cancelled build, an expired artifact, or a
-# dispatched release-apk.yml run that left no build. Rebuilding is a person's
-# call: an automatic retry of a broken build would loop every 15 minutes.
+# Rebuilding is a person's call: an automatic retry of a broken build would
+# loop every 15 minutes. It fails (a red run) only on a defect: a gh or eas
+# call that fails, an answer it cannot read, a tag app.json disagrees with, a
+# build status it does not know.
 
 # shellcheck source=scripts/release/lib.sh
 . "$(dirname "$0")/lib.sh"
+
+# A release only a person can move on, named with its state and its link as a
+# warning on the run page and in the summary, beside the way out. The step
+# stays green: the scan lists the release on every 15-minute check until
+# someone rebuilds, and a red run each time was up to 96 failure emails a day
+# (owner's call, 2026-12-01: notify only once it all succeeded, which is the
+# webhook after the files are attached).
+stuck() {
+  annotate warning "$1"
+  say "**Needs a rebuild:** $1"
+  say "To rebuild, dispatch release-apk.yml with \`$TAG\` (Actions → Release APK → Run workflow, or \`gh workflow run release-apk.yml -f tag=$TAG\`)."
+  if [ "${FORCE:-0}" = 1 ]; then
+    say "Once that build has finished, dispatch release-finish.yml with \`$TAG\` again to attach it."
+  else
+    say "The next check attaches the new build once EAS has finished it. Until then every check repeats this warning, and none of them fails."
+  fi
+  output action stuck
+  exit 0
+}
 
 # release-please's own run calls release-apk.yml right after cutting the
 # release, and that job queues the build in about a minute (capped at 15).
@@ -106,7 +129,7 @@ if [ ! -s "$work/build.json" ]; then
     output action wait
     exit 0
   fi
-  fail "\`$TAG\`: release-apk.yml ran ($run_url, $(jq -r .conclusion <<<"$run")) but EAS has no \`$EAS_PROFILE\` build of $commit for $VERSION. Read that run, then dispatch release-apk.yml for the tag again."
+  stuck "\`$TAG\`: release-apk.yml ran ($run_url, $(jq -r .conclusion <<<"$run")) but EAS has no \`$EAS_PROFILE\` build of $commit for $VERSION. Read that run."
 fi
 
 id=$(jq -r .id "$work/build.json")
@@ -120,7 +143,7 @@ case "$status" in
     expired=$(jq -r '(.expirationDate // empty) | sub("\\.[0-9]+Z$"; "Z")
       | fromdateiso8601 < now' "$work/build.json")
     [ "$expired" != true ] ||
-      fail "\`$TAG\`: the APK of EAS build $link has expired. Dispatch release-apk.yml for the tag to rebuild it."
+      stuck "\`$TAG\`: EAS build $link finished, but its APK expired on $(jq -r .expirationDate "$work/build.json")."
     say "\`$TAG\`: EAS build [$id]($link) finished. Attaching it."
     output build "$work/build.json"
     output action attach
@@ -133,7 +156,7 @@ case "$status" in
     output action wait
     ;;
   ERRORED | CANCELED | CANCELLED | PENDING_CANCEL)
-    fail "\`$TAG\`: the newest EAS build of $commit is $status: $link. Read its logs, then dispatch release-apk.yml for the tag to rebuild (never retried here)."
+    stuck "\`$TAG\`: the newest EAS build of $commit is $status: $link. Read its logs."
     ;;
   *)
     fail "\`$TAG\`: EAS build $link has a status this script does not know: '$status'."

@@ -62,9 +62,21 @@ output() {
   fi
 }
 
+# An annotation on the run page (level `error` or `warning`), its message
+# escaped the way the runner reads a workflow command back.
+annotate() {
+  local message=${2//%/%25}
+  message=${message//$'\r'/%0D}
+  message=${message//$'\n'/%0A}
+  printf '::%s::%s\n' "$1" "$message"
+}
+
 # Fails the step with an annotation that names the problem on the run page.
+# For a defect only (a call that fails, an answer that cannot be read): a red
+# run emails the owner, and a state that holds until someone acts would do so
+# on every 15-minute check. resolve.sh's `stuck` is the green way to say one.
 fail() {
-  printf '::error::%s\n' "$*"
+  annotate error "$*"
   say "**Failed:** $*"
   exit 1
 }

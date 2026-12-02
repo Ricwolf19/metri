@@ -13,11 +13,18 @@ name: Release finish
 # that tag's exact commit and version and acts on its status:
 #   finished             → write the three files, upload them, notify metri.info
 #   new/queued/building  → note "waiting" and succeed; the next check retries
-#   errored/cancelled    → fail with the build's link. Never rebuilt here: a
-#                          build that keeps failing would loop every 15 minutes
 #   no build at all      → dispatch release-apk.yml for the tag, once (and only
 #                          30 minutes after publishing, so the release-please
 #                          run that cut the release queues its own first)
+#   errored, cancelled,  → a warning with the build's state and link, and how
+#   expired, or that       to rebuild (dispatch release-apk.yml with the tag),
+#   dispatch left no       and the run SUCCEEDS. Never rebuilt here: a build
+#   build                  that keeps failing would loop every 15 minutes
+# A run fails only on a defect: a gh or eas call that fails, an answer that
+# cannot be read, a failed upload. A stuck release is a state that holds until
+# someone acts, and failing every check on it sent up to 96 failure emails a
+# day (owner's call, 2026-12-01: notify only once it all succeeded, which is
+# the webhook after the upload); the run page's warnings show it instead.
 # The logic lives in scripts/release/ (resolve.sh explains each case), so it
 # runs by hand too: DRY_RUN=1 uploads, dispatches and notifies nothing.
 #
@@ -117,6 +124,8 @@ jobs:
           packager: npm
           token: ${{ secrets.EXPO_TOKEN }}
 
+      # `action` is attach, wait, queue, done or stuck. Stuck (a rebuild only a
+      # person can start) leaves a warning and the summary and runs nothing.
       - name: Find the tag's build
         id: resolve
         if: ${{ steps.guard.outputs.skip != 'true' }}
