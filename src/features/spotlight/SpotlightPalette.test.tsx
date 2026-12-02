@@ -104,4 +104,18 @@ describe('SpotlightPalette', () => {
     await fireEvent(field(), 'submitEditing');
     expect(onPick).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'metrics' }));
   });
+
+  // The list follows a debounced query: a quick "squ" + Search opened a hit for
+  // "s", the letter the list still answered. The key reads the field itself.
+  it('opens the first result for what the field holds, before the list catches up', async () => {
+    await show();
+    await fireEvent.changeText(field(), 'x');
+    await fireEvent.changeText(field(), 'metr');
+    // The list still answers "x" (nothing matches it) …
+    expect(screen.getByText('Nothing matches.')).toBeTruthy();
+    // … but the search key opens the first hit for "metr".
+    await fireEvent(field(), 'submitEditing');
+    expect(onPick).toHaveBeenCalledTimes(1);
+    expect(onPick).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'metrics' }));
+  });
 });

@@ -3,7 +3,14 @@ import { Pressable, Text, View, type ScrollView, type TextInput } from 'react-na
 
 import { XIcon } from '@/components/icons';
 import { Input, ScrollArea } from '@/components/ui';
-import { CONTROL_FONT_SCALE, HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
+import {
+  CARD_TITLE,
+  CONTROL_FONT_SCALE,
+  HINT_TEXT,
+  LABEL_TEXT,
+  LEAD_TEXT,
+  META_TEXT,
+} from '@/components/ui/typography';
 import { useT, type TranslationKey } from '@/i18n';
 import { useDebounced } from '@/lib/useDebounced';
 import { useFocusAfterOpen } from '@/lib/useFocusAfterOpen';
@@ -59,10 +66,10 @@ const SpotlightRow = ({ hit, onPress }: { hit: SpotlightHit; onPress: () => void
         <Icon color={hit.kind === 'action' ? brand : muted} size={17} />
       </View>
       <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className="text-base text-ink-50">
+        <Text numberOfLines={1} className={CARD_TITLE}>
           {hit.title}
         </Text>
-        <Text numberOfLines={1} className="text-xs text-ink-400">
+        <Text numberOfLines={1} className={META_TEXT}>
           {t(KIND_KEY[hit.kind])}
         </Text>
       </View>
@@ -86,7 +93,9 @@ type Props = {
  * with the sheet (`<Sheet fill>`), in the thumb's reach. Nothing typed, it offers
  * the last picks and the quick actions. Typing re-ranks after a short rest
  * (`SEARCH_DEBOUNCE_MS`); the field's x clears it, and the keyboard's search key
- * opens the first result. A tap on a row keeps working with the keyboard up.
+ * opens the first result for what the field holds NOW, never the debounced list
+ * (a quick "squ" + Search opened a hit for "s"). A tap on a row keeps working
+ * with the keyboard up.
  */
 export const SpotlightPalette = ({ visible, sources, recent, onPick }: Props) => {
   const t = useT();
@@ -112,13 +121,19 @@ export const SpotlightPalette = ({ visible, sources, recent, onPick }: Props) =>
     setText('');
     inputRef.current?.focus();
   };
-  const first = groups[0]?.hits[0];
+  // The search key reads the field, not the list: within the debounce the list
+  // still answers an older query ("s" while the field says "squ").
+  const submit = () => {
+    if (text.trim() === '') return;
+    const first = spotlightSearch(text, sources)[0]?.hits[0];
+    if (first) onPick(first);
+  };
 
   return (
     <View className="flex-1">
       <ScrollArea ref={listRef} inSheet beforeFooter className="flex-1">
         {typed && groups.length === 0 ? (
-          <Text className="py-8 text-center text-sm text-ink-300">{t('spotlight.empty')}</Text>
+          <Text className={`py-8 text-center ${LEAD_TEXT}`}>{t('spotlight.empty')}</Text>
         ) : (
           groups.map((group) => (
             <View key={group.key} className="mb-3">
@@ -145,9 +160,7 @@ export const SpotlightPalette = ({ visible, sources, recent, onPick }: Props) =>
           search={t('spotlight.placeholder')}
           autoCapitalize="none"
           autoCorrect={false}
-          onSubmitEditing={() => {
-            if (typed && first) onPick(first);
-          }}
+          onSubmitEditing={submit}
           rightSlot={
             text ? (
               <Pressable
