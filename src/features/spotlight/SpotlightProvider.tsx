@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useOpenKey } from '@/components/form';
 import { Sheet } from '@/components/ui';
@@ -34,8 +34,12 @@ export const SpotlightProvider = ({ children }: { children: ReactNode }) => {
   const [recent, setRecent] = useState<string[]>([]);
   // A fresh palette per open: an empty field, the list at its top.
   const openKey = useOpenKey(visible);
+  // One pick per open: the sheet stays pressable through its fall, so a double
+  // tap on a row pushed its screen twice.
+  const picked = useRef(false);
 
   const open = useCallback(() => {
+    picked.current = false;
     const exercises = user ? exercisesQuery(user.id).all() : [];
     const other = tFor(locale === 'es' ? 'en' : 'es');
     setSources(spotlightSources(t, other, locale, exercises));
@@ -45,6 +49,8 @@ export const SpotlightProvider = ({ children }: { children: ReactNode }) => {
 
   const close = () => setVisible(false);
   const pick = (hit: SpotlightHit) => {
+    if (picked.current) return;
+    picked.current = true;
     rememberPick(hitKey(hit));
     close();
     if (isTabHref(hit.href)) router.navigate(hit.href);
@@ -58,14 +64,7 @@ export const SpotlightProvider = ({ children }: { children: ReactNode }) => {
       {children}
       {/* A fixed stop that fills: the sheet must not resize as results come and
           go under the finger, and its field sits at its bottom. */}
-      <Sheet
-        visible={visible}
-        onClose={close}
-        title={t('menu.search')}
-        snapPoints={STOPS}
-        expandable={false}
-        fill
-      >
+      <Sheet visible={visible} onClose={close} title={t('menu.search')} snapPoints={STOPS} fill>
         {sources ? (
           <SpotlightPalette
             key={openKey}
