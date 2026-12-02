@@ -12,9 +12,11 @@ import { TargetsRefreshCard } from '@/features/body/components/TargetsRefreshCar
 import { WeightVsTargetCard } from '@/features/body/components/WeightVsTargetCard';
 import { bodyweightNow, useBodyLog } from '@/features/body/useBodyLog';
 import { addDays } from '@/features/body/weekly';
+import { CopyDaysSheet } from '@/features/nutrition/components/CopyDaysSheet';
 import { DayTotalsCard } from '@/features/nutrition/components/DayTotalsCard';
 import { EnergyCard } from '@/features/nutrition/components/EnergyCard';
 import { FoodDataCard } from '@/features/nutrition/components/FoodDataCard';
+import { FoodStreak } from '@/features/nutrition/components/FoodStreak';
 import { MealBlock } from '@/features/nutrition/components/MealBlock';
 import { NutritionReports } from '@/features/nutrition/components/NutritionReports';
 import { StepArrows } from '@/features/nutrition/components/StepArrows';
@@ -23,6 +25,8 @@ import { MEALS } from '@/features/nutrition/diary';
 import { NUTRITION_JUMPS, NUTRITION_JUMPS_NO_PHASE } from '@/features/nutrition/jumps';
 import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
 import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
+import { buildFoodsPrompt } from '@/features/nutrition/foods-prompt';
+import { useCopyToDays } from '@/features/nutrition/useCopyToDays';
 import { useDiary } from '@/features/nutrition/useDiary';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
@@ -49,6 +53,10 @@ const Nutrition = () => {
   const [picked, setPicked] = useState<string | null>(null);
   const date = picked ?? log.today;
   const diary = useDiary(userId, date);
+  // The day before, for an empty meal's "Same as yesterday".
+  const before = useDiary(userId, addDays(date, -1));
+  const [copyingDay, setCopyingDay] = useState(false);
+  const copyToDays = useCopyToDays(userId);
 
   if (!user) return null;
 
@@ -99,6 +107,7 @@ const Nutrition = () => {
           }
         />
         <DayTotalsCard totals={diary.totals} targets={targets} />
+        <FoodStreak userId={user.id} today={log.today} />
       </FadeInUp>
 
       <FadeInUp delay={60}>
@@ -109,6 +118,7 @@ const Nutrition = () => {
               key={meal}
               meal={meal}
               entries={diary.meals[meal]}
+              previous={before.meals[meal]}
               userId={user.id}
               date={date}
             />
@@ -118,7 +128,20 @@ const Nutrition = () => {
             variant="secondary"
             onPress={() => router.push('/food/ideas')}
           />
+          {diary.entries.length ? (
+            <Button label={t('foodCopy.day')} variant="ghost" onPress={() => setCopyingDay(true)} />
+          ) : null}
         </View>
+        <CopyDaysSheet
+          visible={copyingDay}
+          onClose={() => setCopyingDay(false)}
+          from={date}
+          lead={t('foodCopy.leadDay')}
+          onCopy={(days) => {
+            copyToDays(diary.entries, days);
+            setCopyingDay(false);
+          }}
+        />
       </FadeInUp>
 
       {/* Below the fold: mounted once the tab has painted, a frame apart. The phase's own
@@ -156,6 +179,14 @@ const Nutrition = () => {
             tell={t('foodData.aiStepTell')}
             bring={t('foodData.aiStepImport', { button: t('foodData.import') })}
             prompt={buildFoodPrompt}
+          />
+          {/* Own foods and recipes from a recipe text or a list of products: the same import. */}
+          <AiPromptCard
+            title={t('foodsFile.aiTitle')}
+            lead={t('foodsFile.aiLead')}
+            tell={t('foodsFile.aiStepTell')}
+            bring={t('foodsFile.aiStepImport', { button: t('foodData.import') })}
+            prompt={buildFoodsPrompt}
           />
         </View>
       </Deferred>

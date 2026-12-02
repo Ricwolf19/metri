@@ -6,6 +6,10 @@ import { BODY_TEXT, CARD_TITLE } from '@/components/ui/typography';
 import { useI18n, useT, type Locale } from '@/i18n';
 
 type Props = {
+  /** The card's title and lead when a module carries a second prompt (the Nutrition tab's
+   * foods and recipes); "Fill it with AI" and its lead otherwise. */
+  title?: string;
+  lead?: string;
   /** Step two, in this module's words: what to tell the assistant once the prompt is pasted. */
   tell: string;
   /** Step three, in this module's words: what to save its answer as and where to import it. */
@@ -53,7 +57,7 @@ const Step = ({ n, text, children }: StepProps) => {
  * sits under that step —, paste it into an AI chat and answer it, and import the
  * file it writes with the data card above.
  */
-export const AiPromptCard = ({ tell, bring, prompt }: Props) => {
+export const AiPromptCard = ({ title, lead, tell, bring, prompt }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   const toast = useToast();
@@ -65,8 +69,8 @@ export const AiPromptCard = ({ tell, bring, prompt }: Props) => {
 
   return (
     <Card>
-      <Text className={CARD_TITLE}>{t('plan.aiPromptTitle')}</Text>
-      <Text className={`mt-1 ${BODY_TEXT}`}>{t('plan.aiPromptLead')}</Text>
+      <Text className={CARD_TITLE}>{title ?? t('plan.aiPromptTitle')}</Text>
+      <Text className={`mt-1 ${BODY_TEXT}`}>{lead ?? t('plan.aiPromptLead')}</Text>
       <View className="mt-4 gap-4">
         <Step n={1} text={t('plan.aiStepCopy')}>
           <Button
