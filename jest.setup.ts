@@ -3,7 +3,8 @@
 // - MMKV switches to its own in-memory mock in a test run, but imports Nitro
 //   at module scope first, and Nitro's TurboModule is not registered here.
 // - the worklet runtime and reanimated run on their shipped mocks; reanimated's
-//   lacks `useReducedMotion` (its "ADD ME IF NEEDED"), which `SyncRing` reads.
+//   lacks `useReducedMotion` (its "ADD ME IF NEEDED"), which the sync line reads,
+//   and `LayoutAnimationConfig`, which a nested `Screen` wraps its body in.
 // - keyboard-controller and the markdown renderer run on their shipped mocks.
 import { jest } from '@jest/globals';
 
@@ -12,6 +13,7 @@ jest.mock('react-native-worklets', () => jest.requireActual('react-native-workle
 jest.mock('react-native-reanimated', () => ({
   ...jest.requireActual<object>('react-native-reanimated/mock'),
   useReducedMotion: () => false,
+  LayoutAnimationConfig: ({ children }: { children: React.ReactNode }) => children,
 }));
 jest.mock('react-native-keyboard-controller', () =>
   jest.requireActual('react-native-keyboard-controller/jest'),

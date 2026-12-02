@@ -7,7 +7,11 @@ import {
   KeyboardStickyView,
   type KeyboardAwareScrollViewRef,
 } from 'react-native-keyboard-controller';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  LayoutAnimationConfig,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets, type Edge } from 'react-native-safe-area-context';
 
 import { TOP_BAR_GAP } from './gutter';
@@ -115,7 +119,7 @@ export const Screen = ({
   // scrolls or lifts for it (`useSheetOwnsKeyboard`).
   const standBack = useSheetOwnsKeyboard();
 
-  const body = scroll ? (
+  const scrolled = scroll ? (
     <KeyboardAwareScrollView
       ref={scrollRef}
       enabled={!standBack}
@@ -158,6 +162,15 @@ export const Screen = ({
     >
       <View className={['flex-1', contentClassName ?? ''].join(' ')}>{children}</View>
     </KeyboardAvoidingView>
+  );
+  // A nested screen arrives by its push, which already fades it in: the blocks
+  // that mount with it skip their own entrance (`FadeInUp`), or the page's body
+  // would fade a second time, finishing after its bar. A block that mounts
+  // later (a row just added) still fades in.
+  const body = header ? (
+    <LayoutAnimationConfig skipEntering>{scrolled}</LayoutAnimationConfig>
+  ) : (
+    scrolled
   );
 
   // Always clears the home indicator, whichever edges the screen asked for.

@@ -26,6 +26,17 @@ jest.mock('expo-router', () => {
   };
 });
 
+// What a nested screen hands reanimated's entrance switch.
+const mockLayoutConfig = jest.fn();
+jest.mock('react-native-reanimated', () => ({
+  ...jest.requireActual<object>('react-native-reanimated/mock'),
+  useReducedMotion: () => false,
+  LayoutAnimationConfig: (props: { skipEntering?: boolean; children: React.ReactNode }) => {
+    mockLayoutConfig({ skipEntering: props.skipEntering });
+    return props.children;
+  },
+}));
+
 type Node = { props: Record<string, unknown>; children?: (Node | string)[] | null };
 
 const flat = (style: unknown) =>
@@ -264,5 +275,26 @@ describe('Screen top bar', () => {
     });
     await rerender(<Page />);
     expect(dividerOpacity()).toBe(1);
+  });
+
+  // The push fades a nested screen in already: a `FadeInUp` block mounted with
+  // it played a second fade that finished after its bar. A tab mounts with no
+  // push, so its blocks keep their own entrance.
+  it('lets a nested screen arrive by its push alone, a tab by its blocks’ own fade', async () => {
+    mockLayoutConfig.mockClear();
+    const { unmount } = await renderWithProviders(
+      <Screen scroll header={<Text>Bar</Text>}>
+        <Text>Body</Text>
+      </Screen>,
+    );
+    expect(mockLayoutConfig).toHaveBeenLastCalledWith({ skipEntering: true });
+    await unmount();
+    mockLayoutConfig.mockClear();
+    await renderWithProviders(
+      <Screen scroll>
+        <Text>Body</Text>
+      </Screen>,
+    );
+    expect(mockLayoutConfig).not.toHaveBeenCalled();
   });
 });

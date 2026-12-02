@@ -13,6 +13,9 @@ type Props = ViewProps & { delay?: number; children: React.ReactNode };
  * them is wrapped in this) — the same shape as the cold launch that "painted
  * nothing after the splash". An entering animation that does not run leaves
  * the view visible, which is the resting state the project rule asks for.
+ * On a nested screen the blocks that mount WITH it skip this fade: the push
+ * already fades the page in (`Screen` wraps its body in `LayoutAnimationConfig
+ * skipEntering`), and a second fade made the body land after its bar.
  */
 export const FadeInUp = ({ delay = 0, children, style, ...rest }: Props) => (
   <Animated.View entering={FadeIn.duration(260).delay(Math.min(delay, 90))} style={style} {...rest}>

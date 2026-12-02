@@ -53,6 +53,13 @@ initTelemetry();
 // branded logo stays continuous from launch into the migration/seed phase.
 void SplashScreen.preventAutoHideAsync();
 
+/**
+ * How long a push takes on iOS; Android's `fade_from_bottom` runs its own fixed
+ * 350 ms (react-native-screens' resource, Android 7's activity open), so both
+ * platforms move alike.
+ */
+const PUSH_MS = 350;
+
 /** The navigation shell — themed once the providers are mounted. */
 const ThemedStack = () => {
   const { navTheme, statusBarStyle } = useTheme();
@@ -64,7 +71,15 @@ const ThemedStack = () => {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: navTheme.colors.background },
-          animation: 'fade',
+          // A push rises 8 % and fades in OVER the screen it leaves, which stays
+          // solid underneath (a back drops it the same way). `fade` cross-faded
+          // the two pages in 150 ms on Android: halfway both stood at half
+          // opacity, so the frame dimmed and each page ghosted through the
+          // other, and a heavy first render ate frames of an animation nine
+          // frames long, so it jumped. Here the incoming page fades up from
+          // nothing as it rises, so the frames it mounts in are its faintest.
+          animation: 'fade_from_bottom',
+          animationDuration: PUSH_MS,
         }}
       >
         <Stack.Screen
