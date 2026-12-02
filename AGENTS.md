@@ -74,7 +74,8 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  release (update check, its popup + card), quiz, docs (content/{en,es}/*: generated from
                  metri.info's guides, plus app-only.ts; the topic browser), share (card models
                  + composer), spotlight (pull-at-top command palette), nearby ("near you" Maps searches),
-                 dev (demo seed)
+                 inbox (the header's bell: notes worked out on the phone + what's new),
+                 manuals (a section's "?" half sheet), dev (demo seed)
 src/i18n/        en.ts + es.ts (flat keys), provider
 src/lib/         storage (MMKV), date helpers, telemetry, numbers (parse/snap), text (fold), file
                  transfer (a picked file in, a cache file out), small hooks (useDateFormat,
