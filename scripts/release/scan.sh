@@ -19,7 +19,8 @@ if [ -n "${TAG:-}" ]; then
   exit 0
 fi
 
-releases=$(gh api "repos/$REPO/releases?per_page=30")
+releases=$(gh api "repos/$REPO/releases?per_page=30") ||
+  fail "Cannot list the releases of $REPO."
 report=$(jq -c --arg re "$TAG_RE" --argjson limit "${SCAN_LIMIT:-5}" "$JQ_MISSING"'
   [.[] | select((.draft | not) and (.tag_name | test($re)))]
   | sort_by(.created_at) | reverse | .[:$limit]

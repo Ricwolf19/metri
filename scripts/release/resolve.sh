@@ -90,10 +90,11 @@ if [ ! -s "$work/build.json" ]; then
     output action wait
     exit 0
   fi
-  run=$(gh run list --repo "$REPO" --workflow release-apk.yml --event workflow_dispatch \
-    --limit 100 --json displayTitle,status,conclusion,url,createdAt |
-    jq -c --arg title "$RELEASE_APK_TITLE $TAG" \
-      '[.[] | select(.displayTitle == $title)] | sort_by(.createdAt) | last // empty')
+  runs=$(gh run list --repo "$REPO" --workflow release-apk.yml --event workflow_dispatch \
+    --limit 100 --json displayTitle,status,conclusion,url,createdAt) ||
+    fail "Cannot list the release-apk.yml runs of $REPO."
+  run=$(jq -c --arg title "$RELEASE_APK_TITLE $TAG" \
+    '[.[] | select(.displayTitle == $title)] | sort_by(.createdAt) | last // empty' <<<"$runs")
   if [ -z "$run" ]; then
     say "\`$TAG\`: no EAS build of $commit, and release-apk.yml was never dispatched for it: queueing one."
     output action queue
