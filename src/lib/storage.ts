@@ -91,6 +91,12 @@ export const SettingKeys = {
   // Private sections that ask for the phone's biometrics / PIN (see features/app-lock).
   lockPhotos: 'lock.photos',
   lockSettings: 'lock.settings',
+  // The inbox (see features/inbox): the notes worked out today, as a versioned JSON cache, and
+  // JSON lists of the note ids read and dismissed and of the what's-new ids seen.
+  inboxMessages: 'inbox.messages',
+  inboxRead: 'inbox.read',
+  inboxDismissed: 'inbox.dismissed',
+  inboxNewsSeen: 'inbox.newsSeen',
   // `quiz.scores` is retired (the knowledge check lives on metri.info): never reuse the id.
 } as const;
 
