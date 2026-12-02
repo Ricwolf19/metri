@@ -53,22 +53,22 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
   'barbell-curl': { es: 'Curl de bíceps con barra', en: 'Barbell Bicep Curl' },
   'hammer-curl': { es: 'Curl martillo', en: 'Hammer Curl' },
   'cable-hammer-curl': { es: 'Curl martillo en polea', en: 'Cable Hammer Curl' },
-  skullcrusher: { es: 'Press francés tumbado con mancuernas', en: 'Lying Dumbbell French Press' },
+  skullcrusher: { es: 'Press francés acostado con mancuernas', en: 'Lying Dumbbell French Press' },
   'barbell-skullcrusher': {
-    es: 'Press francés tumbado con barra',
+    es: 'Press francés acostado con barra',
     en: 'Lying Barbell French Press',
   },
   'back-extension': { es: 'Hiperextensiones', en: 'Back Extension (Hyperextension)' },
-  crunch: { es: 'Crunch en el suelo', en: 'Floor Crunch' },
+  crunch: { es: 'Crunch en el piso', en: 'Floor Crunch' },
   'cable-crunch': { es: 'Crunch en polea', en: 'Cable Crunch' },
   'decline-sit-up': { es: 'Abdominales en banco declinado', en: 'Decline Sit-Up' },
   'machine-crunch': { es: 'Crunch en máquina', en: 'Machine Crunch' },
-  'standing-calf-raise': { es: 'Gemelos', en: 'Calf Raise' },
+  'standing-calf-raise': { es: 'Elevación de pantorrillas', en: 'Calf Raise' },
   // Support movements (preset tables)
   'machine-chest-press': { es: 'Chest press en máquina', en: 'Machine Chest Press' },
   'dumbbell-fly': { es: 'Aperturas con mancuernas', en: 'Dumbbell Fly' },
   'cable-fly': { es: 'Aperturas en polea', en: 'Cable Fly' },
-  'machine-fly': { es: 'Aperturas en máquina (contractora)', en: 'Machine Fly (Pec Deck)' },
+  'machine-fly': { es: 'Aperturas en máquina (pec deck)', en: 'Machine Fly (Pec Deck)' },
   'lateral-raise': { es: 'Elevaciones laterales', en: 'Lateral Raise' },
   'cable-lateral-raise': {
     es: 'Elevaciones laterales en polea',
@@ -87,7 +87,7 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
   },
   'machine-row': { es: 'Remo en máquina', en: 'Machine Row' },
   'dumbbell-row': { es: 'Remo con mancuernas', en: 'Dumbbell Row' },
-  'seated-cable-row': { es: 'Remo Gironda', en: 'Seated Cable Row' },
+  'seated-cable-row': { es: 'Remo sentado en polea', en: 'Seated Cable Row' },
   't-bar-row': { es: 'Remo T', en: 'T-Bar Row' },
   'hack-squat': { es: 'Hack squat', en: 'Hack Squat' },
   'bulgarian-split-squat': { es: 'Sentadilla búlgara', en: 'Bulgarian Split Squat' },
@@ -140,9 +140,9 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     es: 'Elevaciones laterales en máquina',
     en: 'Machine Lateral Raise',
   },
-  'seated-calf-raise': { es: 'Gemelos sentado', en: 'Seated Calf Raise' },
+  'seated-calf-raise': { es: 'Elevación de pantorrillas sentado', en: 'Seated Calf Raise' },
   'single-leg-calf-raise': {
-    es: 'Gemelos a una pierna con mancuerna',
+    es: 'Elevación de pantorrilla a una pierna con mancuerna',
     en: 'Single-Leg Dumbbell Calf Raise',
   },
   // Home training (seed v19)
@@ -153,7 +153,7 @@ export const EXERCISE_NAMES: Record<string, Record<Locale, string>> = {
     en: 'Decline Push-Up (Feet Elevated)',
   },
   'close-grip-push-up': { es: 'Lagartijas con agarre cerrado', en: 'Close-Grip Push-Up' },
-  'dumbbell-floor-press': { es: 'Press en el suelo con mancuernas', en: 'Dumbbell Floor Press' },
+  'dumbbell-floor-press': { es: 'Press en el piso con mancuernas', en: 'Dumbbell Floor Press' },
   'chin-up': { es: 'Dominadas supinas', en: 'Chin-Up' },
   'negative-pull-up': { es: 'Dominadas negativas', en: 'Negative Pull-Up' },
   'band-assisted-pull-up': { es: 'Dominadas asistidas con banda', en: 'Band-Assisted Pull-Up' },
@@ -187,27 +187,27 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'barbell-back-squat': {
     es: {
       summary:
-        'Sentadilla con barra libre. El cue más importante: escápulas juntas, pecho fuera y barra apoyada **sobre los trapecios** (nunca sobre la vértebra/cuello); antes de bajar, echa la cadera atrás ("sitting back") manteniendo la columna neutra.',
+        'Sentadilla con barra libre. La indicación más importante: escápulas juntas, pecho fuera y barra apoyada **sobre los trapecios** (nunca sobre la vértebra/cuello); antes de bajar, echa la cadera atrás («sitting back») manteniendo la columna neutra.',
       setup: [
-        '**Movilidad primero**: si el hombro te limita al colocarte debajo de la barra, haz antes la movilidad de hombros (y de piernas) de la plataforma para colocarte cómodo y sin que tire el hombro. Ver movilidad-dia-pierna.',
+        '**Movilidad primero**: si el hombro te limita al colocarte debajo de la barra, haz antes la movilidad de hombros (y de piernas) de la plataforma para colocarte cómodo y sin que te jale el hombro. Ver movilidad-dia-pierna.',
         '**Agarre**: ni muy ancho ni muy cerrado; un poquito más ancho que la anchura de los hombros. Si agarras demasiado cerrado no podrás juntar bien las escápulas.',
-        '**Escápulas**: júntalas (retráelas) todo lo que puedas y saca el pecho. Así el torso se siente "como un bloque" y estás mucho más estable; además tendrás "más carne" donde apoyar la barra y dolerá menos.',
+        '**Escápulas**: júntalas (retráelas) todo lo que puedas y saca el pecho. Así el torso se siente «como un bloque» y estás mucho más estable; además tendrás «más carne» donde apoyar la barra y dolerá menos.',
         '**Posición de la barra**: justo encima de los trapecios, **no** encima de una vértebra ni en el cuello.',
-        '**Pies**: la anchura y la orientación de las puntas son individuales — busca la posición en la que te sientas más cómodo para bajar. Normalmente las puntas se abren un poco hacia los lados. A las personas altas (~1,90 m) les conviene una posición algo más abierta con las puntas mirando un poco hacia afuera; personas con fémur corto respecto al torso pueden bajar con el torso muy vertical. Que el torso baje más horizontal o más vertical depende de tus palancas/anatomía.',
-        '**Calzado**: lo ideal son slippers de powerlifting (muy planos) o directamente descalzo, para estar lo más cerca posible del suelo y tener la máxima estabilidad.',
+        '**Pies**: la anchura y la orientación de las puntas son individuales — busca la posición en la que te sientas más cómodo para bajar. Normalmente las puntas se abren un poco hacia los lados. A las personas altas (~1.90 m) les conviene una posición algo más abierta con las puntas mirando un poco hacia afuera; personas con fémur corto respecto al torso pueden bajar con el torso muy vertical. Que el torso baje más horizontal o más vertical depende de tus palancas/anatomía.',
+        '**Calzado**: lo ideal son zapatos de powerlifting (muy planos) o directamente descalzo, para estar lo más cerca posible del piso y tener la máxima estabilidad.',
         '**Respiración**: en sentadilla (y peso muerto) se respira **con la barriga** (diafragma), no con el pecho como en el press de banca. Con cinturón: llena la barriga de aire pegándola contra el cinturón, aprieta sin soltar el aire (apnea), haz la repetición y suelta el aire arriba.',
       ],
       execution: [
-        'Antes de empezar a bajar, haz el **"sitting back"**: echa la cadera un poco atrás. No es "sacar nalga" — es echar la cadera atrás manteniendo la posición neutra de la columna.',
+        'Antes de empezar a bajar, haz el **«sitting back»**: echa la cadera un poco atrás. No es «sacar nalga» — es echar la cadera atrás manteniendo la posición neutra de la columna.',
         'Con la cadera atrás, empieza a bajar hasta donde puedas y sube.',
-        '**Profundidad**: bajar hasta que el fémur esté paralelo al suelo es suficiente. Si por tu anatomía puedes bajar más de forma sencilla, puedes hacerlo; el mínimo es el paralelo.',
+        '**Profundidad**: bajar hasta que el fémur esté paralelo al piso es suficiente. Si por tu anatomía puedes bajar más de forma sencilla, puedes hacerlo; el mínimo es el paralelo.',
         'Secuencia resumida: manos un poco más anchas que los hombros → juntar escápulas → sacar pecho → barra sobre los trapecios → cadera atrás → bajar y subir.',
       ],
       mistakes: [
-        '**Ponerse la barra en las vértebras/cuello**: es la razón de que "duelan las cervicales" y de que la gente use el colchoncito. La solución es colocarla sobre los trapecios con las escápulas juntas, no acolchar.',
+        '**Ponerse la barra en las vértebras/cuello**: es la razón de que «duelan las cervicales» y de que la gente use el colchoncito. La solución es colocarla sobre los trapecios con las escápulas juntas, no acolchar.',
         '**Calzado con tacón**: al bajar el talón se despega un poco y el peso se va hacia la punta del pie, con tendencia a irse hacia adelante. Descalzo esto puede mejorar.',
         '**Pies muy juntos**: impiden bajar porque la rodilla no puede adelantarse (falta dorsiflexión de tobillo).',
-        '**"Sacar nalga"** en vez de echar la cadera atrás: pierdes la posición neutra de la columna.',
+        '**«Sacar nalga»** en vez de echar la cadera atrás: pierdes la posición neutra de la columna.',
         '**Cambiar la posición de los pies entre sesiones**: unos días bajarás más y otros menos y no sabrás por qué. La progresión en cargas tiene que ser **a igualdad de técnica de ejecución**; grabarte constantemente te permite darte cuenta de si estás ejecutando diferente.',
       ],
     },
@@ -241,26 +241,26 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'barbell-bench-press': {
     es: {
       summary:
-        'Press de banca para pecho. Lo más importante es la **estabilidad**: las escápulas son "los pies" de este ejercicio — júntalas y deprímelas buscando el pecho al cielo, y baja siempre con el **codo debajo de la barra**, con la barra viajando en diagonal a la altura de los pezones.',
+        'Press de banca para pecho. Lo más importante es la **estabilidad**: las escápulas son «los pies» de este ejercicio — júntalas y deprímelas buscando el pecho al cielo, y baja siempre con el **codo debajo de la barra**, con la barra viajando en diagonal a la altura de los pezones.',
       setup: [
         '**Escápulas = tus pies**: júntalas como si buscaras pellizcar una esquina/canto de una pared y proyecta el pecho hacia arriba todo lo que puedas. Esa posición se sostiene en todo momento.',
-        '**Retracción + depresión escapular**: no solo juntar, también retraer y **deprimir** (bajar los hombros), buscando que el pecho vaya "al cielo". Visto de lado se busca ver la máxima cantidad de cuello (alargar el cuello, no encogerse). Es normal un ligero arqueo de la espalda — las curvas fisiológicas se exageran un poco para lograr la postura.',
+        '**Retracción + depresión escapular**: no solo juntar, también retraer y **deprimir** (bajar los hombros), buscando que el pecho vaya «al cielo». Visto de lado se busca ver la máxima cantidad de cuello (alargar el cuello, no encogerse). Es normal un ligero arqueo de la espalda — las curvas fisiológicas se exageran un poco para lograr la postura.',
         '**Puntos de apoyo**: glúteos, escápulas y pies (y las manos en la barra, si quieres verlo como cuatro).',
-        '**Empuje de piernas (leg drive)**: apoyado en el banco, empuja el suelo con los pies "como si fueras a chutar un balón" o como en una extensión de piernas — **hacia adelante, no hacia arriba**, para que los glúteos no se despeguen. Esto deja el pecho aún más alto, rota los hombros hacia atrás y expone más el pecho.',
+        '**Empuje de piernas (leg drive)**: apoyado en el banco, empuja el piso con los pies «como si fueras a patear un balón» o como en una extensión de piernas — **hacia adelante, no hacia arriba**, para que los glúteos no se despeguen. Esto deja el pecho aún más alto, rota los hombros hacia atrás y expone más el pecho.',
         '**Aprieta con todo el cuerpo**: apretar algo solo con la mano no es lo mismo que apretando todo el cuerpo a la vez — con el cuerpo en bloque tienes más capacidad de expresar fuerza.',
       ],
       execution: [
         '**Rotación de codos**: con la mano izquierda haz la intención de girar en contra de las agujas del reloj y con la derecha en dirección de las agujas del reloj (como si quisieras **doblar la barra**). Así los codos se meten un poco hacia adentro, más pegados al torso, y al bajar quedan **debajo de la barra**.',
         '**Trayectoria**: la barra sube y baja **en diagonal**, más o menos a la altura de los pezones. Los codos van siempre debajo de la barra.',
         '**Recorrido completo** hasta tocar el pecho. Busca la barra con el pecho en todo momento.',
-        '**Respiración**: en el press de banca se respira **con el pecho** — llena el pecho de aire, aguántalo, baja, pausa, sube y tira el aire cuando la barra esté arriba.',
+        '**Respiración**: en el press de banca se respira **con el pecho** — llena el pecho de aire, aguántalo, baja, pausa, sube y suelta el aire cuando la barra esté arriba.',
         'Si te cuesta controlar el peso, trabaja con **pausas de un segundo** abajo: pausa de un segundo, subes.',
       ],
       mistakes: [
         '**Bajar sin el codo debajo de la barra**: el peso se te va hacia adelante y gastas muchísima energía estabilizando, por lo que levantas menos.',
-        '**Tirarse la barra prácticamente al cuello**: no; la barra va en diagonal a la altura de los pezones.',
-        '**Hombro adelantado**: hay gente que entrena con el hombro totalmente adelantado y dice "tengo los hombros desarrollados pero el pecho no me crece" — puede que técnicamente no lo esté haciendo bien.',
-        '**Tirar solo de brazos y pecho con el resto del cuerpo relajado**: hay que estar en bloque.',
+        '**Bajar la barra prácticamente al cuello**: no; la barra va en diagonal a la altura de los pezones.',
+        '**Hombro adelantado**: hay gente que entrena con el hombro totalmente adelantado y dice «tengo los hombros desarrollados pero el pecho no me crece» — puede que técnicamente no lo esté haciendo bien.',
+        '**Empujar solo con brazos y pecho con el resto del cuerpo relajado**: hay que estar en bloque.',
         'Si llevas tiempo sin entrenar o pasas muchas horas en el escritorio, es normal sentirse tieso al principio; con repetición la postura mejora poco a poco.',
       ],
       notes: [
@@ -301,10 +301,10 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       summary:
         'Press inclinado para trabajar la parte alta del pecho. Se ejecuta igual que cualquier otro press: escápulas juntas, pecho sacado, barra que viaja **en diagonal a la altura de los pezones** y **codo debajo de la barra** en todo momento.',
       setup: [
-        'Juntar un poquito las escápulas (igual que en el resto de preses) y **sacar pecho sin exagerar**.',
+        'Juntar un poquito las escápulas (igual que en el resto de presses) y **sacar pecho sin exagerar**.',
         'Agarrar la barra a la anchura que te resulte más o menos cómoda.',
         'Empujar un poquito los pies para mantener el pecho elevado.',
-        'La postura buscada: pecho bastante hacia arriba, expuesto, y hombros un poquito "escondidos".',
+        'La postura buscada: pecho bastante hacia arriba, expuesto, y hombros un poquito «escondidos».',
       ],
       execution: [
         'Llevar la barra más o menos **a la altura de los pezones** y subir.',
@@ -335,10 +335,10 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'close-grip-bench-press': {
     es: {
       summary:
-        'Variante del press de banca con agarre mucho más estrecho, enfocada en el **tríceps**. Cue principal: al bajar, los **codos quedan pegados al cuerpo** y el codo se flexiona mucho más.',
+        'Variante del press de banca con agarre mucho más estrecho, enfocada en el **tríceps**. Indicación principal: al bajar, los **codos quedan pegados al cuerpo** y el codo se flexiona mucho más.',
       setup: [
-        'La posición es **igual que en todos los preses**: juntar las escápulas, sacar pecho y empujar un poquito los pies para tener el pecho lo más expuesto posible arriba.',
-        '**Agarre**: bastante más estrecho que en el press de banca normal — un poquito más ancho que la anchura de los hombros, un pelín.',
+        'La posición es **igual que en todos los presses**: juntar las escápulas, sacar pecho y empujar un poquito los pies para tener el pecho lo más expuesto posible arriba.',
+        '**Agarre**: bastante más estrecho que en el press de banca normal — apenas un poquito más ancho que la anchura de los hombros.',
       ],
       execution: [
         'Bajar llevando la barra **a la parte baja del pecho** más o menos, y subir.',
@@ -371,26 +371,26 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   deadlift: {
     es: {
       summary:
-        'Peso muerto clásico/convencional. Cue principal: saca pecho, saca nalga, **tensa la barra** (haz un poco de fuerza sin que se despegue del suelo) y luego **empuja el suelo con los pies** — es empujar, no tirar.',
+        'Peso muerto clásico/convencional. Indicación principal: saca pecho, saca nalga, **tensa la barra** (haz un poco de fuerza sin que se despegue del piso) y luego **empuja el piso con los pies** — es empujar, no jalar.',
       setup: [
-        'La barra tiene que estar **totalmente pegada a la espinilla** antes de despegar del suelo.',
+        'La barra tiene que estar **totalmente pegada a la espinilla** antes de despegar del piso.',
         'Abajo, antes de empezar a subir: **saca nalga y saca pecho** para tener la **espalda neutra**, y mantén esa posición.',
         'Rota los codos un poco hacia adentro, sacando pecho, buscando pegar la barra a la espinilla.',
         'El hombro queda **un poquito adelantado sobre la barra**.',
-        '**Calzado**: hazlo **descalzo o con un zapato completamente plano** (tipo Converse o slipper de powerlifting). Un calzado con "taco" deja la barra más lejos y hace que cueste más, sobre todo en personas altas (p. ej. de 1,90 m).',
+        '**Calzado**: hazlo **descalzo o con un zapato completamente plano** (tipo Converse o zapato de powerlifting). Un calzado con «tacón» deja la barra más lejos y hace que cueste más, sobre todo en personas altas (p. ej. de 1.90 m).',
       ],
       execution: [
-        '**Tensar la barra**: saca pecho, saca nalga y, antes de subir, haz un poco de fuerza — "empezar a levantar unos pocos kilos" sin que la barra se despegue. Ya estás tenso (de 50 kg, al tensar ya estás levantando unos 20).',
-        'Entonces **empuja el suelo con los pies** y piensa en **hundir el suelo**; lo primero que sube es el pecho.',
-        '**Es empujar, no tirar.**',
+        '**Tensar la barra**: saca pecho, saca nalga y, antes de subir, haz un poco de fuerza — «empezar a levantar unos pocos kilos» sin que la barra se despegue. Ya estás tenso (de 50 kg, al tensar ya estás levantando unos 20).',
+        'Entonces **empuja el piso con los pies** y piensa en **hundir el piso**; lo primero que sube es el pecho.',
+        '**Es empujar, no jalar.**',
         'Tienes que **bajar y subir por el mismo sitio**.',
         'En la bajada: cuando la barra pasa las rodillas, es cuando se flexionan (no antes).',
       ],
       mistakes: [
-        '**Tirar de espalda / empezar con los brazos flexionados**: hay que tensar primero la barra y empujar el suelo; no "dar un tirón".',
+        '**Jalar con la espalda / empezar con los brazos flexionados**: hay que tensar primero la barra y empujar el piso; no «dar un jalón».',
         '**Adelantar la rodilla en la bajada** antes de que la barra pase la rodilla: la flexión de rodilla llega cuando la barra ya la ha pasado.',
         '**Curvar la espalda al bajar**: suele ser falta de propiocepción de la posición del cuerpo; se corrige a base de repetir, repetir y repetir.',
-        '**Ponerse más peso del que puedes mover** ("porque creo que soy un crack"): al empujar, primero sube la cadera y acabas subiendo todo de espalda, muchas veces con la espalda totalmente curvada. Si ves que sube primero la cadera, sé mucho más consciente al empujar.',
+        '**Ponerse más peso del que puedes mover** («porque creo que soy un crack»): al empujar, primero sube la cadera y acabas subiendo todo de espalda, muchas veces con la espalda totalmente curvada. Si ves que sube primero la cadera, sé mucho más consciente al empujar.',
       ],
       notes: [
         'El **peso muerto piernas rígidas** no está en ninguna rutina y la mayoría de la gente no lo puede hacer bien (no se flexiona nada la rodilla; es puramente de isquio). Con el peso muerto rumano es más que suficiente para hacerlo bien.',
@@ -427,7 +427,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'sumo-deadlift': {
     es: {
       summary:
-        'Peso muerto sumo: **pies anchos y puntas hacia fuera**, manos por dentro de las rodillas y torso más vertical que en el convencional. Cue principal: tensa la barra y **separa el suelo con los pies** — es empujar, no tirar.',
+        'Peso muerto sumo: **pies anchos y puntas hacia fuera**, manos por dentro de las rodillas y torso más vertical que en el convencional. Indicación principal: tensa la barra y **separa el piso con los pies** — es empujar, no jalar.',
       setup: [
         'Postura ancha, bastante más abierta que los hombros, con las **puntas de los pies hacia fuera**; las espinillas quedan casi verticales y pegadas a la barra.',
         'Agarra la barra con las **manos por dentro de las rodillas**, con los brazos colgando rectos.',
@@ -436,15 +436,15 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         'Calzado plano o descalzo, igual que en el convencional.',
       ],
       execution: [
-        '**Tensa la barra** primero: haz fuerza sin que se despegue del suelo hasta notar todo el cuerpo rígido.',
-        'Piensa en **separar el suelo** con los pies, empujando hacia fuera y hacia abajo; cadera y pecho suben a la vez.',
+        '**Tensa la barra** primero: haz fuerza sin que se despegue del piso hasta notar todo el cuerpo rígido.',
+        'Piensa en **separar el piso** con los pies, empujando hacia fuera y hacia abajo; cadera y pecho suben a la vez.',
         'Cuando la barra pasa la rodilla, lleva la cadera hacia la barra y termina de pie, sin inclinarte hacia atrás.',
         'Baja por el mismo camino: primero cadera atrás, y las rodillas se flexionan cuando la barra ya las ha pasado.',
       ],
       mistakes: [
         '**Rodillas hacia dentro** al despegar: pierdes fuerza y cargas la rodilla; empuja las rodillas hacia las puntas de los pies.',
         '**Cadera que sube antes que el pecho**: convierte el sumo en un convencional mal hecho; tensa más y sé más deliberado al empujar.',
-        '**Tirar con los brazos** o con la espalda en lugar de empujar el suelo.',
+        '**Jalar con los brazos** o con la espalda en lugar de empujar el piso.',
         '**Postura demasiado ancha** para tu movilidad de cadera: si no puedes mantener las espinillas verticales y la espalda neutra, cierra un poco los pies.',
       ],
       notes: [
@@ -481,7 +481,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'romanian-deadlift': {
     es: {
       summary:
-        'Peso muerto enfocado en glúteos e isquios/femorales (los erectores de la columna trabajan de forma isométrica). Cue principal: **echar la cadera atrás** con la barra rozando las espinillas y bajar solo hasta donde tu movilidad lo permita **sin curvar nunca la espalda**.',
+        'Peso muerto enfocado en glúteos e isquios/femorales (los erectores de la columna trabajan de forma isométrica). Indicación principal: **echar la cadera atrás** con la barra rozando las espinillas y bajar solo hasta donde tu movilidad lo permita **sin curvar nunca la espalda**.',
       setup: [
         '**Pies** más o menos a la anchura de los hombros.',
         'Mejor **sacar la barra desde un sitio elevado**, como un rack.',
@@ -494,12 +494,12 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         '**Rodilla siempre en línea con el tobillo.**',
         'El peso va **siempre rozando las espinillas**: bajas rozando las espinillas, echando la cadera atrás, y cuando ya no puedes bajar más, subes.',
         'Baja **lento**, controlando.',
-        'Antes de empezar a bajar, haz como una **retroversión pélvica** (piensa "saca nalga") y ahí empieza a bajar.',
+        'Antes de empezar a bajar, haz como una **retroversión pélvica** (piensa «saca nalga») y ahí empieza a bajar.',
         'Baja solo **hasta donde te deje tu movilidad y flexibilidad sin curvar nunca la espalda**: espalda neutra. El ejercicio funciona por **estiramiento y luego contracción**: lo que se estira son los isquios, la parte de atrás de la pierna y los glúteos.',
         'Lo que vas a sentir es la parte de atrás de la pierna **estirándose muchísimo**.',
       ],
       mistakes: [
-        '**Pensar que hay que bajar hasta abajo aunque se curve la espalda**: no es cierto. Curvar el lumbar no es lesivo, pero si bajas curvando la espalda los isquios **no se estiran más y por tanto no trabajan más** — la espalda trabaja de forma isométrica y no se tiene que mover de la posición neutra.',
+        '**Pensar que hay que bajar hasta abajo aunque se curve la espalda**: no es cierto. Curvar la zona lumbar no es lesivo, pero si bajas curvando la espalda los isquios **no se estiran más y por tanto no trabajan más** — la espalda trabaja de forma isométrica y no se tiene que mover de la posición neutra.',
         '**Flexionar la rodilla al bajar**: le estás quitando trabajo a los músculos de atrás, que es lo que interesa en este ejercicio.',
         '**Bajar con el peso separado de las espinillas**: se carga toda la parte lumbar; con el peso pegado, el trabajo va mucho más a los isquios y la espalda sufre muchísimo menos.',
       ],
@@ -545,11 +545,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'overhead-press': {
     es: {
       summary:
-        'Press militar con barra, con el banco un puntito inclinado. Cue principal: escápulas juntas y pecho al cielo, y al bajar los **codos siempre debajo de la barra** — se logra haciendo la intención de **girar las manos** como si quisieras doblar la barra.',
+        'Press militar con barra, con el banco un poquito inclinado. Indicación principal: escápulas juntas y pecho al cielo, y al bajar los **codos siempre debajo de la barra** — se logra haciendo la intención de **girar las manos** como si quisieras doblar la barra.',
       setup: [
-        'Pon el banco **un puntito inclinado**, para tener una mejor posición y mejor estabilidad a la hora de apoyarte.',
-        'Apoya las **escápulas (homoplatos)** y ten el **pecho proyectado hacia adelante**.',
-        'La posición vista por detrás: como si quisieras **pellizcar un canto de una pared con las escápulas** y luego **subir el pecho hacia el cielo**. Es la posición que se adopta no solo en este ejercicio, sino **en todos los preses** (pecho, hombro, etc.).',
+        'Pon el banco **un poquito inclinado**, para tener una mejor posición y mejor estabilidad a la hora de apoyarte.',
+        'Apoya las **escápulas (omóplatos)** y ten el **pecho proyectado hacia adelante**.',
+        'La posición vista por detrás: como si quisieras **pellizcar un canto de una pared con las escápulas** y luego **subir el pecho hacia el cielo**. Es la posición que se adopta no solo en este ejercicio, sino **en todos los presses** (pecho, hombro, etc.).',
         '**Agarre**: ni muy ancho ni muy cerrado — un intermedio para que, al bajar, tengas más o menos el **codo debajo de la muñeca**.',
       ],
       execution: [
@@ -560,7 +560,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         '**Bajar con el codo abierto / sin el codo debajo de la barra**: error súper común en el press militar. El peso se te va hacia adelante y gastas muchísima energía estabilizándolo, por lo que podrás levantar muchísimo menos peso.',
       ],
       notes: [
-        'El error del codo es común **en todos los preses** (militar, inclinado, banca): si no tienes el codo debajo de la barra, el peso se va hacia adelante y levantas menos. Lo correcto es bajar con el codo justo debajo de la barra para ser más eficiente.',
+        'El error del codo es común **en todos los presses** (militar, inclinado, banca): si no tienes el codo debajo de la barra, el peso se va hacia adelante y levantas menos. Lo correcto es bajar con el codo justo debajo de la barra para ser más eficiente.',
         '**Tip**: cuando tengas la barra, piensa que con la mano derecha vas a girar en la dirección de las agujas del reloj y con la otra mano al revés; al hacer la intención de girar, el codo solito se va hacia adelante (debajo de la barra).',
       ],
     },
@@ -589,7 +589,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'seated-dumbbell-press': {
     es: {
       summary:
-        'Press militar de hombro con mancuernas. Cue principal: postura compacta (escápulas un poco retraídas, pecho hacia el cielo) y **recorrido completo**, bajando hasta que la mancuerna toque el hombro.',
+        'Press militar de hombro con mancuernas. Indicación principal: postura compacta (escápulas un poco retraídas, pecho hacia el cielo) y **recorrido completo**, bajando hasta que la mancuerna toque el hombro.',
       setup: [
         '**Muy buena postura en el banco**: no estar con los hombros adelantados ni con las escápulas completamente abiertas.',
         'Escápulas **un poquito retraídas**, sacar un poco de pecho e incluso **llevar el pecho hacia el cielo**: así te sentirás mucho más compacto en el ejercicio.',
@@ -623,10 +623,10 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'lat-pulldown': {
     es: {
       summary:
-        'Jalones para trabajar el dorsal, con distintos agarres (supino, neutro, prono) que son muy similares entre sí. Cue principal: **llevar la polea a la parte alta del pecho**, sin irte hacia adelante, con recorrido completo.',
+        'Jalones para trabajar el dorsal, con distintos agarres (supino, neutro, prono) que son muy similares entre sí. Indicación principal: **llevar la polea a la parte alta del pecho**, sin irte hacia adelante, con recorrido completo.',
       setup: [
         'Hay diferentes tipos de jalones según el agarre: **Supino**: con las manos mirando hacia ti. **Neutro**. **Prono**: con la palma de la mano mirando hacia adelante.',
-        'Cuando en la rutina ponga **agarre estrecho**, sería un **agarre neutro**.',
+        'Cuando la rutina diga **agarre estrecho**, se refiere a un **agarre neutro**.',
       ],
       execution: [
         '**Llevar la polea a la parte alta del pecho**, sea cual sea el agarre.',
@@ -659,7 +659,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'leg-press': {
     es: {
       summary:
-        'Prensa (puedes usar cualquier prensa). Cue principal: **sacar nalga y pecho en todo momento** para no levantar la nalga del banco, y bajar todo lo que puedas controlando el peso.',
+        'Prensa (puedes usar cualquier prensa). Indicación principal: **sacar nalga y pecho en todo momento** para no levantar la nalga del banco, y bajar todo lo que puedas controlando el peso.',
       setup: [
         '**Anchura de los pies**: a la anchura de los hombros o un poquito más — así podrás bajar más. Tener los pies muy juntos hace que puedas bajar menos.',
         'Si buscas el máximo recorrido, puedes **probar diferentes anchuras de pies** para encontrar con cuál bajas todo lo que puedas.',
@@ -670,7 +670,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         '**Subir lo más rápido que podamos**.',
       ],
       mistakes: [
-        '**Levantar la nalga del banco**: error típico. Al levantar la nalga se curva el lumbar; se evita estando siempre sacando nalga y pecho.',
+        '**Levantar la nalga del banco**: error típico. Al levantar la nalga se curva la zona lumbar; se evita estando siempre sacando nalga y pecho.',
         '**Pies muy juntos**: limitan cuánto puedes bajar.',
       ],
     },
@@ -695,11 +695,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'leg-extension': {
     es: {
       summary:
-        'Extensión de piernas para cuádriceps. Cue principal: **recorrido completo**, controlando la bajada y subiendo lo más rápido que puedas.',
+        'Extensión de piernas para cuádriceps. Indicación principal: **recorrido completo**, controlando la bajada y subiendo lo más rápido que puedas.',
       setup: ['**Agárrate bien de los soportes** de la máquina.'],
       execution: [
         '**Recorrido completo**.',
-        '**Controla la bajada** y **sube lo más rápido que puedas** — esto es muy importante para sacarle el máximo partido al ejercicio.',
+        '**Controla la bajada** y **sube lo más rápido que puedas** — esto es muy importante para sacarle el máximo provecho al ejercicio.',
       ],
       mistakes: [
         '**Hacer recorrido corto**: incorrecto.',
@@ -723,7 +723,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'lying-leg-curl': {
     es: {
       summary:
-        'Ejercicio sencillo para femorales. Cue principal: **no levantar la nalga** al subir el peso, para que el trabajo se concentre en la parte de atrás de la pierna.',
+        'Ejercicio sencillo para femorales. Indicación principal: **no levantar la nalga** al subir el peso, para que el trabajo se concentre en la parte de atrás de la pierna.',
       execution: [
         'Intenta subir el peso **sin levantar la nalga**, para que el trabajo se concentre lo máximo posible en toda la parte de detrás de la pierna (isquios, etc.).',
         '**Controla la bajada** y **sube lo más rápido que puedas**.',
@@ -747,9 +747,9 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'standing-leg-curl': {
     es: {
       summary:
-        'Curl femoral de pie, **una pierna a la vez**. Cue principal: **la cadera quieta contra el soporte** — lo único que se mueve es la rodilla.',
+        'Curl femoral de pie, **una pierna a la vez**. Indicación principal: **la cadera quieta contra el soporte** — lo único que se mueve es la rodilla.',
       setup: [
-        'Ajusta el rodillo **justo por encima del talón** y apoya cadera y pecho en el soporte; la pierna que no trabaja queda firme en el suelo.',
+        'Ajusta el rodillo **justo por encima del talón** y apoya cadera y pecho en el soporte; la pierna que no trabaja queda firme en el piso.',
       ],
       execution: [
         'Lleva el talón hacia el glúteo **sin despegar la cadera** del soporte, para que el trabajo se quede en la parte de atrás de la pierna.',
@@ -777,7 +777,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'barbell-curl': {
     es: {
       summary:
-        'Curl con barra: una flexión de codo sencilla. Cue principal: **extensión completa abajo y subida completa**, sin inercias; baja controlando y sube rápido.',
+        'Curl con barra: una flexión de codo sencilla. Indicación principal: **extensión completa abajo y subida completa**, sin inercias; baja controlando y sube rápido.',
       execution: [
         'Es simplemente una **flexión de codo**: baja **hasta estirar por completo** y sube **todo lo que puedas**.',
         '**Bajamos controlando, subimos rápido.** Bajamos controlando, subimos rápido, y así.',
@@ -786,7 +786,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       ],
       mistakes: [],
       notes: [
-        'Cuando llevas mucho peso (más de la mitad de tu peso corporal), es **normal que al tirar te vayas un poquito hacia atrás**. Muy diferente es, desde un principio, hacer la intención de inercia para poder levantar más peso.',
+        'Cuando llevas mucho peso (más de la mitad de tu peso corporal), es **normal que al jalar te vayas un poquito hacia atrás**. Muy diferente es, desde un principio, hacer la intención de inercia para poder levantar más peso.',
       ],
     },
     en: {
@@ -807,7 +807,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'hammer-curl': {
     es: {
       summary:
-        'Curl martillo: flexión de codo con **agarre neutro** (palmas enfrentadas). Cue principal: codos pegados al costado, **extensión completa abajo** y subida sin balanceo.',
+        'Curl martillo: flexión de codo con **agarre neutro** (palmas enfrentadas). Indicación principal: codos pegados al costado, **extensión completa abajo** y subida sin balanceo.',
       setup: [
         'De pie o sentado, con una mancuerna en cada mano y las palmas mirando hacia el cuerpo, como si sostuvieras un martillo.',
         'Codos a los lados del torso, ligeramente por delante de la cadera, y hombros atrás; esa posición no cambia durante la serie.',
@@ -851,14 +851,14 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   skullcrusher: {
     es: {
       summary:
-        'Press francés **tumbado** con una mancuerna en cada mano: flexión y extensión de codo llevando las mancuernas **a los lados de la cabeza**. Cue principal: las **escápulas son tus pies** en este ejercicio — júntalas y saca pecho para estar estable y tirar con más fuerza.',
+        'Press francés **acostado** con una mancuerna en cada mano: flexión y extensión de codo llevando las mancuernas **a los lados de la cabeza**. Indicación principal: las **escápulas son tus pies** en este ejercicio — júntalas y saca pecho para estar estable y empujar con más fuerza.',
       setup: [
-        'Igual que en los preses, las **escápulas (homoplatos) son tus pies** en este ejercicio: te dan estabilidad para tirar con más fuerza.',
-        '**Junta las escápulas y saca un poco de pecho**: estarás más estable y podrás tirar con mucha más fuerza.',
+        'Igual que en los presses, las **escápulas (omóplatos) son tus pies** en este ejercicio: te dan estabilidad para empujar con más fuerza.',
+        '**Junta las escápulas y saca un poco de pecho**: estarás más estable y podrás empujar con mucha más fuerza.',
         'No estés con las escápulas completamente separadas y los hombros adelantados: te crea mucha más inestabilidad.',
       ],
       execution: [
-        'Lleva las mancuernas **a los lados de tu cabeza**. Y ya está.',
+        'Lleva las mancuernas **a los lados de tu cabeza**. Y listo.',
         'Se trata de una **flexión y extensión de codo** para trabajar el tríceps.',
       ],
       mistakes: [],
@@ -887,9 +887,9 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'barbell-skullcrusher': {
     es: {
       summary:
-        'Press francés **tumbado** con barra EZ o recta: flexión y extensión de codo bajando la barra **hacia la frente o justo por detrás de la cabeza**. Cue principal: **codos fijos y apuntando al techo** — solo se mueve el antebrazo.',
+        'Press francés **acostado** con barra EZ o recta: flexión y extensión de codo bajando la barra **hacia la frente o justo por detrás de la cabeza**. Indicación principal: **codos fijos y apuntando al techo** — solo se mueve el antebrazo.',
       setup: [
-        'Tumbado en el banco, pies firmes, **escápulas juntas y pecho fuera** para estar estable.',
+        'Acostado en el banco, pies firmes, **escápulas juntas y pecho fuera** para estar estable.',
         'Agarre cerrado, algo más estrecho que los hombros; la **barra EZ** suele ser más cómoda para la muñeca.',
         'Brazos extendidos sobre el pecho, ligeramente inclinados hacia la cabeza para mantener tensión en el tríceps.',
       ],
@@ -929,7 +929,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'back-extension': {
     es: {
       summary:
-        'Hiperextensiones para trabajar glúteo y toda la parte de detrás de la pierna. Cue principal: **mantener la espalda neutra** — no curvarla por completo — bajando lento todo lo que puedas y subiendo rápido.',
+        'Hiperextensiones para trabajar glúteo y toda la parte de detrás de la pierna. Indicación principal: **mantener la espalda neutra** — no curvarla por completo — bajando lento todo lo que puedas y subiendo rápido.',
       execution: [
         '**Mantén la espalda neutra** durante todo el ejercicio.',
         '**Baja lento** y **baja todo lo que puedas**.',
@@ -962,7 +962,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         '**Abdomen**: crunch en polea desde arriba — lo único que se mueve es el abdomen, como si quisieras llevar el esternón a la pelvis.',
       setup: ['Se hace **con polea desde arriba**, normalmente agarrando una **cuerda**.'],
       execution: [
-        'Haz el **crunch con todo el peso que podamos**, trabajando pesado.',
+        'Haz el **crunch con todo el peso que puedas**, trabajando pesado.',
         '**Lo único que se mueve es el abdomen**: encoges, luego extiendes; encoges, extiendes.',
         'Es **como si quisiéramos llevar el esternón a la pelvis** — ese es el trabajo del abdomen.',
       ],
@@ -983,16 +983,16 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   crunch: {
     es: {
       summary:
-        '**Abdomen** en el suelo: enrolla la columna llevando las costillas hacia la pelvis — el movimiento es corto y lo hace el abdomen, no el cuello.',
+        '**Abdomen** en el piso: enrolla la columna llevando las costillas hacia la pelvis — el movimiento es corto y lo hace el abdomen, no el cuello.',
       setup: [
-        'Boca arriba, **rodillas flexionadas y pies apoyados** en el suelo; manos junto a las sienes o cruzadas sobre el pecho.',
+        'Boca arriba, **rodillas flexionadas y pies apoyados** en el piso; manos junto a las sienes o cruzadas sobre el pecho.',
       ],
       execution: [
-        '**Enrolla la parte alta de la espalda** hasta despegar los omóplatos del suelo, sacando el aire.',
+        '**Enrolla la parte alta de la espalda** hasta despegar los omóplatos del piso, sacando el aire.',
         'Aprieta un segundo arriba y **baja controlando** hasta apoyar de nuevo los hombros.',
       ],
       mistakes: [
-        '**Tirar de la cabeza con las manos**: el cuello no hace el trabajo; deja espacio entre la barbilla y el pecho.',
+        '**Jalar la cabeza con las manos**: el cuello no hace el trabajo; deja espacio entre la barbilla y el pecho.',
         '**Subir hasta sentarte**: a partir de ahí trabajan los flexores de cadera, no el abdomen.',
       ],
     },
@@ -1015,7 +1015,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'standing-calf-raise': {
     es: {
       summary:
-        '**Gemelos**: baja todo lo que puedas, haz una **pausa de un segundo abajo** y sube todo lo que puedas.',
+        '**Pantorrillas**: baja todo lo que puedas, haz una **pausa de un segundo abajo** y sube todo lo que puedas.',
       setup: [
         'Se pueden hacer **de pie o en máquina** (sería lo mismo), o incluso **agarrando un disco con una mano**.',
       ],
@@ -1025,7 +1025,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       ],
       mistakes: [],
       notes: [
-        'Tenemos un **tendón muy fuerte** que hace **como de tirachinas**: si no haces la pausa, es posible que te ayudes de la inercia que da el tendón y eso le quite trabajo al músculo. La pausa de un segundo abajo lo evita.',
+        'Tenemos un **tendón muy fuerte** que hace **como de resortera**: si no haces la pausa, es posible que te ayudes de la inercia que da el tendón y eso le quite trabajo al músculo. La pausa de un segundo abajo lo evita.',
       ],
     },
     en: {
@@ -1047,11 +1047,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'machine-chest-press': {
     es: {
       summary:
-        'Press de pecho en máquina: el mismo patrón que el press de banca con la trayectoria guiada. Cue principal: **escápulas juntas y pecho fuera** contra el respaldo, y **codos debajo de las manos** en todo el recorrido.',
+        'Press de pecho en máquina: el mismo patrón que el press de banca con la trayectoria guiada. Indicación principal: **escápulas juntas y pecho fuera** contra el respaldo, y **codos debajo de las manos** en todo el recorrido.',
       setup: [
         '**Altura del asiento**: las agarraderas quedan a la altura de la parte media del pecho, no a la altura de los hombros.',
         '**Escápulas contra el respaldo**: júntalas y saca pecho igual que en cualquier press; esa posición no cambia en toda la serie.',
-        'Pies firmes en el suelo o en la plataforma para empujar desde una base estable.',
+        'Pies firmes en el piso o en la plataforma para empujar desde una base estable.',
       ],
       execution: [
         'Empuja hasta **casi extender los codos**, sin bloquearlos ni despegar las escápulas del respaldo.',
@@ -1093,9 +1093,9 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'dumbbell-fly': {
     es: {
       summary:
-        'Aperturas con mancuernas en banco plano para pecho. Cue principal: **codos ligeramente flexionados y fijos**, abre en arco amplio y junta las mancuernas **con el pecho, no con los brazos**.',
+        'Aperturas con mancuernas en banco plano para pecho. Indicación principal: **codos ligeramente flexionados y fijos**, abre en arco amplio y junta las mancuernas **con el pecho, no con los brazos**.',
       setup: [
-        'Acostado en banco plano, **escápulas juntas y pecho fuera**, pies firmes en el suelo.',
+        'Acostado en banco plano, **escápulas juntas y pecho fuera**, pies firmes en el piso.',
         'Mancuernas arriba sobre el pecho con las **palmas enfrentadas** y una ligera flexión de codo que se mantiene toda la serie.',
       ],
       execution: [
@@ -1137,7 +1137,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'cable-fly': {
     es: {
       summary:
-        'Aperturas en polea, de pie. Cue principal: **codos casi fijos**, torso estable con un pie adelante, y las manos se juntan al frente **apretando el pecho** al final del recorrido.',
+        'Aperturas en polea, de pie. Indicación principal: **codos casi fijos**, torso estable con un pie adelante, y las manos se juntan al frente **apretando el pecho** al final del recorrido.',
       setup: [
         '**Altura de las poleas**: a la altura del hombro para el pecho medio; más altas dirigen a la parte baja, más bajas a la parte alta.',
         'Da un paso al frente con un pie para **estabilizar el torso** e inclínate ligeramente hacia adelante.',
@@ -1183,14 +1183,14 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'lateral-raise': {
     es: {
       summary:
-        'Elevaciones laterales con mancuernas para el deltoides medio. Cue principal: sube los brazos **ligeramente por delante del cuerpo**, con **codos algo flexionados**, hasta la altura del hombro y baja controlando.',
+        'Elevaciones laterales con mancuernas para el deltoides medio. Indicación principal: sube los brazos **ligeramente por delante del cuerpo**, con **codos algo flexionados**, hasta la altura del hombro y baja controlando.',
       setup: [
         'De pie o sentado, mancuernas a los lados, **hombros atrás y abajo** y una ligera flexión de codo que no cambia.',
         'Una **ligera inclinación del torso hacia adelante** ayuda a que el trabajo caiga en el deltoides medio.',
       ],
       execution: [
         'Sube los brazos ligeramente por delante del cuerpo hasta la **altura del hombro**, con el **codo liderando** el movimiento, no la mano.',
-        'Arriba, la mano no queda más alta que el codo y la palma mira al suelo.',
+        'Arriba, la mano no queda más alta que el codo y la palma mira al piso.',
         'Baja **controlando** sin dejar caer las mancuernas al costado; no pierdas la tensión abajo.',
       ],
       mistakes: [
@@ -1227,7 +1227,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'cable-lateral-raise': {
     es: {
       summary:
-        'Elevaciones laterales en polea baja a una mano. Cue principal: la polea da **tensión constante desde abajo**, así que sube el codo hasta el hombro **sin impulso** y baja lento.',
+        'Elevaciones laterales en polea baja a una mano. Indicación principal: la polea da **tensión constante desde abajo**, así que sube el codo hasta el hombro **sin impulso** y baja lento.',
       setup: [
         '**Polea en la posición más baja**, con el asa en la mano contraria al lado de la torre.',
         'Colócate de lado a la torre y **sujétate con la mano libre** para mantener el torso quieto.',
@@ -1240,7 +1240,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       ],
       mistakes: [
         '**Inclinar el torso** hacia la torre para ayudarte: sujétate y mantén el cuerpo vertical.',
-        '**Girar la mano** hacia arriba al final: la palma mira al suelo.',
+        '**Girar la mano** hacia arriba al final: la palma mira al piso.',
         '**Demasiado peso**: si el codo se dobla o el torso se mueve, baja la carga.',
       ],
       notes: [
@@ -1273,9 +1273,9 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'rear-delt-fly': {
     es: {
       summary:
-        'Aperturas para el deltoides posterior, inclinado con mancuernas. Cue principal: **torso casi paralelo al suelo**, codos ligeramente flexionados y abre los brazos **hacia los lados**, no hacia atrás.',
+        'Aperturas para el deltoides posterior, inclinado con mancuernas. Indicación principal: **torso casi paralelo al piso**, codos ligeramente flexionados y abre los brazos **hacia los lados**, no hacia atrás.',
       setup: [
-        'Inclínate desde la cadera con la **espalda neutra** hasta el torso casi paralelo al suelo, o siéntate en el borde de un banco con el pecho sobre los muslos.',
+        'Inclínate desde la cadera con la **espalda neutra** hasta el torso casi paralelo al piso, o siéntate en el borde de un banco con el pecho sobre los muslos.',
         'Mancuernas colgando debajo del pecho con las **palmas enfrentadas** y una ligera flexión de codo.',
       ],
       execution: [
@@ -1317,11 +1317,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'machine-shoulder-press': {
     es: {
       summary:
-        'Press de hombro en máquina. Cue principal: la misma postura que en cualquier press — **escápulas juntas y pecho al cielo** — con **recorrido completo** hasta la altura del hombro.',
+        'Press de hombro en máquina. Indicación principal: la misma postura que en cualquier press — **escápulas juntas y pecho al cielo** — con **recorrido completo** hasta la altura del hombro.',
       setup: [
         '**Altura del asiento**: las agarraderas quedan a la altura del hombro o un poco más abajo en el punto de inicio.',
         'Espalda apoyada, **escápulas ligeramente retraídas** y pecho arriba; no te hundas en el respaldo.',
-        'Pies firmes en el suelo para no perder estabilidad al empujar.',
+        'Pies firmes en el piso para no perder estabilidad al empujar.',
       ],
       execution: [
         'Empuja hasta **casi extender** los codos sin bloquearlos ni encoger los hombros arriba.',
@@ -1363,9 +1363,9 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   pullover: {
     es: {
       summary:
-        'Pullover con mancuerna acostado en banco: lleva el peso **por detrás de la cabeza** con los codos casi fijos y vuelve sobre el pecho. Cue principal: el movimiento sale **del hombro**, no del codo.',
+        'Pullover con mancuerna acostado en banco: lleva el peso **por detrás de la cabeza** con los codos casi fijos y vuelve sobre el pecho. Indicación principal: el movimiento sale **del hombro**, no del codo.',
       setup: [
-        'Acostado a lo largo del banco, pies firmes en el suelo y **cadera baja**; también puedes cruzarte con solo la espalda alta apoyada.',
+        'Acostado a lo largo del banco, pies firmes en el piso y **cadera baja**; también puedes cruzarte con solo la espalda alta apoyada.',
         'Sostén una mancuerna con **ambas manos** en forma de rombo bajo el disco superior, brazos casi extendidos sobre el pecho.',
       ],
       execution: [
@@ -1407,20 +1407,20 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'machine-row': {
     es: {
       summary:
-        'Remo en máquina con apoyo de pecho. Cue principal: **pecho pegado al apoyo**, tira con los **codos hacia atrás** y junta las escápulas al final sin levantar el torso.',
+        'Remo en máquina con apoyo de pecho. Indicación principal: **pecho pegado al apoyo**, jala con los **codos hacia atrás** y junta las escápulas al final sin levantar el torso.',
       setup: [
         '**Altura del asiento**: las agarraderas quedan a la altura del pecho medio y el apoyo justo bajo el esternón.',
         'Elige el agarre según el objetivo: **neutro** cerrado para el dorsal, **prono** ancho con codos abiertos para la espalda alta.',
         'Pies firmes en la plataforma y brazos extendidos al inicio, dejando que las escápulas se adelanten un poco.',
       ],
       execution: [
-        'Tira llevando los **codos hacia atrás** hasta que las manos queden junto al torso, sin despegar el pecho del apoyo.',
+        'Jala llevando los **codos hacia atrás** hasta que las manos queden junto al torso, sin despegar el pecho del apoyo.',
         'Al final, **junta las escápulas** y aguanta un segundo.',
         'Vuelve **controlando** hasta extender del todo los brazos y sentir el estiramiento en el dorsal.',
       ],
       mistakes: [
-        '**Despegar el pecho del apoyo** para tirar más: el peso es demasiado.',
-        '**Tirar con los brazos** encogiendo los hombros: los codos van atrás, los hombros abajo.',
+        '**Despegar el pecho del apoyo** para jalar más: el peso es demasiado.',
+        '**Jalar con los brazos** encogiendo los hombros: los codos van atrás, los hombros abajo.',
         '**Recorrido corto**: extiende del todo entre repeticiones.',
       ],
       notes: [
@@ -1453,19 +1453,19 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'dumbbell-row': {
     es: {
       summary:
-        'Remo a una mano con mancuerna apoyado en banco. Cue principal: **espalda neutra y torso quieto**, tira con el **codo hacia la cadera** y baja hasta estirar por completo.',
+        'Remo a una mano con mancuerna apoyado en banco. Indicación principal: **espalda neutra y torso quieto**, jala con el **codo hacia la cadera** y baja hasta estirar por completo.',
       setup: [
-        'Apoya la **rodilla y la mano del mismo lado** en el banco; el otro pie firme en el suelo y la mancuerna en la mano libre.',
-        'Torso casi paralelo al suelo, **espalda neutra** y cabeza en línea con la columna.',
+        'Apoya la **rodilla y la mano del mismo lado** en el banco; el otro pie firme en el piso y la mancuerna en la mano libre.',
+        'Torso casi paralelo al piso, **espalda neutra** y cabeza en línea con la columna.',
       ],
       execution: [
-        'Tira llevando el **codo hacia la cadera**, pegado al cuerpo, hasta que la mancuerna llegue al costado.',
+        'Jala llevando el **codo hacia la cadera**, pegado al cuerpo, hasta que la mancuerna llegue al costado.',
         'Arriba, deja que la escápula se retraiga y **aguanta un segundo**.',
         'Baja **controlando** hasta estirar del todo el brazo, dejando que el hombro baje un poco al final.',
       ],
       mistakes: [
-        '**Girar el torso** para subir el peso: los hombros quedan paralelos al suelo toda la serie.',
-        '**Tirar hacia el hombro** con el codo abierto: el trabajo se va al deltoides posterior y al trapecio.',
+        '**Girar el torso** para subir el peso: los hombros quedan paralelos al piso toda la serie.',
+        '**Jalar hacia el hombro** con el codo abierto: el trabajo se va al deltoides posterior y al trapecio.',
         '**Recorrido corto** con mucho peso: baja completo y ajusta la carga.',
       ],
       notes: [
@@ -1497,21 +1497,21 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'seated-cable-row': {
     es: {
       summary:
-        'Remo sentado en polea baja (Gironda). Cue principal: **torso vertical y quieto**, tira con los **codos hacia atrás** llevando el agarre al abdomen y junta las escápulas al final.',
+        'Remo sentado en polea baja (Gironda). Indicación principal: **torso vertical y quieto**, jala con los **codos hacia atrás** llevando el agarre al abdomen y junta las escápulas al final.',
       setup: [
         'Sentado con las **rodillas ligeramente flexionadas** y los pies firmes en la plataforma.',
         'Agarre neutro cerrado (triángulo) por defecto; con barra y agarre prono ancho los codos van más abiertos.',
         'Espalda neutra, **pecho fuera** y brazos extendidos al inicio.',
       ],
       execution: [
-        'Tira llevando los **codos hacia atrás** hasta que el agarre toque el abdomen bajo.',
+        'Jala llevando los **codos hacia atrás** hasta que el agarre toque el abdomen bajo.',
         'Al final, **junta las escápulas** y saca pecho; aguanta un segundo.',
         'Vuelve **controlando** hasta extender los brazos, dejando que las escápulas se adelanten para estirar el dorsal.',
-        'El torso puede inclinarse un poco al estirar y volver a la vertical al tirar, pero **no se balancea** para mover el peso.',
+        'El torso puede inclinarse un poco al estirar y volver a la vertical al jalar, pero **no se balancea** para mover el peso.',
       ],
       mistakes: [
-        '**Balancear el torso** hacia atrás para tirar: la lumbar carga y el dorsal trabaja menos.',
-        '**Encoger los hombros** al tirar: los hombros van abajo, los codos atrás.',
+        '**Balancear el torso** hacia atrás para jalar: la lumbar carga y el dorsal trabaja menos.',
+        '**Encoger los hombros** al jalar: los hombros van abajo, los codos atrás.',
         '**Curvar la espalda** en la fase de estiramiento: espalda neutra durante toda la serie.',
       ],
     },
@@ -1539,14 +1539,14 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   't-bar-row': {
     es: {
       summary:
-        'Remo T con barra anclada o en máquina. Cue principal: **espalda neutra con el torso inclinado** unos 45 grados, tira con los **codos hacia atrás** llevando el peso al pecho bajo y baja controlando.',
+        'Remo T con barra anclada o en máquina. Indicación principal: **espalda neutra con el torso inclinado** unos 45 grados, jala con los **codos hacia atrás** llevando el peso al pecho bajo y baja controlando.',
       setup: [
         'Pies a la anchura de los hombros a los lados de la barra, **rodillas ligeramente flexionadas**.',
         'Inclínate desde la cadera con la espalda neutra hasta unos 45 grados; el torso **no cambia** de ángulo durante la serie.',
         'El agarre neutro cerrado lleva más al dorsal; el agarre prono ancho abre los codos y carga la espalda alta.',
       ],
       execution: [
-        'Tira llevando los **codos hacia atrás** hasta que el peso toque la parte baja del pecho.',
+        'Jala llevando los **codos hacia atrás** hasta que el peso toque la parte baja del pecho.',
         'Al final, **junta las escápulas** y aguanta un segundo sin enderezar el torso.',
         'Baja **controlando** hasta extender del todo los brazos y sentir el estiramiento en el dorsal.',
       ],
@@ -1585,7 +1585,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'hack-squat': {
     es: {
       summary:
-        'Hack squat en máquina para cuádriceps. Cue principal: **espalda y cadera pegadas al respaldo**, baja todo lo que puedas controlando y sube empujando con todo el pie.',
+        'Hack squat en máquina para cuádriceps. Indicación principal: **espalda y cadera pegadas al respaldo**, baja todo lo que puedas controlando y sube empujando con todo el pie.',
       setup: [
         '**Pies** a la anchura de los hombros en la parte media de la plataforma; más bajos cargan más el cuádriceps, más altos el glúteo.',
         'Hombros bajo las almohadillas, **espalda y cadera pegadas al respaldo** en todo momento.',
@@ -1631,14 +1631,14 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'bulgarian-split-squat': {
     es: {
       summary:
-        'Sentadilla búlgara: sentadilla a una pierna con el pie trasero elevado en un banco. Cue principal: el **peso en la pierna delantera**, torso estable y baja hasta que el muslo quede paralelo o más.',
+        'Sentadilla búlgara: sentadilla a una pierna con el pie trasero elevado en un banco. Indicación principal: el **peso en la pierna delantera**, torso estable y baja hasta que el muslo quede paralelo o más.',
       setup: [
         'Pie trasero apoyado sobre un **banco a la altura de la rodilla** o algo más bajo, con el empeine o la punta del pie.',
         'Pie delantero lo bastante adelante para que, al bajar, la **rodilla no se pase mucho de la punta del pie** y el talón no se despegue.',
         'Mancuernas a los lados; torso ligeramente inclinado hacia adelante y espalda neutra.',
       ],
       execution: [
-        'Baja **controlando** flexionando la rodilla delantera hasta que el muslo quede paralelo al suelo o la rodilla trasera casi toque.',
+        'Baja **controlando** flexionando la rodilla delantera hasta que el muslo quede paralelo al piso o la rodilla trasera casi toque.',
         'Sube empujando con **todo el pie delantero**, sin ayudarte con el pie trasero.',
         'La **rodilla sigue la línea del pie**; no la dejes irse hacia dentro.',
         'Haz todas las repeticiones de una pierna antes de cambiar.',
@@ -1679,7 +1679,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'preacher-curl': {
     es: {
       summary:
-        'Curl Scott en banco predicador. Cue principal: **axilas pegadas al borde del banco**, extensión casi completa abajo controlando y subida sin despegar los brazos del apoyo.',
+        'Curl Scott en banco predicador. Indicación principal: **axilas pegadas al borde del banco**, extensión casi completa abajo controlando y subida sin despegar los brazos del apoyo.',
       setup: [
         '**Altura del asiento**: las axilas apoyan justo sobre el borde superior de la almohadilla y la parte trasera del brazo queda pegada.',
         'Barra EZ, barra recta o mancuerna; agarre a la anchura de los hombros con las **palmas hacia arriba**.',
@@ -1725,14 +1725,14 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'spider-curl': {
     es: {
       summary:
-        'Spider curl: curl boca abajo en banco inclinado con los brazos colgando verticales. Cue principal: **brazos perpendiculares al suelo** y sube apretando el bíceps sin mover los codos.',
+        'Spider curl: curl boca abajo en banco inclinado con los brazos colgando verticales. Indicación principal: **brazos perpendiculares al piso** y sube apretando el bíceps sin mover los codos.',
       setup: [
-        'Banco a **unos 45 grados**; acuéstate boca abajo con el pecho apoyado en la parte alta y los pies en el suelo.',
+        'Banco a **unos 45 grados**; acuéstate boca abajo con el pecho apoyado en la parte alta y los pies en el piso.',
         'Mancuernas o barra EZ colgando **con los brazos verticales**, palmas hacia adelante.',
       ],
       execution: [
         'Sube flexionando solo el codo hasta la **contracción máxima** y aprieta un segundo arriba.',
-        'Baja **controlando** hasta extender del todo el brazo, con los codos apuntando al suelo.',
+        'Baja **controlando** hasta extender del todo el brazo, con los codos apuntando al piso.',
         'Los **codos no se mueven** hacia adelante ni hacia atrás en toda la serie.',
       ],
       mistakes: [
@@ -1769,9 +1769,9 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'incline-dumbbell-curl': {
     es: {
       summary:
-        'Curl con mancuernas en banco inclinado, con los brazos colgando por detrás del torso. Cue principal: **hombros atrás y codos fijos**, extensión completa abajo y subida sin adelantar los codos.',
+        'Curl con mancuernas en banco inclinado, con los brazos colgando por detrás del torso. Indicación principal: **hombros atrás y codos fijos**, extensión completa abajo y subida sin adelantar los codos.',
       setup: [
-        'Banco a **45–60 grados**; espalda y cabeza apoyadas, pies firmes en el suelo.',
+        'Banco a **45–60 grados**; espalda y cabeza apoyadas, pies firmes en el piso.',
         'Mancuernas colgando con los **brazos verticales** y detrás de la línea del torso; palmas hacia adelante.',
       ],
       execution: [
@@ -1813,7 +1813,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'tricep-pushdown': {
     es: {
       summary:
-        'Extensiones de tríceps en polea alta. Cue principal: **codos pegados al costado y fijos**, extiende hasta bloquear abajo y sube controlando sin que los codos se adelanten.',
+        'Extensiones de tríceps en polea alta. Indicación principal: **codos pegados al costado y fijos**, extiende hasta bloquear abajo y sube controlando sin que los codos se adelanten.',
       setup: [
         '**Polea en la posición alta**, con cuerda, barra recta o barra en V.',
         'De pie, un paso atrás de la torre, **ligera inclinación hacia adelante** y pecho fuera.',
@@ -1859,7 +1859,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'overhead-tricep-extension': {
     es: {
       summary:
-        'Extensión de tríceps con una mancuerna a dos manos por encima de la cabeza. Cue principal: **codos apuntando al techo y cerca de la cabeza**, baja hasta estirar el tríceps y extiende sin mover los brazos.',
+        'Extensión de tríceps con una mancuerna a dos manos por encima de la cabeza. Indicación principal: **codos apuntando al techo y cerca de la cabeza**, baja hasta estirar el tríceps y extiende sin mover los brazos.',
       setup: [
         'Sentado con **respaldo** o de pie, pecho fuera, escápulas ligeramente juntas y abdomen firme.',
         'Sostén la mancuerna con **ambas manos** en forma de rombo bajo el disco superior, brazos extendidos sobre la cabeza.',
@@ -1903,7 +1903,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'cable-overhead-extension': {
     es: {
       summary:
-        'Extensión de tríceps en polea por encima de la cabeza, con cuerda. Cue principal: **de espaldas a la torre, codos junto a la cabeza** y extiende hacia adelante sin que se abran.',
+        'Extensión de tríceps en polea por encima de la cabeza, con cuerda. Indicación principal: **de espaldas a la torre, codos junto a la cabeza** y extiende hacia adelante sin que se abran.',
       setup: [
         '**Polea baja o media** con la cuerda; agárrala y date la vuelta quedando de espaldas a la torre.',
         'Un pie adelante, **torso inclinado hacia adelante** y abdomen firme; los brazos arrancan flexionados junto a la cabeza.',
@@ -1947,7 +1947,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'french-press': {
     es: {
       summary:
-        'Press francés con barra EZ o recta por encima de la cabeza, sentado o de pie. Cue principal: **codos apuntando al techo y cerca de la cabeza**, baja la barra por detrás de la nuca controlando y extiende sin abrir los brazos.',
+        'Press francés con barra EZ o recta por encima de la cabeza, sentado o de pie. Indicación principal: **codos apuntando al techo y cerca de la cabeza**, baja la barra por detrás de la nuca controlando y extiende sin abrir los brazos.',
       setup: [
         'Sentado con **respaldo** (o de pie con el abdomen firme), pecho fuera y escápulas ligeramente juntas.',
         'Agarre cerrado, algo más estrecho que los hombros; la **barra EZ** suele ser más cómoda para la muñeca.',
@@ -1993,11 +1993,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'cable-kickback': {
     es: {
       summary:
-        'Kickback de tríceps en polea a una mano. Cue principal: **torso inclinado y brazo pegado al costado**, extiende el codo hacia atrás hasta bloquear y vuelve controlando sin mover el brazo.',
+        'Kickback de tríceps en polea a una mano. Indicación principal: **torso inclinado y brazo pegado al costado**, extiende el codo hacia atrás hasta bloquear y vuelve controlando sin mover el brazo.',
       setup: [
         '**Polea baja** (o a la altura de la cadera), con el asa o directamente el cable en una mano.',
-        'Inclínate desde la cadera con **espalda neutra** hasta que el torso quede casi paralelo al suelo; apóyate con la otra mano en la torre.',
-        'El **brazo pegado al costado** y paralelo al suelo, con el codo flexionado a 90 grados.',
+        'Inclínate desde la cadera con **espalda neutra** hasta que el torso quede casi paralelo al piso; apóyate con la otra mano en la torre.',
+        'El **brazo pegado al costado** y paralelo al piso, con el codo flexionado a 90 grados.',
       ],
       execution: [
         'Extiende el codo **hacia atrás** hasta bloquear el brazo, apretando el tríceps un segundo.',
@@ -2040,14 +2040,14 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'push-up': {
     es: {
       summary:
-        'Un press con tu cuerpo como peso: manos un poco más abiertas que los hombros, cuerpo rígido de la cabeza a los talones y el pecho al suelo en cada repetición.',
+        'Un press con tu cuerpo como peso: manos un poco más abiertas que los hombros, cuerpo rígido de la cabeza a los talones y el pecho al piso en cada repetición.',
       execution: [
         'Manos bajo los hombros o un poco por fuera, dedos al frente; aprieta glúteos y abdomen para que la cadera no se hunda.',
-        'Baja en unos 3 s hasta tocar el suelo con el pecho, con los codos a unos 45° del cuerpo.',
-        'Empuja el suelo hasta estirar los codos, con la misma profundidad en cada repetición.',
+        'Baja en unos 3 s hasta tocar el piso con el pecho, con los codos a unos 45° del cuerpo.',
+        'Empuja el piso hasta estirar los codos, con la misma profundidad en cada repetición.',
       ],
       mistakes: [
-        'Medias repeticiones: quedarte corto del suelo lo convierte en otro ejercicio, más fácil.',
+        'Medias repeticiones: no llegar al piso lo convierte en otro ejercicio, más fácil.',
         'Cadera hundida o levantada: el cuerpo se mueve como una plancha.',
       ],
       notes: [
@@ -2104,13 +2104,13 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       summary:
         'Lagartijas con los pies sobre el banco o una silla: las manos cargan cerca del 70–74 % de tu peso en vez del 64 %, y el empuje se va hacia la parte alta del pecho.',
       execution: [
-        'Pies en el banco (de 30 a 60 cm de alto), manos en el suelo un poco más abiertas que los hombros, cuerpo en línea.',
-        'Baja en unos 3 s hasta que el pecho casi toque el suelo.',
+        'Pies en el banco (de 30 a 60 cm de alto), manos en el piso un poco más abiertas que los hombros, cuerpo en línea.',
+        'Baja en unos 3 s hasta que el pecho casi toque el piso.',
         'Sube sin levantar la cadera.',
       ],
       mistakes: [
         'Levantar la cadera para que cueste menos.',
-        'Buscar el suelo con la cara: baja el pecho, no la barbilla.',
+        'Buscar el piso con la cara: baja el pecho, no la barbilla.',
       ],
     },
     en: {
@@ -2133,7 +2133,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         'Lagartijas con las manos bajo los hombros y los codos rozando las costillas: el tríceps toma el relevo del pecho.',
       execution: [
         'Manos justo debajo de los hombros, dedos al frente.',
-        'Baja en unos 3 s con los codos pegados al cuerpo, hacia atrás, hasta que el pecho casi toque el suelo.',
+        'Baja en unos 3 s con los codos pegados al cuerpo, hacia atrás, hasta que el pecho casi toque el piso.',
         'Sube hasta bloquear del todo los codos.',
       ],
       mistakes: [
@@ -2158,13 +2158,13 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'dumbbell-floor-press': {
     es: {
       summary:
-        'El press banca con mancuernas tumbado en el suelo, para cuando no hay banco: el suelo frena los codos un poco antes, así que el recorrido es menor pero el press es el mismo.',
+        'El press banca con mancuernas acostado en el piso, para cuando no hay banco: el piso frena los codos un poco antes, así que el recorrido es menor pero el press es el mismo.',
       execution: [
-        'Tumbado con las rodillas dobladas, una mancuerna en cada mano sobre el pecho y las escápulas juntas.',
-        'Baja en unos 3 s hasta apoyar los brazos en el suelo, a unos 45° del cuerpo.',
+        'Acostado con las rodillas dobladas, una mancuerna en cada mano sobre el pecho y las escápulas juntas.',
+        'Baja en unos 3 s hasta apoyar los brazos en el piso, a unos 45° del cuerpo.',
         'Deja que se asienten un instante y empuja hasta estirar los codos.',
       ],
-      mistakes: ['Rebotar los codos en el suelo.', 'Codos abiertos a 90°: castiga el hombro.'],
+      mistakes: ['Rebotar los codos en el piso.', 'Codos abiertos a 90°: castiga el hombro.'],
     },
     en: {
       summary:
@@ -2249,7 +2249,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         'Baja en unos 3 s hasta estirar los brazos.',
       ],
       mistakes: [
-        'Dejar que la banda te lance desde abajo: controla el colgado.',
+        'Dejar que la banda te lance desde abajo: controla la salida desde abajo.',
         'Registrar la banda como peso: ayuda en vez de cargar, así que deja el peso vacío y anota la banda en las notas del ejercicio.',
       ],
       notes: [
@@ -2284,7 +2284,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       ],
       mistakes: [
         'Echarte muy atrás: se convierte en un remo.',
-        'Empezar con la banda floja: aléjate hasta que tire arriba.',
+        'Empezar con la banda floja: aléjate hasta que la banda jale desde arriba.',
       ],
     },
     en: {
@@ -2332,11 +2332,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         'Una banda anclada a la altura de la cara que llevas hacia la frente con los codos altos: hombro posterior y espalda alta, el contrapeso de tanto press.',
       execution: [
         'Ancla a la altura de la cara, agarra con las palmas hacia abajo y aléjate hasta tensarla.',
-        'Tira hacia la frente con los codos altos y abiertos hasta tener las manos junto a las orejas.',
+        'Jala hacia la frente con los codos altos y abiertos hasta tener las manos junto a las orejas.',
         'Aguanta un instante y vuelve con control.',
       ],
       mistakes: [
-        'Tirar hacia el pecho con los codos bajos: eso es un remo.',
+        'Jalar hacia el pecho con los codos bajos: eso es un remo.',
         'Echarte atrás para mover una banda demasiado fuerte.',
       ],
     },
@@ -2379,14 +2379,14 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'split-squat': {
     es: {
       summary:
-        'Un desplante estático con una mancuerna en cada mano: los dos pies se quedan fijos y trabaja la pierna de delante. Es el paso previo a la sentadilla búlgara.',
+        'Un desplante estático con una mancuerna en cada mano: los dos pies se quedan fijos y trabaja la pierna de adelante. Es el paso previo a la sentadilla búlgara.',
       execution: [
-        'Zancada larga, pie delantero apoyado entero, talón de atrás levantado, torso erguido.',
-        'Baja en unos 3 s hasta que la rodilla de atrás casi toque el suelo.',
-        'Sube empujando con todo el pie de delante; termina una pierna y luego la otra.',
+        'Paso largo, pie delantero apoyado entero, talón de atrás levantado, torso erguido.',
+        'Baja en unos 3 s hasta que la rodilla de atrás casi toque el piso.',
+        'Sube empujando con todo el pie de adelante; termina una pierna y luego la otra.',
       ],
       mistakes: [
-        'Una zancada corta que levanta el talón de delante.',
+        'Un paso corto que levanta el talón de adelante.',
         'Empujar con el pie de atrás: solo equilibra.',
       ],
     },
@@ -2407,11 +2407,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'front-foot-elevated-split-squat': {
     es: {
       summary:
-        'Un desplante estático con el pie delantero sobre un escalón o un disco (de 5 a 15 cm): la rodilla de atrás baja más, así que la pierna de delante trabaja con más recorrido.',
+        'Un desplante estático con el pie delantero sobre un escalón o un disco (de 5 a 15 cm): la rodilla de atrás baja más, así que la pierna de adelante trabaja con más recorrido.',
       execution: [
         'Pie delantero sobre un escalón estable, una mancuerna en cada mano, talón de atrás levantado.',
         'Baja en unos 3 s hasta que la rodilla de atrás pase la altura del escalón.',
-        'Sube empujando con el pie de delante; una pierna y luego la otra.',
+        'Sube empujando con el pie de adelante; una pierna y luego la otra.',
       ],
       mistakes: [
         'Un escalón que se desliza.',
@@ -2438,11 +2438,11 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         'Sube al banco o a un escalón firme con una mancuerna en cada mano y ponte de pie sobre una pierna.',
       execution: [
         'Todo el pie sobre el banco, la rodilla sobre el pie.',
-        'Ponte de pie empujando con el pie de arriba; el de atrás solo toca el suelo, nunca empuja.',
-        'Baja en unos 3 s hasta el suelo; una pierna y luego la otra.',
+        'Ponte de pie empujando con el pie de arriba; el de atrás solo toca el piso, nunca empuja.',
+        'Baja en unos 3 s hasta el piso; una pierna y luego la otra.',
       ],
       mistakes: [
-        'Rebotar con el pie del suelo.',
+        'Impulsarte con el pie que queda en el piso.',
         'Un banco que se vuelca: compruébalo antes de cargarlo.',
       ],
     },
@@ -2462,13 +2462,13 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       summary:
         'El peso muerto rumano sobre una pierna, con una mancuerna en cada mano: cada pierna carga todo el peso, el doble de lo que tus mancuernas pueden pedirle al femoral y al glúteo.',
       execution: [
-        'De pie sobre una pierna con la rodilla un poco flexionada; la pierna libre va hacia atrás mientras el torso se inclina, con la cadera paralela al suelo.',
+        'De pie sobre una pierna con la rodilla un poco flexionada; la pierna libre va hacia atrás mientras el torso se inclina, con la cadera paralela al piso.',
         'Baja las mancuernas pegadas a la espinilla en unos 3 s hasta sentir el estiramiento del femoral, con la espalda recta.',
         'Lleva la cadera adelante para subir; una pierna y luego la otra.',
       ],
       mistakes: ['Abrir la cadera hacia la pierna libre.', 'Redondear la espalda para bajar más.'],
       notes: [
-        '¿El equilibrio te corta la serie? Apoya suavemente la punta del pie de atrás en el suelo: la pierna de delante sigue haciendo el trabajo.',
+        '¿El equilibrio no te deja terminar la serie? Apoya suavemente la punta del pie de atrás en el piso: la pierna de adelante sigue haciendo el trabajo.',
       ],
     },
     en: {
@@ -2488,10 +2488,10 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
   'nordic-hamstring-curl': {
     es: {
       summary:
-        'De rodillas con los tobillos sujetos, deja caer el cuerpo hacia delante lo más lento que puedas: el femoral frena más carga de la que podría levantar.',
+        'De rodillas con los tobillos sujetos, deja caer el cuerpo hacia adelante lo más lento que puedas: el femoral frena más carga de la que podría levantar.',
       execution: [
         'De rodillas sobre un cojín, tobillos sujetos bajo un sofá pesado o una correa en la puerta, cuerpo recto de las rodillas a la cabeza.',
-        'Inclínate hacia delante en 3–5 s con la cadera bloqueada, resistiendo todo lo que puedas.',
+        'Inclínate hacia adelante en 3–5 s con la cadera bloqueada, resistiendo todo lo que puedas.',
         'Frénate con las manos, empuja suave para volver y recolócate: una repetición es una bajada lenta.',
       ],
       mistakes: [
@@ -2524,7 +2524,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
       summary:
         'Boca arriba con los talones sobre una toalla o deslizadores y la cadera elevada, lleva los talones hacia ti: un curl femoral sin máquina.',
       execution: [
-        'Talones sobre una toalla en un suelo liso (deslizadores en alfombra), cadera elevada en puente.',
+        'Talones sobre una toalla en un piso liso (deslizadores en alfombra), cadera elevada en puente.',
         'Lleva los talones hacia los glúteos sin bajar la cadera.',
         'Desliza despacio hasta casi estirar las piernas: la vuelta es la mitad difícil.',
       ],
@@ -2610,7 +2610,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         'Sube empujando con todo el pie.',
       ],
       mistakes: [
-        'Dejar que la kettlebell te tire el pecho hacia delante.',
+        'Dejar que la kettlebell te jale el pecho hacia adelante.',
         'Rodillas hacia dentro.',
       ],
     },
@@ -2637,7 +2637,7 @@ const CONTENT: Record<string, Record<Locale, ExerciseContent>> = {
         'Balancearte: los flexores de cadera se llevan la repetición.',
         'Quedarte a la altura de la cadera: la inclinación de la pelvis es lo que trabaja el abdomen.',
       ],
-      notes: ['¿Se te cansa antes el agarre? Haz el crunch en el suelo.'],
+      notes: ['¿Se te cansa antes el agarre? Haz el crunch en el piso.'],
     },
     en: {
       summary:

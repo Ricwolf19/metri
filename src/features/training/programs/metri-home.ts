@@ -207,7 +207,7 @@ const HOME_NEEDS: Record<Locale, string> = {
   en: 'A pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands. A kettlebell is optional.',
 };
 const HOME_REP_TEST: Record<Locale, string> = {
-  es: 'La semana 4 de cada fase pone a prueba los básicos: una serie de todas las repeticiones limpias que puedas con el peso de la semana 3.',
+  es: 'La semana 4 de cada fase pone a prueba los básicos: una serie con todas las repeticiones limpias que logres con el peso de la semana 3.',
   en: 'Week 4 of each phase tests the main lifts: one set of every clean rep you can at your week-3 weight.',
 };
 const HOME_PLAINLY: Record<Locale, string> = {
@@ -1031,7 +1031,7 @@ const HOME_DAYS_5: Record<Locale, Record<string, string>> = {
     b: 'Torso — básicos',
     c: 'Pierna B — bisagra',
     d: 'Empuje',
-    e: 'Tirón',
+    e: 'Jalón',
   },
   en: {
     a: 'Lower A — squat',
@@ -1058,7 +1058,7 @@ export const HOME_CONTENT_5: HomeContent = {
       needs: HOME_NEEDS.es,
       runs: [
         'Tres fases de 4 semanas: base con pausa, pausas largas y más repeticiones.',
-        'Cada semana: dos días de pierna, un día de torso para los básicos, un día de empuje y uno de tirón.',
+        'Cada semana: dos días de pierna, un día de torso para los básicos, un día de empuje y uno de jalón.',
         'Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2; los accesorios van al fallo.',
         'La semana 4 de cada fase pone a prueba los básicos con una serie al fallo.',
       ],

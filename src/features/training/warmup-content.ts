@@ -109,7 +109,7 @@ const ES: Record<WarmupId, WarmupCopy> = {
       { name: 'Cardio suave — remo o bici', detail: '4 min' },
       { name: 'Band pull-apart', detail: '2 × 15' },
       { name: 'Dislocaciones de hombro con banda o palo', detail: '2 × 10' },
-      { name: 'Flexión escapular', detail: '2 × 10' },
+      { name: 'Lagartija escapular', detail: '2 × 10' },
       { name: 'Rotación torácica en cuadrupedia', detail: '6 por lado' },
       {
         name: 'Series de aproximación en el primer press o jalón',
@@ -141,8 +141,8 @@ const ES: Record<WarmupId, WarmupCopy> = {
       { name: 'Estiramiento de flexor de cadera (media rodilla)', detail: '45 s por lado' },
       { name: 'Estiramiento de isquios con cadera en bisagra', detail: '45 s por lado' },
       { name: 'Estiramiento de pecho en el marco de la puerta', detail: '45 s por lado' },
-      { name: 'Sostenido 90/90 de cadera', detail: '45 s por lado' },
-      { name: 'Estiramiento de gemelo contra la pared', detail: '45 s por lado' },
+      { name: 'Postura 90/90 de cadera', detail: '45 s por lado' },
+      { name: 'Estiramiento de pantorrilla contra la pared', detail: '45 s por lado' },
     ],
   },
 };

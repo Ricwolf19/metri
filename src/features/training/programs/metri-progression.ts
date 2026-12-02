@@ -925,8 +925,8 @@ export const PROGRESSION_CONTENT: Record<Locale, PresetCopy> = {
       needs: 'Un gimnasio: barra, rack, banco, mancuernas, máquinas y poleas.',
       runs: [
         'Tres fases de 4 semanas, caras A a D: dos días de pecho, hombro y tríceps, y dos de pierna, espalda y bíceps.',
-        'El esfuerzo se mide en repeticiones en reserva (RIR) y se recorta semana a semana.',
-        'La semana 4 culmina con una serie tope al fallo seguida de series de descarga.',
+        'El esfuerzo se marca en repeticiones en reserva (RIR) y sube semana a semana.',
+        'La semana 4 culmina con una serie tope al fallo seguida de series de back-off.',
         'Descansa 3 minutos en básicos y presses, 2 en accesorios.',
       ],
     },
