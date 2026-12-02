@@ -56,6 +56,27 @@ export const stageOtaUpdate = (): Promise<boolean> => {
   return staging;
 };
 
+/** The part of `Updates.useUpdates()` that says whether a restart has something to apply. */
+type UpdatesState = {
+  isUpdatePending: boolean;
+  downloadedUpdate?: { updateId?: string; createdAt: Date };
+};
+
+/**
+ * The id of an update downloaded and waiting for a restart, whoever fetched it:
+ * the launch check expo-updates runs on every cold start, or `stageOtaUpdate`.
+ * A rollback directive has no id of its own, so its time stands in for one.
+ */
+export const pendingUpdateIdOf = (enabled: boolean, state: UpdatesState): string | null => {
+  const update = state.downloadedUpdate;
+  if (!enabled || !state.isUpdatePending || !update) return null;
+  return update.updateId ?? `rollback:${update.createdAt.getTime()}`;
+};
+
+/** Live: the id of the update a restart would apply, or null (always null on a dev build). */
+export const usePendingUpdateId = (): string | null =>
+  pendingUpdateIdOf(Updates.isEnabled, Updates.useUpdates());
+
 /** Restart into the staged update. Resolves false if the reload could not start. */
 export const applyOtaUpdate = async (): Promise<boolean> => {
   try {

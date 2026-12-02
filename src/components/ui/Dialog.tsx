@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -30,6 +30,12 @@ type DialogContextValue = {
   show: (options: DialogOptions) => void;
   /** Standard gate: one emphasized confirm + a ghost cancel beneath it. Prefer over a hand-rolled two-button `show()`. */
   confirm: (options: ConfirmOptions) => void;
+  /**
+   * Whether a dialog is up right now. There is ONE dialog at a time and `show`
+   * replaces it, so a caller that opens one unprompted (the update popup) asks
+   * first, rather than swap out a question the lifter is still answering.
+   */
+  isOpen: () => boolean;
 };
 
 const DialogContext = createContext<DialogContextValue | null>(null);
@@ -50,13 +56,20 @@ const VARIANT: Record<
 export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
   const t = useT();
   const [options, setOptions] = useState<DialogOptions | null>(null);
+  // Mirrors `options !== null` for `isOpen`, read from callbacks and effects, never in render.
+  const open = useRef(false);
 
-  const show = useCallback((next: DialogOptions) => setOptions(next), []);
-  const close = () => setOptions(null);
+  const present = useCallback((next: DialogOptions | null) => {
+    open.current = next !== null;
+    setOptions(next);
+  }, []);
+  const show = useCallback((next: DialogOptions) => present(next), [present]);
+  const close = () => present(null);
+  const isOpen = useCallback(() => open.current, []);
 
   const confirm = useCallback(
     (o: ConfirmOptions) =>
-      setOptions({
+      present({
         title: o.title,
         message: o.message,
         actions: [
@@ -68,7 +81,7 @@ export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
           { label: o.cancelLabel ?? t('common.cancel'), style: 'cancel' },
         ],
       }),
-    [t],
+    [present, t],
   );
 
   const run = (action: DialogAction) => {
@@ -76,7 +89,10 @@ export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
     action.onPress?.();
   };
 
-  const value = useMemo<DialogContextValue>(() => ({ show, confirm }), [show, confirm]);
+  const value = useMemo<DialogContextValue>(
+    () => ({ show, confirm, isOpen }),
+    [show, confirm, isOpen],
+  );
 
   return (
     <DialogContext.Provider value={value}>

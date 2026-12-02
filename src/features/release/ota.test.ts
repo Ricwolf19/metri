@@ -54,3 +54,45 @@ describe('stageOtaUpdate', () => {
     expect(updates.fetchUpdateAsync).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('pendingUpdateIdOf', () => {
+  const createdAt = new Date('2026-12-02T10:00:00Z');
+
+  it('names the downloaded update a restart would apply', async () => {
+    const { pendingUpdateIdOf } = await load();
+    expect(
+      pendingUpdateIdOf(true, {
+        isUpdatePending: true,
+        downloadedUpdate: { updateId: 'u-2', createdAt },
+      }),
+    ).toBe('u-2');
+  });
+
+  it('names nothing until the download has finished', async () => {
+    const { pendingUpdateIdOf } = await load();
+    expect(pendingUpdateIdOf(true, { isUpdatePending: false })).toBeNull();
+    expect(
+      pendingUpdateIdOf(true, {
+        isUpdatePending: false,
+        downloadedUpdate: { updateId: 'u-2', createdAt },
+      }),
+    ).toBeNull();
+  });
+
+  it('names nothing on a build without expo-updates (a dev build)', async () => {
+    const { pendingUpdateIdOf } = await load();
+    expect(
+      pendingUpdateIdOf(false, {
+        isUpdatePending: true,
+        downloadedUpdate: { updateId: 'u-2', createdAt },
+      }),
+    ).toBeNull();
+  });
+
+  it('keys a rollback, which has no id, by its time', async () => {
+    const { pendingUpdateIdOf } = await load();
+    expect(
+      pendingUpdateIdOf(true, { isUpdatePending: true, downloadedUpdate: { createdAt } }),
+    ).toBe(`rollback:${createdAt.getTime()}`);
+  });
+});

@@ -18,7 +18,7 @@ import { useHomeClock } from '@/features/home/useHomeClock';
 import { lastEntryDateQuery } from '@/features/nutrition/food-log.repo';
 import { useDiary } from '@/features/nutrition/useDiary';
 import { PremiumIntroModal } from '@/features/premium/PremiumIntroModal';
-import { HomeUpdateCard } from '@/features/release/components/HomeUpdateCard';
+import { HomeUpdate } from '@/features/release/components/HomeUpdate';
 import { useT } from '@/i18n';
 import { dayNumber } from '@/lib/date';
 
@@ -26,8 +26,9 @@ import { dayNumber } from '@/lib/date';
  * Home = today, in the order a day uses it (owner's call, 2026-12-01: the page
  * people stay on): the food diary's quick log, the training up next, the
  * calendar, the progress photos, and a carousel of what is worth a look. An
- * update waiting to install sits above all of it; announcements and the
- * Premium intro open over it once. Every section is a way into its tab, never
+ * update waiting to install sits above all of it, offered once as a popup when
+ * the app opens (never during a workout); announcements and the Premium intro
+ * open over it once. Every section is a way into its tab, never
  * a copy of it, and an in-progress session still auto-opens via the tabs
  * layout's focus mode.
  */
@@ -51,7 +52,7 @@ const Home = () => {
       <PremiumIntroModal />
       <AnnouncementModal />
 
-      <HomeUpdateCard />
+      <HomeUpdate userId={user.id} />
 
       <FadeInUp>
         <SectionLabel

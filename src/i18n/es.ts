@@ -2003,6 +2003,17 @@ export const es: Record<TranslationKey, string> = {
   'release.emailsHint': 'Solo avisos de versiones, al correo de tu cuenta.',
   'release.notifTitle': 'Ya salió metri {version}',
   'release.notifBody': 'Toca para ver las novedades y actualizar.',
+  'release.promptOtaBody':
+    'La nueva versión ya se descargó. metri se reinicia una vez para aplicarla.',
+  'release.restartNow': 'Reiniciar ahora',
+  'release.later': 'Más tarde',
+  'release.restarting': 'Reiniciando metri…',
+  'release.restartFailed':
+    'metri no pudo reiniciarse. La actualización se aplica la próxima vez que la abras.',
+  'release.promptApkTitle': 'metri {version} ya está lista',
+  'release.promptApkBody':
+    'Es una instalación nueva encima de esta: no la desinstales antes y tus datos se quedan en el teléfono.',
+  'release.promptDownload': 'Descargar',
   'quickActions.train': 'Entrenar',
   'quickActions.checkin': 'Check-in',
   'quickActions.food': 'Registrar comida',

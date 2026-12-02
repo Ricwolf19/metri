@@ -53,6 +53,7 @@ export { PICKER_STOPS, Sheet } from './Sheet';
 export { useSheetBleed } from './sheet-bottom';
 export { useSheetOwnsKeyboard } from './useSheetOwnsKeyboard';
 export { SheetForm } from './SheetForm';
+export { anySheetOpen } from './sheet-open';
 export { KEYBOARD_CLEARANCE } from './keyboard-room';
 export { Skeleton } from './Skeleton';
 export { Slider } from './Slider';

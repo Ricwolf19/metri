@@ -10,6 +10,20 @@ import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
 
 /**
+ * Whether the intro is due: an account without Premium that has not seen it.
+ * The same rule tells the update popup a one-time notice is up, so it waits.
+ */
+export const premiumIntroDue = ({
+  signedIn,
+  hasServerAccount,
+  isPremium,
+}: {
+  signedIn: boolean;
+  hasServerAccount: boolean;
+  isPremium: boolean;
+}): boolean => signedIn && hasServerAccount && !isPremium && !settings.hasSeenPremiumIntro();
+
+/**
  * One-time full-screen intro shown to non-premium users after sign-in/up: what
  * stays free, what premium adds, and that their data is never held hostage.
  */
@@ -17,8 +31,8 @@ export const PremiumIntroModal = () => {
   const t = useT();
   const router = useRouter();
   const { user, isPremium, hasServerAccount } = useAuth();
-  const [visible, setVisible] = useState(
-    () => !!user && hasServerAccount && !isPremium && !settings.hasSeenPremiumIntro(),
+  const [visible, setVisible] = useState(() =>
+    premiumIntroDue({ signedIn: !!user, hasServerAccount, isPremium }),
   );
 
   const close = () => {

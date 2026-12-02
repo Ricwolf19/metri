@@ -48,7 +48,7 @@ jest.mock('@/components/TabScreen', () => ({
   TabScreen: ({ children }: { children: React.ReactNode }) => children,
 }));
 jest.mock('@/features/premium/PremiumIntroModal', () => ({ PremiumIntroModal: () => null }));
-jest.mock('@/features/release/components/HomeUpdateCard', () => ({ HomeUpdateCard: () => null }));
+jest.mock('@/features/release/components/HomeUpdate', () => ({ HomeUpdate: () => null }));
 jest.mock('@/features/widget/pin', () => ({ pinWidget: async () => true }));
 // The day sheet reaches the notification scheduler, whose module registers a push-token
 // listener at import that outlives the test; its own behaviour is not Home's.

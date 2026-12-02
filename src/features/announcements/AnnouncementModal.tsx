@@ -18,6 +18,15 @@ export const ANNOUNCEMENT_ICON: Record<AnnouncementKind, typeof FlaskIcon> = {
 };
 
 /**
+ * The announcement the modal opens on, if any: the first one not dismissed. The
+ * same rule tells the update popup a one-time notice is up, so it waits.
+ */
+export const nextAnnouncement = (): Announcement | null => {
+  const dismissed = settings.getDismissedAnnouncements();
+  return ANNOUNCEMENTS.find((a) => !dismissed.includes(a.id)) ?? null;
+};
+
+/**
  * Shows the first undismissed announcement as a one-time full-screen notice
  * after sign-in/up (mounted on Home, next to the premium intro). Dismissals are
  * per-announcement id in MMKV, so a new id — e.g. a new release's beta note —
@@ -27,10 +36,7 @@ export const ANNOUNCEMENT_ICON: Record<AnnouncementKind, typeof FlaskIcon> = {
 export const AnnouncementModal = () => {
   const t = useT();
   const router = useRouter();
-  const [current, setCurrent] = useState<Announcement | null>(() => {
-    const dismissed = settings.getDismissedAnnouncements();
-    return ANNOUNCEMENTS.find((a) => !dismissed.includes(a.id)) ?? null;
-  });
+  const [current, setCurrent] = useState(nextAnnouncement);
 
   if (!current) return null;
   const Icon = ANNOUNCEMENT_ICON[current.kind];

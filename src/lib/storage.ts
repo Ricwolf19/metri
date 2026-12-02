@@ -79,6 +79,9 @@ export const SettingKeys = {
   // Last version announced by a system notification / hidden from Home.
   releaseNotified: 'release.notified',
   releaseDismissed: 'release.dismissed',
+  // The last downloaded OTA update (its id) and the last APK version offered by the popup at open.
+  updatePrompted: 'release.updatePrompted',
+  apkPrompted: 'release.apkPrompted',
   // Release-announcement emails, mirrored to the account profile.
   releaseEmails: 'release.emails',
   // Training days written to metri's own phone calendar (see features/calendar).
@@ -247,6 +250,20 @@ export const settings = {
   },
   setReleaseDismissed(version: string) {
     storage.set(SettingKeys.releaseDismissed, version);
+  },
+  /** The id of the downloaded OTA update the popup was last shown for (once per update). */
+  getUpdatePrompted(): string | null {
+    return storage.getString(SettingKeys.updatePrompted) ?? null;
+  },
+  setUpdatePrompted(updateId: string) {
+    storage.set(SettingKeys.updatePrompted, updateId);
+  },
+  /** The release version the new-APK popup was last shown for (once per version). */
+  getApkPrompted(): string | null {
+    return storage.getString(SettingKeys.apkPrompted) ?? null;
+  },
+  setApkPrompted(version: string) {
+    storage.set(SettingKeys.apkPrompted, version);
   },
   /** Release-announcement emails for accounts. Default on (the server's default too). */
   getReleaseEmails(): boolean {
