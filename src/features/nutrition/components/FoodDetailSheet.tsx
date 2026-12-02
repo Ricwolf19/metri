@@ -45,6 +45,11 @@ type Props = {
   onClose: () => void;
   /** A food's Add: the host writes it, then closes. */
   onLog?: (food: Food, grams: number) => void;
+  /**
+   * A food's button, when it does not add to the meal: a described meal's draft only takes the
+   * amount ("Use this amount"). Default "Add to <meal>".
+   */
+  confirmLabel?: string;
   /** Off to another screen (editing a food): the host closes its sheets first. */
   onLeave: (href: Href) => void;
 };
@@ -78,6 +83,7 @@ const DetailForm = ({
   onClose,
   onLog,
   onLeave,
+  confirmLabel,
 }: Omit<Props, 'target'> & { target: DetailTarget }) => {
   const t = useT();
   const { locale } = useI18n();
@@ -239,7 +245,11 @@ const DetailForm = ({
 
         <View className="mt-5">
           <Button
-            label={target.kind === 'food' ? t('diary.addTo', { meal: mealName }) : t('editor.save')}
+            label={
+              target.kind === 'food'
+                ? (confirmLabel ?? t('diary.addTo', { meal: mealName }))
+                : t('editor.save')
+            }
             variant="brand"
             size="lg"
             fullWidth

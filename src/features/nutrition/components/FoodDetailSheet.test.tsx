@@ -115,6 +115,25 @@ describe('FoodDetailSheet', () => {
       expect(onLog).toHaveBeenCalledWith(RICE, 316);
     });
 
+    // A described meal's draft only takes the amount: its button says so, and nothing is logged here.
+    it('names its button as the host asks, and hands the grams back', async () => {
+      await renderWithProviders(
+        <FoodDetailSheet
+          userId="u-1"
+          target={{ kind: 'food', food: RICE, grams: 158 }}
+          meal="lunch"
+          confirmLabel="Use this amount"
+          onClose={onClose}
+          onLog={onLog}
+          onLeave={onLeave}
+        />,
+      );
+      expect(screen.queryByRole('button', { name: 'Add to Lunch' })).toBeNull();
+      await fireEvent.changeText(amountField(), '2');
+      await fireEvent.press(screen.getByRole('button', { name: 'Use this amount' }));
+      expect(onLog).toHaveBeenCalledWith(RICE, 316);
+    });
+
     // The USDA rows stay as published: a correction is the lifter's own copy.
     it('offers a catalogue food only as a copy to edit', async () => {
       await open({ kind: 'food', food: RICE, grams: 158 });
