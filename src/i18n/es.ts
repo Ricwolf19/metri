@@ -2556,4 +2556,29 @@ export const es: Record<TranslationKey, string> = {
   'mealText.unit.canOne': '1 lata ({g} g)',
   'mealText.unit.scoop': '{n} scoops ({g} g)',
   'mealText.unit.scoopOne': '1 scoop ({g} g)',
+  // Barcode: scanning a package into the food diary, offline (features/nutrition, /food/scan)
+  'barcode.action': 'Escanear código',
+  'barcode.title': 'Escanear un código de barras',
+  'barcode.hint':
+    'Apunta la cámara al código de barras del empaque. metri lo busca en este teléfono, entre alimentos empacados que se venden en México: no se envía nada.',
+  'barcode.camera': 'Cámara leyendo códigos de barras',
+  'barcode.permTitle': 'Acceso a la cámara',
+  'barcode.permBody':
+    'metri necesita la cámara para leer el código de barras de un empaque. Las imágenes se leen en este teléfono y nunca se guardan ni se envían.',
+  'barcode.found': 'Encontrado: {name}.',
+  'barcode.notFoundTitle': 'Todavía no está en la lista sin conexión',
+  'barcode.notFoundBody':
+    'metri busca los códigos en este teléfono, sin internet, y este no está entre los productos que trae. Hazlo uno de tus alimentos con la etiqueta del empaque: el próximo escaneo lo encuentra.',
+  'barcode.partialTitle': 'Aquí solo está parte de su etiqueta',
+  'barcode.partialBody':
+    '{name} está en la lista sin conexión, pero sin su etiqueta completa. Complétala con el empaque: lo que ya se sabe viene lleno y el próximo escaneo lo encuentra.',
+  'barcode.code': 'Código {code}',
+  'barcode.create': 'Crearlo con el empaque',
+  'barcode.scanAgain': 'Escanear otro',
+  'barcode.credit': 'Datos de productos: colaboradores de Open Food Facts (ODbL)',
+  'barcode.packaged': 'Alimento empacado',
+  'barcode.accurate':
+    'Los alimentos empacados vienen de Open Food Facts, los escriben voluntarios y aquí se quedan como se publicaron. Guarda una copia para hacerla tuya con los datos de tu empaque: el próximo escaneo encuentra tu copia.',
+  'barcode.perMl': 'Esta etiqueta es por 100 ml: metri cuenta 1 ml como 1 g.',
+  'barcode.linked': 'Código de barras {code}: al escanearlo encuentras este alimento.',
 };

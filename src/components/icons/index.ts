@@ -60,6 +60,7 @@ import {
   Pause,
   Expand,
   ScanQrCode,
+  ScanBarcode,
   RotateCameraRight,
   ViewGrid,
   VideoCamera,
@@ -176,6 +177,8 @@ export const SparksIcon = sized(Sparks, 'SparksIcon');
 export const PauseIcon = sized(Pause, 'PauseIcon');
 export const ExpandIcon = sized(Expand, 'ExpandIcon');
 export const ScanQrIcon = sized(ScanQrCode, 'ScanQrIcon');
+/** A food's barcode: the add sheet's scan tile. */
+export const ScanBarcodeIcon = sized(ScanBarcode, 'ScanBarcodeIcon');
 export const FlipCameraIcon = sized(RotateCameraRight, 'FlipCameraIcon');
 export const GridIcon = sized(ViewGrid, 'GridIcon');
 export const VideoIcon = sized(VideoCamera, 'VideoIcon');

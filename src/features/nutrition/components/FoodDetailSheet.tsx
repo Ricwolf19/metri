@@ -27,9 +27,11 @@ import { entryBasis, gramsFor, knownFiber, type AmountUnit } from '../food-log';
 import { customFoodQuery, deleteEntry, updateEntry } from '../food-log.repo';
 import { entryLabel, fromCatalog, fromCustom, type Food } from '../foods';
 import { FOODS } from '../foods.data';
+import { packagedFood, packagedProductById } from '../packaged';
 import { usePhaseTargets } from '../useDiary';
 import { MacroStats } from './MacroStats';
 import { NutritionLabel } from './NutritionLabel';
+import { OffCredit } from './OffCredit';
 import { QuickAddSheet } from './QuickAddSheet';
 
 /** What the detail shows: a food about to be logged, or an entry already in the diary. */
@@ -61,8 +63,10 @@ type Draft = { amount: string; unit: AmountUnit; meal: Meal };
  * servings or grams) and Save, its calories and macros as shares of the day's targets, and its
  * nutrition label. An entry can change its amount and its meal, or go (held); a quick add keeps
  * the numbers it was typed with, which its own sheet edits. A food's label is edited where it
- * lives: the lifter's own food on its form, a catalogue food only as a copy — the USDA rows stay
- * as published. A full-height sheet, so over the add sheet the search stays where it was.
+ * lives: the lifter's own food on its form, a catalogue or packaged food only as a copy — the USDA
+ * rows and the Open Food Facts products stay as published. A packaged food (scanned) shows its
+ * brand above its name and the credit its licence asks for. A full-height sheet, so over the add
+ * sheet the search stays where it was.
  */
 export const FoodDetailSheet = ({ target, onClose, ...props }: Props) => {
   const openKey = useOpenKey(target != null);
@@ -95,14 +99,18 @@ const DetailForm = ({
   // The food behind it, read live so an edited own food shows its new label.
   const { data: own } = useLiveQuery(customFoodQuery(userId, foodId ?? ''), [userId, foodId]);
   const catalog = foodId ? (FOODS.find((f) => f.id === foodId) ?? null) : null;
+  // A product of the bundled Open Food Facts extract (`off:<code>`); any other id never loads it.
+  const packaged = foodId ? packagedProductById(foodId) : null;
   const food: Food | null =
     target.kind === 'food'
       ? target.food
       : catalog
         ? fromCatalog(catalog, locale)
-        : own[0]
-          ? fromCustom(own[0])
-          : null;
+        : packaged
+          ? packagedFood(packaged)
+          : own[0]
+            ? fromCustom(own[0])
+            : null;
   // A quick add (no weight) keeps the numbers it was typed with: nothing to scale.
   const weighed = target.kind === 'food' || entry?.grams != null;
   const basis =
@@ -154,7 +162,13 @@ const DetailForm = ({
   const unchanged = entry != null && grams === entry.grams;
   const totals: Totals | null =
     entry && (unchanged || !basis) ? entry : basis && grams != null ? scale(basis, grams) : null;
-  const fiber = entry && (unchanged || !basis) ? knownFiber(entry) : (totals?.fiberG ?? null);
+  // A package that states no fiber reads "—", not the 0 it is stored as.
+  const fiber =
+    packaged && packaged.fiberG == null
+      ? null
+      : entry && (unchanged || !basis)
+        ? knownFiber(entry)
+        : (totals?.fiberG ?? null);
 
   const switchUnit = (next: AmountUnit) => {
     if (next === unit || servingG == null) return;
@@ -173,9 +187,12 @@ const DetailForm = ({
     ? t(`food.category.${catalog.category}`)
     : food?.source === 'custom'
       ? t('foodLog.myFood')
-      : entry && !weighed
-        ? t('diary.quickAdd')
-        : null;
+      : food?.source === 'packaged'
+        ? // The brand above the name, as a package prints it.
+          (food.brand ?? t('barcode.packaged'))
+        : entry && !weighed
+          ? t('diary.quickAdd')
+          : null;
   const mealName = t(`diary.meal.${target.kind === 'food' ? hostMeal : meal}`);
 
   return (
@@ -215,7 +232,9 @@ const DetailForm = ({
                 </View>
               ) : null}
             </View>
-            <Text className={`mt-1.5 ${LEAD_TEXT}`}>{t('diary.rawHint')}</Text>
+            <Text className={`mt-1.5 ${LEAD_TEXT}`}>
+              {packaged?.perMl ? t('barcode.perMl') : t('diary.rawHint')}
+            </Text>
           </View>
         ) : (
           <View className="mt-4">
@@ -274,7 +293,11 @@ const DetailForm = ({
           <View className="mt-6">
             <Text className={ITEM_TITLE}>{t('foodLog.accurate')}</Text>
             <Text className={`mb-2 mt-0.5 ${LEAD_TEXT}`}>
-              {food.source === 'custom' ? t('foodLog.accurateMine') : t('foodLog.accurateCatalog')}
+              {food.source === 'custom'
+                ? t('foodLog.accurateMine')
+                : food.source === 'packaged'
+                  ? t('barcode.accurate')
+                  : t('foodLog.accurateCatalog')}
             </Text>
             <TextLink
               label={food.source === 'custom' ? t('foodLog.editFood') : t('foodLog.copyFood')}
@@ -306,6 +329,8 @@ const DetailForm = ({
           <Text className="mt-6 text-center text-xs leading-4 text-ink-400">
             {t('diary.dataCredit')}
           </Text>
+        ) : food?.source === 'packaged' ? (
+          <OffCredit className="mt-6" />
         ) : null}
       </SheetForm>
 

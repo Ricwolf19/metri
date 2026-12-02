@@ -70,7 +70,8 @@ export const NutritionLabel = ({ grams, totals, fiber, per100 }: Props) => {
     columns.push({
       head: t('foodLog.gramsAmount', { g: 100 }),
       totals: scale(per100, 100),
-      fiber: per100.fiberG,
+      // A fiber nobody stated for the amount is not known per 100 g either.
+      fiber: fiber == null ? null : per100.fiberG,
     });
   }
   const grams1 = (g: number | null) => (g == null ? '—' : `${num(g, { maxDecimals: 1 })} g`);

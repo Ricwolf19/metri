@@ -1,7 +1,7 @@
 import type { Href } from 'expo-router';
 import { useState } from 'react';
 
-import { ChatIcon, CutleryIcon, EditIcon, ZapIcon } from '@/components/icons';
+import { ChatIcon, CutleryIcon, EditIcon, ScanBarcodeIcon, ZapIcon } from '@/components/icons';
 import type { Meal } from '@/db/schema';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
@@ -73,8 +73,8 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
     onLeave(href);
   };
 
-  // The tiles over the list. A barcode scan joins here as one more action, once a food lookup
-  // exists — an online one only as a disclosed opt-in (`features/nutrition/AGENTS.md`).
+  // The tiles over the list. The barcode scan looks up OFFLINE (the bundled Open Food Facts
+  // extract); an online lookup would join only as a disclosed opt-in (`features/nutrition/AGENTS.md`).
   const actions: QuickAction[] = [
     { key: 'quick', label: t('diary.quickAdd'), Icon: ZapIcon, onPress: () => setQuick(true) },
     { key: 'new', label: t('diary.newFood'), Icon: EditIcon, onPress: () => leave('/food/new') },
@@ -89,6 +89,12 @@ export const FoodLogger = ({ userId, date, initialMeal, inSheet, onDone, onLeave
       label: t('mealText.action'),
       Icon: ChatIcon,
       onPress: () => setDescribing(true),
+    },
+    {
+      key: 'scan',
+      label: t('barcode.action'),
+      Icon: ScanBarcodeIcon,
+      onPress: () => leave({ pathname: '/food/scan', params: { meal, date } }),
     },
   ];
 

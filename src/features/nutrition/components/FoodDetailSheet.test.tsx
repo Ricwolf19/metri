@@ -32,6 +32,10 @@ jest.mock('../food-log.repo', () => ({
   deleteEntry: (...args: unknown[]) => mockDelete(...args),
 }));
 jest.mock('@/lib/announce', () => ({ announce: () => {} }));
+// The bundled Open Food Facts extract, cut down to a carton of milk that states no fiber.
+jest.mock('../packaged.data', () => ({
+  packagedRows: () => ['7501055300846|Leche entera|Lala|1 l|250|ml|62|3.1|4.8|3.3'],
+}));
 
 const RICE = fromCatalog(
   FOODS.find((f) => f.id === 'rice-white-cooked')!,
@@ -206,6 +210,44 @@ describe('FoodDetailSheet', () => {
       expect(screen.getByText('This entry')).toBeTruthy();
       expect(screen.getByText('—')).toBeTruthy();
       expect(screen.queryByText('Is this information accurate?')).toBeNull();
+    });
+  });
+
+  // A scanned product (`off:<code>`) of the bundled Open Food Facts extract.
+  describe('a packaged food', () => {
+    const scanned = (over: Partial<FoodLog> = {}) =>
+      entry({
+        foodId: 'off:7501055300846',
+        name: 'Leche entera',
+        grams: 250,
+        kcal: 155,
+        proteinG: 7.8,
+        carbsG: 12,
+        fatG: 8.3,
+        fiberG: 0,
+        ...over,
+      });
+
+    it('reopens a logged scan with its brand above, per 100 ml, its unknown fiber unknown', async () => {
+      await open({ kind: 'entry', entry: scanned() });
+      expect(screen.getByText('Lala')).toBeTruthy();
+      expect(screen.getByText('Leche entera')).toBeTruthy();
+      expect(screen.getByText('This label is per 100 ml: metri counts 1 ml as 1 g.')).toBeTruthy();
+      // The package states no fiber: "—" in both columns, never a measured 0.
+      expect(screen.getAllByText('—')).toHaveLength(2);
+      expect(
+        screen.getByRole('link', { name: 'Product data: Open Food Facts contributors (ODbL)' }),
+      ).toBeTruthy();
+    });
+
+    it('edits a product only as a copy, which keeps its code', async () => {
+      await open({ kind: 'entry', entry: scanned() });
+      expect(screen.getByText(/Packaged foods come from Open Food Facts/)).toBeTruthy();
+      await fireEvent.press(screen.getByText('Save a copy to edit'));
+      expect(onLeave).toHaveBeenCalledWith({
+        pathname: '/food/new',
+        params: { from: 'off:7501055300846' },
+      });
     });
   });
 });

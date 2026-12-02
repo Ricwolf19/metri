@@ -2515,6 +2515,31 @@ export const en = {
   'mealText.unit.canOne': '1 can ({g} g)',
   'mealText.unit.scoop': '{n} scoops ({g} g)',
   'mealText.unit.scoopOne': '1 scoop ({g} g)',
+  // Barcode: scanning a package into the food diary, offline (features/nutrition, /food/scan)
+  'barcode.action': 'Scan barcode',
+  'barcode.title': 'Scan a barcode',
+  'barcode.hint':
+    'Point the camera at the barcode on the package. metri looks it up on this phone, among packaged foods sold in Mexico: nothing is sent.',
+  'barcode.camera': 'Camera, reading barcodes',
+  'barcode.permTitle': 'Camera access',
+  'barcode.permBody':
+    'metri needs the camera to read a package’s barcode. Frames are read on this phone and never saved or sent.',
+  'barcode.found': 'Found: {name}.',
+  'barcode.notFoundTitle': 'Not in the offline list yet',
+  'barcode.notFoundBody':
+    'metri looks codes up on this phone, without the internet, and this one is not among the products it carries. Make it one of your foods from the package’s label: the next scan finds it.',
+  'barcode.partialTitle': 'Only part of its label is here',
+  'barcode.partialBody':
+    '{name} is in the offline list, but without its full label. Finish it from the package: what is known comes filled in, and the next scan finds it.',
+  'barcode.code': 'Code {code}',
+  'barcode.create': 'Create it from the package',
+  'barcode.scanAgain': 'Scan another',
+  'barcode.credit': 'Product data: Open Food Facts contributors (ODbL)',
+  'barcode.packaged': 'Packaged food',
+  'barcode.accurate':
+    'Packaged foods come from Open Food Facts, written by volunteers, and stay here as published. Save a copy to make it yours with your package’s numbers: the next scan finds your copy.',
+  'barcode.perMl': 'This label is per 100 ml: metri counts 1 ml as 1 g.',
+  'barcode.linked': 'Barcode {code}: scanning it finds this food.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -42,9 +42,16 @@ jest.mock('../food-log.repo', () => ({
 }));
 const mockAnnounce = jest.fn();
 jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
+// The bundled Open Food Facts extract, cut down to one product.
+jest.mock('../packaged.data', () => ({
+  packagedRows: () => [
+    '7501030467090|Pan Bimbo cero|Bimbo|610 g|55.5||203|10.7|36.9|1.7|6.1|4.2|0.4|176',
+  ],
+}));
 
 const PHASE = { targetKcal: 2000, proteinG: 150, carbsG: 200, fatG: 60 };
 
+const mockLeave = jest.fn();
 const render = () =>
   renderWithProviders(
     <FoodLogger
@@ -52,7 +59,7 @@ const render = () =>
       date="2026-12-02"
       initialMeal="lunch"
       onDone={jest.fn()}
-      onLeave={jest.fn()}
+      onLeave={mockLeave}
     />,
   );
 
@@ -143,7 +150,13 @@ describe('FoodLogger', () => {
     mockRecent = [];
     await render();
     expect(screen.getByRole('button', { name: 'Search', selected: true })).toBeTruthy();
-    for (const tile of ['Quick add', 'New food', 'Meal ideas', 'Describe your meal']) {
+    for (const tile of [
+      'Quick add',
+      'New food',
+      'Meal ideas',
+      'Describe your meal',
+      'Scan barcode',
+    ]) {
       expect(screen.getByRole('button', { name: tile })).toBeTruthy();
     }
   });
@@ -153,5 +166,23 @@ describe('FoodLogger', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Describe your meal' }));
     expect(screen.getByLabelText('What did you eat?')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add to Lunch' })).toBeDisabled();
+  });
+
+  it('opens the scanner for the meal and day the sheet is on', async () => {
+    await render();
+    await fireEvent.press(screen.getByRole('button', { name: 'Adding to Lunch. Change the meal' }));
+    await fireEvent.press(screen.getByText('Dinner'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Scan barcode' }));
+    expect(mockLeave).toHaveBeenCalledWith({
+      pathname: '/food/scan',
+      params: { meal: 'dinner', date: '2026-12-02' },
+    });
+  });
+
+  it('keeps a scanned product in History, at the amount it was logged', async () => {
+    mockRecent = [{ foodId: 'off:7501030467090', grams: 55.5 }];
+    await render();
+    expect(screen.getByText('Pan Bimbo cero')).toBeTruthy();
+    expect(screen.getByText('1 serving (55.5 g)')).toBeTruthy();
   });
 });

@@ -26,6 +26,7 @@ import { servingsFor } from '../food-log';
 import { customFoodsQuery, recentFoodIds } from '../food-log.repo';
 import { fromCatalog, fromCustom, searchFoods, sortFoods, type Food } from '../foods';
 import { FOODS } from '../foods.data';
+import { packagedFoodById } from '../packaged';
 import { FoodRow } from './FoodRow';
 
 /** A tile over the list: a way to log that is not a food from the list. */
@@ -101,7 +102,8 @@ export const FoodPicker = ({
   const history = useMemo<Row[]>(() => {
     const byId = new Map(foods.map((f) => [f.id, f]));
     return recentFoodIds(userId, HISTORY_SIZE).flatMap((r) => {
-      const food = byId.get(r.foodId);
+      // A scanned product (`off:<code>`) is in no list: the extract resolves it.
+      const food = byId.get(r.foodId) ?? packagedFoodById(r.foodId);
       return food ? [{ food, last: r.grams }] : [];
     });
   }, [foods, userId]);
@@ -245,7 +247,7 @@ export const FoodPicker = ({
           searching ? (
             <View className="h-3" />
           ) : (
-            // Where a future "Scan barcode" tile joins: one more entry in `actions`.
+            // The ways to log without the list (`actions`, built by `FoodLogger`).
             <View className="mb-3 mt-3 flex-row gap-2">
               {actions.map(({ key, label, Icon, onPress }) => (
                 <Pressable
