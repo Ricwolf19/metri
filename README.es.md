@@ -96,8 +96,10 @@ fotos de progreso y unas tarjetas para ti.
 
 ### Nutrición y cuerpo
 
-- **Un diario de comida** con 146 alimentos del USDA más los tuyos, por comida: desayuno, comida,
-  cena, colaciones y otros. Ideas de comidas y planes de un día que se registran de un jalón.
+- **Un diario de comida** con más de 5,300 alimentos del USDA (platillos mexicanos y de EE. UU.,
+  bebidas y básicos, con nombre en español e inglés y porciones caseras como "1 taza" o "1 tamal")
+  más los tuyos, por comida: desayuno, comida, cena, colaciones y otros. Sin conexión, sin API de
+  alimentos. Ideas de comidas y planes de un día que se registran de un jalón.
 - **Agua**, con una meta según tu peso o la calculadora de hidratación.
 - **Reportes semanales**: calorías por día frente a tu meta, el reparto por comida, los macros y
   una tabla de nutrientes.
@@ -244,7 +246,8 @@ Diseñado y construido por [Ricardo Tapia](https://ricardotapia.dev)
 
 - **Ilustraciones de ejercicios**: Workout Guide de Bryl Lim y Everkinetic, CC BY-SA 4.0. Ver
   [`assets/exercises/ATTRIBUTION.md`](./assets/exercises/ATTRIBUTION.md).
-- **Datos de alimentos**: USDA FoodData Central (SR Legacy), dominio público. Ver
+- **Datos de alimentos**: USDA FoodData Central (FNDDS 2021–2023 y SR Legacy), dominio público;
+  los nombres en español son traducción de metri. Ver
   [`src/features/nutrition/ATTRIBUTION.md`](./src/features/nutrition/ATTRIBUTION.md).
 - **Alimentos empacados (códigos de barras)**: © colaboradores de Open Food Facts, ODbL 1.0; el
   extracto en este repositorio se ofrece con la misma licencia. Ver

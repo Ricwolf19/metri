@@ -5,10 +5,9 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
 
 ## The food diary
 
-- **Food diary** (`features/nutrition/`). The catalogue is a GENERATED module (`foods.data.ts`,
-  built by `scripts/build-foods.ts` from USDA FoodData Central — never hand-edit a value; food
-  slugs are written into `food_logs.foodId`, never rename one). Only user-made foods live in the
-  DB (`custom_foods`). A `food_logs` row SNAPSHOTS its totals, so regenerating the catalogue or
+- **Food diary** (`features/nutrition/`). The catalogue is GENERATED (The catalogue, below —
+  never hand-edit a value; food ids are written into `food_logs.foodId`, never rename one). Only
+  user-made foods live in the DB (`custom_foods`). A `food_logs` row SNAPSHOTS its totals, so regenerating the catalogue or
   deleting a custom food never rewrites what was eaten; catalogue entries re-resolve their name
   at render so the language follows the app. Meals are `MEALS` in that order — breakfast, lunch,
   dinner, snack, `other` (the catch-all, owner's call 2026-12-01); `meal` is stored text, so a
@@ -45,26 +44,70 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   amend the "local users never hit the network" rule when it does. Attribution:
   `features/nutrition/ATTRIBUTION.md`.
 
+## The catalogue
+
+- **Two generated modules, one catalogue** (2026-12-02, to compete with FatSecret's generic
+  foods): `foods.data.ts` holds the 146 curated STAPLES (SR Legacy, `scripts/foods/curated.ts`;
+  `FOODS` is these only — the meal ideas, the day plans and the knowledge base's food pages use
+  them) and `fndds.data.ts` every FNDDS 2021–2023 food that ships (~5,200 "as eaten" foods:
+  Mexican and US dishes, drinks), one array per food inside a FUNCTION. Read the whole catalogue
+  only through `catalog.ts`: `catalogFoods()`, `catalogFood(id)` (a staple's id never loads the
+  rest), `isCatalogId`, `catalogFoodsFor(locale)` (the search's `Food`s, the same objects every
+  call, so their folded names are worked out once) and `useCatalogLookup()` for a screen that only
+  NAMES logged entries: it answers from the staples until something else loads the catalogue (the
+  food search opening), then re-renders, so the app's first render never builds five thousand
+  foods (all four tabs mount at launch) and an FNDDS entry reads as logged until then. Never
+  import `fndds.data.ts` anywhere else. An FNDDS id is `fndds-<USDA food code>` (the code survives
+  FNDDS releases, the `fdcId` does not); the slugs shipped before it are frozen in
+  `catalog.test.ts` and must keep resolving. An FNDDS food with a staple's name in either language
+  is folded into the staple, its portions kept: one name, one food.
+- **Per food**: `Per100`, the label's sugars, saturated fat and sodium (`LabelExtras`, null where
+  USDA lists none — never 0), the default serving (FNDDS's "Quantity not specified") and up to 8
+  household portions (`Portion`: USDA's English and its grams, lightest first, one per weight).
+  **The Spanish names are metri's translations** (`scripts/foods/es-names.json`, by food code),
+  written to `scripts/foods/glossary.ts`: Mexican usage ("jitomate", "frijoles", "elote", "papa",
+  "cacahuate"), USDA's comma structure (the food, then its variants), "NFS" dropped, no brand
+  added; its `AVOID` words (another country's Spanish) fail the build and `transform.test.ts`.
+  **Portions read in Spanish by rule** (`portions.ts`, `portionEs`: the measure first, its size
+  words after it and agreeing — "1 large single serving bag" → "1 bolsa individual grande"; a food
+  that is its own unit counts in "piezas"). The build ships only portions those rules can write,
+  never a weight in disguise ("1 oz") or USDA's bookkeeping ("1 oz yields", "1 cubic inch").
+- **Rebuilding**: `bun scripts/build-foods.ts` downloads FNDDS and SR Legacy from FoodData Central
+  into a cache (or reads `--fndds <json> --sr <json>`), writes both modules and formats the
+  staples (`fndds.data.ts` is in `.prettierignore`: one food per line). A new FNDDS release fails
+  the build listing the food codes with no Spanish name yet (in a TSV): translate those into
+  `es-names.json` with the glossary. The pure half is `scripts/foods/transform.ts`. Size: ~1 MB of
+  source, ~1.15 MB of Hermes bytecode (~0.3 MB compressed, in the APK and in every OTA update).
+
 ## Logging a food
 
 - **A meal's + opens the food search OVER the diary** (`AddFoodSheet`, a `fill` sheet; owner's
   call 2026-12-02, after FatSecret). Home's meal buttons and the "Log food" shortcut open the same
   `FoodLogger` as the `/food/add` screen. Top to bottom: the meal it goes to (▾ switches it), the
   search (`useDebounced`, 150 ms; `searchFoods` puts the name that IS the query first, then names
-  starting with it, then a later word starting with it, the lifter's own foods first in a tier),
+  starting with it, then a later word starting with it, the lifter's own foods first in a tier; a
+  plural reads as its singular — "huevos" finds "Huevo", "tamales" "Tamal" — and a catalogue food
+  also answers by its name in the OTHER language, after every match in the app's and by whole
+  words only, so "egg" finds the eggs in Spanish and "pan" never brings "Spanish rice"),
   the quick-action tiles (Quick add, New food, Meal ideas, Describe your meal, Scan barcode — ONE
   `actions` list, built in `FoodLogger`), then History (`recentFoodIds`, at the amount last
   logged) | Search (A to Z until a word is typed; typing on History moves to Search) | My foods,
   one `FlashList`. A row is the name with its variant in parentheses (`foodTitle`: the text after
   the first comma), the amount in lime with a ▾ cycling `servingsFor` (the last amount, the food's
-  serving, 100 g), its kcal and their share of the phase's target (`targetShare`; no phase, no
+  serving, its first four household portions, 100 g — an amount a portion weighs reads as that
+  portion, "1 cup (158 g)"), its kcal and their share of the phase's target (`targetShare`; no phase, no
   share), and a + that logs and stays. Leaving for a screen closes the sheet first.
 - **The food detail** (`FoodDetailSheet`, full height, over the search or over the diary) is one
-  food or one logged entry: the amount in servings or grams (`gramsFor`; switching the unit keeps
-  the grams), Add or Save, `MacroStats` with each share of its target, and the `NutritionLabel`
-  (also on the knowledge base's `/food/[id]`): kcal with kJ (× 4.184), protein, carbohydrates
-  with fiber under them, fat, for the amount and per 100 g — NOTHING metri does not record (no
-  sugar, saturated fat or sodium), and a quick add's unasked fiber reads "—" (`knownFiber`). An
+  food or one logged entry: the amount in servings, household portions (a `Select` listing them
+  when the food has any, the serving left out when a portion weighs as much) or grams
+  (`gramsFor`; switching the unit keeps the grams), Add or Save, `MacroStats` with each share of
+  its target, and the `NutritionLabel` (also on the knowledge base's `/food/[id]`, its amount
+  chips the same servings): kcal with kJ (× 4.184), protein, carbohydrates with fiber and sugars
+  under them, fat with its saturated fat, and sodium (mg), for the amount and per 100 g — the
+  extras only where the catalogue knows them (`extras`, scaled by `scaleExtras`: the lifter's own
+  foods carry none, so those rows are left out, never a made-up 0; a logged entry stores no
+  extras, they are read from the catalogue food behind it), and a quick add's unasked fiber reads
+  "—" (`knownFiber`). An
   entry changes its amount (rescaled from its food while known, else from its own snapshot,
   `entryBasis`) or its meal (`updateEntry`, `updatedAt` stamped), or goes by a hold; a quick add
   keeps its typed numbers, corrected in the quick-add sheet. A label is edited where it lives:

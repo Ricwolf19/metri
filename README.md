@@ -92,8 +92,10 @@ eaten, the next training with its Start, the week, your progress photos and a fe
 
 ### Nutrition & body
 
-- **A food diary** from 146 USDA foods plus your own, by meal: breakfast, lunch, dinner, snack
-  and other. Meal ideas and day plans log in one go.
+- **A food diary** from over 5,300 USDA foods (Mexican and US dishes, drinks and staples, named
+  in English and Spanish, with household portions like "1 cup" or "1 tamale") plus your own, by
+  meal: breakfast, lunch, dinner, snack and other. Offline, no food API. Meal ideas and day plans
+  log in one go.
 - **Water**, with a target from your weight or the hydration calculator.
 - **Weekly reports**: calories per day against your goal, the split by meal, macros and a
   nutrients table.
@@ -233,7 +235,8 @@ Designed and built by [Ricardo Tapia](https://ricardotapia.dev)
 
 - **Exercise illustrations**: Workout Guide by Bryl Lim and Everkinetic, CC BY-SA 4.0. See
   [`assets/exercises/ATTRIBUTION.md`](./assets/exercises/ATTRIBUTION.md).
-- **Food data**: USDA FoodData Central (SR Legacy), public domain. See
+- **Food data**: USDA FoodData Central (FNDDS 2021–2023 and SR Legacy), public domain; the
+  Spanish names are metri's translations. See
   [`src/features/nutrition/ATTRIBUTION.md`](./src/features/nutrition/ATTRIBUTION.md).
 - **Packaged foods (barcodes)**: © Open Food Facts contributors, ODbL 1.0; the extract in this
   repository is offered under the same licence. See

@@ -41,7 +41,7 @@ it; read it before working there.
 | Training           | `src/features/training/AGENTS.md`      | Programs, adherence, the session, sets and load, prefill, effort, records, swaps, analytics |
 | Notifications      | `src/features/notifications/AGENTS.md` | The training notification, the session service, the rest timer, channels, reminders         |
 | Sync               | `src/features/sync/AGENTS.md`          | The pause, the engine's non-negotiables, synced tables and columns, 401/403 and 503         |
-| Nutrition          | `src/features/nutrition/AGENTS.md`     | The food diary, water, the reports, the CSV/JSON food import, meal ideas                    |
+| Nutrition          | `src/features/nutrition/AGENTS.md`     | The food catalogue, the diary, water, the reports, the CSV/JSON food import, meal ideas     |
 | Body               | `src/features/body/AGENTS.md`          | Weekly-average weight, tape sites, nutrition phases, planning a cut                         |
 | Progress photos    | `src/features/photos/AGENTS.md`        | Where media lives, check-ins, the camera, compare                                           |
 | Knowledge base     | `src/features/docs/AGENTS.md`          | `DocMarkdown`, the guides from metri.info, Guides & tools, the knowledge check              |
@@ -95,7 +95,7 @@ bun run test           # vitest — colocated *.test.ts: pure logic, or repos ag
 bun run test:ui        # jest-expo + Testing Library — colocated *.test.tsx: components, rendered through `renderWithProviders` (src/test/render.tsx)
 bun run atlas          # bundle the Android JS with Atlas on and open the treemap of what makes it big
 bun run db:generate    # regenerate SQL migrations after editing src/db/schema.ts
-bun scripts/build-foods.ts <sr-legacy.json>   # regenerate the food catalogue, then `bun run format`
+bun scripts/build-foods.ts   # regenerate the food catalogue (downloads USDA's FNDDS + SR Legacy; formats)
 bun scripts/sync-docs.ts [--source <metri.info>/content/docs]   # regenerate the knowledge base from the web's guides
 ```
 

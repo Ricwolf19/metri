@@ -1,27 +1,45 @@
 # Food data attribution
 
-The nutrient values in [`foods.data.ts`](./foods.data.ts) come from
-[USDA FoodData Central](https://fdc.nal.usda.gov) — SR Legacy, April 2018
-release — published by the U.S. Department of Agriculture, Agricultural Research
-Service, and released into the public domain under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+The nutrient values and household portions in [`foods.data.ts`](./foods.data.ts) and
+[`fndds.data.ts`](./fndds.data.ts) come from [USDA FoodData Central](https://fdc.nal.usda.gov),
+published by the U.S. Department of Agriculture, Agricultural Research Service, and released
+into the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/):
 
-> U.S. Department of Agriculture, Agricultural Research Service.
-> FoodData Central, 2019. fdc.nal.usda.gov.
+- **FNDDS 2021–2023** (Food and Nutrient Database for Dietary Studies, FoodData Central release
+  of October 2024): the foods and drinks "as eaten", Mexican and US dishes among them, and their
+  portion weights — `fndds.data.ts`.
+- **SR Legacy** (April 2018): the curated staples — `foods.data.ts`.
 
-Changes made for metri: 146 of the 7,793 foods were selected, values were
-rounded to one decimal, and each food was given a metri id plus an English and a
-Spanish display name. Calories, protein, carbohydrate, fat and fiber are
-otherwise unmodified, and every row keeps its USDA `fdcId` so it can be traced
-back to the source record. The selection and the names live in
-[`scripts/foods/curated.ts`](../../../scripts/foods/curated.ts).
+> U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019.
+> fdc.nal.usda.gov.
+>
+> U.S. Department of Agriculture, Agricultural Research Service. 2024. Food and Nutrient Database
+> for Dietary Studies 2021–2023. Food Surveys Research Group Home Page,
+> http://www.ars.usda.gov/nea/bhnrc/fsrg
 
-To regenerate, download the SR Legacy JSON from
-<https://fdc.nal.usda.gov/download-datasets> and run:
+Changes made for metri:
+
+- **Selection.** 146 SR Legacy foods were picked by hand (`scripts/foods/curated.ts`). Every FNDDS
+  food ships except infant formula and baby food, plain water, USDA's recipe components ("… as
+  ingredient", "… for use with vegetables") and any food without an energy value; an FNDDS
+  food with the same name as a curated one is folded into it (its portions kept).
+- **Values.** Energy, protein, carbohydrate, fat, fiber, sugars, saturated fat and sodium per
+  100 g, rounded to one decimal (sodium to the milligram); a nutrient USDA does not list is left
+  out, never written as 0. Otherwise unmodified.
+- **Names.** Each food got a metri id (an FNDDS food's is `fndds-<USDA food code>`). The English
+  names are USDA's descriptions ("NFS" dropped where that leaves names unique); the curated ones
+  are rewritten. **The Spanish (es-MX) names are metri's own translations**
+  (`scripts/foods/es-names.json`, written with the glossary in `scripts/foods/glossary.ts`), not
+  USDA's. Portion descriptions are USDA's English, written in Spanish by metri's rules
+  (`portions.ts`); a portion those rules cannot write, a weight in disguise ("1 oz") or one USDA
+  only uses for its own sums ("1 oz yields") is left out.
+- Every row keeps its USDA `fdcId` so it can be traced back to the source record.
+
+To regenerate (it downloads both datasets into a cache, or reads the paths given):
 
 ```bash
-bun scripts/build-foods.ts /path/to/FoodData_Central_sr_legacy_food_json_2018-04.json
-bun run format
+bun scripts/build-foods.ts
+bun scripts/build-foods.ts --fndds /path/to/surveyDownload.json --sr /path/to/FoodData_Central_sr_legacy_food_json_2018-04.json
 ```
 
 The meal ideas and day plans (`meals.ts`, `plans.ts`) are metri's own: they
