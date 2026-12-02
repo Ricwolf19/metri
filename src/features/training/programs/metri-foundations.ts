@@ -221,15 +221,14 @@ const phase3Week = (week: Week): ProgramSeed['routines'][number] => {
   };
 };
 
+/** The lead (owner's call, 2026-12-02: short; the rest is in `more`), the seed's EN base too. */
+const LEAD_EN =
+  'A three-month powerbuilding base for beginners: learn the main lifts and build strength.';
+
 export const METRI_FOUNDATIONS: ProgramSeed = {
   id: 'metri-foundations',
   name: 'Metri Foundations',
-  description:
-    'Three-month beginner powerbuilding base: three 4-week phases, training 3 days per week. ' +
-    'Every working set goes to technical failure — no RIR — with 2 to 3 minutes of rest between sets ' +
-    '(3 on the heavy compounds). ' +
-    'Phase 1 is full body with fixed sets, phase 2 splits into sides A/B/C adding free weights, ' +
-    'and phase 3 alternates sides A and B three days a week (A-B-A one week, B-A-B the next) mixing fixed sets with 8-6-4 false pyramids.',
+  description: LEAD_EN,
   durationWeeks: 12,
   routines: [
     {
@@ -408,11 +407,19 @@ export const FOUNDATIONS_CONTENT: Record<Locale, PresetCopy> = {
   es: {
     name: 'Metri Cimientos',
     description:
-      'Base de powerbuilding de tres meses para empezar: tres fases de 4 semanas, entrenando 3 días por semana. ' +
-      'Todas las series efectivas van al fallo técnico —sin RIR—, con 2 a 3 minutos de descanso entre series ' +
-      '(3 en los compuestos pesados). ' +
-      'La fase 1 es full body con series fijas, la fase 2 se divide en caras A/B/C incorporando peso libre ' +
-      'y la fase 3 alterna las caras A y B tres días por semana (A-B-A una semana, B-A-B la siguiente) combinando series fijas y falsos piramidales 8-6-4.',
+      'Una base de powerbuilding de tres meses para principiantes: aprende los básicos y gana fuerza.',
+    facts: ['Principiante', '3 días por semana', '12 semanas', 'Gimnasio'],
+    more: {
+      who: 'Principiantes: no hay repeticiones en reserva que calcular.',
+      needs: 'Un gimnasio: barra, mancuernas, máquinas y poleas.',
+      runs: [
+        'Fase 1 (semanas 1–4): full body con series fijas.',
+        'Fase 2 (semanas 5–8): caras A, B y C, incorporando peso libre.',
+        'Fase 3 (semanas 9–12): alterna las caras A y B, A-B-A una semana y B-A-B la siguiente, combinando series fijas y falsos piramidales 8-6-4.',
+        'Todas las series efectivas van al fallo técnico.',
+        'Descansa de 2 a 3 minutos entre series, 3 en los compuestos pesados.',
+      ],
+    },
     routines: {
       r1: 'Fase 1 — Full body',
       r2: 'Fase 2 — Caras A/B/C',
@@ -444,12 +451,19 @@ export const FOUNDATIONS_CONTENT: Record<Locale, PresetCopy> = {
   },
   en: {
     name: 'Metri Foundations',
-    description:
-      'Three-month beginner powerbuilding base: three 4-week phases, training 3 days per week. ' +
-      'Every working set goes to technical failure — no RIR — with 2 to 3 minutes of rest between sets ' +
-      '(3 on the heavy compounds). ' +
-      'Phase 1 is full body with fixed sets, phase 2 splits into sides A/B/C adding free weights, ' +
-      'and phase 3 alternates sides A and B three days a week (A-B-A one week, B-A-B the next) mixing fixed sets with 8-6-4 false pyramids.',
+    description: LEAD_EN,
+    facts: ['Beginner', '3 days a week', '12 weeks', 'Gym'],
+    more: {
+      who: 'Beginners: there are no reps in reserve to judge.',
+      needs: 'A gym: a barbell, dumbbells, machines and cables.',
+      runs: [
+        'Phase 1 (weeks 1–4): full body with fixed sets.',
+        'Phase 2 (weeks 5–8): sides A, B and C, adding free weights.',
+        'Phase 3 (weeks 9–12): sides A and B alternate, A-B-A one week and B-A-B the next, mixing fixed sets with 8-6-4 false pyramids.',
+        'Every working set goes to technical failure.',
+        'Rest 2 to 3 minutes between sets, 3 on the heavy compounds.',
+      ],
+    },
     routines: {
       r1: 'Phase 1 — Full Body',
       r2: 'Phase 2 — Sides A/B/C',

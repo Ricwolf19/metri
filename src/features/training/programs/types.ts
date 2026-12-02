@@ -68,10 +68,30 @@ export type ProgramSeed = {
   routines: RoutineSeed[];
 };
 
+/**
+ * What a preset's lead leaves out, shown on demand (owner's call, 2026-12-02:
+ * the descriptions were too long to read on every card). Short lines, never a
+ * paragraph: each part is read on its own.
+ */
+export type PresetMore = {
+  /** Who the plan is for, in one sentence. */
+  who: string;
+  /** What it needs: the kit. */
+  needs: string;
+  /** How it runs, one short line each: the phases, the effort, the test week, the rest. */
+  runs: string[];
+  /** Said plainly: what the plan cannot build (the home plans). */
+  plainly?: string;
+};
+
 /** A preset's display copy in one language: the seed keeps an EN base, the UI reads this. */
 export type PresetCopy = {
   name: string;
+  /** The lead: one or two short sentences saying what the plan is (cards, the printed sheet). */
   description: string;
+  /** The key facts as badges, in order: level, days a week, length, where, a session's length. */
+  facts: string[];
+  more: PresetMore;
   /** Routine slug → localized phase name. */
   routines: Record<string, string>;
   /** `${routineSlug}.${daySlug}` → localized day name. */

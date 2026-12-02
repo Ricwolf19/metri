@@ -11,9 +11,9 @@ import {
   METRI_HOME_5,
 } from './metri-home';
 import { METRI_PROGRESSION, PROGRESSION_CONTENT } from './metri-progression';
-import type { PresetCopy, ProgramSeed } from './types';
+import type { PresetCopy, PresetMore, ProgramSeed } from './types';
 
-export type { ProgramSeed } from './types';
+export type { PresetMore, ProgramSeed } from './types';
 
 /**
  * Built-in program templates. Ids of retired seeds (pb-2-0, ul-4, fb-3)
@@ -111,6 +111,15 @@ export const presetProgramCopy = (
 ): { name: string; description: string } | null => {
   const c = PRESET_CONTENT[programId]?.[locale];
   return c ? { name: c.name, description: c.description } : null;
+};
+
+/** What a preset says beyond its lead: the key facts and the parts shown on demand. */
+export const presetProgramAbout = (
+  programId: string,
+  locale: Locale,
+): { facts: string[]; more: PresetMore } | null => {
+  const c = PRESET_CONTENT[programId]?.[locale];
+  return c ? { facts: c.facts, more: c.more } : null;
 };
 
 /** Localized routine name for a preset template routine (deterministic ids:

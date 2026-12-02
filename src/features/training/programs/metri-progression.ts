@@ -53,11 +53,14 @@ const ladder = (top: SetGroup, backOff: SetGroup, restSeconds: number): WeekSeed
 const PUSH_FOCUS = ['chest', 'shoulders', 'triceps'];
 const LEGS_PULL_FOCUS = ['quads', 'hamstrings', 'glutes', 'back', 'biceps'];
 
+/** The lead (owner's call, 2026-12-02: short; the rest is in `more`), the seed's EN base too. */
+const LEAD_EN =
+  'Powerbuilding for lifters who already train: each 4-week phase builds to a top set to failure.';
+
 export const METRI_PROGRESSION: ProgramSeed = {
   id: 'metri-progression',
   name: 'Metri Progression',
-  description:
-    'A 12-week powerbuilding program: 3 phases of 4 weeks, training 4 days per week (sides A-D). Intensity is set with RIR and tightens week by week, peaking in week 4 with a top set to failure followed by back-off sets. Rests are prescribed in the plan: 3 minutes on the big lifts and presses, 2 minutes on accessories.',
+  description: LEAD_EN,
   durationWeeks: 12,
   routines: [
     // ── Phase 1 (month 1) — paused bench and paused squat ──────────────────
@@ -915,7 +918,18 @@ export const PROGRESSION_CONTENT: Record<Locale, PresetCopy> = {
   es: {
     name: 'Metri Progresión',
     description:
-      'Programa de powerbuilding de 12 semanas: 3 fases de 4 semanas, con 4 días por semana (caras A-D). La intensidad se mide con RIR y se recorta semana a semana hasta llegar en la semana 4 a una serie tope al fallo seguida de series de descarga. Los descansos vienen fijados en el plan: 3 minutos en básicos y presses, 2 minutos en accesorios.',
+      'Powerbuilding para quien ya entrena: cada fase de 4 semanas culmina en una serie tope al fallo.',
+    facts: ['Intermedio', '4 días por semana', '12 semanas', 'Gimnasio'],
+    more: {
+      who: 'Quien ya entrena y sabe calcular sus repeticiones en reserva: el paso siguiente a Metri Cimientos.',
+      needs: 'Un gimnasio: barra, rack, banco, mancuernas, máquinas y poleas.',
+      runs: [
+        'Tres fases de 4 semanas, caras A a D: dos días de pecho, hombro y tríceps, y dos de pierna, espalda y bíceps.',
+        'El esfuerzo se mide en repeticiones en reserva (RIR) y se recorta semana a semana.',
+        'La semana 4 culmina con una serie tope al fallo seguida de series de descarga.',
+        'Descansa 3 minutos en básicos y presses, 2 en accesorios.',
+      ],
+    },
     routines: {
       p1: 'Fase 1',
       p2: 'Fase 2',
@@ -938,8 +952,18 @@ export const PROGRESSION_CONTENT: Record<Locale, PresetCopy> = {
   },
   en: {
     name: 'Metri Progression',
-    description:
-      'A 12-week powerbuilding program: 3 phases of 4 weeks, training 4 days per week (sides A-D). Intensity is set with RIR and tightens week by week, peaking in week 4 with a top set to failure followed by back-off sets. Rests are prescribed in the plan: 3 minutes on the big lifts and presses, 2 minutes on accessories.',
+    description: LEAD_EN,
+    facts: ['Intermediate', '4 days a week', '12 weeks', 'Gym'],
+    more: {
+      who: 'Lifters who already train and can judge reps in reserve: the step after Metri Foundations.',
+      needs: 'A gym: a barbell, a rack, a bench, dumbbells, machines and cables.',
+      runs: [
+        'Three 4-week phases, sides A to D: two chest, shoulder and triceps days, two leg, back and biceps days.',
+        'Effort is set in reps in reserve (RIR) and tightens week by week.',
+        'Week 4 peaks with a top set to failure, followed by back-off sets.',
+        'Rest 3 minutes on the big lifts and presses, 2 on accessories.',
+      ],
+    },
     routines: {
       p1: 'Phase 1',
       p2: 'Phase 2',

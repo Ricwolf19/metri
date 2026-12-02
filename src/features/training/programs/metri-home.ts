@@ -197,17 +197,44 @@ const dayNames = (names: Record<string, string>): Record<string, string> =>
 
 type HomeContent = Record<Locale, PresetCopy>;
 
+/**
+ * The home plans' shared copy (owner's call, 2026-12-02: a short lead on the
+ * card, the rest on demand): the kit, the week-4 rep test of the beginner
+ * plans, and what dumbbells cannot build, said plainly.
+ */
+const HOME_NEEDS: Record<Locale, string> = {
+  es: 'Un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas. La kettlebell es opcional.',
+  en: 'A pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands. A kettlebell is optional.',
+};
+const HOME_REP_TEST: Record<Locale, string> = {
+  es: 'La semana 4 pone a prueba cada básico: una serie de todas las repeticiones limpias que puedas con el peso de la semana 3.',
+  en: 'Week 4 tests each main lift: one set of every clean rep you can at your week-3 weight.',
+};
+const HOME_PLAINLY: Record<Locale, string> = {
+  es: 'Las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
+  en: 'Dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.',
+};
+const HOME_BEGINNER: Record<Locale, { who: string; failure: string }> = {
+  es: {
+    who: 'Principiantes que entrenan en casa: no hay repeticiones en reserva que calcular.',
+    failure: 'Todas las series efectivas van al fallo.',
+  },
+  en: {
+    who: 'Beginners training at home: there are no reps in reserve to judge.',
+    failure: 'Every working set goes to failure.',
+  },
+};
+
 /* ── Metri Home · 3 days: full body A / B / C ────────────────────────────── */
 
 const FULL_BODY = ['full_body'];
 
-const DESCRIPTION_3 =
-  'A 12-week home powerbuilding plan for beginners: three 4-week phases, full body 3 days a week. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. Every working set goes to failure, with no reps in reserve to judge, and week 4 tests each main lift with one set of every clean rep you can at your week-3 weight. Sessions run about 80 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
+const LEAD_EN_3 = 'Powerbuilding at home for beginners: full body, on dumbbells and hard sets.';
 
 export const METRI_HOME_3: ProgramSeed = {
   id: 'metri-home-3',
   name: 'Metri Home · 3 days',
-  description: DESCRIPTION_3,
+  description: LEAD_EN_3,
   durationWeeks: 12,
   routines: [
     {
@@ -402,13 +429,35 @@ export const HOME_CONTENT_3: HomeContent = {
   es: {
     name: 'Metri Casa · 3 días',
     description:
-      'Plan de powerbuilding en casa de 12 semanas para principiantes: tres fases de 4 semanas, full body 3 días por semana. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Todas las series efectivas van al fallo, sin tener que calcular repeticiones en reserva, y la semana 4 pone a prueba cada básico con una serie de todas las repeticiones limpias que puedas con el peso de la semana 3. Las sesiones duran unos 80 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
+      'Powerbuilding en casa para principiantes: full body, con mancuernas y series duras.',
+    facts: ['Principiante', '3 días por semana', '12 semanas', 'En casa', 'Unos 80 min por sesión'],
+    more: {
+      who: HOME_BEGINNER.es.who,
+      needs: HOME_NEEDS.es,
+      runs: [
+        'Tres fases de 4 semanas de full body A, B y C: base con pausa, pausas largas y más repeticiones.',
+        HOME_BEGINNER.es.failure,
+        HOME_REP_TEST.es,
+      ],
+      plainly: HOME_PLAINLY.es,
+    },
     routines: ROUTINE_NAMES.es,
     days: dayNames({ a: 'Full body A', b: 'Full body B', c: 'Full body C' }),
   },
   en: {
     name: 'Metri Home · 3 days',
-    description: DESCRIPTION_3,
+    description: LEAD_EN_3,
+    facts: ['Beginner', '3 days a week', '12 weeks', 'At home', 'About 80 min a session'],
+    more: {
+      who: HOME_BEGINNER.en.who,
+      needs: HOME_NEEDS.en,
+      runs: [
+        'Three 4-week phases of full body A, B and C: a paused base, longer pauses, then more reps.',
+        HOME_BEGINNER.en.failure,
+        HOME_REP_TEST.en,
+      ],
+      plainly: HOME_PLAINLY.en,
+    },
     routines: ROUTINE_NAMES.en,
     days: dayNames({ a: 'Full body A', b: 'Full body B', c: 'Full body C' }),
   },
@@ -419,13 +468,13 @@ export const HOME_CONTENT_3: HomeContent = {
 const UPPER_FOCUS = ['chest', 'back', 'shoulders', 'biceps', 'triceps'];
 const LOWER_FOCUS = ['quads', 'hamstrings', 'glutes', 'calves', 'core'];
 
-const DESCRIPTION_4 =
-  'A 12-week home powerbuilding plan for beginners: three 4-week phases, 4 days a week, upper and lower body twice each. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. Every working set goes to failure, with no reps in reserve to judge, and week 4 tests each main lift with one set of every clean rep you can at your week-3 weight. Sessions run about 70–80 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
+const LEAD_EN_4 =
+  'Powerbuilding at home for beginners: upper and lower body, on dumbbells and hard sets.';
 
 export const METRI_HOME_4: ProgramSeed = {
   id: 'metri-home-4',
   name: 'Metri Home · 4 days',
-  description: DESCRIPTION_4,
+  description: LEAD_EN_4,
   durationWeeks: 12,
   routines: [
     {
@@ -665,13 +714,43 @@ export const HOME_CONTENT_4: HomeContent = {
   es: {
     name: 'Metri Casa · 4 días',
     description:
-      'Plan de powerbuilding en casa de 12 semanas para principiantes: tres fases de 4 semanas, 4 días por semana, torso y pierna dos veces cada uno. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Todas las series efectivas van al fallo, sin tener que calcular repeticiones en reserva, y la semana 4 pone a prueba cada básico con una serie de todas las repeticiones limpias que puedas con el peso de la semana 3. Las sesiones duran unos 70–80 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
+      'Powerbuilding en casa para principiantes: torso y pierna, con mancuernas y series duras.',
+    facts: [
+      'Principiante',
+      '4 días por semana',
+      '12 semanas',
+      'En casa',
+      'Unos 70–80 min por sesión',
+    ],
+    more: {
+      who: HOME_BEGINNER.es.who,
+      needs: HOME_NEEDS.es,
+      runs: [
+        'Tres fases de 4 semanas: base con pausa, pausas largas y más repeticiones.',
+        'Cada semana: torso A, pierna A, torso B y pierna B.',
+        HOME_BEGINNER.es.failure,
+        HOME_REP_TEST.es,
+      ],
+      plainly: HOME_PLAINLY.es,
+    },
     routines: ROUTINE_NAMES.es,
     days: dayNames(HOME_DAYS_4.es),
   },
   en: {
     name: 'Metri Home · 4 days',
-    description: DESCRIPTION_4,
+    description: LEAD_EN_4,
+    facts: ['Beginner', '4 days a week', '12 weeks', 'At home', 'About 70–80 min a session'],
+    more: {
+      who: HOME_BEGINNER.en.who,
+      needs: HOME_NEEDS.en,
+      runs: [
+        'Three 4-week phases: a paused base, longer pauses, then more reps.',
+        'Each week: upper A, lower A, upper B and lower B.',
+        HOME_BEGINNER.en.failure,
+        HOME_REP_TEST.en,
+      ],
+      plainly: HOME_PLAINLY.en,
+    },
     routines: ROUTINE_NAMES.en,
     days: dayNames(HOME_DAYS_4.en),
   },
@@ -685,13 +764,12 @@ const LOWER_B_FOCUS = ['hamstrings', 'glutes', 'quads', 'calves', 'core'];
 const PUSH_FOCUS = ['chest', 'shoulders', 'triceps'];
 const PULL_FOCUS = ['back', 'biceps', 'shoulders'];
 
-const DESCRIPTION_5 =
-  'A 12-week home powerbuilding plan for lifters who already train: three 4-week phases, 5 days a week: two lower-body days, an upper day for the main lifts, a push day and a pull day. It needs a pair of adjustable dumbbells, an adjustable bench, a doorway pull-up bar and resistance bands; a kettlebell is optional. The main lifts tighten from 3–4 reps in reserve to 1–2, week 4 tests them with one set to failure, and accessories go to failure. Sessions run about 60–70 minutes. Plainly: dumbbells and bodyweight build real muscle when every set is hard, but they cap how heavy your legs and back can train, and they cannot build a maximal barbell squat, bench press or deadlift. When your heaviest dumbbells stop being enough, train in a gym.';
+const LEAD_EN_5 = 'Powerbuilding at home for lifters who already train, guided by reps in reserve.';
 
 export const METRI_HOME_5: ProgramSeed = {
   id: 'metri-home-5',
   name: 'Metri Home · 5 days',
-  description: DESCRIPTION_5,
+  description: LEAD_EN_5,
   durationWeeks: 12,
   routines: [
     {
@@ -967,14 +1045,43 @@ const HOME_DAYS_5: Record<Locale, Record<string, string>> = {
 export const HOME_CONTENT_5: HomeContent = {
   es: {
     name: 'Metri Casa · 5 días',
-    description:
-      'Plan de powerbuilding en casa de 12 semanas para quien ya entrena: tres fases de 4 semanas, 5 días por semana: dos días de pierna, un día de torso para los básicos, un día de empuje y uno de tirón. Necesita un par de mancuernas ajustables, un banco ajustable, una barra de dominadas para puerta y bandas elásticas; la kettlebell es opcional. Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2, la semana 4 los prueba con una serie al fallo y los accesorios van al fallo. Las sesiones duran unos 60–70 minutos. Sin rodeos: las mancuernas y el peso corporal construyen músculo de verdad si cada serie es dura, pero limitan cuánto peso pueden mover tus piernas y tu espalda, y no construyen una sentadilla, un press banca ni un peso muerto máximos con barra. Cuando tus mancuernas más pesadas se queden cortas, entrena en un gimnasio.',
+    description: 'Powerbuilding en casa para quien ya entrena, guiado por repeticiones en reserva.',
+    facts: [
+      'Intermedio',
+      '5 días por semana',
+      '12 semanas',
+      'En casa',
+      'Unos 60–70 min por sesión',
+    ],
+    more: {
+      who: 'Quien ya entrena y sabe calcular sus repeticiones en reserva.',
+      needs: HOME_NEEDS.es,
+      runs: [
+        'Tres fases de 4 semanas: base con pausa, pausas largas y más repeticiones.',
+        'Cada semana: dos días de pierna, un día de torso para los básicos, un día de empuje y uno de tirón.',
+        'Los básicos pasan de dejar 3–4 repeticiones en reserva a 1–2; los accesorios van al fallo.',
+        'La semana 4 pone a prueba los básicos con una serie al fallo.',
+      ],
+      plainly: HOME_PLAINLY.es,
+    },
     routines: ROUTINE_NAMES.es,
     days: dayNames(HOME_DAYS_5.es),
   },
   en: {
     name: 'Metri Home · 5 days',
-    description: DESCRIPTION_5,
+    description: LEAD_EN_5,
+    facts: ['Intermediate', '5 days a week', '12 weeks', 'At home', 'About 60–70 min a session'],
+    more: {
+      who: 'Lifters who already train and can judge reps in reserve.',
+      needs: HOME_NEEDS.en,
+      runs: [
+        'Three 4-week phases: a paused base, longer pauses, then more reps.',
+        'Each week: two lower-body days, an upper day for the main lifts, a push day and a pull day.',
+        'The main lifts tighten from 3–4 reps in reserve to 1–2; accessories go to failure.',
+        'Week 4 tests the main lifts with one set to failure.',
+      ],
+      plainly: HOME_PLAINLY.en,
+    },
     routines: ROUTINE_NAMES.en,
     days: dayNames(HOME_DAYS_5.en),
   },
