@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { hiddenEnds, type Surface } from './edge-fade';
 import { EdgeFade } from './EdgeFade';
@@ -79,6 +80,8 @@ export const ScrollRow = ({
   const [content, setContent] = useState(0);
   const [offset, setOffset] = useState(0);
   const centered = useRef(false);
+  // Following the focus is motion: it jumps under the system's reduced motion.
+  const reduced = useReducedMotion();
 
   // Once per mount, as soon as both sizes are known and the row overflows: the
   // row is a native scroll view, so the initial position is an imperative call,
@@ -95,8 +98,8 @@ export const ScrollRow = ({
 
   useEffect(() => {
     if (focusX == null || !frame || !content) return;
-    ref.current?.scrollTo({ x: centredOn(bleed + focusX, frame, content), animated: true });
-  }, [focusX, frame, content, bleed]);
+    ref.current?.scrollTo({ x: centredOn(bleed + focusX, frame, content), animated: !reduced });
+  }, [focusX, frame, content, bleed, reduced]);
 
   const hidden = hiddenEnds(frame, content, offset, EDGE);
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
@@ -9,6 +9,12 @@ import { SCREEN_GUTTER } from './gutter';
 import { ScrollRow } from './ScrollRow';
 
 type Host = { type: string; props: Record<string, unknown>; parent: Host | null };
+
+let mockReduced = false;
+jest.mock('react-native-reanimated', () => ({
+  ...jest.requireActual<object>('react-native-reanimated/mock'),
+  useReducedMotion: () => mockReduced,
+}));
 
 // React Native's Jest ScrollView keeps its instance methods on the prototype:
 // one mock records every row's imperative scroll.
@@ -41,6 +47,9 @@ describe('ScrollRow bleed', () => {
   beforeEach(() => {
     scrollTo.mockClear();
   });
+  afterEach(() => {
+    mockReduced = false;
+  });
 
   // Clipped at its box's padding, a strip stopped 17.5 dp short of the screen's
   // edge and the fade left bare background beyond it.
@@ -66,6 +75,14 @@ describe('ScrollRow bleed', () => {
     await measure(435, 1000);
     // The item's centre sits at 17.5 + 300 in the content; the frame is 435 wide.
     expect(scrollTo).toHaveBeenLastCalledWith({ x: 17.5 + 300 - 435 / 2, animated: true });
+  });
+
+  // Following the focus is motion: under reduced motion the row jumps there.
+  it('jumps to a followed item under reduced motion', async () => {
+    mockReduced = true;
+    await renderWithProviders(<Row focusX={300} />);
+    await measure(400, 1000);
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 100, animated: false });
   });
 
   it('leaves a row that spans no gutter exactly as it was', async () => {
