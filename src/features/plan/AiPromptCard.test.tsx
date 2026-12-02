@@ -44,4 +44,21 @@ describe('AiPromptCard', () => {
     await waitFor(() => expect(mockToast.success).toHaveBeenCalledTimes(1));
     expect(mockCopy).toHaveBeenCalledWith('prompt in es');
   });
+
+  // A module with a second prompt (Nutrition's foods and recipes) names it apart from the first.
+  it("heads a module's second prompt with its own title and lead", async () => {
+    settings.setLocale('en');
+    await renderWithProviders(
+      <AiPromptCard
+        title="Your foods and recipes, with AI"
+        lead="A recipe in, a file out."
+        tell="Paste your recipe."
+        bring="Import the file it writes."
+        prompt={() => 'foods prompt'}
+      />,
+    );
+    expect(screen.getByText('Your foods and recipes, with AI')).toBeTruthy();
+    expect(screen.getByText('A recipe in, a file out.')).toBeTruthy();
+    expect(screen.queryByText('Fill it with AI')).toBeNull();
+  });
 });
