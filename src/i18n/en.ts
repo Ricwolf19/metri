@@ -2179,7 +2179,7 @@ export const en = {
   'manual.metrics.bodyMap.read2':
     'Fatigue: an estimate, not a measurement. Recent sets weigh more the closer to failure they went, and fade as you recover: about two days to halve for smaller muscles, three for larger ones.',
   'manual.metrics.bodyMap.read3':
-    'Strength: how recently each muscle was trained, and its best estimated max. Two weeks untouched reads as losing ground.',
+    'Strength: how recently each muscle was trained, and its best estimated max. On the month and three-month views, two weeks untouched reads as losing ground.',
   'manual.metrics.bodyMap.read4':
     'The colours always come with the legend under the map. Tap a muscle for its numbers and the exercises behind them.',
   'manual.metrics.bodyMap.act':
@@ -2223,7 +2223,7 @@ export const en = {
   'manual.metrics.health.what':
     'Steps, active energy and sleep that your phone, watch or band records, read from Health Connect on Android once you connect it.',
   'manual.metrics.health.how':
-    'Read on this phone each time you open Metrics, never stored or sent. The 7-day average leaves today out, since it isn’t over, and a night’s sleep counts for the morning it ends.',
+    'Read on this phone each time you open Metrics, never stored or sent. Steps and energy average the 7 days before today, since today isn’t over; sleep averages the last 7 nights, each counted for the morning it ends.',
   'manual.metrics.health.read1':
     'A day with nothing recorded is unknown, not zero, and stays out of the average.',
   'manual.metrics.health.read2':
@@ -2268,7 +2268,7 @@ export const en = {
   'manual.nutrition.reports.read2': 'Tap a bar, or drag across them, to read any day.',
   'manual.nutrition.reports.read3': 'Percentages always add up to 100.',
   'manual.nutrition.reports.act':
-    'Judge the week’s average against the goal, not single days. If you meet it and your weekly weight still misses the plan two weeks running, Phase & targets proposes an adjustment.',
+    'Judge the week’s average against the goal, not single days. If your weekly weight misses the plan two weeks running, your phase’s week-by-week view proposes an adjustment.',
   'manual.training.program.what':
     'The program you’re running: its phase, the week you’re on, the split up next with its Start, and the week’s other splits.',
   'manual.training.program.how':
@@ -2285,13 +2285,13 @@ export const en = {
   'manual.training.calendar.what':
     'One mark per day: trained, rest, missed or other activity. The control beside the title opens the whole month, and any day opens its details.',
   'manual.training.calendar.how':
-    'Only the days your program plans can be missed. A planned day that passes with nothing logged is marked missed for you; finishing a session marks its day trained.',
+    'Only the days your program plans are marked missed for you: a planned day that passes with nothing logged turns missed on its own, and finishing a session marks its day trained.',
   'manual.training.calendar.read1':
     'Each state has its own shape as well as its colour: lime trained, red missed, gray rest.',
   'manual.training.calendar.read2':
-    'Train a day or two late and the missed day before counts as moved, so your streak holds.',
+    'Train on a free day within two days of a missed planned day and the missed day counts as moved, so your streak holds.',
   'manual.training.calendar.read3':
-    'Rest and other activity never break a streak; only a missed planned day does.',
+    'Rest and other activity never break a streak; a missed day does, and with no program so does any day left empty.',
   'manual.training.calendar.read4': 'A red day changes only with a reason, from its day sheet.',
   'manual.training.calendar.act':
     'Open a past day to see its sets, food and water, share a session or mark the day by hand.',
@@ -2365,7 +2365,7 @@ export const en = {
   'inbox.dismissed': 'Dismissed.',
   'inbox.opensWeb': 'Opens metri.info',
   'inbox.empty':
-    'Nothing needs you right now. Once a day metri reads your training, food and weigh-ins on this phone, and leaves a note here when something is worth a look.',
+    'Nothing needs you right now. Every day, and each time you open it, metri reads your training, food and weigh-ins on this phone, and leaves a note here when something is worth a look.',
   'inbox.kind.insight': 'Insight',
   'inbox.kind.reminder': 'Reminder',
   'inbox.kind.news': 'News',

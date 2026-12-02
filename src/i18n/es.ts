@@ -2214,7 +2214,7 @@ export const es: Record<TranslationKey, string> = {
   'manual.metrics.bodyMap.read2':
     'Fatiga: es una estimación, no una medición. Las series recientes pesan más cuanto más cerca del fallo las llevaste, y bajan mientras te recuperas: tardan unos dos días en reducirse a la mitad en los músculos chicos y tres en los grandes.',
   'manual.metrics.bodyMap.read3':
-    'Fuerza: hace cuánto entrenaste cada músculo y su mejor máximo estimado. Dos semanas sin tocarlo se lee como perdiendo terreno.',
+    'Fuerza: hace cuánto entrenaste cada músculo y su mejor máximo estimado. En las vistas de un mes y tres meses, dos semanas sin tocarlo se lee como perdiendo terreno.',
   'manual.metrics.bodyMap.read4':
     'Los colores siempre van con la leyenda bajo el mapa. Toca un músculo para ver sus números y los ejercicios que lo trabajaron.',
   'manual.metrics.bodyMap.act':
@@ -2246,7 +2246,7 @@ export const es: Record<TranslationKey, string> = {
   'manual.metrics.body.what':
     'Tus pesajes como promedio semanal, cuánto cambió desde la semana pasada y, a su lado, tu medida clave: la cintura en hombres, la cadera en mujeres.',
   'manual.metrics.body.how':
-    'Los puntos son pesajes sueltos y la línea, el promedio de cada semana. Con una fase en curso, la línea del plan marca el peso meta de cada semana.',
+    'Los puntos son pesajes sueltos y la línea, el promedio de cada semana. Con una fase en curso, la línea del plan marca el peso objetivo de cada semana.',
   'manual.metrics.body.read1':
     'Una semana necesita 3 pesajes para juzgarse; con menos se muestra, pero no se juzga.',
   'manual.metrics.body.read2':
@@ -2259,7 +2259,7 @@ export const es: Record<TranslationKey, string> = {
   'manual.metrics.health.what':
     'Pasos, energía activa y sueño que registran tu teléfono, reloj o pulsera, leídos de Health Connect en Android una vez que lo conectas.',
   'manual.metrics.health.how':
-    'Se leen en este teléfono cada vez que abres Métricas; nunca se guardan ni se envían. El promedio de 7 días deja fuera el día de hoy, que aún no termina, y una noche de sueño cuenta para la mañana en que acaba.',
+    'Se leen en este teléfono cada vez que abres Métricas; nunca se guardan ni se envían. Los pasos y la energía promedian los 7 días antes de hoy, que aún no termina; el sueño promedia las últimas 7 noches, cada una contada para la mañana en que acaba.',
   'manual.metrics.health.read1':
     'Un día sin nada registrado es desconocido, no cero, y queda fuera del promedio.',
   'manual.metrics.health.read2':
@@ -2287,7 +2287,7 @@ export const es: Record<TranslationKey, string> = {
   'manual.nutrition.phase.how':
     'El BMR es lo que tu cuerpo gasta en reposo; el TDEE le suma la actividad del día y es tu mantenimiento. La fase fija las calorías a partir de tu TDEE y del ritmo que elegiste, deja fijas la proteína y la grasa, y mueve los carbohidratos.',
   'manual.nutrition.phase.read1':
-    'Cada semana tiene un peso meta; con él se compara tu promedio semanal, nunca un solo pesaje.',
+    'Cada semana tiene un peso objetivo; con él se compara tu promedio semanal, nunca un solo pesaje.',
   'manual.nutrition.phase.read2':
     'Un cambio de calorías solo se propone tras dos semanas seguidas fuera del plan, y es pequeño a propósito.',
   'manual.nutrition.phase.read3':
@@ -2306,7 +2306,7 @@ export const es: Record<TranslationKey, string> = {
     'Toca una barra, o desliza sobre ellas, para leer cualquier día.',
   'manual.nutrition.reports.read3': 'Los porcentajes siempre suman 100.',
   'manual.nutrition.reports.act':
-    'Juzga el promedio de la semana contra la meta, no días sueltos. Si cumples la meta y aun así tu peso semanal se sale del plan dos semanas seguidas, Fase y metas te propone un ajuste.',
+    'Juzga el promedio de la semana contra la meta, no días sueltos. Si tu peso semanal se sale del plan dos semanas seguidas, la vista semana a semana de tu fase te propone un ajuste.',
   'manual.training.program.what':
     'El programa que llevas: su fase, la semana en que vas, el split que sigue con su botón para empezar, y los demás splits de la semana.',
   'manual.training.program.how':
@@ -2323,13 +2323,13 @@ export const es: Record<TranslationKey, string> = {
   'manual.training.calendar.what':
     'Una marca por día: entrené, descanso, falté u otra actividad. El control junto al título abre el mes completo, y cualquier día abre sus detalles.',
   'manual.training.calendar.how':
-    'Solo los días que tu programa planea pueden contar como falta. Un día planeado que pasa sin nada registrado se marca como falta por ti; terminar una sesión marca su día como entrenado.',
+    'Solo los días que planea tu programa se marcan como falta por sí solos: un día planeado que pasa sin nada registrado queda como falta, y terminar una sesión marca su día como entrenado.',
   'manual.training.calendar.read1':
     'Cada estado tiene su propia forma además de su color: verde lima, entrené; rojo, falté; gris, descanso.',
   'manual.training.calendar.read2':
-    'Si entrenas uno o dos días tarde, la falta anterior cuenta como movida y tu racha se mantiene.',
+    'Si entrenas en un día libre dentro de los dos días siguientes a una falta planeada, esa falta cuenta como movida y tu racha se mantiene.',
   'manual.training.calendar.read3':
-    'El descanso y otra actividad nunca rompen la racha; solo la rompe faltar a un día planeado.',
+    'El descanso y otra actividad nunca rompen la racha; una falta sí, y sin programa también cualquier día que quede vacío.',
   'manual.training.calendar.read4':
     'Un día en rojo solo cambia con un motivo, desde la hoja de ese día.',
   'manual.training.calendar.act':
@@ -2405,7 +2405,7 @@ export const es: Record<TranslationKey, string> = {
   'inbox.dismissed': 'Descartado.',
   'inbox.opensWeb': 'Abre metri.info',
   'inbox.empty':
-    'Por ahora no hay nada pendiente. Una vez al día metri revisa en este teléfono tu entrenamiento, tu alimentación y tus pesajes, y te deja aquí una nota cuando algo merece tu atención.',
+    'Por ahora no hay nada pendiente. Cada día, y cada vez que lo abres, metri revisa en este teléfono tu entrenamiento, tu alimentación y tus pesajes, y te deja aquí una nota cuando algo merece tu atención.',
   'inbox.kind.insight': 'Análisis',
   'inbox.kind.reminder': 'Recordatorio',
   'inbox.kind.news': 'Novedad',
