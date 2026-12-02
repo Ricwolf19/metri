@@ -8,9 +8,11 @@ export type PlateStack = { plate: number; count: number };
 /**
  * Plate colours per rack, the one place the app paints by denomination: the
  * colour IS the plate's identity on a real rack, so it is data, not theme.
- * Olympic kg plates (IWF), and metri.info's lb rack, the same order by rank (45
- * red, 35 blue, 25 yellow…) — a 25 lb plate painted as a red 25 kg one beside a
- * grey 45 named the wrong plate. Anything off the standard falls back to neutral.
+ * Olympic kg plates (IWF), and the colour-coded lb bumpers, each the colour of
+ * the kg plate it stands in for: a 55 lb plate is red like the 25 kg, a 45 blue
+ * like the 20, a 35 yellow like the 15, a 25 green like the 10 and a 10 white
+ * like the 5; the 5 and 2.5 lb change plates are neutral. metri.info's rack
+ * paints the same table. Anything off the standard falls back to neutral.
  */
 const PLATE_COLORS: Record<Units, Record<number, string>> = {
   kg: {
@@ -23,16 +25,17 @@ const PLATE_COLORS: Record<Units, Record<number, string>> = {
     1.25: '#a1a1aa',
   },
   lb: {
-    45: '#ef4444',
-    35: '#3b82f6',
-    25: '#eab308',
-    10: '#22c55e',
-    5: '#e5e7eb',
-    2.5: '#f97316',
+    55: '#ef4444',
+    45: '#3b82f6',
+    35: '#eab308',
+    25: '#22c55e',
+    10: '#e5e7eb',
+    5: '#a1a1aa',
+    2.5: '#a1a1aa',
   },
 };
 const NEUTRAL = '#a1a1aa';
-/** The rack's heaviest plate stands tallest. */
+/** The rack's tallest plate: anything heavier (a 55 lb) is drawn at its height. */
 const TALLEST: Record<Units, number> = { kg: 25, lb: 45 };
 
 const plateColor = (p: number, unit: Units) => PLATE_COLORS[unit][p] ?? NEUTRAL;
