@@ -37,7 +37,9 @@ esto necesita cuenta. Es gratis, de código abierto, en español e inglés, y es
 para Android**.
 
 Cuatro pestañas llevan el día a día: **Inicio**, **Entrenar**, **Métricas** y **Nutrición**. El
-libro arriba en cada una abre **Guías y herramientas**. Inicio es tu día, en el orden en que lo
+libro arriba en cada una abre **Guías y herramientas**, y la campana a su lado el **buzón**: notas
+que metri saca en el teléfono de tu entrenamiento, tu alimentación y tus pesajes, tus primeros
+pasos y las novedades. Inicio es tu día, en el orden en que lo
 vives: lo que llevas comido, el próximo entrenamiento con su botón para empezar, la semana, tus
 fotos de progreso y unas tarjetas para ti.
 
@@ -100,11 +102,23 @@ fotos de progreso y unas tarjetas para ti.
   bebidas y básicos, con nombre en español e inglés y porciones caseras como "1 taza" o "1 tamal")
   más los tuyos, por comida: desayuno, comida, cena, colaciones y otros. Sin conexión, sin API de
   alimentos. Ideas de comidas y planes de un día que se registran de un jalón.
+- **Escanea el código de barras de un empaque, sin conexión**: los productos empacados que se
+  venden en México, de Open Food Facts, vienen dentro de la app, y un empaque que no conoce se
+  vuelve un alimento tuyo.
+- **Lee una etiqueta nutrimental** desde una foto, en el teléfono: un alimento nuevo se llena solo,
+  y la foto se borra en cuanto se lee.
+- **Describe tu comida**, escrita o dictada ("dos huevos y una tortilla"), y revisa cada alimento
+  antes de registrarlo.
+- **Recetas y comidas guardadas**: una receta cuenta por porción desde sus ingredientes en crudo (o
+  el platillo cocinado, si lo pesas); una comida guardada se vuelve a registrar con un toque.
+- **Copia** un registro, una comida o un día completo a los días que quieras.
+- **Favoritos y una línea de constancia**: los alimentos con estrella encabezan tu historial, y la
+  semana muestra los días que registraste comida, con tu racha.
 - **Agua**, con una meta según tu peso o la calculadora de hidratación.
 - **Reportes semanales**: calorías por día frente a tu meta, el reparto por comida, los macros y
   una tabla de nutrientes.
 - **Fases** (definición, mantenimiento, recomposición, volumen) con metas de calorías y macros. Una
-  definición se planea desde tu peso meta, en bloques con pausas en mantenimiento.
+  definición se planea desde tu peso objetivo, en bloques con pausas en mantenimiento.
 - **Fotos y clips de progreso**: cinco poses con la foto de la vez pasada como guía, compáralas
   lado a lado, deslizando, con fundido o en cuadrícula, y una tarjeta para compartir que puede
   difuminar tu cara. Se quedan en el teléfono, detrás de un bloqueo de privacidad opcional.

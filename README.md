@@ -36,7 +36,8 @@ database on your phone, so a set saves at once in a basement gym, and none of it
 account. It is free, open source, in English and Spanish, and in **open beta on Android**.
 
 Four tabs carry the day: **Home**, **Train**, **Metrics** and **Nutrition**. The book in every
-tab's header opens **Guides & tools**. Home is today, in the order a day uses it: what you have
+tab's header opens **Guides & tools**, and the bell beside it the **inbox**: notes worked out on
+the phone from your training, food and weigh-ins, your first steps, and what's new. Home is today, in the order a day uses it: what you have
 eaten, the next training with its Start, the week, your progress photos and a few cards for you.
 
 <!-- screenshots -->
@@ -96,6 +97,17 @@ eaten, the next training with its Start, the week, your progress photos and a fe
   in English and Spanish, with household portions like "1 cup" or "1 tamale") plus your own, by
   meal: breakfast, lunch, dinner, snack and other. Offline, no food API. Meal ideas and day plans
   log in one go.
+- **Scan a package's barcode, offline**: packaged foods sold in Mexico, from Open Food Facts, ship
+  inside the app, and a package it doesn't know becomes your own food.
+- **Read a nutrition label** from a photo, on the phone: a new food fills itself in, and the photo
+  is deleted once read.
+- **Describe your meal**, typed or dictated ("two eggs and a tortilla"), and check each food
+  before it is logged.
+- **Recipes and saved meals**: a recipe counts per serving from its raw ingredients (or the cooked
+  dish, if you weigh it); a saved meal logs again in one tap.
+- **Copy** an entry, a meal or a whole day to any other days.
+- **Favorites and a habit line**: starred foods lead your history, and the week shows the days you
+  logged food, with your streak.
 - **Water**, with a target from your weight or the hydration calculator.
 - **Weekly reports**: calories per day against your goal, the split by meal, macros and a
   nutrients table.
