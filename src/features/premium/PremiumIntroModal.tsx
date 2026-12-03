@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
 
 import { StarIcon } from '@/components/icons';
 import { Button } from '@/components/ui';
@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { SYNC_PAUSED } from '@/features/sync/paused';
 import { useT } from '@/i18n';
 import { settings } from '@/lib/storage';
+import { useTheme } from '@/theme/theme-context';
 
 /**
  * Whether the intro is due: an account without Premium that has not seen it.
@@ -30,6 +31,7 @@ export const premiumIntroDue = ({
 export const PremiumIntroModal = () => {
   const t = useT();
   const router = useRouter();
+  const { brandContrast } = useTheme();
   const { user, isPremium, hasServerAccount } = useAuth();
   const [visible, setVisible] = useState(() =>
     premiumIntroDue({ signedIn: !!user, hasServerAccount, isPremium }),
@@ -42,10 +44,18 @@ export const PremiumIntroModal = () => {
 
   return (
     <Modal visible={visible} animationType="fade" onRequestClose={close}>
-      <View className="flex-1 justify-between bg-ink-900 px-6 pb-10 pt-24">
+      {/* Scrolls, the actions at the foot of a page that fits: at a large font
+          scale the copy outgrew the screen and pushed the buttons off it. */}
+      <ScrollView
+        testID="premium-intro-page"
+        className="flex-1 bg-ink-900"
+        contentContainerClassName="grow justify-between px-6 pb-10 pt-24"
+        showsVerticalScrollIndicator={false}
+        overScrollMode="never"
+      >
         <View className="items-center">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-brand">
-            <StarIcon color="#08090d" size={30} />
+            <StarIcon color={brandContrast} size={30} />
           </View>
           <Text className="mt-5 text-center text-2xl font-sans-bold text-ink-50">
             {t('premium.introTitle')}
@@ -59,7 +69,7 @@ export const PremiumIntroModal = () => {
             </Text>
           ) : null}
         </View>
-        <View className="gap-2">
+        <View className="mt-8 gap-2">
           <Button
             label={t('premium.introSeeMore')}
             variant="brand"
@@ -70,7 +80,7 @@ export const PremiumIntroModal = () => {
           />
           <Button label={t('premium.introDismiss')} variant="ghost" onPress={close} />
         </View>
-      </View>
+      </ScrollView>
     </Modal>
   );
 };

@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
 
 import { FlaskIcon, MailIcon, ShieldIcon, StarIcon } from '@/components/icons';
 import { Button } from '@/components/ui';
 import { useT } from '@/i18n';
+import { useTheme } from '@/theme/theme-context';
 import { settings } from '@/lib/storage';
 
 import { ANNOUNCEMENTS, type Announcement, type AnnouncementKind } from './data';
@@ -36,6 +37,7 @@ export const nextAnnouncement = (): Announcement | null => {
 export const AnnouncementModal = () => {
   const t = useT();
   const router = useRouter();
+  const { brandContrast } = useTheme();
   const [current, setCurrent] = useState(nextAnnouncement);
 
   if (!current) return null;
@@ -48,10 +50,17 @@ export const AnnouncementModal = () => {
 
   return (
     <Modal visible animationType="fade" onRequestClose={close}>
-      <View className="flex-1 justify-between bg-ink-900 px-6 pb-10 pt-24">
+      {/* Scrolls, the actions at the foot of a page that fits: at a large font
+          scale the copy outgrew the screen and pushed the buttons off it. */}
+      <ScrollView
+        className="flex-1 bg-ink-900"
+        contentContainerClassName="grow justify-between px-6 pb-10 pt-24"
+        showsVerticalScrollIndicator={false}
+        overScrollMode="never"
+      >
         <View className="items-center">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-brand">
-            <Icon color="#08090d" size={30} />
+            <Icon color={brandContrast} size={30} />
           </View>
           <Text className="mt-5 text-center text-2xl font-sans-bold text-ink-50">
             {t(current.titleKey)}
@@ -60,7 +69,7 @@ export const AnnouncementModal = () => {
             {t(current.bodyKey)}
           </Text>
         </View>
-        <View className="gap-2">
+        <View className="mt-8 gap-2">
           {current.href ? (
             <Button
               label={t('ann.seeMore')}
@@ -74,7 +83,7 @@ export const AnnouncementModal = () => {
           ) : null}
           <Button label={t('ann.dismiss')} variant="ghost" onPress={close} />
         </View>
-      </View>
+      </ScrollView>
     </Modal>
   );
 };
