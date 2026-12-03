@@ -14,7 +14,11 @@ food diary in `src/features/nutrition/AGENTS.md`.
   resetting the start. **A cut is planned from its goal** (`plan.ts`): the lifter names a goal
   weight (opening on `cutGoal`'s recommended end, 10–12 % / 18–20 % body fat — `suggestPhase`'s bulk
   edge — or the healthy-BMI top without a reading, never under the lean floor), the pace stays
-  inside the body-fat band (`suggestRate`: leaner = slower, 0.25–1 % a week), and the LENGTH follows
+  inside its band (`suggestRate`, owner's call 2026-12-03: the coach's course is the main source,
+  so the pace is the nutrition guide's — 300–350 g a week under 70 kg, ~400 g to 100 kg, ~500 g
+  past it, moved by body fat only where the guide's tables name a pace: a man under 16 % 300–400
+  g, at 20 % and up 400–500 g; a woman ~300 / ~400 / up to 500 g at ~20 / ~25 / 30 %+; never past
+  1 % of bodyweight a week), and the LENGTH follows
   from both in blocks of `CUT_BLOCK_WEEKS` with `BREAK_WEEKS` at maintenance between them — the
   phase saved is the first block; a length is never picked first for a cut. Calories derive from the
   pace (`energyTarget`), floored near BMR — the floor raises a notice, it never silently changes

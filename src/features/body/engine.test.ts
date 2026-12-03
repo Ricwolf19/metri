@@ -63,20 +63,53 @@ describe('weekly averages', () => {
 });
 
 describe('suggestRate', () => {
-  it.each<[number, number]>([
-    [62, -0.3],
-    [85, -0.4],
-    [110, -0.5],
-  ])('cuts a %ikg lifter at %f kg/week', (weightKg, expected) => {
-    expect(suggestRate({ phase: 'cut', weightKg }).kgPerWeek).toBe(expected);
+  // The nutrition guide's pace (owner's call, 2026-12-03: the coach's course is the main
+  // source): 300–350 g a week for a light lifter, ~400 g for most, ~500 g past 100 kg.
+  it.each<[number, number, number, number]>([
+    [62, -0.35, 0.3, 0.35],
+    [85, -0.4, 0.3, 0.5],
+    [110, -0.5, 0.4, 0.5],
+  ])('cuts a %ikg lifter at %f kg/week (%f–%f)', (weightKg, kgPerWeek, minKg, maxKg) => {
+    expect(suggestRate({ phase: 'cut', weightKg })).toEqual({ kgPerWeek, minKg, maxKg });
+  });
+
+  // The owner's case: 65 kg at 19 % sits where the body-fat tables name no pace, so the
+  // bodyweight band holds — 300–350 g, where the old %-a-week band suggested 0.40.
+  it('keeps a light man between 15 and 20 % fat on the bodyweight band', () => {
+    expect(suggestRate({ phase: 'cut', weightKg: 65, sex: 'male', bodyFatPct: 19.3 })).toEqual({
+      kgPerWeek: -0.35,
+      minKg: 0.3,
+      maxKg: 0.35,
+    });
   });
 
   // A leaner lifter cuts slower: the same 80 kg at 25 % fat and at 11 %.
   it('slows a cut as body fat drops', () => {
     const fatter = suggestRate({ phase: 'cut', weightKg: 80, sex: 'male', bodyFatPct: 25 });
     const leaner = suggestRate({ phase: 'cut', weightKg: 80, sex: 'male', bodyFatPct: 11 });
-    expect(fatter).toEqual({ kgPerWeek: -0.6, minKg: 0.4, maxKg: 0.8 });
-    expect(leaner).toEqual({ kgPerWeek: -0.3, minKg: 0.2, maxKg: 0.4 });
+    expect(fatter).toEqual({ kgPerWeek: -0.45, minKg: 0.4, maxKg: 0.5 });
+    expect(leaner).toEqual({ kgPerWeek: -0.3, minKg: 0.3, maxKg: 0.4 });
+  });
+
+  it.each<[number, number, number, number]>([
+    [21, -0.3, 0.25, 0.35],
+    [25, -0.4, 0.35, 0.45],
+    [34, -0.45, 0.4, 0.5],
+  ])('cuts a 60 kg woman at %f %% fat at %f kg/week', (bodyFatPct, kgPerWeek, minKg, maxKg) => {
+    expect(suggestRate({ phase: 'cut', weightKg: 60, sex: 'female', bodyFatPct })).toEqual({
+      kgPerWeek,
+      minKg,
+      maxKg,
+    });
+  });
+
+  // 500 g a week is past 1 % for a 45 kg lifter: the band stops where `clampRate` would.
+  it('never offers a cut past 1 % of bodyweight a week', () => {
+    expect(suggestRate({ phase: 'cut', weightKg: 45, sex: 'female', bodyFatPct: 34 })).toEqual({
+      kgPerWeek: -0.45,
+      minKg: 0.4,
+      maxKg: 0.45,
+    });
   });
 
   it('keeps every cut band on the 0.05 kg grid the editor steps on', () => {
