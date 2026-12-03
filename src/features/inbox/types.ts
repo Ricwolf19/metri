@@ -11,7 +11,7 @@ import type { MuscleHead } from '@/features/training/muscles';
 
 /**
  * Where a note's or a first step's tap leads: one of the app's tabs or screens,
- * or a page on metri.info.
+ * or a page on metrifitness.com.
  */
 export type InboxTarget =
   | 'train'

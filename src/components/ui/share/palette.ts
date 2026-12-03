@@ -2,7 +2,7 @@
  * The share card's colours. A share card is an IMAGE — always dark, captured as
  * a PNG for the OS share sheet — so it does not follow the theme tokens, and
  * this file is the one place its hex lives (AGENTS.md lists it beside
- * `BarGraphic.tsx` as the hex exceptions). Twin of metri.info's OG card.
+ * `BarGraphic.tsx` as the hex exceptions). Twin of metrifitness.com's OG card.
  */
 export const SHARE = {
   bg: '#09090b',

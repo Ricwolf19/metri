@@ -10,17 +10,17 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-bef82b?labelColor=18181b" alt="License: MIT" /></a>
-  <a href="https://metri.info/download"><img src="https://img.shields.io/badge/platform-Android-bef82b?labelColor=18181b&logo=android&logoColor=white" alt="Platform: Android" /></a>
+  <a href="https://metrifitness.com/download"><img src="https://img.shields.io/badge/platform-Android-bef82b?labelColor=18181b&logo=android&logoColor=white" alt="Platform: Android" /></a>
   <a href="https://github.com/Ricwolf19/metri/releases"><img src="https://img.shields.io/github/v/release/Ricwolf19/metri?label=release&color=bef82b&labelColor=18181b" alt="Latest release" /></a>
   <a href="https://docs.expo.dev"><img src="https://img.shields.io/badge/Expo-SDK%2057-bef82b?labelColor=18181b&logo=expo&logoColor=white" alt="Expo SDK 57" /></a>
 </p>
 
 <p align="center">
-  <a href="https://metri.info/download"><strong>Download</strong></a> ·
-  <a href="https://metri.info">Website</a> ·
-  <a href="https://metri.info/docs">Guides</a> ·
-  <a href="https://metri.info/tools">Tools</a> ·
-  <a href="https://metri.info/roadmap">Roadmap</a> ·
+  <a href="https://metrifitness.com/download"><strong>Download</strong></a> ·
+  <a href="https://metrifitness.com">Website</a> ·
+  <a href="https://metrifitness.com/docs">Guides</a> ·
+  <a href="https://metrifitness.com/tools">Tools</a> ·
+  <a href="https://metrifitness.com/roadmap">Roadmap</a> ·
   <a href="https://github.com/Ricwolf19/metri/releases">Releases</a> ·
   <a href="https://github.com/Ricwolf19/metri/issues/new">Report a bug</a>
 </p>
@@ -121,12 +121,12 @@ eaten, the next training with its Start, the week, your progress photos and a fe
 
 ### Guides & tools
 
-- **metri.info's guides**, in the app and offline: training, nutrition, recovery, supplements,
+- **metrifitness.com's guides**, in the app and offline: training, nutrition, recovery, supplements,
   progress and a glossary, in both languages.
-- **The 17 calculators** of metri.info (1RM, TDEE, macros, body fat, plates and more), with
+- **The 17 calculators** of metrifitness.com (1RM, TDEE, macros, body fat, plates and more), with
   slider fields, in your units.
 - **The exercise library**: 97 exercises, the muscles each works and how to do it.
-- **Quick answers**, links to the knowledge check and your fitness roadmap on metri.info, and a
+- **Quick answers**, links to the knowledge check and your fitness roadmap on metrifitness.com, and a
   tip a day as a notification.
 
 ### Your data & privacy
@@ -135,14 +135,14 @@ eaten, the next training with its Start, the week, your progress photos and a fe
 - **Export and import, free for everyone**: your training as JSON, your food as CSV or JSON, or a
   full backup. Each import has a "Fill it with AI" prompt for history kept somewhere else.
 - **A body & training report** as a PDF, made on the phone.
-- **An optional free account** restores your profile on a new phone and works on metri.info too.
+- **An optional free account** restores your profile on a new phone and works on metrifitness.com too.
 
 ## Download
 
 metri is in **open beta on Android 8.0 or newer**. It isn't on Google Play yet, so you install the
 APK yourself. iOS isn't available yet.
 
-**[Download from metri.info](https://metri.info/download)**
+**[Download from metrifitness.com](https://metrifitness.com/download)**
 
 1. Open the download page on your phone and tap Download, or scan its QR code from a computer.
 2. Android asks once to allow installs from your browser. Allow it, then open the file.
@@ -154,7 +154,7 @@ with its notes, but not every release carries an APK (one that changes only the 
 as an update the app installs itself), so get the APK from the website.
 
 **Accounts are optional and free.** Create one in the app or at
-[metri.info/sign-up](https://metri.info/sign-up); signing in later keeps everything you logged.
+[metrifitness.com/sign-up](https://metrifitness.com/sign-up); signing in later keeps everything you logged.
 **Premium**, cloud sync between devices, is a work in progress, and sync is paused for
 maintenance for now.
 
@@ -169,7 +169,7 @@ maintenance for now.
 - **Sync is paused.** Premium cloud sync is paused for maintenance; what you log stays on the
   phone.
 
-The full policy: [metri.info/privacy](https://metri.info/privacy).
+The full policy: [metrifitness.com/privacy](https://metrifitness.com/privacy).
 
 ## Build from source
 
@@ -189,7 +189,7 @@ bun start            # afterwards: Metro alone
 bun run dev:seed     # optional: three months of demo data in the dev build
 ```
 
-Local mode needs no server. In development, accounts talk to a metri.info running on your
+Local mode needs no server. In development, accounts talk to a metrifitness.com running on your
 computer (`http://10.0.2.2:3000` from the emulator); set `EXPO_PUBLIC_AUTH_URL` to point elsewhere.
 
 **The quality gate**
@@ -199,33 +199,33 @@ bun run verify       # format, lint, typecheck, unit and component tests, i18n, 
 bun run ci           # verify + secret scan + expo-doctor, as CI runs it (pre-push)
 ```
 
-| Command                    | What it does                                                        |
-| -------------------------- | ------------------------------------------------------------------- |
-| `bun run test`             | Vitest: pure logic, and repos against the real migrations on sql.js |
-| `bun run test:ui`          | Jest and Testing Library: components                                |
-| `bun run db:generate`      | SQL migrations after an edit to `src/db/schema.ts`                  |
-| `bun scripts/sync-docs.ts` | The guides, regenerated from a metri.info checkout beside this repo |
+| Command                    | What it does                                                              |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `bun run test`             | Vitest: pure logic, and repos against the real migrations on sql.js       |
+| `bun run test:ui`          | Jest and Testing Library: components                                      |
+| `bun run db:generate`      | SQL migrations after an edit to `src/db/schema.ts`                        |
+| `bun scripts/sync-docs.ts` | The guides, regenerated from a metrifitness.com checkout beside this repo |
 
 **Contributing.** Read [`AGENTS.md`](./AGENTS.md) first: the layout, the commands and the rules
 the code keeps, for contributors and coding agents alike. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org), and release-please cuts the versions
 ([`CHANGELOG.md`](./CHANGELOG.md)).
 
-## metri and metri.info
+## metri and metrifitness.com
 
 metri is two open-source repos:
 
 | Repo                                                             | What it is                                                                             |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [Ricwolf19/metri](https://github.com/Ricwolf19/metri) (this one) | The Android app: Expo and React Native, offline-first, SQLite on the phone             |
-| [Ricwolf19/metri.info](https://github.com/Ricwolf19/metri.info)  | The website: the guides, the calculators, accounts, the download page, the sync server |
+| [Ricwolf19/metri-web](https://github.com/Ricwolf19/metri-web)    | The website: the guides, the calculators, accounts, the download page, the sync server |
 
-- **One account for both.** The app signs in against metri.info; the password never reaches the
+- **One account for both.** The app signs in against metrifitness.com; the password never reaches the
   phone.
-- **The guides are written once, on the web.** `bun scripts/sync-docs.ts` turns metri.info's
+- **The guides are written once, on the web.** `bun scripts/sync-docs.ts` turns metrifitness.com's
   guides into the app's knowledge base, and the calculators carry the web's formulas 1:1.
 - **The sync server lives in the web repo**, with its protocol in
-  [`docs/sync.md`](https://github.com/Ricwolf19/metri.info/blob/main/docs/sync.md).
+  [`docs/sync.md`](https://github.com/Ricwolf19/metri-web/blob/main/docs/sync.md).
 - **Releases flow from here to there.** Each tagged release of this repo is either a new APK (a
   native change) or an over-the-air update the installed app takes by itself (the same native
   runtime), decided in CI; the website's download page serves the newest APK either way.
@@ -233,12 +233,12 @@ metri is two open-source repos:
 ## Community and contact
 
 - **Bugs and ideas**: [GitHub issues](https://github.com/Ricwolf19/metri/issues).
-- **Anything else**: the [contact page](https://metri.info/contact).
-- **Where to start**: your [fitness roadmap](https://metri.info/roadmap), ten questions to a
+- **Anything else**: the [contact page](https://metrifitness.com/contact).
+- **Where to start**: your [fitness roadmap](https://metrifitness.com/roadmap), ten questions to a
   step-by-step plan for your phase and pace.
-- **Test what you know**: the [knowledge check](https://metri.info/quiz).
-- **How the app works**: [Using the app](https://metri.info/docs/app-guide) and the
-  [FAQ](https://metri.info/docs/app-faq).
+- **Test what you know**: the [knowledge check](https://metrifitness.com/quiz).
+- **How the app works**: [Using the app](https://metrifitness.com/docs/app-guide) and the
+  [FAQ](https://metrifitness.com/docs/app-faq).
 
 ## Credits
 

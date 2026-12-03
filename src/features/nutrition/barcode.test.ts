@@ -71,7 +71,7 @@ describe('canonicalCode', () => {
     expect(canonicalCode('7501055300847')).toBeNull();
     expect(canonicalCode('17501055300843')).toBeNull();
     expect(canonicalCode('12345')).toBeNull();
-    expect(canonicalCode('https://metri.info')).toBeNull();
+    expect(canonicalCode('https://metrifitness.com')).toBeNull();
     expect(canonicalCode(' 7501055300846 ')).toBe('7501055300846');
   });
 });

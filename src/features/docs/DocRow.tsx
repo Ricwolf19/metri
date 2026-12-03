@@ -16,7 +16,7 @@ type Props = { doc: DocSection; index: number; count: number; read: boolean };
 
 /**
  * One guide on the Guides & tools index, as a slice of its section's card
- * (metri.info's docs index draws the same list): the title, its one-line
+ * (metrifitness.com's docs index draws the same list): the title, its one-line
  * description, and the read mark — a check where the guide was read to its
  * end, a chevron otherwise, so the state is a shape, never colour alone.
  */

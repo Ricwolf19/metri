@@ -1,5 +1,5 @@
 /**
- * The name an account signs up with, checked as metri.info checks it
+ * The name an account signs up with, checked as metrifitness.com checks it
  * (`lib/auth/display-name.ts` there, which refuses it with `INVALID_NAME` or
  * `NAME_TOO_LONG`). A port, so the form says what is wrong before the request
  * and in the person's language: change both sides together.
@@ -9,7 +9,7 @@
  * invisible characters. It is not a profanity filter.
  */
 
-/** Longest name accepted, the cap metri.info applies at sign-up and in settings. */
+/** Longest name accepted, the cap metrifitness.com applies at sign-up and in settings. */
 export const DISPLAY_NAME_MAX = 100;
 
 type NameProblem = 'empty' | 'too_long' | 'control' | 'markup' | 'email' | 'link' | 'formula';

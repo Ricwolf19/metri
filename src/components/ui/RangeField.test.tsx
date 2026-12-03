@@ -116,7 +116,7 @@ describe('RangeField', () => {
     expect(onChange).toHaveBeenLastCalledWith(350);
   });
 
-  // Type 9999, see 350: the field said nothing of why (metri.info: "Enter a value from …").
+  // Type 9999, see 350: the field said nothing of why (metrifitness.com: "Enter a value from …").
   describe('a typed number past an end', () => {
     const SAYS = 'Enter a value from 25 kg to 350 kg.';
     const type = async (text: string) => {

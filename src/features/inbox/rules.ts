@@ -280,14 +280,14 @@ export const weighIn = (inputs: InboxInputs): InboxMessage | null => {
   return { id: `weigh-in:${weekStartOf(today)}`, date: today, rule: 'weigh-in', days };
 };
 
-/** The roadmap on metri.info, once: where to start and what to do next. */
+/** The roadmap on metrifitness.com, once: where to start and what to do next. */
 const roadmap = ({ today }: InboxInputs): InboxMessage => ({
   id: 'roadmap',
   date: today,
   rule: 'roadmap',
 });
 
-/** The knowledge check on metri.info, once the lifter has a session behind them. */
+/** The knowledge check on metrifitness.com, once the lifter has a session behind them. */
 const quiz = ({ today, lastSessionOn }: InboxInputs): InboxMessage | null =>
   lastSessionOn ? { id: 'quiz', date: today, rule: 'quiz' } : null;
 

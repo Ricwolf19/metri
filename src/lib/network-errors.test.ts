@@ -4,7 +4,7 @@ import { isNetworkFailure } from './network-errors';
 
 /** Verbatim messages production reported while the device had no usable network. */
 const CONNECTIVITY = [
-  'fetch failed: java.net.UnknownHostException: Unable to resolve host "metri.info": No address associated with hostname',
+  'fetch failed: java.net.UnknownHostException: Unable to resolve host "metrifitness.com": No address associated with hostname',
   'fetch failed: The Internet connection appears to be offline.',
   'Network request failed',
   'java.net.SocketTimeoutException: timeout',

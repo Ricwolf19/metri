@@ -43,7 +43,7 @@ const KATCH_SKIPS: FieldCondition = {
  * Where a cut and a bulk start, as a share of maintenance: 10 % under and over
  * it, the TDEE guide's starting point, never a fixed −500 / +300 kcal (on a light
  * lifter's budget −500 was a 20 % deficit). The rows are a starting point; the
- * weekly weigh-ins move it. metri.info's config, 1:1.
+ * weekly weigh-ins move it. metrifitness.com's config, 1:1.
  */
 const PHASE_SHARE = 0.1;
 

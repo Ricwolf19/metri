@@ -29,7 +29,7 @@ describe('the converter', () => {
   const fmt = calcFormat('comma-point');
   const base = initialCalcValues(lbkgConfig, null, KG);
 
-  it('opens on 100 lb to kilograms, as on metri.info', () => {
+  it('opens on 100 lb to kilograms, as on metrifitness.com', () => {
     const result = lbkgConfig.compute(base, fmt, KG);
     expect(result?.primaryValue).toBe('45.36');
     expect(result?.primaryUnit).toBe('kg');

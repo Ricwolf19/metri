@@ -16,7 +16,7 @@ export const num = (v: CalcValues, k: string) => Number(v[k]) || 0;
 export const str = (v: CalcValues, k: string) => String(v[k] ?? '');
 
 /*
- * The lb and inch scales of the body's measures: the span of metri.info's kg and
+ * The lb and inch scales of the body's measures: the span of metrifitness.com's kg and
  * cm fields on numbers that read in that unit — whole pounds, half inches, a
  * tape's quarter inch — never the metric numbers relabelled.
  */

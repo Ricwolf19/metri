@@ -35,7 +35,7 @@ export class SyncPausedError extends Error {
   }
 }
 
-/** The stable code metri.info's sync endpoints answer with while paused (a 503). */
+/** The stable code metrifitness.com's sync endpoints answer with while paused (a 503). */
 export const SYNC_PAUSED_CODE = 'sync_paused';
 
 export type SyncFailureKind = 'paused' | 'refused' | 'no_session' | 'offline' | 'error';

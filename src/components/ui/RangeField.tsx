@@ -202,7 +202,7 @@ type Props = {
 };
 
 /**
- * metri.info's calculator number field, ported as one control: the label on the
+ * metrifitness.com's calculator number field, ported as one control: the label on the
  * left with the value and its unit on the right, a − [field] + row, and a slider
  * under it over the field's range. The ± steps by `step` from wherever the value
  * is and stops at the ends; the slider snaps to the step, counted from `min`; a
@@ -210,7 +210,7 @@ type Props = {
  * focus, then lands rounded to two decimals and clamped to the range — so a
  * result never recomputes under the thumb mid-typing — unless the ±, the slider
  * or a value set from outside replaces it first. A clamped number says why it
- * changed, as metri.info does ("Enter a value from 25 kg to 350 kg."): under the
+ * changed, as metrifitness.com does ("Enter a value from 25 kg to 350 kg."): under the
  * field and once to a screen reader, until the next valid edit. A screen reader
  * hears one adjustable control (its name, the value with its unit, a swipe per
  * step) and two 44 dp step buttons; numbers are written in the lifter's style.

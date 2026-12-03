@@ -58,7 +58,7 @@ const CardBody = ({ model, format }: { model: FramedCardModel; format: SessionFo
 };
 
 /**
- * The share card (twin of metri.info's OG card): a fixed-size image, always
+ * The share card (twin of metrifitness.com's OG card): a fixed-size image, always
  * dark — the palette is `SHARE`, never the theme. ONE frame — the mark, a
  * head, a body, the footer — for the session's styles (the summary, the
  * records; the sticker is a transparent card of its own) and the panel cards

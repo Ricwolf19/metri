@@ -1,7 +1,7 @@
 /**
  * Unit conversions — pure, no framework deps. Unlike the other calculation
  * modules (which take metric and let callers handle display units), these are
- * the conversion itself, so both directions are first-class. Mirrors metri.info's
+ * the conversion itself, so both directions are first-class. Mirrors metrifitness.com's
  * `lib/calculations/units.ts`.
  */
 import { round } from './shared';

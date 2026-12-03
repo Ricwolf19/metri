@@ -236,13 +236,13 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   draws it; never draw "Read more" as a `TextLink` or by hand. The load grid's "Show more +"
   folds a grid, not copy, and keeps its own words in the same look.
 - **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
-  2026-12-01: metri.info's calculator field, ported): the label on the left with the value and its
+  2026-12-01: metrifitness.com's calculator field, ported): the label on the left with the value and its
   unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,
   disabled at the ends) and a slider under it — a 10 dp ink track, a lime fill, a white thumb in a
   lime ring. ± moves by `step` from wherever the value is — the number being typed, if any, and
   its ends follow it; the slider snaps to the step counted from `min` (Radix's rule); a typed
   number stays a draft until blur, then lands rounded to two decimals and clamped (`parseDecimal`
-  reads either separator) — never silently: a clamp writes metri.info's "Enter a value from {min}
+  reads either separator) — never silently: a clamp writes metrifitness.com's "Enter a value from {min}
   to {max}." under the field (`input.outOfRange`, the ends with the unit in the lifter's number
   style) and `announce`s it once, until the next valid edit (a ±, the slider, a number typed in
   range, a value set from outside; `typedInRange`) — and a field left as it was reports nothing (a

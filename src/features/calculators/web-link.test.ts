@@ -29,7 +29,7 @@ const config = (id: string): Config => {
 };
 
 /**
- * The web's param names, copied from metri.info's `lib/calculators/configs`
+ * The web's param names, copied from metrifitness.com's `lib/calculators/configs`
  * (its `readValues` reads a field by its `name`): a rename on either side
  * breaks every shared link, so it fails here first.
  */
@@ -61,7 +61,7 @@ const opening = (c: Config) => valuesIn(c, initialCalcValues(c, null, KG), KG);
 
 const paramNames = (search: string) => search.split('&').map((p) => p.split('=')[0]);
 
-describe("a calculator's link to metri.info", () => {
+describe("a calculator's link to metrifitness.com", () => {
   it('carries every field under the web’s own name, in its order', () => {
     expect(Object.keys(WEB_PARAMS).sort()).toEqual([...CALC_IDS].sort());
     for (const id of CALC_IDS) {
@@ -107,6 +107,8 @@ describe("a calculator's link to metri.info", () => {
       expect(CALC_WEB_PATHS[id].en).toMatch(/^\/tools\//);
       expect(CALC_WEB_PATHS[id].es).toMatch(/^\/es\/herramientas\//);
     }
-    expect(calcWebLabel('lbkg', 'es')).toBe('metri.info/es/herramientas/conversor-libras-kilos');
+    expect(calcWebLabel('lbkg', 'es')).toBe(
+      'metrifitness.com/es/herramientas/conversor-libras-kilos',
+    );
   });
 });

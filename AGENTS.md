@@ -28,8 +28,8 @@ How a JSON import writes (fresh ids, the importer as owner, stamped timestamps) 
 Cloud sync is Premium-only and automatic, and PAUSED for maintenance since 2026-12-01
 (the note in `src/features/sync/AGENTS.md`). Premium itself is a WORK IN PROGRESS (owner's call,
 2026-12-01): `/plan` says there is nothing to request yet and that its first test phase will be
-requested from there, with no email or web link to ask through — metri.info says the same. An
-account is deleted on request through metri.info's contact page only (`legal/content.ts`; never a
+requested from there, with no email or web link to ask through — metrifitness.com says the same. An
+account is deleted on request through metrifitness.com's contact page only (`legal/content.ts`; never a
 public GitHub issue, which would show the account's email). `README.md` and `README.es.md` (each
 linking the other) are the presentation card only; this file and the nested `AGENTS.md` files it
 indexes hold the rules (the sync protocol's server half lives in the web repo's `docs/sync.md`).
@@ -40,27 +40,27 @@ This file holds what every task needs. An area with more rules than that keeps t
 `AGENTS.md` beside its code, with a one-line `CLAUDE.md` (`@AGENTS.md`) so Claude Code loads
 it; read it before working there.
 
-| Area               | File                                   | What it holds                                                                               |
-| ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Training           | `src/features/training/AGENTS.md`      | Programs, adherence, the session, sets and load, prefill, effort, records, swaps, analytics |
-| Sign-in            | `src/features/auth/AGENTS.md`          | The rules mirrored from metri.info, refusals and 429s, resend cooldowns, the reset path     |
-| Notifications      | `src/features/notifications/AGENTS.md` | The training notification, the session service, the rest timer, channels, reminders         |
-| Sync               | `src/features/sync/AGENTS.md`          | The pause, the engine's non-negotiables, synced tables and columns, 401/403 and 503         |
-| Nutrition          | `src/features/nutrition/AGENTS.md`     | The food catalogue, the diary, water, the reports, the CSV/JSON food import, meal ideas     |
-| Body               | `src/features/body/AGENTS.md`          | Weekly-average weight, tape sites, nutrition phases, planning a cut                         |
-| Progress photos    | `src/features/photos/AGENTS.md`        | Where media lives, check-ins, the camera, compare                                           |
-| Knowledge base     | `src/features/docs/AGENTS.md`          | `DocMarkdown`, the guides from metri.info, Guides & tools, the knowledge check              |
-| Export, import, QR | `src/features/plan/AGENTS.md`          | How a JSON import writes, each `EXPORT_VERSION`, sharing a program by QR                    |
-| Print              | `src/features/print/AGENTS.md`         | The PDF format, paper that never cuts a word, the program sheet's grid                      |
-| Share cards        | `src/features/share/AGENTS.md`         | The session card's styles and formats, the progress card                                    |
-| Calculators        | `src/features/calculators/AGENTS.md`   | Their two units, parity with metri.info, the prefill and its notice                         |
-| Home               | `src/features/home/AGENTS.md`          | The Home tab's order, the carousel                                                          |
-| Inbox              | `src/features/inbox/AGENTS.md`         | The bell, its notes and the rules behind them, what's new, Unread / Read / Deleted          |
-| Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                     |
-| Timeline           | `src/features/timeline/AGENTS.md`      | Everything recorded on one rail: the events, their order, records, paging, the photo lock   |
-| Smaller modules    | `src/features/AGENTS.md`               | Widget, app-icon shortcuts, phone calendar, privacy lock, release check, Near you           |
-| UI primitives      | `src/components/AGENTS.md`             | `Screen` and the keyboard, sheets, holds, toasts, fades, `RangeField`, charts, spotlight    |
-| CI & release       | `.github/AGENTS.md`                    | EAS builds, the OTA channel, the fingerprint, the release workflows, `release.json`         |
+| Area               | File                                   | What it holds                                                                                 |
+| ------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Training           | `src/features/training/AGENTS.md`      | Programs, adherence, the session, sets and load, prefill, effort, records, swaps, analytics   |
+| Sign-in            | `src/features/auth/AGENTS.md`          | The rules mirrored from metrifitness.com, refusals and 429s, resend cooldowns, the reset path |
+| Notifications      | `src/features/notifications/AGENTS.md` | The training notification, the session service, the rest timer, channels, reminders           |
+| Sync               | `src/features/sync/AGENTS.md`          | The pause, the engine's non-negotiables, synced tables and columns, 401/403 and 503           |
+| Nutrition          | `src/features/nutrition/AGENTS.md`     | The food catalogue, the diary, water, the reports, the CSV/JSON food import, meal ideas       |
+| Body               | `src/features/body/AGENTS.md`          | Weekly-average weight, tape sites, nutrition phases, planning a cut                           |
+| Progress photos    | `src/features/photos/AGENTS.md`        | Where media lives, check-ins, the camera, compare                                             |
+| Knowledge base     | `src/features/docs/AGENTS.md`          | `DocMarkdown`, the guides from metrifitness.com, Guides & tools, the knowledge check          |
+| Export, import, QR | `src/features/plan/AGENTS.md`          | How a JSON import writes, each `EXPORT_VERSION`, sharing a program by QR                      |
+| Print              | `src/features/print/AGENTS.md`         | The PDF format, paper that never cuts a word, the program sheet's grid                        |
+| Share cards        | `src/features/share/AGENTS.md`         | The session card's styles and formats, the progress card                                      |
+| Calculators        | `src/features/calculators/AGENTS.md`   | Their two units, parity with metrifitness.com, the prefill and its notice                     |
+| Home               | `src/features/home/AGENTS.md`          | The Home tab's order, the carousel                                                            |
+| Inbox              | `src/features/inbox/AGENTS.md`         | The bell, its notes and the rules behind them, what's new, Unread / Read / Deleted            |
+| Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                       |
+| Timeline           | `src/features/timeline/AGENTS.md`      | Everything recorded on one rail: the events, their order, records, paging, the photo lock     |
+| Smaller modules    | `src/features/AGENTS.md`               | Widget, app-icon shortcuts, phone calendar, privacy lock, release check, Near you             |
+| UI primitives      | `src/components/AGENTS.md`             | `Screen` and the keyboard, sheets, holds, toasts, fades, `RangeField`, charts, spotlight      |
+| CI & release       | `.github/AGENTS.md`                    | EAS builds, the OTA channel, the fingerprint, the release workflows, `release.json`           |
 
 ## Layout
 
@@ -78,7 +78,7 @@ src/features/    training (repos, schedule, editors' components, analytics engin
                  home (the Home tab's sections + its carousel), explore (the knowledge base's
                  sections and cards),
                  release (update check, its popup + card), quiz, docs (content/{en,es}/*: generated from
-                 metri.info's guides, plus app-only.ts; the topic browser), share (card models
+                 metrifitness.com's guides, plus app-only.ts; the topic browser), share (card models
                  + composer), spotlight (pull-at-top command palette), nearby ("near you" Maps searches),
                  inbox (the header's bell: notes worked out on the phone + what's new),
                  manuals (a section's "?" half sheet), dev (demo seed)
@@ -102,7 +102,7 @@ bun run test:ui        # jest-expo + Testing Library — colocated *.test.tsx: c
 bun run atlas          # bundle the Android JS with Atlas on and open the treemap of what makes it big
 bun run db:generate    # regenerate SQL migrations after editing src/db/schema.ts
 bun scripts/build-foods.ts   # regenerate the food catalogue (downloads USDA's FNDDS + SR Legacy; formats)
-bun scripts/sync-docs.ts [--source <metri.info>/content/docs]   # regenerate the knowledge base from the web's guides
+bun scripts/sync-docs.ts [--source <metri-web>/content/docs]   # regenerate the knowledge base from the web's guides
 ```
 
 `bun run dev:seed` (a development build only) writes three months of demo data:
@@ -194,7 +194,7 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   `components/BarGraphic.tsx` (plate colours are the plate's identity, data not theme: Olympic kg,
   and the colour-coded lb bumpers picked by its required `unit` — 55 red, 45 blue, 35 yellow, 25
   green, 10 white, each the colour of the kg plate it stands in for, the 5 and 2.5 neutral change
-  plates; the 45 stands tallest, so a 55 draws at its height; metri.info's `CalcChart` paints the
+  plates; the 45 stands tallest, so a 55 draws at its height; metrifitness.com's `CalcChart` paints the
   same table), `components/ui/share/palette.ts` (a share card is a PNG, always dark, never a
   themed surface), `features/print/palette.ts` (a PDF is paper, always light) and
   `features/plan/qr-colors.ts` (a QR code is black on white whatever the theme — a camera needs
@@ -256,7 +256,7 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two
   lines, the subtitle one, and a sentence that explains the page is a `<ScreenLead>` in the content
   (the bar's one-line subtitle cut it off). The one exception is a guide (`/docs/[id]`, owner's
-  call 2026-12-01: big, readable titles, as on metri.info): its bar names its section and the
+  call 2026-12-01: big, readable titles, as on metrifitness.com): its bar names its section and the
   guide's own title is the page's heading, large, with its description under it.
   How the bar draws its hairline (`scroll-edge.ts`, `useScrollEdge`) and the room it keeps around
   its content, `titleScroll` included: `src/components/AGENTS.md`.
@@ -416,11 +416,11 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   "Use photo" — reproduced on the emulator, fixed by the prop, `SegmentedControl.test.tsx` guards
   it). A `Pressable` is safe (it is `accessible`, always a stacking context), and so is a view that
   clips (`overflow-hidden`). Wrappers that only lay out may collapse freely.
-- **Accessibility** (audited 2026-11-09, mirrored on metri.info). Selected text sits on lime at
+- **Accessibility** (audited 2026-11-09, mirrored on metrifitness.com). Selected text sits on lime at
   40 % (`TEXT_SELECTION`, spread on every TextInput through `useTheme().textSelection`; Android
   also gets an opaque caret and handles): the opaque lime made selected text 1.16:1. `ink-400`
   is 136 136 146 and `ink-500` 124 124 134 so muted copy reads ≥ 4.5:1 on ink-900 (`global.css`
-  and metri.info's tokens carry the same values). Under a screen reader a `<HoldButton>` ARMS on
+  and metrifitness.com's tokens carry the same values). Under a screen reader a `<HoldButton>` ARMS on
   the first activation and fires on a second within 4 s — a TalkBack double-tap is a click, not a
   hold. State is never colour alone: session chips carry a glyph, the calendar strikes a missed
   day and outlines a rest day, the week strip uses shapes. Controls reach 44 dp (size or

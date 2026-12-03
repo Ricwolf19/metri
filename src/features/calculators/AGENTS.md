@@ -11,7 +11,7 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   in the bar's; the score has none, and the lifter's field and result row say "Body weight"
   (`calc.bodyWeight`), never a bare "Weight" beside a total in another unit. The plate rack reads
   the gym's unit until the lifter picks one (`gymUnit`). A calculator HOLDS kg and cm — what the
-  maths (metri.info's, 1:1, never touched) reads and what every kept run stores:
+  maths (metrifitness.com's, 1:1, never touched) reads and what every kept run stores:
   `calculation_history` inputs and the profile's BMR/TDEE snapshot stay metric, so the water
   target and the prefill read them as before — and converts at the field (`shownValue` /
   `metricValue`, to the cent) and at the result (`weightIn`). A fact seeds an lb or inch field AS
@@ -32,7 +32,7 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   values for {field}", `calc.quickValues`, and disabled with its field while the formula ignores
   it — `ChipRow`'s `disabled` dims each chip, a Pressable, so nothing is re-hosted, takes no press
   and says so) and `hint` (a line, plus a link to the calculator that finds the value or a one-tap
-  switch of a sibling field). The calculators carry metri.info's seventeen ids, fields, ranges,
+  switch of a sibling field). The calculators carry metrifitness.com's seventeen ids, fields, ranges,
   steps, quick values, hints and notes (`parity.test.ts`), and `CALC_DOC` is the first guide of
   the web's `CALC_GUIDES`. Those are the METRIC scales; a measured field also carries its lb /
   inch one (`measure.imperial`, "Two units"), a range that makes sense in that unit and never the
@@ -41,9 +41,9 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   sheet's lb bars (`barsFor`) as the bar's. `measures.test.ts` puts every default and chip of both
   on its slider's grid.
 - **The prefill** (owner's call, 2026-12-02: open on the lifter's own numbers and say so, as
-  metri.info does). On open a calculator is seeded once from `readCalcFacts` (`facts.ts` sets the
+  metrifitness.com does). On open a calculator is seeded once from `readCalcFacts` (`facts.ts` sets the
   precedence: profile, latest weigh-in / body fat / tape, the active phase, kept runs) through
-  `PREFILL`, metri.info's map 1:1; nothing re-seeds under an edit. Every field that means a fact
+  `PREFILL`, metrifitness.com's map 1:1; nothing re-seeds under an edit. Every field that means a fact
   about the lifter is mapped (audited 2026-12-02, `prefill.test.ts` holds the map to the fields);
   a lifted load never is (1RM and the plates' target and bar, the DOTS total), nor the burned
   calories' activity (an exercise), minutes or reps, nor the lb ↔ kg converter. A resting heart
@@ -77,14 +77,14 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   units shown, up to three rows, the page's address in the footer), then "Open on the web"
   (`openExternal`) and "Copy link" (the clipboard, toasted: it lands out of sight). Nothing is
   sent until one is tapped, and a local lifter may tap them like any link out. THE URL CONTRACT
-  is metri.info's (`lib/calculators/share.ts`, `app/s/[id]/page.tsx` there), built by the pure
+  is metrifitness.com's (`lib/calculators/share.ts`, `app/s/[id]/page.tsx` there), built by the pure
   `web-link.ts`: every field rides as a FLAT param under its own name — the names
   `parity.test.ts` already holds equal on both sides — in the config's order, in KG and CM
   whatever either side shows (both convert at their fields; up to four decimals), a select by
   its option's value (`formula=epley`, `sex=male`, `activity=moderate`); the plates' `rack` is
   the resolved unit (`valuesIn`). The calculator page is the web's `ROUTES` path per language
   (`CALC_WEB_PATHS`, `/tools/1rm-calculator`, `/es/herramientas/calculadora-1rm`) +
-  `?<fields>`; the link to paste is `https://metri.info/s/<id>?locale=<en|es>&<fields>` — the
+  `?<fields>`; the link to paste is `https://metrifitness.com/s/<id>?locale=<en|es>&<fields>` — the
   web's result page, with its own preview image, that links on to the calculator. A missing or
   unreadable param is the field's default there, an unknown one is ignored, and a URL carrying
   any field is a state the web's prefill never overwrites. The web's compare mode

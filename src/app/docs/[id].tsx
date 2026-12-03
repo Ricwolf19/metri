@@ -44,7 +44,7 @@ const ownSection = (href: string, id: string): string | null => {
 };
 
 /**
- * One guide, read like a page of metri.info's docs (owner's call, 2026-12-01):
+ * One guide, read like a page of metrifitness.com's docs (owner's call, 2026-12-01):
  * its section in the bar, a big title with its description under it, the
  * tags, "On this page", the body, then the guides before and after it in its
  * section. The bar's list glyph opens every guide as a tree (`TopicBrowser`).

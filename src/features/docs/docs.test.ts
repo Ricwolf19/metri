@@ -36,7 +36,7 @@ describe('knowledge base parity', () => {
     }
   });
 
-  // metri.info's sections, in its order: the app adds none of its own.
+  // metrifitness.com's sections, in its order: the app adds none of its own.
   it("reads in the web's sections, each guide in its place", () => {
     for (const docs of [en, es]) {
       const sections = docs.map((d) => DOC_CATEGORIES.indexOf(d.category));
@@ -46,7 +46,7 @@ describe('knowledge base parity', () => {
     expect([...new Set(en.map((d) => d.category))]).toEqual([...DOC_CATEGORIES]);
   });
 
-  // The app's manual is metri.info's (owner's call, 2026-12-01): its guides in the web's
+  // The app's manual is metrifitness.com's (owner's call, 2026-12-01): its guides in the web's
   // order, and only the icons guide, which the web has no use for, written here.
   it("reads getting started in the web's order, the app's own guide last", () => {
     for (const docs of [en, es])
@@ -132,7 +132,7 @@ describe('knowledge base parity', () => {
   });
 
   // The app guide walked a "Progress" tab the app no longer has and left Nutrition out.
-  // It comes from metri.info now (`app-guide`), so the web's copy is what this holds. The
+  // It comes from metrifitness.com now (`app-guide`), so the web's copy is what this holds. The
   // web names a tab "the Metrics tab" / "la pestaña Métricas"; the "(Metrics tab)" the
   // hand-written guides used matches nothing there, so the matcher must find some.
   it('walks the tabs the app has, and names no other', () => {
@@ -157,7 +157,7 @@ describe('knowledge base parity', () => {
 
   // Sync is paused for maintenance (`features/sync/paused.ts`): the guides that explain it
   // say so, as the legal page does, and never read out ring colours that cannot show. The
-  // icons guide is the app's own and follows the switch; the manual comes from metri.info,
+  // icons guide is the app's own and follows the switch; the manual comes from metrifitness.com,
   // whose guides say "paused for now", so flipping the switch fails here until the web's
   // guides are rewritten and generated again.
   it('says sync is paused while it is, and never what it does when running', () => {

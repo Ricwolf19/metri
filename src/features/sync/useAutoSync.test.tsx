@@ -53,7 +53,7 @@ describe('useAutoSync', () => {
     expect(mockAddNetworkListener).not.toHaveBeenCalled();
   });
 
-  // The switch back on while metri.info still pauses: its answer stops the loop
+  // The switch back on while metrifitness.com still pauses: its answer stops the loop
   // quietly — no red line, no Sentry report, no retry on every foreground.
   it('takes the server’s pause as an answer, never an error to report', async () => {
     mockSwitch.paused = false;

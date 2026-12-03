@@ -3,7 +3,7 @@ import { fold } from '@/lib/text';
 
 import { DOC_CATEGORIES, type DocCategory, type DocSection, type GlossaryTerm } from './types';
 
-/** The knowledge base in reading order: metri.info's sections, then each guide's `order`. */
+/** The knowledge base in reading order: metrifitness.com's sections, then each guide's `order`. */
 export const orderDocs = (docs: readonly DocSection[]): DocSection[] =>
   [...docs].sort(
     (a, b) =>
@@ -47,7 +47,7 @@ const byTerm = (a: GlossaryTerm, b: GlossaryTerm): number => {
 };
 
 /**
- * The glossary page: metri.info's terms and the app's own (`appGlossaryTerms`)
+ * The glossary page: metrifitness.com's terms and the app's own (`appGlossaryTerms`)
  * as one alphabetical table. The web draws its list from data too, so both
  * pages define every web term in the same words.
  */

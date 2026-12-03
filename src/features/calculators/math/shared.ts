@@ -1,5 +1,5 @@
 // Types and constants shared by the calculation modules. Ported 1:1 from
-// metri.info's lib/calculations — a change here belongs in both repos.
+// metrifitness.com's lib/calculations — a change here belongs in both repos.
 
 export type Sex = 'male' | 'female';
 

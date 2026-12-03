@@ -4,7 +4,7 @@
  * `ink.*` / `accent` / `brand` colors to `rgb(var(--x) / <alpha-value>)`, and the
  * ThemeProvider installs these values via NativeWind's `vars()`.
  *
- * Values mirror metri.info's neutral "zinc" ink scale + lime brand (its
+ * Values mirror metrifitness.com's neutral "zinc" ink scale + lime brand (its
  * globals.css) so mobile and web share one design system. The app is dark
  * only: the light scale and the system/light/dark picker were removed on
  * 2026-10-20 (`settings.theme` is a retired key), so there is ONE table.

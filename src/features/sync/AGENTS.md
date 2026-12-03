@@ -16,12 +16,12 @@ table follows. This file holds the engine's.
 > the plan's Premium card, the sync panel, the Premium intro, the profile, the quick answers,
 > the beta install note), and the legal paragraph follows the flag. Premium is still a plan
 > (`can(plan, 'sync')` is untouched); accounts, `revalidate`, `pushProfile` and the release check
-> run as before. metri.info pauses its endpoints behind its own switch and answers
+> run as before. metrifitness.com pauses its endpoints behind its own switch and answers
 > `503 { error: 'sync_paused' }`, which `syncFailure` reads as `SyncPausedError`:
 > `classifySyncFailure` says `paused`, the loop stops quietly, nothing reports. Don't delete or
 > comment out the engine: it stays compiled and tested (`engine.test.ts` runs it with the switch
 > off), and flipping the flag resumes it. Recorded deletions keep queueing in `sync_deletions`
-> meanwhile. Resuming is a step in BOTH repos, web first: metri.info's `docs/sync.md` ("Before
+> meanwhile. Resuming is a step in BOTH repos, web first: metrifitness.com's `docs/sync.md` ("Before
 > sync resumes") turns its `SYNC_PAUSED` off and sets `SYNC_RESUMED_ON` the same day — its
 > tombstone purge stays held for 90 days after that date, since no device pulled during the
 > pause — and adds `water_logs` to its `SYNC_TABLES`; only then does this app's flag flip.
@@ -59,6 +59,6 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   pause (`SyncPausedError`), never a refused session (it signs nobody out) and never reported. A
   bare 503 stays an ordinary failure.
 - **New synced tables ship web-first.** The server rejects a whole push containing an unknown
-  table, so `metri.info`'s `SYNC_TABLES` must be deployed before the mobile build that writes it.
+  table, so `metrifitness.com`'s `SYNC_TABLES` must be deployed before the mobile build that writes it.
   The one exception is `water_logs`, shipped while sync was paused: the web side lands before sync
   is switched back on, never after.

@@ -55,7 +55,7 @@ describe("a calculator's share card", () => {
       unit: 'kg',
       note: undefined,
     });
-    expect(model.footer).toBe('metri.info/tools/1rm-calculator');
+    expect(model.footer).toBe('metrifitness.com/tools/1rm-calculator');
   });
 
   it("writes the inputs in the lifter's units, a select by its option's name", () => {

@@ -51,7 +51,7 @@ export const CALCULATORS: Record<CalcId, CalcConfig> = {
 /**
  * Display metadata for the calculator list (icon per calc; title/subtitle come
  * from CALC_CONTENT[id][locale].h1 / .tagline). Ordered popular-first. The icons
- * are metri.info's (`calcIcons.ts`) except where the web repeats one inside a
+ * are metrifitness.com's (`calcIcons.ts`) except where the web repeats one inside a
  * group: body fat reads as a percentage, the waist as a tape, protein as an egg,
  * a deficit as a trend down and the converter as a two-way swap.
  */
@@ -59,7 +59,7 @@ export type CalcMeta = { id: CalcId; icon: ComponentType<IconProps> };
 
 /**
  * Deep-link from a calculator to its in-app guide (doc slug): the first of the
- * guides metri.info lists under it (`CALC_GUIDES` in its `lib/calculators/guides.ts`).
+ * guides metrifitness.com lists under it (`CALC_GUIDES` in its `lib/calculators/guides.ts`).
  * The plate and heart-rate calculators have none there either.
  */
 export const CALC_DOC: Partial<Record<CalcId, string>> = {

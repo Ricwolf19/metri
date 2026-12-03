@@ -4,7 +4,7 @@ import { WEB_URL } from '@/lib/env';
 import type { CalcConfig, CalcId, CalcValues } from './types';
 
 /**
- * A calculator's result as a metri.info link (owner's call, 2026-12-03: share
+ * A calculator's result as a metrifitness.com link (owner's call, 2026-12-03: share
  * it, and open it on the web, compatible with the site). The contract is the
  * web's own (`lib/calculators/share.ts` and `components/calculators/ShareDialog.tsx`
  * there): every field rides as a flat param under ITS OWN NAME — the same
@@ -16,7 +16,7 @@ import type { CalcConfig, CalcId, CalcValues } from './types';
  * @see src/features/calculators/AGENTS.md "The web link".
  */
 
-/** metri.info's page for each calculator in each language: its `ROUTES` (`lib/i18n/routes.ts`), 1:1. */
+/** metrifitness.com's page for each calculator in each language: its `ROUTES` (`lib/i18n/routes.ts`), 1:1. */
 export const CALC_WEB_PATHS: Record<CalcId, Record<Locale, string>> = {
   onerm: { en: '/tools/1rm-calculator', es: '/es/herramientas/calculadora-1rm' },
   tdee: { en: '/tools/tdee-calculator', es: '/es/herramientas/calculadora-tdee' },
@@ -96,6 +96,6 @@ export const calcShareUrl = (config: CalcConfig, values: CalcValues, locale: Loc
   return `${WEB_URL}/s/${config.id}?locale=${locale}${search ? `&${search}` : ''}`;
 };
 
-/** The page as a card prints it: no scheme, no query ("metri.info/tools/1rm-calculator"). */
+/** The page as a card prints it: no scheme, no query ("metrifitness.com/tools/1rm-calculator"). */
 export const calcWebLabel = (id: CalcId, locale: Locale): string =>
   `${WEB_URL.replace(/^https?:\/\//, '')}${CALC_WEB_PATHS[id][locale]}`;

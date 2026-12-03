@@ -1,5 +1,5 @@
 /**
- * The maths of a stepped range (`RangeField`, metri.info's calculator field):
+ * The maths of a stepped range (`RangeField`, metrifitness.com's calculator field):
  * where a value sits on the slider, which value a touch on it picks, one ± step
  * and a typed number committed. The slider's gesture runs the placing and the
  * picking on the UI thread, so those are worklets and call only worklets

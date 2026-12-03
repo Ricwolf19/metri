@@ -15,7 +15,7 @@ export const ACTION_SLOP = { top: 7, bottom: 7 };
 const GLYPH = tokenHex('--ink-300');
 /** A read row's glyph: the done state's faint ink, no accent. */
 const GLYPH_READ = tokenHex('--ink-500');
-/** The "Opens metri.info" glyph beside its meta-ink words. */
+/** The "Opens metrifitness.com" glyph beside its meta-ink words. */
 const WEB_GLYPH = tokenHex('--ink-400');
 
 export type InboxGlyph = typeof ActivityIcon;
@@ -68,14 +68,14 @@ type Props = {
 /**
  * One line of the inbox, a note, a first step or a piece of news: its glyph,
  * what it is and when, the title, two lines of body ("Read more" opens the
- * rest in place), for a page on metri.info that it opens there, and the row's
+ * rest in place), for a page on metrifitness.com that it opens there, and the row's
  * actions under it — its text buttons, then its icon buttons at the end. A
  * screen reader hears the text as one button, the body in full, then each
  * action on its own — never nested in it.
  *
  * A row already read is drawn FADED (owner's call, 2026-12-03: "a greyer
  * colour, with a disabled feel, so the lifter feels it has been read"): the
- * title in medium ink-400, the body and the "Opens metri.info" line in ink-400,
+ * title in medium ink-400, the body and the "Opens metrifitness.com" line in ink-400,
  * the meta and the glyph in ink-500 — the done state's inks, no accent, every
  * line still past 4.5:1 on the card. Its buttons keep their own palette: a
  * read note is still worth opening.

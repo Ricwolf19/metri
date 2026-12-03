@@ -147,7 +147,7 @@ export const es: Record<TranslationKey, string> = {
   'auth.createCta': 'Crear cuenta',
   'auth.createdToast': 'Cuenta creada',
 
-  // Auth — lo que metri.info rechaza, con las palabras de sus formularios web
+  // Auth — lo que metrifitness.com rechaza, con las palabras de sus formularios web
   'auth.errPasswordLong': 'La contraseña no puede tener más de 128 caracteres.',
   'auth.errNameInvalid': 'Escribe solo tu nombre, sin enlaces, correos ni símbolos especiales.',
   'auth.errNameLong': 'El nombre no puede tener más de 100 caracteres.',
@@ -170,7 +170,7 @@ export const es: Record<TranslationKey, string> = {
   'auth.forgotLink': '¿Olvidaste tu contraseña?',
   'auth.forgotTitle': 'Restablece tu contraseña',
   'auth.forgotSubtitle':
-    'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva en metri.info.',
+    'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva en metrifitness.com.',
   'auth.forgotSubmit': 'Enviar enlace',
   'auth.forgotSent':
     'Si existe una cuenta con ese correo, el enlace va en camino. Elige tu nueva contraseña en la página que abre y luego inicia sesión aquí con ella.',
@@ -203,7 +203,7 @@ export const es: Record<TranslationKey, string> = {
   'faq.planPremiumA':
     'Sincronización y respaldo en la nube, para que tu entrenamiento esté seguro y disponible en todos tus dispositivos.',
   'faq.platformsTitle': 'Web y app',
-  'faq.webQ': '¿Para qué sirve metri.info?',
+  'faq.webQ': '¿Para qué sirve metrifitness.com?',
   'faq.webA':
     'La biblioteca completa de guías y todas las calculadoras en cualquier navegador, sin cuenta — más tu cuenta opcional (correo, contraseña, plan).',
   'faq.mobileQ': '¿Qué hace mejor la app?',
@@ -211,7 +211,7 @@ export const es: Record<TranslationKey, string> = {
     'El entrenamiento diario: registrar series, temporizador de descanso, constancia y tu progreso, todo sin conexión.',
   'faq.fullFaq': 'Leer todas las preguntas frecuentes',
   'faq.linksTitle': 'Enlaces útiles',
-  'faq.linkWeb': 'Abrir metri.info',
+  'faq.linkWeb': 'Abrir metrifitness.com',
   'notifGroup.all': 'Todas las notificaciones',
   'notifGroup.body': 'Cuerpo',
   'notifGroup.bodyHint': 'Recordatorios para llevar tu registro corporal al día.',
@@ -234,7 +234,7 @@ export const es: Record<TranslationKey, string> = {
   'notif.weighBody': 'Súbete a la báscula y registra tu peso.',
   'profile.security': 'Seguridad',
   'profile.passwordWeb':
-    'Tu contraseña se administra en la web — inicia sesión en metri.info para cambiarla.',
+    'Tu contraseña se administra en la web — inicia sesión en metrifitness.com para cambiarla.',
   'faq.feedbackTitle': 'Comentarios',
   'faq.feedbackBody':
     '¿Encontraste un error? ¿Tienes una idea? Tus comentarios definen la beta y llegan directo al equipo.',
@@ -894,7 +894,7 @@ export const es: Record<TranslationKey, string> = {
     'Seguridad de cuenta: contraseña + recuperación, administradas por el servidor',
   'plan.bulletExportImport': 'Exporta e importa tus datos cuando quieras — sin cuenta ni Premium',
   'plan.bulletWebPerks':
-    'Historial y favoritos en metri.info, restauración del perfil al reinstalar',
+    'Historial y favoritos en metrifitness.com, restauración del perfil al reinstalar',
   'plan.bulletSync': 'Sincronización y respaldo automáticos de tu entrenamiento en la nube',
   'plan.bulletDevices': 'Dispositivos ilimitados, siempre sincronizados',
   'plan.bulletFuture': 'Futuras apps incluidas (versión para reloj en progreso)',
@@ -962,7 +962,7 @@ export const es: Record<TranslationKey, string> = {
   // Los datos de un módulo como una fila al final de su pestaña; sus opciones abren una hoja.
   'dataEntry.line': 'Exportar, importar, llenar con IA',
 
-  // Documentos imprimibles (expo-print) — el formato de impresión de la página de cuerpo de metri.info
+  // Documentos imprimibles (expo-print) — el formato de impresión de la página de cuerpo de metrifitness.com
   'print.bodyTitle': 'Informe corporal y de entrenamiento',
   'print.bodyEyebrow': 'Desde la app',
   'print.bodySubtitle':
@@ -979,7 +979,7 @@ export const es: Record<TranslationKey, string> = {
   'print.preparing': 'Preparando el PDF…',
   'print.failed': 'No se pudo crear el PDF. Inténtalo de nuevo.',
   'print.printedOn': 'Impreso el {date}',
-  'print.footer': 'Hecho con metri · metri.info',
+  'print.footer': 'Hecho con metri · metrifitness.com',
   'print.bodyFat': 'Grasa corporal',
   'print.sectionWeight': 'Peso',
   'print.sectionWeightHint':
@@ -1088,7 +1088,7 @@ export const es: Record<TranslationKey, string> = {
     'El estado de la sincronización, los planes, la web y la app, y cómo enviar comentarios.',
   'explore.searchPh': 'Buscar',
   'explore.noResults': 'Sin resultados. Prueba otro término.',
-  // Los nombres de metri.info: sus menús Aprende y Herramientas, sus secciones y sus grupos
+  // Los nombres de metrifitness.com: sus menús Aprende y Herramientas, sus secciones y sus grupos
   'explore.tabGuides': 'Guías',
   'explore.tabTools': 'Herramientas',
   'explore.catGettingStarted': 'Primeros pasos',
@@ -1192,15 +1192,15 @@ export const es: Record<TranslationKey, string> = {
   'onb.back': 'Atrás',
   'onb.quizTitle': '¿Cuánto sabes ya?',
   'onb.quizBody':
-    'Una prueba corta de conocimientos sobre nutrición, entrenamiento, composición corporal y fundamentos, en metri.info. Empieza fácil y se detiene en tu nivel, para que las guías que leas después encajen con lo que sabes.',
-  'onb.quizStart': 'Hacerla en metri.info',
+    'Una prueba corta de conocimientos sobre nutrición, entrenamiento, composición corporal y fundamentos, en metrifitness.com. Empieza fácil y se detiene en tu nivel, para que las guías que leas después encajen con lo que sabes.',
+  'onb.quizStart': 'Hacerla en metrifitness.com',
   'onb.quizLater': 'Quizá después',
 
   // Reminders
 
   // Docs
 
-  // Near you (features/nearby): a Google Maps search per kind of place, worded as on metri.info
+  // Near you (features/nearby): a Google Maps search per kind of place, worded as on metrifitness.com
   'nearby.title': 'Cerca de ti',
   'nearby.gym': 'Gimnasios',
   'nearby.gymQuery': 'gimnasios cerca de mí',
@@ -1845,7 +1845,7 @@ export const es: Record<TranslationKey, string> = {
   'beta.installNotePaused':
     'Tu cuenta no se ve afectada. La sincronización en la nube está en pausa por mantenimiento, así que por ahora nada regresa desde la nube: tus datos de entrenamiento, fotos de progreso y recordatorios viven solo en este dispositivo.',
 
-  // --- Calculators (ported from metri.info) ---
+  // --- Calculators (ported from metrifitness.com) ---
   'calc.emptyPrompt': 'Completa los campos para ver tu resultado.',
   'calc.saveProfile': 'Guardar en mi perfil',
   'calc.savedToast': 'Guardado en tu perfil',
@@ -1983,7 +1983,7 @@ export const es: Record<TranslationKey, string> = {
   'calc.howTitle': 'Cómo se calcula',
   'calc.interpretTitle': 'Cómo leer tu resultado',
   'calc.faqTitle': 'Preguntas frecuentes',
-  // El prellenado (el aviso de metri.info, más la etiqueta por campo y "Usar valores predeterminados").
+  // El prellenado (el aviso de metrifitness.com, más la etiqueta por campo y "Usar valores predeterminados").
   'calc.profilePrefilled':
     'Llenamos esto con tu perfil y tus últimos registros. Edita lo que quieras abajo.',
   'calc.prefilledField': 'De tus datos',
@@ -2253,13 +2253,13 @@ export const es: Record<TranslationKey, string> = {
   'quiz.cardTitle': 'Prueba de conocimientos',
   'quiz.cardBody':
     'Descubre tu nivel en nutrición, entrenamiento, composición corporal y fundamentos.',
-  'quiz.cardWeb': 'Se abre en metri.info',
+  'quiz.cardWeb': 'Se abre en metrifitness.com',
   'quiz.roadmapTitle': 'Tu ruta',
   'quiz.roadmapBody': 'Diez preguntas para tu fase, tu ritmo y los pasos a seguir, en orden.',
   'share.volume': 'Volumen',
   'share.sets': 'Series',
   'share.duration': 'Duración',
-  'share.footer': 'metri.info · código abierto',
+  'share.footer': 'metrifitness.com · código abierto',
   'share.action': 'Compartir',
   'share.session': 'Compartir sesión',
   'share.workoutDone': 'Entrenamiento completado',
@@ -2311,7 +2311,7 @@ export const es: Record<TranslationKey, string> = {
   'calcShare.openWeb': 'Abrir en la web',
   'calcShare.copyLink': 'Copiar enlace',
   'calcShare.copied': 'Enlace copiado. Pégalo donde quieras para compartir el resultado.',
-  'calcShare.linkHint': 'El enlace abre esta calculadora en metri.info con los mismos datos.',
+  'calcShare.linkHint': 'El enlace abre esta calculadora en metrifitness.com con los mismos datos.',
   'nutritionShare.action': 'Compartir este día',
   'nutritionShare.title': 'Comparte lo que comiste',
   'nutritionShare.page.day': 'Día',
@@ -2593,7 +2593,7 @@ export const es: Record<TranslationKey, string> = {
   'inbox.cleared': 'Se borró para siempre.',
   'inbox.newsEmpty':
     'Por ahora no hay nada aquí. Cuando una actualización traiga algo que notes, aparecerá aquí.',
-  'inbox.opensWeb': 'Abre metri.info',
+  'inbox.opensWeb': 'Abre metrifitness.com',
   'inbox.empty':
     'Por ahora no hay nada pendiente. Cada día, y cada vez que lo abres, metri revisa en este teléfono tu entrenamiento, tu alimentación y tus pesajes, y te deja aquí una nota cuando algo merece tu atención.',
   'inbox.kind.insight': 'Análisis',
@@ -2631,10 +2631,10 @@ export const es: Record<TranslationKey, string> = {
     'Tu fase se evalúa con el promedio semanal, que necesita unos tres pesajes por semana. Pésate en la mañana y regístralo.',
   'inbox.roadmap.title': 'Encuentra tu siguiente paso',
   'inbox.roadmap.body':
-    'Diez preguntas en la ruta de metri.info te dan una fase para empezar y los pasos a seguir, en orden.',
+    'Diez preguntas en la ruta de metrifitness.com te dan una fase para empezar y los pasos a seguir, en orden.',
   'inbox.quiz.title': 'Pon a prueba lo que sabes',
   'inbox.quiz.body':
-    'La prueba de conocimientos de metri.info empieza fácil y se detiene en tu nivel, para que las guías que leas después vayan con lo que sabes.',
+    'La prueba de conocimientos de metrifitness.com empieza fácil y se detiene en tu nivel, para que las guías que leas después vayan con lo que sabes.',
   'inbox.doIt': 'Hazlo',
   'inbox.doItNamed': 'Hazlo: {title}',
   'inbox.open': 'Abrir',

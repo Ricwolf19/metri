@@ -8,7 +8,7 @@ import { documentHtml, esc, note, section, statTiles, unbroken, words } from './
 import { PRINT } from './palette';
 
 /**
- * "Body & training report" — the app's own copy of metri.info's body page in
+ * "Body & training report" — the app's own copy of metrifitness.com's body page in
  * print: the week's average, how it moved, the key tape site and body fat as
  * tiles; the weight trend (daily dots, weekly line); the tape; and the muscle
  * map over the last 30 days. Every number arrives computed and in the

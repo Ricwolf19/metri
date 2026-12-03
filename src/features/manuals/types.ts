@@ -1,7 +1,7 @@
 import type { TranslationKey } from '@/i18n';
 
 /**
- * A section's manual, in the shape of metri.info's explainers (the ⓘ on its
+ * A section's manual, in the shape of metrifitness.com's explainers (the ⓘ on its
  * analytics cards: what it shows, how it is worked out, how to read it), cut
  * for a phone's half sheet: every part is a dictionary key, a line or two,
  * and the reading is short bullets. Content lives beside the feature it

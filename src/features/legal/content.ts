@@ -29,7 +29,7 @@ metri is **free and open source**, and **no account is required**: local mode ru
 
 With or without an account, metri is **offline-first**: everything you log is stored on this device first, in a local database and local files, and the app works with no connection. Without an account, **nothing ever leaves it**. We do **not** sell your data.
 
-If you create a free account, it mirrors your **profile** so a reinstall can restore it: display name, sex, age, height, current weight, body-fat %, activity level, your saved BMR/TDEE result, and your language, units and clock preferences, plus whether you want release emails. Nothing else is sent for a free account. Once a day, the app also asks metri.info for the latest version, so it can offer the update: an anonymous request that carries no account data. Local mode never makes it.
+If you create a free account, it mirrors your **profile** so a reinstall can restore it: display name, sex, age, height, current weight, body-fat %, activity level, your saved BMR/TDEE result, and your language, units and clock preferences, plus whether you want release emails. Nothing else is sent for a free account. Once a day, the app also asks metrifitness.com for the latest version, so it can offer the update: an anonymous request that carries no account data. Local mode never makes it.
 
 ${SYNC_EN}
 
@@ -54,7 +54,7 @@ While metri is in beta, we email the address on your account (if you created one
 - **Fingerprint, face or screen lock** — optional, to lock your progress photos and clips or settings. The check is your phone's own: metri only learns whether it succeeded, and never sees, stores or sends your biometrics or PIN.
 - **Find near you** — some guides, the home programs and the nutrition tab link to a Google Maps search for a kind of place (gyms, stores, dietitians). metri asks for no location and sends nothing; the search and the results are between you and Google.
 
-You can erase everything at any time by deleting the app or clearing its storage. To have your account deleted, with everything it keeps on our servers, or for any other question, write to us from the [contact page](https://metri.info/contact) on metri.info.
+You can erase everything at any time by deleting the app or clearing its storage. To have your account deleted, with everything it keeps on our servers, or for any other question, write to us from the [contact page](https://metrifitness.com/contact) on metrifitness.com.
 
 ## Terms
 
@@ -72,7 +72,7 @@ metri es **gratis y open source**, y **no requiere cuenta**: el modo local ejecu
 
 Con o sin cuenta, metri es **offline-first**: todo lo que registras se guarda primero en este dispositivo, en una base de datos y archivos locales, y la app funciona sin conexión. Sin cuenta, **nada sale de él**. **No** vendemos tus datos.
 
-Si creas una cuenta gratuita, esta guarda una copia de tu **perfil** para poder restaurarlo al reinstalar: nombre, sexo, edad, estatura, peso actual, % de grasa corporal, nivel de actividad, tu resultado guardado de TMB/TDEE y tus preferencias de idioma, unidades y reloj, además de si quieres correos de nuevas versiones. Una cuenta gratuita no envía nada más. Una vez al día, la app también consulta a metri.info cuál es la última versión, para ofrecerte la actualización: una petición anónima que no lleva datos de tu cuenta. El modo local nunca la hace.
+Si creas una cuenta gratuita, esta guarda una copia de tu **perfil** para poder restaurarlo al reinstalar: nombre, sexo, edad, estatura, peso actual, % de grasa corporal, nivel de actividad, tu resultado guardado de TMB/TDEE y tus preferencias de idioma, unidades y reloj, además de si quieres correos de nuevas versiones. Una cuenta gratuita no envía nada más. Una vez al día, la app también consulta a metrifitness.com cuál es la última versión, para ofrecerte la actualización: una petición anónima que no lleva datos de tu cuenta. El modo local nunca la hace.
 
 ${SYNC_ES}
 
@@ -97,7 +97,7 @@ Mientras metri está en beta, te escribimos al correo de tu cuenta (si creaste u
 - **Huella, cara o bloqueo de pantalla** — opcional, para bloquear tus fotos y clips de progreso o los ajustes. La comprobación es del propio teléfono: metri solo sabe si salió bien, y nunca ve, guarda ni envía tus datos biométricos ni tu PIN.
 - **Cerca de ti** — algunas guías, los programas en casa y la pestaña de nutrición enlazan a una búsqueda de Google Maps de un tipo de lugar (gimnasios, tiendas, nutriólogos). metri no pide tu ubicación ni envía nada; la búsqueda y los resultados quedan entre tú y Google.
 
-Puedes borrar todo en cualquier momento eliminando la app o limpiando su almacenamiento. Para que eliminemos tu cuenta, con todo lo que guarda en nuestros servidores, o para cualquier otra duda, escríbenos desde la [página de contacto](https://metri.info/es/contacto) de metri.info.
+Puedes borrar todo en cualquier momento eliminando la app o limpiando su almacenamiento. Para que eliminemos tu cuenta, con todo lo que guarda en nuestros servidores, o para cualquier otra duda, escríbenos desde la [página de contacto](https://metrifitness.com/es/contacto) de metrifitness.com.
 
 ## Términos
 

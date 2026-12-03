@@ -3,13 +3,13 @@ import type { TranslationKey } from '@/i18n';
 import { checkDisplayName, DISPLAY_NAME_MAX } from './display-name';
 
 /**
- * The sign-in and sign-up fields as metri.info takes them, checked before the
+ * The sign-in and sign-up fields as metrifitness.com takes them, checked before the
  * request so a refusal comes back in the person's language and under the field
  * it is about. The server stays the judge: its codes map through
  * `authErrorProblem` (`auth-errors.ts`) for anything this misses.
  */
 
-/** Better Auth's password bounds on metri.info (`PASSWORD_LENGTH` in `lib/auth/password.ts`). */
+/** Better Auth's password bounds on metrifitness.com (`PASSWORD_LENGTH` in `lib/auth/password.ts`). */
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
 

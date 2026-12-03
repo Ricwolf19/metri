@@ -1,5 +1,5 @@
 /**
- * App icons — backed by Iconoir (matches the metri.info web barrel). Re-exported
+ * App icons — backed by Iconoir (matches the metrifitness.com web barrel). Re-exported
  * under stable `<XIcon>` names so screens keep importing the same identifier and
  * pass `size` (px), `color`, and `strokeWidth`. Iconoir natively takes
  * width/height, so each icon is wrapped to accept our `size` prop and default to
@@ -76,7 +76,7 @@ import {
   // Aliased: a bare `Map` import would shadow the global constructor here.
   Map as MapGlyph,
   CheckCircle,
-  // The calculators' glyphs, as metri.info's tools draw them (its `calcIcons.ts`).
+  // The calculators' glyphs, as metrifitness.com's tools draw them (its `calcIcons.ts`).
   Calculator,
   Egg,
   Flash,
@@ -202,7 +202,7 @@ export const MapPinIcon = sized(MapPin, 'MapPinIcon');
 export const UndoIcon = sized(Undo, 'UndoIcon');
 /** The guides' topic browser and "On this page": a list of sections. */
 export const ListIcon = sized(List, 'ListIcon');
-/** The roadmap on metri.info. */
+/** The roadmap on metrifitness.com. */
 export const MapIcon = sized(MapGlyph, 'MapIcon');
 /** A guide read to its end. */
 export const CheckCircleIcon = sized(CheckCircle, 'CheckCircleIcon');

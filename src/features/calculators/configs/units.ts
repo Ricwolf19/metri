@@ -3,7 +3,7 @@ import { C, num, str } from '../_shared';
 import type { CalcConfig } from '../types';
 
 /**
- * The lb ↔ kg converter, metri.info's `lbkg` (its `configs/units.ts`): any amount
+ * The lb ↔ kg converter, metrifitness.com's `lbkg` (its `configs/units.ts`): any amount
  * either way with the exact legal factor. The amount carries no unit of its own
  * — the direction says which it is — so it never follows the app's kg/lb setting.
  */

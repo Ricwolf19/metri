@@ -4,7 +4,7 @@ import { isNetworkFailure } from '@/lib/network-errors';
 
 /**
  * The server answered, and said no: wrong password, an unconfirmed address, a
- * name it refuses, too many attempts. `code` is Better Auth's (or metri.info's
+ * name it refuses, too many attempts. `code` is Better Auth's (or metrifitness.com's
  * sign-up gate's) stable code, which `authErrorProblem` turns into a translated
  * line; `message` is the server's English and never reaches the screen.
  */
@@ -80,7 +80,7 @@ export type AuthField = 'displayName' | 'email' | 'password' | 'form';
 export type AuthProblem = { field: AuthField; key: TranslationKey; vars?: TVars };
 
 /**
- * Codes Better Auth 1.6 and metri.info's sign-up gate answer with, and where
+ * Codes Better Auth 1.6 and metrifitness.com's sign-up gate answer with, and where
  * each shows. None says whether an address has an account: the server answers
  * an unknown address and a wrong password alike, and a sign-up or a resend for
  * an address that has one exactly as for a new one. `USER_ALREADY_EXISTS*`

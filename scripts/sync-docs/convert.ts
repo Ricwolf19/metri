@@ -1,5 +1,5 @@
 /**
- * The pure half of `scripts/sync-docs.ts`: one metri.info guide (MDX) into the
+ * The pure half of `scripts/sync-docs.ts`: one metrifitness.com guide (MDX) into the
  * plain markdown the app renders. `DocMarkdown` reads CommonMark and GFM
  * tables, never JSX, so every component the web's guides use becomes markdown
  * here, and anything this file does not know fails the run instead of shipping

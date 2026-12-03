@@ -73,7 +73,7 @@ describe('a guide', () => {
     jest.useRealTimers();
   });
 
-  // Owner's call, 2026-12-01: a guide reads like a page of metri.info's docs — its section
+  // Owner's call, 2026-12-01: a guide reads like a page of metrifitness.com's docs — its section
   // in the bar, a big title and the description in the page.
   it('names its section in the bar and carries its own title and description', async () => {
     await open('progressive-overload');

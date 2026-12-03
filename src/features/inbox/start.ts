@@ -10,7 +10,7 @@ import type { InboxTarget } from './types';
  * `inbox.repo.ts`', the marks `store.ts`'.
  *
  * Seven at most, on purpose: a first look is a short list, not a backlog. The
- * roadmap on metri.info stays a note of its own (`roadmap`): the app cannot see
+ * roadmap on metrifitness.com stays a note of its own (`roadmap`): the app cannot see
  * a page read in the browser, so it could never check itself off.
  */
 export const START_STEPS = [

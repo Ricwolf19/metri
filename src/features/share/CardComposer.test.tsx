@@ -38,7 +38,7 @@ jest.mock('@/components/ui', () => ({
 // The week a Metrics card names: no navigator here to tell a focus.
 jest.mock('@/lib/useTodayKey', () => ({ useTodayKey: () => '2026-12-03' }));
 
-const footer = 'metri.info · open source';
+const footer = 'metrifitness.com · open source';
 
 /** The panel cards, each in the format it is asked for: the real template draws them. */
 const day = (format: SessionFormat): ShareCardModel => ({
@@ -66,7 +66,7 @@ const calc = (format: SessionFormat): ShareCardModel => ({
   look: 'calc',
   eyebrow: 'My result',
   title: `1RM Calculator (${format})`,
-  footer: 'metri.info/tools/1rm-calculator',
+  footer: 'metrifitness.com/tools/1rm-calculator',
   hero: { label: 'Estimated 1RM', value: '116.7', unit: 'kg' },
   inputsLabel: 'Inputs',
   inputs: [{ label: 'Weight', value: '100 kg' }],

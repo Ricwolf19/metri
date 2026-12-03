@@ -11,7 +11,7 @@ export type PlateStack = { plate: number; count: number };
  * Olympic kg plates (IWF), and the colour-coded lb bumpers, each the colour of
  * the kg plate it stands in for: a 55 lb plate is red like the 25 kg, a 45 blue
  * like the 20, a 35 yellow like the 15, a 25 green like the 10 and a 10 white
- * like the 5; the 5 and 2.5 lb change plates are neutral. metri.info's rack
+ * like the 5; the 5 and 2.5 lb change plates are neutral. metrifitness.com's rack
  * paints the same table. Anything off the standard falls back to neutral.
  */
 const PLATE_COLORS: Record<Units, Record<number, string>> = {

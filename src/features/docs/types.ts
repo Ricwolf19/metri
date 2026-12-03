@@ -1,5 +1,5 @@
 /**
- * The knowledge base's sections, in metri.info's order (`lib/docs/categories.ts`
+ * The knowledge base's sections, in metrifitness.com's order (`lib/docs/categories.ts`
  * there): the app reads the same guides under the same names. What only the app
  * carries — its manual, two training guides, the food pages — sits inside these
  * sections, never in one of its own. @see src/features/docs/AGENTS.md "Knowledge base"

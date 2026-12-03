@@ -26,7 +26,7 @@ import { announce } from '@/lib/announce';
 import { captureError } from '@/lib/telemetry';
 import { LocaleToggle } from '@/i18n/LocaleToggle';
 
-/** iOS's password generator follows these: metri.info's bounds. */
+/** iOS's password generator follows these: metrifitness.com's bounds. */
 const PASSWORD_RULES = `minlength: ${PASSWORD_MIN}; maxlength: ${PASSWORD_MAX};`;
 
 const SignUp = () => {

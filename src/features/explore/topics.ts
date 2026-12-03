@@ -3,7 +3,7 @@ import type { DocCategory } from '@/features/docs/types';
 import type { TranslationKey } from '@/i18n/en';
 
 /**
- * Guides & tools follows metri.info's split (owner's call, 2026-12-01: the
+ * Guides & tools follows metrifitness.com's split (owner's call, 2026-12-01: the
  * same names and groups on both, so a reader finds a guide where they found it
  * on the other): the guides in the web's docs sections, the calculators in its
  * three menu groups.
@@ -22,7 +22,7 @@ export const CATEGORY_LABEL: Record<DocCategory, TranslationKey> = {
 };
 
 /**
- * The calculators in metri.info's three groups and order (`CALC_GROUPS` in
+ * The calculators in metrifitness.com's three groups and order (`CALC_GROUPS` in
  * its `lib/calculators/groups.ts`). Every calculator sits in exactly one
  * (`topics.test.ts`).
  */

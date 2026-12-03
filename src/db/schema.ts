@@ -36,7 +36,7 @@ export const users = sqliteTable('users', {
   authKind: text('auth_kind').$type<AuthKind>().notNull().default('remote'),
 
   // No credential material lives here. Authentication is Better Auth against the
-  // metri.info backend; this row is only the local mirror of that account.
+  // metrifitness.com backend; this row is only the local mirror of that account.
   role: text('role').$type<UserRole>().notNull().default('user'),
   // Entitlement plan, mirrored from the remote Better Auth session (the server
   // is authoritative). Cached locally so the badge/gate resolve offline.
@@ -953,7 +953,7 @@ export type ExerciseSetting = typeof exerciseSettings.$inferSelect;
 /**
  * History of calculator runs the user chose to keep (TDEE, body fat…). Local
  * only — deliberately NOT in `SYNC_TABLES`: it is consultative metadata, and a
- * synced table must ship web-first (metri.info rejects unknown tables).
+ * synced table must ship web-first (metrifitness.com rejects unknown tables).
  */
 export const calculationHistory = sqliteTable(
   'calculation_history',

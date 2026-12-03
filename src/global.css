@@ -5,7 +5,7 @@
 :root {
   /* Default (dark) theme tokens — channels for rgb(var(--x) / <alpha>). The
      ThemeProvider overrides these at runtime via NativeWind vars() per scheme.
-     Values mirror metri.info's neutral zinc ink scale + lime brand. */
+     Values mirror metrifitness.com's neutral zinc ink scale + lime brand. */
   --ink-900: 9 9 11;
   --ink-850: 13 13 16;
   --ink-800: 18 18 21;

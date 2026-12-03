@@ -71,7 +71,7 @@ index lists them); these modules are each too small for one.
 ## The release check (`release/`)
 
 - **Release check** (`features/release/`, accounts only): once a day `useAppUpdate` fetches
-  metri.info `/api/latest-version`, validates it (`parseLatestRelease`) and caches it in MMKV; a
+  metrifitness.com `/api/latest-version`, validates it (`parseLatestRelease`) and caches it in MMKV; a
   failure is silent. "Newer" is not "download an APK": `updateKind` sends a same-`runtimeVersion`
   release through OTA (stage, then "Restart to update") and only a runtime change to the APK. Each
   newer version gets ONE local notification (master switch + existing permission, never prompts;
@@ -112,7 +112,7 @@ index lists them); these modules are each too small for one.
 
 ## Near you (`nearby/`)
 
-- Every link out goes through `openExternal` (root, "External URLs"). "Near you" (`features/nearby/`, a port of metri.info's `lib/nearby.ts` plus `sporting-goods`)
+- Every link out goes through `openExternal` (root, "External URLs"). "Near you" (`features/nearby/`, a port of metrifitness.com's `lib/nearby.ts` plus `sporting-goods`)
   is one of these: a keyless Google Maps search (`mapsSearchUrl`) worded in the app's language,
   drawn as chips by `NearbyLinks` — no location permission, no request from the app, nothing
   counted (the web's `nearby_opened` event has no counterpart: telemetry is for surprises), so a
@@ -121,7 +121,7 @@ index lists them); these modules are each too small for one.
 ## Section manuals (`manuals/`)
 
 - **A section that takes reading carries a manual** (owner's request, 2026-12-02, after
-  metri.info's ⓘ explainers on its analytics cards): a ghost "?" right after its title
+  metrifitness.com's ⓘ explainers on its analytics cards): a ghost "?" right after its title
   (`SectionLabel`'s `info`, `ManualButton`, 44 dp, named "How to read this: <section>") opens a
   half sheet (`ManualSheet`, `PICKER_STOPS`, mounted on the first tap): the section's name, What it
   shows, How it is worked out (optional), How to read it (two to four short bullets), What to do

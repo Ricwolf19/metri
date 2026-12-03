@@ -1,7 +1,7 @@
 # The knowledge base and its markdown (`src/features/docs/`)
 
 Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tools",
-`src/features/explore/`) and the knowledge check on metri.info.
+`src/features/explore/`) and the knowledge check on metrifitness.com.
 
 ## Markdown
 
@@ -54,11 +54,11 @@ Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tool
   the URL every link, redirect and deep link already named), its search and its Guides / Tools
   split fixed under the bar and the list scrolling beneath, the quick answers (`/faq`, which the
   header's question mark used to open) its first card.
-- **Knowledge base: ONE source, metri.info's guides** (owner's call, 2026-12-01: the same
+- **Knowledge base: ONE source, metrifitness.com's guides** (owner's call, 2026-12-01: the same
   guides, sections, titles, descriptions, tags and headings on both, so neither drifts). The web's
   MDX (`content/docs/{en,es}`) is GENERATED into `features/docs/content/{en,es}/<section>.ts`, one
   module per web section, by `bun scripts/sync-docs.ts` (`--source` or `METRI_DOCS_SOURCE`,
-  default `../metri.info/content/docs`); commit its output, CI has no web repo, and never edit a
+  default `../metri-web/content/docs`); commit its output, CI has no web repo, and never edit a
   generated module (its header says so) — fix the guide on the web and run it again. It also reads
   the web's glossary (`lib/glossary/data.ts`), citations (`lib/docs/sources.ts`, appended as the
   guide's last section), calculator routes and component labels. `scripts/sync-docs/convert.ts`
@@ -74,7 +74,7 @@ Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tool
   the app adds none. **The app's manual is the web's too** (owner's call, 2026-12-01: "the same
   info as web"): `metri-info`, `metri-app`, `app-guide`, `body-and-nutrition` and `app-faq` in
   getting-started, `records-and-suggestions` and `training-at-home` in training, so a change to
-  what the app does is a change to those MDX guides on metri.info, then a run; the screens'
+  what the app does is a change to those MDX guides on metrifitness.com, then a run; the screens'
   links to them (`faq.tsx`, the program screen, the summary) are held by `app-links.test.ts`.
   What only the app carries lives in `content/{en,es}/app-only.ts`, written by hand, each guide
   in a web section with an `order` after the web's (100+): today only `app-conventions` (the
@@ -120,7 +120,7 @@ Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tool
   Home carousel's "Learn before you lift" card and any deep link name it. Home suggests guides
   by the running phase (`PHASE_GUIDES`, `features/home/guides.ts`, held to both languages by
   `app-links.test.ts`).
-- **The knowledge check lives on metri.info** (`/quiz`, `/es/test`): the knowledge base's card and the
+- **The knowledge check lives on metrifitness.com** (`/quiz`, `/es/test`): the knowledge base's card and the
   last onboarding step open it in the browser (`quizUrl`, `features/beta/links.ts`); the in-app
   quiz was removed on 2026-10-20 and `quiz.scores` is a retired MMKV key. The same card links the
   web's roadmap (`roadmapUrl`: `/roadmap`, `/es/ruta`; owner's call 2026-12-01: the plan to start

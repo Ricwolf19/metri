@@ -45,7 +45,7 @@ describe('docOutline', () => {
     expect(headingSlug('¿Qué es el TDEE?')).toBe('que-es-el-tdee');
   });
 
-  // metri.info writes a guide's anchors with github-slugger, which keeps accents and
+  // metrifitness.com writes a guide's anchors with github-slugger, which keeps accents and
   // drops punctuation: a `#` link from a web guide must still land on its section.
   it("finds a section by the app's slug or the web's", () => {
     const outline = docOutline('## ¿Qué es el TDEE?\nA\n## Sets × reps\nB\n## Sets × reps\nC');

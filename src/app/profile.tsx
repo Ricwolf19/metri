@@ -250,7 +250,7 @@ const ProfileContent = () => {
             label={t('profile.displayName')}
             autoCapitalize="words"
           />
-          {/* Email is the cloud-account identity — managed on metri.info, read-only here. */}
+          {/* Email is the cloud-account identity — managed on metrifitness.com, read-only here. */}
           {user.email ? (
             <Input
               label={t('auth.email')}
@@ -279,7 +279,7 @@ const ProfileContent = () => {
           <SectionLabel label={t('profile.security')} />
           <Text className={BODY_TEXT}>{t('profile.passwordWeb')}</Text>
           <TextLink
-            label="metri.info"
+            label="metrifitness.com"
             size="base"
             className="mt-3"
             onPress={() => openExternal(WEB_URL)}

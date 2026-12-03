@@ -116,7 +116,7 @@ describe('typedValue', () => {
   });
 });
 
-// A clamped number says why it changed (metri.info's "Enter a value from … to …").
+// A clamped number says why it changed (metrifitness.com's "Enter a value from … to …").
 describe('typedInRange', () => {
   it('says whether a typed number stays as typed', () => {
     expect(typedInRange('80,5', WEIGHT)).toBe(true);

@@ -52,7 +52,7 @@ const docRows = (key: string, label: string, first: boolean, docs: DocSection[])
 ];
 
 /**
- * The knowledge base, split as metri.info splits it (owner's call,
+ * The knowledge base, split as metrifitness.com splits it (owner's call,
  * 2026-12-01): Guides — the quick answers, the knowledge check and the
  * roadmap, then every guide under the web's docs sections, each with its
  * one-line description and a read mark — and Tools, the calculators in the
@@ -80,7 +80,7 @@ const Explore = () => {
 
   // Tools keep their identity across renders (the search re-renders this
   // screen per keystroke), so the memoised `ToolCard` actually skips. A
-  // calculator reads as on metri.info's tools index: its name and its tagline.
+  // calculator reads as on metrifitness.com's tools index: its name and its tagline.
   const { calcTool, libraryTool, answersTool } = useMemo(() => {
     const calcTools = new Map<CalcId, Tool>(
       CALC_META.map((m) => [

@@ -73,7 +73,7 @@ describe("a calculator's Share result", () => {
     await openSheet();
     expect(screen.getByText('Share this result')).toBeOnTheScreen();
     expect(screen.getByText('My result')).toBeOnTheScreen();
-    expect(screen.getByText('metri.info/tools/1rm-calculator')).toBeOnTheScreen();
+    expect(screen.getByText('metrifitness.com/tools/1rm-calculator')).toBeOnTheScreen();
     expect(screen.getAllByText('116.7').length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByRole('button', { name: 'Share' }));
     expect(mockShare).toHaveBeenCalledWith({ width: 1080, height: 1920 });
@@ -85,7 +85,7 @@ describe("a calculator's Share result", () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Open on the web' }));
     expect(mockOpen).toHaveBeenCalledTimes(1);
     const url = new URL(mockOpen.mock.calls[0][0]);
-    expect(`${url.origin}${url.pathname}`).toBe('https://metri.info/tools/1rm-calculator');
+    expect(`${url.origin}${url.pathname}`).toBe('https://metrifitness.com/tools/1rm-calculator');
     // 225 lb, the lb field's opening value, held and sent as kg.
     expect(Number(url.searchParams.get('weight'))).toBeCloseTo(225 * 0.45359237, 3);
     expect(url.searchParams.get('reps')).toBe('5');
@@ -98,7 +98,7 @@ describe("a calculator's Share result", () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Compartir resultado' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Copiar enlace' }));
     expect(mockCopy).toHaveBeenCalledWith(
-      'https://metri.info/s/onerm?locale=es&weight=100&reps=5&formula=epley',
+      'https://metrifitness.com/s/onerm?locale=es&weight=100&reps=5&formula=epley',
     );
     expect(mockToast.success).toHaveBeenCalledWith(
       'Enlace copiado. Pégalo donde quieras para compartir el resultado.',

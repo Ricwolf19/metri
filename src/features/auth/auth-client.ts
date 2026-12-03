@@ -5,7 +5,7 @@ import * as SecureStore from 'expo-secure-store';
 import { API_URL } from '@/lib/env';
 
 /**
- * Better Auth CLIENT for the shared metri.info backend. The server (Next.js API
+ * Better Auth CLIENT for the shared metrifitness.com backend. The server (Next.js API
  * route + Neon) owns accounts, sessions and secrets; this client only makes
  * authenticated HTTP calls and stores the session in SecureStore.
  *

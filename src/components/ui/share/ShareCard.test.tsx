@@ -14,7 +14,7 @@ const head = {
   eyebrow: 'Workout complete',
   title: 'Upper A',
   subtitle: 'Week 3',
-  footer: 'metri.info · open source',
+  footer: 'metrifitness.com · open source',
 };
 
 const stats = [
@@ -155,13 +155,13 @@ describe('ShareCard', () => {
   });
 });
 
-const footer = 'metri.info · open source';
+const footer = 'metrifitness.com · open source';
 
 const calc: ShareCardModel = {
   look: 'calc',
   eyebrow: 'My result',
   title: '1RM Calculator',
-  footer: 'metri.info/tools/1rm-calculator',
+  footer: 'metrifitness.com/tools/1rm-calculator',
   hero: { label: 'Estimated 1RM', value: '116.7', unit: 'kg', note: 'Epley, from 5 reps' },
   inputsLabel: 'Inputs',
   inputs: [
@@ -254,7 +254,7 @@ describe('the panel cards', () => {
     for (const words of ['Inputs', 'Weight', '100 kg', 'Formula', 'Epley', '110.9 kg']) {
       expect(screen.getByText(words)).toBeOnTheScreen();
     }
-    expect(screen.getByText('metri.info/tools/1rm-calculator')).toBeOnTheScreen();
+    expect(screen.getByText('metrifitness.com/tools/1rm-calculator')).toBeOnTheScreen();
   });
 
   it('draws a day of food: the calories, the macros and water, the meals', async () => {

@@ -26,7 +26,7 @@ The workflows' own comments carry the why (`.github/workflows/`). Breakable rule
 - `app.config.ts` fails safe to the production API URL (dev URL only under
   `NODE_ENV === 'development'`); `eas.json`/workflows pin `EXPO_PUBLIC_AUTH_URL` on top.
 - **A release is ONE run, an APK or an OTA update, and CI decides which** (owner's call,
-  2026-12-02; the contract is shared with metri.info). release-please cuts `metri-v<version>`
+  2026-12-02; the contract is shared with metrifitness.com). release-please cuts `metri-v<version>`
   and calls `release.yml` with the tag (dispatchable with an existing one), which checks the tag
   out, installs, and computes its Android fingerprint (`fingerprint.sh`:
   `npx expo-updates runtimeversion:resolve --platform android`, the resolver eas-cli runs; it
@@ -78,11 +78,11 @@ The workflows' own comments carry the why (`.github/workflows/`). Breakable rule
     `decide.sh` (from a checkout of the tag, with `FINGERPRINT`) is read-only too. `FORCE` is
     gone: every run names its tag and acts on it.
 - `release.json` keys (`version`, `tag`, `runtimeVersion`, `apk`, `sha256`, `sizeBytes`, `kind`,
-  `apkTag`) are a contract with metri.info: add, never rename. `kind` is "apk" or "ota" (absent =
+  `apkTag`) are a contract with metrifitness.com: add, never rename. `kind` is "apk" or "ota" (absent =
   "apk", every release before this). An APK release names itself in `apkTag`; an OTA release
   names the newest earlier APK release of the same `runtimeVersion`, and its `apk`, `sha256` and
   `sizeBytes` are that release's. That tagged release is the ONLY download source (the rolling
   `apk-beta` release is gone). In-app links open the website's download page, never an asset URL
   or `releases/latest` — GitHub creates the release well before its APK is attached.
-- The metri.info notify webhook (`METRI_RELEASE_WEBHOOK_SECRET`) runs last and never fails a
+- The metrifitness.com notify webhook (`METRI_RELEASE_WEBHOOK_SECRET`) runs last and never fails a
   release.

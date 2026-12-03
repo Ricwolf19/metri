@@ -27,7 +27,7 @@ type Props = {
 };
 
 /**
- * A calculator's "Share result" (owner's call, 2026-12-03, as metri.info's):
+ * A calculator's "Share result" (owner's call, 2026-12-03, as metrifitness.com's):
  * its card in the composer, and two ways to the web with the same inputs —
  * the calculator itself, opened on them, and the link to its result page to
  * paste for someone (`web-link.ts`). Nothing leaves until one is tapped, and

@@ -88,12 +88,12 @@ describe('the knowledge base', () => {
     });
   });
 
-  // Owner's call, 2026-12-01: the same split as metri.info — its docs sections for the
+  // Owner's call, 2026-12-01: the same split as metrifitness.com — its docs sections for the
   // guides, its three calculator groups for the tools.
   it("lists the guides under the web's sections, each with its description", async () => {
     await renderWithProviders(<Explore />);
     expect(screen.getByText('Getting started')).toBeTruthy();
-    // The description is metri.info's, generated: read from the content, never pinned here.
+    // The description is metrifitness.com's, generated: read from the content, never pinned here.
     const welcome = en.find((d) => d.id === 'welcome');
     expect(screen.getByText(welcome?.description ?? 'missing welcome')).toBeTruthy();
     await fireEvent.press(screen.getByText('What is metri?'));

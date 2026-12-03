@@ -48,7 +48,7 @@ describe('signUpProblem', () => {
     expect(signUpProblem(draft())).toBeNull();
   });
 
-  // metri.info's Better Auth takes 8\u2013128 (`PASSWORD_LENGTH`). The app once
+  // metrifitness.com's Better Auth takes 8\u2013128 (`PASSWORD_LENGTH`). The app once
   // asked for 6, so a 6- or 7-character password passed here and came back
   // from the server as a generic "could not create your account".
   it(`holds the password to the server's ${PASSWORD_MIN}\u2013${PASSWORD_MAX}`, () => {

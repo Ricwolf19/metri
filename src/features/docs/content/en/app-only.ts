@@ -23,10 +23,10 @@ const SYNC = SYNC_PAUSED
 
 /**
  * What only the app carries, written here and never generated: the guide to its
- * own icons and signals, in metri.info's "getting-started" after the web's
+ * own icons and signals, in metrifitness.com's "getting-started" after the web's
  * guides. Everything else, the app's manual included (`metri-app`, `app-guide`,
  * `body-and-nutrition`, `app-faq`, `records-and-suggestions`,
- * `training-at-home`), is generated from metri.info by `scripts/sync-docs.ts`,
+ * `training-at-home`), is generated from metrifitness.com by `scripts/sync-docs.ts`,
  * which refuses a web guide under an id written here. `es/app-only.ts` keeps the
  * same ids in the same order. @see src/features/docs/AGENTS.md "Knowledge base"
  */
@@ -96,7 +96,7 @@ Related: [Using the app: modules and tips](/docs/app-guide), [FAQ](/docs/app-faq
 ];
 
 /**
- * Terms the app's guides and screens use that metri.info's glossary does not
+ * Terms the app's guides and screens use that metrifitness.com's glossary does not
  * define (a term both define takes the web's words). `glossaryDoc` sorts them
  * in among the web's.
  */

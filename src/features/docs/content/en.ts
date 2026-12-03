@@ -14,7 +14,7 @@ import { supplements } from './en/supplements';
 import { training } from './en/training';
 
 /**
- * The English knowledge base in reading order: metri.info's guides (generated
+ * The English knowledge base in reading order: metrifitness.com's guides (generated
  * by `scripts/sync-docs.ts`, one module per web section), the app's own
  * (`app-only.ts`) and the food pages (built from the catalogue), each in the
  * web section it belongs to. `es.ts` must yield the same id sequence.

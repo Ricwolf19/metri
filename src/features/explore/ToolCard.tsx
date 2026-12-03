@@ -19,7 +19,7 @@ export type Tool = {
 const RIPPLE = { color: PRESS_RIPPLE };
 
 /**
- * One tool on Guides & tools, as metri.info's tools index draws it: its glyph
+ * One tool on Guides & tools, as metrifitness.com's tools index draws it: its glyph
  * in a square, its name and what it works out. A card a line, full width, so
  * the name and the sentence wrap at any font size and in Spanish instead of
  * clipping in half a row (the two-to-a-row tiles it replaced held a name only).

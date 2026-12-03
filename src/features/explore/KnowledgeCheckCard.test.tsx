@@ -21,7 +21,7 @@ describe('KnowledgeCheckCard', () => {
     await cleanup();
   });
 
-  it('opens the knowledge check on metri.info', async () => {
+  it('opens the knowledge check on metrifitness.com', async () => {
     settings.setLocale('en');
     await renderWithProviders(<KnowledgeCheckCard />);
     await fireEvent.press(screen.getByRole('link', { name: /^Knowledge check/ }));

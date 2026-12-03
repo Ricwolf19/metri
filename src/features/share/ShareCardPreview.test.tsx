@@ -16,7 +16,7 @@ const model: ShareCardModel = {
   eyebrow: 'Workout complete',
   title: 'Upper A',
   subtitle: 'Week 3',
-  footer: 'metri.info · open source',
+  footer: 'metrifitness.com · open source',
   hero: {
     kind: 'lift',
     label: 'Top exercise',

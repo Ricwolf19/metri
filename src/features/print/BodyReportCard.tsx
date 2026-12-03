@@ -14,7 +14,7 @@ import { bodyReportInput } from './body-report-data';
 import { usePdfActions } from './usePdfActions';
 
 /**
- * The "Body & training report" entry on the data screen: the metri.info body
+ * The "Body & training report" entry on the data screen: the metrifitness.com body
  * page's printable report, built on the phone from the lifter's own log and
  * shared or printed from there.
  */

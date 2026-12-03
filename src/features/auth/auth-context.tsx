@@ -123,7 +123,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const res = await authClient.signUp.email({
       email: address,
       password,
-      // With no name, the address's local part: metri.info's name rule lets
+      // With no name, the address's local part: metrifitness.com's name rule lets
       // exactly that through (`display-name.ts`).
       name: name?.trim() || address.split('@')[0],
       fetchOptions: probe.fetchOptions,

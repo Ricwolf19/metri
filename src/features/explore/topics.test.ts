@@ -12,7 +12,7 @@ describe('Guides & tools sections', () => {
     expect([...grouped].sort()).toEqual([...CALC_IDS].sort());
   });
 
-  // metri.info's three groups, in its order, the exercise library under Training alone.
+  // metrifitness.com's three groups, in its order, the exercise library under Training alone.
   it("keeps the web's groups, each said in a line of its own", () => {
     expect(TOOL_GROUPS.map((g) => g.key)).toEqual([
       'explore.groupEnergy',

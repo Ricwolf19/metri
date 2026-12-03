@@ -22,10 +22,10 @@ const numberField = (config: CalcConfig, name: string) => {
 };
 
 /**
- * The calculators read as metri.info's (`lib/calculators/configs`): the same
+ * The calculators read as metrifitness.com's (`lib/calculators/configs`): the same
  * fields, ranges, quick values, hints and notes.
  */
-describe("the calculators against metri.info's", () => {
+describe("the calculators against metrifitness.com's", () => {
   // The slider's last stop used to be 60, where the model reads body fat as
   // unknown (`bodyFatPct < 60`): dragging to the end silently put protein back
   // on bodyweight.

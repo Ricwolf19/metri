@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { checkDisplayName, DISPLAY_NAME_MAX } from './display-name';
 
-// The cases of metri.info's `lib/auth/display-name.test.ts`: the port must
+// The cases of metrifitness.com's `lib/auth/display-name.test.ts`: the port must
 // refuse exactly what the server refuses, or the form passes a name the
 // server then turns down (or blocks one it would take).
 const problem = (name: string, email?: string) => {

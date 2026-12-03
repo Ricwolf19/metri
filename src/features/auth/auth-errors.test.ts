@@ -19,7 +19,7 @@ describe('authErrorProblem', () => {
     ['EMAIL_NOT_VERIFIED', 403, 'form', 'auth.errEmailNotVerified'],
     ['PASSWORD_TOO_SHORT', 400, 'password', 'auth.errPassword'],
     ['PASSWORD_TOO_LONG', 400, 'password', 'auth.errPasswordLong'],
-    // metri.info's sign-up gate (`lib/auth/sign-up-gate.ts`).
+    // metrifitness.com's sign-up gate (`lib/auth/sign-up-gate.ts`).
     ['INVALID_NAME', 400, 'displayName', 'auth.errNameInvalid'],
     ['NAME_TOO_LONG', 400, 'displayName', 'auth.errNameLong'],
   ])('maps %s to its own line, under its field', (code, status, field, key) => {

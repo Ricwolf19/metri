@@ -37,7 +37,7 @@ describe('NEARBY_COPY', () => {
   });
 
   // The web searches the same words, so a place reads the same on both surfaces.
-  it('searches what metri.info searches', () => {
+  it('searches what metrifitness.com searches', () => {
     expect(en[NEARBY_COPY.gym.query]).toBe('gyms near me');
     expect(es[NEARBY_COPY.gym.query]).toBe('gimnasios cerca de mí');
     expect(en[NEARBY_COPY.nutritionist.query]).toBe('registered dietitian near me');

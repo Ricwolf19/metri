@@ -98,7 +98,7 @@ export const SettingKeys = {
   inboxRead: 'inbox.read',
   inboxDismissed: 'inbox.dismissed',
   inboxNewsSeen: 'inbox.newsSeen',
-  // `quiz.scores` is retired (the knowledge check lives on metri.info): never reuse the id.
+  // `quiz.scores` is retired (the knowledge check lives on metrifitness.com): never reuse the id.
 } as const;
 
 /** Every unit's dumbbell rack as stored; an unreadable value reads as none described. */

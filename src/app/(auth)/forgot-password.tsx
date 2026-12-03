@@ -21,7 +21,7 @@ import { captureError } from '@/lib/telemetry';
 import { LocaleToggle } from '@/i18n/LocaleToggle';
 
 /**
- * Ask metri.info for a password-reset link. The link opens the website's reset
+ * Ask metrifitness.com for a password-reset link. The link opens the website's reset
  * page in the app's language, where the new password is chosen; the person
  * then signs in here with it. The confirmation reads the same whether or not
  * the address has an account (so does the server's answer), and the button

@@ -24,7 +24,7 @@ describe('syncFailure', () => {
     expect(syncFailure('pull', 429).message).toBe('pull failed (429)');
   });
 
-  // metri.info pauses its endpoints for maintenance with a 503 and a stable code:
+  // metrifitness.com pauses its endpoints for maintenance with a 503 and a stable code:
   // an answer, not an auth failure (it would sign nobody out) nor a 503 to report.
   it('reads the server’s maintenance pause as a pause, not a refusal or a failure', () => {
     for (const stage of ['push', 'pull'] as const) {

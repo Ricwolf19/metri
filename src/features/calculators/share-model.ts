@@ -9,7 +9,7 @@ import { calcWebLabel } from './web-link';
 
 /**
  * What a calculator's share card says (owner's call, 2026-12-03, after
- * metri.info's result card): the result as the screen shows it — its number,
+ * metrifitness.com's result card): the result as the screen shows it — its number,
  * unit, name and note — the inputs the formula read, in the lifter's units as
  * their fields show them, the result's other rows, and the web page that does
  * the same sum. Plain data, so the copy is tested without a view.

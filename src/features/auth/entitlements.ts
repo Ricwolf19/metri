@@ -1,5 +1,5 @@
 /**
- * Feature entitlements derived from a plan — mirrors metri.info/lib/entitlements.
+ * Feature entitlements derived from a plan — mirrors metrifitness.com/lib/entitlements.
  * App code checks `can(plan, feature)`, never `plan === 'premium'`, so adding
  * tiers/features later needs no refactor.
  */

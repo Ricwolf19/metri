@@ -3,7 +3,7 @@
 Read with the root `AGENTS.md`.
 
 - **Printed documents** (`features/print/`, `expo-print` only in `pdf.ts`). The format is
-  metri.info's body page in print (`@media print` in its `globals.css`): ink on white, an eyebrow +
+  metrifitness.com's body page in print (`@media print` in its `globals.css`): ink on white, an eyebrow +
   title + subtitle header, a "Printed on" mono line, stat tiles, sections of title + hint that never
   split across a page (`flow` for a program phase, whose ROWS refuse to split instead). The HTML
   builders are pure and tested: every user string goes through `esc`, a parameter named `html` is

@@ -5,7 +5,7 @@ import type { CalcConfig, CalcField, CalcId, CalcValues } from './types';
  * What the app knows about the lifter, in calculator units (kg, cm, %, kcal,
  * years), assembled by `buildCalcFacts` (`facts.ts`) from the profile, the
  * latest body logs and the calculations they kept. Every fact is null when
- * unknown. Same shape as metri.info's `CalcFacts` (minus its units
+ * unknown. Same shape as metrifitness.com's `CalcFacts` (minus its units
  * preference: the app reads its own settings, `CalcUnits`), so both apps open a
  * calculator on the same numbers.
  */
@@ -32,7 +32,7 @@ export type CalcFacts = {
 export type FactKey = keyof CalcFacts;
 
 /**
- * Which fact seeds which input, per calculator — metri.info's `PREFILL`, 1:1.
+ * Which fact seeds which input, per calculator — metrifitness.com's `PREFILL`, 1:1.
  * Centralised so it's easy to audit what a field means: a calculator's
  * `weight` maps to body weight only when that's what it is. 1RM/plate
  * `weight`/`target` are *lifted* loads and `calsburned.activity` is an
@@ -88,7 +88,7 @@ const seedOf = (field: CalcField, fact: number | string, units: CalcUnits) => {
 };
 
 /**
- * Fields that seed together or not at all — metri.info's `SEED_TOGETHER`, 1:1.
+ * Fields that seed together or not at all — metrifitness.com's `SEED_TOGETHER`, 1:1.
  * A phase's end weight only means something at its own pace: when the rate
  * field refuses that pace (a bulk slower than its 0.1 kg or 0.25 lb minimum),
  * the end weight must not land beside the field's default pace and quote a
@@ -106,7 +106,7 @@ const SEED_TOGETHER: Partial<Record<CalcId, readonly (readonly string[])[]>> = {
  * the calculator's order, so the screen marks exactly those (never guessing
  * from the values): one the fact left as it was counts too — a profile's `male`
  * on a `male` default is still the lifter's. `changed` says whether any value
- * moved (metri.info's flag). */
+ * moved (metrifitness.com's flag). */
 export const applyFactsToValues = (
   config: CalcConfig,
   values: CalcValues,

@@ -62,7 +62,7 @@ const CHART_HEIGHT: Record<ChartSpec['kind'], number> = {
   barbell: 135,
 };
 
-/** A number field: metri.info's, through the shared `RangeField` (label and value, − field +,
+/** A number field: metrifitness.com's, through the shared `RangeField` (label and value, − field +,
  * a slider over the field's range), in the lifter's unit. It holds and reports kg and cm: the
  * value the maths reads. */
 const NumberField = ({
@@ -146,7 +146,7 @@ const FieldControl = ({
 /** One input. A field the current formula ignores (`usedWhen`) stays visible
  * but disabled, with one line saying why, rather than disappearing: the form
  * keeps its shape when the formula or sex changes. Under a number field, as on
- * metri.info: its quick values as chips, and its hint — what the value is, the
+ * metrifitness.com: its quick values as chips, and its hint — what the value is, the
  * calculator that finds it, or a one-tap switch of a sibling field. Last, while it
  * still holds what the lifter's data filled in, the tag that says so. */
 const Field = ({
@@ -358,7 +358,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
           so they never move while the calculator is in use. Present for the
           whole visit — disabled while there's no result — never appearing
           and disappearing with the values. */}
-      {/* Share is every calculator's, as on metri.info (owner's call, 2026-12-03): the
+      {/* Share is every calculator's, as on metrifitness.com (owner's call, 2026-12-03): the
           card, the web calculator on the same inputs, the link to its result. */}
       <View className="mb-5 flex-row flex-wrap gap-2">
         {savable ? (
@@ -437,7 +437,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
         <EmptyState hint={t('calc.emptyPrompt')} />
       )}
 
-      {/* Above the inputs it speaks for, as on metri.info; gone once dismissed, used or
+      {/* Above the inputs it speaks for, as on metrifitness.com; gone once dismissed, used or
           left with nothing to speak for (every filled field edited). */}
       {prefilled.length > 0 && !noticeDismissed ? (
         <View className="mt-6">

@@ -30,7 +30,7 @@ const show = (look: 'frame' | 'clean') =>
       look={look}
       showDates
       faceBand={null}
-      footer="metri.info · open source"
+      footer="metrifitness.com · open source"
     />,
   );
 
@@ -40,14 +40,14 @@ describe('ProgressShareCard', () => {
     expect(screen.getByText('Metri')).toBeOnTheScreen();
     expect(screen.getByText('12 Aug → 4 Nov')).toBeOnTheScreen();
     expect(screen.getByText('−6.2 kg')).toBeOnTheScreen();
-    expect(screen.getByText('metri.info · open source')).toBeOnTheScreen();
+    expect(screen.getByText('metrifitness.com · open source')).toBeOnTheScreen();
   });
 
   it('exports clean: no mark, no title, the numbers on one line', async () => {
     await show('clean');
     expect(screen.queryByText('Metri')).toBeNull();
     expect(screen.queryByText('12 Aug → 4 Nov')).toBeNull();
-    expect(screen.queryByText('metri.info · open source')).toBeNull();
+    expect(screen.queryByText('metrifitness.com · open source')).toBeNull();
     expect(screen.getByText('−6.2 kg   ·   84 days')).toBeOnTheScreen();
   });
 });

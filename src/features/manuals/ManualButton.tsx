@@ -13,7 +13,7 @@ import type { Manual } from './types';
  * opens: a ghost glyph, so a heading keeps its weight, on a 44 dp target. The
  * sheet mounts on the first tap (it rises from a mount that is already open,
  * `Sheet`'s layout effect), so a tab with a "?" on every heading carries no
- * sheets until one is asked for — metri.info's hint does the same.
+ * sheets until one is asked for — metrifitness.com's hint does the same.
  */
 export const ManualButton = ({ manual }: { manual: Manual }) => {
   const t = useT();

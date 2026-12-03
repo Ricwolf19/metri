@@ -89,7 +89,7 @@ describe('syncNow with the switch off (the engine itself)', () => {
     expect(mock.cursor).toBe('c1');
   });
 
-  // An older paused server, or the switch flipped back before metri.info resumes:
+  // An older paused server, or the switch flipped back before metrifitness.com resumes:
   // its 503 is a pause, never a failure to report nor a session to drop.
   it('reads the server’s maintenance answer as a pause', async () => {
     fetchMock.mockResolvedValueOnce(answer(503, { error: 'sync_paused' }));

@@ -150,7 +150,7 @@ export const en = {
   'auth.createCta': 'Create account',
   'auth.createdToast': 'Account created',
 
-  // Auth — what metri.info refuses, worded as its web forms word it
+  // Auth — what metrifitness.com refuses, worded as its web forms word it
   'auth.errPasswordLong': 'Password must be at most 128 characters.',
   'auth.errNameInvalid': 'Enter just your name: no links, email addresses or special symbols.',
   'auth.errNameLong': 'Name must be at most 100 characters.',
@@ -173,7 +173,7 @@ export const en = {
   'auth.forgotLink': 'Forgot your password?',
   'auth.forgotTitle': 'Reset your password',
   'auth.forgotSubtitle':
-    "Enter your account's email and we'll send you a link to choose a new password on metri.info.",
+    "Enter your account's email and we'll send you a link to choose a new password on metrifitness.com.",
   'auth.forgotSubmit': 'Send reset link',
   'auth.forgotSent':
     'If an account exists for that email, a reset link is on its way. Choose your new password on the page it opens, then sign in here with it.',
@@ -206,7 +206,7 @@ export const en = {
   'faq.planPremiumA':
     'Cloud sync & backup, so your training is safe and available across your devices.',
   'faq.platformsTitle': 'Web & app',
-  'faq.webQ': 'What is metri.info for?',
+  'faq.webQ': 'What is metrifitness.com for?',
   'faq.webA':
     'The full guide library and every calculator on any browser, no account needed — plus your optional account (email, password, plan).',
   'faq.mobileQ': 'What does the app do best?',
@@ -214,7 +214,7 @@ export const en = {
     'Daily training: logging sets, rest timer, adherence and your progress — all offline.',
   'faq.fullFaq': 'Read the full FAQ',
   'faq.linksTitle': 'Useful links',
-  'faq.linkWeb': 'Open metri.info',
+  'faq.linkWeb': 'Open metrifitness.com',
   'notifGroup.all': 'All notifications',
   'notifGroup.body': 'Body',
   'notifGroup.bodyHint': 'Reminders that keep your body log regular.',
@@ -237,7 +237,7 @@ export const en = {
   'notif.weighBody': 'Step on the scale and log your weight.',
   'profile.security': 'Security',
   'profile.passwordWeb':
-    'Your password is managed on the web — sign in at metri.info to change it.',
+    'Your password is managed on the web — sign in at metrifitness.com to change it.',
   'faq.feedbackTitle': 'Feedback',
   'faq.feedbackBody':
     'Found a bug? Have an idea? Your feedback shapes the beta — it goes straight to the team.',
@@ -877,7 +877,7 @@ export const en = {
   'plan.bulletNoBackup': 'No recovery if the phone is lost — nothing leaves the device',
   'plan.bulletSecurity': 'Account security: password + recovery, managed by the server',
   'plan.bulletExportImport': 'Export & import your data anytime — no account, no Premium',
-  'plan.bulletWebPerks': 'History and favorites on metri.info, profile restore on reinstall',
+  'plan.bulletWebPerks': 'History and favorites on metrifitness.com, profile restore on reinstall',
   'plan.bulletSync': 'Automatic cloud sync & backup of your training data',
   'plan.bulletDevices': 'Unlimited devices, always in sync',
   'plan.bulletFuture': 'Future apps included (watch version in progress)',
@@ -943,7 +943,7 @@ export const en = {
   // A module's data as one row at the end of its tab; its options open in a sheet.
   'dataEntry.line': 'Export, import, fill it with AI',
 
-  // Printable documents (expo-print) — the metri.info body page's print format
+  // Printable documents (expo-print) — the metrifitness.com body page's print format
   'print.bodyTitle': 'Body & training report',
   'print.bodyEyebrow': 'From the app',
   'print.bodySubtitle':
@@ -960,7 +960,7 @@ export const en = {
   'print.preparing': 'Preparing the PDF…',
   'print.failed': "Couldn't make the PDF. Try again.",
   'print.printedOn': 'Printed on {date}',
-  'print.footer': 'Made with metri · metri.info',
+  'print.footer': 'Made with metri · metrifitness.com',
   'print.bodyFat': 'Body fat',
   'print.sectionWeight': 'Weight',
   'print.sectionWeightHint':
@@ -1066,7 +1066,7 @@ export const en = {
   'explore.faqBody': 'The sync status, the plans, the web and the app, and how to send feedback.',
   'explore.searchPh': 'Search',
   'explore.noResults': 'No results. Try another term.',
-  // metri.info's own names: its Learn and Tools menus, its docs sections, its calculator groups
+  // metrifitness.com's own names: its Learn and Tools menus, its docs sections, its calculator groups
   'explore.tabGuides': 'Guides',
   'explore.tabTools': 'Tools',
   'explore.catGettingStarted': 'Getting started',
@@ -1167,15 +1167,15 @@ export const en = {
   'onb.back': 'Back',
   'onb.quizTitle': 'How much do you already know?',
   'onb.quizBody':
-    'A short knowledge check across nutrition, training, body composition and the fundamentals, on metri.info. It starts easy and stops at your level, so the guides you read next fit what you know.',
-  'onb.quizStart': 'Take it on metri.info',
+    'A short knowledge check across nutrition, training, body composition and the fundamentals, on metrifitness.com. It starts easy and stops at your level, so the guides you read next fit what you know.',
+  'onb.quizStart': 'Take it on metrifitness.com',
   'onb.quizLater': 'Maybe later',
 
   // Reminders
 
   // Docs
 
-  // Near you (features/nearby): a Google Maps search per kind of place, worded as on metri.info
+  // Near you (features/nearby): a Google Maps search per kind of place, worded as on metrifitness.com
   'nearby.title': 'Near you',
   'nearby.gym': 'Gyms',
   'nearby.gymQuery': 'gyms near me',
@@ -1813,7 +1813,7 @@ export const en = {
   'beta.installNotePaused':
     'Your account is unaffected. Cloud sync is paused for maintenance, so for now nothing comes back from the cloud: your training data, progress photos and reminders live only on this device.',
 
-  // --- Calculators (ported from metri.info) ---
+  // --- Calculators (ported from metrifitness.com) ---
   'calc.emptyPrompt': 'Fill in the fields to see your result.',
   'calc.saveProfile': 'Save to my profile',
   'calc.savedToast': 'Saved to your profile',
@@ -1951,7 +1951,7 @@ export const en = {
   'calc.howTitle': "How it's calculated",
   'calc.interpretTitle': 'How to read your result',
   'calc.faqTitle': 'Frequently asked questions',
-  // The prefill (metri.info's notice, plus the app's per-field tag and "Use defaults").
+  // The prefill (metrifitness.com's notice, plus the app's per-field tag and "Use defaults").
   'calc.profilePrefilled': 'Filled in from your profile and latest logs. Edit anything below.',
   'calc.prefilledField': 'From your data',
   'calc.prefillUseDefaults': 'Use defaults',
@@ -2216,13 +2216,13 @@ export const en = {
   'lock.unlock': 'Unlock',
   'quiz.cardTitle': 'Knowledge check',
   'quiz.cardBody': 'Find your level in nutrition, training, body composition and the fundamentals.',
-  'quiz.cardWeb': 'Opens on metri.info',
+  'quiz.cardWeb': 'Opens on metrifitness.com',
   'quiz.roadmapTitle': 'Your roadmap',
   'quiz.roadmapBody': 'Ten questions for your phase, your pace and the steps to take, in order.',
   'share.volume': 'Volume',
   'share.sets': 'Sets',
   'share.duration': 'Duration',
-  'share.footer': 'metri.info · open source',
+  'share.footer': 'metrifitness.com · open source',
   'share.action': 'Share',
   'share.session': 'Share session',
   'share.workoutDone': 'Workout complete',
@@ -2274,7 +2274,7 @@ export const en = {
   'calcShare.openWeb': 'Open on the web',
   'calcShare.copyLink': 'Copy link',
   'calcShare.copied': 'Link copied. Paste it anywhere to share the result.',
-  'calcShare.linkHint': 'The link opens this calculator on metri.info with the same numbers.',
+  'calcShare.linkHint': 'The link opens this calculator on metrifitness.com with the same numbers.',
   'nutritionShare.action': 'Share this day',
   'nutritionShare.title': 'Share what you ate',
   'nutritionShare.page.day': 'Day',
@@ -2549,7 +2549,7 @@ export const en = {
   'inbox.cleared': 'Cleared for good.',
   'inbox.newsEmpty':
     'Nothing here right now. When an update brings something you would notice, it shows up here.',
-  'inbox.opensWeb': 'Opens metri.info',
+  'inbox.opensWeb': 'Opens metrifitness.com',
   'inbox.empty':
     'Nothing needs you right now. Every day, and each time you open it, metri reads your training, food and weigh-ins on this phone, and leaves a note here when something is worth a look.',
   'inbox.kind.insight': 'Insight',
@@ -2587,10 +2587,10 @@ export const en = {
     'Your phase is judged on the weekly average, which needs about three weigh-ins a week. Weigh yourself in the morning and log it.',
   'inbox.roadmap.title': 'Find your next step',
   'inbox.roadmap.body':
-    "Ten questions on metri.info's roadmap give you a phase to start from and the steps to take, in order.",
+    "Ten questions on metrifitness.com's roadmap give you a phase to start from and the steps to take, in order.",
   'inbox.quiz.title': 'Test what you know',
   'inbox.quiz.body':
-    'The knowledge check on metri.info starts easy and stops at your level, so the guides you read next fit what you know.',
+    'The knowledge check on metrifitness.com starts easy and stops at your level, so the guides you read next fit what you know.',
   'inbox.doIt': 'Do it',
   'inbox.doItNamed': 'Do it: {title}',
   'inbox.open': 'Open',

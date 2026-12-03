@@ -15,7 +15,7 @@ const inputRows = (inputs: readonly ShareMetric[]): ShareMetric[][] => {
 };
 
 /**
- * A calculator's result, as metri.info's own card says it: the result large,
+ * A calculator's result, as metrifitness.com's own card says it: the result large,
  * its name and what it means, the inputs it came from, then its other rows.
  */
 export const CalcBody = ({ model, format }: { model: CalcCardModel; format: SessionFormat }) => {

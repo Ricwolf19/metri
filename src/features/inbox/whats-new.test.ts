@@ -57,7 +57,7 @@ describe('the shipped list', () => {
     }
   });
 
-  it('opens metri.info, in each language, for a web item', () => {
+  it('opens metrifitness.com, in each language, for a web item', () => {
     for (const i of WHATS_NEW.filter((x) => x.kind === 'web')) {
       expect(i.version).toBeUndefined();
       expect(i.link && 'url' in i.link).toBe(true);

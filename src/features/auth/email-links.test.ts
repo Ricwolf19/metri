@@ -15,7 +15,7 @@ beforeEach(() => {
 });
 
 describe('the reset link', () => {
-  it("lands on metri.info's reset page in the app's language", () => {
+  it("lands on metrifitness.com's reset page in the app's language", () => {
     expect(resetPasswordPath('en')).toBe('/reset-password');
     expect(resetPasswordPath('es')).toBe('/es/restablecer-contrasena');
   });

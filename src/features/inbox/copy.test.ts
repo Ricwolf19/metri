@@ -80,7 +80,7 @@ describe('where a tap goes', () => {
     expect(targetLink('checkin', 'es')).toEqual({ href: '/body/checkin' });
   });
 
-  it("opens metri.info's page in the app's language", () => {
+  it("opens metrifitness.com's page in the app's language", () => {
     expect(targetLink('roadmap', 'en')).toEqual({ url: `${WEB_URL}/roadmap` });
     expect(targetLink('roadmap', 'es')).toEqual({ url: `${WEB_URL}/es/ruta` });
     expect(targetLink('quiz', 'es')).toEqual({ url: `${WEB_URL}/es/test` });

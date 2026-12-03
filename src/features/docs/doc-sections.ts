@@ -52,7 +52,7 @@ const decoded = (fragment: string): string => {
 
 /**
  * The section a link or the browser names. The app's slugs fold accents and
- * collapse punctuation; metri.info's (github-slugger) keep the accents and
+ * collapse punctuation; metrifitness.com's (github-slugger) keep the accents and
  * drop the punctuation ("qué-es-el-tdee", "sets--reps"), so a fragment written
  * on the web is slugged the same way before it is looked up.
  */

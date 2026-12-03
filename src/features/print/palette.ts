@@ -1,7 +1,7 @@
 /**
  * The printed page's colours. A PDF is paper — always light, never a themed
  * surface — so, like the share card's palette, these are plain hex and live
- * only here. They follow metri.info's print stylesheet (`@media print` in its
+ * only here. They follow metrifitness.com's print stylesheet (`@media print` in its
  * `globals.css`): ink on white, #ddd rules, #555 muted copy. The lime is
  * darkened for text and lines, since the screen lime vanishes on white.
  */

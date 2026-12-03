@@ -15,7 +15,7 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   with Messages | What's new, and on each open a
   fresh body (`useOpenKey`) that starts on Messages unless only news is unread. A row
   (`InboxRow`) is its kind's glyph, what it is and when (`useDateFormat`), the title, two lines of
-  body (`ClampedText`) and "Opens metri.info" for a web page; unread is a lime dot AND the word
+  body (`ClampedText`) and "Opens metrifitness.com" for a web page; unread is a lime dot AND the word
   ("Unread", "New") AND a bold title, never the dot alone, and the row's text is one button whose
   spoken name carries the whole body. A tap marks it read and follows it: a tab is switched to
   (`router.navigate`, `isTabHref`), a screen pushed after the sheet closes (a Modal stays drawn
@@ -57,7 +57,7 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   checking ITSELF off from rows the app already keeps (`startedSteps`, `inbox.repo.ts`: one
   `LIMIT 1` read per step, read-only — any program ever started, a FINISHED session, a reading
   with a weight or body fat or a tape site, any phase, a diary entry, a photo or clip), never from
-  a tap. Never more than seven: a first look is a short list. The roadmap on metri.info stays a
+  a tap. Never more than seven: a first look is a short list. The roadmap on metrifitness.com stays a
   note of its own (`roadmap`), since the app cannot see a page read in the browser and a step
   must check itself off. The steps head Messages under "Getting started" and "3 of 7 done" (words,
   and a lime bar for the eye that a screen reader skips; `StartBar`), then the notes' sections. A
@@ -71,7 +71,7 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   before asking for the camera). A step's id in the marks is `start:<step>` (`startTaskId`): a
   contract, never rename one.
 - **Fully offline.** Nothing here fetches or sends: the notes are worked out on the phone from
-  SQLite, the marks stay in MMKV, and metri.info is only ever opened as a link. No push
+  SQLite, the marks stay in MMKV, and metrifitness.com is only ever opened as a link. No push
   notification comes from it either — the reminders stay `features/notifications`'.
 - **Notes** are pure rules (`rules.ts`) over ONE read pass (`inbox.repo.ts`: the active enrollment,
   its current phase's exercises and this week's prescription of them — `startWorkout`'s read, the
@@ -94,7 +94,7 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   short (`PROTEIN_SHORT_SHARE`) on most days — both only with
   `MIN_LOGGED_DAYS` logged, read through `weekReport` so an unlogged day stays unknown — no
   weigh-in for `WEIGH_IN_GAP_DAYS` while a phase runs, and once each the roadmap and (after a
-  first session) the knowledge check on metri.info (`roadmapUrl`, `quizUrl`). No red, no
+  first session) the knowledge check on metrifitness.com (`roadmapUrl`, `quizUrl`). No red, no
   "failed": over or under is said in words, like the diary's.
 - **One note per rule per week, at most**: a weekly rule's id carries the week's Monday
   (`volume-high:2026-11-30`), so read and deleted marks hold all week and next week's note is a
@@ -138,7 +138,7 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   developer text, and the release check's `notes` are the same text, fetched for accounts only
   (a local user never has them). A release with something a lifter would notice adds its item ON
   TOP (`whats-new.test.ts` holds the order, both languages and the web links); an item may wait
-  for its `version` until its release is cut. `web` items are metri.info's own news, opened in the
+  for its `version` until its release is cut. `web` items are metrifitness.com's own news, opened in the
   browser in the app's language. "See every release" opens the GitHub releases page
   (`betaLinks.releases`, as the beta and FAQ screens do). Ids are a contract: never rename one.
   It takes the notes' sections and buttons (`NewsPane`). **Looking is not reading** (owner's

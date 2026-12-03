@@ -129,7 +129,7 @@ const RootLayout = () => {
 
   // Seed the built-in training catalog (exercise library + suggested programs)
   // once migrations created the tables. This is shared app content, not user
-  // data. Accounts now live on the metri.info backend, so no admin is seeded.
+  // data. Accounts now live on the metrifitness.com backend, so no admin is seeded.
   useEffect(() => {
     if (!success) return;
     preloadSounds();

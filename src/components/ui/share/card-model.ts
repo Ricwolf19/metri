@@ -22,7 +22,7 @@ type CardHead = {
   title: string;
   /** "Week 3"; absent outside a program. */
   subtitle?: string;
-  /** The last line: "metri.info · open source", or the web page that does the same. */
+  /** The last line: "metrifitness.com · open source", or the web page that does the same. */
   footer: string;
 };
 
@@ -75,7 +75,7 @@ export type CardGauge = {
   color: string;
 };
 
-/** A calculator's result (`features/calculators/share-model.ts`), as metri.info's card says it. */
+/** A calculator's result (`features/calculators/share-model.ts`), as metrifitness.com's card says it. */
 export type CalcCardModel = CardHead & {
   look: 'calc';
   hero: CardHero;

@@ -11,7 +11,7 @@
  * never synced anyway. The engine stays compiled and tested (`engine.test.ts` runs it
  * with the switch off); flipping this back to `false` resumes sync, nothing else.
  *
- * metri.info pauses its side behind its own switch: the sync endpoints answer
+ * metrifitness.com pauses its side behind its own switch: the sync endpoints answer
  * `503 { error: 'sync_paused' }`, which `syncFailure` reads as `SyncPausedError` — an
  * answer, neither a refused session nor a failure worth reporting.
  */

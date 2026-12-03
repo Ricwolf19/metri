@@ -2,7 +2,7 @@ import type { TFunction } from '@/i18n';
 import type { TranslationKey } from '@/i18n/en';
 
 /**
- * Places metri can point someone to in person — a port of metri.info's
+ * Places metri can point someone to in person — a port of metrifitness.com's
  * `lib/nearby.ts`, plus `sporting-goods` for the home kit. A link is the keyless
  * Google Maps "Maps URLs" search: no API key, no location permission and no
  * request from the app. Google (or the Maps app, when installed) finds the

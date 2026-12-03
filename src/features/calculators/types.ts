@@ -5,7 +5,7 @@ import type { Units } from '@/lib/storage';
 import type { CalcUnits, Measure } from './measures';
 
 /**
- * Every calculator the app has: all seventeen of metri.info's, by its own ids
+ * Every calculator the app has: all seventeen of metrifitness.com's, by its own ids
  * (its `CALC_IDS`), so `scripts/sync-docs.ts` turns every guide's link to a web
  * calculator into the in-app one.
  */
@@ -45,14 +45,14 @@ export type SelectOption = {
 
 /** A field that only feeds the result while a sibling select holds one of
  * `values` (body fat in TDEE is Katch-McArdle only). Otherwise it renders
- * disabled, with `reasonKey` saying why. Mirrors metri.info's calculators. */
+ * disabled, with `reasonKey` saying why. Mirrors metrifitness.com's calculators. */
 export type FieldCondition = {
   field: string;
   values: string[];
   reasonKey?: TranslationKey;
 };
 
-/** One line under a field (metri.info's `hint`): what the value means, the calculator that
+/** One line under a field (metrifitness.com's `hint`): what the value means, the calculator that
  * finds it (`route`), or a one-tap change to a sibling field (`set`, shown while it differs). */
 type FieldHint = {
   key: TranslationKey;
@@ -72,7 +72,7 @@ export type Scale = {
 
 /**
  * A number field always has a range: `RangeField` draws its slider over it. Its
- * own scale is metri.info's, in kg or cm for a measure. A `measure` (a body
+ * own scale is metrifitness.com's, in kg or cm for a measure. A `measure` (a body
  * weight, a length, a load on the bar) is shown in the unit the lifter's setting
  * names (`measures.ts`) and read by the maths in kg or cm; `imperial` is its
  * scale in lb or inches — a range that makes sense there, never the metric

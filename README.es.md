@@ -10,17 +10,17 @@
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-bef82b?labelColor=18181b" alt="Licencia: MIT" /></a>
-  <a href="https://metri.info/es/descargar"><img src="https://img.shields.io/badge/plataforma-Android-bef82b?labelColor=18181b&logo=android&logoColor=white" alt="Plataforma: Android" /></a>
+  <a href="https://metrifitness.com/es/descargar"><img src="https://img.shields.io/badge/plataforma-Android-bef82b?labelColor=18181b&logo=android&logoColor=white" alt="Plataforma: Android" /></a>
   <a href="https://github.com/Ricwolf19/metri/releases"><img src="https://img.shields.io/github/v/release/Ricwolf19/metri?label=versi%C3%B3n&color=bef82b&labelColor=18181b" alt="Última versión" /></a>
   <a href="https://docs.expo.dev"><img src="https://img.shields.io/badge/Expo-SDK%2057-bef82b?labelColor=18181b&logo=expo&logoColor=white" alt="Expo SDK 57" /></a>
 </p>
 
 <p align="center">
-  <a href="https://metri.info/es/descargar"><strong>Descargar</strong></a> ·
-  <a href="https://metri.info/es">Sitio web</a> ·
-  <a href="https://metri.info/es/docs">Guías</a> ·
-  <a href="https://metri.info/es/herramientas">Herramientas</a> ·
-  <a href="https://metri.info/es/ruta">Tu ruta</a> ·
+  <a href="https://metrifitness.com/es/descargar"><strong>Descargar</strong></a> ·
+  <a href="https://metrifitness.com/es">Sitio web</a> ·
+  <a href="https://metrifitness.com/es/docs">Guías</a> ·
+  <a href="https://metrifitness.com/es/herramientas">Herramientas</a> ·
+  <a href="https://metrifitness.com/es/ruta">Tu ruta</a> ·
   <a href="https://github.com/Ricwolf19/metri/releases">Versiones</a> ·
   <a href="https://github.com/Ricwolf19/metri/issues/new">Reportar un error</a>
 </p>
@@ -127,13 +127,13 @@ fotos de progreso y unas tarjetas para ti.
 
 ### Guías y herramientas
 
-- **Las guías de metri.info**, dentro de la app y sin conexión: entrenamiento, nutrición,
+- **Las guías de metrifitness.com**, dentro de la app y sin conexión: entrenamiento, nutrición,
   recuperación, suplementos, progreso y un glosario, en los dos idiomas.
-- **Las 17 calculadoras** de metri.info (1RM, TDEE, macros, grasa corporal, discos y más), con
+- **Las 17 calculadoras** de metrifitness.com (1RM, TDEE, macros, grasa corporal, discos y más), con
   deslizadores, en tus unidades.
 - **La biblioteca de ejercicios**: 97 ejercicios, los músculos que trabaja cada uno y cómo
   hacerlo.
-- **Respuestas rápidas**, enlaces a la prueba de conocimientos y a tu ruta en metri.info, y un
+- **Respuestas rápidas**, enlaces a la prueba de conocimientos y a tu ruta en metrifitness.com, y un
   consejo del día como notificación.
 
 ### Tus datos y tu privacidad
@@ -144,14 +144,14 @@ fotos de progreso y unas tarjetas para ti.
   registrado en otro lado.
 - **Un informe corporal y de entreno** en PDF, hecho en el teléfono.
 - **Una cuenta gratis y opcional** restaura tu perfil en un teléfono nuevo y también funciona en
-  metri.info.
+  metrifitness.com.
 
 ## Descarga
 
 metri está en **beta abierta para Android 8.0 o más reciente**. Todavía no está en Google Play,
 así que el APK lo instalas tú. Para iPhone aún no hay versión.
 
-**[Descárgala en metri.info](https://metri.info/es/descargar)**
+**[Descárgala en metrifitness.com](https://metrifitness.com/es/descargar)**
 
 1. Abre la página de descarga en tu teléfono y toca Descargar, o escanea su código QR desde una
    computadora.
@@ -165,7 +165,7 @@ llevan un APK (uno que solo cambia el código de la app llega como una actualiza
 instala sola), así que baja el APK desde el sitio.
 
 **La cuenta es opcional y gratis.** Créala en la app o en
-[metri.info/es/registrarse](https://metri.info/es/registrarse); si inicias sesión después, se
+[metrifitness.com/es/registrarse](https://metrifitness.com/es/registrarse); si inicias sesión después, se
 conserva todo lo que registraste. **Premium**, la sincronización en la nube entre dispositivos,
 sigue en desarrollo, y por ahora la sincronización está en pausa por mantenimiento.
 
@@ -180,7 +180,7 @@ sigue en desarrollo, y por ahora la sincronización está en pausa por mantenimi
 - **La sincronización está en pausa.** Premium está en pausa por mantenimiento; lo que registras
   se queda en el teléfono.
 
-La política completa: [metri.info/es/privacidad](https://metri.info/es/privacidad).
+La política completa: [metrifitness.com/es/privacidad](https://metrifitness.com/es/privacidad).
 
 ## Compilar desde el código
 
@@ -200,7 +200,7 @@ bun start            # después: solo Metro
 bun run dev:seed     # opcional: tres meses de datos de prueba en la development build
 ```
 
-El modo local no necesita servidor. En desarrollo, las cuentas hablan con un metri.info corriendo
+El modo local no necesita servidor. En desarrollo, las cuentas hablan con un metrifitness.com corriendo
 en tu computadora (`http://10.0.2.2:3000` desde el emulador); usa `EXPO_PUBLIC_AUTH_URL` para
 apuntar a otro lado.
 
@@ -211,34 +211,34 @@ bun run verify       # formato, lint, tipos, pruebas unitarias y de componentes,
 bun run ci           # verify + escaneo de secretos + expo-doctor, igual que CI (pre-push)
 ```
 
-| Comando                    | Qué hace                                                                  |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `bun run test`             | Vitest: lógica pura y repos contra las migraciones reales en sql.js       |
-| `bun run test:ui`          | Jest y Testing Library: componentes                                       |
-| `bun run db:generate`      | Migraciones SQL después de editar `src/db/schema.ts`                      |
-| `bun scripts/sync-docs.ts` | Regenera las guías desde una copia de metri.info junto a este repositorio |
+| Comando                    | Qué hace                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `bun run test`             | Vitest: lógica pura y repos contra las migraciones reales en sql.js             |
+| `bun run test:ui`          | Jest y Testing Library: componentes                                             |
+| `bun run db:generate`      | Migraciones SQL después de editar `src/db/schema.ts`                            |
+| `bun scripts/sync-docs.ts` | Regenera las guías desde una copia de metrifitness.com junto a este repositorio |
 
 **Para contribuir.** Lee primero [`AGENTS.md`](./AGENTS.md): la estructura, los comandos y las
 reglas que sigue el código, para quien contribuye y para los agentes de código. Los commits siguen
 [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/), y release-please saca las
 versiones ([`CHANGELOG.md`](./CHANGELOG.md)).
 
-## metri y metri.info
+## metri y metrifitness.com
 
 metri son dos repositorios de código abierto:
 
-| Repositorio                                                     | Qué es                                                                                    |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [Ricwolf19/metri](https://github.com/Ricwolf19/metri) (este)    | La app de Android: Expo y React Native, sin conexión primero, SQLite en el teléfono       |
-| [Ricwolf19/metri.info](https://github.com/Ricwolf19/metri.info) | El sitio web: las guías, las calculadoras, las cuentas, la descarga y el servidor de sync |
+| Repositorio                                                   | Qué es                                                                                    |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Ricwolf19/metri](https://github.com/Ricwolf19/metri) (este)  | La app de Android: Expo y React Native, sin conexión primero, SQLite en el teléfono       |
+| [Ricwolf19/metri-web](https://github.com/Ricwolf19/metri-web) | El sitio web: las guías, las calculadoras, las cuentas, la descarga y el servidor de sync |
 
-- **Una cuenta para los dos.** La app inicia sesión contra metri.info; la contraseña nunca llega al
+- **Una cuenta para los dos.** La app inicia sesión contra metrifitness.com; la contraseña nunca llega al
   teléfono.
 - **Las guías se escriben una vez, en la web.** `bun scripts/sync-docs.ts` convierte las guías de
-  metri.info en la base de conocimiento de la app, y las calculadoras usan las fórmulas de la web
+  metrifitness.com en la base de conocimiento de la app, y las calculadoras usan las fórmulas de la web
   tal cual.
 - **El servidor de sincronización vive en el repo web**, con su protocolo en
-  [`docs/sync.md`](https://github.com/Ricwolf19/metri.info/blob/main/docs/sync.md).
+  [`docs/sync.md`](https://github.com/Ricwolf19/metri-web/blob/main/docs/sync.md).
 - **Las versiones van de aquí para allá.** Cada release etiquetado de este repo es un APK nuevo (un
   cambio nativo) o una actualización que la app instalada toma sola (el mismo runtime nativo); lo
   decide CI, y la página de descarga del sitio sirve siempre el APK más reciente.
@@ -246,12 +246,12 @@ metri son dos repositorios de código abierto:
 ## Comunidad y contacto
 
 - **Errores e ideas**: [issues de GitHub](https://github.com/Ricwolf19/metri/issues).
-- **Cualquier otra cosa**: la [página de contacto](https://metri.info/es/contacto).
-- **Por dónde empezar**: [tu ruta](https://metri.info/es/ruta), diez preguntas para un plan paso
+- **Cualquier otra cosa**: la [página de contacto](https://metrifitness.com/es/contacto).
+- **Por dónde empezar**: [tu ruta](https://metrifitness.com/es/ruta), diez preguntas para un plan paso
   a paso con tu fase y tu ritmo.
-- **Pon a prueba lo que sabes**: la [prueba de conocimientos](https://metri.info/es/test).
-- **Cómo funciona la app**: [Usar la app](https://metri.info/es/docs/app-guide) y las
-  [preguntas frecuentes](https://metri.info/es/docs/app-faq).
+- **Pon a prueba lo que sabes**: la [prueba de conocimientos](https://metrifitness.com/es/test).
+- **Cómo funciona la app**: [Usar la app](https://metrifitness.com/es/docs/app-guide) y las
+  [preguntas frecuentes](https://metrifitness.com/es/docs/app-faq).
 
 ## Créditos
 

@@ -17,14 +17,14 @@ type Copy = { title: string; body: string };
 
 export type WhatsNewItem = {
   id: string;
-  /** `app`: shipped in a release. `web`: new on metri.info, opened in the browser. */
+  /** `app`: shipped in a release. `web`: new on metrifitness.com, opened in the browser. */
   kind: 'app' | 'web';
   /** The release that shipped it ('1.27.0'); none for the web, or before the release is cut. */
   version?: string;
   /** 'YYYY-MM-DD'. */
   date: string;
   copy: Record<Locale, Copy>;
-  /** Where a tap leads: a screen of the app, or a page of metri.info in each language. */
+  /** Where a tap leads: a screen of the app, or a page of metrifitness.com in each language. */
   link?: { href: Href } | { url: Record<Locale, string> };
 };
 
@@ -118,11 +118,11 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
     date: '2026-12-02',
     copy: {
       en: {
-        title: 'The guides from metri.info',
+        title: 'The guides from metrifitness.com',
         body: "Guides & tools carries the same guides as the website, the app manual included, and every calculator now has the web's slider and a lb ↔ kg converter.",
       },
       es: {
-        title: 'Las guías de metri.info',
+        title: 'Las guías de metrifitness.com',
         body: 'Guías y herramientas trae las mismas guías que el sitio web, el manual de la app incluido, y cada calculadora tiene ahora el control deslizante de la web y un conversor de lb ↔ kg.',
       },
     },
@@ -134,11 +134,11 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
     date: '2026-12-01',
     copy: {
       en: {
-        title: 'Instant search on metri.info',
+        title: 'Instant search on metrifitness.com',
         body: 'Search every guide and tool from any page of the website, on your phone too.',
       },
       es: {
-        title: 'Búsqueda instantánea en metri.info',
+        title: 'Búsqueda instantánea en metrifitness.com',
         body: 'Busca cualquier guía o herramienta desde cualquier página del sitio, también en tu teléfono.',
       },
     },
@@ -200,11 +200,11 @@ export const WHATS_NEW: readonly WhatsNewItem[] = [
     date: '2026-11-17',
     copy: {
       en: {
-        title: 'The roadmap on metri.info',
+        title: 'The roadmap on metrifitness.com',
         body: 'Ten questions, then a phase to start from and the steps to take, in order. Retake it whenever you like; your result stays.',
       },
       es: {
-        title: 'La ruta en metri.info',
+        title: 'La ruta en metrifitness.com',
         body: 'Diez preguntas y luego una fase para empezar y los pasos a seguir, en orden. Repítela cuando quieras; tu resultado se guarda.',
       },
     },

@@ -13,7 +13,7 @@ import type { CalcConfig, CalcValues, NumberField, Scale } from './types';
  * for a weight lifted on the bar.
  *
  * Only the edges convert. A calculator holds its values in kg and cm, the
- * maths (metri.info's, 1:1) reads them as they are and every reader of a kept
+ * maths (metrifitness.com's, 1:1) reads them as they are and every reader of a kept
  * run expects them; a field writes its value in the lifter's unit and turns
  * what is typed back to metric.
  */

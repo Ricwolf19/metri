@@ -8,7 +8,7 @@ import { AuthRejectedError } from '@/features/auth/auth-errors';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
-// Sign-in, sign-up and the reset request against metri.info's rules: what the
+// Sign-in, sign-up and the reset request against metrifitness.com's rules: what the
 // form refuses before the request, and how each server answer reads. Nothing
 // reaches the network: the auth calls are mocked.
 jest.mock(

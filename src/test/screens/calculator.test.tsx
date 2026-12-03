@@ -88,7 +88,7 @@ describe('a calculator', () => {
     expect(screen.queryAllByText('24.7')).toHaveLength(0);
   });
 
-  // As on metri.info: a field says what its value is and where to find it.
+  // As on metrifitness.com: a field says what its value is and where to find it.
   it('links the calories to the calculator that finds them', async () => {
     await open('macros');
     expect(screen.getByText('Your daily maintenance calories (TDEE).')).toBeTruthy();

@@ -7,7 +7,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
 /**
- * metri.info's prefill notice: a dot and "Filled in from your profile and latest
+ * metrifitness.com's prefill notice: a dot and "Filled in from your profile and latest
  * logs. Edit anything below.", with its dismiss — plus the app's "Use defaults",
  * which puts the fields the facts filled back on the calculator's defaults. Sky
  * (`info`), the app's informational tone, where the web draws its brand dot: lime

@@ -9,7 +9,7 @@ import type { CalcId } from './types';
 /**
  * Merges the lifter's profile, their latest body logs and the calculations
  * they kept into `CalcFacts`. Pure, so the precedence is tested without a
- * database; `facts.repo.ts` reads the sources. Mirrors metri.info's
+ * database; `facts.repo.ts` reads the sources. Mirrors metrifitness.com's
  * `buildCalcFacts` with ONE deliberate difference, documented on it below.
  */
 

@@ -27,7 +27,7 @@ const Part = ({ heading, children }: { heading: string; children: React.ReactNod
 );
 
 /**
- * A section's manual as a half sheet, pulled up for the rest: metri.info's
+ * A section's manual as a half sheet, pulled up for the rest: metrifitness.com's
  * explainer dialog (what it shows, how it is worked out, how to read it) cut
  * for a phone, then what to do with it and the guide that goes deeper. Body
  * copy follows the OS font size; the reading is short bullets.

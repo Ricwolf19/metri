@@ -43,7 +43,7 @@ const WebLink = ({
 };
 
 /**
- * The knowledge base's ways out to what lives on metri.info: the knowledge
+ * The knowledge base's ways out to what lives on metrifitness.com: the knowledge
  * check (the in-app quiz was removed on 2026-10-20 — one place to keep the
  * questions current) and, since 2026-12-01, the roadmap (owner's call: the
  * plan a lifter starts from sits one tap from the guides it links). Both open

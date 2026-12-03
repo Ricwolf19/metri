@@ -147,8 +147,8 @@ describe('fallbacks', () => {
   });
 
   it('hands a non-path scheme to the OS unchanged', () => {
-    openContentLink('mailto:hola@metri.info', router, t);
-    expect(openURL).toHaveBeenCalledWith('mailto:hola@metri.info');
+    openContentLink('mailto:hola@metrifitness.com', router, t);
+    expect(openURL).toHaveBeenCalledWith('mailto:hola@metrifitness.com');
     expect(push).not.toHaveBeenCalled();
   });
 

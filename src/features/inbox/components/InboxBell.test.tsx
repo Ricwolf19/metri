@@ -101,13 +101,13 @@ describe('the inbox bell', () => {
     expect(bell().props.accessibilityLabel).toBe('Inbox, 2 unread');
   });
 
-  it("opens metri.info's page in the browser, the inbox still there", async () => {
+  it("opens metrifitness.com's page in the browser, the inbox still there", async () => {
     await renderWithProviders(<InboxBell />);
     await openInbox();
     await fireEvent.press(
       screen.getByRole('button', { name: /^Unread\. News · .*Find your next step/ }),
     );
-    expect(mockOpenExternal).toHaveBeenCalledWith('https://metri.info/roadmap');
+    expect(mockOpenExternal).toHaveBeenCalledWith('https://metrifitness.com/roadmap');
     expect(screen.getByRole('header', { name: 'Inbox' })).toBeTruthy();
   });
 

@@ -19,7 +19,7 @@ const SYNC = SYNC_PAUSED
 
 /**
  * Lo que solo trae la app, escrito a mano: la guía de sus iconos y señales. El
- * resto, el manual de la app incluido, se genera desde metri.info
+ * resto, el manual de la app incluido, se genera desde metrifitness.com
  * (`scripts/sync-docs.ts`). Mismos ids y orden que `en/app-only.ts`.
  */
 export const appOnly: DocSection[] = [
@@ -90,7 +90,7 @@ Relacionado: [Usar la app: módulos y consejos](/docs/app-guide),
 ];
 
 /**
- * Terms the app's guides and screens use that metri.info's glossary does not
+ * Terms the app's guides and screens use that metrifitness.com's glossary does not
  * define (a term both define takes the web's words). `glossaryDoc` sorts them
  * in among the web's.
  */

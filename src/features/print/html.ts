@@ -1,7 +1,7 @@
 import { PRINT } from './palette';
 
 /**
- * The printed document's building blocks — the same structure as metri.info's
+ * The printed document's building blocks — the same structure as metrifitness.com's
  * body page in print (header with an eyebrow, title and subtitle, a "printed
  * on" mono line, stat tiles, then sections of title + hint that never split
  * across a page). Pure string builders: every user-supplied string goes
