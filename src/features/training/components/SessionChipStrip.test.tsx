@@ -10,6 +10,35 @@ import { renderWithProviders } from '@/test/render';
 import { SessionChipStrip, type SessionChip } from './SessionChipStrip';
 
 jest.mock('@/lib/haptics', () => ({ haptic: jest.fn() }));
+const mockAnnounce = jest.fn();
+jest.mock('@/lib/announce', () => ({ announce: (m: string) => mockAnnounce(m) }));
+// The drag itself — lift, follow, the phantom slot, the drop — runs on the UI
+// thread inside the library, out of Jest's reach (reanimated's mock has no
+// animated ref to hand it). Here the list is the FlatList it wraps, so what is
+// tested is the strip's own part: names, focus, the screen reader's moves and
+// the order it shows.
+jest.mock('react-native-reorderable-list', () => {
+  const { createElement } = jest.requireActual<typeof import('react')>('react');
+  const { FlatList } = jest.requireActual<typeof import('react-native')>('react-native');
+  const List = ({
+    renderDropIndicator: _slot,
+    onReorder: _reorder,
+    onDragStart: _start,
+    onIndexChange: _step,
+    onDragEnd: _end,
+    cellAnimations: _cell,
+    shouldUpdateActiveItem: _active,
+    autoscrollThreshold: _auto,
+    onScroll: _scroll,
+    ...rest
+  }: Record<string, unknown>) => createElement(FlatList, rest as never);
+  return {
+    __esModule: true,
+    default: List,
+    useReorderableDrag: () => () => undefined,
+    useIsActive: () => false,
+  };
+});
 
 const chip = (slotId: string, label: string, shortLabel: string): SessionChip => ({
   slotId,
@@ -24,16 +53,27 @@ const CHIPS = [
   chip('b', '2. Incline Dumbbell Press', '2. Incl. DB Press'),
 ];
 
-type StripProps = { focused: string | null; lifted?: string | null; onPress?: () => void };
+type StripProps = {
+  focused: string | null;
+  active?: SessionChip[];
+  missed?: SessionChip[];
+  onPress?: () => void;
+  onReorder?: (ids: string[]) => void;
+};
 
-const Strip = ({ focused, lifted = null, onPress = jest.fn() }: StripProps) => (
+const Strip = ({
+  focused,
+  active = CHIPS,
+  missed = [],
+  onPress = jest.fn(),
+  onReorder = jest.fn(),
+}: StripProps) => (
   <SessionChipStrip
-    active={CHIPS}
-    missed={[]}
+    active={active}
+    missed={missed}
     focused={focused}
-    lifted={lifted}
     onPress={onPress}
-    onLongPress={jest.fn()}
+    onReorder={onReorder}
   />
 );
 
@@ -45,21 +85,34 @@ const Paging = () => {
       active={CHIPS}
       missed={[]}
       focused={focused}
-      lifted={null}
       onPress={setFocused}
-      onLongPress={jest.fn()}
+      onReorder={jest.fn()}
     />
   );
 };
 
-/** The strip's outer box: the scroll view's parent. */
+/** The strip's outer box: the nearest plain View around the scroll view. */
 const stripBox = () => {
   const [frame] = screen.container.queryAll((n) => n.type === 'RCTScrollView');
-  return StyleSheet.flatten(frame.parent?.props.style) ?? {};
+  let node = frame.parent;
+  while (node && node.type !== 'View') node = node.parent;
+  return StyleSheet.flatten(node?.props.style) ?? {};
 };
 
+/** The chips' spoken names, in the order the strip draws them. */
+const spokenOrder = () =>
+  screen.getAllByRole('button').map((b) => b.props.accessibilityLabel as string);
+
+const actionsOf = (name: string) =>
+  (
+    (screen.getByRole('button', { name }).props.accessibilityActions ?? []) as { name: string }[]
+  ).map((a) => a.name);
+
 describe('SessionChipStrip', () => {
-  beforeEach(() => settings.setLocale('en'));
+  beforeEach(() => {
+    settings.setLocale('en');
+    mockAnnounce.mockClear();
+  });
 
   it('spells out the chip in view on a tap and shortens it on the next', async () => {
     const onPress = jest.fn();
@@ -108,15 +161,6 @@ describe('SessionChipStrip', () => {
     expect(screen.getByText('1. BB Bench')).toBeOnTheScreen();
   });
 
-  it('keeps names short while a chip is lifted for reordering', async () => {
-    const onPress = jest.fn();
-    await renderWithProviders(<Strip focused="a" lifted="b" onPress={onPress} />);
-    await fireEvent.press(screen.getByText('1. BB Bench'));
-    expect(screen.queryByText('1. Barbell Bench Press')).toBeNull();
-    // The screen still hears the tap: it puts the lifted chip down.
-    expect(onPress).toHaveBeenCalledWith('a');
-  });
-
   it('always gives screen readers the full name', async () => {
     await renderWithProviders(<Strip focused="a" />);
     expect(screen.getByRole('button', { name: '1. Barbell Bench Press' })).toBeOnTheScreen();
@@ -130,8 +174,75 @@ describe('SessionChipStrip', () => {
     expect(stripBox()).toEqual({ marginHorizontal: -SCREEN_GUTTER });
   });
 
-  it('stays in its own box while a chip is lifted: Prev and Next sit beside it', async () => {
-    await renderWithProviders(<Strip focused="a" lifted="b" />);
-    expect(stripBox()).toEqual({});
+  // The hold → arrows → "tap to place" flow is gone (owner's call, 2026-12-03):
+  // a drag cannot be done with a screen reader, so each chip still in play
+  // carries the moves as named actions.
+  describe('screen reader moves', () => {
+    const THREE = [...CHIPS, chip('c', '3. Cable Fly', '3. Cable Fly')];
+
+    it('offers only the moves a chip can make', async () => {
+      await renderWithProviders(<Strip focused="a" active={THREE} />);
+      expect(actionsOf('1. Barbell Bench Press')).toEqual(['moveLater']);
+      expect(actionsOf('2. Incline Dumbbell Press')).toEqual(['moveEarlier', 'moveLater']);
+      expect(actionsOf('3. Cable Fly')).toEqual(['moveEarlier']);
+    });
+
+    it('never offers a move to a missed exercise', async () => {
+      const missed = [{ ...chip('m', '4. Dips', '4. Dips'), state: 'missed' as const }];
+      await renderWithProviders(<Strip focused="a" active={THREE} missed={missed} />);
+      expect(actionsOf('4. Dips, missed')).toEqual([]);
+    });
+
+    it('moves a chip one place, hands the new order over and says where it landed', async () => {
+      const onReorder = jest.fn();
+      await renderWithProviders(<Strip focused="a" active={THREE} onReorder={onReorder} />);
+
+      await fireEvent(
+        screen.getByRole('button', { name: '2. Incline Dumbbell Press' }),
+        'accessibilityAction',
+        { nativeEvent: { actionName: 'moveEarlier' } },
+      );
+      expect(onReorder).toHaveBeenCalledWith(['b', 'a', 'c']);
+      expect(mockAnnounce).toHaveBeenCalledWith('Exercise 1 of 3');
+
+      await fireEvent(
+        screen.getByRole('button', { name: '1. Barbell Bench Press' }),
+        'accessibilityAction',
+        { nativeEvent: { actionName: 'moveLater' } },
+      );
+      // Read on the order as dropped, before the screen's live order caught up.
+      expect(onReorder).toHaveBeenLastCalledWith(['b', 'c', 'a']);
+    });
+
+    // Between the drop and the live query's answer the chip used to jump back to
+    // its old place for a frame.
+    it('shows the dropped order until the live order catches up, then follows it', async () => {
+      const { rerender } = await renderWithProviders(<Strip focused="a" active={THREE} />);
+      await fireEvent(screen.getByRole('button', { name: '3. Cable Fly' }), 'accessibilityAction', {
+        nativeEvent: { actionName: 'moveEarlier' },
+      });
+      expect(spokenOrder()).toEqual([
+        '1. Barbell Bench Press',
+        '3. Cable Fly',
+        '2. Incline Dumbbell Press',
+      ]);
+
+      // The live order arrives as dropped…
+      const [a, b, c] = THREE;
+      await rerender(<Strip focused="a" active={[a, c, b]} />);
+      expect(spokenOrder()).toEqual([
+        '1. Barbell Bench Press',
+        '3. Cable Fly',
+        '2. Incline Dumbbell Press',
+      ]);
+
+      // …and any later change of it wins.
+      await rerender(<Strip focused="a" active={[c, a, b]} />);
+      expect(spokenOrder()).toEqual([
+        '3. Cable Fly',
+        '1. Barbell Bench Press',
+        '2. Incline Dumbbell Press',
+      ]);
+    });
   });
 });

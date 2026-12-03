@@ -1,18 +1,41 @@
-import { useState } from 'react';
-import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
-
+import { useEffect, useRef, useState } from 'react';
 import {
-  CheckIcon,
-  DragHandleIcon,
-  EditIcon,
-  MinusIcon,
-  PlusIcon,
-  XIcon,
-} from '@/components/icons';
-import { SCREEN_GUTTER, ScrollRow } from '@/components/ui';
+  Pressable,
+  Text,
+  View,
+  type AccessibilityActionEvent,
+  type FlatList,
+  type LayoutChangeEvent,
+} from 'react-native';
+import {
+  useAnimatedScrollHandler,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
+import ReorderableList, {
+  useIsActive,
+  useReorderableDrag,
+  type ReorderableListCellAnimations,
+} from 'react-native-reorderable-list';
+
+import { CheckIcon, EditIcon, MinusIcon, PlusIcon, XIcon } from '@/components/icons';
+import { SCREEN_GUTTER } from '@/components/ui';
+import { edgeRoom } from '@/components/ui/edge-fade';
+import { EdgeFade } from '@/components/ui/EdgeFade';
+import { onReorderDrop, onReorderLift, onReorderStep } from '@/components/ui/reorder-haptics';
+import {
+  centredOffset,
+  dropPending,
+  itemCentre,
+  moveItem,
+  shownOrder,
+  stepTargets,
+  type PendingDrop,
+} from '@/components/ui/reorder-math';
+import { ReorderSlot } from '@/components/ui/ReorderSlot';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { useT, type TranslationKey } from '@/i18n';
-import { haptic } from '@/lib/haptics';
+import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
 import type { SlotState } from '../session-order';
@@ -34,12 +57,14 @@ type Props = {
   missed: SessionChip[];
   /** The page in view: a dotted border around the chip, the fill still says its state. */
   focused: string | null;
-  /** The chip a hold picked up (dashed outline + grip) until the strip is tapped. */
-  lifted: string | null;
-  /** Every chip tap, name toggle or not: the screen pages there, or puts a lifted chip down. */
+  /** Every chip tap, name toggle or not: the screen pages there. */
   onPress: (slotId: string) => void;
-  /** Only exercises still in play can be lifted: a missed one has no place to move to. */
-  onLongPress: (slotId: string) => void;
+  /**
+   * The exercises still in play in a new order — a chip dragged to a new
+   * place, or moved one place by a screen reader. Only those move: a missed
+   * one has no place to move to.
+   */
+  onReorder: (activeIds: string[]) => void;
   /** The phantom chip after the last exercise: add one to today's session. */
   onAdd?: () => void;
 };
@@ -88,12 +113,120 @@ const GLYPH: Record<Exclude<SlotState, 'untouched'>, { disc: string; Icon: typeo
  * The focus border is 1 dp wider: the padding gives it back, so the strip
  * never shifts. The plain box's `px-4 py-2` is 14 / 7 dp (NativeWind's rem is
  * 14 here, not 16), so the focused one pads 13 / 6. Both boxes are at least
- * 44 dp tall (a thumb mid-set).
+ * 44 dp tall (a thumb mid-set). A lifted chip keeps the plain box, so it never
+ * changes size under the finger.
  */
 const FOCUS_BOX = 'min-h-11 border-2 border-dotted px-[13px] py-[6px]';
 const PLAIN_BOX = 'min-h-11 border px-4 py-2';
 
+/** Slack before an edge counts as reached (`ScrollRow`'s): a few pixels are not worth a fade. */
+const EDGE = 12;
+
+/** The lifted chip stays opaque (the library fades it to 0.75): the slot under it must not show through. */
+const LIFT: ReorderableListCellAnimations = { opacity: 1 };
+
+/** The row starts and ends at the screen's edge, through its padding: spacers, never content padding (the slot is laid out at the content's corner). */
+const EDGE_SPACER = { width: SCREEN_GUTTER };
+
 type Box = { x: number; width: number };
+
+type ChipProps = {
+  item: SessionChip;
+  focused: boolean;
+  expanded: boolean;
+  onPress: () => void;
+  /** Lifted by a hold: lime border on a solid backdrop, following the finger. */
+  lifted?: boolean;
+  onLongPress?: () => void;
+  /** A chip still in play: the screen reader's one-place moves, earlier and later. */
+  moves?: { earlier: number | null; later: number | null; to: (index: number) => void };
+  onLayout?: (e: LayoutChangeEvent) => void;
+};
+
+const Chip = ({
+  item,
+  focused,
+  expanded,
+  onPress,
+  lifted = false,
+  onLongPress,
+  moves,
+  onLayout,
+}: ChipProps) => {
+  const t = useT();
+  const { brandContrast, muted } = useTheme();
+  const tone = TONE[item.state];
+  const stateLabel =
+    item.state === 'untouched' ? '' : t(`training.chipState.${item.state}` as TranslationKey);
+  const glyph = item.state === 'untouched' ? null : GLYPH[item.state];
+  const actions = moves
+    ? [
+        ...(moves.earlier != null
+          ? [{ name: 'moveEarlier', label: t('training.moveEarlier') }]
+          : []),
+        ...(moves.later != null ? [{ name: 'moveLater', label: t('training.moveLater') }] : []),
+      ]
+    : undefined;
+  const onAccessibilityAction = (e: AccessibilityActionEvent) => {
+    const name = e.nativeEvent.actionName;
+    if (name === 'moveEarlier' && moves?.earlier != null) moves.to(moves.earlier);
+    if (name === 'moveLater' && moves?.later != null) moves.to(moves.later);
+  };
+  return (
+    // A done or partly done chip's fill is see-through: lifted over its
+    // neighbours it gets the screen's ink behind it. Only the colour changes,
+    // so the chip under the finger is never re-mounted mid-drag — and the view
+    // never collapses: a fill appearing on a flattened view re-hosts its
+    // children, the shape that crashed Android's mount layer (root AGENTS.md).
+    <View collapsable={false} className={['rounded-full', lifted ? 'bg-ink-900' : ''].join(' ')}>
+      <Pressable
+        onPress={onPress}
+        onLongPress={onLongPress}
+        onLayout={onLayout}
+        accessibilityRole="button"
+        accessibilityLabel={[item.label, stateLabel].filter(Boolean).join(', ')}
+        accessibilityHint={moves ? t('training.reorder') : undefined}
+        accessibilityState={{ selected: focused }}
+        // A screen reader cannot drag: the moves are named actions on the chip.
+        accessibilityActions={actions}
+        onAccessibilityAction={moves ? onAccessibilityAction : undefined}
+        className={[
+          'shrink-0 flex-row items-center gap-1.5 rounded-full',
+          tone.fill,
+          lifted
+            ? `${PLAIN_BOX} border-brand`
+            : focused
+              ? `${FOCUS_BOX} ${tone.focus}`
+              : `${PLAIN_BOX} ${tone.border}`,
+        ].join(' ')}
+      >
+        {glyph ? (
+          <View className={`h-4 w-4 items-center justify-center rounded-full ${glyph.disc}`}>
+            <glyph.Icon color={brandContrast} size={11} strokeWidth={3} />
+          </View>
+        ) : null}
+        <Text
+          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+          className={[
+            'text-sm',
+            focused ? 'font-sans-bold' : 'font-sans-semibold',
+            item.state === 'untouched' && focused ? 'text-ink-50' : tone.text,
+          ].join(' ')}
+        >
+          {expanded ? item.label : item.shortLabel}
+        </Text>
+        {item.hasNote ? <EditIcon color={muted} size={11} /> : null}
+      </Pressable>
+    </View>
+  );
+};
+
+/** A chip still in play, inside the list's cell: a hold lifts it into the drag. */
+const InPlayChip = (props: Omit<ChipProps, 'lifted' | 'onLongPress'>) => {
+  const drag = useReorderableDrag();
+  const lifted = useIsActive();
+  return <Chip {...props} lifted={lifted} onLongPress={drag} />;
+};
 
 /**
  * The live session's navigation: one chip per exercise, coloured by where it
@@ -107,19 +240,19 @@ type Box = { x: number; width: number };
  * moving on — a tap, or the screen paging after a logged set — shortens it too, so
  * the full name never arrives in the same moment as the jump. Screen readers always
  * hear the full name. The strip's edges fade wherever more chips sit off screen.
+ *
+ * Reorder is a drag (owner's call, 2026-12-03; the hold → arrows → "tap to
+ * place" flow is gone): a hold lifts a chip still in play, it follows the
+ * finger, the others slide aside, a dashed phantom chip (`ReorderSlot`) holds
+ * the place it will land, the strip scrolls itself near its ends, and the drop
+ * hands the new order over. A screen reader moves a chip one place at a time
+ * through its named actions.
  */
-export const SessionChipStrip = ({
-  active,
-  missed,
-  focused,
-  lifted,
-  onPress,
-  onLongPress,
-  onAdd,
-}: Props) => {
+export const SessionChipStrip = ({ active, missed, focused, onPress, onReorder, onAdd }: Props) => {
   const t = useT();
-  const { brand, brandContrast, muted } = useTheme();
-  const [boxes, setBoxes] = useState<ReadonlyMap<string, Box>>(new Map());
+  const { brand } = useTheme();
+  const reduced = useReducedMotion();
+  const list = useRef<FlatList<SessionChip>>(null);
   // ONE chip spelled out at a time, and only the one in view: the strip stays a
   // strip of short names. A focus that moves drops it — derived during render
   // (the "adjust state on prop change" shape), never an effect, so the new
@@ -130,98 +263,98 @@ export const SessionChipStrip = ({
     setSeenFocus(focused);
     setExpanded(null);
   }
-  const place = (slotId: string) => (e: LayoutChangeEvent) => {
+
+  // A drop shows its order until the screen's live order catches up with it.
+  const sourceIds = active.map((c) => c.slotId);
+  const [pending, setPending] = useState<PendingDrop | null>(null);
+  if (pending && !dropPending(sourceIds, pending)) setPending(null);
+  const byId = new Map(active.map((c) => [c.slotId, c]));
+  const shown = shownOrder(sourceIds, pending).flatMap((id) => byId.get(id) ?? []);
+  const shownIds = shown.map((c) => c.slotId);
+  const reorder = (from: number, to: number) => {
+    const next = moveItem(shownIds, from, to);
+    setPending({ before: sourceIds, after: next });
+    onReorder(next);
+  };
+
+  // Geometry, to keep the chip in view centred and the edges faded: each chip
+  // in play by its cell's width (cells sit one after another), the missed ones
+  // by their place in the tail row after them.
+  const [widths, setWidths] = useState<ReadonlyMap<string, number>>(new Map());
+  const [tail, setTail] = useState<ReadonlyMap<string, Box>>(new Map());
+  const [frame, setFrame] = useState(0);
+  const [content, setContent] = useState(0);
+  const measureCell = (slotId: string) => (e: LayoutChangeEvent) => {
+    const { width } = e.nativeEvent.layout;
+    setWidths((prev) => (prev.get(slotId) === width ? prev : new Map(prev).set(slotId, width)));
+  };
+  const measureTail = (slotId: string) => (e: LayoutChangeEvent) => {
     const { x, width } = e.nativeEvent.layout;
-    setBoxes((prev) => {
+    setTail((prev) => {
       const seen = prev.get(slotId);
       if (seen && seen.x === x && seen.width === width) return prev;
       return new Map(prev).set(slotId, { x, width });
     });
   };
-  const box = focused ? boxes.get(focused) : undefined;
+  const shownWidths = shown.map((c) => widths.get(c.slotId));
+  const focusIndex = focused ? shownIds.indexOf(focused) : -1;
+  const tailBox = focused ? tail.get(focused) : undefined;
+  const tailStart = SCREEN_GUTTER + shownWidths.reduce<number>((sum, w) => sum + (w ?? 0), 0);
+  const focusX =
+    focusIndex >= 0
+      ? itemCentre(SCREEN_GUTTER, shownWidths, focusIndex)
+      : tailBox
+        ? tailStart + tailBox.x + tailBox.width / 2
+        : undefined;
 
-  const chip = (item: SessionChip, canLift: boolean) => {
-    const tone = TONE[item.state];
-    const isFocused = item.slotId === focused;
-    const isLifted = item.slotId === lifted;
-    const stateLabel =
-      item.state === 'untouched' ? '' : t(`training.chipState.${item.state}` as TranslationKey);
-    const glyph = item.state === 'untouched' ? null : GLYPH[item.state];
-    return (
-      <Pressable
-        key={item.slotId}
-        onPress={() => {
-          // A tap while a chip is lifted only puts it down; one on another chip
-          // only focuses it. The name answers a tap on the chip already in view.
-          if (lifted) haptic('tick');
-          else if (isFocused) setExpanded((open) => (open === item.slotId ? null : item.slotId));
-          onPress(item.slotId);
-        }}
-        onLongPress={
-          canLift
-            ? () => {
-                haptic('lift');
-                onLongPress(item.slotId);
-              }
-            : undefined
-        }
-        onLayout={place(item.slotId)}
-        accessibilityRole="button"
-        accessibilityLabel={[item.label, stateLabel].filter(Boolean).join(', ')}
-        accessibilityHint={canLift ? t('training.reorder') : undefined}
-        accessibilityState={{ selected: isFocused }}
-        // A screen reader cannot hold: lifting is offered as a named action.
-        accessibilityActions={
-          canLift ? [{ name: 'longpress', label: t('training.moveAction') }] : undefined
-        }
-        onAccessibilityAction={
-          canLift
-            ? (e) => {
-                if (e.nativeEvent.actionName === 'longpress') onLongPress(item.slotId);
-              }
-            : undefined
-        }
-        className={[
-          'shrink-0 flex-row items-center gap-1.5 rounded-full',
-          tone.fill,
-          isLifted
-            ? `${PLAIN_BOX} border-dashed border-brand`
-            : isFocused
-              ? `${FOCUS_BOX} ${tone.focus}`
-              : `${PLAIN_BOX} ${tone.border}`,
-        ].join(' ')}
-      >
-        {isLifted ? (
-          <View className="-ml-1">
-            <DragHandleIcon color={brand} size={14} />
-          </View>
-        ) : null}
-        {glyph ? (
-          <View className={`h-4 w-4 items-center justify-center rounded-full ${glyph.disc}`}>
-            <glyph.Icon color={brandContrast} size={11} strokeWidth={3} />
-          </View>
-        ) : null}
-        <Text
-          maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-          className={[
-            'text-sm',
-            isFocused ? 'font-sans-bold' : 'font-sans-semibold',
-            item.state === 'untouched' && isFocused ? 'text-ink-50' : tone.text,
-          ].join(' ')}
-        >
-          {expanded === item.slotId ? item.label : item.shortLabel}
-        </Text>
-        {item.hasNote ? <EditIcon color={muted} size={11} /> : null}
-      </Pressable>
-    );
+  // The chip in view stays centred as the focus moves or the strip's sizes
+  // change — never because a drop moved it: the strip stays where the lifter
+  // let go. The latest centre rides in a ref, read when one of those changes.
+  const followX = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    followX.current = focusX;
+  });
+  useEffect(() => {
+    const x = followX.current;
+    if (x == null || !frame || !content) return;
+    list.current?.scrollToOffset({ offset: centredOffset(x, frame, content), animated: !reduced });
+  }, [focused, frame, content, widths, tail, reduced]);
+
+  // The fades follow what each end still hides, on the UI thread where the
+  // list scrolls (`EdgeFade` with shared room, as `ScrollArea` keeps it):
+  // nothing re-renders as the strip scrolls. A size change with no scroll
+  // (a chip spelled out, a chip added) re-reads it from the last offset.
+  const scrolled = useSharedValue(0);
+  const roomStart = useSharedValue(0);
+  const roomEnd = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      scrolled.value = e.contentOffset.x;
+      const room = edgeRoom(
+        e.layoutMeasurement.width,
+        e.contentSize.width,
+        e.contentOffset.x,
+        EDGE,
+      );
+      if (roomStart.value !== room.start) roomStart.value = room.start;
+      if (roomEnd.value !== room.end) roomEnd.value = room.end;
+    },
+  });
+  useEffect(() => {
+    const room = edgeRoom(frame, content, scrolled.value, EDGE);
+    roomStart.value = room.start;
+    roomEnd.value = room.end;
+  }, [frame, content, scrolled, roomStart, roomEnd]);
+
+  const tap = (slotId: string) => () => {
+    // A tap on another chip only focuses it; the name answers a tap on the chip already in view.
+    if (slotId === focused) setExpanded((open) => (open === slotId ? null : slotId));
+    onPress(slotId);
   };
+  const total = active.length + missed.length;
 
-  return (
-    // Across the session screen's px-5 content, edge to edge — except while a
-    // chip is lifted: the screen puts Prev/Next beside the strip then, and a
-    // strip reaching past its own box would run under them.
-    <ScrollRow focusX={box ? box.x + box.width / 2 : undefined} bleed={lifted ? 0 : SCREEN_GUTTER}>
-      {active.map((item) => chip(item, true))}
+  const tailRow = (
+    <View className="flex-row items-center gap-2" style={{ paddingRight: SCREEN_GUTTER }}>
       {onAdd ? (
         <Pressable
           onPress={onAdd}
@@ -245,7 +378,79 @@ export const SessionChipStrip = ({
           className="mx-1 h-6 w-px shrink-0 bg-ink-500"
         />
       ) : null}
-      {missed.map((item) => chip(item, false))}
-    </ScrollRow>
+      {missed.map((item) => (
+        <Chip
+          key={item.slotId}
+          item={item}
+          focused={item.slotId === focused}
+          expanded={expanded === item.slotId}
+          onPress={tap(item.slotId)}
+          onLayout={measureTail(item.slotId)}
+        />
+      ))}
+    </View>
+  );
+
+  return (
+    // Across the session screen's px-5 content, edge to edge: the frame, and
+    // so the clip and the fades, reach the screen's edges.
+    <View style={{ marginHorizontal: -SCREEN_GUTTER }}>
+      <ReorderableList
+        ref={list}
+        horizontal
+        data={shown}
+        keyExtractor={(c) => c.slotId}
+        renderItem={({ item, index }) => {
+          const { earlier, later } = stepTargets(index, shown.length);
+          return (
+            <View className="pr-2" onLayout={measureCell(item.slotId)}>
+              <InPlayChip
+                item={item}
+                focused={item.slotId === focused}
+                expanded={expanded === item.slotId}
+                onPress={tap(item.slotId)}
+                moves={{
+                  earlier,
+                  later,
+                  to: (to) => {
+                    reorder(index, to);
+                    // The chip moves out from under the reader's focus: say where it landed.
+                    announce(t('training.exerciseOf', { n: to + 1, total }));
+                  },
+                }}
+              />
+            </View>
+          );
+        }}
+        renderDropIndicator={() => (
+          <View className="flex-1 pr-2">
+            <ReorderSlot shape="pill" />
+          </View>
+        )}
+        onReorder={({ from, to }) => reorder(from, to)}
+        onDragStart={onReorderLift}
+        onIndexChange={onReorderStep}
+        onDragEnd={onReorderDrop}
+        cellAnimations={LIFT}
+        // The lifted chip draws its lime border from `useIsActive`.
+        shouldUpdateActiveItem
+        autoscrollThreshold={0.15}
+        ListHeaderComponent={<View style={EDGE_SPACER} />}
+        ListFooterComponent={tailRow}
+        onScroll={onScroll}
+        onLayout={(e) => setFrame(e.nativeEvent.layout.width)}
+        onContentSizeChange={(w) => setContent(w)}
+        contentContainerStyle={{ alignItems: 'center' }}
+        showsHorizontalScrollIndicator={false}
+        // A chip takes the tap with the keyboard up: by default the row spent
+        // it on dismissing the keyboard, so a chip needed a second tap after typing reps.
+        keyboardShouldPersistTaps="handled"
+        // No stretch at the ends: while it relaxes, Android 12+ hands it the
+        // next touch, so a chip tapped right after a swipe hit the end was lost.
+        overScrollMode="never"
+      />
+      <EdgeFade edge="left" room={roomStart} />
+      <EdgeFade edge="right" room={roomEnd} />
+    </View>
   );
 };

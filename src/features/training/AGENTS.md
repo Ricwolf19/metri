@@ -453,8 +453,7 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   the docked unit (`RestTimer`, `SessionControlBar` with its effort pick `EffortChip`), the
   effort sheet, finish/abandon and the notification face): one exercise per page, `SessionChipStrip` as the navigation
   (its own component — `ChipRow` no longer carries session states), the strip scrolls (its
-  edges fade where chips sit off screen) and a tap opens an exercise; Prev/Next arrows flank it
-  only while a chip is lifted. A chip's FILL is its state (`slotState`, `session-order.ts`): brand = every set
+  edges fade where chips sit off screen) and a tap opens an exercise; no arrows flank it. A chip's FILL is its state (`slotState`, `session-order.ts`): brand = every set
   logged, amber = partly (a set logged and some left or skipped), red = missed (nothing logged,
   the exercise or all its sets skipped), gray = not begun; FOCUS is a dotted border around the chip, never a fill — a selected chip used to read as done. Missed exercises sit at the end behind a divider
   (`sessionOrder`, display only: the snapshot keeps their place, so a restore puts them back;

@@ -1,10 +1,10 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Pressable, Text, View } from 'react-native';
+import { AppState, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
-import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from '@/components/icons';
+import { CheckIcon, XIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   BlockingOverlay,
@@ -96,7 +96,6 @@ import { useSuggestionSetting } from '@/features/training/useSuggestionSetting';
 import { prefillSourceKey } from '@/features/training/variants';
 import { readFocusSlot, writeFocusSlot, type Effort } from '@/features/training/workout-drafts';
 import { useI18n, useT } from '@/i18n';
-import { announce } from '@/lib/announce';
 import { haptic } from '@/lib/haptics';
 import { playSound } from '@/lib/sounds';
 import type { Units } from '@/lib/storage';
@@ -174,11 +173,6 @@ const WorkoutSession = () => {
 
   const { units: unit, setUnits } = useEquipmentUnits();
   const { style } = useNumberFormat();
-  // The chip a hold picked up: arrows appear beside the strip to move it,
-  // until a tap on the strip puts it down.
-  const [lifted, setLifted] = useState<string | null>(null);
-  // The order when the chip was lifted, so putting it down knows whether anything moved.
-  const [liftOrder, setLiftOrder] = useState<string[] | null>(null);
   // The page in view, by slot: the strip's order is not the snapshot's (missed
   // exercises sit at the end) and a reorder must not move the page under the lifter.
   // A notification's `?slot=` wins; otherwise the page the lifter left open
@@ -678,34 +672,17 @@ const WorkoutSession = () => {
       ],
     });
   };
-  // Reorder without a modal: hold a chip to lift it, the arrows move it one
-  // place (persisted into the snapshot at once), a tap on the strip puts it down.
-  const liftedIndex = lifted ? active.findIndex((p) => p.slotId === lifted) : -1;
-  const moveLifted = (delta: number) => {
-    const to = liftedIndex + delta;
-    if (liftedIndex < 0 || !active[to]) return;
-    const ids = active.map((p) => p.slotId);
-    const [moving] = ids.splice(liftedIndex, 1);
-    ids.splice(to, 0, moving);
-    writeActiveOrder(ids);
-    haptic('tick');
-    // The chip moves out from under nothing a screen reader can see: say where it landed.
-    announce(t('training.exerciseOf', { n: to + 1, total: planned.length }));
-  };
-  const lift = (slotId: string) => {
-    setLifted(slotId);
-    setLiftOrder(planned.map((p) => p.slotId));
-    setPageSlot(slotId);
-    announce(t('training.reorderHint'));
-  };
-  // Putting a moved chip down asks whether the order is today's or the
-  // split's from now on; the snapshot already holds it either way.
-  const putDown = () => {
-    setLifted(null);
-    const order = planned.map((p) => p.slotId);
-    const moved = liftOrder != null && liftOrder.some((id, i) => id !== order[i]);
-    setLiftOrder(null);
-    if (!moved) return;
+  // Reorder by drag (owner's call, 2026-12-03): the strip lifts a chip on a
+  // hold and hands over the order it was dropped in (a screen reader's move
+  // too). The snapshot takes it at once; then one question, whether the order
+  // is today's or the split's from now on. The page stays where it was.
+  const reorderChips = (activeIds: string[]) => {
+    writeActiveOrder(activeIds);
+    const order = mergeOrder(
+      planned.map((p) => p.slotId),
+      new Set(missed.map((p) => p.slotId)),
+      activeIds,
+    );
     dialog.show({
       title: t('training.reorderScopeTitle'),
       message: t('training.reorderScopeBody'),
@@ -718,10 +695,6 @@ const WorkoutSession = () => {
         { label: t('training.reorderSessionOnly'), style: 'cancel' },
       ],
     });
-  };
-  const onChip = (slotId: string) => {
-    if (lifted) putDown();
-    setPageSlot(slotId);
   };
   // An exercise from the library joins today's session — for today, or kept
   // in the split from now on. It lands last among the exercises still in play.
@@ -754,46 +727,20 @@ const WorkoutSession = () => {
     hasNote: notedIds.has(p.exerciseId),
   });
 
-  // The strip is the navigation: it scrolls, and a tap opens an exercise.
-  // Arrows flank it only while a chip is lifted, to move that chip one place
-  // (44 dp, as tall as the chips); paging arrows beside it cost a line's width
+  // The strip is the navigation: it scrolls, a tap opens an exercise, and a
+  // hold drags one to a new place. Paging arrows beside it cost a line's width
   // for what a scroll and a tap already do.
-  const NAV_BTN = 'h-11 w-11 shrink-0 items-center justify-center rounded-field bg-ink-800';
-  const moveButton = (side: 'left' | 'right') => {
-    const disabled = side === 'left' ? liftedIndex <= 0 : liftedIndex >= active.length - 1;
-    return (
-      <Pressable
-        onPress={() => moveLifted(side === 'left' ? -1 : 1)}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityLabel={t(side === 'left' ? 'training.moveEarlier' : 'training.moveLater')}
-        accessibilityState={{ disabled }}
-        className={[NAV_BTN, disabled ? 'opacity-40' : ''].join(' ')}
-      >
-        {side === 'left' ? (
-          <ChevronLeftIcon color={muted} size={16} />
-        ) : (
-          <ChevronRightIcon color={muted} size={16} />
-        )}
-      </Pressable>
-    );
-  };
   const exerciseChips =
     planned.length > 0 ? (
-      <View className="mb-3 flex-row items-center gap-2">
-        {lifted ? moveButton('left') : null}
-        <View className="min-w-0 flex-1">
-          <SessionChipStrip
-            active={active.map(chipOf)}
-            missed={missed.map(chipOf)}
-            focused={current?.slotId ?? null}
-            lifted={lifted}
-            onPress={onChip}
-            onLongPress={lift}
-            onAdd={() => setAddOpen(true)}
-          />
-        </View>
-        {lifted ? moveButton('right') : null}
+      <View className="mb-3">
+        <SessionChipStrip
+          active={active.map(chipOf)}
+          missed={missed.map(chipOf)}
+          focused={current?.slotId ?? null}
+          onPress={setPageSlot}
+          onReorder={reorderChips}
+          onAdd={() => setAddOpen(true)}
+        />
       </View>
     ) : null;
 
@@ -859,8 +806,7 @@ const WorkoutSession = () => {
             </Text>
           </View>
         </View>
-        {/* Unit toggle (small, pinned here, never in the top bar) · position, or
-         * how to put a lifted exercise down while one is being moved. */}
+        {/* Unit toggle (small, pinned here, never in the top bar) · position. */}
         <View className="mt-2.5 flex-row items-center gap-3">
           <View className="w-20">
             <SegmentedControl
@@ -872,16 +818,9 @@ const WorkoutSession = () => {
           </View>
           <Text
             numberOfLines={2}
-            className={[
-              'min-w-0 flex-1 text-right font-mono-medium text-xs uppercase tracking-wider',
-              lifted ? 'text-brand' : 'text-ink-400',
-            ].join(' ')}
+            className="min-w-0 flex-1 text-right font-mono-medium text-xs uppercase tracking-wider text-ink-400"
           >
-            {lifted
-              ? t('training.reorderHint')
-              : planned.length
-                ? t('training.exerciseOf', { n: idx + 1, total: planned.length })
-                : ''}
+            {planned.length ? t('training.exerciseOf', { n: idx + 1, total: planned.length }) : ''}
           </Text>
         </View>
       </View>
