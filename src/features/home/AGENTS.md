@@ -14,7 +14,9 @@ Read with the root `AGENTS.md`.
   `targetKcal`, no red, and one button per `MEALS` entry into `/food/add` for that meal and
   today — a meal the diary gains appears by itself), **Your history** (a compact "Timeline ›"
   on its title line into `/timeline`, owner's call 2026-12-03, and `PhotosSection`, an ENTRY
-  only: a thumbnail on Home would read photos from behind the privacy lock) and **For you**, the
+  only: a thumbnail on Home would read photos from behind the privacy lock; one row, the
+  heading's lone companion, so it sits on the page with no card — `src/components/AGENTS.md`
+  "Containers") and **For you**, the
   carousel. The calendar moved to the top of Metrics (owner's call, 2026-12-03,
   `src/features/metrics/AGENTS.md`). An update waiting to install (`HomeUpdate`) stays above it
   all as a card, and is also offered ONCE as a popup when the app opens, never during a workout

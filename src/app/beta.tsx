@@ -36,7 +36,7 @@ const Step = ({ n, text }: { n: number; text: string }) => (
 const Beta = () => {
   const { t, locale } = useI18n();
   const router = useRouter();
-  const { brand } = useTheme();
+  const { brand, brandContrast } = useTheme();
 
   // The system browser, not an in-app one: the APK link is a file download.
 
@@ -57,7 +57,7 @@ const Beta = () => {
       {/* Which build am I on */}
       <Card className="items-center border-brand/30 bg-brand/10">
         <View className="h-14 w-14 items-center justify-center rounded-full bg-brand">
-          <FlaskIcon color="#08090d" size={26} />
+          <FlaskIcon color={brandContrast} size={26} />
         </View>
         <View className="mt-3 rounded-full border border-brand/40 px-2 py-0.5">
           <Text className="font-mono-medium text-xs uppercase tracking-wider text-brand">
@@ -91,7 +91,7 @@ const Beta = () => {
         <Step n={2} text={t('beta.installStep2')} />
         <Step n={3} text={t('beta.installStep3')} />
         <Step n={4} text={t('beta.installStep4')} />
-        <Text className={`border-t border-ink-600 pt-4 ${HINT_TEXT}`}>
+        <Text className={`border-t border-ink-700 pt-4 ${HINT_TEXT}`}>
           {t(SYNC_PAUSED ? 'beta.installNotePaused' : 'beta.installNote')}
         </Text>
       </Card>

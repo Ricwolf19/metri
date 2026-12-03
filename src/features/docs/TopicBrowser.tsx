@@ -12,6 +12,7 @@ import { PICKER_STOPS, ScrollArea, Sheet } from '@/components/ui';
 import { META_TEXT } from '@/components/ui/typography';
 import { CATEGORY_LABEL } from '@/features/explore/topics';
 import { useI18n, useT } from '@/i18n';
+import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTheme } from '@/theme/theme-context';
 import { PRESS_RIPPLE } from '@/theme/tokens';
 
@@ -51,6 +52,7 @@ export const TopicBrowser = ({ visible, onClose, currentId, onJump }: Props) => 
   const { locale } = useI18n();
   const router = useRouter();
   const { brand, muted } = useTheme();
+  const { num } = useNumberFormat();
   const read = useReadDocs();
   const docs = getDocs(locale);
   const groups = useMemo(() => docsByCategory(docs), [docs]);
@@ -96,7 +98,7 @@ export const TopicBrowser = ({ visible, onClose, currentId, onJump }: Props) => 
                 <Text className="flex-1 text-lg font-sans-semibold text-ink-50">
                   {t(CATEGORY_LABEL[category])}
                 </Text>
-                <Text className={`font-mono ${META_TEXT}`}>{guides.length}</Text>
+                <Text className={`font-mono ${META_TEXT}`}>{num(guides.length)}</Text>
                 <Chevron color={muted} size={18} />
               </Pressable>
               {open ? (

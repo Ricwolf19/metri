@@ -39,7 +39,9 @@ in `src/features/nutrition/AGENTS.md`.
 - **The rail's colours** (`TimelineEventRow`): sessions and programs neutral ink, the body's
   readings and the phases `info` sky (information, never a state), check-ins quiet ink, a food day
   in its meals' stripes (`nutrition/colors.ts`), and a RECORD the one lime — a filled disc with a
-  star, and its exercises listed with `recordReason` in a lime-tinted box. Every disc carries its
+  star, its card lime-edged, and its exercises listed with `recordReason` under a hairline, each
+  starred (owner's call, 2026-12-03: the lime-tinted box inside the card only took room — never a
+  box inside a box, `src/components/AGENTS.md` "Containers"). Every disc carries its
   glyph and every row its words: never colour alone. The chips (`ChipRow`: All, Training,
   Records, Body, Nutrition, Photos) only narrow what was read; a phase is both Body and Nutrition.
 - **A tap opens what exists**: a session its summary (read-only), a check-in its page (behind the

@@ -44,9 +44,11 @@ section relies on, are in `src/components/AGENTS.md`.
   banner's (`due.ts` + `useBodyDue`, `src/features/home/AGENTS.md`): readings only, never a
   photo (progress photos sit behind the privacy lock).
 - **Stat rows keep a gap** (owner's report, 2026-12-03: in Activity & sleep the three names and
-  numbers ran into each other, in English and Spanish): a row of `<Stat>` here is
-  `flex-row gap-3`, three at most, each name on one line that shrinks (the rule in
-  `src/components/AGENTS.md`).
+  numbers ran into each other, in English and Spanish): a row of `<Stat>` here is a
+  `<StatRow>`, three at most, each name on one line that shrinks (the rule in
+  `src/components/AGENTS.md`). Every section's heading sits `SectionLabel`'s own room (`mt-9`)
+  under the block before it, and a hairline inside a card is ink-700 — ink-800 is the card's
+  fill, so the trends' dividers never showed (2026-12-03).
 
 ## Health data
 

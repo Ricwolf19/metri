@@ -183,7 +183,7 @@ export const HeaderMenu = () => {
                   android_ripple={RIPPLE}
                   className={[
                     'flex-row items-center gap-3 px-4 py-3.5',
-                    i > 0 ? 'border-t border-ink-800' : '',
+                    i > 0 ? 'border-t border-ink-700' : '',
                   ].join(' ')}
                 >
                   <Icon color={GLYPH} size={18} />
@@ -202,7 +202,7 @@ export const HeaderMenu = () => {
                   }}
                   accessibilityRole="menuitem"
                   android_ripple={RIPPLE}
-                  className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3.5"
+                  className="flex-row items-center gap-3 border-t border-ink-700 px-4 py-3.5"
                 >
                   <LogOutIcon color={SIGN_OUT} size={18} />
                   <Text className="pr-6 text-base text-red-400">{t('profile.signOut')}</Text>

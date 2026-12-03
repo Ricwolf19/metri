@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen } from '@/components/ui';
+import { Button, Screen } from '@/components/ui';
 import { DocBody } from '@/features/docs/DocBody';
 import { docSections } from '@/features/docs/doc-sections';
 import { getLegal } from '@/features/legal/content';
@@ -25,10 +25,10 @@ const Legal = () => {
         />
       }
     >
-      {/* Long: it mounts after the push and shows in one piece, as a guide does (`DocBody`). */}
-      <Card>
-        <DocBody pieces={docSections(getLegal(locale))} />
-      </Card>
+      {/* Long: it mounts after the push and shows in one piece, as a guide does (`DocBody`).
+          One subject, so the page is its container: a card around it only took room, and put
+          its tables' cards inside a card (owner's call, 2026-12-03). */}
+      <DocBody pieces={docSections(getLegal(locale))} />
     </Screen>
   );
 };

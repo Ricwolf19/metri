@@ -156,15 +156,17 @@ const SessionBody = ({ event, fmt }: { event: SessionEvent; fmt: Fmt }) => {
       </Text>
       <Text className={`mt-0.5 ${META_TEXT}`}>{line}</Text>
       {event.records.length ? (
-        // A record's small highlight: lime, starred, with its reason in words (`recordReason`).
-        <View className="mt-2.5 gap-2 rounded-field border border-brand/25 bg-brand/10 px-3 py-2.5">
+        // The records, each starred with its reason in words (`recordReason`), under a hairline:
+        // the card is already lime-edged and its disc lime, so a tinted box inside it only took
+        // room (owner's call, 2026-12-03: never a box inside a box).
+        <View className="mt-3 gap-2 border-t border-ink-700 pt-3">
           {event.records.map((r) => (
             <View key={r.exerciseId} className="flex-row gap-2">
               <View className="pt-0.5">
                 <StarIcon size={14} color={brand} />
               </View>
               <View className="min-w-0 flex-1">
-                <Text className="text-sm font-sans-semibold text-ink-50">{r.name}</Text>
+                <Text className={ITEM_TITLE}>{r.name}</Text>
                 <Text className={HINT_TEXT}>{recordReason(r.record, gymUnits, t, style)}</Text>
               </View>
             </View>

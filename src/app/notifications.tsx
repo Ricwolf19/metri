@@ -143,7 +143,8 @@ const EventCard = ({ event }: { event: NotificationEvent }) => {
         value={cfg.enabled}
         onValueChange={(enabled) => update({ enabled })}
       />
-      {cfg.enabled ? <View className="mt-4 border-t border-ink-800 pt-4">{detail()}</View> : null}
+      {/* The hairline is ink-700: ink-800 is the card's own fill, so it never showed. */}
+      {cfg.enabled ? <View className="mt-4 border-t border-ink-700 pt-4">{detail()}</View> : null}
     </Card>
   );
 };
@@ -172,15 +173,15 @@ const Notifications = () => {
       contentClassName="px-5 pb-12"
       header={<TopBar showBack title={t('menu.notifications')} />}
     >
+      {/* One switch, its heading's lone companion: no card (the events below each keep
+          theirs — a switch and, once on, its own settings). */}
       <SectionLabel label={t('notifGroup.all')} className="mt-0" />
-      <Card>
-        <SwitchRow
-          title={t('profile.notificationsLabel')}
-          body={t('profile.notificationsHint')}
-          value={masterOn}
-          onValueChange={onMasterToggle}
-        />
-      </Card>
+      <SwitchRow
+        title={t('profile.notificationsLabel')}
+        body={t('profile.notificationsHint')}
+        value={masterOn}
+        onValueChange={onMasterToggle}
+      />
 
       {masterOn
         ? EVENT_GROUPS.map(({ group, labelKey, hintKey }) => {

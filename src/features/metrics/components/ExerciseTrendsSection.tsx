@@ -5,7 +5,13 @@ import { Text, View } from 'react-native';
 
 import { ChevronRightIcon } from '@/components/icons';
 import { Card, EmptyState, PressableScale, SectionLabel } from '@/components/ui';
-import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
+import {
+  BODY_TEXT,
+  HINT_TEXT,
+  ITEM_TITLE,
+  LABEL_TEXT,
+  META_TEXT,
+} from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { activeExercises, mostImproved } from '@/features/training/exercise-trend';
@@ -77,16 +83,17 @@ export const ExerciseTrendsSection = () => {
         className="mt-0"
       />
       {active.length ? (
-        <Card className="gap-0 py-1">
-          <Text className="py-3 text-sm text-ink-200">
+        // The hairlines are ink-700: ink-800 is the card's own fill, so they never showed.
+        <Card className="py-1">
+          <Text className={`py-3 ${BODY_TEXT}`}>
             {t('metrics.trendsActive', {
               exercises: active.length,
               sessions: active.reduce((n, a) => n + a.sessions, 0),
             })}
           </Text>
-          <View className="border-t border-ink-800 py-3">
+          <View className="border-t border-ink-700 py-3">
             <Text className={LABEL_TEXT}>{t('metrics.trendsImproved')}</Text>
-            <Text className="mt-0.5 text-xs text-ink-300">{t('metrics.trendsImprovedHint')}</Text>
+            <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('metrics.trendsImprovedHint')}</Text>
           </View>
           {improved.length ? (
             improved.map((r) => (
@@ -98,12 +105,12 @@ export const ExerciseTrendsSection = () => {
                     params: { id: r.exerciseId, view: 'history' },
                   })
                 }
-                className="flex-row items-center border-t border-ink-800 py-3"
+                className="flex-row items-center border-t border-ink-700 py-3"
               >
                 {/* The session count rides under the name: as a third column it
                     squeezed long (Spanish) names to a few letters. */}
                 <View className="min-w-0 flex-1 pr-2">
-                  <Text className="text-sm font-sans-medium text-ink-50" numberOfLines={2}>
+                  <Text className={ITEM_TITLE} numberOfLines={2}>
                     {nameOf(r.exerciseId)}
                   </Text>
                   <View className="mt-0.5 flex-row flex-wrap gap-x-2">
@@ -123,7 +130,7 @@ export const ExerciseTrendsSection = () => {
               </PressableScale>
             ))
           ) : (
-            <Text className="border-t border-ink-800 py-3 text-xs text-ink-300">
+            <Text className={`border-t border-ink-700 py-3 ${HINT_TEXT}`}>
               {t('metrics.trendsEmpty')}
             </Text>
           )}

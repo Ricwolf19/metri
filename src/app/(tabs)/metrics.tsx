@@ -22,11 +22,13 @@ const Metrics = () => {
   return (
     <TabScreen title={t('tab.metrics')} jump={METRICS_JUMPS}>
       {/* Every section mounts once the transition is over, a frame apart: the
-          calendar first, then the body map, the heaviest block on the tab. */}
+          calendar first, then the body map, the heaviest block on the tab. Each
+          heading sits `SectionLabel`'s own room (mt-9) under the block before it,
+          as the week's sets inside the body map's section already did. */}
       {METRICS_SECTIONS.map(({ id, Component }, i) => (
         <Deferred key={id} order={i}>
           <FadeInUp delay={Math.min(i * 50, 150)}>
-            <View className={i > 0 ? 'mt-7' : ''}>
+            <View className={i > 0 ? 'mt-9' : ''}>
               <Component />
             </View>
           </FadeInUp>

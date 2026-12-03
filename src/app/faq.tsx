@@ -48,23 +48,22 @@ const Faq = () => {
       }
     >
       {/* The sync line — while sync is paused for maintenance (`paused.ts`) it never
-          draws, so the card says why instead. */}
+          draws, so a line says why instead. */}
       <SectionLabel label={t('faq.syncTitle')} />
-      <Card className="gap-2.5">
-        {SYNC_PAUSED ? (
-          <SyncPausedNote textKey="sync.pausedLine" />
-        ) : (
-          <>
-            <Text className={BODY_TEXT}>{t('faq.syncBody')}</Text>
-            {SYNC_LEGEND.map(({ tone, key }) => (
-              <View key={key} className="flex-row items-center gap-2.5">
-                <SyncLineSwatch tone={tone} />
-                <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
-              </View>
-            ))}
-          </>
-        )}
-      </Card>
+      {SYNC_PAUSED ? (
+        // One line, the heading's lone companion: no card around it.
+        <SyncPausedNote textKey="sync.pausedLine" />
+      ) : (
+        <Card className="gap-2.5">
+          <Text className={BODY_TEXT}>{t('faq.syncBody')}</Text>
+          {SYNC_LEGEND.map(({ tone, key }) => (
+            <View key={key} className="flex-row items-center gap-2.5">
+              <SyncLineSwatch tone={tone} />
+              <Text className="min-w-0 flex-1 text-sm text-ink-300">{t(key)}</Text>
+            </View>
+          ))}
+        </Card>
+      )}
 
       {/* Plans */}
       <SectionLabel label={t('faq.plansTitle')} />
@@ -86,18 +85,16 @@ const Faq = () => {
         />
       </Card>
 
-      {/* Feedback */}
+      {/* Feedback: a sentence and its one button, the heading's lone companion — no card. */}
       <SectionLabel label={t('faq.feedbackTitle')} />
-      <Card>
-        <Text className={BODY_TEXT}>{t('faq.feedbackBody')}</Text>
-        <View className="mt-4">
-          <Button
-            label={t('faq.feedbackCta')}
-            variant="secondary"
-            onPress={() => openExternal(betaLinks.feedback)}
-          />
-        </View>
-      </Card>
+      <Text className={BODY_TEXT}>{t('faq.feedbackBody')}</Text>
+      <View className="mt-4">
+        <Button
+          label={t('faq.feedbackCta')}
+          variant="secondary"
+          onPress={() => openExternal(betaLinks.feedback)}
+        />
+      </View>
 
       {/* Links */}
       <SectionLabel label={t('faq.linksTitle')} />

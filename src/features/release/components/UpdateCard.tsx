@@ -52,7 +52,8 @@ export const UpdateCard = ({ update, onDismiss, className }: Props) => {
           </View>
           {onDismiss ? (
             <Pressable
-              hitSlop={8}
+              // 18 dp glyph + 13 each side = the 44 dp floor (8 reached 34).
+              hitSlop={13}
               accessibilityRole="button"
               accessibilityLabel={t('release.dismiss')}
               onPress={onDismiss}

@@ -70,7 +70,7 @@ const MetricRow = ({ label, value }: { label: string; value: string }) => {
 const ProfileContent = () => {
   const { user, isPremium, isLocalOnly, tier, updateMyProfile, signOut } = useAuth();
   const { t, locale, setLocale } = useI18n();
-  const { brand } = useTheme();
+  const { brand, brandContrast } = useTheme();
   const update = useAppUpdate();
   const [releaseEmails, setReleaseEmails] = useState(() => settings.getReleaseEmails());
   const toast = useToast();
@@ -216,7 +216,7 @@ const ProfileContent = () => {
       <PressableScale onPress={() => router.push('/plan')} className="mt-7">
         <Card className="flex-row items-center border-brand/30 bg-brand/10">
           <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-brand">
-            <StarIcon color="#08090d" size={20} />
+            <StarIcon color={brandContrast} size={20} />
           </View>
           <View className="flex-1 pr-2">
             <Text className={CARD_TITLE}>
@@ -275,16 +275,15 @@ const ProfileContent = () => {
           Local users have no credentials anywhere, so the section hides. */}
       {isLocalOnly ? null : (
         <>
+          {/* A heading's lone companion — a sentence and its link — needs no card. */}
           <SectionLabel label={t('profile.security')} />
-          <Card>
-            <Text className={BODY_TEXT}>{t('profile.passwordWeb')}</Text>
-            <TextLink
-              label="metri.info"
-              size="base"
-              className="mt-3"
-              onPress={() => openExternal(WEB_URL)}
-            />
-          </Card>
+          <Text className={BODY_TEXT}>{t('profile.passwordWeb')}</Text>
+          <TextLink
+            label="metri.info"
+            size="base"
+            className="mt-3"
+            onPress={() => openExternal(WEB_URL)}
+          />
         </>
       )}
 
@@ -293,16 +292,14 @@ const ProfileContent = () => {
 
       {/* Feedback — ideas & bug reports straight to the team (beta lifeline). */}
       <SectionLabel label={t('faq.feedbackTitle')} />
-      <Card>
-        <Text className={BODY_TEXT}>{t('faq.feedbackBody')}</Text>
-        <View className="mt-4">
-          <Button
-            label={t('faq.feedbackCta')}
-            variant="secondary"
-            onPress={() => openExternal(betaLinks.feedback)}
-          />
-        </View>
-      </Card>
+      <Text className={BODY_TEXT}>{t('faq.feedbackBody')}</Text>
+      <View className="mt-4">
+        <Button
+          label={t('faq.feedbackCta')}
+          variant="secondary"
+          onPress={() => openExternal(betaLinks.feedback)}
+        />
+      </View>
 
       {/* Updates. The download page is a browser link, so local users get it
           too without touching the network; release emails are account-only. */}
@@ -316,7 +313,7 @@ const ProfileContent = () => {
           onPress={() => openExternal(downloadPageUrl(locale))}
         />
         {isLocalOnly ? null : (
-          <View className="mt-4 flex-row items-center gap-4 border-t border-ink-600 pt-4">
+          <View className="mt-4 flex-row items-center gap-4 border-t border-ink-700 pt-4">
             <View className="flex-1">
               <Text className="text-sm font-sans-medium text-ink-50">{t('release.emails')}</Text>
               <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
@@ -332,17 +329,15 @@ const ProfileContent = () => {
         )}
       </Card>
 
-      {/* Language */}
+      {/* Language. A lone control under its heading sits on the page: the
+          heading delimits it, a card around it only took room (owner's call,
+          2026-12-03), as do the time format, the workout switch and the formats. */}
       <SectionLabel label={t('profile.language')} />
-      <Card>
-        <SegmentedControl segments={localeSegments} value={locale} onChange={onLocaleChange} />
-      </Card>
+      <SegmentedControl segments={localeSegments} value={locale} onChange={onLocaleChange} />
 
       {/* Time format */}
       <SectionLabel label={t('profile.timeFormat')} />
-      <Card>
-        <SegmentedControl segments={clockSegments} value={clock} onChange={onClockChange} />
-      </Card>
+      <SegmentedControl segments={clockSegments} value={clock} onChange={onClockChange} />
 
       {/* Units, two of them: the app-wide one (body weight, goals, a calculator's
           body numbers) rides the account profile; the equipment one (sets, plates,
@@ -367,43 +362,37 @@ const ProfileContent = () => {
 
       {/* Workout: how the session's set rows open. A device setting, like the ± steps. */}
       <SectionLabel label={t('profile.workout')} />
-      <Card>
-        <View className="flex-row items-center gap-4">
-          <View className="flex-1">
-            <Text className="text-sm font-sans-medium text-ink-50">{t('profile.setPrefill')}</Text>
-            <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
-              {t('profile.setPrefillHint')}
-            </Text>
-          </View>
-          <Switch
-            value={setPrefill.enabled}
-            onValueChange={setPrefill.setEnabled}
-            accessibilityLabel={t('profile.setPrefill')}
-          />
+      <View className="flex-row items-center gap-4">
+        <View className="min-w-0 flex-1">
+          <Text className="text-sm font-sans-medium text-ink-50">{t('profile.setPrefill')}</Text>
+          <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
+            {t('profile.setPrefillHint')}
+          </Text>
         </View>
-      </Card>
+        <Switch
+          value={setPrefill.enabled}
+          onValueChange={setPrefill.setEnabled}
+          accessibilityLabel={t('profile.setPrefill')}
+        />
+      </View>
 
       {/* Date format */}
       <SectionLabel label={t('dateFormat.title')} />
-      <Card>
-        <Select
-          items={dateFormatItems}
-          value={dateFormat.format}
-          onChange={dateFormat.setFormat}
-          accessibilityLabel={t('dateFormat.title')}
-        />
-      </Card>
+      <Select
+        items={dateFormatItems}
+        value={dateFormat.format}
+        onChange={dateFormat.setFormat}
+        accessibilityLabel={t('dateFormat.title')}
+      />
 
       {/* Number format: how every number in the app reads ("23,000 lb"), a device setting too. */}
       <SectionLabel label={t('numberFormat.title')} />
-      <Card>
-        <Select
-          items={numberFormatItems}
-          value={numberFormat.format}
-          onChange={numberFormat.setFormat}
-          accessibilityLabel={t('numberFormat.title')}
-        />
-      </Card>
+      <Select
+        items={numberFormatItems}
+        value={numberFormat.format}
+        onChange={numberFormat.setFormat}
+        accessibilityLabel={t('numberFormat.title')}
+      />
 
       {/* Body metrics */}
       <SectionLabel label={t('profile.bodyMetrics')} />
@@ -464,8 +453,13 @@ const ProfileContent = () => {
         )}
       </View>
 
-      <View className="mt-6 flex-row items-center justify-center gap-3">
-        <Pressable onPress={() => router.push('/beta')} accessibilityRole="button">
+      {/* Each link is a 44 dp target (its slop of space rides in the row). */}
+      <View className="mt-3 flex-row items-center justify-center gap-3">
+        <Pressable
+          onPress={() => router.push('/beta')}
+          accessibilityRole="button"
+          className="min-h-11 min-w-11 items-center justify-center"
+        >
           <Text className="text-xs font-sans-semibold text-ink-400">{t('profile.beta')}</Text>
         </Pressable>
         <Text
@@ -475,7 +469,11 @@ const ProfileContent = () => {
         >
           ·
         </Text>
-        <Pressable onPress={() => router.push('/legal')} accessibilityRole="button">
+        <Pressable
+          onPress={() => router.push('/legal')}
+          accessibilityRole="button"
+          className="min-h-11 min-w-11 items-center justify-center"
+        >
           <Text className="text-xs font-sans-semibold text-ink-400">{t('legal.title')}</Text>
         </Pressable>
       </View>
