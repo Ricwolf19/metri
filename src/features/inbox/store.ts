@@ -4,13 +4,22 @@ import { parseJson, parseJsonArray } from '@/lib/safe-json';
 import { SettingKeys, storage } from '@/lib/storage';
 
 import {
+  deletedIds,
+  keepDeleted,
   keepIds,
+  newsMarkId,
   parseCache,
+  parseDeleted,
   serializeCache,
+  serializeDeleted,
   unreadCount,
+  withDeleted,
   withFirstDates,
   withIds,
   withoutIds,
+  withPurged,
+  withRestored,
+  type DeletedMark,
   type InboxCache,
 } from './state';
 import { startTaskId, type StartTask } from './start';
@@ -21,14 +30,17 @@ import { seedSeenNews, WHATS_NEW } from './whats-new';
  * The inbox on the device (MMKV, small and device-only: never synced or
  * exported — a reading aid, like the guides' read marks): the notes and first
  * steps worked out today and the marks the lifter left on them (a note's id or
- * a step's, `startTaskId`, in the same lists). One snapshot for every bell,
- * re-read only after a write.
+ * a step's, `startTaskId`, in the same lists; a piece of news is deleted as
+ * `newsMarkId`). One snapshot for every bell, re-read only after a write.
  */
 
 type Snapshot = {
   cache: InboxCache | null;
   read: ReadonlySet<string>;
-  dismissed: ReadonlySet<string>;
+  /** Oldest first, purged ones included (`DeletedMark`). */
+  deletedMarks: readonly DeletedMark[];
+  /** Every id deleted: what no section lists and the bell never counts. */
+  deleted: ReadonlySet<string>;
   /** What's new seen: until the lifter marks any, the seed (`seedSeenNews`). */
   seen: ReadonlySet<string>;
 };
@@ -47,11 +59,24 @@ const writeIds = (key: string, ids: readonly string[]) => storage.set(key, JSON.
 const seenIds = (): string[] =>
   storage.contains(SettingKeys.inboxNewsSeen) ? readIds(SettingKeys.inboxNewsSeen) : seedSeenNews();
 
+/**
+ * The deleted marks, under the key the dismissed ids used (`inbox.dismissed`):
+ * a list of bare ids an older build wrote reads as marks with no date.
+ */
+const readDeleted = (): DeletedMark[] =>
+  parseDeleted(parseJsonArray<unknown>(storage.getString(SettingKeys.inboxDismissed), []));
+
+const writeDeleted = (marks: readonly DeletedMark[]) =>
+  storage.set(SettingKeys.inboxDismissed, serializeDeleted(marks));
+
 const load = (): Snapshot => {
-  snapshot ??= {
+  if (snapshot) return snapshot;
+  const deletedMarks = readDeleted();
+  snapshot = {
     cache: parseCache(parseJson<unknown>(storage.getString(SettingKeys.inboxMessages), null)),
     read: new Set(readIds(SettingKeys.inboxRead)),
-    dismissed: new Set(readIds(SettingKeys.inboxDismissed)),
+    deletedMarks,
+    deleted: deletedIds(deletedMarks),
     seen: new Set(seenIds()),
   };
   return snapshot;
@@ -78,11 +103,24 @@ const mark = (key: string, stored: readonly string[], ids: readonly string[]) =>
 };
 
 /** Takes `ids` off the list under `key`; nothing is written when none is there. */
-const unmark = (key: string, ids: readonly string[]) => {
-  const stored = readIds(key);
+const unmark = (key: string, stored: readonly string[], ids: readonly string[]) => {
   const next = withoutIds(stored, ids);
-  if (next.length === stored.length) return;
+  if (next.length === stored.length && storage.contains(key)) return;
   writeIds(key, next);
+  changed();
+};
+
+/** Writes the deleted marks `change` makes; nothing when it changed none. */
+const updateDeleted = (change: (marks: readonly DeletedMark[]) => DeletedMark[]) => {
+  const stored = readDeleted();
+  const next = change(stored);
+  if (
+    next.length === stored.length &&
+    next.every((m, i) => m.id === stored[i].id && m.purged === stored[i].purged)
+  ) {
+    return;
+  }
+  writeDeleted(next);
   changed();
 };
 
@@ -91,13 +129,16 @@ const writeCache = (cache: InboxCache) => {
   changed();
 };
 
+/** The ids a deleted mark may name for as long as the inbox shows them: what's new, always. */
+const NEWS_MARK_IDS = WHATS_NEW.map((item) => newsMarkId(item.id));
+
 /** The notes worked out last, whoever they were for. */
 export const readInboxCache = (): InboxCache | null => load().cache;
 
 /**
  * Keeps today's notes and first steps for `userId`: a note already listed
- * keeps its first day, and the read and dismissed marks drop what neither a
- * note nor a step needs any more.
+ * keeps its first day, and the read and deleted marks drop what neither a
+ * note nor a step (nor, for a deleted one, the news) needs any more.
  */
 export const saveInbox = (
   userId: string,
@@ -115,11 +156,12 @@ export const saveInbox = (
     ...messages.map((m) => m.id),
     ...tasks.map((task) => startTaskId(task.step)),
   ]);
-  for (const key of [SettingKeys.inboxRead, SettingKeys.inboxDismissed]) {
-    const ids = readIds(key);
-    const kept = keepIds(ids, live);
-    if (kept.length !== ids.length) writeIds(key, kept);
-  }
+  const read = readIds(SettingKeys.inboxRead);
+  const keptRead = keepIds(read, live);
+  if (keptRead.length !== read.length) writeIds(SettingKeys.inboxRead, keptRead);
+  const deleted = readDeleted();
+  const keptDeleted = keepDeleted(deleted, new Set([...live, ...NEWS_MARK_IDS]));
+  if (keptDeleted.length !== deleted.length) writeDeleted(keptDeleted);
   changed();
 };
 
@@ -143,17 +185,31 @@ export const saveStartTasks = (userId: string, tasks: readonly StartTask[]) => {
 export const markMessagesRead = (ids: readonly string[]) =>
   mark(SettingKeys.inboxRead, readIds(SettingKeys.inboxRead), ids);
 
-/** Takes a read mark back: the note or step is unread again. */
-export const markMessageUnread = (id: string) => unmark(SettingKeys.inboxRead, [id]);
-
-export const dismissMessage = (id: string) =>
-  mark(SettingKeys.inboxDismissed, readIds(SettingKeys.inboxDismissed), [id]);
-
-/** Brings a dismissed note or step back to the list, its read mark as it was. */
-export const restoreMessage = (id: string) => unmark(SettingKeys.inboxDismissed, [id]);
+/** Takes read marks back: the notes or steps are unread again. */
+export const markMessagesUnread = (ids: readonly string[]) =>
+  unmark(SettingKeys.inboxRead, readIds(SettingKeys.inboxRead), ids);
 
 export const markNewsSeen = (ids: readonly string[]) =>
   mark(SettingKeys.inboxNewsSeen, seenIds(), ids);
+
+/** What's new unseen again (by the item's own id): back under Unread, and on the bell. */
+export const markNewsUnseen = (ids: readonly string[]) =>
+  unmark(SettingKeys.inboxNewsSeen, seenIds(), ids);
+
+/**
+ * Moves notes, steps or news (`newsMarkId`) to Deleted, now: off the bell and
+ * out of Unread and Read, their read marks kept for a restore.
+ */
+export const deleteItems = (ids: readonly string[], at = Date.now()) =>
+  updateDeleted((marks) => withDeleted(marks, ids, at));
+
+/** Brings deleted items back, each under Unread or Read as its read mark says. */
+export const restoreItems = (ids: readonly string[]) =>
+  updateDeleted((marks) => withRestored(marks, ids));
+
+/** "Clear all": deleted items gone for good — never listed again, never back while worked out. */
+export const purgeItems = (ids: readonly string[]) =>
+  updateDeleted((marks) => withPurged(marks, ids));
 
 /**
  * What runs as the inbox opens: the tabs layout's forced refresh
@@ -184,7 +240,8 @@ export const useInboxState = (userId: string) => {
     messages: mine?.messages ?? EMPTY,
     tasks: mine?.tasks ?? NO_TASKS,
     read: s.read,
-    dismissed: s.dismissed,
+    deleted: s.deleted,
+    deletedMarks: s.deletedMarks,
     seen: s.seen,
   };
 };

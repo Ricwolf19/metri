@@ -1,35 +1,23 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 // Not the form barrel: it loads telemetry, whose Sentry import starts a timer, into every tab
 // header (and its tests, which then never exit).
 import { useOpenKey } from '@/components/form/useOpenKey';
-import { CheckIcon, ExternalLinkIcon, SparksIcon } from '@/components/icons';
-import {
-  Button,
-  ScrollArea,
-  SegmentedControl,
-  Sheet,
-  TextLink,
-  type Segment,
-} from '@/components/ui';
+import { ScrollArea, SegmentedControl, Sheet, type Segment } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
-import { betaLinks } from '@/features/beta/links';
 import { isTabHref } from '@/features/quick-actions/items';
-import { useI18n, useT } from '@/i18n';
-import { announce } from '@/lib/announce';
+import { useT } from '@/i18n';
 import { openExternal } from '@/lib/open-external';
-import { useDateFormat } from '@/lib/useDateFormat';
-import { useTheme } from '@/theme/theme-context';
 
-import { newsLink, type InboxLink } from '../copy';
-import { startTaskId, unreadTasks } from '../start';
-import { inboxList, unreadMessages } from '../state';
-import { markMessagesRead, markNewsSeen, useInboxState } from '../store';
-import { whatsNewList, type WhatsNewItem } from '../whats-new';
-import { ACTION_SLOP, InboxRow } from './InboxRow';
+import type { InboxLink } from '../copy';
+import { unreadTasks } from '../start';
+import { newsSections, unreadMessages } from '../state';
+import { useInboxState } from '../store';
+import { whatsNewList } from '../whats-new';
 import { MessagesPane } from './MessagesPane';
+import { NewsPane } from './NewsPane';
 
 /**
  * Tall from the start, and the same height on either segment: a sheet that
@@ -47,9 +35,10 @@ type Props = {
 
 /**
  * The inbox, opened from the bell: the first steps and the notes metri wrote
- * from the lifter's own data (Messages) and the app's news (What's new). Each
- * open is a fresh body (`useOpenKey`), so it starts on the segment with
- * something unread and forgets what was dismissed during the last visit.
+ * from the lifter's own data (Messages) and the app's news (What's new), each
+ * in Unread, Read and Deleted. Each open is a fresh body (`useOpenKey`), so it
+ * starts on the segment with something unread, with Deleted folded and no
+ * Undo left from the last visit.
  */
 export const InboxSheet = ({ visible, onClose, userId }: Props) => {
   const openKey = useOpenKey(visible);
@@ -62,28 +51,16 @@ export const InboxSheet = ({ visible, onClose, userId }: Props) => {
 
 const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void }) => {
   const t = useT();
-  const { locale } = useI18n();
   const router = useRouter();
-  const { muted } = useTheme();
-  const { dateKey } = useDateFormat();
-  const { messages, tasks, read, dismissed, seen } = useInboxState(userId);
-  // Dismissed during this visit: drawn in place with Undo until the inbox closes.
+  const { messages, tasks, read, deleted, seen } = useInboxState(userId);
+  // Deleted during this visit: drawn in place with Undo until the inbox closes.
   const [visit, setVisit] = useState<ReadonlySet<string>>(() => new Set());
 
-  const list = useMemo(() => inboxList(messages, dismissed), [messages, dismissed]);
   const news = useMemo(() => whatsNewList(), []);
   const unread =
-    unreadMessages(messages, read, dismissed).length + unreadTasks(tasks, read, dismissed).length;
-  const unseen = news.filter((n) => !seen.has(n.id));
-  // Looking at What's new marks it seen at once (the bell's number drops), but
-  // its "New" marks stay on what was new when the inbox opened.
-  const [newAtOpen] = useState(() => new Set(unseen.map((n) => n.id)));
-  const [tab, setTab] = useState<Tab>(() =>
-    unread === 0 && unseen.length > 0 ? 'news' : 'messages',
-  );
-  useEffect(() => {
-    if (tab === 'news') markNewsSeen(news.map((n) => n.id));
-  }, [tab, news]);
+    unreadMessages(messages, read, deleted).length + unreadTasks(tasks, read, deleted).length;
+  const unseen = newsSections(news, seen, deleted).unread.length;
+  const [tab, setTab] = useState<Tab>(() => (unread === 0 && unseen > 0 ? 'news' : 'messages'));
 
   const segments: Segment<Tab>[] = [
     {
@@ -92,7 +69,7 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
     },
     {
       value: 'news',
-      label: unseen.length ? t('inbox.tabNewsCount', { count: unseen.length }) : t('inbox.tabNews'),
+      label: unseen ? t('inbox.tabNewsCount', { count: unseen }) : t('inbox.tabNews'),
     },
   ];
 
@@ -110,36 +87,20 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
     else router.push(link.href);
   };
 
-  const onVisit = (id: string, gone: boolean) =>
+  const onVisit = (ids: readonly string[], gone: boolean) =>
     setVisit((prev) => {
       const next = new Set(prev);
-      if (gone) next.add(id);
-      else next.delete(id);
+      for (const id of ids) {
+        if (gone) next.add(id);
+        else next.delete(id);
+      }
       return next;
     });
-  const openNews = (item: WhatsNewItem) => {
-    markNewsSeen([item.id]);
-    follow(newsLink(item, locale));
-  };
-  const markAll = () => {
-    markMessagesRead([...list.map((m) => m.id), ...tasks.map((task) => startTaskId(task.step))]);
-    markNewsSeen(news.map((n) => n.id));
-    announce(t('inbox.allRead'));
-  };
-
-  const newsMeta = (item: WhatsNewItem) =>
-    [
-      item.kind === 'web' ? t('inbox.web') : '',
-      item.version ? t('inbox.version', { version: item.version }) : '',
-      dateKey(item.date),
-    ]
-      .filter(Boolean)
-      .join(' · ');
 
   return (
     <>
       <View className="px-5 pb-3">
-        <View className="min-h-11 flex-row items-center gap-3">
+        <View className="min-h-11 flex-row items-center">
           <Text
             accessibilityRole="header"
             numberOfLines={1}
@@ -148,17 +109,6 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
           >
             {t('inbox.title')}
           </Text>
-          {unread + unseen.length > 0 ? (
-            <Button
-              label={t('inbox.markAllRead')}
-              variant="ghost"
-              size="sm"
-              leftIcon={<CheckIcon color={muted} size={15} />}
-              // A small button, lifted to 44 dp like every row action.
-              hitSlop={ACTION_SLOP}
-              onPress={markAll}
-            />
-          ) : null}
         </View>
         <View className="mt-2">
           <SegmentedControl segments={segments} value={tab} onChange={setTab} />
@@ -168,32 +118,7 @@ const InboxBody = ({ userId, onClose }: { userId: string; onClose: () => void })
         {tab === 'messages' ? (
           <MessagesPane userId={userId} visit={visit} onVisit={onVisit} onFollow={follow} />
         ) : (
-          <>
-            {news.map((item) => {
-              const link = newsLink(item, locale);
-              const Glyph = item.kind === 'web' ? ExternalLinkIcon : SparksIcon;
-              return (
-                <InboxRow
-                  key={item.id}
-                  glyph={<Glyph color={muted} size={17} />}
-                  meta={newsMeta(item)}
-                  title={item.copy[locale].title}
-                  body={item.copy[locale].body}
-                  unread={newAtOpen.has(item.id)}
-                  unreadLabel={t('inbox.new')}
-                  external={link != null && 'url' in link}
-                  onOpen={link ? () => openNews(item) : undefined}
-                />
-              );
-            })}
-            <View className="mt-4 min-h-11 justify-center">
-              <TextLink
-                label={t('inbox.allReleases')}
-                onPress={() => openExternal(betaLinks.releases)}
-                size="base"
-              />
-            </View>
-          </>
+          <NewsPane userId={userId} visit={visit} onVisit={onVisit} onFollow={follow} />
         )}
       </ScrollArea>
     </>

@@ -35,6 +35,8 @@ import {
   Minus,
   Prohibition,
   Check,
+  // The inbox's "Mark as read" (a note, a step, a piece of news).
+  DoubleCheck,
   Timer,
   Alarm,
   SkipNext,
@@ -155,6 +157,7 @@ export const MinusIcon = sized(Minus, 'MinusIcon');
 /** "None, on purpose" — a set logged with no effort by choice (free mode). */
 export const NoneIcon = sized(Prohibition, 'NoneIcon');
 export const CheckIcon = sized(Check, 'CheckIcon');
+export const DoubleCheckIcon = sized(DoubleCheck, 'DoubleCheckIcon');
 export const TimerIcon = sized(Timer, 'TimerIcon');
 /** The rest is over and the alarm rings: the docked timer's face once it reaches zero. */
 export const AlarmIcon = sized(Alarm, 'AlarmIcon');

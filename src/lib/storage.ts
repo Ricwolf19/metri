@@ -91,8 +91,9 @@ export const SettingKeys = {
   // Private sections that ask for the phone's biometrics / PIN (see features/app-lock).
   lockPhotos: 'lock.photos',
   lockSettings: 'lock.settings',
-  // The inbox (see features/inbox): the notes worked out today, as a versioned JSON cache, and
-  // JSON lists of the note ids read and dismissed and of the what's-new ids seen.
+  // The inbox (see features/inbox): the notes worked out today, as a versioned JSON cache, a
+  // JSON list of the note ids read, the deleted marks (`{ id, at, purged? }`; a bare id list
+  // from before 2026-12-03 still reads) and a JSON list of the what's-new ids seen.
   inboxMessages: 'inbox.messages',
   inboxRead: 'inbox.read',
   inboxDismissed: 'inbox.dismissed',

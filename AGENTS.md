@@ -54,7 +54,7 @@ it; read it before working there.
 | Share cards        | `src/features/share/AGENTS.md`         | The session card's styles and formats, the progress card                                    |
 | Calculators        | `src/features/calculators/AGENTS.md`   | Their two units, parity with metri.info, the prefill and its notice                         |
 | Home               | `src/features/home/AGENTS.md`          | The Home tab's order, the carousel                                                          |
-| Inbox              | `src/features/inbox/AGENTS.md`         | The bell, its notes and the rules behind them, what's new, the read marks                   |
+| Inbox              | `src/features/inbox/AGENTS.md`         | The bell, its notes and the rules behind them, what's new, Unread / Read / Deleted          |
 | Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                     |
 | Smaller modules    | `src/features/AGENTS.md`               | Widget, app-icon shortcuts, phone calendar, privacy lock, release check, Near you           |
 | UI primitives      | `src/components/AGENTS.md`             | `Screen` and the keyboard, sheets, holds, toasts, fades, `RangeField`, charts, spotlight    |

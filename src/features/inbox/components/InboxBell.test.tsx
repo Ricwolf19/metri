@@ -65,9 +65,13 @@ describe('the inbox bell', () => {
     expect(screen.queryByText('3')).toBeNull();
   });
 
+  // Each segment's Unread carries its own "Mark all as read".
   it('is a plain bell once everything is read', async () => {
     await renderWithProviders(<InboxBell />);
     await openInbox();
+    await fireEvent.press(screen.getByRole('button', { name: 'Mark all as read' }));
+    expect(bell().props.accessibilityLabel).toBe('Inbox, 1 unread');
+    await fireEvent.press(screen.getByText("What's new (1)"));
     await fireEvent.press(screen.getByRole('button', { name: 'Mark all as read' }));
     expect(bell().props.accessibilityLabel).toBe('Inbox');
     expect(screen.queryByText('3', { includeHiddenElements: true })).toBeNull();
@@ -107,20 +111,21 @@ describe('the inbox bell', () => {
     expect(screen.getByRole('header', { name: 'Inbox' })).toBeTruthy();
   });
 
-  it('puts a note away with its cross', async () => {
+  it('puts a note in Deleted with its bin', async () => {
     await renderWithProviders(<InboxBell />);
     await openInbox();
-    await fireEvent.press(screen.getByRole('button', { name: 'Dismiss "Find your next step"' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Delete "Find your next step"' }));
     expect(screen.queryByText('Find your next step')).toBeNull();
+    expect(screen.getByText('Deleted: Find your next step')).toBeTruthy();
     expect(bell().props.accessibilityLabel).toBe('Inbox, 2 unread');
   });
 
-  // Seeing the list is reading it: the bell drops at once, the "New" mark stays for the visit.
-  it("marks what's new seen as it is shown", async () => {
+  // Looking is not reading (owner's call, 2026-12-03): an item is read once opened or marked.
+  it("keeps what's new unread while it is only looked at", async () => {
     await renderWithProviders(<InboxBell />);
     await openInbox();
     await fireEvent.press(screen.getByText("What's new (1)"));
-    expect(bell().props.accessibilityLabel).toBe('Inbox, 2 unread');
+    expect(bell().props.accessibilityLabel).toBe('Inbox, 3 unread');
     // Nowhere to go: it reads, it is no button.
     expect(screen.getByLabelText(/^New\. .*Your inbox/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'See every release' })).toBeTruthy();

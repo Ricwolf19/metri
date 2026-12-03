@@ -9,9 +9,10 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   badge counts the unread notes, the first steps neither done nor read, and the unseen news
   ("9+" past nine; a fresh install shows the seven steps, the roadmap note and the newest news —
   eight when onboarding filled the profile), drawn for the eye and hidden from a screen reader,
-  which hears the bell's name instead ("Inbox, 3 unread"). It opens `InboxSheet`: a tall
+  which hears the bell's name instead ("Inbox, 3 unread"); it counts UNREAD only — nothing read,
+  done or deleted. It opens `InboxSheet`: a tall
   `<Sheet fill>` (`75%`, pull to `92%`, the same height on either segment)
-  with Messages | What's new, "Mark all as read" while anything is unread, and on each open a
+  with Messages | What's new, and on each open a
   fresh body (`useOpenKey`) that starts on Messages unless only news is unread. A row
   (`InboxRow`) is its kind's glyph, what it is and when (`useDateFormat`), the title, two lines of
   body (`ClampedText`) and "Opens metri.info" for a web page; unread is a lime dot AND the word
@@ -19,18 +20,36 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   spoken name carries the whole body. A tap marks it read and follows it: a tab is switched to
   (`router.navigate`, `isTabHref`), a screen pushed after the sheet closes (a Modal stays drawn
   over a push), a web page opened through `openExternal` with the inbox left open.
-- **Every note and step carries its actions as buttons** (owner's request, 2026-12-02: "mark them
-  as read, or do it, or undo it, and see it"), siblings of the row's text button — never nested
-  in it, so a screen reader reaches each — small buttons lifted to 44 dp by `ACTION_SLOP`, each
-  named with the row's title ('Mark "…" as read'): Do it (a step to do, a reminder) or Open (an
-  insight, a page, a done step), which is the row's own tap; Mark as read ⇄ Mark as unread (a
-  done step has neither: it no longer counts); and the cross. The cross dismisses (a tap: it is
-  no data) and leaves `DismissedRow` in its place — "Dismissed: …" and Undo — for the rest of the
-  visit, never on a timer a screen reader could not reach in time (a toast would draw under the
-  sheet's Modal). After that, "Show dismissed (n)" at the end of Messages lists every dismissed
-  note still worked out and every dismissed step still to do, each with Restore. A weekly note
-  dismissed is worked out again next week as a new one if still true. Every mark, the dismissal,
-  the undo, the restore and "Mark all as read" are spoken (`announce`), never toasted.
+- **Three sections in each segment** (owner's call, 2026-12-03: "a clear badge and a clean
+  container section"): **Unread**, its count on a lime badge and "Mark all as read" on its title
+  line; **Read**, a grey badge and "Delete all read", which moves them to Deleted (no Undo rows:
+  they wait there); **Deleted**, a grey badge, FOLDED on every visit ("Show" / "Hide", spoken
+  "Show deleted"), each row with Restore and when it went ("Deleted 3 Dec 2026"; a mark an older
+  build wrote has no date and keeps the row's own meta), newest first, and "Clear all" — a
+  `HoldButton`, since nothing brings those back. Each is `InboxSection`: a `SectionLabel` with the
+  badge in its `info` slot (a number drawn and read right after the heading, `useNumberFormat`)
+  and the bulk action in `right` (`SectionAction`), then its rows on one `Card` with a hairline
+  between them; a section with nothing in it is not drawn. A section's action acts on its own rows
+  only. In Messages, Getting started heads the pane as a section of its own (its progress the
+  hint, its bar under it) and the three hold the notes; a step's read mark is per row. **A read
+  row is drawn faded** (owner's call, same day: "greyer, with a disabled feel, so the lifter feels
+  it has been read"): title medium ink-400, body and the web line ink-400, meta and glyph ink-500,
+  no accent — the done state's inks, still past 4.5:1 on the card; it is the one place a sentence
+  sits below ink-300, on purpose. A deleted row (under Deleted) is drawn the same way.
+- **Every note, step and piece of news carries its actions as buttons** (owner's request,
+  2026-12-02: "mark them as read, or do it, or undo it, and see it"; the icons 2026-12-03),
+  siblings of the row's text button — never nested in it, so a screen reader reaches each — each
+  named with the row's title ('Mark "…" as read'): the text buttons first, Do it (a step to do, a
+  reminder) or Open (an insight, a page, a done step, a piece of news with a link), which is the
+  row's own tap, lifted to 44 dp by `ACTION_SLOP`; then, at the end of that line, the icon
+  buttons (`IconButton`, 47.5 dp with its slop, `gap-5` so two slops never overlap;
+  `row-actions.ts`): the double check (`DoubleCheckIcon`, "Mark as read") ⇄ the closed envelope
+  (`MailIcon`, "Mark as unread") — a done step has neither: it no longer counts — and the bin. The
+  bin deletes (a tap: it is no data, and Deleted gives it back) and leaves `DeletedRow` in its
+  place — "Deleted: …" and Undo — for the rest of the visit, never on a timer a screen reader could
+  not reach in time (a toast would draw under the sheet's Modal); Deleted counts it at once. Every
+  mark, the deletion, the undo, the restore, both bulk actions and "Clear all" are spoken
+  (`announce`), never toasted: the list shows the outcome.
 - **Getting started** (`start.ts`, owner's request 2026-12-02: unread notes for what a beginner
   should do). Seven one-time steps, in a first week's order — fill in the profile (sex, age,
   height, weight), pick a program and the training days, log a first workout, a first weigh-in
@@ -40,11 +59,12 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   with a weight or body fat or a tape site, any phase, a diary entry, a photo or clip), never from
   a tap. Never more than seven: a first look is a short list. The roadmap on metri.info stays a
   note of its own (`roadmap`), since the app cannot see a page read in the browser and a step
-  must check itself off. The steps head Messages under "Getting started · 3 of 7 done" (words,
-  and a lime bar for the eye that a screen reader skips; `StartHeader`), then "Notes" heads the
-  notes. A done step shows a check AND "Done" and leaves the count; reading one without doing it
-  keeps it listed but stops its badge; dismissing hides it and takes it out of the total. The
-  section is listed only while a step not dismissed is still to do (`startList`), so a set-up
+  must check itself off. The steps head Messages under "Getting started" and "3 of 7 done" (words,
+  and a lime bar for the eye that a screen reader skips; `StartBar`), then the notes' sections. A
+  done step shows a check AND "Done", is drawn faded and leaves the count; reading one without
+  doing it keeps it listed, faded, but stops its badge; deleting hides it and takes it out of the
+  total (Deleted offers back only a step still to do). The
+  section is listed only while a step not deleted is still to do (`startList`), so a set-up
   lifter never scrolls past a finished checklist. Each step's "Do it" goes where it is done:
   `/profile`, the Train tab (program, workout), `/body/checkin`, `/body/goal`, `/food/add` (the
   logger, as the app icon's "Log food"), `/progress` (the timeline, which explains a check-in
@@ -77,8 +97,11 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   first session) the knowledge check on metri.info (`roadmapUrl`, `quizUrl`). No red, no
   "failed": over or under is said in words, like the diary's.
 - **One note per rule per week, at most**: a weekly rule's id carries the week's Monday
-  (`volume-high:2026-11-30`), so read and dismissed marks hold all week and next week's note is a
-  new one; the two one-time notes are `roadmap` and `quiz`. A note stores data, not words
+  (`volume-high:2026-11-30`), so read and deleted marks hold all week and next week's note is a
+  new one; the two one-time notes are `roadmap` and `quiz`. A deleted note follows the read
+  marks' rule exactly: while its id is still worked out it stays out of Unread and Read (and,
+  cleared for good, out of Deleted too); only a NEW occurrence — next week's id — comes in as
+  unread. A note stores data, not words
   (`types.ts`); its kind and destination follow from its rule (`RULE_META`, also the order of a
   day's notes) and its words are written at render (`copy.ts`), so the language and the number
   format follow the app. A note keeps the day it FIRST appeared (`withFirstDates`).
@@ -95,12 +118,21 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   guides' read marks): `inbox.messages` caches today's notes and steps as
   `{ v, userId, day, messages, tasks }` (`CACHE_VERSION`, 2 since the steps: bump it when a
   note's shape changes, and an older cache is worked out again, never misread; a note naming an
-  unknown rule or a step naming an unknown step is dropped), `inbox.read` and `inbox.dismissed`
-  are id lists of notes and steps alike (`keepIds`: an id still computed keeps its mark, the stale
-  ones are capped at the newest 100; Mark as unread and Restore take a mark back, `withoutIds`),
-  `inbox.newsSeen` the what's-new ids seen — absent, every item but the newest counts as seen
-  (`seedSeenNews`), so a first look is one piece of news, not a backlog. Looking at What's new
-  marks it seen at once; its "New" marks stay for that visit.
+  unknown rule or a step naming an unknown step is dropped), `inbox.read` is an id list of notes
+  and steps alike (`keepIds`: an id still computed keeps its mark, the stale ones are capped at
+  the newest 100; Mark as unread takes a mark back, `withoutIds`), `inbox.newsSeen` the what's-new
+  ids seen — absent, every item but the newest counts as seen (`seedSeenNews`), so a first look
+  is one piece of news, not a backlog; "Mark as unread" on news takes one off (`markNewsUnseen`).
+  `inbox.dismissed` (the key's name is a contract: the marks it held still count) holds the
+  DELETED marks (`DeletedMark`, 2026-12-03): `{ id, at, purged? }` for a note, a step or a piece
+  of news (`news:<id>`, `newsMarkId`, so a news id never collides with a rule's), `at` the epoch
+  ms it went, kept oldest first so the list's order is the deletion order. The shape before —
+  a bare list of ids — still parses (`parseDeleted`: undated marks; junk dropped, each id once).
+  Restore drops a mark (`withRestored`); "Clear all" sets `purged` (`withPurged`): the item leaves
+  Deleted and never comes back while its id is worked out, and `keepDeleted` prunes the marks the
+  way `keepIds` does (news ids always live). The bell, the segment labels and the sections read
+  the same pure helpers (`noteSections`, `newsSections`, `unreadCount`, `deletedMessageMarks`,
+  `restorableMarks`; `state.test.ts` walks read → unread → deleted → restored → purged).
 - **What's new** (`whats-new.ts`) is CONTENT, curated, bilingual beside the data (never the
   dictionaries), newest first. Not the changelog: `CHANGELOG.md` is release-please's English
   developer text, and the release check's `notes` are the same text, fetched for accounts only
@@ -109,3 +141,7 @@ week's sets), `src/features/nutrition/AGENTS.md` (the reports) and `src/features
   for its `version` until its release is cut. `web` items are metri.info's own news, opened in the
   browser in the app's language. "See every release" opens the GitHub releases page
   (`betaLinks.releases`, as the beta and FAQ screens do). Ids are a contract: never rename one.
+  It takes the notes' sections and buttons (`NewsPane`). **Looking is not reading** (owner's
+  call, 2026-12-03, replacing "looking at What's new marks it seen"): an item is read once it is
+  opened, marked with its double check or "Mark all as read" — else "Mark as unread" could never
+  hold — so the bell keeps counting news until then.

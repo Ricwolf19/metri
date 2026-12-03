@@ -40,7 +40,7 @@ export const START_TARGET: Record<StartStep, InboxTarget> = {
 };
 
 /**
- * A step's id in the read and dismissed marks, beside the notes' own. Ids are a
+ * A step's id in the read and deleted marks, beside the notes' own. Ids are a
  * contract: never rename one.
  */
 export const startTaskId = (step: StartStep): string => `start:${step}`;
@@ -54,40 +54,34 @@ export const doneSteps = (tasks: readonly StartTask[]): Set<StartStep> =>
   new Set(tasks.filter((task) => task.done).map((task) => task.step));
 
 /**
- * The steps to list: those not dismissed, in order, done ones included (checked
+ * The steps to list: those not deleted, in order, done ones included (checked
  * off) — and none at all once nothing listed is left to do, so a set-up lifter
  * never scrolls past a finished checklist.
  */
 export const startList = (
   tasks: readonly StartTask[],
-  dismissed: ReadonlySet<string>,
+  deleted: ReadonlySet<string>,
 ): StartTask[] => {
-  const listed = tasks.filter((task) => !dismissed.has(startTaskId(task.step)));
+  const listed = tasks.filter((task) => !deleted.has(startTaskId(task.step)));
   return listed.some((task) => !task.done) ? listed : [];
 };
 
-/** The steps that count on the bell: not done, not read, not dismissed. */
+/** The steps that count on the bell: not done, not read, not deleted. */
 export const unreadTasks = (
   tasks: readonly StartTask[],
   read: ReadonlySet<string>,
-  dismissed: ReadonlySet<string>,
+  deleted: ReadonlySet<string>,
 ): StartTask[] =>
   tasks.filter((task) => {
     const id = startTaskId(task.step);
-    return !task.done && !read.has(id) && !dismissed.has(id);
+    return !task.done && !read.has(id) && !deleted.has(id);
   });
 
-/** Dismissed steps worth restoring: a step already done has nothing left to show. */
-export const dismissedTasks = (
-  tasks: readonly StartTask[],
-  dismissed: ReadonlySet<string>,
-): StartTask[] => tasks.filter((task) => !task.done && dismissed.has(startTaskId(task.step)));
-
-/** "3 of 7": the listed steps done, out of those not dismissed. */
+/** "3 of 7": the listed steps done, out of those not deleted. */
 export const startProgress = (
   tasks: readonly StartTask[],
-  dismissed: ReadonlySet<string>,
+  deleted: ReadonlySet<string>,
 ): { done: number; total: number } => {
-  const kept = tasks.filter((task) => !dismissed.has(startTaskId(task.step)));
+  const kept = tasks.filter((task) => !deleted.has(startTaskId(task.step)));
   return { done: kept.filter((task) => task.done).length, total: kept.length };
 };

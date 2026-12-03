@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  dismissedTasks,
   doneSteps,
   START_STEPS,
   startList,
@@ -38,7 +37,7 @@ describe('the first steps', () => {
 });
 
 describe('startList', () => {
-  it('lists every step not dismissed, done ones checked off among them', () => {
+  it('lists every step not deleted, done ones checked off among them', () => {
     const tasks = startTasks(new Set(['profile']));
     const listed = startList(tasks, new Set(['start:photo']));
     expect(steps(listed)).toEqual(['profile', 'program', 'workout', 'weigh-in', 'phase', 'food']);
@@ -56,7 +55,7 @@ describe('startList', () => {
 });
 
 describe('the steps on the bell', () => {
-  it('count while neither done, read nor dismissed', () => {
+  it('count while neither done, read nor deleted', () => {
     const tasks = startTasks(new Set(['profile']));
     const unread = unreadTasks(
       tasks,
@@ -69,13 +68,6 @@ describe('the steps on the bell', () => {
   // A fresh install: the seven steps, nothing more.
   it('are all unread on a fresh install', () => {
     expect(unreadTasks(startTasks(new Set()), new Set(), new Set())).toHaveLength(7);
-  });
-});
-
-describe('the dismissed steps', () => {
-  it('are offered back only while there is still something to do', () => {
-    const tasks = startTasks(new Set(['photo']));
-    expect(steps(dismissedTasks(tasks, new Set(['start:photo', 'start:food'])))).toEqual(['food']);
   });
 });
 

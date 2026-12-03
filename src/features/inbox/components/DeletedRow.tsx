@@ -9,16 +9,17 @@ import { useTheme } from '@/theme/theme-context';
 import { ACTION_SLOP } from './InboxRow';
 
 /**
- * What a note dismissed during this visit leaves in its place: what went, and
+ * What a row deleted during this visit leaves in its place: what went, and
  * Undo. It stays until the inbox closes — never on a timer, which a screen
- * reader could not reach in time — and "Show dismissed" keeps it after that.
+ * reader could not reach in time — and the Deleted section keeps it after
+ * that, with Restore.
  */
-export const DismissedRow = ({ title, onUndo }: { title: string; onUndo: () => void }) => {
+export const DeletedRow = ({ title, onUndo }: { title: string; onUndo: () => void }) => {
   const t = useT();
   const { muted } = useTheme();
   return (
-    <View className="min-h-11 flex-row items-center gap-3 border-b border-ink-700 py-2">
-      <Text className={`min-w-0 flex-1 ${LEAD_TEXT}`}>{t('inbox.dismissedNamed', { title })}</Text>
+    <View className="min-h-11 flex-row items-center gap-3 py-2">
+      <Text className={`min-w-0 flex-1 ${LEAD_TEXT}`}>{t('inbox.deletedNamed', { title })}</Text>
       <Button
         label={t('inbox.undo')}
         accessibilityLabel={t('inbox.undoNamed', { title })}
