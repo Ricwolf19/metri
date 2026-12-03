@@ -39,6 +39,13 @@ const KATCH_SKIPS: FieldCondition = {
   values: ['mifflin', 'harris'],
   reasonKey: 'calc.hint.katchSkips',
 };
+/**
+ * Where a cut and a bulk start, as a share of maintenance: 10 % under and over
+ * it, the TDEE guide's starting point, never a fixed −500 / +300 kcal (on a light
+ * lifter's budget −500 was a 20 % deficit). The rows are a starting point; the
+ * weekly weigh-ins move it. metri.info's config, 1:1.
+ */
+const PHASE_SHARE = 0.1;
 
 export const tdeeConfig: CalcConfig = {
   id: 'tdee',
@@ -128,8 +135,8 @@ export const tdeeConfig: CalcConfig = {
     });
     if (b <= 0) return null;
     const maintain = tdee(b, str(v, 'activity') as ActivityLevel);
-    const cut = maintain - 500;
-    const bulk = maintain + 300;
+    const cut = Math.round(maintain * (1 - PHASE_SHARE));
+    const bulk = Math.round(maintain * (1 + PHASE_SHARE));
     return {
       primaryLabelKey: 'calc.result.tdee',
       primaryValue: fmt(maintain),

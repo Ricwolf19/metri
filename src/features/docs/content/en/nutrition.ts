@@ -208,10 +208,9 @@ so if you know your body fat, prefer it.
 - Add **~10%** to gain lean mass.
 
 At a maintenance of 2,000–3,000 kcal, 10% is 200–300 kcal. The
-[TDEE calculator](/calculators/tdee) also shows a fixed −500 kcal cut and
-+300 kcal bulk as a quick reference; −500 suits a high maintenance or plenty of
-fat to lose, so on a smaller budget start from the 10%. Which direction fits
-you depends on your body fat; see
+[TDEE calculator](/calculators/tdee) shows both starting points beside
+your maintenance: −10% for a cut and +10% for a bulk. Your weekly weigh-ins
+move them from there. Which direction fits you depends on your body fat; see
 [Cut, bulk or maintain?](/docs/choosing-your-phase).
 
 Then feed your target into the [macro calculator](/calculators/macros) to

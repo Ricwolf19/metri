@@ -212,11 +212,10 @@ magra; si conoces tu % de grasa, prefiérela.
 - Suma **~10%** para ganar masa magra.
 
 Con un mantenimiento de 2,000–3,000 kcal, el 10% son 200–300 kcal. La
-[calculadora de TDEE](/calculators/tdee) también muestra una
-definición fija de −500 kcal y un volumen de +300 kcal como referencia rápida;
-−500 encaja con un mantenimiento alto o con mucha grasa que perder, así que con
-un presupuesto más pequeño parte del 10%. Qué dirección te toca depende de tu
-grasa corporal; mira
+[calculadora de TDEE](/calculators/tdee) muestra los dos puntos
+de partida junto a tu mantenimiento: −10% para la definición y +10% para el
+volumen. Tus pesajes de cada semana los ajustan a partir de ahí. Qué dirección
+te toca depende de tu grasa corporal; mira
 [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase).
 
 Después pasa tu meta a la

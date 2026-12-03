@@ -51,6 +51,28 @@ describe("the calculators against metri.info's", () => {
     );
   });
 
+  // A cut and a bulk start 10 % under and over maintenance, as the web's TDEE rows do (its
+  // `configs/energy.test.ts` holds the same numbers): −500 was a 20 % deficit on a light budget.
+  it('starts the TDEE rows at −10 % and +10 % of maintenance', () => {
+    const result = tdeeConfig.compute(
+      {
+        formula: 'mifflin',
+        sex: 'male',
+        weight: 65,
+        height: 164,
+        age: 22,
+        activity: 'moderate',
+        bodyFat: 19.3,
+      },
+      fmt,
+      KG,
+    );
+    const row = (key: string) => result?.rows?.find((r) => r.labelKey === key)?.value;
+    expect(result?.primaryValue).toBe('2,434');
+    expect(row('calc.result.cut')).toBe('2,191 kcal');
+    expect(row('calc.result.bulk')).toBe('2,677 kcal');
+  });
+
   it('reads a tape to the millimetre', () => {
     for (const name of ['neck', 'waist', 'hip']) expect(numberField(bodyfat, name).step).toBe(0.1);
     expect(numberField(whtr, 'waist').step).toBe(0.1);
