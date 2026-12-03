@@ -57,7 +57,7 @@ module.exports = {
         accent: 'rgb(var(--accent) / <alpha-value>)',
         // Accent FILL for buttons/CTAs — calmer green on white so it isn't neon.
         accentFill: 'rgb(var(--accent-fill) / <alpha-value>)',
-        // Brand (metri.info parity): lime CTA/active color + its contrast text.
+        // Brand (metrifitness.com parity): lime CTA/active color + its contrast text.
         brand: 'rgb(var(--brand) / <alpha-value>)',
         brandContrast: 'rgb(var(--brand-contrast) / <alpha-value>)',
         // Informational signal (a per-side tag, "a load detail is saved"):
@@ -67,7 +67,7 @@ module.exports = {
         flame: '#ff6b35',
       },
       borderRadius: {
-        // metri.info tokens: sharper "Zed/Better Auth" feel. Scale: field <
+        // metrifitness.com tokens: sharper "Zed/Better Auth" feel. Scale: field <
         // card < sheet; the docked bars are square, edge to edge.
         field: '0.5rem', // buttons, inputs, selects
         card: '0.625rem', // cards / surfaces
