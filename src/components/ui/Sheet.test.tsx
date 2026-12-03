@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import { Dimensions, StyleSheet, Text } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -33,6 +33,9 @@ const METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 24, right: 0, bottom: BAR, left: 0 },
 };
+
+/** The whole screen: the larger of the window and the root view's frame (`Sheet`). */
+const SCREEN = Math.max(Dimensions.get('window').height, METRICS.frame.height);
 
 const open = (ui: React.ReactElement) =>
   renderWithProviders(<SafeAreaProvider initialMetrics={METRICS}>{ui}</SafeAreaProvider>);
@@ -85,6 +88,34 @@ describe('Sheet size', () => {
       </Sheet>,
     );
     expect(sheetBox().height).toBeUndefined();
+    expect(sheetBox().minHeight).toBe(0);
+  });
+
+  // Owner's call, 2026-12-03: at full height the sheet is a screen of its own —
+  // no space left at the top, square corners, its header below the status bar.
+  it('takes the whole screen at the full stop, its header below the status bar', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['100%']} fill>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    const box = sheetBox();
+    expect(box.height).toBe(SCREEN);
+    expect(box.paddingTop).toBe(METRICS.insets.top);
+    expect(box.borderTopLeftRadius).toBe(0);
+    expect(box.borderTopRightRadius).toBe(0);
+  });
+
+  it('keeps its round corners and the status bar clear below the full stop', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '100%']}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    const box = sheetBox();
+    expect(box.maxHeight).toBe(Math.round(SCREEN / 2));
+    expect(box.paddingTop).toBe(0);
+    expect(box.borderTopLeftRadius).toBe(28);
   });
 });
 
@@ -148,6 +179,10 @@ describe('Sheet bottom', () => {
 /** The sheet's own surface as a host, to report the height it took. */
 const sheetHost = () => hosts((n) => typeof flat(n.props.style).maxHeight === 'number')[0];
 
+/** The tap target behind the sheet, hidden from screen readers. */
+const scrim = () =>
+  hosts((n) => n.type === 'View' && n.props.importantForAccessibility === 'no-hide-descendants')[0];
+
 /** The sheet lays out as tall as its first stop: its content runs past it. */
 const overflow = async () => {
   await fireEvent(sheetHost() as never, 'layout', {
@@ -190,20 +225,98 @@ describe('Sheet header', () => {
     expect(screen.getByRole('header', { name: 'Sync' })).toBeTruthy();
   });
 
-  it('offers no size toggle on a sheet with one stop', async () => {
+  // Owner's call, 2026-12-03: the weight sheet, content-sized, had no way to
+  // full size. Every sheet whose content runs past its first stop can grow.
+  it('offers the full stop to a content-sized sheet whose content runs past its cap', async () => {
     await open(
       <Sheet visible onClose={jest.fn()}>
         <Text>Body</Text>
       </Sheet>,
     );
+    expect(screen.queryByRole('button', { name: 'Expand to full screen' })).toBeNull();
+    await overflow();
+    expect(screen.getByRole('button', { name: 'Expand to full screen' })).toBeTruthy();
+  });
+
+  it('offers the full stop to a single-stop sheet that overflows', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['80%']}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await overflow();
+    expect(screen.getByRole('button', { name: 'Expand to full screen' })).toBeTruthy();
+  });
+
+  it('offers no toggle on a sheet already at the full screen', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['100%']}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
     await overflow();
     expect(screen.queryByRole('button', { name: 'Expand to full screen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Collapse' })).toBeNull();
+  });
+
+  // The session's weight sheet: a lot of content opens as a screen of its own,
+  // and its chevron takes it down to the first stop.
+  it('opens an openFull sheet at full height once its content runs past the first stop', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '100%']} openFull>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await overflow();
+    expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Collapse' }));
+    expect(screen.getByRole('button', { name: 'Expand to full screen' })).toBeTruthy();
+  });
+
+  it('keeps an openFull sheet small while its content fits the first stop', async () => {
+    await open(
+      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '100%']} openFull>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await fireEvent(sheetHost() as never, 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 200 } },
+    });
+    expect(screen.queryByRole('button', { name: 'Collapse' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Expand to full screen' })).toBeNull();
+    expect(sheetBox().paddingTop).toBe(0);
+  });
+
+  // At the first stop the scrim shows and a tap on it closes; at full height
+  // there is no scrim to see, so nothing there may close it: only the X.
+  it('closes from a tap on the scrim at its first stop, never at full height', async () => {
+    jest.useFakeTimers();
+    const onClose = jest.fn();
+    await open(
+      <Sheet visible onClose={onClose} snapPoints={['50%', '100%']}>
+        <Text>Body</Text>
+      </Sheet>,
+    );
+    await overflow();
+    await fireEvent.press(screen.getByRole('button', { name: 'Expand to full screen' }));
+    await fireEvent.press(scrim() as never);
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Collapse' }));
+    await fireEvent.press(scrim() as never);
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   // A short list in a picker has nothing to grow into: the chevron would stretch nothing.
   it('offers the toggle only once the content runs past the first stop', async () => {
     await open(
-      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '92%']}>
+      <Sheet visible onClose={jest.fn()} snapPoints={['50%', '100%']}>
         <Text>Body</Text>
       </Sheet>,
     );

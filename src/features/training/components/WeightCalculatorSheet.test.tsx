@@ -11,11 +11,23 @@ import { clearSessionDrafts, readGridExpanded } from '../workout-drafts';
 import { WeightCalculatorSheet } from './WeightCalculatorSheet';
 
 // The sheet's surface (a Modal driven by gestures and the keyboard) is not under
-// test here, only the form inside it.
+// test here, only the form inside it — and the stops it asks of the surface.
+const mockSheetProps = jest.fn<(props: { snapPoints?: string[]; openFull?: boolean }) => void>();
 jest.mock('@/components/ui/Sheet', () => ({
   PICKER_STOPS: [],
-  Sheet: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
-    visible ? children : null,
+  Sheet: ({
+    visible,
+    children,
+    ...rest
+  }: {
+    visible: boolean;
+    children: React.ReactNode;
+    snapPoints?: string[];
+    openFull?: boolean;
+  }) => {
+    mockSheetProps(rest);
+    return visible ? children : null;
+  },
 }));
 jest.mock('@/components/ui/SheetForm', () => ({
   SheetForm: ({ children }: { children: React.ReactNode }) => children,
@@ -76,6 +88,16 @@ describe('WeightCalculatorSheet', () => {
   afterEach(async () => {
     await cleanup();
     clearSessionDrafts(LOG);
+  });
+
+  // Owner's call, 2026-12-03: the weight sheet holds a lot, and showed it in a
+  // sheet with the screen behind above it. It rises as a screen of its own
+  // (the whole screen once its content runs past half), half on its chevron.
+  it('asks for a half stop and the full screen, rising full when it holds more than half', async () => {
+    await open();
+    expect(mockSheetProps).toHaveBeenLastCalledWith(
+      expect.objectContaining({ snapPoints: ['50%', '100%'], openFull: true }),
+    );
   });
 
   // The sheet used to sum both hands ("Total lifted 40 kg") and ask how many

@@ -312,8 +312,10 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   heavy mount) — why, and what the pushed page's blocks skip: `src/components/AGENTS.md`.
   Dialogs only fade (the Modal's own fade); sheets are `<Sheet>`,
   a plain RN `Modal` with a timing rise + scrim fade, headed by an X (and a ^ / v to full height
-  where it can grow), never a grip (`src/components/AGENTS.md`); the X, the scrim and back
-  close it. No third-party sheet: `@gorhom/bottom-sheet` was
+  on ANY sheet whose content runs past its first stop), never a grip (`src/components/AGENTS.md`);
+  the X, the scrim and back close it. Full height is the WHOLE screen, a screen of its own
+  (owner's call, 2026-12-03): square corners, the status bar painted, no scrim — only the X and
+  back close it there, and a pull collapses it. No third-party sheet: `@gorhom/bottom-sheet` was
   removed after its content-sized modals opened invisible on device, and Select/TagPicker/the
   session's effort picker cannot afford a surface that sometimes fails. **An overlay's resting
   state must be visible without any animation running**: shared values start at the shown

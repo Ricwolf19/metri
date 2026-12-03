@@ -58,15 +58,32 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
 - **The sheet's header, not a grip** (owner's call, 2026-12-02, after FatSecret: dragging a grip
   was the hard way). Every sheet opens with ONE header row: its optional `title` on the left (the
   body's gutter, so it lines up with the body), and in the corner the X (`IconButton`, "Close")
-  and, on a sheet that can grow, a chevron beside it — ^ takes it to FULL height, up to the status
-  bar (the safe area kept, the same 28 dp top radius, no gap), v back to its first stop. The two
+  and, on a sheet that can grow, a chevron beside it — ^ takes it to the FULL stop, v back to its
+  first stop. The two
   sit `gap-5` apart (17.5 dp), so their 8 dp slops never overlap (at `gap-3` a tap between them
-  was a toss-up). "Can grow" is `computeStops`'s: two or more `snapPoints`, `expandable`, and
-  content that overflows the first stop (the latch), so a short picker never shows a chevron that
-  would stretch nothing; the
-  top stop of such a sheet is always full height, whatever percentage the caller wrote. The
-  chevron's direction is JS state keyed on the open counter, told by every resize (`toggleTarget`
-  / `isExpanded` / `nearestStop`, `sheet-math.ts`). The resize is a timing (`SNAP_MS`), which
+  was a toss-up). "Can grow" is `computeStops`'s, and it is the DEFAULT (owner's call,
+  2026-12-03: the weight sheet and others had no way to full size): `expandable` (opt out with
+  `false`) and content that overflows the first stop (the latch) — the content-sized default's
+  first stop is `FIT_CAP` (92 %), and a single explicit stop gets the full one above it — so a
+  sheet that fits stays small with no chevron that would stretch nothing. The top stop of such a
+  sheet is always the full one, whatever percentage the caller wrote, and so is any stop that
+  would reach the status bar (`'100%'`). Once latched the sheet STRETCHES to its stop (`stretch`
+  → `minHeight`), so ^ fills the screen even where the content ends sooner.
+  **The full stop is the WHOLE screen, a screen of its own** (owner's call, 2026-12-03: "no space
+  left at the top… like a new dedicated screen"): the surface runs under the status bar and pads
+  its header below it (`statusPad`; the frame is the larger of the window and the safe-area frame,
+  since an Android window may stop short of a bar), its top corners square off and its hairline
+  fades over the last 28 dp (`screenShare`), and with the keyboard up the bottom inset the lift
+  tucks away counts as room (`keyboardLimit`'s `cover`), so no scrim and nothing behind shows
+  above it. There only the X and hardware back close it: the scrim's tap is off (`disabled`) and
+  a pull on the header collapses it, never closes it (`atFullStop` holds the drag at the first
+  stop; a swipe down lands on the stop below, `restStop`). From a lower stop, where the scrim
+  shows, a tap on it and a pull down still close. `openFull` rises at the full stop when the
+  content cannot fit the first (the session's weight sheet, `['50%', '100%']`); content that
+  fits still opens small. The
+  chevron's direction is JS state keyed on the open counter (null until a resize: an open rests
+  where it rose), told by every resize (`toggleTarget` / `isExpanded` / `restStop`,
+  `sheet-math.ts`). The resize is a timing (`SNAP_MS`), which
   follows the system's reduced motion. The X, the scrim and hardware back close it; a drag on the
   header still resizes and a pull down closes, as secondary gestures that cost nothing (the pan
   leaves short movements to the buttons). Content-sized sheets keep their size — a small one
@@ -96,8 +113,9 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   `navigationBarTranslucent`, as is `BlockingOverlay`'s): short of the navigation bar, an older
   Android sat the sheet above the bar and could shift the screen behind at the end of its scroll.
   A sheet with no `snapPoints` fits its WHOLE content up to 92% of the screen
-  (a form must never hide its own buttons below the fold); option pickers pass `PICKER_STOPS`
-  (half, and full height from the header's chevron when the list is longer). The rise starts in a layout effect — a plain effect drew the first open
+  (a form must never hide its own buttons below the fold), and the full screen past it; option
+  pickers pass `PICKER_STOPS` (half, and the full screen from the header's chevron when the list
+  is longer). The rise starts in a layout effect — a plain effect drew the first open
   fully shown for a frame, then jumped away to rise. With the keyboard up a sheet rides it at its
   own height while that fits under the ceiling and shrinks only past it (`keyboardLimit`). A sheet
   holding a form uses `<SheetForm>` (not a bare `ScrollArea inSheet`): once the keyboard settles, a

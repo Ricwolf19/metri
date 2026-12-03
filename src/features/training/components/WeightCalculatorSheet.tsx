@@ -99,6 +99,14 @@ type Props = {
 const num = parseDecimal;
 
 /**
+ * Half the screen and the whole of it (owner's call, 2026-12-03: "like a new
+ * dedicated screen"). Plates, pins or a rack run past half on a phone, so the
+ * sheet rises FULL (`openFull`) and its chevron takes it down to half; a typed
+ * mode's field and total fit half and open small, riding the keyboard.
+ */
+const LOAD_STOPS = ['50%', '100%'];
+
+/**
  * The weight sheet, shaped by how the exercise is loaded: a bar takes plates
  * per side (and remembers which bar; a plate-loaded machine types its base
  * instead), a stack takes a base + increment and offers the pins as badges,
@@ -117,7 +125,7 @@ export const WeightCalculatorSheet = ({ visible, onClose, ...props }: Props) => 
   // every open — otherwise it reopened on the first row's numbers.
   const openKey = useOpenKey(visible);
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={onClose} snapPoints={LOAD_STOPS} openFull>
       <LoadSheetForm key={openKey} onClose={onClose} {...props} />
     </Sheet>
   );

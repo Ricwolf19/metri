@@ -4,6 +4,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
   Easing,
+  interpolateColor,
   runOnJS,
   useAnimatedStyle,
   useDerivedValue,
@@ -11,7 +12,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaFrame, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChevronDownIcon, ChevronUpIcon, XIcon } from '@/components/icons';
 import { useT } from '@/i18n';
@@ -23,16 +24,22 @@ import { Scrim } from './Scrim';
 import { SheetBottomProvider } from './sheet-bottom';
 import { holdSheetOpen } from './sheet-open';
 import {
+  FLING_VELOCITY,
+  SHEET_RADIUS,
+  atFullStop,
+  ceilingOf,
   computeStops,
   isExpanded,
   keyboardCover,
   keyboardLift,
-  nearestStop,
+  restStop,
   scrimOpacity,
+  screenShare,
   sheetSize,
   sheetTranslate,
   toggleTarget,
   type Bounds,
+  type SheetFrame,
 } from './sheet-math';
 import { OnSurface } from './surface';
 import { CONTROL_FONT_SCALE } from './typography';
@@ -53,17 +60,26 @@ type Props = {
    */
   title?: string;
   /**
-   * Explicit height stops as window percentages, e.g. `['55%', '92%']`. Omit for
-   * the default: the sheet takes its CONTENT's height, up to nearly full screen.
+   * Explicit height stops as screen percentages, e.g. `['55%', '100%']`. Omit
+   * for the default: the sheet takes its CONTENT's height, up to nearly the
+   * full screen (`FIT_CAP`). A stop that reaches the status bar is the full
+   * stop: the whole screen.
    */
   snapPoints?: string[];
   /**
-   * Whether a sheet with two or more `snapPoints` may grow past the first: the
-   * header's chevron then takes it to FULL height (up to the status bar —
-   * the last stop always reads as full) and back. Only meaningful with
-   * `snapPoints`: a content-sized sheet has a single stop.
+   * Whether the sheet may grow past its first stop once its content runs past
+   * it (on by default, for every sheet: the header's chevron then takes it to
+   * FULL height — the whole screen — and back). `false` keeps it at its first
+   * stop whatever it holds.
    */
   expandable?: boolean;
+  /**
+   * Rise at FULL height when the content cannot fit the first stop, instead of
+   * at the first stop: a form with a lot in it opens as a screen of its own
+   * (the session's weight sheet), and its chevron takes it down to the first
+   * stop. Content that fits the first stop still opens small, with no chevron.
+   */
+  openFull?: boolean;
   /**
    * Take the stop's whole height instead of hugging the content, for a body
    * with no height of its own: a virtualized list (`ExerciseList inSheet`)
@@ -74,30 +90,34 @@ type Props = {
   fill?: boolean;
 };
 
-/** Stops for option pickers (Select, TagPicker): half the screen, and full
- * height from the header's chevron when the list is longer (`computeStops`
- * makes the top stop full whatever it says) — a list scrolls, so it never needs
- * to open at full height the way a form with buttons does. */
-export const PICKER_STOPS = ['50%', '92%'];
+/** Stops for option pickers (Select, TagPicker): half the screen, and the full
+ * screen from the header's chevron when the list is longer — a list scrolls,
+ * so it never needs to open at full height the way a form with buttons does. */
+export const PICKER_STOPS = ['50%', '100%'];
 const RISE_MS = 200;
 const FALL_MS = 160;
 const SNAP_MS = 200;
 const SCRIM_OPACITY = 0.6;
 /** Dragging further than this share of the sheet below its smallest stop closes it. */
 const CLOSE_RATIO = 0.25;
-const FLING_VELOCITY = 900;
 const EASE_OUT = Easing.out(Easing.cubic);
 /** The header's glyphs, as the top bar's (`explore.tsx`, `docs/[id].tsx`). */
 const GLYPH = tokenHex('--ink-100');
+/** The hairline over a sheet's rounded top, and the surface it fades into at full height. */
+const EDGE = tokenHex('--ink-700');
+const SURFACE = tokenHex('--ink-900');
 
 // Shared-value writes stay in module-scope factories (AGENTS.md#architecture-invariants).
 // `limit` is the sheet's MAX height: short content renders shorter than it and the
-// sheet hugs the content; long content is clamped to it and scrolls. `shown` is
-// the rise/fall (0 closed … 1 open) and `drag` the pull below the smallest stop.
+// sheet hugs the content; long content is clamped to it and scrolls. `stretch`
+// (0 hugs … 1 fills) takes the limit as the height once the content overflowed
+// the first stop. `shown` is the rise/fall (0 closed … 1 open) and `drag` the
+// pull below the smallest stop.
 const makeController = (
   limit: SharedValue<number>,
   shown: SharedValue<number>,
   drag: SharedValue<number>,
+  stretch: SharedValue<number>,
   bounds: SharedValue<Bounds>,
   sheetHeight: SharedValue<number>,
 ) => {
@@ -127,17 +147,30 @@ const makeController = (
       onResize(expanded);
     },
     setBounds: (next: Bounds) => {
+      const prev = bounds.value;
       bounds.value = next;
+      // The screen's height moved (rotation, a frame that landed late): a sheet
+      // at the full stop stays at it rather than leaving a strip above.
+      if (prev.full !== next.full && limit.value >= prev.full - 0.5) limit.value = next.full;
     },
     /** onLayout: the height the sheet actually took, for the close-drag maths. */
     setSheetHeight: (next: number) => {
       sheetHeight.value = next;
     },
+    /**
+     * The content ran past the first stop: from now on the sheet takes its stop
+     * as its height. At the first stop that changes nothing (the content is
+     * clamped there already); an `openFull` sheet grows to the whole screen.
+     */
+    stretch: () => {
+      stretch.value = withTiming(1, { duration: SNAP_MS, easing: EASE_OUT });
+    },
     /** Called when the Modal mounts: start below the edge, rise into place. */
-    enter: () => {
+    enter: (fill: boolean) => {
       closing = false;
-      limit.value = bounds.value.min;
+      limit.value = bounds.value.open;
       drag.value = 0;
+      stretch.value = fill ? 1 : 0;
       shown.value = 0;
       shown.value = withTiming(1, { duration: RISE_MS, easing: EASE_OUT });
     },
@@ -169,12 +202,15 @@ const makeController = (
 
 // Pan on the header, the secondary gesture beside its buttons: up/down resizes
 // between the stops, below the sheet's own height it follows the finger and a
-// long enough pull (or a fling) closes it.
+// long enough pull (or a fling) closes it — except from the full stop, where
+// the sheet is a screen: a pull there collapses it and never closes it.
 const makePan = (
   limit: SharedValue<number>,
   drag: SharedValue<number>,
+  stretch: SharedValue<number>,
   bounds: SharedValue<Bounds>,
   startLimit: SharedValue<number>,
+  held: SharedValue<boolean>,
   sheetHeight: SharedValue<number>,
   requestClose: () => void,
   resized: (expanded: boolean) => void,
@@ -183,7 +219,10 @@ const makePan = (
     // Leave short movements to the header's buttons.
     .activeOffsetY([-8, 8])
     .onStart(() => {
-      startLimit.value = limit.value;
+      // From where the sheet can rest: an `openFull` sheet too short to grow
+      // waits at its first stop, so the finger moves it at once.
+      startLimit.value = Math.min(limit.value, bounds.value.max);
+      held.value = atFullStop(limit.value, bounds.value.full, stretch.value);
     })
     .onUpdate((e) => {
       const { min, max } = bounds.value;
@@ -193,7 +232,7 @@ const makePan = (
         drag.value = 0;
       } else {
         limit.value = min;
-        drag.value = min - next;
+        drag.value = held.value ? 0 : min - next;
       }
     })
     .onEnd((e) => {
@@ -204,8 +243,7 @@ const makePan = (
         return;
       }
       drag.value = withTiming(0, { duration: SNAP_MS, easing: EASE_OUT });
-      // Snap to the nearest stop, nudged by the fling direction.
-      const target = nearestStop(limit.value - e.velocityY * 0.08, stops);
+      const target = restStop(limit.value, e.velocityY, stops);
       limit.value = withTiming(target, { duration: SNAP_MS, easing: EASE_OUT });
       runOnJS(resized)(isExpanded(target, bounds.value));
     });
@@ -214,15 +252,24 @@ const makePan = (
  * The one bottom-sheet primitive, on a plain RN `Modal` so it opens every time on
  * every device: scrim fade + timing rise (no spring). Every sheet heads itself
  * with ONE header row — its optional `title` on the left, an X on the right
- * (owner's call, 2026-12-02: buttons, not a grip to drag) — and a sheet with
- * room to grow adds a chevron beside the X: ^ takes it to full height, v back
- * to its first stop. The X, the scrim and hardware back close it; pulling the
- * header down closes it too, and dragging it resizes, as secondary gestures.
+ * (owner's call, 2026-12-02: buttons, not a grip to drag) — and a sheet whose
+ * content runs past its first stop adds a chevron beside the X: ^ takes it to
+ * the full stop, v back to its first stop. The X, the scrim and hardware back
+ * close it; pulling the header down closes it too, and dragging it resizes, as
+ * secondary gestures.
+ *
+ * The full stop is the WHOLE screen (owner's call, 2026-12-03: "like a new
+ * dedicated screen"): the surface runs under the status bar and pads its header
+ * below it, its top corners square off and its hairline fades, so no scrim and
+ * nothing of the screen behind shows. There only the X and hardware back close
+ * it: no scrim is left to tap, and a pull on the header collapses it to the
+ * first stop instead of closing it.
  *
  * By default the sheet is **content-sized** — a five-option picker is five options
  * tall, a form shows every field and its buttons — up to nearly the full
- * screen, then its `<ScrollArea inSheet>` scrolls. Motion rules: AGENTS.md#conventions
- * (Motion) and src/components/AGENTS.md#overlays-and-sheets.
+ * screen, then its `<ScrollArea inSheet>` scrolls (and the chevron offers the
+ * rest of the screen). Motion rules: AGENTS.md#conventions (Motion) and
+ * src/components/AGENTS.md#overlays-and-sheets.
  *
  * Resting states: CLOSED is `shown = 0` (also its initial value), which puts
  * the sheet a full height CAP below the edge — it can never be taller, so the
@@ -245,13 +292,21 @@ export const Sheet = ({
   title,
   snapPoints,
   expandable = true,
+  openFull = false,
   fill = false,
 }: Props) => {
   const t = useT();
   const { height: windowHeight } = useWindowDimensions();
+  // The root view's frame: the whole screen edge to edge, where an Android
+  // window's height may stop short of a system bar. The larger of the two.
+  const { height: frameHeight } = useSafeAreaFrame();
   const insets = useSafeAreaInsets();
-  /** Full height: up to the status bar, never under it. */
-  const ceiling = windowHeight - insets.top;
+  const frame = useMemo<SheetFrame>(
+    () => ({ height: Math.max(windowHeight, frameHeight), top: insets.top }),
+    [windowHeight, frameHeight, insets.top],
+  );
+  /** Where the content stops: the status bar's edge. */
+  const ceiling = ceilingOf(frame);
   /**
    * The open boundary, derived during render from a `visible` flip (the React
    * "adjust state on prop change" shape — not a layout measurement, so no
@@ -286,17 +341,21 @@ export const Sheet = ({
    */
   const [latch, setLatch] = useState({ gen, overflows: false });
   const overflows = latch.gen === gen ? latch.overflows : false;
-  const bounded = computeStops(snapPoints, windowHeight, expandable, overflows, ceiling);
+  const bounded = computeStops(snapPoints, frame, { expandable, overflows, openFull });
   const resizable = bounded.stops.length > 1;
   /**
    * Where the last resize left the sheet, for the chevron's direction. It too
-   * belongs to one OPEN (every open rises at the first stop), so it is keyed on
-   * the open counter like the latch, and set only by a resize — never an effect.
+   * belongs to one OPEN (every open rises at the same stop: the first, or full
+   * for `openFull`), so it is keyed on the open counter like the latch, and set
+   * only by a resize — never an effect. Null until the first resize: an open
+   * nobody resized rests where it rose.
    */
-  const [size, setSize] = useState({ gen, expanded: false });
-  const expanded = resizable && size.gen === gen && size.expanded;
+  const [size, setSize] = useState<{ gen: number; expanded: boolean } | null>(null);
+  const expanded = resizable && (size?.gen === gen ? size.expanded : bounded.open >= bounded.full);
+  /** Resting as a screen: nothing of the scrim shows, so nothing there may close it. */
+  const screenLike = (overflows || fill) && (resizable ? expanded : bounded.min >= bounded.full);
 
-  const limit = useSharedValue(bounded.min);
+  const limit = useSharedValue(bounded.open);
   // Starts CLOSED: `Animated.View` paints its first frame from the shared
   // value as it is at mount, so starting open drew a fresh sheet fully shown
   // for one frame before the rise effect dropped it below the edge (appear /
@@ -304,8 +363,10 @@ export const Sheet = ({
   // effect that re-runs on each open; see the component comment.
   const shown = useSharedValue(0);
   const drag = useSharedValue(0);
+  const stretch = useSharedValue(fill ? 1 : 0);
   const bounds = useSharedValue<Bounds>(bounded);
   const startLimit = useSharedValue(bounded.min);
+  const held = useSharedValue(false);
   const sheetHeight = useSharedValue(0);
   // Android never resizes a `statusBarTranslucent` Modal for the IME
   // (edge-to-edge), so translating the sheet is the only way to keep a field
@@ -314,9 +375,9 @@ export const Sheet = ({
   // NEGATIVE while open, `progress` runs 0..1. Needs `KeyboardProvider`
   // (`app/_layout.tsx`).
   const { height: kb, progress: kbProgress } = useReanimatedKeyboardAnimation();
-  const [ctl] = useState(() => makeController(limit, shown, drag, bounds, sheetHeight));
+  const [ctl] = useState(() => makeController(limit, shown, drag, stretch, bounds, sheetHeight));
   const [pan] = useState(() =>
-    makePan(limit, drag, bounds, startLimit, sheetHeight, ctl.close, ctl.resized),
+    makePan(limit, drag, stretch, bounds, startLimit, held, sheetHeight, ctl.close, ctl.resized),
   );
 
   useEffect(() => {
@@ -328,8 +389,8 @@ export const Sheet = ({
   }, [ctl, gen]);
 
   useEffect(() => {
-    ctl.setBounds(computeStops(snapPoints, windowHeight, expandable, overflows, ceiling));
-  }, [ctl, snapPoints, windowHeight, expandable, overflows, ceiling]);
+    ctl.setBounds(computeStops(snapPoints, frame, { expandable, overflows, openFull }));
+  }, [ctl, snapPoints, frame, expandable, overflows, openFull]);
 
   // Layout effect: a plain one runs AFTER the first paint, so a fresh sheet drew
   // one frame fully open, then jumped below the edge to rise (open/close/open
@@ -337,8 +398,8 @@ export const Sheet = ({
   // (mid-fall) rises again. The resting state is still the shown position, so a
   // skipped effect leaves the sheet visible, never hidden.
   useLayoutEffect(() => {
-    if (visible) ctl.enter();
-  }, [visible, gen, ctl]);
+    if (visible) ctl.enter(fill);
+  }, [visible, gen, ctl, fill]);
 
   // Parent-initiated close: fall, then unmount. The cleanup drops the unmount
   // when a re-open clears `falling` before the fall rests.
@@ -351,24 +412,40 @@ export const Sheet = ({
   const scrimStyle = useAnimatedStyle(() => ({
     opacity: scrimOpacity(shown.value, drag.value, sheetHeight.value, SCRIM_OPACITY),
   }));
-  // `maxHeight`, not `height`: short content keeps its own height (the sheet hugs
-  // it), long content is clamped here and scrolls inside — unless `fill` makes
-  // the cap the height. The keyboard shrinks the cap and lifts the sheet
-  // (`sheet-math.ts`).
+  // `maxHeight`: short content keeps its own height (the sheet hugs it), long
+  // content is clamped here and scrolls inside; once it overflowed the first
+  // stop (`stretch`) or with `fill`, the stop is the height. The keyboard
+  // shrinks the cap and lifts the sheet; at the full stop the surface pads the
+  // status bar and squares its corners (`sheet-math.ts`).
   const bottomInset = insets.bottom;
-  const sheetStyle = useAnimatedStyle(() => ({
-    ...sheetSize(limit.value, kb.value, ceiling, fill),
-    transform: [
-      {
-        translateY: keyboardLift(
-          sheetTranslate(shown.value, limit.value, drag.value),
-          kb.value,
-          bottomInset,
-          kbProgress.value,
-        ),
-      },
-    ],
-  }));
+  const sheetStyle = useAnimatedStyle(() => {
+    const s = fill ? 1 : stretch.value;
+    const share = screenShare(limit.value, frame.height, s);
+    const radius = SHEET_RADIUS * (1 - share);
+    return {
+      ...sheetSize({
+        limit: limit.value,
+        kb: kb.value,
+        cover: keyboardCover(bottomInset, kbProgress.value),
+        frame,
+        stretch: s,
+        fill,
+      }),
+      borderTopLeftRadius: radius,
+      borderTopRightRadius: radius,
+      borderTopColor: interpolateColor(share, [0, 1], [EDGE, SURFACE]),
+      transform: [
+        {
+          translateY: keyboardLift(
+            sheetTranslate(shown.value, limit.value, drag.value),
+            kb.value,
+            bottomInset,
+            kbProgress.value,
+          ),
+        },
+      ],
+    };
+  });
 
   // The body that runs through the bottom padding keeps its fade above the
   // part the keyboard covers.
@@ -394,10 +471,12 @@ export const Sheet = ({
       <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Scrim depth="light" style={scrimStyle}>
           {/* A tap outside closes, but a screen reader is told only the header's X:
-              two "Close" buttons in one sheet read as two different things. */}
+              two "Close" buttons in one sheet read as two different things. A
+              sheet resting as a screen leaves no scrim to tap: only its X closes it. */}
           <Pressable
             className="flex-1"
             onPress={ctl.close}
+            disabled={screenLike}
             accessible={false}
             importantForAccessibility="no-hide-descendants"
           />
@@ -410,11 +489,15 @@ export const Sheet = ({
             // drag. Latching keeps that to a shared-value write instead of a
             // setState per frame — re-rendering mid-gesture is what stalled a
             // fast pull to the top. Once true it can never go back: the content
-            // that overflowed the smallest stop is still there.
-            if (!overflows && h >= bounded.min - 1) setLatch({ gen, overflows: true });
+            // that overflowed the smallest stop is still there. The content
+            // stops at the ceiling, so a full first stop latches there.
+            if (!overflows && h >= Math.min(bounded.min, ceiling) - 1) {
+              setLatch({ gen, overflows: true });
+              ctl.stretch();
+            }
           }}
           style={[{ paddingBottom: insets.bottom }, sheetStyle]}
-          className="overflow-hidden rounded-t-[28px] border-t border-ink-700 bg-ink-900"
+          className="overflow-hidden border-t bg-ink-900"
         >
           {/* The header: what the sheet is, and its buttons in the corner — the
               X always, the chevron once there is room to grow. Buttons, not a
