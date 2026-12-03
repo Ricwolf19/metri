@@ -326,22 +326,32 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   fire on a 1 s still hold, and a release before that cancelled — on Android, where a pull at
   the top moves nothing and reports nothing, people pulled and let go, the one gesture it threw
   away ("it never gets active"); `pull-hold-controller.test.ts` plays that exact sequence. The
-  pure reducer (`pull-hold.ts`) arms two ways because the platforms report a pull differently:
-  iOS bounces, so a pull is a negative offset that arms at `ARM_PULL` deep and disarms pushed
-  back past half of it; Android (`overScrollMode="never"`) emits no scroll event at all while a
-  finger pulls at the top, so there a drag that never moved the content arms after `ARM_MS`
-  (300 ms). Letting go armed opens; sooner, or scrolling the content, does nothing; a drag whose
-  end never comes is let go after `STALE_MS`; a screen that unmounts mid-pull stops its timers
-  (`dispose`, from `Screen`'s cleanup), so nothing arms, buzzes or fires for it. `PullIndicator`
-  says it in words in the accent
+  pure reducer (`pull-hold.ts`) hears a pull from TWO sources, because a pull at the top is not
+  one event everywhere. The scroll view's OWN `onScrollBeginDrag` / `onScroll` /
+  `onScrollEndDrag`, when it takes the drag: iOS bounces, so a pull is a negative offset that
+  arms at `ARM_PULL` deep and disarms pushed back past half of it; Android
+  (`overScrollMode="never"`) emits no scroll event at all while a finger pulls at the top, so
+  there a drag that never moved the content arms after `ARM_MS` (300 ms). And the finger's own
+  touches (`onTouchStart/Move/End/Cancel` on the scroll view, `pull.touch`), when it never takes
+  the touch (owner's report, 2026-12-03, Pixel 8: a pull at rest at the top did nothing, again
+  and again, until the page had been scrolled a little; and content that fits the screen is
+  never dragged on Android): past `PULL_SLOP` (16 dp, beyond both platforms' own slop, so a
+  scroll view that takes the touch has cancelled it first) straight down it is a pull, armed at
+  `ARM_TRAVEL` (64 dp) of travel. A scroll view that takes the touch cancels the finger's
+  touches and its drag carries on; each source ends only its own pull, so it opens once. "At the
+  top" is within `TOP_SLOP` (2 dp): a page resting a pixel off zero read as scrolled. A finger's
+  pull under way claims the touch (`onMoveShouldSetResponderCapture`), so a card it began on is
+  not pressed too. Letting go armed opens; sooner, or scrolling the content, does nothing; a
+  pull whose end never comes is let go after `STALE_MS`; a screen that unmounts mid-pull stops
+  its timers (`dispose`, from `Screen`'s cleanup), so nothing arms, buzzes or fires for it.
+  `PullIndicator` says it in words in the accent
   colour over the top of the content — "Pull to search" after `SHOW_MS` (so a scroll that merely
   began at the top never flashes it), "Release to search" once armed, with `haptic('tap')` —
-  fading, no spring. It is detected from the scroll view's OWN `onScrollBeginDrag` / `onScroll` /
-  `onScrollEndDrag`; **never put a gesture detector on the scroll view** — a `Gesture.Native` +
-  `Pan` wrapper stole its touches on the emulator and nothing scrolled. Only the four tab screens
-  opt in (`TabScreen`); a nested screen has no pull. Android never intercepts a drag on content
-  that fits the screen, so a short tab has no pull there: the menu's Search (first entry) opens
-  the same palette, and is a screen reader's way in.
+  fading, no spring. Touch events only listen; **never put a gesture detector on the scroll
+  view** — a `Gesture.Native` + `Pan` wrapper stole its touches on the emulator and nothing
+  scrolled. Only the four tab screens opt in (`TabScreen`); a nested screen has no pull. Search
+  left the menu (owner's call, 2026-12-03: the pull is the way in); a screen reader, which cannot
+  pull, opens it from the gear's Search accessibility action (`HeaderMenu`).
 - **The palette** (`features/spotlight/`): an Obsidian-style command palette in a `<Sheet fill>`
   titled Search, at ONE 92 % stop (it must not resize under the finger as results come and go) — a plain list of
   rows, each a glyph, a title and its kind on a line under it (never chips), with the search

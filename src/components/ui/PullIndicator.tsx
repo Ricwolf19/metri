@@ -25,7 +25,7 @@ const DROP = 6;
  * across the top of the content: on Android nothing moves while a finger pulls
  * there, so it lies over the title row until the pull ends. Fades only, no
  * spring; its resting state is hidden, as no pull is under way. Hidden from
- * screen readers: the menu's Search is their way in.
+ * screen readers: the Search action on the menu's gear is their way in.
  */
 export const PullIndicator = ({ shown, armed }: Props) => {
   const t = useT();

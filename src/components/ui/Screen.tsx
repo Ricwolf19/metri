@@ -147,7 +147,7 @@ export const Screen = ({
       // Android 12+'s stretch overscroll catches the next touch while it
       // relaxes: a sideways swipe on a strip right after a vertical drag went
       // to the page and the strip never moved. The pull at the top still opens:
-      // it reads the drag events, and arms by time where no offset is reported.
+      // it reads the drag events and the finger's own touches (`pull-hold.ts`).
       overScrollMode="never"
       // At least as tall as the page's frame. As the keyboard hides, the
       // scroll view closes the room it scrolled into past the content's end
@@ -163,6 +163,9 @@ export const Screen = ({
       onScrollBeginDrag={relay.onScrollBeginDrag}
       onScrollEndDrag={relay.onScrollEndDrag}
       onMomentumScrollEnd={relay.onMomentumScrollEnd}
+      // The finger's own touches, for a pull at the top the scroll view never
+      // takes as a drag: they only listen (`pull-hold-controller.ts`).
+      {...pull.touch}
       scrollEventThrottle={16}
     >
       {/* Under the bar, the room before the first block; it scrolls away. */}

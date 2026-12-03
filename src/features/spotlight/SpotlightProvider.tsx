@@ -19,9 +19,10 @@ const STOPS = ['92%'];
 
 /**
  * The spotlight: one sheet that searches everything the app can do and open,
- * raised by a pull at the top of a tab (`Screen` `onPullHold`) or the menu's
- * Search. Sources are read once per open — small tables and static lists — so
- * typing never touches SQLite. A pick is remembered for the next open; a tab is
+ * raised by a pull at the top of a tab (`Screen` `onPullHold`) or, for a screen
+ * reader, the Search action on the menu's gear. Sources are read once per open
+ * — small tables and static lists — so typing never touches SQLite. A pick is
+ * remembered for the next open; a tab is
  * switched to, never pushed (`isTabHref`: a push stacked a second tab tree).
  */
 export const SpotlightProvider = ({ children }: { children: ReactNode }) => {
