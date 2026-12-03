@@ -21,6 +21,19 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   same constant (the workout screen adds its docked unit's measured height — the rest timer and
   the set's ± bar — which rides the keyboard in the static `Screen`'s padding) — at 24 every
   action under a field sat behind the keyboard.
+- **The push and the return are the keyboard's own frames** (owner's report 2026-12-03: the
+  page went back "too quickly, or in parts"). keyboard-controller already scrolls per frame of
+  the keyboard; two of its rules made the return jump, and `Screen` sidesteps both. A hide closes
+  the room the push scrolled into past the content's end by running that whole gap back over the
+  keyboard's travel: on a page shorter than its frame the gap counted the empty frame too, so the
+  page fell back faster than the keyboard and sat still before it had gone — a scroll `Screen`'s
+  content is never shorter than its frame (`flexGrow: 1`), so the gap is the push and the return
+  mirrors it. And a hide returns the page to where it sat before the push STARTING from where the
+  push left it, so a page the lifter had scrolled meanwhile jumped there first: a drag with the
+  keyboard up takes the page over (`useKeyboardTakeover`, `takenOver` in `keyboard-room.ts`:
+  `disableScrollOnKeyboardHide` until the keyboard's `didHide`), and the hide leaves it where they
+  left it, closing only the room under its end. Any `KeyboardAwareScrollView` of a screen's own
+  takes the same two (the workout screen's content is already `grow`).
 
 ## Overlays and sheets
 

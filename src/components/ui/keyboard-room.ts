@@ -25,6 +25,19 @@ export const liftedFooterHeight = (
   screenPadsBottom: boolean,
 ): number => (measured > 0 ? Math.max(0, measured - (screenPadsBottom ? 0 : bottomInset)) : 0);
 
+/**
+ * Whether the lifter has taken a keyboard-aware page over from the keyboard:
+ * scrolled it themselves (`dragged`) while the keyboard was up. Taken over, the
+ * page stays where they left it as the keyboard hides — the room under its end
+ * still closes with the keyboard — until the keyboard is fully gone, and the
+ * next push and return are the keyboard's again. Left to keyboard-controller, a
+ * hide brings the page back to where it sat before the push by starting from
+ * where the push LEFT it, so a page scrolled meanwhile jumped there first and
+ * then glided down: the return "in parts".
+ */
+export const takenOver = (was: boolean, keyboardUp: boolean, dragged = false): boolean =>
+  keyboardUp && (was || dragged);
+
 /** Room kept above a revealed field for its label. */
 export const FIELD_LEAD = 32;
 

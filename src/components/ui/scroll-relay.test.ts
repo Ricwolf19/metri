@@ -27,6 +27,17 @@ describe('makeScrollRelay', () => {
     expect(second).toHaveBeenCalledTimes(1);
   });
 
+  it('hands each event to every one of the screen’s own handlers, in order', () => {
+    const order: string[] = [];
+    const relay = makeScrollRelay(
+      { onScrollBeginDrag: () => order.push('pull') },
+      { onScrollBeginDrag: () => order.push('keyboard') },
+    );
+    relay.configure({ onScrollBeginDrag: () => order.push('listener') });
+    relay.onScrollBeginDrag(event);
+    expect(order).toEqual(['pull', 'keyboard', 'listener']);
+  });
+
   it('skips the events neither side listens to', () => {
     const own = vi.fn();
     const relay = makeScrollRelay({ onScrollEndDrag: own });

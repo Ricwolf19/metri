@@ -52,6 +52,7 @@ export { ScrollRow } from './ScrollRow';
 export { PICKER_STOPS, Sheet } from './Sheet';
 export { useSheetBleed } from './sheet-bottom';
 export { useSheetOwnsKeyboard } from './useSheetOwnsKeyboard';
+export { useKeyboardTakeover } from './useKeyboardTakeover';
 export { SheetForm } from './SheetForm';
 export { anySheetOpen } from './sheet-open';
 export { KEYBOARD_CLEARANCE } from './keyboard-room';

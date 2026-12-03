@@ -16,6 +16,7 @@ import {
   SegmentedControl,
   TextLink,
   useDialog,
+  useKeyboardTakeover,
   useSheetOwnsKeyboard,
 } from '@/components/ui';
 import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
@@ -127,9 +128,23 @@ const ElapsedClock = ({ startedAt }: { startedAt: Date }) => {
  * scroll for it, nor shift as it opens and closes. A leaf, so a keyboard
  * showing or hiding re-renders this alone, not the whole session.
  */
-const SessionScroll = (props: React.ComponentProps<typeof KeyboardAwareScrollView>) => {
+const SessionScroll = ({
+  onScrollBeginDrag,
+  ...props
+}: React.ComponentProps<typeof KeyboardAwareScrollView>) => {
   const sheetOwnsKeyboard = useSheetOwnsKeyboard();
-  return <KeyboardAwareScrollView {...props} enabled={!sheetOwnsKeyboard} />;
+  const takeover = useKeyboardTakeover();
+  return (
+    <KeyboardAwareScrollView
+      {...props}
+      enabled={!sheetOwnsKeyboard}
+      disableScrollOnKeyboardHide={takeover.held}
+      onScrollBeginDrag={(event) => {
+        takeover.onScrollBeginDrag();
+        onScrollBeginDrag?.(event);
+      }}
+    />
+  );
 };
 
 const WorkoutSession = () => {

@@ -5,6 +5,7 @@ import {
   KEYBOARD_CLEARANCE,
   fieldRevealOffset,
   liftedFooterHeight,
+  takenOver,
 } from './keyboard-room';
 
 describe('liftedFooterHeight', () => {
@@ -18,6 +19,30 @@ describe('liftedFooterHeight', () => {
 
   it('keeps the whole footer when the screen pads its own bottom edge', () => {
     expect(liftedFooterHeight(76, 34, true)).toBe(76);
+  });
+});
+
+describe('takenOver', () => {
+  // keyboard-controller brings a hiding keyboard's page back to where it sat
+  // before the push, STARTING from where the push left it: a page the lifter
+  // had scrolled meanwhile jumped there first, then glided down.
+  it('hands the page to the lifter who drags it with the keyboard up', () => {
+    expect(takenOver(false, true, true)).toBe(true);
+  });
+
+  it('keeps it theirs while the keyboard is up, through the hide itself', () => {
+    // Up is `willShow` to `didHide`: the hold outlasts the hide's animation.
+    expect(takenOver(true, true)).toBe(true);
+    expect(takenOver(true, true, false)).toBe(true);
+  });
+
+  it('gives the next push and return back to the keyboard once it has gone', () => {
+    expect(takenOver(true, false)).toBe(false);
+  });
+
+  it('ignores a drag with no keyboard up, and a page nobody touched', () => {
+    expect(takenOver(false, false, true)).toBe(false);
+    expect(takenOver(false, true)).toBe(false);
   });
 });
 

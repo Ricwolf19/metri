@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useKeyboardState } from 'react-native-keyboard-controller';
+import { KeyboardController, useKeyboardState } from 'react-native-keyboard-controller';
 
 import { renderWithProviders } from '@/test/render';
 
@@ -144,6 +144,58 @@ describe('Screen keyboard room', () => {
       // The release re-renders the screen (the store emits): inside act.
       await act(async () => release());
       if (original) keyboard.mockImplementation(original);
+    }
+  });
+
+  // keyboard-controller closes the room a push scrolled into past the
+  // content's end by running that whole gap back over the keyboard's travel.
+  // On a page shorter than its frame the gap counted the empty frame under the
+  // content too: the page fell back faster than the keyboard and stopped
+  // before it had gone. Never shorter than the frame, the gap is the push.
+  it('makes a scroll screen’s content at least as tall as its frame', async () => {
+    await renderWithProviders(
+      <Screen scroll contentClassName="px-5 pb-10">
+        <Text>Body</Text>
+      </Screen>,
+    );
+    expect(flat(hostWith('bottomOffset').contentContainerStyle).flexGrow).toBe(1);
+  });
+
+  // A hide brings the page back to where it sat before the push, starting
+  // from where the push left it: a page the lifter had scrolled meanwhile
+  // jumped there first, then glided down.
+  it('leaves a page the lifter scrolled with the keyboard up where they left it', async () => {
+    const state = useKeyboardState as unknown as jest.Mock<
+      (select?: (s: object) => unknown) => unknown
+    >;
+    const visible = KeyboardController.isVisible as unknown as jest.Mock<() => boolean>;
+    const original = state.getMockImplementation();
+    let up = true;
+    state.mockImplementation((select) => (select ? select({ isVisible: up }) : {}));
+    visible.mockReturnValue(true);
+    const page = () => (
+      <Screen scroll>
+        <Text>Body</Text>
+      </Screen>
+    );
+    try {
+      const { rerender } = await renderWithProviders(page());
+      const scroll = () => onlyHost((p) => 'bottomOffset' in p);
+      // Untouched, the page goes back with the keyboard.
+      expect(scroll().props.disableScrollOnKeyboardHide).toBe(false);
+      await fireEvent(scroll(), 'scrollBeginDrag', { nativeEvent: { contentOffset: { y: 80 } } });
+      expect(scroll().props.disableScrollOnKeyboardHide).toBe(true);
+      // Fully hidden, the next push and return are the keyboard's again.
+      up = false;
+      visible.mockReturnValue(false);
+      await rerender(page());
+      expect(scroll().props.disableScrollOnKeyboardHide).toBe(false);
+      // A drag with no keyboard up takes nothing over.
+      await fireEvent(scroll(), 'scrollBeginDrag', { nativeEvent: { contentOffset: { y: 0 } } });
+      expect(scroll().props.disableScrollOnKeyboardHide).toBe(false);
+    } finally {
+      visible.mockReturnValue(false);
+      if (original) state.mockImplementation(original);
     }
   });
 

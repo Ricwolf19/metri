@@ -19,6 +19,7 @@ import { PullIndicator } from './PullIndicator';
 import { makeScrollRelay, type ScrollListener } from './scroll-relay';
 import { useScrollEdge, type ScrollEdge } from './scroll-edge';
 import { TopBarFrame } from './TopBarFrame';
+import { useKeyboardTakeover } from './useKeyboardTakeover';
 import { useSheetOwnsKeyboard } from './useSheetOwnsKeyboard';
 
 // NativeWind only maps `contentContainerClassName` on RN's own scroll views; on
@@ -27,6 +28,9 @@ remapProps(KeyboardAwareScrollView, {
   className: 'style',
   contentContainerClassName: 'contentContainerStyle',
 });
+
+/** A scroll screen's content: never shorter than the page's frame (the keyboard's return). */
+const FILLS_FRAME = { flexGrow: 1 } as const;
 
 type Props = ViewProps & {
   scroll?: boolean;
@@ -66,6 +70,9 @@ type Props = ViewProps & {
  * focused input above the keyboard with `KEYBOARD_CLEARANCE` under it (its
  * hint, then the next field or the Save); fixed screens pad instead. The
  * footer rides the keyboard and both modes keep the field clear of it too.
+ * The push and the return both run on the keyboard's own frames; a page the
+ * lifter scrolls with the keyboard up is theirs until it has hidden
+ * (`useKeyboardTakeover`).
  *
  * Nothing here moves on scroll: the top bar stays where it is (the hide-on-scroll
  * pill made every control in it a moving target), and only its divider follows
@@ -106,8 +113,13 @@ export const Screen = ({
   }, [pull, onPullHold]);
   // Unmounted mid-pull: its timers must not arm, buzz or fire for a screen gone.
   useEffect(() => pull.dispose, [pull]);
-  // A caller's listener hears every scroll after the pull and the divider.
-  const [relay] = useState(() => makeScrollRelay(pull));
+  // Dragged with the keyboard up, the page stays where the lifter leaves it
+  // as the keyboard hides (`takenOver`).
+  const takeover = useKeyboardTakeover();
+  // A caller's listener hears every scroll after the pull, the divider and the takeover.
+  const [relay] = useState(() =>
+    makeScrollRelay(pull, { onScrollBeginDrag: takeover.onScrollBeginDrag }),
+  );
   useEffect(() => {
     relay.configure(scrollListener);
   }, [relay, scrollListener]);
@@ -129,6 +141,7 @@ export const Screen = ({
       // Room to scroll that far: the keyboard's own inset alone cannot lift the
       // LAST field of a page clear by more than the padding under it.
       extraKeyboardSpace={KEYBOARD_CLEARANCE}
+      disableScrollOnKeyboardHide={takeover.held}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       // Android 12+'s stretch overscroll catches the next touch while it
@@ -136,6 +149,14 @@ export const Screen = ({
       // to the page and the strip never moved. The pull at the top still opens:
       // it reads the drag events, and arms by time where no offset is reported.
       overScrollMode="never"
+      // At least as tall as the page's frame. As the keyboard hides, the
+      // scroll view closes the room it scrolled into past the content's end
+      // by running that whole gap back over the keyboard's travel. On a page
+      // shorter than its frame the gap also counted the empty frame under the
+      // content, more than the push: the page fell back faster than the
+      // keyboard and sat still before the keyboard had gone. Filled, the gap
+      // is the push itself, and the return mirrors it frame for frame.
+      contentContainerStyle={FILLS_FRAME}
       contentContainerClassName={contentClassName}
       stickyHeaderIndices={stickyHeaderIndices}
       onScroll={relay.onScroll}
