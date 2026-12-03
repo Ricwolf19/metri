@@ -26,7 +26,7 @@ export const SessionTimeline = ({
   if (!entries.length) return null;
 
   return (
-    <View className="mt-3 border-t border-ink-800 pt-3">
+    <View className="mt-3 border-t border-ink-700 pt-3">
       {entries.map((s) => {
         const d = new Date(s.loggedAt);
         return (

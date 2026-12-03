@@ -70,11 +70,20 @@ export const ExerciseNote = ({
   }
 
   return (
+    // The session's page is no card, so its note keeps the inset fill that sets it apart;
+    // the exercise page's note already sits in a card, where a box would be one inside
+    // another (owner's call, 2026-12-03).
     <Pressable
       onPress={startEdit}
       accessibilityRole="button"
       accessibilityLabel={t('exNote.edit')}
-      className={`flex-row items-start gap-2 rounded-field bg-ink-850 px-3 py-2 ${className}`}
+      className={[
+        'flex-row gap-2',
+        compact
+          ? 'items-start rounded-field bg-ink-850 px-3 py-2'
+          : 'min-h-11 items-center py-2 active:opacity-80',
+        className,
+      ].join(' ')}
     >
       <Text className={`flex-1 ${HINT_TEXT}`}>{note}</Text>
       <EditIcon color={muted} size={14} />

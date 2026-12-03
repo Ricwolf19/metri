@@ -10,11 +10,12 @@ import {
   EmptyState,
   PressableScale,
   Screen,
+  ScreenLead,
   SectionLabel,
   TOP_BAR_GAP,
   useScrollEdge,
 } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, META_TEXT } from '@/components/ui/typography';
+import { CARD_TITLE, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { DayDetailSheet } from '@/features/training/components/DayDetailSheet';
 import { DeleteSessionButton } from '@/features/training/components/DeleteSessionButton';
@@ -96,11 +97,8 @@ const History = () => {
         onScroll={edge.onScroll}
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingTop: TOP_BAR_GAP, paddingBottom: 40 }}
-        ListHeaderComponent={
-          <Card className="mb-2 border-brand/25 bg-brand/5">
-            <Text className={BODY_TEXT}>{t('training.sessionsHint')}</Text>
-          </Card>
-        }
+        // The sentence that says what the page is for: its lead, never a card.
+        ListHeaderComponent={<ScreenLead text={t('training.sessionsHint')} />}
         ListEmptyComponent={<EmptyState hint={t('training.sessionsEmpty')} />}
         renderItem={({ item }) => {
           if (item.kind === 'group') return <SectionLabel label={item.title} />;

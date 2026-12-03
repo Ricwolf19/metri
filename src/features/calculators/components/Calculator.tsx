@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   ChipRow,
+  EmptyState,
   RangeField,
   Screen,
   ScreenLead,
@@ -433,9 +434,7 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
           ) : null}
         </View>
       ) : (
-        <View className="items-center justify-center rounded-card border border-dashed border-ink-600 bg-ink-800 p-8">
-          <Text className="text-center text-sm text-ink-300">{t('calc.emptyPrompt')}</Text>
-        </View>
+        <EmptyState hint={t('calc.emptyPrompt')} />
       )}
 
       {/* Above the inputs it speaks for, as on metri.info; gone once dismissed, used or
@@ -470,8 +469,10 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
           <Card className="gap-3">
             {history.map((h) => (
               <View key={h.id} className="flex-row items-center justify-between">
-                <Text className="text-sm text-ink-300">{date(h.createdAt)}</Text>
-                <Text className="font-mono text-sm text-ink-50">{h.primaryValue}</Text>
+                <Text className="min-w-0 flex-1 pr-3 text-sm text-ink-300">
+                  {date(h.createdAt)}
+                </Text>
+                <Text className="shrink-0 font-mono text-sm text-ink-50">{h.primaryValue}</Text>
               </View>
             ))}
           </Card>
@@ -501,14 +502,14 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
       {content.faq.length > 0 ? (
         <View>
           <SectionLabel label={t('calc.faqTitle')} />
-          <View className="gap-3">
-            {content.faq.map((item, i) => (
-              <Card key={i} padded className="bg-ink-850">
-                <Text className={ITEM_TITLE}>{item.q}</Text>
-                <Text className={`mt-1.5 ${BODY_TEXT}`}>{item.a}</Text>
-              </Card>
-            ))}
-          </View>
+          {/* Questions and answers to read, none to open: rows on the surface between
+              hairlines, never a card each (owner's call, 2026-12-03). */}
+          {content.faq.map((item, i) => (
+            <View key={i} className={i > 0 ? 'mt-4 border-t border-ink-700 pt-4' : ''}>
+              <Text className={ITEM_TITLE}>{item.q}</Text>
+              <Text className={`mt-1.5 ${BODY_TEXT}`}>{item.a}</Text>
+            </View>
+          ))}
         </View>
       ) : null}
     </Screen>

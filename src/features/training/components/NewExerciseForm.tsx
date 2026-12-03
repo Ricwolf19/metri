@@ -1,8 +1,8 @@
 import { Controller } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ControlledInput, ControlledSelect, useSaveForm } from '@/components/form';
-import { Button, Card, Switch, TagPicker, type SelectItem, type TagSection } from '@/components/ui';
+import { Button, SwitchRow, TagPicker, type SelectItem, type TagSection } from '@/components/ui';
 import type { Equipment, Exercise } from '@/db/schema';
 import { createCustomExercise } from '@/features/training/exercises.repo';
 import { EQUIPMENT_KEY } from '@/features/training/labels';
@@ -26,7 +26,8 @@ type ExerciseDraft = {
 /**
  * The essentials of a custom exercise: name, the muscles it trains (required —
  * the body map and the split badges are derived from them), equipment. The
- * category is derived from the first muscle, never asked.
+ * category is derived from the first muscle, never asked. It is the screen's one
+ * subject while it shows, so it sits on the screen with no card around it.
  */
 export const NewExerciseForm = ({
   userId,
@@ -70,7 +71,7 @@ export const NewExerciseForm = ({
   );
 
   return (
-    <Card className="gap-4">
+    <View className="gap-4">
       <ControlledInput
         control={form.control}
         name="name"
@@ -100,25 +101,18 @@ export const NewExerciseForm = ({
         items={equipmentItems}
         hint={t('editor.equipmentHint')}
       />
-      <View className="flex-row items-center gap-4">
-        <View className="flex-1">
-          <Text className="text-sm font-sans-medium text-ink-50">{t('editor.unilateral')}</Text>
-          <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
-            {t('editor.unilateralHint')}
-          </Text>
-        </View>
-        <Controller
-          control={form.control}
-          name="unilateral"
-          render={({ field }) => (
-            <Switch
-              value={field.value}
-              onValueChange={field.onChange}
-              accessibilityLabel={t('editor.unilateral')}
-            />
-          )}
-        />
-      </View>
+      <Controller
+        control={form.control}
+        name="unilateral"
+        render={({ field }) => (
+          <SwitchRow
+            title={t('editor.unilateral')}
+            body={t('editor.unilateralHint')}
+            value={field.value}
+            onValueChange={field.onChange}
+          />
+        )}
+      />
       <View className="flex-row gap-2">
         <View className="flex-1">
           <Button label={t('common.cancel')} variant="secondary" onPress={onCancel} />
@@ -127,6 +121,6 @@ export const NewExerciseForm = ({
           <Button label={submitLabel} disabled={!form.canSave} onPress={() => form.submit()} />
         </View>
       </View>
-    </Card>
+    </View>
   );
 };

@@ -20,7 +20,7 @@ import {
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
-import { LABEL_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, LABEL_TEXT } from '@/components/ui/typography';
 import type { IntensityType } from '@/db/schema';
 import { useAuth } from '@/features/auth/auth-context';
 import { BadgesEditor } from '@/features/training/components/BadgesEditor';
@@ -214,6 +214,8 @@ const EditSlot = () => {
                 onPress={() => setWeek(w.weekNumber)}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
+                // A 28 dp pill: the slop takes it to the 44 dp floor.
+                hitSlop={{ top: 8, bottom: 8 }}
                 className={[
                   'flex-row items-center gap-1.5 rounded-full border px-3.5 py-1.5',
                   active ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',
@@ -295,57 +297,62 @@ const EditSlot = () => {
             </View>
           ) : null}
 
-          <View className="my-4 h-px bg-ink-800" />
-
-          {/* 2 — prescription: sets and reps share a row instead of one long column. */}
-          <Text className={`mb-1 ${LABEL_TEXT}`}>{t('editor.prescription')}</Text>
-          <View className="flex-row">
-            <View className="flex-1">
-              <Stepper
-                label={t('editor.sets')}
-                value={cfg.sets}
-                min={1}
-                onChange={(n) => patch({ sets: n })}
-              />
+          {/* 2 — prescription: sets and reps share a row instead of one long column.
+              Each part is set apart by a hairline: the ink-800 rule drawn here before
+              was the card's own fill, so nothing showed. */}
+          <View className="mt-4 border-t border-ink-700 pt-4">
+            <Text className={`mb-1 ${LABEL_TEXT}`}>{t('editor.prescription')}</Text>
+            <View className="flex-row">
+              <View className="flex-1">
+                <Stepper
+                  label={t('editor.sets')}
+                  value={cfg.sets}
+                  min={1}
+                  onChange={(n) => patch({ sets: n })}
+                />
+              </View>
+              <View className="flex-1">
+                <Stepper
+                  label={t('editor.reps')}
+                  value={cfg.reps}
+                  min={1}
+                  onChange={(n) => patch({ reps: n })}
+                />
+              </View>
             </View>
-            <View className="flex-1">
-              <Stepper
-                label={t('editor.reps')}
-                value={cfg.reps}
-                min={1}
-                onChange={(n) => patch({ reps: n })}
-              />
-            </View>
+            <Stepper
+              label={t('editor.repsMax')}
+              value={cfg.reps == null ? null : (cfg.repsMax ?? cfg.reps)}
+              min={cfg.reps ?? 1}
+              format={(n) => (cfg.reps != null && n > cfg.reps ? `${n}` : '—')}
+              onChange={(n) => patch({ repsMax: cfg.reps != null && n > cfg.reps ? n : null })}
+            />
           </View>
-          <Stepper
-            label={t('editor.repsMax')}
-            value={cfg.reps == null ? null : (cfg.repsMax ?? cfg.reps)}
-            min={cfg.reps ?? 1}
-            format={(n) => (cfg.reps != null && n > cfg.reps ? `${n}` : '—')}
-            onChange={(n) => patch({ repsMax: cfg.reps != null && n > cfg.reps ? n : null })}
-          />
-
-          <View className="my-4 h-px bg-ink-800" />
 
           {/* 3 — rest, per week (apply-to-all copies it with everything else). */}
-          <View className="flex-row items-center justify-between">
-            <Text className={LABEL_TEXT}>{t('editor.rest')}</Text>
-            <Pressable
-              onPress={() => setRestOpen((v) => !v)}
-              accessibilityRole="button"
-              className="rounded-field border border-ink-700 bg-ink-800 px-4 py-2"
-            >
-              <Text className="font-mono text-base text-ink-50">{mmss(cfg.restSeconds)}</Text>
-            </Pressable>
-          </View>
-          {restOpen ? (
-            <View className="mt-3">
-              <DurationPicker
-                seconds={cfg.restSeconds}
-                onChange={(s) => patch({ restSeconds: Math.max(5, s) })}
-              />
+          <View className="mt-4 border-t border-ink-700 pt-4">
+            <View className="flex-row items-center justify-between gap-3">
+              <Text className={`min-w-0 shrink ${LABEL_TEXT}`}>{t('editor.rest')}</Text>
+              <Pressable
+                onPress={() => setRestOpen((v) => !v)}
+                accessibilityRole="button"
+                // The label beside it is a sibling: alone, the button read "2:00".
+                accessibilityLabel={`${t('editor.rest')}: ${mmss(cfg.restSeconds)}`}
+                accessibilityState={{ expanded: restOpen }}
+                className="min-h-11 shrink-0 justify-center rounded-field border border-ink-700 bg-ink-800 px-4"
+              >
+                <Text className="font-mono text-base text-ink-50">{mmss(cfg.restSeconds)}</Text>
+              </Pressable>
             </View>
-          ) : null}
+            {restOpen ? (
+              <View className="mt-3">
+                <DurationPicker
+                  seconds={cfg.restSeconds}
+                  onChange={(s) => patch({ restSeconds: Math.max(5, s) })}
+                />
+              </View>
+            ) : null}
+          </View>
 
           {weeks.length > 1 ? (
             <View className="mt-5">
@@ -360,73 +367,67 @@ const EditSlot = () => {
         </Card>
       ) : null}
 
-      <SectionLabel label={t('editor.alternatives')} className="mb-1 mt-7" />
-      <Card>
-        {alternatives.length ? (
-          <View className="mb-3 flex-row flex-wrap gap-2">
-            {alternatives.map((altId) => {
-              const alt = getExercise(altId);
-              if (!alt) return null;
-              return (
-                <View
-                  key={altId}
-                  className="max-w-full flex-row items-center gap-1.5 rounded-full bg-ink-800 px-3 py-1.5"
+      {/* Each per-slot part sits under its own heading, no card around it: the
+          heading delimits it (owner's call, 2026-12-03). */}
+      <SectionLabel label={t('editor.alternatives')} />
+      {alternatives.length ? (
+        <View className="mb-3 flex-row flex-wrap gap-2">
+          {alternatives.map((altId) => {
+            const alt = getExercise(altId);
+            if (!alt) return null;
+            return (
+              <View
+                key={altId}
+                className="max-w-full flex-row items-center gap-1.5 rounded-full bg-ink-800 px-3 py-1.5"
+              >
+                <Text numberOfLines={1} className="shrink text-xs font-sans-medium text-ink-200">
+                  {exerciseDisplayName(alt, locale)}
+                </Text>
+                <Pressable
+                  onPress={() => removeAlternative(altId)}
+                  hitSlop={16}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.removeNamed', {
+                    name: exerciseDisplayName(alt, locale),
+                  })}
                 >
-                  <Text numberOfLines={1} className="shrink text-xs font-sans-medium text-ink-200">
-                    {exerciseDisplayName(alt, locale)}
-                  </Text>
-                  <Pressable
-                    onPress={() => removeAlternative(altId)}
-                    hitSlop={16}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common.removeNamed', {
-                      name: exerciseDisplayName(alt, locale),
-                    })}
-                  >
-                    <XIcon color={muted} size={13} />
-                  </Pressable>
-                </View>
-              );
-            })}
-          </View>
-        ) : (
-          <Text className="mb-3 text-xs text-ink-300">{t('editor.alternativesHint')}</Text>
-        )}
-        <Button
-          label={t('editor.addAlternative')}
-          variant="secondary"
-          size="sm"
-          onPress={() =>
-            router.push({
-              pathname: '/training/edit/exercise-picker',
-              params: { altFor: slot.id, dayId: slot.workoutDayId },
-            })
-          }
-        />
-      </Card>
+                  <XIcon color={muted} size={13} />
+                </Pressable>
+              </View>
+            );
+          })}
+        </View>
+      ) : (
+        <Text className={`mb-3 ${HINT_TEXT}`}>{t('editor.alternativesHint')}</Text>
+      )}
+      <Button
+        label={t('editor.addAlternative')}
+        variant="secondary"
+        size="sm"
+        onPress={() =>
+          router.push({
+            pathname: '/training/edit/exercise-picker',
+            params: { altFor: slot.id, dayId: slot.workoutDayId },
+          })
+        }
+      />
 
-      <SectionLabel label={t('editor.badges')} className="mb-1 mt-7" />
-      <Text className="mb-2 text-[11px] text-ink-300">{t('editor.badgesHint')}</Text>
-      <Card>
-        <Controller
-          control={draft.control}
-          name="badges"
-          render={({ field }) => <BadgesEditor value={field.value} onChange={field.onChange} />}
-        />
-      </Card>
+      <SectionLabel label={t('editor.badges')} hint={t('editor.badgesHint')} />
+      <Controller
+        control={draft.control}
+        name="badges"
+        render={({ field }) => <BadgesEditor value={field.value} onChange={field.onChange} />}
+      />
 
-      <SectionLabel label={t('editor.notes')} className="mb-1 mt-7" />
-      <Text className="mb-2 text-[11px] text-ink-300">{t('editor.notesHint')}</Text>
-      <Card>
-        <ControlledInput
-          control={draft.control}
-          name="notes"
-          // Named by the section label above it.
-          accessibilityLabel={t('editor.notes')}
-          hint={t('editor.notesExample')}
-          multiline
-        />
-      </Card>
+      <SectionLabel label={t('editor.notes')} hint={t('editor.notesHint')} />
+      <ControlledInput
+        control={draft.control}
+        name="notes"
+        // Named by the section label above it.
+        accessibilityLabel={t('editor.notes')}
+        hint={t('editor.notesExample')}
+        multiline
+      />
 
       <View className="mt-8">
         <HoldButton label={t('editor.deleteSlot')} onComplete={remove} />

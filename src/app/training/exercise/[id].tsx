@@ -9,12 +9,20 @@ import {
   Card,
   CARD_GUTTER,
   DurationPicker,
+  EmptyState,
   FadeInUp,
   Screen,
   ScreenLead,
+  SectionLabel,
   TextLink,
 } from '@/components/ui';
-import { BODY_TEXT, ITEM_TITLE, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
+import {
+  BODY_TEXT,
+  CARD_TITLE,
+  HINT_TEXT,
+  ITEM_TITLE,
+  META_TEXT,
+} from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { LiftTrendShare } from '@/features/share/metrics/MetricsShare';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
@@ -205,11 +213,11 @@ const ExerciseHistory = () => {
       {!historyFirst && exercise && user ? (
         <FadeInUp>
           <Card className="mb-4">
-            <Text className={LABEL_TEXT}>{t('exercise.defaultsTitle')}</Text>
-            <Text className="mt-1 text-xs text-ink-300">{t('exercise.defaultsHint')}</Text>
+            <Text className={CARD_TITLE}>{t('exercise.defaultsTitle')}</Text>
+            <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('exercise.defaultsHint')}</Text>
 
             <View className="mt-3 flex-row items-center justify-between">
-              <View className="flex-1 pr-3">
+              <View className="min-w-0 flex-1 pr-3">
                 <Text className="text-sm text-ink-200">{t('editor.rest')}</Text>
                 {restIsSuggested ? (
                   <Text className={`mt-0.5 ${META_TEXT}`}>{t('exercise.restSuggested')}</Text>
@@ -226,7 +234,7 @@ const ExerciseHistory = () => {
                   .filter(Boolean)
                   .join(', ')}
                 accessibilityState={{ expanded: restOpen }}
-                className="rounded-field border border-ink-700 bg-ink-800 px-4 py-2"
+                className="min-h-11 shrink-0 justify-center rounded-field border border-ink-700 bg-ink-800 px-4"
               >
                 <Text className="font-mono text-base text-ink-50">{mmss(restSeconds)}</Text>
               </Pressable>
@@ -257,8 +265,8 @@ const ExerciseHistory = () => {
       {exercise && user ? (
         <FadeInUp>
           <Card className="mb-4">
-            <Text className={LABEL_TEXT}>{t('exNote.title')}</Text>
-            <Text className="mb-3 mt-1 text-xs text-ink-300">{t('exNote.hint')}</Text>
+            <Text className={CARD_TITLE}>{t('exNote.title')}</Text>
+            <Text className={`mb-3 mt-0.5 ${HINT_TEXT}`}>{t('exNote.hint')}</Text>
             <ExerciseNote userId={user.id} exerciseId={exercise.id} />
           </Card>
         </FadeInUp>
@@ -268,9 +276,7 @@ const ExerciseHistory = () => {
       {!historyFirst && content ? (
         <FadeInUp>
           <Card className="mb-4">
-            <Text className="font-mono-medium text-xs uppercase tracking-wider text-brand">
-              {t('exercise.techniqueTitle')}
-            </Text>
+            <Text className={CARD_TITLE}>{t('exercise.techniqueTitle')}</Text>
             <Text className={`mt-2 ${BODY_TEXT}`}>{content.summary}</Text>
             {content.setup?.length ? (
               <CueList title={t('exercise.setup')} items={content.setup} />
@@ -289,9 +295,7 @@ const ExerciseHistory = () => {
       ) : null}
 
       {points.length === 0 ? (
-        <Card>
-          <Text className="text-sm text-ink-300">{t('exHistory.empty')}</Text>
-        </Card>
+        <EmptyState hint={t('exHistory.empty')} />
       ) : (
         <>
           {points.length > 1 ? (
@@ -300,13 +304,18 @@ const ExerciseHistory = () => {
             </FadeInUp>
           ) : null}
 
-          {historyFirst ? null : (
-            <Text className={`mb-2 mt-7 ${ITEM_TITLE}`}>{t('exHistory.sessions')}</Text>
-          )}
-          <View className="gap-2">
+          {historyFirst ? null : <SectionLabel label={t('exHistory.sessions')} />}
+          {/* Rows on the surface between hairlines: a session here opens nothing, so it
+              is no card of its own (owner's call, 2026-12-03). */}
+          <View>
             {newestFirst.map((s, i) => (
               <FadeInUp key={s.logId} delay={Math.min(i, 6) * 40}>
-                <Card className="flex-row items-center py-3">
+                <View
+                  className={[
+                    'flex-row items-center py-3',
+                    i > 0 ? 'border-t border-ink-700' : '',
+                  ].join(' ')}
+                >
                   <Text className={`w-16 shrink-0 ${META_TEXT}`}>{dateLabel(new Date(s.at))}</Text>
                   <View className="min-w-0 flex-1">
                     <Text className="font-mono text-sm text-ink-50" numberOfLines={2}>
@@ -327,7 +336,7 @@ const ExerciseHistory = () => {
                       <StarIcon color={brand} size={14} />
                     </View>
                   ) : null}
-                </Card>
+                </View>
               </FadeInUp>
             ))}
           </View>

@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { BadgeRow, OnSurface } from '@/components/ui';
+import { BadgeRow } from '@/components/ui';
 import { ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 import { useI18n, useT } from '@/i18n';
 
@@ -31,13 +31,15 @@ export const SplitExercises = ({
     return <Text className="text-center text-sm text-ink-300">{t('training.empty')}</Text>;
   }
   return (
-    <View className="gap-2">
+    // One subject, the split: its exercises are rows on the sheet between hairlines,
+    // never a box each (owner's call, 2026-12-03).
+    <View>
       {rows.map((row, i) => {
         const multi = row.groups.length > 1;
         return (
           <View
             key={`${row.exerciseId}-${i}`}
-            className="flex-row gap-3 rounded-field bg-ink-850 px-3 py-3"
+            className={['flex-row gap-3 py-3', i > 0 ? 'border-t border-ink-700' : ''].join(' ')}
           >
             <Text className={`w-5 pt-0.5 font-mono-medium ${META_TEXT}`}>{i + 1}</Text>
             <View className="min-w-0 flex-1">
@@ -61,24 +63,21 @@ export const SplitExercises = ({
               ) : null}
               {row.badges.length ? (
                 <View className="mt-2">
-                  {/* The row's box is ink-850: its edge fades must be too. */}
-                  <OnSurface surface="sunken">
-                    <BadgeRow
-                      mono
-                      tone="brand"
-                      items={row.badges.map((b, bi) => {
-                        const detail = badgeDetail(b, locale);
-                        const label = badgeLabel(b, locale);
-                        return detail
-                          ? {
-                              value: `${b}-${bi}`,
-                              label: `${label} · ${detail}`,
-                              tone: 'info' as const,
-                            }
-                          : { value: `${b}-${bi}`, label };
-                      })}
-                    />
-                  </OnSurface>
+                  <BadgeRow
+                    mono
+                    tone="brand"
+                    items={row.badges.map((b, bi) => {
+                      const detail = badgeDetail(b, locale);
+                      const label = badgeLabel(b, locale);
+                      return detail
+                        ? {
+                            value: `${b}-${bi}`,
+                            label: `${label} · ${detail}`,
+                            tone: 'info' as const,
+                          }
+                        : { value: `${b}-${bi}`, label };
+                    })}
+                  />
                 </View>
               ) : null}
             </View>

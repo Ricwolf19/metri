@@ -21,7 +21,7 @@ import {
   Screen,
   SCREEN_GUTTER,
   SectionLabel,
-  Switch,
+  SwitchRow,
   TextLink,
   useDialog,
 } from '@/components/ui';
@@ -230,7 +230,7 @@ const ProgramDetail = () => {
                 onPress={() => setQuick({ routineId: routine.id, dayId: null })}
                 accessibilityRole="button"
                 accessibilityHint={t('program.quickViewHint')}
-                className="-m-1 flex-row items-center rounded-field p-1 active:bg-ink-800"
+                className="-m-1 flex-row items-center rounded-field p-1 active:bg-ink-750"
               >
                 <View className="min-w-0 flex-1">
                   <Text className={CARD_TITLE}>
@@ -248,7 +248,8 @@ const ProgramDetail = () => {
                   <ChevronRightIcon color={muted} size={18} />
                 </View>
               </Pressable>
-              <View className="mt-3 gap-2">
+              {/* The splits are rows of the phase's card between hairlines, not boxes in it. */}
+              <View className="mt-2">
                 {routine.days.map((day) => {
                   const schedule = scheduleLabel(day, t);
                   // Every split opens the quick view on itself; on the active copy
@@ -260,7 +261,7 @@ const ProgramDetail = () => {
                       onPress={() => setQuick({ routineId: routine.id, dayId: day.id })}
                       accessibilityRole="button"
                       accessibilityHint={t('program.quickViewHint')}
-                      className="min-h-11 flex-row items-center rounded-field bg-ink-850 px-3 py-2 active:bg-ink-800"
+                      className="min-h-11 flex-row items-center border-t border-ink-700 py-2 active:opacity-80"
                     >
                       <Text className="min-w-0 flex-1 text-sm text-ink-50">
                         {dayDisplayName(
@@ -327,21 +328,12 @@ const ProgramDetail = () => {
       {/* Offered whether or not the program runs: saved on the flip, and an open session follows it. */}
       {suggestion.offered ? (
         <Card className="mt-6">
-          <View className="flex-row items-center gap-4">
-            <View className="min-w-0 flex-1">
-              <Text className="text-sm font-sans-medium text-ink-50">
-                {t('program.setSuggestion')}
-              </Text>
-              <Text className="mt-0.5 text-[11px] leading-4 text-ink-300">
-                {t('program.setSuggestionHint')}
-              </Text>
-            </View>
-            <Switch
-              value={suggestion.enabled}
-              onValueChange={suggestion.setEnabled}
-              accessibilityLabel={t('program.setSuggestion')}
-            />
-          </View>
+          <SwitchRow
+            title={t('program.setSuggestion')}
+            body={t('program.setSuggestionHint')}
+            value={suggestion.enabled}
+            onValueChange={suggestion.setEnabled}
+          />
         </Card>
       ) : null}
 

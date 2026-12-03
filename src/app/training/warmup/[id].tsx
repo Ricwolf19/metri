@@ -8,14 +8,13 @@ import { PlusIcon, XIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   HoldButton,
   Screen,
   SectionLabel,
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
-import { BODY_TEXT } from '@/components/ui/typography';
+import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { WarmupStepDemo } from '@/features/training/components/WarmupStepDemo';
 import { warmupCopy } from '@/features/training/warmup-content';
@@ -163,8 +162,10 @@ const WarmupDetail = () => {
         )
       }
     >
+      {/* One subject, the routine: its fields and steps sit on the screen, no card
+          around them, and the steps are set apart by hairlines (owner's call, 2026-12-03). */}
       {editable ? (
-        <Card className="gap-4">
+        <View className="gap-4">
           {isNew ? (
             <ControlledSegmentedControl
               control={form.control}
@@ -187,49 +188,52 @@ const WarmupDetail = () => {
             label={t('editor.description')}
             multiline
           />
-        </Card>
+        </View>
       ) : (
-        <Card>
-          <Text className={BODY_TEXT}>{copy?.description}</Text>
-        </Card>
+        <Text className={BODY_TEXT}>{copy?.description}</Text>
       )}
 
       <SectionLabel label={t('warmup.steps')} hint={editable ? t('warmup.stepsHint') : undefined} />
 
       {editable ? (
-        <View className="gap-2">
+        <View>
           {steps.fields.map((field, i) => (
-            <StepCard
+            <StepFields
               key={field.id}
               control={form.control}
               index={i}
               onRemove={steps.fields.length > 1 ? () => steps.remove(i) : undefined}
             />
           ))}
-          <Button
-            label={t('warmup.addStep')}
-            variant="secondary"
-            leftIcon={<PlusIcon color={brand} size={18} />}
-            onPress={() => steps.append({ ...EMPTY_STEP })}
-          />
+          <View className="mt-4">
+            <Button
+              label={t('warmup.addStep')}
+              variant="secondary"
+              leftIcon={<PlusIcon color={brand} size={18} />}
+              onPress={() => steps.append({ ...EMPTY_STEP })}
+            />
+          </View>
         </View>
       ) : (
-        <Card className="gap-3">
+        <View>
           {copy?.steps.map((step, i) => (
-            <View key={i} className="flex-row gap-3">
+            <View
+              key={i}
+              className={['flex-row gap-3', i > 0 ? 'mt-3 border-t border-ink-700 pt-3' : ''].join(
+                ' ',
+              )}
+            >
               <View className="h-6 w-6 items-center justify-center rounded-full bg-brand/15">
                 <Text className="text-[11px] font-sans-bold text-brand">{i + 1}</Text>
               </View>
               <View className="flex-1">
                 <Text className="text-sm font-sans-medium text-ink-50">{step.name}</Text>
-                {step.detail ? (
-                  <Text className="mt-0.5 text-xs text-ink-300">{step.detail}</Text>
-                ) : null}
+                {step.detail ? <Text className={`mt-0.5 ${HINT_TEXT}`}>{step.detail}</Text> : null}
                 <WarmupStepDemo name={step.name} />
               </View>
             </View>
           ))}
-        </Card>
+        </View>
       )}
 
       {owned ? (
@@ -241,8 +245,8 @@ const WarmupDetail = () => {
   );
 };
 
-/** One editable step: its name drives the demo under it. */
-const StepCard = ({
+/** One editable step, under a hairline from the one before: its name drives the demo under it. */
+const StepFields = ({
   control,
   index,
   onRemove,
@@ -256,7 +260,7 @@ const StepCard = ({
   const { muted } = useTheme();
   const name = useWatch({ control, name: `steps.${index}.name` });
   return (
-    <Card className="gap-2">
+    <View className={['gap-2', index > 0 ? 'mt-4 border-t border-ink-700 pt-4' : ''].join(' ')}>
       {/* items-end: the X lines up with the box, not with the label above it. */}
       <View className="flex-row items-end gap-1">
         <View className="flex-1">
@@ -285,7 +289,7 @@ const StepCard = ({
         label={t('warmup.stepAmount')}
       />
       <WarmupStepDemo name={name} />
-    </Card>
+    </View>
   );
 };
 

@@ -39,13 +39,8 @@ export const SummaryVsLast = ({ report, unit }: { report: FullSessionReport; uni
   const t = useT();
   const { style } = useNumberFormat();
   const vs = report.vsLast;
-  if (!vs) {
-    return (
-      <Card>
-        <Text className={LEAD_TEXT}>{t('training.summaryVsLastNone')}</Text>
-      </Card>
-    );
-  }
+  // The heading's one line of copy: on the surface, no card around it (owner's call, 2026-12-03).
+  if (!vs) return <Text className={LEAD_TEXT}>{t('training.summaryVsLastNone')}</Text>;
   const compared = report.exercises.filter((e) => e.vsLast && e.sets.length);
   return (
     <Card className="gap-3">

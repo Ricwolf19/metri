@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen } from '@/components/ui';
+import { Button, Screen } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { createCustomProgram } from '@/features/training/authoring.repo';
 import { useT } from '@/i18n';
@@ -36,33 +36,32 @@ const NewProgram = () => {
       contentClassName="px-5 pb-10"
       header={<TopBar showBack title={t('editor.newProgram')} />}
     >
-      <Card>
-        <View className="gap-4">
-          <ControlledInput
-            control={form.control}
-            name="name"
-            rules={{ validate: (v) => v.trim().length >= MIN_NAME }}
-            label={t('editor.programName')}
-            hint={t('editor.programNameHint')}
-            autoCapitalize="sentences"
-          />
-          <ControlledInput
-            control={form.control}
-            name="description"
-            label={t('editor.description')}
-            hint={t('editor.descriptionHint')}
-            multiline
-          />
-        </View>
-        <View className="mt-6">
-          <Button
-            variant="brand"
-            label={t('editor.create')}
-            onPress={() => form.submit()}
-            disabled={!form.canSave}
-          />
-        </View>
-      </Card>
+      {/* One subject, a form: the screen is its container, no card around it. */}
+      <View className="gap-4">
+        <ControlledInput
+          control={form.control}
+          name="name"
+          rules={{ validate: (v) => v.trim().length >= MIN_NAME }}
+          label={t('editor.programName')}
+          hint={t('editor.programNameHint')}
+          autoCapitalize="sentences"
+        />
+        <ControlledInput
+          control={form.control}
+          name="description"
+          label={t('editor.description')}
+          hint={t('editor.descriptionHint')}
+          multiline
+        />
+      </View>
+      <View className="mt-6">
+        <Button
+          variant="brand"
+          label={t('editor.create')}
+          onPress={() => form.submit()}
+          disabled={!form.canSave}
+        />
+      </View>
     </Screen>
   );
 };

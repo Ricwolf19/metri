@@ -25,7 +25,7 @@ import {
   useToast,
   SectionLabel,
 } from '@/components/ui';
-import { CARD_TITLE, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
+import { CARD_TITLE, HINT_TEXT, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
@@ -224,6 +224,8 @@ const Training = () => {
                   router.push({ pathname: '/docs/[id]', params: { id: 'when-to-test-rm' } })
                 }
                 accessibilityRole="button"
+                // A 25 dp pill: the slop takes it past the 44 dp floor.
+                hitSlop={{ top: 10, bottom: 10 }}
                 className="mt-2 self-start rounded-full border border-info/30 bg-info/10 px-3 py-1"
               >
                 <Text className="text-xs font-sans-semibold text-info">
@@ -258,35 +260,38 @@ const Training = () => {
                   {t('training.thisWeek')}
                 </Text>
                 <Text className={`mb-2 mt-0.5 ${LEAD_TEXT}`}>{t('training.inOrderHint')}</Text>
-                <View className="gap-2">
-                  {ordered
-                    .filter((day) => day.id !== pending?.id)
-                    .map((day) => (
-                      <SplitRow
-                        key={day.id}
-                        name={dayDisplayName(day, t)}
-                        label={scheduleLabel(day, t)}
-                        emphasis="other"
-                        resolved={resolvedAs(day.id)}
-                        onOpen={() => setPreview(day)}
-                      />
-                    ))}
-                </View>
+                {/* Rows on the card's surface between hairlines, never boxes inside it. */}
+                {ordered
+                  .filter((day) => day.id !== pending?.id)
+                  .map((day, i) => (
+                    <SplitRow
+                      key={day.id}
+                      name={dayDisplayName(day, t)}
+                      label={scheduleLabel(day, t)}
+                      emphasis="other"
+                      resolved={resolvedAs(day.id)}
+                      onOpen={() => setPreview(day)}
+                      className={i > 0 ? 'border-t border-ink-700' : ''}
+                    />
+                  ))}
               </>
             ) : null}
 
-            <PressableScale onPress={() => router.push('/training/history')}>
-              <View className="mt-5 flex-row items-center rounded-field border border-ink-700 bg-ink-850 py-3 pl-4 pr-3">
-                <HistoryIcon color={muted} size={18} />
-                <View className="ml-3 flex-1">
-                  <Text className={ITEM_TITLE}>{t('training.sessions')}</Text>
-                  <Text className="mt-0.5 text-xs text-ink-300">{t('training.sessionsSub')}</Text>
+            {/* A row of the card set apart by a hairline, not a box inside it. */}
+            <View className="mt-4 border-t border-ink-700 pt-1">
+              <PressableScale onPress={() => router.push('/training/history')}>
+                <View className="min-h-11 flex-row items-center py-3">
+                  <HistoryIcon color={muted} size={18} />
+                  <View className="ml-3 min-w-0 flex-1 pr-2">
+                    <Text className={ITEM_TITLE}>{t('training.sessions')}</Text>
+                    <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('training.sessionsSub')}</Text>
+                  </View>
+                  <ChevronRightIcon color={muted} size={18} />
                 </View>
-                <ChevronRightIcon color={muted} size={18} />
-              </View>
-            </PressableScale>
+              </PressableScale>
+            </View>
 
-            <View className="mt-5">
+            <View className="mt-4">
               <HoldButton
                 size="sm"
                 label={t('training.holdAbandon')}
@@ -347,19 +352,20 @@ const Training = () => {
 
       {/* Around the session: the work most people skip, one tap from the plan. */}
       <SectionLabel label={t('warmup.title')} anchor="warmups" />
+      {/* The heading's one row sits on the surface: no card around a lone companion. */}
       <PressableScale onPress={openWarmups}>
-        <Card className="flex-row items-center">
+        <View className="min-h-11 flex-row items-center">
           <View className="mr-4 h-11 w-11 items-center justify-center rounded-field bg-ink-800">
             <SparksIcon color={muted} size={20} />
           </View>
-          <View className="flex-1 pr-2">
+          <View className="min-w-0 flex-1 pr-2">
             <Text className={CARD_TITLE}>{t('warmup.sub')}</Text>
-            <ClampedText lines={2} onReadMore={openWarmups} className="mt-0.5 text-sm text-ink-300">
+            <ClampedText lines={2} onReadMore={openWarmups} className={`mt-0.5 ${LEAD_TEXT}`}>
               {t('warmup.trainHint')}
             </ClampedText>
           </View>
           <ChevronRightIcon color={muted} />
-        </Card>
+        </View>
       </PressableScale>
 
       {/* The lifter's training in and out, LAST and one row (owner's call, 2026-12-03): its

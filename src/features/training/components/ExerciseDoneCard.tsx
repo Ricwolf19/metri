@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { CheckIcon, ChevronRightIcon, PlusIcon, StarIcon } from '@/components/icons';
-import { Button, Card } from '@/components/ui';
+import { Button, Card, StatRow } from '@/components/ui';
 import {
   CARD_TITLE,
   CONTROL_FONT_SCALE,
@@ -192,7 +192,7 @@ export const ExerciseDoneCard = ({
           ))}
         </View>
 
-        <View className="mt-4 flex-row gap-3">
+        <StatRow className="mt-4">
           <Cell
             label={t('exerciseDone.sets')}
             value={`${num(stats.logged)}/${num(stats.planned)}`}
@@ -202,7 +202,7 @@ export const ExerciseDoneCard = ({
             label={t(byReps ? 'training.reps' : 'training.summaryVolume')}
             value={byReps ? num(stats.reps) : `${num(fromKgHalf(stats.volumeKg, unit))} ${unit}`}
           />
-        </View>
+        </StatRow>
 
         {record ? (
           <View className="mt-4 flex-row items-center gap-2">

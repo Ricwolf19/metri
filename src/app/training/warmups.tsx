@@ -4,8 +4,8 @@ import { Text, View } from 'react-native';
 
 import { ChevronRightIcon, PlusIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
-import { Card, FadeInUp, PressableScale, Screen, SectionLabel } from '@/components/ui';
-import { BODY_TEXT, CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
+import { Card, FadeInUp, PressableScale, Screen, ScreenLead, SectionLabel } from '@/components/ui';
+import { CARD_TITLE, HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { warmupCopy } from '@/features/training/warmup-content';
 import { warmupsQuery } from '@/features/training/warmups.repo';
@@ -41,9 +41,8 @@ const Warmups = () => {
       contentClassName="px-5 pb-10"
       header={<TopBar showBack title={t('warmup.title')} subtitle={t('warmup.sub')} />}
     >
-      <Card className="mb-2 border-brand/25 bg-brand/5">
-        <Text className={BODY_TEXT}>{t('warmup.why')}</Text>
-      </Card>
+      {/* How a warm-up runs is the page's lead: a sentence, never a card. */}
+      <ScreenLead text={t('warmup.why')} />
 
       {groups.map((group) => {
         const list = rows.filter((r) => r.row.kind === group.kind);

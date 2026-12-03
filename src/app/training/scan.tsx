@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { BlockingOverlay, Button, Card, ClampedText, Screen, useToast } from '@/components/ui';
+import { BlockingOverlay, Button, ClampedText, Screen, useToast } from '@/components/ui';
 import { BODY_TEXT, CARD_TITLE, HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { importSharedProgram, missingCatalogExercises } from '@/features/plan/program-share';
@@ -26,7 +26,7 @@ type Notice = 'programShare.foreign' | 'programShare.other' | 'programShare.corr
 
 /**
  * Receive a program from another phone (its `/training/program/share/[id]`).
- * The camera reads codes in any order until the set is complete, then a card
+ * The camera reads codes in any order until the set is complete, then the page
  * names what arrived and the lifter decides; adding writes a NEW custom
  * template of theirs and opens it — nothing is enrolled. Frames are read on
  * the device and never kept or sent anywhere.
@@ -124,21 +124,22 @@ const ScanProgram = () => {
     </View>
   );
 
+  // Each state is the page's one subject: the screen holds it, no card around it.
   const body = (() => {
     if (blocked) {
       return (
-        <Card>
+        <View>
           <Text className={BODY_TEXT}>{t(blocked)}</Text>
           <View className="mt-4">
             <Button label={t('programShare.scanAgain')} variant="secondary" onPress={reset} />
           </View>
-        </Card>
+        </View>
       );
     }
     if (received) {
       const counts = programCounts(received);
       return (
-        <Card>
+        <View>
           <Text className={CARD_TITLE}>
             {t('programShare.confirmTitle', { name: received.name })}
           </Text>
@@ -155,14 +156,14 @@ const ScanProgram = () => {
             <Button label={t('programShare.add')} variant="brand" onPress={() => onAdd(received)} />
             <Button label={t('programShare.scanAgain')} variant="ghost" onPress={reset} />
           </View>
-        </Card>
+        </View>
       );
     }
     if (!permission) return null;
     if (!permission.granted) {
       const canAsk = permission.canAskAgain;
       return (
-        <Card>
+        <View>
           <Text className={CARD_TITLE}>{t('programShare.permTitle')}</Text>
           <Text className={`mt-1 ${BODY_TEXT}`}>{t('programShare.permBody')}</Text>
           <View className="mt-4">
@@ -172,7 +173,7 @@ const ScanProgram = () => {
               onPress={() => void (canAsk ? requestPermission() : Linking.openSettings())}
             />
           </View>
-        </Card>
+        </View>
       );
     }
     return (

@@ -10,7 +10,7 @@ import {
   StatRow,
   TrendChart,
 } from '@/components/ui';
-import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
 import { useDateFormat } from '@/lib/useDateFormat';
@@ -106,8 +106,9 @@ export const ExerciseTrendCard = ({
         formatX={(x) => (points[x] ? dayMonth(new Date(points[x].at)) : '')}
         unit={unit}
       />
+      {/* Each part under a hairline in ink-700: the ink-800 one was the card's own fill. */}
       {weeks.length > 1 ? (
-        <View className="mt-4 border-t border-ink-800 pt-3">
+        <View className="mt-4 border-t border-ink-700 pt-4">
           <Text className={LABEL_TEXT}>{t('exHistory.byWeek')}</Text>
           <View className="mt-1.5">
             <ScrollRow className="gap-1.5" bleed={CARD_GUTTER}>
@@ -124,12 +125,12 @@ export const ExerciseTrendCard = ({
               ))}
             </ScrollRow>
           </View>
-          <Text className="mt-2 text-xs leading-4 text-ink-300">{t('exHistory.dropNote')}</Text>
+          <Text className={`mt-2 ${HINT_TEXT}`}>{t('exHistory.dropNote')}</Text>
         </View>
       ) : null}
       {/* Two by two: four stats in one row left ~70dp a column on a small phone,
           and the Spanish labels shrank to unreadable. */}
-      <View className="mt-4 gap-3 border-t border-ink-800 pt-3">
+      <View className="mt-4 gap-3 border-t border-ink-700 pt-4">
         <StatRow>
           <Stat
             label={t('exHistory.bestSet')}
@@ -147,7 +148,7 @@ export const ExerciseTrendCard = ({
         </StatRow>
       </View>
       {records.length ? (
-        <View className="mt-3 border-t border-ink-800 pt-3">
+        <View className="mt-4 border-t border-ink-700 pt-4">
           <Text className={LABEL_TEXT}>{t('exHistory.records')}</Text>
           {/* One line each, date · set · reason, wrapping rather than a third column. */}
           <View className="mt-1.5 gap-1">

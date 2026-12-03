@@ -14,7 +14,7 @@ import {
   StatRow,
   TextLink,
 } from '@/components/ui';
-import { META_TEXT } from '@/components/ui/typography';
+import { HINT_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { useAuth } from '@/features/auth/auth-context';
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
@@ -214,7 +214,7 @@ const SessionSummaryScreen = () => {
         {/* A record count of 0 on a first session is the rule, not a bad day: say so. */}
         {summary.exercises.some((e) => e.baseline) ? (
           <View className="gap-1">
-            <Text className="text-xs leading-4 text-ink-300">{t('record.baselineNote')}</Text>
+            <Text className={HINT_TEXT}>{t('record.baselineNote')}</Text>
             <TextLink
               size="sm"
               label={t('record.howLink')}

@@ -22,6 +22,8 @@ type Props = {
   onPlay?: () => void;
   /** Opens the read-only preview of the split's exercises. */
   onOpen: () => void;
+  /** The caller's separator: a hairline above every row of a list but the first. */
+  className?: string;
 };
 
 /**
@@ -30,6 +32,10 @@ type Props = {
  * lands on — and every other one is a row that opens its exercises: a chevron,
  * never a Start, so the plan's order is what the tab shows. Training one of them
  * today instead is a deliberate step, taken from its preview (`SplitPreviewSheet`).
+ *
+ * A row on the program card's own surface, never a box inside it (owner's call,
+ * 2026-12-03: a box in a box only takes room): the split up next stands out by
+ * its heading, its larger name and its Start; the others sit between hairlines.
  */
 export const SplitRow = ({
   name,
@@ -40,6 +46,7 @@ export const SplitRow = ({
   resolved = null,
   onPlay,
   onOpen,
+  className = '',
 }: Props) => {
   const t = useT();
   const { brand, muted } = useTheme();
@@ -51,13 +58,11 @@ export const SplitRow = ({
       onPress={onOpen}
       accessibilityRole="button"
       accessibilityLabel={name}
-      className={
-        next
-          ? 'flex-row items-center gap-3 rounded-field border border-brand/30 bg-brand/10 py-3 pl-4 pr-3'
-          : done
-            ? 'flex-row items-center rounded-field border border-ink-700 bg-ink-850/50 py-2.5 pl-4 pr-2.5'
-            : 'flex-row items-center rounded-field border border-ink-600 bg-ink-850 py-2.5 pl-4 pr-2.5'
-      }
+      className={[
+        'min-h-11 flex-row items-center gap-3 active:opacity-80',
+        next ? 'py-1' : 'py-2.5',
+        className,
+      ].join(' ')}
     >
       <View className="min-w-0 flex-1">
         <Text

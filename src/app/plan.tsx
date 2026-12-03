@@ -107,14 +107,13 @@ const Plan = () => {
           yet — its first test phase will open requests here. */}
       {isPremium ? null : (
         <>
+          {/* The heading's lone companion, a name and a paragraph: on the surface, no card. */}
           <SectionLabel label={t('premium.howTitle')} />
-          <Card>
-            <View className="mb-3 flex-row items-center gap-2">
-              <StarIcon color={brand} size={16} />
-              <Text className={`shrink ${CARD_TITLE}`}>{t('premium.title')}</Text>
-            </View>
-            <Text className={BODY_TEXT}>{t('premium.howBody')}</Text>
-          </Card>
+          <View className="mb-3 flex-row items-center gap-2">
+            <StarIcon color={brand} size={16} />
+            <Text className={`shrink ${CARD_TITLE}`}>{t('premium.title')}</Text>
+          </View>
+          <Text className={BODY_TEXT}>{t('premium.howBody')}</Text>
         </>
       )}
 

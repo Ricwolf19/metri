@@ -5,7 +5,7 @@ import { Text, useWindowDimensions, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { TopBar } from '@/components/TopBar';
-import { Card, Screen } from '@/components/ui';
+import { Screen } from '@/components/ui';
 import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { LeaveTo } from '@/features/photos/components/LeaveTo';
 import { buildSharedProgram, canShareProgram } from '@/features/plan/program-share';
@@ -65,7 +65,8 @@ const ShareProgram = () => {
   if (!built) {
     return <LeaveTo href={{ pathname: '/training/program/[id]', params: { id: programId } }} />;
   }
-  const size = Math.min(width - 88, 340);
+  // The screen's gutters (2 × 17.5) and the paper's own p-3 (2 × 10.5); no card around it.
+  const size = Math.min(width - 56, 340);
 
   return (
     <Screen
@@ -82,7 +83,8 @@ const ShareProgram = () => {
     >
       {'codes' in built ? (
         <>
-          <Card className="items-center">
+          {/* The code is the page's one subject: its white paper is its only frame. */}
+          <View className="items-center">
             <View
               className="items-center justify-center rounded-field p-3"
               style={{ backgroundColor: QR_PAPER }}
@@ -104,14 +106,12 @@ const ShareProgram = () => {
             <Text className="mt-3 font-mono-medium text-sm text-ink-200">
               {t('programShare.codeOf', { i: frame + 1, n: total })}
             </Text>
-          </Card>
+          </View>
           <Text className={`mt-4 ${BODY_TEXT}`}>{t('programShare.body')}</Text>
           <Text className={`mt-2 ${HINT_TEXT}`}>{t('programShare.onlyPlan')}</Text>
         </>
       ) : (
-        <Card>
-          <Text className={BODY_TEXT}>{t(built.error)}</Text>
-        </Card>
+        <Text className={BODY_TEXT}>{t(built.error)}</Text>
       )}
     </Screen>
   );

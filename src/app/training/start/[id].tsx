@@ -1,6 +1,6 @@
 import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
@@ -57,6 +57,14 @@ const problemHref = (programId: string, p: StartProblem): Href => {
       return { pathname: '/training/edit/day/[id]', params: { id: p.dayId } };
   }
 };
+
+/**
+ * One pick of training days. A card only beside another pick, to tell them apart;
+ * alone it is the page's one subject, and the screen is its container (owner's
+ * call, 2026-12-03).
+ */
+const PickGroup = ({ boxed, children }: { boxed: boolean; children: ReactNode }) =>
+  boxed ? <Card className="mb-4">{children}</Card> : <View className="mb-4">{children}</View>;
 
 /**
  * Start flow: first the structural check (with deep links to fix each
@@ -196,7 +204,7 @@ const StartProgram = () => {
         // What the pick means, on the first phase that uses it.
         const sample = [...(phases[0]?.days ?? [])].sort((a, b) => a.orderIndex - b.orderIndex);
         return (
-          <Card key={count} className="mb-4">
+          <PickGroup key={count} boxed={counts.length > 1}>
             <Text className={CARD_TITLE}>{t('start.daysPerWeek', { count })}</Text>
             <Text className={`mt-0.5 ${HINT_TEXT}`}>
               {phases.length === tree.routines.length
@@ -229,7 +237,7 @@ const StartProgram = () => {
                 })}
               </View>
             ) : null}
-          </Card>
+          </PickGroup>
         );
       })}
       <Text className={`mt-1 ${HINT_TEXT}`}>{t('start.calendarHint')}</Text>

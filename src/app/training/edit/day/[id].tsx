@@ -8,13 +8,13 @@ import { TopBar } from '@/components/TopBar';
 import {
   BadgeRow,
   Button,
-  Card,
-  CARD_GUTTER,
+  EmptyState,
   HoldButton,
   Input,
   ReorderList,
   ReorderRow,
   Screen,
+  SCREEN_GUTTER,
   SectionLabel,
   useScrollEdge,
   useUnsavedGuard,
@@ -119,7 +119,8 @@ const EditDay = () => {
 
   const header = (
     <View>
-      <Card className="gap-4">
+      {/* The split's own fields: a form on the screen, no card around it. */}
+      <View className="gap-4">
         <Input
           label={t('editor.splitName')}
           value={draft.name}
@@ -133,7 +134,7 @@ const EditDay = () => {
             <Text className={`mb-1.5 ${LABEL_TEXT}`}>{t('editor.muscles')}</Text>
             <BadgeRow
               items={muscles.map((h) => ({ value: h, label: t(muscleHeadKey(h)) }))}
-              bleed={CARD_GUTTER}
+              bleed={SCREEN_GUTTER}
             />
           </View>
         ) : null}
@@ -146,13 +147,13 @@ const EditDay = () => {
             />
           </View>
         ) : null}
-      </Card>
+      </View>
 
       <SectionLabel label={t('editor.exercises')} hint={t('editor.exercisesSub')} />
       {items.length === 0 ? (
-        <Card className="mb-2 items-center py-6">
-          <Text className="text-sm text-ink-300">{t('editor.noExercises')}</Text>
-        </Card>
+        <View className="mb-2">
+          <EmptyState hint={t('editor.noExercises')} />
+        </View>
       ) : null}
     </View>
   );

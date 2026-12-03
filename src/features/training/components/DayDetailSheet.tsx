@@ -17,7 +17,7 @@ import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useTodayKey } from '@/lib/useTodayKey';
 import { useTheme } from '@/theme/theme-context';
-import { CONTROL_FONT_SCALE, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, HINT_TEXT, ITEM_TITLE, META_TEXT } from '@/components/ui/typography';
 
 import { adherenceDot } from '../adherence-colors';
 import { isAutoMissed } from '../auto-adherence';
@@ -175,10 +175,10 @@ export const DayDetailSheet = ({
           </View>
         ) : null}
         {isAutoMissed(adherence ?? undefined) ? (
-          <Text className="mt-1.5 text-xs text-ink-300">{t('dayDetail.autoMissed')}</Text>
+          <Text className={`mt-1.5 ${HINT_TEXT}`}>{t('dayDetail.autoMissed')}</Text>
         ) : null}
         {markedSplit && !skippedLogId ? (
-          <Text className="mt-1.5 text-xs text-ink-300">
+          <Text className={`mt-1.5 ${HINT_TEXT}`}>
             {t('dayDetail.carriedOver', { split: dayDisplayName(markedSplit, t) })}
           </Text>
         ) : null}
@@ -192,7 +192,7 @@ export const DayDetailSheet = ({
                     split: skippedSplit ? dayDisplayName(skippedSplit, t) : t('editor.splits'),
                   })}
                 </Text>
-                <Text className="mt-0.5 text-xs text-ink-300">{t('dayDetail.skippedHint')}</Text>
+                <Text className={`mt-0.5 ${HINT_TEXT}`}>{t('dayDetail.skippedHint')}</Text>
               </View>
               <DeleteSessionButton logId={skippedLogId} compact />
             </View>
@@ -263,7 +263,7 @@ export const DayDetailSheet = ({
                   formatSet={setLabel}
                 />
               ) : w.exercises.length ? (
-                <View className="mt-3 gap-2 border-t border-ink-800 pt-3">
+                <View className="mt-3 gap-2 border-t border-ink-700 pt-3">
                   {w.exercises.map((ex) => (
                     <View key={ex.exerciseId}>
                       <Text className="text-sm font-sans-medium text-ink-50">
@@ -322,9 +322,13 @@ export const DayDetailSheet = ({
                       key={c.status}
                       onPress={() => mark(c.status)}
                       accessibilityRole="button"
-                      className="basis-[47%] grow items-center rounded-field border border-ink-700 bg-ink-800 py-2.5"
+                      className="min-h-11 basis-[47%] grow items-center justify-center rounded-field border border-ink-700 bg-ink-800 px-2 py-2.5"
                     >
-                      <Text numberOfLines={1} className="text-sm font-sans-medium text-ink-200">
+                      <Text
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                        className="text-sm font-sans-medium text-ink-200"
+                      >
                         {t(c.key)}
                       </Text>
                     </Pressable>
@@ -335,9 +339,12 @@ export const DayDetailSheet = ({
               <Pressable
                 onPress={() => setMarking(true)}
                 accessibilityRole="button"
-                className="mt-4 items-center rounded-field border border-ink-700 bg-ink-800 py-2.5"
+                className="mt-4 min-h-11 items-center justify-center rounded-field border border-ink-700 bg-ink-800 py-2.5"
               >
-                <Text className="text-sm font-sans-semibold text-ink-200">
+                <Text
+                  maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+                  className="text-sm font-sans-semibold text-ink-200"
+                >
                   {t('adherence.markDay')}
                 </Text>
               </Pressable>

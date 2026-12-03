@@ -2,14 +2,14 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { PlusIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
+  EmptyState,
   HoldButton,
   ReorderList,
   ReorderRow,
@@ -100,7 +100,8 @@ const EditProgram = () => {
 
   const header = (
     <View>
-      <Card className="gap-4">
+      {/* The program's own fields: a form on the screen, no card around it. */}
+      <View className="gap-4">
         <ControlledInput
           control={draft.control}
           name="name"
@@ -114,12 +115,12 @@ const EditProgram = () => {
           hint={t('editor.descriptionHint')}
           multiline
         />
-      </Card>
+      </View>
       <SectionLabel label={t('editor.phases')} hint={t('editor.phasesSub')} />
       {items.length === 0 ? (
-        <Card className="mb-2 items-center py-6">
-          <Text className="text-sm text-ink-300">{t('editor.noPhases')}</Text>
-        </Card>
+        <View className="mb-2">
+          <EmptyState hint={t('editor.noPhases')} />
+        </View>
       ) : null}
     </View>
   );
