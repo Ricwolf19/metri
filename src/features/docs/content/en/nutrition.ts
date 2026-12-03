@@ -67,21 +67,22 @@ protein_g = lean_kg × 2.2
 
 ## Then fat
 
-Fat supports hormones and vitamin absorption. Set it in grams per kg of
-bodyweight, not as a percentage of calories.
+Fat supports hormones and vitamin absorption. Set it in grams per kg of lean
+mass, as protein (bodyweight if you don't know your body fat), never as a
+percentage of calories.
 
 | Fat (g / kg) | When                                               |
 | ------------ | -------------------------------------------------- |
-| 0.5          | The floor: never lower, not even in a cut          |
+| 0.5          | The floor, per kg of BODYWEIGHT: never lower       |
 | 0.7          | Cutting, so more of the budget goes to carbs       |
 | 0.8          | Maintaining or recomposing                         |
 | 0.9–1        | Bulking                                            |
 | 1.2–1.5      | Hard-gainers who struggle to eat enough            |
 | 1.5–2        | Low-carb diets, where fat has to fill the calories |
 
-The first four rows are what the macro calculator uses. If you carry a lot of
-fat, sizing fat on lean mass instead works too; it just leaves a little more
-room for carbs.
+The first four rows are what the macro calculator uses, on lean mass when you
+enter your body fat. Sizing fat on bodyweight instead would count your fat
+tissue as if it needed feeding, and take that room from the carbs.
 
 ## Then carbs fill the rest
 
@@ -103,8 +104,8 @@ what fuel hard sessions.
 
 \`\`\`
 protein = 80 × 2.2  = 176 g → 704 kcal
-fat     = 100 × 0.7 = 70 g  → 630 kcal
-carbs   = (2500 − 704 − 630) ÷ 4 ≈ 292 g
+fat     = 80 × 0.7  = 56 g  → 504 kcal
+carbs   = (2500 − 704 − 504) ÷ 4 = 323 g
 \`\`\`
 
 That is the split the [macro calculator](/calculators/macros) returns for

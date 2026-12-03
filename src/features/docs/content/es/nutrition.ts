@@ -69,20 +69,22 @@ proteína_g = kg_magros × 2.2
 ## Luego la grasa
 
 La grasa sostiene las hormonas y la absorción de vitaminas. Fíjala en gramos por
-kilo de peso, no en porcentaje de las calorías.
+kilo de masa magra, como la proteína (por kilo de peso si no conoces tu % de
+grasa), nunca en porcentaje de las calorías.
 
 | Grasa (g / kg) | Cuándo                                                    |
 | -------------- | --------------------------------------------------------- |
-| 0.5            | El mínimo: nunca menos, ni en definición                  |
+| 0.5            | El mínimo, por kilo de PESO: nunca menos                  |
 | 0.7            | Definición, para que más presupuesto vaya a carbohidratos |
 | 0.8            | Mantenimiento o recomposición                             |
 | 0.9–1          | Volumen                                                   |
 | 1.2–1.5        | Hard-gainers a los que les cuesta comer tanto             |
 | 1.5–2          | Dietas bajas en carbohidratos, donde la grasa llena       |
 
-Las cuatro primeras filas son las que usa la calculadora de macros. Si cargas
-bastante grasa, calcular la grasa sobre la masa magra también funciona; solo
-deja algo más de margen para los carbohidratos.
+Las cuatro primeras filas son las que usa la calculadora de macros, sobre tu
+masa magra cuando ingresas tu % de grasa. Calcularla sobre el peso total contaría
+tu tejido graso como si necesitara alimento, y ese margen se lo quitaría a los
+carbohidratos.
 
 ## Después los carbohidratos llenan
 
@@ -104,8 +106,8 @@ carbohidratos alimentan las sesiones duras.
 
 \`\`\`
 proteína = 80 × 2.2  = 176 g → 704 kcal
-grasa    = 100 × 0.7 = 70 g  → 630 kcal
-carbos   = (2500 − 704 − 630) ÷ 4 ≈ 292 g
+grasa    = 80 × 0.7  = 56 g  → 504 kcal
+carbos   = (2500 − 704 − 504) ÷ 4 = 323 g
 \`\`\`
 
 Es el reparto que devuelve la
