@@ -144,6 +144,16 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   spent it on dismissing the keyboard, so a "Last training" weight needed a second tap after typing. `ScrollRow` and `ScrollArea` re-read their geometry on `onScrollEndDrag` and
   `onMomentumScrollEnd` as well as `onScroll`, because a throttled `onScroll` misses the last frame
   of a fling and leaves the fade over the very item just scrolled to.
+- **A fade follows the scroll** (owner's report 2026-12-03: at an end it vanished at once, and
+  came back whole a pixel away). Its opacity is the content still hidden past its edge over the
+  fade's depth (`edgeRoom` past the scroller's slack, then `fadeOpacity`, `edge-fade.ts`): clear
+  at the end, whole a depth away, in step with a slow scroll both ways — no timer, nothing
+  animated. `ScrollArea` keeps that room on the UI thread (`makeEdgeTracker` writes two shared
+  values from its scroll events, `EdgeFade` maps them, the bottom one still riding the keyboard
+  by `covered`), so its list never re-renders as it scrolls; `ScrollRow` re-renders per scroll
+  event anyway (its centring keeps the geometry), so its fades take the opacity in that render
+  — nothing more per row at rest, which matters where rows repeat down a list. `edgeRoom` and
+  `fadeOpacity` are worklets, for a strip that tracks its room on the UI thread (the session's).
 - **Selectors draw every label at ONE size** (owner's report 2026-12-02: the meal ideas' filter
   drew "Breakfast" smaller than its neighbours, each label shrinking to fit on its own, and
   nothing said more options were there). A `SegmentedControl` shares its track equally while the

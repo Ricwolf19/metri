@@ -1,4 +1,5 @@
-import type { ViewStyle } from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent, ViewStyle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 import { THEME_VARS } from '@/theme/tokens';
 
@@ -63,21 +64,89 @@ export type FadeEdge = 'left' | 'right' | 'top' | 'bottom';
  */
 export const FADE_SIZE = { row: 32, area: 36 } as const;
 
+/** How deep the fade on `edge` reaches in: a row's sideways, an area's up or down. */
+export const fadeDepth = (edge: FadeEdge): number =>
+  edge === 'left' || edge === 'right' ? FADE_SIZE.row : FADE_SIZE.area;
+
+/** What a scroller still hides past each end, along its axis. */
+export type EdgeRoom = { start: number; end: number };
+
 /**
- * Which ends of a scroller still hide content, from the frame, the content and
- * the offset along its axis. `slack` is how much unreached scroll is ignored:
- * a few pixels are not worth fading the first or last item.
+ * How much content each end of a scroller still hides, from the frame, the
+ * content and the offset along its axis — 0 at an end that is reached, and
+ * both 0 until the two sizes are measured or while the content fits. `slack`
+ * is how much unreached scroll is ignored: a few pixels are not worth fading
+ * the first or last item. A worklet, so a UI-thread scroll handler can call it.
  */
-export const hiddenEnds = (
+export const edgeRoom = (
   frame: number,
   content: number,
   offset: number,
   slack: number,
-): { start: boolean; end: boolean } => {
-  const overflowing = frame > 0 && content > frame + 1;
+): EdgeRoom => {
+  'worklet';
+  if (frame <= 0 || content <= frame + 1) return { start: 0, end: 0 };
   return {
-    start: overflowing && offset > slack,
-    end: overflowing && content - frame - offset > slack,
+    start: Math.max(0, offset - slack),
+    end: Math.max(0, content - frame - offset - slack),
+  };
+};
+
+/**
+ * A fade's opacity with `room` left to scroll towards its edge: clear at the
+ * edge, whole once a fade's `depth` or more is still hidden, and in between in
+ * step with the scroll — so a slow scroll to an end dissolves the fade as the
+ * last item arrives, and leaving an end draws it back in, with no timer. It
+ * used to switch off at the end and on one pixel away. A worklet: a scroller
+ * that reports on the UI thread maps its room there (`EdgeFade`).
+ */
+export const fadeOpacity = (room: number, depth: number): number => {
+  'worklet';
+  return depth > 0 ? Math.min(1, Math.max(0, room / depth)) : 0;
+};
+
+type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
+
+/**
+ * Keeps a vertical scroller's room at both ends (`edgeRoom`) in two shared
+ * values, for fades whose opacity follows it on the UI thread (`ScrollArea`). A
+ * module-scope factory, so the bookkeeping and the shared-value writes stay
+ * out of render (the shape of `scroll-edge`): built once, its handlers go
+ * straight to the scroll view, and nothing re-renders as it scrolls. It writes
+ * only what changed. Every scroll event carries the whole geometry; the frame
+ * and the content are also read from their own layout events.
+ */
+export const makeEdgeTracker = (
+  start: SharedValue<number>,
+  end: SharedValue<number>,
+  slack: number,
+) => {
+  let frame = 0;
+  let content = 0;
+  let offset = 0;
+  const write = () => {
+    const room = edgeRoom(frame, content, offset, slack);
+    if (start.value !== room.start) start.value = room.start;
+    if (end.value !== room.end) end.value = room.end;
+  };
+  return {
+    /** The scroll view's own height (its `onLayout`). */
+    onFrame: (size: number) => {
+      frame = size;
+      write();
+    },
+    /** The content's height (`onContentSizeChange`). */
+    onContent: (size: number) => {
+      content = size;
+      write();
+    },
+    /** Any scroll event: a scroll, a drag's end, a fling's end. */
+    onScroll: ({ nativeEvent: { contentOffset, layoutMeasurement, contentSize } }: ScrollEvent) => {
+      offset = contentOffset.y;
+      frame = layoutMeasurement.height;
+      content = contentSize.height;
+      write();
+    },
   };
 };
 

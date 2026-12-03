@@ -298,8 +298,10 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   it wherever content is still hidden (`<EdgeFade>`, `edge-fade.ts`; the chevrons were removed
   2026-11-21, owner's call: a fade takes no room and invites no tap). Wrapped strips grew
   downwards and pushed the screen's real subject below the fold, and a `+3` counter names what it
-  hides without letting anyone see it. The fades do not animate: these rows repeat down a list.
-  A fade's surface and a strip's bleed to the edge: `src/components/AGENTS.md`.
+  hides without letting anyone see it. The fades never animate on their own (these rows repeat
+  down a list): a fade follows the scroll, clear at an end and whole a fade's depth from it
+  (owner's report 2026-12-03, `ScrollArea`'s too).
+  A fade's surface and a strip's bleed to the edge, and how a fade follows: `src/components/AGENTS.md`.
 - **Motion**: no springs, no bounce. A pushed screen rises 8 % and fades in OVER the screen it
   leaves, which stays solid (`fade_from_bottom`, 350 ms, root `_layout.tsx`; owner's report
   2026-12-02: the 150 ms cross-`fade` dimmed mid-way, ghosted both pages and lost frames to a

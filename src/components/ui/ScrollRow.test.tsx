@@ -132,3 +132,41 @@ describe('ScrollRow fill and centring', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ x: 500 - 400 / 2, animated: false });
   });
 });
+
+describe('ScrollRow fades', () => {
+  /** The fade on one side, flattened; undefined while that side hides nothing. */
+  const fade = (side: 'left' | 'right') => {
+    const [hit] = screen.container.queryAll(
+      (n) =>
+        typeof n.type === 'string' &&
+        flat(n.props.style).experimental_backgroundImage != null &&
+        flat(n.props.style)[side] === 0,
+    );
+    return hit ? flat(hit.props.style) : undefined;
+  };
+  const scrollX = (x: number) =>
+    fireEvent.scroll(scroller() as never, {
+      nativeEvent: {
+        contentOffset: { x, y: 0 },
+        layoutMeasurement: { width: 400, height: 44 },
+        contentSize: { width: 1000, height: 44 },
+      },
+    });
+
+  // Owner's report: a strip's fade vanished the moment its end was reached.
+  // It thins as the last chip comes into reach, in the render a scroll makes anyway.
+  it('thins a fade as its end comes into reach and drops it once reached', async () => {
+    await renderWithProviders(<Row />);
+    await measure(400, 1000);
+    expect(fade('left')).toBeUndefined();
+    expect(fade('right')?.opacity).toBe(1);
+
+    // Half a fade's depth (past the slack) short of the end.
+    await scrollX(600 - 12 - FADE_SIZE.row / 2);
+    expect(fade('right')?.opacity).toBeCloseTo(0.5);
+    expect(fade('left')?.opacity).toBe(1);
+
+    await scrollX(600);
+    expect(fade('right')).toBeUndefined();
+  });
+});

@@ -1,6 +1,7 @@
 /// <reference types="node" />
 import { createRequire } from 'node:module';
 
+import type { SharedValue } from 'react-native-reanimated';
 import resolveConfig from 'tailwindcss/resolveConfig';
 import { describe, expect, it } from 'vitest';
 
@@ -9,36 +10,128 @@ import { THEME_VARS, tokenRgba } from '@/theme/tokens';
 import {
   FADE_SIZE,
   easedRamp,
+  edgeRoom,
+  fadeDepth,
+  fadeOpacity,
   fadeStyle,
   fillRgba,
-  hiddenEnds,
+  makeEdgeTracker,
   surfaceFill,
   tintedFill,
 } from './edge-fade';
 import { SHEET_GUTTER } from './gutter';
 
-describe('hiddenEnds', () => {
-  it('fades nothing before both sizes are measured', () => {
-    expect(hiddenEnds(0, 400, 0, 12)).toEqual({ start: false, end: false });
-    expect(hiddenEnds(300, 0, 0, 12)).toEqual({ start: false, end: false });
+describe('edgeRoom', () => {
+  it('hides nothing before both sizes are measured', () => {
+    expect(edgeRoom(0, 400, 0, 12)).toEqual({ start: 0, end: 0 });
+    expect(edgeRoom(300, 0, 0, 12)).toEqual({ start: 0, end: 0 });
   });
 
-  it('fades nothing when the content fits', () => {
-    expect(hiddenEnds(300, 300, 0, 12)).toEqual({ start: false, end: false });
-    expect(hiddenEnds(300, 300.5, 0, 12)).toEqual({ start: false, end: false });
+  it('hides nothing when the content fits', () => {
+    expect(edgeRoom(300, 300, 0, 12)).toEqual({ start: 0, end: 0 });
+    expect(edgeRoom(300, 300.5, 0, 12)).toEqual({ start: 0, end: 0 });
   });
 
-  it('fades the far end at the start, both in the middle, the near end at the end', () => {
-    expect(hiddenEnds(300, 600, 0, 12)).toEqual({ start: false, end: true });
-    expect(hiddenEnds(300, 600, 150, 12)).toEqual({ start: true, end: true });
-    expect(hiddenEnds(300, 600, 300, 12)).toEqual({ start: true, end: false });
+  it('hides the far end at the start, both in the middle, the near end at the end', () => {
+    expect(edgeRoom(300, 600, 0, 0)).toEqual({ start: 0, end: 300 });
+    expect(edgeRoom(300, 600, 150, 0)).toEqual({ start: 150, end: 150 });
+    expect(edgeRoom(300, 600, 300, 0)).toEqual({ start: 300, end: 0 });
   });
 
   it('ignores unreached scroll within the slack', () => {
-    expect(hiddenEnds(300, 600, 12, 12).start).toBe(false);
-    expect(hiddenEnds(300, 600, 13, 12).start).toBe(true);
-    expect(hiddenEnds(300, 600, 288, 12).end).toBe(false);
-    expect(hiddenEnds(300, 600, 287, 12).end).toBe(true);
+    expect(edgeRoom(300, 600, 12, 12).start).toBe(0);
+    expect(edgeRoom(300, 600, 13, 12).start).toBe(1);
+    expect(edgeRoom(300, 600, 288, 12).end).toBe(0);
+    expect(edgeRoom(300, 600, 287, 12).end).toBe(1);
+  });
+});
+
+describe('fadeOpacity', () => {
+  // Owner's report: the fade switched off the moment a list reached its end,
+  // and on again one pixel away. It follows the scroll now.
+  it('is clear at the edge and whole once a fade’s depth is still hidden', () => {
+    expect(fadeOpacity(0, FADE_SIZE.area)).toBe(0);
+    expect(fadeOpacity(FADE_SIZE.area, FADE_SIZE.area)).toBe(1);
+    expect(fadeOpacity(900, FADE_SIZE.area)).toBe(1);
+  });
+
+  it('thins in step with a slow scroll to the end, with no jump on the way', () => {
+    const depth = FADE_SIZE.area;
+    // A list 600 tall in a 300 frame, scrolled to its end one point at a time.
+    const opacities = Array.from({ length: 301 }, (_, y) =>
+      fadeOpacity(edgeRoom(300, 600, y, 0).end, depth),
+    );
+    expect(opacities[0]).toBe(1);
+    expect(opacities.at(-1)).toBe(0);
+    for (let i = 1; i < opacities.length; i++) {
+      expect(opacities[i]).toBeLessThanOrEqual(opacities[i - 1]);
+      expect(opacities[i - 1] - opacities[i]).toBeLessThanOrEqual(1 / depth + 1e-9);
+    }
+    // Half a fade's depth from the end, half the fade.
+    expect(fadeOpacity(edgeRoom(300, 600, 300 - depth / 2, 0).end, depth)).toBeCloseTo(0.5);
+  });
+
+  it('never leaves 0…1, whatever it is handed', () => {
+    expect(fadeOpacity(-20, FADE_SIZE.row)).toBe(0);
+    expect(fadeOpacity(10, 0)).toBe(0);
+  });
+});
+
+describe('fadeDepth', () => {
+  it('takes a row’s depth sideways and an area’s up and down', () => {
+    expect(fadeDepth('left')).toBe(FADE_SIZE.row);
+    expect(fadeDepth('right')).toBe(FADE_SIZE.row);
+    expect(fadeDepth('top')).toBe(FADE_SIZE.area);
+    expect(fadeDepth('bottom')).toBe(FADE_SIZE.area);
+  });
+});
+
+describe('makeEdgeTracker', () => {
+  const shared = (value = 0) => ({ value }) as SharedValue<number>;
+  const scroll = (y: number, frame = 300, content = 600) =>
+    ({
+      nativeEvent: {
+        contentOffset: { x: 0, y },
+        layoutMeasurement: { width: 320, height: frame },
+        contentSize: { width: 320, height: content },
+      },
+    }) as never;
+
+  it('keeps the room at both ends from layout and scroll events alike', () => {
+    const above = shared();
+    const below = shared();
+    const edges = makeEdgeTracker(above, below, 6);
+    edges.onFrame(300);
+    expect(below.value).toBe(0);
+    edges.onContent(600);
+    expect([above.value, below.value]).toEqual([0, 294]);
+    edges.onScroll(scroll(100));
+    expect([above.value, below.value]).toEqual([94, 194]);
+    // The end of a fling re-reads it, so the fade is never left over the last item.
+    edges.onScroll(scroll(300));
+    expect([above.value, below.value]).toEqual([294, 0]);
+  });
+
+  it('writes only what changed', () => {
+    let writes = 0;
+    const counted = () => {
+      let value = 0;
+      return {
+        get value() {
+          return value;
+        },
+        set value(next: number) {
+          writes += 1;
+          value = next;
+        },
+      } as SharedValue<number>;
+    };
+    const edges = makeEdgeTracker(counted(), counted(), 0);
+    edges.onScroll(scroll(0));
+    const settled = writes;
+    edges.onScroll(scroll(0));
+    edges.onFrame(300);
+    expect(writes).toBe(settled);
   });
 });
 

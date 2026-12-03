@@ -1,14 +1,8 @@
 import { useState } from 'react';
-import {
-  ScrollView,
-  View,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type ScrollViewProps,
-  type ViewStyle,
-} from 'react-native';
+import { ScrollView, View, type ScrollViewProps, type ViewStyle } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
 
-import { hiddenEnds, type Surface } from './edge-fade';
+import { makeEdgeTracker, type Surface } from './edge-fade';
 import { EdgeFade } from './EdgeFade';
 import { SHEET_END, SHEET_GUTTER } from './gutter';
 import { useSheetBleed } from './sheet-bottom';
@@ -46,8 +40,11 @@ const EDGE = 6;
 
 /**
  * A bounded scroll view that tells the user there is more: the edge that still
- * has content (bottom and/or top) dissolves into the surface behind it. Static
- * on purpose — the list's resting state is the hint, nothing has to animate.
+ * has content (bottom and/or top) dissolves into the surface behind it, as far
+ * as there is still content past it — a scroll towards an end thins its fade
+ * frame by frame and the last item arrives clear (`fadeOpacity`, on the UI
+ * thread: nothing re-renders as the list scrolls). At rest the hint is drawn,
+ * nothing has to animate.
  * Inside a `<Sheet>` pass `inSheet`: it hugs its content up to the sheet's cap
  * and, as the sheet's last child, runs to its physical bottom, the last row
  * padded clear of the bar. Taps on its buttons keep the keyboard up by default.
@@ -69,9 +66,10 @@ export const ScrollArea = ({
   contentContainerStyle,
   ...rest
 }: Props) => {
-  const [viewport, setViewport] = useState(0);
-  const [content, setContent] = useState(0);
-  const [offset, setOffset] = useState(0);
+  // What each end still hides, kept on the UI thread for the fades.
+  const hiddenAbove = useSharedValue(0);
+  const hiddenBelow = useSharedValue(0);
+  const [edges] = useState(() => makeEdgeTracker(hiddenAbove, hiddenBelow, EDGE));
   // The sheet's bottom safe area: the list reaches through it, its content
   // passing under the navigation bar to fade at the sheet's physical edge.
   const { inset: bleed, covered } = useSheetBleed(inSheet && !beforeFooter);
@@ -80,18 +78,6 @@ export const ScrollArea = ({
     : bleed
       ? { flexShrink: 1, marginBottom: -bleed }
       : { flexShrink: 1 };
-
-  const hidden = hiddenEnds(viewport, content, offset, EDGE);
-
-  // Every scroll event carries the whole geometry, and the ends of a drag and
-  // of a fling re-read it too: a throttled `onScroll` misses the last frame of
-  // a fling, which would leave the bottom fade over the last option.
-  const track = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const { contentOffset, layoutMeasurement, contentSize } = e.nativeEvent;
-    setOffset(contentOffset.y);
-    setViewport(layoutMeasurement.height);
-    setContent(contentSize.height);
-  };
 
   return (
     <View style={box} className={className}>
@@ -108,26 +94,31 @@ export const ScrollArea = ({
           showsVerticalScrollIndicator={false}
           // Chained like the scroll handlers: overriding them dropped a caller's.
           onLayout={(e) => {
-            setViewport(e.nativeEvent.layout.height);
+            edges.onFrame(e.nativeEvent.layout.height);
             onLayout?.(e);
           }}
           onContentSizeChange={(w, h) => {
-            setContent(h);
+            edges.onContent(h);
             onContentSizeChange?.(w, h);
           }}
+          // Every scroll event carries the whole geometry, and the ends of a
+          // drag and of a fling re-read it too: a throttled `onScroll` misses
+          // the last frame of a fling, which would leave the bottom fade over
+          // the last option.
           onScroll={(e) => {
-            track(e);
+            edges.onScroll(e);
             onScroll?.(e);
           }}
           onScrollEndDrag={(e) => {
-            track(e);
+            edges.onScroll(e);
             onScrollEndDrag?.(e);
           }}
           onMomentumScrollEnd={(e) => {
-            track(e);
+            edges.onScroll(e);
             onMomentumScrollEnd?.(e);
           }}
-          scrollEventThrottle={32}
+          // Every frame: the fades follow the scroll, and nothing re-renders for it.
+          scrollEventThrottle={16}
           contentContainerStyle={[
             inSheet ? { paddingHorizontal: SHEET_GUTTER, paddingBottom: SHEET_END } : null,
             contentContainerStyle,
@@ -138,8 +129,8 @@ export const ScrollArea = ({
               caller pads: it still scrolls clear of the navigation bar. */}
           {bleed ? <View style={{ height: bleed }} /> : null}
         </ScrollView>
-        {hidden.start ? <EdgeFade edge="top" surface={surface} /> : null}
-        {hidden.end ? <EdgeFade edge="bottom" surface={surface} covered={covered} /> : null}
+        <EdgeFade edge="top" surface={surface} room={hiddenAbove} />
+        <EdgeFade edge="bottom" surface={surface} room={hiddenBelow} covered={covered} />
       </View>
     </View>
   );

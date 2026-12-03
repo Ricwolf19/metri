@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { hiddenEnds, type Surface } from './edge-fade';
+import { edgeRoom, type Surface } from './edge-fade';
 import { EdgeFade } from './EdgeFade';
 
 type Props = {
@@ -62,9 +62,11 @@ const centredOn = (x: number, frame: number, content: number): number =>
 /**
  * One line of content that scrolls sideways when it overflows, its edge
  * dissolving into the surface behind it wherever something is still hidden
- * there. A row rather than a wrapping strip: wrapped badges grow downwards and
- * push the content the screen is about below the fold. The fade takes no room
- * of its own, so the row keeps its full width for content.
+ * there — as far as something is: a fade thins as its end comes into reach
+ * and the last chip arrives clear (`fadeOpacity`). A row rather than a
+ * wrapping strip: wrapped badges grow downwards and push the content the
+ * screen is about below the fold. The fade takes no room of its own, so the
+ * row keeps its full width for content.
  */
 export const ScrollRow = ({
   children,
@@ -101,7 +103,11 @@ export const ScrollRow = ({
     ref.current?.scrollTo({ x: centredOn(bleed + focusX, frame, content), animated: !reduced });
   }, [focusX, frame, content, bleed, reduced]);
 
-  const hidden = hiddenEnds(frame, content, offset, EDGE);
+  // What each end still hides. The row re-renders on every scroll event
+  // already (it keeps the geometry for its centring), so its fades follow the
+  // scroll in that same render: no shared value, no animation, nothing more
+  // per row at rest — these rows repeat down lists.
+  const room = edgeRoom(frame, content, offset, EDGE);
 
   // Every scroll event carries the current geometry, so the fades cannot go
   // stale: `onScroll` alone misses the last frame of a fling, which once left
@@ -150,8 +156,8 @@ export const ScrollRow = ({
           {children}
         </View>
       </ScrollView>
-      {hidden.start ? <EdgeFade edge="left" surface={surface} /> : null}
-      {hidden.end ? <EdgeFade edge="right" surface={surface} /> : null}
+      {room.start > 0 ? <EdgeFade edge="left" surface={surface} room={room.start} /> : null}
+      {room.end > 0 ? <EdgeFade edge="right" surface={surface} room={room.end} /> : null}
     </View>
   );
 };
