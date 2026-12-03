@@ -160,13 +160,20 @@ export const es: Record<TranslationKey, string> = {
   'auth.errEmailNotVerified':
     'Primero confirma tu correo: abre el enlace que te enviamos o pide uno nuevo. Cada enlace funciona durante una hora.',
 
-  // Auth — confirmar el correo
+  // Auth — confirmar el correo y elegir una contraseña nueva
   'auth.verifyTitle': 'Confirma tu correo',
   'auth.verifySpam':
     '¿No te llegó? Revisa la carpeta de spam o espera un minuto: algunos proveedores tardan un poco.',
   'auth.verifyResent': 'Si {email} está pendiente de confirmar, ya va en camino un enlace nuevo.',
   'auth.sendNewLink': 'Enviar un enlace nuevo',
   'auth.sendNewLinkIn': 'Enviar un enlace nuevo en {time}',
+  'auth.forgotLink': '¿Olvidaste tu contraseña?',
+  'auth.forgotTitle': 'Restablece tu contraseña',
+  'auth.forgotSubtitle':
+    'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva en metri.info.',
+  'auth.forgotSubmit': 'Enviar enlace',
+  'auth.forgotSent':
+    'Si existe una cuenta con ese correo, el enlace va en camino. Elige tu nueva contraseña en la página que abre y luego inicia sesión aquí con ella.',
 
   // Tabs
   'tab.home': 'Inicio',

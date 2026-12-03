@@ -163,13 +163,20 @@ export const en = {
   'auth.errEmailNotVerified':
     'Confirm your email first: open the link we sent you, or ask for a new one. Each link works for an hour.',
 
-  // Auth — confirming the address
+  // Auth — confirming the address, and a new password
   'auth.verifyTitle': 'Confirm your email',
   'auth.verifySpam':
     'Nothing there? Check your spam folder, or wait a minute: some providers take a moment.',
   'auth.verifyResent': 'If {email} is waiting to be confirmed, a new link is on its way.',
   'auth.sendNewLink': 'Send a new link',
   'auth.sendNewLinkIn': 'Send a new link in {time}',
+  'auth.forgotLink': 'Forgot your password?',
+  'auth.forgotTitle': 'Reset your password',
+  'auth.forgotSubtitle':
+    "Enter your account's email and we'll send you a link to choose a new password on metri.info.",
+  'auth.forgotSubmit': 'Send reset link',
+  'auth.forgotSent':
+    'If an account exists for that email, a reset link is on its way. Choose your new password on the page it opens, then sign in here with it.',
 
   // Tabs
   'tab.home': 'Home',

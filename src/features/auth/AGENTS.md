@@ -23,4 +23,7 @@ there); these rules mirror it, so change both sides together.
   (`cooldown.ts`, kept when the screen reopens).
 - **Signing in to an unconfirmed account sends nothing** (the server's `sendOnSignIn` is off), so
   the sign-in screen offers a new link (`VerifyEmailNotice`).
+- **A reset is finished on metri.info**: the request names `/reset-password` or
+  `/es/restablecer-contrasena` (`resetPasswordPath`) as its `redirectTo`. Those web paths stay or
+  redirect.
 - **Addresses are trimmed and lowercased** (`normalizeEmail`) everywhere one is sent.

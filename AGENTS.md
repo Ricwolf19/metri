@@ -43,7 +43,7 @@ it; read it before working there.
 | Area               | File                                   | What it holds                                                                               |
 | ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Training           | `src/features/training/AGENTS.md`      | Programs, adherence, the session, sets and load, prefill, effort, records, swaps, analytics |
-| Sign-in            | `src/features/auth/AGENTS.md`          | The rules mirrored from metri.info, refusals and 429s, resend cooldowns                     |
+| Sign-in            | `src/features/auth/AGENTS.md`          | The rules mirrored from metri.info, refusals and 429s, resend cooldowns, the reset path     |
 | Notifications      | `src/features/notifications/AGENTS.md` | The training notification, the session service, the rest timer, channels, reminders         |
 | Sync               | `src/features/sync/AGENTS.md`          | The pause, the engine's non-negotiables, synced tables and columns, 401/403 and 503         |
 | Nutrition          | `src/features/nutrition/AGENTS.md`     | The food catalogue, the diary, water, the reports, the CSV/JSON food import, meal ideas     |

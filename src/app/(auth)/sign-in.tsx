@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
-import { BrandMark, Button, Screen, useToast } from '@/components/ui';
+import { BrandMark, Button, Screen, TextLink, useToast } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
 import { useAuth } from '@/features/auth/auth-context';
 import {
@@ -134,6 +134,18 @@ const SignIn = () => {
           returnKeyType="go"
           onSubmitEditing={onSubmit}
           error={errorFor('password') ?? errorFor('form')}
+        />
+        <TextLink
+          label={t('auth.forgotLink')}
+          size="base"
+          // The row is the 44 dp target: the words alone stood ~30 dp tall.
+          className="min-h-11 justify-center"
+          onPress={() =>
+            router.push({
+              pathname: '/(auth)/forgot-password',
+              params: { email: form.getValues('email').trim() },
+            })
+          }
         />
 
         <Text className="text-xs text-ink-300">{t('auth.cloudNote')}</Text>

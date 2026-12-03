@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
+import ForgotPassword from '@/app/(auth)/forgot-password';
 import SignIn from '@/app/(auth)/sign-in';
 import SignUp from '@/app/(auth)/sign-up';
 import { AuthRejectedError } from '@/features/auth/auth-errors';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
-// Sign-in and sign-up against metri.info's rules: what the
+// Sign-in, sign-up and the reset request against metri.info's rules: what the
 // form refuses before the request, and how each server answer reads. Nothing
 // reaches the network: the auth calls are mocked.
 jest.mock(
@@ -36,13 +37,18 @@ jest.mock('@/features/auth/auth-context', () => ({
     isLocalOnly: false,
   }),
 }));
+const mockResetLink = jest.fn<(email: string, locale: string) => Promise<void>>();
 // The cooldowns outlive a screen (module memory), so each test waits on keys of its own.
 let mockRun = 0;
 jest.mock('@/features/auth/email-links', () => ({
   get VERIFY_COOLDOWN() {
     return `verify:screen-${mockRun}`;
   },
+  get RESET_COOLDOWN() {
+    return `reset:screen-${mockRun}`;
+  },
   sendVerificationLink: jest.fn(),
+  sendResetLink: (email: string, locale: string) => mockResetLink(email, locale),
 }));
 jest.mock('@/components/ui', () => ({
   ...jest.requireActual<object>('@/components/ui'),
@@ -60,6 +66,7 @@ beforeEach(() => {
   mockPush.mockReset();
   mockSignIn.mockReset();
   mockSignUp.mockReset();
+  mockResetLink.mockReset();
   mockCapture.mockReset();
   settings.setLocale('en');
 });
@@ -131,6 +138,22 @@ describe('sign-in', () => {
     ).toBeTruthy();
     expect(screen.getByLabelText('Email').props.value).toBe('ana@example.com');
   });
+
+  it('gives "Forgot your password?" a 44 dp row, not the words alone', async () => {
+    await renderWithProviders(<SignIn />);
+    const link = screen.getByRole('link', { name: 'Forgot your password?' });
+    expect(link.props.className).toContain('min-h-11');
+  });
+
+  it('opens the reset request with what was typed', async () => {
+    await renderWithProviders(<SignIn />);
+    await type('Email', ' ana@example.com ');
+    await fireEvent.press(screen.getByText('Forgot your password?'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/(auth)/forgot-password',
+      params: { email: 'ana@example.com' },
+    });
+  });
 });
 
 describe('sign-up', () => {
@@ -185,5 +208,31 @@ describe('sign-up', () => {
     await create();
     expect(await screen.findByText('Name must be at most 100 characters.')).toBeTruthy();
     expect(mockCapture).not.toHaveBeenCalled();
+  });
+});
+
+describe('forgot password', () => {
+  it('asks once, answers the same whatever the address, and waits before the next', async () => {
+    mockParams = { email: 'ana@example.com' };
+    mockResetLink.mockResolvedValue();
+    await renderWithProviders(<ForgotPassword />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(mockResetLink).toHaveBeenCalledWith('ana@example.com', 'en');
+    expect(
+      await screen.findByText(
+        'If an account exists for that email, a reset link is on its way. Choose your new password on the page it opens, then sign in here with it.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Send a new link in 1:00' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Send a new link in 1:00' }));
+    expect(mockResetLink).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a malformed address before asking', async () => {
+    await renderWithProviders(<ForgotPassword />);
+    await type('Email', 'ana');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send reset link' }));
+    expect(await screen.findByText('Enter a valid email.')).toBeTruthy();
+    expect(mockResetLink).not.toHaveBeenCalled();
   });
 });
