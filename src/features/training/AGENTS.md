@@ -154,8 +154,8 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   sits in the page, live, under the top exercise (`ShareCardPreview`: the template itself, scaled;
   a tap opens the composer), and Share — the screen's one lime action — and Done stay fixed in its
   bottom bar (`SummaryFooter`; Share only once something was logged). Reached from the finish its
-  top bar offers "Back to session" (`ReopenSessionButton`: a glyph and "Reopen", 44 dp, its
-  meaning in the hint; `canReopenFromSummary`: never on a summary read later, never over another
+  top bar offers "Back to session" (`ReopenSessionButton`: a glyph and "Reopen", a 31.5 dp
+  pill slopped to 45.5 so the bar stays 48 dp, its meaning in the hint; `canReopenFromSummary`: never on a summary read later, never over another
   open session); from the day sheet's "Summary" it is read-only. **Reopened**
   = `in_progress` with `completedAt` KEPT (`isReopened`, made only by `reopenWorkout`): it never
   rewinds the program (`advanceUserProgram` moves only on the cursor's own week, so finishing again
@@ -572,6 +572,31 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   under it.
   A base prefix and an arrow beside the number clipped "132.5" on a phone, and a truncated
   header hid the target.
+- **The split's name is one line that scrolls** (owner's call, 2026-12-03: a long name wrapped
+  and grew the bar over the work area): the session's `TopBar` passes `titleScroll`
+  (`src/components/AGENTS.md`), the week and the RM test staying its subtitle.
+- **Away from the session, a bar leads back to it** (owner's request, 2026-12-03: "an active
+  indicator bar … that we can tap to continue, and that shows the timer at every moment").
+  `ActiveSessionBar` (`components/`; its rules pure in `active-session-bar.ts`) draws on every
+  screen but the session's own and its summary (`showsSessionBar`, by the screen's OWN route —
+  `useRoute`, never the focused one, so a screen uncovered by a back never re-lays out): on a
+  nested screen right under its `TopBar` inside `TopBarFrame`; on a tab, fixed above the scroll
+  content (`ActiveSessionTabFrame`, which then pads the status bar in the tab `Screen`'s place
+  and holds the toast anchor at the bar's height while in focus). One line, a 44 dp target that
+  pushes `/training/workout/[id]` (singular per workout, so from a screen stacked over the
+  session the push brings that same screen back): a lime dot, the split's name (the record's
+  `day`, frozen as the session screen writes it; an older record has none) before the set up
+  next as the notification names it ("Upper A · Bench press · Set 3/4", "Upper A · All planned
+  sets done"), the rest while one
+  runs for THIS session (lime, the timer glyph counting down, the alarm glyph and "+0:12" once
+  over — `RestTimer`'s count) and the session's clock. It reads the session as the notification
+  does, from the MMKV session record (`session-state.ts`, `readSessionRecord`) and the rest
+  record — never SQLite: it sits in every screen's chrome, and a synchronous MMKV read draws it
+  on a screen's first frame (no empty frame, no jump); the record is written by the session
+  screen and dropped on finish, abandon and at boot when its log is closed. The clocks tick twice
+  a second only while the screen is in focus and the dot breathes only then and without reduced
+  motion; nothing in it is a live region — the bar's spoken name carries the line, the clock and
+  the rest as they stand.
 
 ## Swaps and skips
 
