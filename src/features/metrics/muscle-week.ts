@@ -50,8 +50,11 @@ export const TARGET_BAND = {
 /**
  * Per-head drilldown: the balance it was tapped from, the fatigue and recency
  * of the window behind the map, and the exercises behind the counted sets,
- * most sets first. One builder for the map and the week's bars, so a muscle
- * reads the same wherever it was opened from.
+ * most sets first. Each exercise counts its WEIGHTED share (`headShares`: a
+ * set is 1 for a primary mover, ½ for a secondary), so the list sums to the bar:
+ * four squat sets read 2 on the adductors, as the bar counts them, never 4.
+ * One builder for the map and the week's bars, so a muscle reads the same
+ * wherever it was opened from.
  */
 export const muscleDetails = ({
   balance,
@@ -72,9 +75,9 @@ export const muscleDetails = ({
   const perHead = new Map<MuscleHead, Map<string, number>>();
   for (const set of counted) {
     // Same attribution the bars and the fills use — one rule, so none can disagree.
-    for (const [head] of headShares(index.get(set.exerciseId))) {
+    for (const [head, share] of headShares(index.get(set.exerciseId))) {
       const byExercise = perHead.get(head) ?? new Map<string, number>();
-      byExercise.set(set.exerciseId, (byExercise.get(set.exerciseId) ?? 0) + 1);
+      byExercise.set(set.exerciseId, (byExercise.get(set.exerciseId) ?? 0) + share);
       perHead.set(head, byExercise);
     }
   }

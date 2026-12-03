@@ -106,8 +106,9 @@ describe('muscleDetails', () => {
   ]);
   const now = at(2026, 12, 2, 18);
 
-  it('names the exercises behind the counted sets, most sets first', () => {
-    const counted = [set({ exerciseId: 'pushdown' }), set(), set()];
+  // A secondary mover counts half a set, as the bar counts it: the list sums to the bar.
+  it('names the exercises behind the counted sets by their weighted share, most first', () => {
+    const counted = [set({ exerciseId: 'pushdown' }), set(), set(), set()];
     const details = muscleDetails({
       balance: muscleBalance(counted, INDEX),
       fatigue: muscleFatigue(counted, INDEX, now),
@@ -116,11 +117,16 @@ describe('muscleDetails', () => {
       index: INDEX,
       names,
     });
-    expect(details.get('triceps')?.exercises).toEqual([
-      { id: 'bench', name: 'Bench press', sets: 2 },
+    const triceps = details.get('triceps');
+    expect(triceps?.exercises).toEqual([
+      { id: 'bench', name: 'Bench press', sets: 1.5 },
       { id: 'pushdown', name: 'Pushdown', sets: 1 },
     ]);
-    expect(details.get('chest')?.balance.sets).toBe(2);
+    const listed = (triceps?.exercises ?? []).reduce((sum, e) => sum + e.sets, 0);
+    expect(listed).toBe(triceps?.balance.sets);
+    expect(details.get('chest')?.exercises).toEqual([
+      { id: 'bench', name: 'Bench press', sets: 3 },
+    ]);
   });
 
   // Opened from the week's bars, a muscle counts the week but keeps the
