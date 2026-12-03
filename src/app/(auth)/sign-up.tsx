@@ -5,39 +5,38 @@ import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
-import { BrandMark, Button, Screen, ScreenTitle, useToast } from '@/components/ui';
-import { AuthRejectedError, useAuth } from '@/features/auth/auth-context';
+import { BrandMark, Button, Screen, ScreenTitle } from '@/components/ui';
+import { useAuth } from '@/features/auth/auth-context';
+import { authErrorProblem, isExpectedRefusal } from '@/features/auth/auth-errors';
 import { TermsCheckbox } from '@/features/auth/components/TermsCheckbox';
+import { RESEND_COOLDOWN_S, startCooldown } from '@/features/auth/cooldown';
+import {
+  DISPLAY_NAME_MAX,
+  EMAIL_MAX,
+  normalizeEmail,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  signUpProblem,
+  type SignUpDraft,
+  type SignUpField,
+} from '@/features/auth/credentials';
+import { VERIFY_COOLDOWN } from '@/features/auth/email-links';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { captureError } from '@/lib/telemetry';
 import { LocaleToggle } from '@/i18n/LocaleToggle';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-type SignUpDraft = {
-  displayName: string;
-  email: string;
-  password: string;
-  confirm: string;
-  acceptedTerms: boolean;
-};
+/** iOS's password generator follows these: metri.info's bounds. */
+const PASSWORD_RULES = `minlength: ${PASSWORD_MIN}; maxlength: ${PASSWORD_MAX};`;
 
 const SignUp = () => {
   const { signUpRemote } = useAuth();
-  const toast = useToast();
   const router = useRouter();
   const t = useT();
-  const [error, setError] = useState<string | null>(null);
-
-  const validate = (v: SignUpDraft): string | null => {
-    if (!v.displayName.trim()) return t('auth.errName');
-    if (!EMAIL_RE.test(v.email.trim())) return t('auth.errEmail');
-    if (v.password.length < 6) return t('auth.errPassword');
-    if (v.password !== v.confirm) return t('auth.errMismatch');
-    if (!v.acceptedTerms) return t('auth.errTerms');
-    return null;
-  };
+  // Each refusal shows under the field it is about; `form` under the last one.
+  const [problem, setProblem] = useState<{ field: SignUpField | 'form'; text: string } | null>(
+    null,
+  );
 
   // `create`: one request per attempt — the keyboard's "go" and the button used
   // to race each other into two sign-ups. A refusal reopens the form.
@@ -45,34 +44,44 @@ const SignUp = () => {
     kind: 'create',
     defaultValues: { displayName: '', email: '', password: '', confirm: '', acceptedTerms: false },
     onSave: async (v) => {
-      const invalid = validate(v);
+      // The server's own rules (name, address, password 8–128), checked first so
+      // the answer is in the person's language and under the right field.
+      const invalid = signUpProblem(v);
       if (invalid) {
-        setError(invalid);
+        setProblem({ field: invalid.field, text: t(invalid.key) });
         return false;
       }
-      setError(null);
+      setProblem(null);
       try {
-        const { needsVerification } = await signUpRemote(v.email, v.password, v.displayName);
+        const email = normalizeEmail(v.email);
+        const { needsVerification } = await signUpRemote(email, v.password, v.displayName);
         if (needsVerification) {
-          toast.success(t('auth.verifySent'));
-          router.replace('/(auth)/sign-in');
+          // The server answers a new address and one that already has an
+          // account alike, and the next screen says the same either way. The
+          // first link just went out: the resend waits its turn.
+          startCooldown(VERIFY_COOLDOWN, RESEND_COOLDOWN_S);
+          announce(t('auth.verifySent', { email }));
+          router.replace({ pathname: '/(auth)/sign-in', params: { email, verify: '1' } });
           return;
         }
         announce(t('auth.createdToast'));
         router.replace('/(tabs)');
         router.push('/beta');
       } catch (e) {
-        // Server strings are technical and EN-only ("captcha_failed:
-        // missing_token") — never user copy. A rejected sign-up (address taken,
-        // weak password) is an expected answer, so only surprises are reported.
-        if (!(e instanceof AuthRejectedError)) captureError(e);
-        setError(t('auth.errSignUp'));
+        // Server strings are technical and EN-only — never user copy. A refusal
+        // (a name the server turns down, too many sign-ups) is an expected
+        // answer, so only surprises are reported.
+        if (!isExpectedRefusal(e)) captureError(e);
+        const failed = authErrorProblem(e, 'auth.errSignUp');
+        setProblem({ field: failed.field, text: t(failed.key, failed.vars) });
         return false;
       }
     },
   });
   const onSubmit = () => form.submit();
   const acceptedTerms = useWatch({ control: form.control, name: 'acceptedTerms' });
+  const errorFor = (field: SignUpField | 'form') =>
+    problem?.field === field ? problem.text : undefined;
 
   return (
     <Screen
@@ -93,6 +102,11 @@ const SignUp = () => {
           autoCapitalize="words"
           textContentType="name"
           autoComplete="name"
+          maxLength={DISPLAY_NAME_MAX}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.setFocus('email')}
+          error={errorFor('displayName')}
         />
         <ControlledInput
           control={form.control}
@@ -101,8 +115,14 @@ const SignUp = () => {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          textContentType="emailAddress"
+          // `username`: what iOS saves the new password against.
+          textContentType="username"
           autoComplete="email"
+          maxLength={EMAIL_MAX}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.setFocus('password')}
+          error={errorFor('email')}
         />
         <ControlledInput
           control={form.control}
@@ -112,6 +132,12 @@ const SignUp = () => {
           secureTextEntry
           textContentType="newPassword"
           autoComplete="new-password"
+          passwordRules={PASSWORD_RULES}
+          maxLength={PASSWORD_MAX}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.setFocus('confirm')}
+          error={errorFor('password')}
         />
         <ControlledInput
           control={form.control}
@@ -120,7 +146,9 @@ const SignUp = () => {
           secureTextEntry
           textContentType="newPassword"
           autoComplete="new-password"
-          error={error ?? undefined}
+          passwordRules={PASSWORD_RULES}
+          maxLength={PASSWORD_MAX}
+          error={errorFor('confirm') ?? errorFor('form')}
           onSubmitEditing={onSubmit}
           returnKeyType="go"
         />

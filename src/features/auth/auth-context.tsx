@@ -7,6 +7,8 @@ import { session, settings } from '@/lib/storage';
 import { setTelemetryUser } from '@/lib/telemetry';
 
 import { authClient } from './auth-client';
+import { rejection, retryAfterProbe } from './auth-errors';
+import { normalizeEmail } from './credentials';
 import { pushProfile, restoreRemoteProfile } from './profile-sync';
 import { can as canFeature, getTier, type Feature, type Tier } from './entitlements';
 import {
@@ -18,20 +20,6 @@ import {
   upsertRemoteUser,
   type ProfileUpdate,
 } from './users.repo';
-
-/**
- * The server rejected the credentials themselves — wrong password, unverified
- * email, an address already taken. An expected answer the screens translate for
- * the user, never a defect, so it is never reported to telemetry.
- */
-export class AuthRejectedError extends Error {
-  readonly status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.name = 'AuthRejectedError';
-    this.status = status;
-  }
-}
 
 type AuthContextValue = {
   user: PublicUser | null;
@@ -88,13 +76,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signInRemote = useCallback(
     async (email: string, password: string) => {
-      const res = await authClient.signIn.email({ email: email.trim().toLowerCase(), password });
-      if (res.error) {
-        throw new AuthRejectedError(
-          res.error.status ?? 0,
-          res.error.message ?? 'Cloud sign-in failed.',
-        );
-      }
+      // A refusal throws `AuthRejectedError` (auth-errors.ts) with the server's
+      // code and, on a 429, the wait it asked for; the screen translates both.
+      const probe = retryAfterProbe();
+      const res = await authClient.signIn.email({
+        email: normalizeEmail(email),
+        password,
+        fetchOptions: probe.fetchOptions,
+      });
+      if (res.error) throw rejection(res.error, probe.seconds());
       // Adopt-first: a local-only user's row becomes the mirror (same id — AGENTS.md); otherwise anchor by email.
       const currentId = session.getUserId();
       const current = currentId ? findById(currentId) : null;
@@ -128,17 +118,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 
   const signUpRemote = useCallback(async (email: string, password: string, name?: string) => {
+    const address = normalizeEmail(email);
+    const probe = retryAfterProbe();
     const res = await authClient.signUp.email({
-      email: email.trim().toLowerCase(),
+      email: address,
       password,
-      name: name?.trim() || email.split('@')[0],
+      // With no name, the address's local part: metri.info's name rule lets
+      // exactly that through (`display-name.ts`).
+      name: name?.trim() || address.split('@')[0],
+      fetchOptions: probe.fetchOptions,
     });
-    if (res.error) {
-      throw new AuthRejectedError(
-        res.error.status ?? 0,
-        res.error.message ?? 'Cloud sign-up failed.',
-      );
-    }
+    if (res.error) throw rejection(res.error, probe.seconds());
     // Usually no session yet (email verification; adopt happens on the later sign-in).
     // If one IS issued, anchor/adopt now so a local user upgrades in one step.
     if (!res.data.token) return { needsVerification: true };
@@ -191,7 +181,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Passwords live on the remote Better Auth account (the local hash is a
     // throwaway placeholder), so change it there.
     const res = await authClient.changePassword({ currentPassword: current, newPassword: next });
-    if (res.error) throw new Error(res.error.message ?? 'Password change failed.');
+    // The code, not the server's English: a caller maps it (`authErrorProblem`).
+    if (res.error) throw rejection(res.error, null);
   }, []);
 
   const finishOnboarding = useCallback(

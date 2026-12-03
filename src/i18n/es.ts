@@ -59,7 +59,7 @@ export const es: Record<TranslationKey, string> = {
   'auth.welcomeBack': 'Bienvenido de nuevo',
   'auth.signInSubtitle': 'Inicia sesión en tu cuenta de Metri.',
   'auth.password': 'Contraseña',
-  'auth.passwordHint': 'Al menos 6 caracteres.',
+  'auth.passwordHint': 'Al menos 8 caracteres.',
   'auth.signIn': 'Iniciar sesión',
   'auth.newHere': '¿Nuevo aquí?',
   'auth.createAccount': 'Crea una cuenta',
@@ -75,7 +75,8 @@ export const es: Record<TranslationKey, string> = {
   'auth.cloudNote':
     'Una cuenta gratuita también habilita la app web y agrega seguridad. La sincronización y el respaldo en la nube son un beneficio Premium, y Metri funciona por completo sin ninguna cuenta, exportar e importar incluidos.',
   'auth.errTerms': 'Acepta los Términos para continuar.',
-  'auth.verifySent': 'Revisa tu correo para verificar tu cuenta y luego inicia sesión.',
+  'auth.verifySent':
+    'Enviamos un enlace a {email}. Ábrelo para confirmar tu cuenta y luego inicia sesión aquí.',
   'plan.premium': 'Premium',
   // Premium / beta
   'premium.title': 'Metri Premium',
@@ -141,10 +142,31 @@ export const es: Record<TranslationKey, string> = {
 
   'auth.errName': 'Dinos tu nombre.',
   'auth.errEmail': 'Ingresa un correo válido.',
-  'auth.errPassword': 'La contraseña necesita al menos 6 caracteres.',
+  'auth.errPassword': 'La contraseña necesita al menos 8 caracteres.',
   'auth.errMismatch': 'Las contraseñas no coinciden.',
   'auth.createCta': 'Crear cuenta',
   'auth.createdToast': 'Cuenta creada',
+
+  // Auth — lo que metri.info rechaza, con las palabras de sus formularios web
+  'auth.errPasswordLong': 'La contraseña no puede tener más de 128 caracteres.',
+  'auth.errNameInvalid': 'Escribe solo tu nombre, sin enlaces, correos ni símbolos especiales.',
+  'auth.errNameLong': 'El nombre no puede tener más de 100 caracteres.',
+  'auth.errGeneric': 'Algo salió mal. Inténtalo de nuevo.',
+  'auth.errNetwork': 'No se pudo contactar al servidor. Revisa tu conexión e inténtalo de nuevo.',
+  'auth.errRateLimit': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+  'auth.errRateLimitSeconds': 'Demasiados intentos. Inténtalo de nuevo en {n} s.',
+  'auth.errRateLimitMinutes': 'Demasiados intentos. Inténtalo de nuevo en {n} min.',
+  'auth.errRateLimitHours': 'Demasiados intentos. Inténtalo de nuevo en {n} h.',
+  'auth.errEmailNotVerified':
+    'Primero confirma tu correo: abre el enlace que te enviamos o pide uno nuevo. Cada enlace funciona durante una hora.',
+
+  // Auth — confirmar el correo
+  'auth.verifyTitle': 'Confirma tu correo',
+  'auth.verifySpam':
+    '¿No te llegó? Revisa la carpeta de spam o espera un minuto: algunos proveedores tardan un poco.',
+  'auth.verifyResent': 'Si {email} está pendiente de confirmar, ya va en camino un enlace nuevo.',
+  'auth.sendNewLink': 'Enviar un enlace nuevo',
+  'auth.sendNewLinkIn': 'Enviar un enlace nuevo en {time}',
 
   // Tabs
   'tab.home': 'Inicio',

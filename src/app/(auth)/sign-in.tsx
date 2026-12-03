@@ -1,35 +1,57 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { BrandMark, Button, Screen, useToast } from '@/components/ui';
 import { TopBar } from '@/components/TopBar';
-import { AuthRejectedError, useAuth } from '@/features/auth/auth-context';
+import { useAuth } from '@/features/auth/auth-context';
+import {
+  AuthRejectedError,
+  authErrorProblem,
+  isExpectedRefusal,
+  type AuthField,
+} from '@/features/auth/auth-errors';
+import { VerifyEmailNotice } from '@/features/auth/components/VerifyEmailNotice';
+import {
+  EMAIL_MAX,
+  normalizeEmail,
+  PASSWORD_MAX,
+  signInProblem,
+} from '@/features/auth/credentials';
 import { useT } from '@/i18n';
 import { announce } from '@/lib/announce';
 import { captureError } from '@/lib/telemetry';
 import { LocaleToggle } from '@/i18n/LocaleToggle';
+
+type Notice = { email: string; reason: 'signedUp' | 'unverified' };
 
 const SignIn = () => {
   const { signInRemote, isLocalOnly } = useAuth();
   const toast = useToast();
   const router = useRouter();
   const t = useT();
+  // Sign-up lands here with the address it used and `verify` set: the
+  // confirmation link is on its way, and this is where to ask for another.
+  const params = useLocalSearchParams<{ email?: string; verify?: string }>();
 
-  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ field: AuthField; text: string } | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(() =>
+    params.verify && params.email ? { email: params.email, reason: 'signedUp' } : null,
+  );
 
   // `create`: one request per attempt — the keyboard's "go" and the button used
   // to race each other into two sign-ins. A refusal reopens the form.
   const form = useSaveForm<{ email: string; password: string }>({
     kind: 'create',
-    defaultValues: { email: '', password: '' },
+    defaultValues: { email: params.email ?? '', password: '' },
     onSave: async ({ email, password }) => {
-      if (!email.trim() || !password) {
-        setError(t('auth.errEnterCreds'));
+      const invalid = signInProblem({ email, password });
+      if (invalid) {
+        setProblem({ field: invalid.field, text: t(invalid.key) });
         return false;
       }
-      setError(null);
+      setProblem(null);
       try {
         const { restored } = await signInRemote(email, password);
         // A restored profile brings back settings and language out of sight; a plain
@@ -39,15 +61,25 @@ const SignIn = () => {
         router.replace('/(tabs)');
         router.push('/beta');
       } catch (e) {
-        // A rejected credential is the expected answer, not a defect — only a
-        // surprise is worth reporting, and never in the server's own words.
-        if (!(e instanceof AuthRejectedError)) captureError(e);
-        setError(t('auth.errSignIn'));
+        // A refusal is the expected answer, not a defect — only a surprise (a
+        // 5xx, a crash after the server said yes) is worth reporting, and never
+        // in the server's own words.
+        if (!isExpectedRefusal(e)) captureError(e);
+        // The right password on an unconfirmed address: the server sends no new
+        // link on sign-in, so the notice offers one.
+        if (e instanceof AuthRejectedError && e.code === 'EMAIL_NOT_VERIFIED') {
+          setNotice({ email: normalizeEmail(email), reason: 'unverified' });
+          announce(t('auth.errEmailNotVerified'));
+          return false;
+        }
+        const failed = authErrorProblem(e, 'auth.errGeneric');
+        setProblem({ field: failed.field, text: t(failed.key, failed.vars) });
         return false;
       }
     },
   });
   const onSubmit = () => form.submit();
+  const errorFor = (field: AuthField) => (problem?.field === field ? problem.text : undefined);
 
   return (
     <Screen
@@ -72,6 +104,8 @@ const SignIn = () => {
       </Text>
       <Text className="mb-6 mt-1 text-center text-sm text-ink-300">{t('auth.signInSubtitle')}</Text>
 
+      {notice ? <VerifyEmailNotice key={`${notice.reason}:${notice.email}`} {...notice} /> : null}
+
       <View className="gap-4">
         <ControlledInput
           control={form.control}
@@ -80,9 +114,14 @@ const SignIn = () => {
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          textContentType="emailAddress"
+          // `username`: what iOS pairs with the password to offer the saved login.
+          textContentType="username"
           autoComplete="email"
+          maxLength={EMAIL_MAX}
           returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.setFocus('password')}
+          error={errorFor('email')}
         />
         <ControlledInput
           control={form.control}
@@ -91,9 +130,10 @@ const SignIn = () => {
           secureTextEntry
           textContentType="password"
           autoComplete="current-password"
+          maxLength={PASSWORD_MAX}
           returnKeyType="go"
           onSubmitEditing={onSubmit}
-          error={error ?? undefined}
+          error={errorFor('password') ?? errorFor('form')}
         />
 
         <Text className="text-xs text-ink-300">{t('auth.cloudNote')}</Text>

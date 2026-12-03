@@ -61,7 +61,7 @@ export const en = {
   'auth.welcomeBack': 'Welcome back',
   'auth.signInSubtitle': 'Sign in to your Metri account.',
   'auth.password': 'Password',
-  'auth.passwordHint': 'At least 6 characters.',
+  'auth.passwordHint': 'At least 8 characters.',
   'auth.signIn': 'Sign in',
   'auth.newHere': 'New here?',
   'auth.createAccount': 'Create an account',
@@ -77,7 +77,8 @@ export const en = {
   'auth.cloudNote':
     'A free account also unlocks the web app and adds account security. Cloud sync & backup is a Premium perk — and Metri works fully without any account, export and import included.',
   'auth.errTerms': 'Please accept the Terms to continue.',
-  'auth.verifySent': 'Check your email to verify your account, then sign in.',
+  'auth.verifySent':
+    'We sent a link to {email}. Open it to confirm your account, then sign in here.',
   'plan.premium': 'Premium',
   // Premium / beta
   'premium.title': 'Metri Premium',
@@ -144,10 +145,31 @@ export const en = {
 
   'auth.errName': 'Tell us your name.',
   'auth.errEmail': 'Enter a valid email.',
-  'auth.errPassword': 'Password needs at least 6 characters.',
+  'auth.errPassword': 'Password needs at least 8 characters.',
   'auth.errMismatch': 'Passwords do not match.',
   'auth.createCta': 'Create account',
   'auth.createdToast': 'Account created',
+
+  // Auth — what metri.info refuses, worded as its web forms word it
+  'auth.errPasswordLong': 'Password must be at most 128 characters.',
+  'auth.errNameInvalid': 'Enter just your name: no links, email addresses or special symbols.',
+  'auth.errNameLong': 'Name must be at most 100 characters.',
+  'auth.errGeneric': 'Something went wrong. Please try again.',
+  'auth.errNetwork': "Couldn't reach the server. Check your connection and try again.",
+  'auth.errRateLimit': 'Too many attempts. Please wait a few minutes and try again.',
+  'auth.errRateLimitSeconds': 'Too many attempts. Try again in {n} s.',
+  'auth.errRateLimitMinutes': 'Too many attempts. Try again in {n} min.',
+  'auth.errRateLimitHours': 'Too many attempts. Try again in {n} h.',
+  'auth.errEmailNotVerified':
+    'Confirm your email first: open the link we sent you, or ask for a new one. Each link works for an hour.',
+
+  // Auth — confirming the address
+  'auth.verifyTitle': 'Confirm your email',
+  'auth.verifySpam':
+    'Nothing there? Check your spam folder, or wait a minute: some providers take a moment.',
+  'auth.verifyResent': 'If {email} is waiting to be confirmed, a new link is on its way.',
+  'auth.sendNewLink': 'Send a new link',
+  'auth.sendNewLinkIn': 'Send a new link in {time}',
 
   // Tabs
   'tab.home': 'Home',

@@ -9,6 +9,7 @@ import { Button, Screen, ScreenTitle } from '@/components/ui';
 import { HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { TermsCheckbox } from '@/features/auth/components/TermsCheckbox';
+import { DISPLAY_NAME_MAX } from '@/features/auth/credentials';
 import { useT } from '@/i18n';
 import { LocaleToggle } from '@/i18n/LocaleToggle';
 
@@ -62,6 +63,8 @@ const LocalSetup = () => {
           autoCapitalize="words"
           textContentType="name"
           autoComplete="name"
+          // An account's cap, so the name still fits one created later.
+          maxLength={DISPLAY_NAME_MAX}
           error={error ?? undefined}
           onSubmitEditing={onSubmit}
           returnKeyType="go"
