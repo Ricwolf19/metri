@@ -104,7 +104,7 @@ describe('ProgramSection', () => {
     expect(screen.getByText('3 días por semana')).toBeTruthy();
     expect(screen.queryByText(/Sin rodeos|Necesita/)).toBeNull();
     // Named with its program, so a screen reader tells one card's Read more from the next.
-    await fireEvent.press(screen.getByRole('link', { name: /^Leer más sobre / }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Leer más sobre / }));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/training/program/[id]',
       params: { id: 'metri-home-3' },

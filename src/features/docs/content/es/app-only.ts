@@ -39,10 +39,10 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | Señal | Significado |
 | --- | --- |
 | **Botón lima** | La única acción principal de esa pantalla. Nunca hay más de una. |
-| **Texto lima subrayado** | Conocimiento que se puede tocar: «Leer más», «Leer la guía». Abre una guía. |
+| **Texto lima subrayado** | Un enlace: «Leer la guía», una fuente, una página. Lo abre. |
 | **Botón rojo de mantener presionado** | Irreversible. Mantén hasta que el relleno se complete; suelta antes para cancelar. |
 | **Botón con borde o gris** | Acción secundaria: cancelar, saltar, editar. |
-| **Leer más después de «…»** | El texto largo se recorta. Toca para expandirlo ahí mismo o abrir la guía completa. |
+| **+ Leer más** | El texto largo se recorta. En lima, con un más y sin subrayado: tócalo para expandirlo ahí mismo (− Leer menos lo vuelve a doblar). |
 
 ## La barra superior
 

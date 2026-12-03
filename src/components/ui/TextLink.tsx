@@ -7,11 +7,16 @@ type Props = {
   /** Centers the link in its row instead of hugging the left edge. */
   center?: boolean;
   className?: string;
-  /** Its spoken name when the words alone repeat down a list ("Read more about …"). */
+  /** Its spoken name when the words alone repeat down a list. */
   accessibilityLabel?: string;
 };
 
-/** Inline tappable text (lime + underline): the one look for "this is knowledge you can open". */
+/**
+ * Inline tappable text (lime + underline): the one look for "this is knowledge
+ * you can open" — a guide, another screen, a page out. Never "Read more", which
+ * shows more of the copy above it: that is `ReadMoreButton` (owner's call,
+ * 2026-12-03: the two looked alike).
+ */
 export const TextLink = ({
   label,
   onPress,

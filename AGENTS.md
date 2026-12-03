@@ -395,7 +395,8 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   it grow — ES copy runs ~20% longer than EN and phones differ in font/display scale). One-line
   labels clamp with `numberOfLines={1}`; body copy that may overflow uses `<ClampedText>` (measured
   "Read more", expands or navigates); tappable knowledge is a `<TextLink>` (lime underline, same
-  look as markdown links). Controls cap the OS font multiplier with
+  look as markdown links), and "Read more" never is: it is a `<ReadMoreButton>` (a plus, no
+  underline; `src/components/AGENTS.md`). Controls cap the OS font multiplier with
   `maxFontSizeMultiplier={CONTROL_FONT_SCALE}` (`components/ui/typography.ts`); body copy never.
 - **A plain `View` that dims and holds children is `collapsable={false}`.** An opacity flipping
   between 1 and below 1 (`disabled ? 'opacity-40' : ''`) starts and stops the view being a stacking

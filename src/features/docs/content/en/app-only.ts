@@ -46,10 +46,10 @@ know them, you never have to guess what a tap will do.
 | Signal | Meaning |
 | --- | --- |
 | **Lime button** | The one primary action on this screen. There is never more than one. |
-| **Lime underlined text** | Tappable knowledge: "Read more", "Read the guide". Opens a doc. |
+| **Lime underlined text** | A link: "Read the guide", a source, a page. Opens it. |
 | **Red press-and-hold button** | Irreversible. Hold until the fill completes; release early to cancel. |
 | **Outlined or gray button** | A secondary action: cancel, skip, edit. |
-| **Read more after "…"** | Long text is clamped. Tap to expand it in place or open the full doc. |
+| **+ Read more** | Long text is clamped. Lime, with a plus and no underline: tap to expand it in place (− Read less folds it back). |
 
 ## The top bar
 

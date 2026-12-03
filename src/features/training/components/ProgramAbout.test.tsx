@@ -22,20 +22,27 @@ describe('ProgramAbout', () => {
     expect(screen.getByText('12 weeks')).toBeTruthy();
     expect(screen.queryByTestId('program-more')).toBeNull();
 
-    await fireEvent.press(screen.getByRole('link', { name: 'Read more' }));
+    // Owner's call, 2026-12-03: a toggle, never a link — the home plans' guide link sits under it.
+    expect(screen.queryByRole('link', { name: 'Read more' })).toBeNull();
+    const more = screen.getByRole('button', { name: 'Read more' });
+    expect(more.props.accessibilityState?.expanded).toBe(false);
+    await fireEvent.press(more);
+    expect(
+      screen.getByRole('button', { name: 'Read less' }).props.accessibilityState?.expanded,
+    ).toBe(true);
     expect(screen.getByRole('header', { name: "Who it's for" })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'What you need' })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'How it runs' })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Said plainly' })).toBeTruthy();
     expect(screen.getByText('Every working set goes to failure.')).toBeTruthy();
 
-    await fireEvent.press(screen.getByRole('link', { name: 'Read less' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Read less' }));
     expect(screen.queryByTestId('program-more')).toBeNull();
   });
 
   it('has nothing to say plainly for a gym plan', async () => {
     await renderWithProviders(<ProgramAbout programId="metri-foundations" lead="Lead." />);
-    await fireEvent.press(screen.getByRole('link', { name: 'Read more' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Read more' }));
     expect(screen.getByRole('header', { name: 'How it runs' })).toBeTruthy();
     expect(screen.queryByRole('header', { name: 'Said plainly' })).toBeNull();
   });
@@ -44,7 +51,7 @@ describe('ProgramAbout', () => {
     settings.setLocale('es');
     await renderWithProviders(<ProgramAbout programId="metri-progression" lead="Guía." />);
     expect(screen.getByText('4 días por semana')).toBeTruthy();
-    await fireEvent.press(screen.getByRole('link', { name: 'Leer más' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Leer más' }));
     expect(screen.getByRole('header', { name: 'Para quién es' })).toBeTruthy();
     expect(screen.getByRole('header', { name: 'Cómo funciona' })).toBeTruthy();
   });
@@ -53,6 +60,6 @@ describe('ProgramAbout', () => {
   it('shows a program of the lifter’s own whole, with nothing to expand', async () => {
     await renderWithProviders(<ProgramAbout programId="mine" lead="My own plan, my words." />);
     expect(screen.getByText('My own plan, my words.')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: 'Read more' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Read more' })).toBeNull();
   });
 });

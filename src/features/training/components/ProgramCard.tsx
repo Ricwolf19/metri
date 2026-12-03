@@ -7,7 +7,7 @@ import {
   CARD_GUTTER,
   ClampedText,
   PressableScale,
-  TextLink,
+  ReadMoreButton,
 } from '@/components/ui';
 import { CARD_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import type { Program } from '@/db/schema';
@@ -59,9 +59,8 @@ export const ProgramCard = ({ program }: Props) => {
               <BadgeRow items={about.facts.map((value) => ({ value }))} bleed={CARD_GUTTER} />
             </View>
             {/* One "Read more" per card: its spoken name says which program it opens. */}
-            <TextLink
-              className="mt-3"
-              label={t('common.readMore')}
+            <ReadMoreButton
+              className="mt-2"
               accessibilityLabel={t('program.readMoreNamed', { name })}
               onPress={openDetail}
             />

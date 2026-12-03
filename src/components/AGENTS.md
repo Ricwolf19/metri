@@ -213,6 +213,16 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   `hint`), and the never-drawn "Pick a time" of `StartTimeField`, whose value is always a time.
   A `Select` or `TagPicker` is named by its `label` (`Select` takes `accessibilityLabel` when a
   section label names it) and speaks its choice with it ("Equipment: Barbell").
+- **"Read more" is not a link** (owner's call, 2026-12-03: a program's "Read more" sat over its
+  guide's link, both lime and underlined, and read as two links). `TextLink` — lime, underlined,
+  role `link` — is ONLY for navigation and knowledge (a guide, another screen, a page out).
+  Showing more of the copy right above it is `ReadMoreButton` (`components/ui`): the accent
+  words with a plus ("Read more +"), a minus once open ("Read less −"), NO underline, role
+  `button`, 44 dp through its slop. An in-place toggle passes `expanded`, so a screen reader hears
+  the state; one that opens the rest elsewhere (a card's detail) leaves it out and keeps the plus.
+  A list of them takes a spoken name that says which ("Read more about {name}"). `ClampedText`
+  draws it; never draw "Read more" as a `TextLink` or by hand. The load grid's "Show more +"
+  folds a grid, not copy, and keeps its own words in the same look.
 - **A number a tool moves up and down is `RangeField`** (`components/ui`, owner's call,
   2026-12-01: metri.info's calculator field, ported): the label on the left with the value and its
   unit on the right (`useNumberFormat`), a − [field] + row (44 dp buttons, `haptic('tap')`,

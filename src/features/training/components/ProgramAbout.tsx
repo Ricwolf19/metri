@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
-import { BadgeRow, SCREEN_GUTTER, TextLink } from '@/components/ui';
+import { BadgeRow, ReadMoreButton, SCREEN_GUTTER } from '@/components/ui';
 import { BODY_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { presetProgramAbout, type PresetMore } from '@/features/training/programs';
 import { useI18n, useT } from '@/i18n';
@@ -69,7 +69,6 @@ const MoreParts = ({ more }: { more: PresetMore }) => {
  * lifter's own shows its description whole: it is theirs, and has no parts.
  */
 export const ProgramAbout = ({ programId, lead, empty = false }: Props) => {
-  const t = useT();
   const { locale } = useI18n();
   const about = presetProgramAbout(programId, locale);
   const [open, setOpen] = useState(false);
@@ -83,11 +82,9 @@ export const ProgramAbout = ({ programId, lead, empty = false }: Props) => {
         <>
           <BadgeRow items={about.facts.map((value) => ({ value }))} bleed={SCREEN_GUTTER} />
           {open ? <MoreParts more={about.more} /> : null}
-          <TextLink
-            size="base"
-            label={open ? t('common.readLess') : t('common.readMore')}
-            onPress={() => setOpen((v) => !v)}
-          />
+          {/* A toggle, not a link: the guide's link under it on a home preset stays the
+              only underlined line (owner's call, 2026-12-03). */}
+          <ReadMoreButton size="base" expanded={open} onPress={() => setOpen((v) => !v)} />
         </>
       ) : null}
     </View>

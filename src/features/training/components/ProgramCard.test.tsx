@@ -45,9 +45,9 @@ describe('ProgramCard', () => {
         <ProgramCard program={program('metri-home-3', 'Metri Home 3')} />
       </>,
     );
-    expect(screen.getByRole('link', { name: 'Read more about Metri Foundations' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Read more about Metri Foundations' })).toBeTruthy();
     await fireEvent.press(
-      screen.getByRole('link', { name: 'Read more about Metri Home · 3 days' }),
+      screen.getByRole('button', { name: 'Read more about Metri Home · 3 days' }),
     );
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/training/program/[id]',
@@ -60,6 +60,6 @@ describe('ProgramCard', () => {
     await renderWithProviders(
       <ProgramCard program={program('metri-progression', 'Metri Progression')} />,
     );
-    expect(screen.getByRole('link', { name: /^Leer más sobre / })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Leer más sobre / })).toBeTruthy();
   });
 });

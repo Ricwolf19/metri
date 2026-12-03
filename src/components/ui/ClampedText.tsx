@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Text, View, type NativeSyntheticEvent, type TextLayoutEventData } from 'react-native';
 
-import { useT } from '@/i18n';
-
-import { TextLink } from './TextLink';
+import { ReadMoreButton } from './ReadMoreButton';
 
 type Props = {
   children: string;
@@ -15,12 +13,12 @@ type Props = {
 };
 
 /**
- * Body copy that may not fit: clamps to `lines` and shows a "Read more" link only
- * when the text actually overflows (measured, not guessed). Expands in place, or
- * hands off to `onReadMore` (e.g. open the detail screen).
+ * Body copy that may not fit: clamps to `lines` and shows a "Read more" only
+ * when the text actually overflows (measured, not guessed) — a `ReadMoreButton`,
+ * never a link. Expands in place ("Read less" folds it again), or hands off to
+ * `onReadMore` (e.g. open the detail screen).
  */
 export const ClampedText = ({ children, lines, className, onReadMore }: Props) => {
-  const t = useT();
   const [overflows, setOverflows] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
@@ -41,9 +39,9 @@ export const ClampedText = ({ children, lines, className, onReadMore }: Props) =
         {children}
       </Text>
       {overflows ? (
-        <TextLink
-          className="mt-1"
-          label={expanded ? t('common.readLess') : t('common.readMore')}
+        <ReadMoreButton
+          className="mt-0.5"
+          expanded={onReadMore ? undefined : expanded}
           onPress={onReadMore ?? (() => setExpanded((v) => !v))}
         />
       ) : null}
