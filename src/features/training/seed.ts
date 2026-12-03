@@ -101,9 +101,16 @@ import { warmupSeeds } from './warmup-content';
  * working set to failure, no RIR (the 5-day keeps its ramp). The template week
  * configs' upsert carries it; no enrolled copy is corrected (owner's call,
  * 2026-12-01: nobody runs them yet).
+ *
+ * v21 re-reads the catalog's muscles (owner's call, 2026-12-03: the adductors
+ * in every squat, lunge and hinge, the core, grip, calves and traps where they
+ * work; the families in `exercises.seed.ts`). `seedExercises`' upsert carries
+ * the new lists onto the built-in rows; a custom exercise has a random id and
+ * `is_custom`, so it is never touched, and nothing logged moves: the body map,
+ * the week's sets and the fatigue read the new lists back over old sets too.
  */
 const SEED_KEY = 'training_seed_version';
-const SEED_VERSION = 20;
+const SEED_VERSION = 21;
 
 /** The version this install last seeded at; 0 before its first seed. */
 const seededVersion = (): number => {

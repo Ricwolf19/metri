@@ -181,6 +181,46 @@ describe('seedTraining v4', () => {
     expect(row.unilateral).toBe(true);
   });
 
+  it('v21 carries the muscle re-read onto an install’s built-in rows, never a custom one', async () => {
+    // Arrange: a v20 install with the old hack squat and a lifter's own squat.
+    const stale = new Date(1_000);
+    db.insert(users).values({ id: 'u-1', email: null, authKind: 'local', displayName: 'R' }).run();
+    db.insert(exercises)
+      .values({
+        id: 'hack-squat',
+        name: 'Hack Squat',
+        category: 'legs',
+        primaryMuscles: ['quads'],
+        secondaryMuscles: ['glutes'],
+        isCustom: false,
+      })
+      .run();
+    db.insert(exercises)
+      .values({
+        id: 'custom-squat',
+        name: 'My Squat',
+        category: 'legs',
+        primaryMuscles: ['quads'],
+        secondaryMuscles: ['glutes'],
+        isCustom: true,
+        userId: 'u-1',
+        updatedAt: stale,
+      })
+      .run();
+    db.run(sql`INSERT INTO app_meta (key, value) VALUES ('training_seed_version', '20')`);
+
+    await seedTraining();
+
+    const read = (id: string) => db.select().from(exercises).where(eq(exercises.id, id)).all()[0];
+    expect(read('hack-squat').secondaryMuscles).toEqual(['glutes', 'adductors']);
+    expect(read('custom-squat')).toMatchObject({
+      secondaryMuscles: ['glutes'],
+      isCustom: true,
+      userId: 'u-1',
+    });
+    expect(read('custom-squat').updatedAt?.getTime()).toBe(stale.getTime());
+  });
+
   it('is idempotent per version flag', async () => {
     await seedTraining();
     await seedTraining();

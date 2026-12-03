@@ -2218,7 +2218,7 @@ export const es: Record<TranslationKey, string> = {
   'manual.metrics.bodyMap.read2':
     'Fatiga: es una estimación, no una medición. Las series recientes pesan más cuanto más cerca del fallo las llevaste, y bajan mientras te recuperas: tardan unos dos días en reducirse a la mitad en los músculos chicos y tres en los grandes.',
   'manual.metrics.bodyMap.read3':
-    'Fuerza: hace cuánto entrenaste cada músculo y su mejor máximo estimado. En las vistas de un mes y tres meses, dos semanas sin tocarlo se marcan como «Perdiendo terreno».',
+    'Fuerza: hace cuánto entrenaste cada músculo y el mejor máximo estimado de los ejercicios donde es el motor principal. En las vistas de un mes y tres meses, dos semanas sin tocarlo se marcan como «Perdiendo terreno».',
   'manual.metrics.bodyMap.read4':
     'Los colores siempre van con la leyenda bajo el mapa. Toca un músculo para ver sus números y los ejercicios que lo trabajaron.',
   'manual.metrics.bodyMap.act':

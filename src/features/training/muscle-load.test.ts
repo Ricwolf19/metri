@@ -176,6 +176,16 @@ describe('muscleFatigue', () => {
     const quads = out.find((f) => f.head === 'quads')!.index;
     expect(biceps).toBeLessThan(quads);
   });
+
+  // The squat tires them with the glutes; a faster clock showed them fresh a day early.
+  it("recovers the adductors on the large muscles' clock", () => {
+    const squat = index({
+      squat: { primary: ['adductors', 'glutes'], secondary: null, category: 'legs' },
+    });
+    const out = muscleFatigue([set({ exerciseId: 'squat', at: NOW - 2 * DAY })], squat, NOW);
+    const of = (head: string) => out.find((f) => f.head === head)!.index;
+    expect(of('adductors')).toBe(of('glutes'));
+  });
 });
 
 describe('muscleStrength', () => {
@@ -219,6 +229,15 @@ describe('muscleStrength', () => {
     // 20 reps would extrapolate to a wildly optimistic 1RM; 4 in reserve is a guess.
     expect(chestOf([set({ weightKg: 60, reps: 20 })]).bestE1rmKg).toBeNull();
     expect(chestOf([set({ weightKg: 100, reps: 5, rir: 4 })]).bestE1rmKg).toBeNull();
+  });
+
+  // A deadlift's 200 kg is no 1RM of the forearms, the abs or the adductors that help it.
+  it("lets a secondary mover count as trained, never claim the lift's best", () => {
+    const triceps = muscleStrength([set({ weightKg: 100, reps: 5, rir: 0 })], idx, NOW).find(
+      (s) => s.head === 'triceps',
+    )!;
+    expect(triceps).toMatchObject({ daysSince: 0, bestE1rmKg: null });
+    expect(chestOf([set({ weightKg: 100, reps: 5, rir: 0 })]).bestE1rmKg).toBeCloseTo(116.7, 1);
   });
 
   it('gives body-weight kit no estimate: the added load is not the load', () => {

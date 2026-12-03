@@ -2179,7 +2179,7 @@ export const en = {
   'manual.metrics.bodyMap.read2':
     'Fatigue: an estimate, not a measurement. Recent sets weigh more the closer to failure they went, and fade as you recover: about two days to halve for smaller muscles, three for larger ones.',
   'manual.metrics.bodyMap.read3':
-    'Strength: how recently each muscle was trained, and its best estimated max. On the month and three-month views, two weeks untouched reads as losing ground.',
+    'Strength: how recently each muscle was trained, and the best estimated max of the lifts it leads. On the month and three-month views, two weeks untouched reads as losing ground.',
   'manual.metrics.bodyMap.read4':
     'The colours always come with the legend under the map. Tap a muscle for its numbers and the exercises behind them.',
   'manual.metrics.bodyMap.act':

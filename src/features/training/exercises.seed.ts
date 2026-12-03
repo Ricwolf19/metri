@@ -24,6 +24,35 @@ export type ExerciseSeed = {
   unilateral?: true;
 };
 
+/*
+ * Muscles, re-read on 2026-12-03 against EMG and the standard classifications
+ * (NSCA, ExRx's synergists). A secondary head counts half a set (`headShares`),
+ * so it is tagged where it does real work, never where it only holds a
+ * position lightly. By movement family:
+ * - Squats (bar, goblet, Smith, hack, leg press): the adductors — the magnus is
+ *   a main hip extensor out of the hole, and deep squats grow it (Kubo 2019). A
+ *   free bar on the back adds the erectors and the brace (abs); a goblet's load
+ *   is too light for the erectors, a machine guides the trunk. The sissy squat
+ *   keeps the hip straight, so nothing joins the quads.
+ * - Lunges, split squats, step-ups: the adductors, and the calves that balance
+ *   the single stance and push the ankle.
+ * - Hinges (deadlifts, RDLs, swing, hip thrust, back extension): the adductors,
+ *   the magnus extending the flexed hip. A bar or bell in the hands adds the
+ *   grip (forearms) and the brace (abs); the floor pulls add the traps that
+ *   hold the heaviest load, the conventional pull the quads that break it off
+ *   the floor. The single-leg RDL's one light dumbbell trades both for the
+ *   balance (calves) and the turn it resists (obliques).
+ * - Presses: triceps and front delts; overhead, the side delts and the traps
+ *   that rotate the shoulder blade up, plus the brace when standing.
+ * - Rows and pulls: biceps, the rear delts or the mid back, and the grip
+ *   (forearms) wherever a bar or handle holds the load, never a band.
+ *   Bent-over rows hold the hinge on the erectors (their abs barely work).
+ * - Curls: the forearms (brachioradialis). Pullovers: the triceps' long head.
+ * - Isolation (raises, flies, crunches, leg curls, extensions, calf raises)
+ *   keeps its one muscle: `legacyRestFor` reads the secondary count, so a first
+ *   secondary there would move the rest older builds seeded its slots with.
+ * `exercises.seed.test.ts` holds each family to its rule.
+ */
 export const EXERCISE_SEEDS: ExerciseSeed[] = [
   // ── Core library (curated technique cues in exercise-content.ts) ─────────
   {
@@ -31,7 +60,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Squat',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings', 'abs'],
+    secondaryMuscles: ['hamstrings', 'abs', 'adductors', 'lower_back'],
     equipment: 'barbell',
   },
   {
@@ -63,7 +92,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Conventional Deadlift',
     category: 'back',
     primaryMuscles: ['lower_back', 'glutes', 'hamstrings'],
-    secondaryMuscles: ['traps', 'forearms'],
+    secondaryMuscles: ['traps', 'forearms', 'adductors', 'quads', 'abs'],
     equipment: 'barbell',
   },
   {
@@ -71,7 +100,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Sumo Deadlift',
     category: 'back',
     primaryMuscles: ['glutes', 'hamstrings'],
-    secondaryMuscles: ['lower_back', 'quads'],
+    secondaryMuscles: ['lower_back', 'quads', 'adductors', 'traps', 'forearms', 'abs'],
     equipment: 'barbell',
   },
   {
@@ -79,7 +108,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Romanian Deadlift',
     category: 'legs',
     primaryMuscles: ['hamstrings', 'glutes'],
-    secondaryMuscles: ['lower_back'],
+    secondaryMuscles: ['lower_back', 'adductors', 'forearms', 'abs'],
     equipment: 'barbell',
   },
   {
@@ -87,7 +116,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Barbell Overhead Press',
     category: 'shoulders',
     primaryMuscles: ['front_delts'],
-    secondaryMuscles: ['triceps', 'upper_chest'],
+    secondaryMuscles: ['triceps', 'upper_chest', 'side_delts', 'traps', 'abs'],
     equipment: 'barbell',
   },
   {
@@ -96,7 +125,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Seated Barbell Press',
     category: 'shoulders',
     primaryMuscles: ['front_delts'],
-    secondaryMuscles: ['triceps', 'upper_chest'],
+    secondaryMuscles: ['triceps', 'upper_chest', 'side_delts', 'traps'],
     equipment: 'barbell',
   },
   {
@@ -104,7 +133,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Dumbbell Overhead Press',
     category: 'shoulders',
     primaryMuscles: ['front_delts'],
-    secondaryMuscles: ['triceps'],
+    secondaryMuscles: ['triceps', 'upper_chest', 'side_delts', 'traps'],
     equipment: 'dumbbell',
   },
   {
@@ -112,7 +141,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Lat Pulldown',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'rear_delts'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'mid_back', 'forearms'],
     equipment: 'cable',
   },
   {
@@ -120,7 +149,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Underhand Lat Pulldown',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'mid_back'],
+    secondaryMuscles: ['biceps', 'mid_back', 'forearms'],
     equipment: 'cable',
   },
   {
@@ -128,7 +157,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Close-Grip Lat Pulldown',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['mid_back', 'biceps'],
+    secondaryMuscles: ['mid_back', 'biceps', 'forearms'],
     equipment: 'cable',
   },
   {
@@ -136,7 +165,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Wide-Grip Lat Pulldown',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['rear_delts', 'mid_back'],
+    secondaryMuscles: ['rear_delts', 'mid_back', 'biceps', 'forearms'],
     equipment: 'cable',
   },
   {
@@ -144,7 +173,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Leg Press',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors'],
     equipment: 'machine',
   },
   {
@@ -218,7 +247,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Back Extension',
     category: 'back',
     primaryMuscles: ['lower_back'],
-    secondaryMuscles: ['glutes', 'hamstrings'],
+    secondaryMuscles: ['glutes', 'hamstrings', 'adductors'],
     equipment: 'bodyweight',
   },
   {
@@ -268,7 +297,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Machine Chest Press',
     category: 'chest',
     primaryMuscles: ['chest'],
-    secondaryMuscles: ['triceps'],
+    secondaryMuscles: ['triceps', 'front_delts'],
     equipment: 'machine',
   },
   {
@@ -333,7 +362,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Machine Shoulder Press',
     category: 'shoulders',
     primaryMuscles: ['front_delts'],
-    secondaryMuscles: ['triceps'],
+    secondaryMuscles: ['triceps', 'upper_chest', 'side_delts', 'traps'],
     equipment: 'machine',
   },
   {
@@ -341,7 +370,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Dumbbell Pullover',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['chest'],
+    secondaryMuscles: ['chest', 'triceps'],
     equipment: 'dumbbell',
   },
   {
@@ -349,7 +378,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Cable Pullover',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: [],
+    secondaryMuscles: ['triceps'],
     equipment: 'cable',
   },
   {
@@ -357,7 +386,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Machine Row',
     category: 'back',
     primaryMuscles: ['lats', 'mid_back'],
-    secondaryMuscles: ['biceps'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'forearms'],
     equipment: 'machine',
   },
   {
@@ -365,7 +394,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Dumbbell Row',
     category: 'back',
     primaryMuscles: ['lats', 'mid_back'],
-    secondaryMuscles: ['biceps'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'forearms'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -374,7 +403,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Seated Cable Row',
     category: 'back',
     primaryMuscles: ['mid_back', 'lats'],
-    secondaryMuscles: ['biceps'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'forearms'],
     equipment: 'cable',
   },
   {
@@ -382,7 +411,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'T-Bar Row',
     category: 'back',
     primaryMuscles: ['mid_back', 'lats'],
-    secondaryMuscles: ['biceps'],
+    secondaryMuscles: ['biceps', 'lower_back', 'rear_delts', 'forearms'],
     equipment: 'barbell',
   },
   {
@@ -390,7 +419,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Hack Squat',
     category: 'legs',
     primaryMuscles: ['quads'],
-    secondaryMuscles: ['glutes'],
+    secondaryMuscles: ['glutes', 'adductors'],
     equipment: 'machine',
   },
   {
@@ -398,7 +427,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Bulgarian Split Squat',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'calves'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -407,7 +436,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Preacher Curl',
     category: 'arms',
     primaryMuscles: ['biceps'],
-    secondaryMuscles: [],
+    secondaryMuscles: ['forearms'],
     equipment: 'barbell',
   },
   {
@@ -415,7 +444,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Dumbbell Spider Curl',
     category: 'arms',
     primaryMuscles: ['biceps'],
-    secondaryMuscles: [],
+    secondaryMuscles: ['forearms'],
     equipment: 'dumbbell',
   },
   {
@@ -423,7 +452,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Barbell Spider Curl',
     category: 'arms',
     primaryMuscles: ['biceps'],
-    secondaryMuscles: [],
+    secondaryMuscles: ['forearms'],
     equipment: 'barbell',
   },
   {
@@ -431,7 +460,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Incline Dumbbell Curl',
     category: 'arms',
     primaryMuscles: ['biceps'],
-    secondaryMuscles: [],
+    secondaryMuscles: ['forearms'],
     equipment: 'dumbbell',
   },
   {
@@ -510,7 +539,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Goblet Squat',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings', 'abs'],
+    secondaryMuscles: ['hamstrings', 'abs', 'adductors'],
     equipment: 'dumbbell',
   },
   {
@@ -518,7 +547,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Smith Machine Squat',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors'],
     equipment: 'machine',
   },
   {
@@ -526,7 +555,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Walking Lunge',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'calves'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -535,7 +564,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Reverse Lunge',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'calves'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -544,7 +573,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Barbell Row',
     category: 'back',
     primaryMuscles: ['lats', 'mid_back'],
-    secondaryMuscles: ['biceps', 'lower_back'],
+    secondaryMuscles: ['biceps', 'lower_back', 'rear_delts', 'forearms'],
     equipment: 'barbell',
   },
   {
@@ -552,7 +581,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Chest-Supported Dumbbell Row',
     category: 'back',
     primaryMuscles: ['mid_back', 'lats'],
-    secondaryMuscles: ['biceps'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'forearms'],
     equipment: 'dumbbell',
   },
   {
@@ -560,7 +589,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Pull-Up',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'rear_delts'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'mid_back', 'forearms'],
     equipment: 'bodyweight',
   },
   {
@@ -568,7 +597,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Assisted Pull-Up',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'rear_delts'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'mid_back', 'forearms'],
     equipment: 'machine',
   },
   {
@@ -576,7 +605,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Dumbbell Romanian Deadlift',
     category: 'legs',
     primaryMuscles: ['hamstrings', 'glutes'],
-    secondaryMuscles: ['lower_back'],
+    secondaryMuscles: ['lower_back', 'adductors', 'forearms', 'abs'],
     equipment: 'dumbbell',
   },
   {
@@ -584,7 +613,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Barbell Hip Thrust',
     category: 'legs',
     primaryMuscles: ['glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors'],
     equipment: 'barbell',
   },
   {
@@ -608,7 +637,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Machine Preacher Curl',
     category: 'arms',
     primaryMuscles: ['biceps'],
-    secondaryMuscles: [],
+    secondaryMuscles: ['forearms'],
     equipment: 'machine',
   },
   {
@@ -695,7 +724,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Chin-Up',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'mid_back'],
+    secondaryMuscles: ['biceps', 'mid_back', 'forearms'],
     equipment: 'bodyweight',
   },
   {
@@ -703,7 +732,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Negative Pull-Up',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'rear_delts'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'mid_back', 'forearms'],
     equipment: 'bodyweight',
   },
   {
@@ -711,7 +740,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Band-Assisted Pull-Up',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'rear_delts'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'mid_back', 'forearms'],
     // Body weight, not `band`: the band ASSISTS, so its rating logged as the
     // weight read a heavier (more helping) band as "Heaviest ever". The weight
     // stays empty, as the guide says; the band goes in the exercise's notes.
@@ -722,7 +751,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Band Lat Pulldown',
     category: 'back',
     primaryMuscles: ['lats'],
-    secondaryMuscles: ['biceps', 'rear_delts'],
+    secondaryMuscles: ['biceps', 'rear_delts', 'mid_back'],
     equipment: 'band',
   },
   {
@@ -730,7 +759,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Band Row',
     category: 'back',
     primaryMuscles: ['mid_back', 'lats'],
-    secondaryMuscles: ['biceps'],
+    secondaryMuscles: ['biceps', 'rear_delts'],
     equipment: 'band',
   },
   {
@@ -754,7 +783,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Dumbbell Split Squat',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'calves'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -763,7 +792,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Front-Foot-Elevated Split Squat',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'calves'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -772,7 +801,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Dumbbell Step-Up',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings'],
+    secondaryMuscles: ['hamstrings', 'adductors', 'calves'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -781,7 +810,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Single-Leg Romanian Deadlift',
     category: 'legs',
     primaryMuscles: ['hamstrings', 'glutes'],
-    secondaryMuscles: ['lower_back'],
+    secondaryMuscles: ['lower_back', 'adductors', 'obliques', 'calves'],
     equipment: 'dumbbell',
     unilateral: true,
   },
@@ -814,7 +843,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Kettlebell Swing',
     category: 'legs',
     primaryMuscles: ['glutes', 'hamstrings'],
-    secondaryMuscles: ['lower_back'],
+    secondaryMuscles: ['lower_back', 'adductors', 'abs', 'forearms'],
     equipment: 'kettlebell',
   },
   {
@@ -822,7 +851,7 @@ export const EXERCISE_SEEDS: ExerciseSeed[] = [
     name: 'Kettlebell Goblet Squat',
     category: 'legs',
     primaryMuscles: ['quads', 'glutes'],
-    secondaryMuscles: ['hamstrings', 'abs'],
+    secondaryMuscles: ['hamstrings', 'abs', 'adductors'],
     equipment: 'kettlebell',
   },
   {

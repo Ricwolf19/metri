@@ -58,7 +58,9 @@ export const DETRAINED_DAYS = 14;
 /**
  * Hours for a muscle's fatigue signal to halve. Large muscles carry heavier
  * absolute loads and recover slower; the two tiers are a deliberate
- * simplification of a continuum, not a measured constant.
+ * simplification of a continuum, not a measured constant. The adductors (the
+ * magnus among the thigh's largest muscles) tire in the same squats and hinges
+ * as the glutes, so they recover on the same clock (2026-12-03).
  */
 const SLOW_RECOVERY_H = 72;
 const FAST_RECOVERY_H = 48;
@@ -66,6 +68,7 @@ const SLOW_RECOVERING: readonly MuscleHead[] = [
   'quads',
   'hamstrings',
   'glutes',
+  'adductors',
   'lats',
   'mid_back',
   'lower_back',
@@ -207,6 +210,9 @@ export type MuscleStrength = {
  * Recency and the heaviest estimate each muscle has produced — the app's one
  * estimate (`recordEstimate`: the reps in reserve count, at most 12 to failure
  * and 3 in reserve), so a muscle's best is the best the exercise page shows.
+ * Any share counts as training a muscle, but only a lift it drives as a PRIMARY
+ * mover claims its best: a deadlift's 200 kg is no 1RM of the forearms, the abs
+ * or the adductors that help it.
  */
 export const muscleStrength = (
   sets: readonly LoadedSet[],
@@ -221,9 +227,10 @@ export const muscleStrength = (
       rateSet({ ...set, createdAt: new Date(set.at) }, 0),
       isLoadless(index.get(set.exerciseId)?.equipment),
     );
-    for (const [head] of sharesFor(set, index)) {
+    for (const [head, share] of sharesFor(set, index)) {
       if (set.at > (lastAt.get(head) ?? 0)) lastAt.set(head, set.at);
-      if (e1rm != null && e1rm > (bestE1rm.get(head) ?? 0)) bestE1rm.set(head, e1rm);
+      if (e1rm != null && share >= PRIMARY_SHARE && e1rm > (bestE1rm.get(head) ?? 0))
+        bestE1rm.set(head, e1rm);
     }
   }
 
