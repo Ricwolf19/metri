@@ -16,7 +16,7 @@ const FILL = { raised: 'bg-ink-800', sunken: 'bg-ink-850' } as const;
  * padding, for a virtualized list whose rows ARE the card (a list that scrolls
  * cannot sit inside a `Card`). The caller adds the top/bottom rounding.
  */
-export const CARD_SLICE = `${EDGE} ${FILL.raised} px-5`;
+const CARD_SLICE = `${EDGE} ${FILL.raised} px-5`;
 
 /**
  * Row `index` of `count` as one slice of a card (`CARD_SLICE`, so the rows sit exactly where a

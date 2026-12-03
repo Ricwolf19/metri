@@ -6,7 +6,7 @@ export { BrandMark } from './BrandMark';
 export { BadgeRow } from './BadgeRow';
 export { BarChart, type BarGuide } from './BarChart';
 export { Button } from './Button';
-export { Card, CARD_SLICE, cardSlice } from './Card';
+export { Card, cardSlice } from './Card';
 export { Carousel, type CarouselPage } from './Carousel';
 export { ClampedText } from './ClampedText';
 export { DatePicker } from './DatePicker';

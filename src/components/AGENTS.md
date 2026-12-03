@@ -321,7 +321,7 @@ when it is required"; the session's exercise card only cost room). So:
   (library, editor picker, the session's add sheet — `inSheet` shrinks it to the sheet's cap and
   the keyboard the way `ScrollArea inSheet` does), session history (headings and rows as one flat
   list), the food search and the Guides & tools index (labels, guide rows and tool cards as one
-  flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `cardSlice(index, count)` (`CARD_SLICE`)
+  flat list) are; a short bounded list stays a plain map. A list drawn as slices of one card uses `cardSlice(index, count)`
   from `Card.tsx`, never a copy of its classes.
 - **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
   uppercase mono label with wide tracking is the widest text the app renders — the label
