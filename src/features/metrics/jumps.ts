@@ -6,6 +6,7 @@ import type { JumpItem } from '@/components/ui/section-jump';
  * own though they live in the body map's section: they are read on their own.
  */
 export const METRICS_JUMPS: readonly JumpItem[] = [
+  { id: 'calendar', label: 'home.calendar' },
   { id: 'bodyMap', label: 'stats.bodyMap' },
   { id: 'weekSets', label: 'jump.weekSets' },
   { id: 'trends', label: 'metrics.trends' },

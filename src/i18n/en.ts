@@ -752,6 +752,9 @@ export const en = {
     "Nothing logged since Monday yet: every set you finish fills its muscles' bars.",
   'metrics.weekSetsTarget': 'Target {min}–{max}',
   'metrics.weekSetsTap': 'Tap a muscle to see its detail.',
+  'metrics.timelineBody':
+    'Your whole history, day by day: training, records, weigh-ins, tape, photos and food.',
+  'metrics.timelineOpen': 'Opens your whole history',
   'health.connectTitle': 'Bring in your steps, active energy and sleep',
   'health.connectBody':
     'metri can read them from Health Connect — what your phone, watch or band already records. They are read on this phone when you open Metrics, never stored or sent anywhere. You choose what to share.',

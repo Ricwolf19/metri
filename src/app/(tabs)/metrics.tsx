@@ -10,8 +10,8 @@ import { useT } from '@/i18n';
 /**
  * Metrics — everything about *over time*, in one fixed order.
  *
- * The screen owns no content: it renders the sections from the registry.
- * Home stays about *today*.
+ * The screen owns no content: it renders the sections from the registry, the
+ * calendar and the way into the timeline first. Home stays about *today*.
  */
 const Metrics = () => {
   const t = useT();
@@ -22,7 +22,7 @@ const Metrics = () => {
   return (
     <TabScreen title={t('tab.metrics')} jump={METRICS_JUMPS}>
       {/* Every section mounts once the transition is over, a frame apart: the
-          first is the body map, the heaviest block on the tab. */}
+          calendar first, then the body map, the heaviest block on the tab. */}
       {METRICS_SECTIONS.map(({ id, Component }, i) => (
         <Deferred key={id} order={i}>
           <FadeInUp delay={Math.min(i * 50, 150)}>

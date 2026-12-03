@@ -767,6 +767,9 @@ export const es: Record<TranslationKey, string> = {
     'Aún no registras nada desde el lunes: cada serie que terminas llena las barras de sus músculos.',
   'metrics.weekSetsTarget': 'Meta {min}–{max}',
   'metrics.weekSetsTap': 'Toca un músculo para ver su detalle.',
+  'metrics.timelineBody':
+    'Todo tu historial, día por día: entrenamientos, récords, pesajes, medidas, fotos y comida.',
+  'metrics.timelineOpen': 'Abre todo tu historial',
   'health.connectTitle': 'Trae tus pasos, energía activa y sueño',
   'health.connectBody':
     'metri puede leerlos de Health Connect — lo que tu teléfono, reloj o pulsera ya registra. Se leen en este teléfono al abrir Métricas, nunca se guardan ni se envían. Tú eliges qué compartir.',

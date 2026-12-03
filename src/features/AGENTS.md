@@ -127,7 +127,7 @@ index lists them); these modules are each too small for one.
   shows, How it is worked out (optional), How to read it (two to four short bullets), What to do
   with it, and the guide that goes deeper (`/docs/<id>`, the sheet closing first). The content is
   dictionary keys in a typed module beside each feature (`metrics/manuals.ts`,
-  `nutrition/manuals.ts`, `training/manuals.ts` — the calendar's lives there and shows on Home),
+  `nutrition/manuals.ts`, `training/manuals.ts` — the calendar's lives there and shows on Metrics),
   `manual.*` in both dictionaries; `manuals.test.ts` holds every line to both languages and every
   `docId` to a guide in both (`app-links.test.ts` reads the `docId`s too). The copy is the app's
   real rules and the guides' numbers, never new science: change what a section does, change its

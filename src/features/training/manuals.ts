@@ -2,7 +2,7 @@ import type { Manual } from '@/features/manuals/types';
 
 /**
  * Training's manuals (`ManualButton`): the program on the Train tab, and the
- * calendar on Home, which reads the schedule the program set.
+ * calendar on Metrics (`CalendarSection`), which reads the schedule the program set.
  */
 export const TRAINING_MANUALS = {
   program: {

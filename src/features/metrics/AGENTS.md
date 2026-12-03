@@ -7,21 +7,27 @@ section relies on, are in `src/components/AGENTS.md`.
 
 - **The Metrics tab owns no content.** It renders `METRICS_SECTIONS`
   (`features/metrics/sections.ts`), a plain list in ONE fixed order (owner's call, 2026-12-01: a
-  simpler tab that reads the same on every phone): the body map, this week's sets per muscle
-  right under it, exercise trends, the body, and activity & sleep last. **The week's sets**
-  (`WeekSetsCard`, `metrics/muscle-week.ts`) are the working sets since Monday per head, counted
-  through `muscleBalance` (so `headShares`' fractional sets, the map's one rule) against
-  `WEEKLY_SET_TARGET` (10–20, the guides' range): a bar per muscle on a 0–30 scale, the band
-  framed OVER the fill from a third to two thirds, two muscles to a row, each a 44 dp button into
-  the map's drilldown. They read the map's rows (its window always
-  reaches back to Monday, one read), and `muscleDetails` builds both drilldowns: from the bars it
-  counts the week but keeps the window's fatigue and recency, so a muscle trained last Friday is
-  not "never". The customize screen, `useMetricsLayout` and its MMKV key are gone —
+  simpler tab that reads the same on every phone): **the calendar** first (owner's call,
+  2026-12-03: moved from Home — `CalendarSection`, the week strip that its title line's control
+  swaps for `TrainingCalendar` and back, a day opening `DayDetailSheet`, today from Home's
+  `useHomeClock`, on focus and on foreground) with the way into the timeline under it
+  (`TimelineCard`, `/timeline`: the whole history, day by day), then the body map, this week's
+  sets per muscle right under it, exercise trends, the body, and activity & sleep last. **The
+  week's sets** (`WeekSetsCard`, `metrics/muscle-week.ts`) are the working sets since Monday per
+  head, counted through `muscleBalance` (so `headShares`' fractional sets, the map's one rule)
+  against `WEEKLY_SET_TARGET` (10–20, the guides' range): a bar per muscle on a 0–30 scale, the
+  band framed OVER the fill from a third to two thirds, two muscles to a row, each a 44 dp button
+  into the map's drilldown. They read the map's rows (its window always reaches back to Monday,
+  one read), and `muscleDetails` builds both drilldowns: from the bars it counts the week but
+  keeps the window's fatigue and recency, so a muscle trained last Friday is not "never". The
+  drilldown's "via exercises" counts each exercise's WEIGHTED share (1 a set as a primary mover,
+  ½ as a secondary), so the list sums to the bar: four squat sets read 2 on the adductors
+  (2026-12-03). The customize screen, `useMetricsLayout` and its MMKV key are gone —
   `metrics.layout` is retired, never reuse it — so a section is added by one entry in its place,
   and its id is only a React key (its heading's `anchor` and its stop in `METRICS_JUMPS`,
   `jumps.ts`, give it a place in the tab's jump row; a section that takes reading carries a
   manual, `manuals.ts`, `src/features/AGENTS.md`). The same call took off the progress photos
-  (Home has them), the consistency calendar, the streak and week's volume, the training
+  (Home has the entry), the consistency calendar, the streak and week's volume, the training
   counters and volume charts, effort, recent workouts and the exercise history; don't bring them
   back here. Energy
   expenditure lives in Nutrition's "Phase & targets", beside the phase it sets (moved from Home,

@@ -8,7 +8,6 @@ import { AnnouncementModal } from '@/features/announcements/AnnouncementModal';
 import { useAuth } from '@/features/auth/auth-context';
 import { activeGoalQuery } from '@/features/body/body-goals.repo';
 import { usesDiary } from '@/features/home/carousel-cards';
-import { CalendarSection } from '@/features/home/components/CalendarSection';
 import { FoodTodayCard } from '@/features/home/components/FoodTodayCard';
 import { HomeCarousel } from '@/features/home/components/HomeCarousel';
 import { NextTrainingSection } from '@/features/home/components/NextTrainingSection';
@@ -76,10 +75,6 @@ const Home = () => {
 
       <FadeInUp delay={30}>
         <NextTrainingSection userId={user.id} today={today} />
-      </FadeInUp>
-
-      <FadeInUp delay={60}>
-        <CalendarSection today={today} />
       </FadeInUp>
 
       {/* An entry only, never a thumbnail: the photos sit behind the privacy lock. */}
