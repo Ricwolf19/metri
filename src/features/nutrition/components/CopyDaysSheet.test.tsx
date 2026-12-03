@@ -13,6 +13,12 @@ jest.mock('@/db/client', () => ({ db: {}, sqlite: {} }));
 
 const onCopy = jest.fn();
 const today = localDateKey();
+/** A past day whose next day shares its month: the calendar opens on the next day's month, so
+ * on the 1st–3rd a plain "3 days ago" fell off the month shown (failed every 3 December). */
+const past =
+  addDays(today, -3).slice(0, 7) === addDays(today, -2).slice(0, 7)
+    ? addDays(today, -3)
+    : addDays(today, -4);
 
 const render = (from = today) =>
   renderWithProviders(<CopyDaysForm from={from} lead="Lunch goes there." onCopy={onCopy} />);
@@ -34,12 +40,12 @@ describe('CopyDaysForm', () => {
   });
 
   it('never offers the day it copies from', async () => {
-    await render(addDays(today, -3));
+    await render(past);
     expect(screen.getByRole('checkbox', { name: /the day it comes from$/ })).toBeDisabled();
   });
 
   it('copies to every day picked, in calendar order, and only once', async () => {
-    await render(addDays(today, -3));
+    await render(past);
     const free = screen
       .getAllByRole('checkbox', { checked: false })
       .find((c) => !c.props.accessibilityState?.disabled);
@@ -51,7 +57,7 @@ describe('CopyDaysForm', () => {
     expect(onCopy).toHaveBeenCalledTimes(1);
     const [days] = onCopy.mock.calls[0] as [string[]];
     expect(days).toHaveLength(2);
-    expect(days).toContain(addDays(today, -2));
+    expect(days).toContain(addDays(past, 1));
     expect([...days].sort()).toEqual(days);
   });
 
