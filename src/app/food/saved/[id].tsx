@@ -7,7 +7,6 @@ import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   EmptyState,
   HoldButton,
   Screen,
@@ -165,16 +164,17 @@ const SavedMealForm = ({
     >
       <ScreenLead text={t('savedMeal.lead')} />
 
+      {/* A form: the screen is its container. The name is its heading's one field and the
+          totals one row, both on the page; the foods, a list, are one card (owner's call,
+          2026-12-03). */}
       <SectionLabel label={t('savedMeal.name')} className="mt-2" />
-      <Card>
-        <ControlledInput
-          control={form.control}
-          name="name"
-          rules={{ validate: (v) => v.trim().length >= 1 }}
-          accessibilityLabel={t('savedMeal.name')}
-          maxLength={60}
-        />
-      </Card>
+      <ControlledInput
+        control={form.control}
+        name="name"
+        rules={{ validate: (v) => v.trim().length >= 1 }}
+        accessibilityLabel={t('savedMeal.name')}
+        maxLength={60}
+      />
 
       <SectionLabel label={t('savedMeal.foods')} hint={t('savedMeal.foodsHint')} />
       {lines.length ? (
@@ -198,9 +198,7 @@ const SavedMealForm = ({
         </View>
       ) : null}
 
-      <Card className="mt-4">
-        <MacroStats macros={lines.length ? totals : null} />
-      </Card>
+      <MacroStats className="mt-6" macros={lines.length ? totals : null} />
 
       <Text className={`mt-6 ${LEAD_TEXT}`}>{t('foodLines.deleteNote')}</Text>
       <View className="mt-4">

@@ -95,9 +95,10 @@ const FoodIdeas = () => {
         className="mt-2"
       />
       <View className="gap-3">
-        {/* Without a phase the plans are examples as written: say how to make them fit. */}
+        {/* Without a phase the plans are examples as written: say how to make them fit. On the
+            page, not in a card: a card here is a plan to open, and this is the way to fit them. */}
         {targets ? null : (
-          <Card>
+          <View className="mb-3">
             <Text className={CARD_TITLE}>{t('food.fitTitle')}</Text>
             <Text className={`mt-1 ${BODY_TEXT}`}>{t('food.fitBody')}</Text>
             <View className="mt-4">
@@ -107,7 +108,7 @@ const FoodIdeas = () => {
                 onPress={() => router.push('/body/goal')}
               />
             </View>
-          </Card>
+          </View>
         )}
         {PLAN_SEEDS.map((plan) => {
           const fitted = fitPlan(plan, targets?.kcal ?? null);

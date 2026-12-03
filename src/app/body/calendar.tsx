@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
 import { Card, EmptyState, Screen, SectionLabel, useDialog } from '@/components/ui';
@@ -77,13 +77,14 @@ const BodyCalendar = () => {
           {canAdjust ? (
             <Card className="mt-2 border-amber-500/40">
               <Text className={BODY_TEXT}>{t('goal.adjustPrompt')}</Text>
-              <Text
+              {/* A pressable 44 dp tall: the bare line of text took a 20 dp tap. */}
+              <Pressable
                 onPress={onAdjust}
                 accessibilityRole="button"
-                className="mt-3 text-sm font-sans-semibold text-brand"
+                className="min-h-11 justify-center self-start"
               >
-                {t('goal.adjustCta')}
-              </Text>
+                <Text className="text-sm font-sans-semibold text-brand">{t('goal.adjustCta')}</Text>
+              </Pressable>
             </Card>
           ) : null}
 

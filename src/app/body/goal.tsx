@@ -5,7 +5,6 @@ import { ScrollView, Text, View } from 'react-native';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   Screen,
   SectionLabel,
   Select,
@@ -52,7 +51,11 @@ const clamp = (n: number, min: number, max: number): number => Math.min(max, Mat
 const roundHalf = (n: number): number => Math.round(n * 2) / 2;
 const roundTo10 = (n: number): number => Math.round(n / 10) * 10;
 
-/** One choice inside a step: its name, what it means, then the control. */
+/**
+ * One choice inside a step: its name, what it means, then the control. On the page itself, never
+ * in a card: the editor is one form, and the space between choices sets them apart (owner's
+ * call, 2026-12-03: a container only where it delimits something).
+ */
 const Block = ({
   title,
   hint,
@@ -62,13 +65,13 @@ const Block = ({
   hint?: string;
   children: React.ReactNode;
 }) => (
-  <Card className="gap-4">
+  <View className="gap-4">
     <View>
       <Text className={CARD_TITLE}>{title}</Text>
       {hint ? <Text className={`mt-1 ${LEAD_TEXT}`}>{hint}</Text> : null}
     </View>
     {children}
-  </Card>
+  </View>
 );
 
 /**
@@ -248,7 +251,7 @@ const BodyGoalEditor = () => {
   };
 
   const needsTdee = (
-    <Card>
+    <View>
       <Text className={BODY_TEXT}>{t('goal.needsTdee')}</Text>
       <View className="mt-4">
         <Button
@@ -257,7 +260,7 @@ const BodyGoalEditor = () => {
           onPress={() => router.push('/calculators/tdee')}
         />
       </View>
-    </Card>
+    </View>
   );
 
   const titleKey =
@@ -330,7 +333,8 @@ const BodyGoalEditor = () => {
 
         {step === 'phase' ? (
           <View className="gap-3">
-            {!ready ? needsTdee : null}
+            {/* Off a card, the notice keeps a step of room before the options under it. */}
+            {!ready ? <View className="mb-3">{needsTdee}</View> : null}
             <PhasePicker
               value={phase}
               suggested={suggestion?.phase ?? null}
@@ -347,7 +351,7 @@ const BodyGoalEditor = () => {
         ) : null}
 
         {step === 'pace' ? (
-          <View className="gap-3">
+          <View className="gap-8">
             {goalWeight != null ? (
               <Block title={t('goal.goalLabel')} hint={t('goal.goalHint')}>
                 <Stepper
@@ -455,7 +459,7 @@ const BodyGoalEditor = () => {
 
         {step === 'targets' ? (
           macros && user.tdee != null ? (
-            <Card>
+            <View>
               <MacroStats macros={macros} wholeGrams />
               {/* Where the number comes from: maintenance, moved by what the pace costs. */}
               <Text className={`mt-4 ${LEAD_TEXT}`}>
@@ -478,25 +482,27 @@ const BodyGoalEditor = () => {
                   {t('goal.outsideBand')}
                 </Text>
               ) : null}
-            </Card>
+            </View>
           ) : (
             needsTdee
           )
         ) : null}
 
         {step === 'review' ? (
-          <View className="gap-3">
+          <View>
             <PhaseSummary rows={summary} onJump={go} />
-            <Block title={t('goal.scheduleLabel')} hint={t('goal.scheduleHint')}>
-              <Select
-                label={t('goal.checkinDay')}
-                items={weekdayItems}
-                value={weekday}
-                onChange={setWeekday}
-              />
-            </Block>
+            <View className="mt-8">
+              <Block title={t('goal.scheduleLabel')} hint={t('goal.scheduleHint')}>
+                <Select
+                  label={t('goal.checkinDay')}
+                  items={weekdayItems}
+                  value={weekday}
+                  onChange={setWeekday}
+                />
+              </Block>
+            </View>
             {log.goal ? (
-              <Text className={HINT_TEXT}>
+              <Text className={`mt-3 ${HINT_TEXT}`}>
                 {t('goal.replaces', { phase: t(`goal.phase.${log.goal.phase}`) })}
               </Text>
             ) : null}

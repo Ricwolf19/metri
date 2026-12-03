@@ -28,7 +28,7 @@ export const StepGuides = ({ ids }: { ids: readonly string[] }) => {
     <View className="mt-8">
       <Text className={ITEM_TITLE}>{t('goal.guidesTitle')}</Text>
       <Text className={`mb-2 mt-0.5 ${HINT_TEXT}`}>{t('goal.guidesHint')}</Text>
-      <Card padded={false} className="px-4 py-1">
+      <Card className="py-1">
         {docs.map((doc, i) => (
           <Pressable
             key={doc.id}

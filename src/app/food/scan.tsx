@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Screen } from '@/components/ui';
+import { Button, Screen } from '@/components/ui';
 import { BODY_TEXT, CARD_TITLE, LEAD_TEXT, META_TEXT } from '@/components/ui/typography';
 import type { Meal } from '@/db/schema';
 import { useLiveQuery } from '@/db/useLiveQuery';
@@ -136,8 +136,9 @@ const ScanFood = () => {
   const below = (() => {
     if (result?.kind === 'missing' || result?.kind === 'partial') {
       const code = result.code;
+      // Under the camera on the page itself: the screen is the scan's container.
       return (
-        <Card>
+        <View>
           <Text className={CARD_TITLE}>
             {t(result.kind === 'partial' ? 'barcode.partialTitle' : 'barcode.notFoundTitle')}
           </Text>
@@ -163,7 +164,7 @@ const ScanFood = () => {
             />
             <Button label={t('barcode.scanAgain')} variant="ghost" onPress={scanAgain} />
           </View>
-        </Card>
+        </View>
       );
     }
     return <Text className={LEAD_TEXT}>{t('barcode.hint')}</Text>;
@@ -174,7 +175,7 @@ const ScanFood = () => {
     if (!permission.granted) {
       const canAsk = permission.canAskAgain;
       return (
-        <Card>
+        <View>
           <Text className={CARD_TITLE}>{t('barcode.permTitle')}</Text>
           <Text className={`mt-1 ${BODY_TEXT}`}>{t('barcode.permBody')}</Text>
           <View className="mt-4">
@@ -186,7 +187,7 @@ const ScanFood = () => {
               }
             />
           </View>
-        </Card>
+        </View>
       );
     }
     return (

@@ -8,7 +8,6 @@ import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   DatePicker,
   HoldButton,
   Screen,
@@ -245,40 +244,41 @@ const BodyCheckin = () => {
         />
       }
     >
+      {/* A form: the screen is its container, every section on the page itself (owner's call,
+          2026-12-03 — the cards only boxed one field each, and the day's wheel, a box of its
+          own, sat in a second one). */}
       <SectionLabel label={t('body.day')} className="mt-2" />
-      <Card>
-        <Pressable
-          onPress={() => setPickingDate((v) => !v)}
-          accessibilityRole="button"
-          className="flex-row items-center justify-between"
-        >
-          <Text className={CARD_TITLE}>{dateKey(date)}</Text>
-          <Text className="text-sm text-brand">
-            {pickingDate ? t('common.done') : t('body.changeDay')}
-          </Text>
-        </Pressable>
-        {pickingDate ? (
-          <View className="mt-3">
-            <DatePicker value={dateFromKey(date)} onChange={changeDate} yearsBack={3} />
-          </View>
-        ) : null}
-      </Card>
+      <Pressable
+        onPress={() => setPickingDate((v) => !v)}
+        accessibilityRole="button"
+        // A row 44 dp tall, the date giving way before the action: a long date in Spanish at a
+        // large font ran into "Cambiar", and only the line of text took the tap.
+        className="min-h-11 flex-row items-center gap-3"
+      >
+        <Text className={`min-w-0 flex-1 ${CARD_TITLE}`}>{dateKey(date)}</Text>
+        <Text className="shrink-0 text-sm text-brand">
+          {pickingDate ? t('common.done') : t('body.changeDay')}
+        </Text>
+      </Pressable>
+      {pickingDate ? (
+        <View className="mt-3">
+          <DatePicker value={dateFromKey(date)} onChange={changeDate} yearsBack={3} />
+        </View>
+      ) : null}
 
       <SectionLabel label={t('body.weight')} hint={t('body.weighInHint')} />
-      <Card>
-        <ControlledInput
-          control={form.control}
-          name="weight"
-          // The section above is its visible name; the unit rides inside the box.
-          accessibilityLabel={`${t('body.weight')} (${units})`}
-          rightSlot={<UnitSuffix label={units} />}
-          keyboardType="decimal-pad"
-          maxLength={6}
-        />
-      </Card>
+      <ControlledInput
+        control={form.control}
+        name="weight"
+        // The section above is its visible name; the unit rides inside the box.
+        accessibilityLabel={`${t('body.weight')} (${units})`}
+        rightSlot={<UnitSuffix label={units} />}
+        keyboardType="decimal-pad"
+        maxLength={6}
+      />
 
       <SectionLabel label={t('body.tape')} hint={t('body.tapeHint')} />
-      <Card className="gap-4">
+      <View className="gap-4">
         {sites.map((site) => (
           <View key={site}>
             <ControlledInput
@@ -292,13 +292,13 @@ const BodyCheckin = () => {
           </View>
         ))}
         <TextLink label={t('body.manageSites')} onPress={() => router.push('/body/sites')} />
-      </Card>
+      </View>
 
       {navyNow != null ? (
-        <Card className="mt-3">
+        <View className="mt-4">
           <Text className={BODY_TEXT}>{t('body.navyEstimate', { n: navyNow })}</Text>
           <Text className={`mt-1 ${HINT_TEXT}`}>{t('body.navyAutoSaved')}</Text>
-        </Card>
+        </View>
       ) : null}
 
       <SectionLabel label={t('body.photos')} hint={t('body.photosHint')} />

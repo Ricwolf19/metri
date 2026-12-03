@@ -7,7 +7,6 @@ import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   HoldButton,
   Screen,
   SectionLabel,
@@ -247,27 +246,27 @@ const FoodForm = ({
         />
       }
     >
+      {/* A form: the screen is its container, every section's fields on the page itself
+          (owner's call, 2026-12-03). */}
       <SectionLabel label={t('diary.foodName')} className="mt-2" />
-      <Card>
-        <ControlledInput
-          control={form.control}
-          name="name"
-          rules={{ validate: (v) => v.trim().length >= 2 }}
-          // Named by the section label above it.
-          accessibilityLabel={t('diary.foodName')}
-          maxLength={60}
-        />
-        {codes.map((c) => (
-          <Text key={c} className={`mt-2 ${HINT_TEXT}`}>
-            {t('barcode.linked', { code: c })}
-          </Text>
-        ))}
-      </Card>
+      <ControlledInput
+        control={form.control}
+        name="name"
+        rules={{ validate: (v) => v.trim().length >= 2 }}
+        // Named by the section label above it.
+        accessibilityLabel={t('diary.foodName')}
+        maxLength={60}
+      />
+      {codes.map((c) => (
+        <Text key={c} className={`mt-2 ${HINT_TEXT}`}>
+          {t('barcode.linked', { code: c })}
+        </Text>
+      ))}
 
       {own ? null : <LabelScan onRead={onScan} />}
 
       <SectionLabel label={t('diary.per100Label')} hint={t('diary.per100Hint')} />
-      <Card className="gap-3">
+      <View className="gap-3">
         <View className="flex-row gap-2">
           {field(t('goal.kcal'), 'kcal', true)}
           {field(`${t('goal.protein')} g`, 'protein')}
@@ -281,7 +280,7 @@ const FoodForm = ({
           {field(t('diary.servingG'), 'serving')}
         </View>
         <Text className={HINT_TEXT}>{t('diary.servingHint')}</Text>
-      </Card>
+      </View>
 
       {own ? (
         <>

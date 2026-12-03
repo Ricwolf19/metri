@@ -7,7 +7,6 @@ import { ControlledInput, useSaveForm } from '@/components/form';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   EmptyState,
   HoldButton,
   Screen,
@@ -181,8 +180,10 @@ const RecipeForm = ({
     >
       <ScreenLead text={t('recipe.lead')} />
 
+      {/* A form: the screen is its container, its fields and the serving's numbers on the page;
+          the ingredients, a list, are one card (owner's call, 2026-12-03). */}
       <SectionLabel label={t('recipe.name')} className="mt-2" />
-      <Card className="gap-3">
+      <View className="gap-3">
         <ControlledInput
           control={form.control}
           name="name"
@@ -214,7 +215,7 @@ const RecipeForm = ({
           </View>
         </View>
         <Text className={LEAD_TEXT}>{t('recipe.cookedHint')}</Text>
-      </Card>
+      </View>
 
       <SectionLabel label={t('recipe.ingredients')} hint={t('recipe.ingredientsHint')} />
       {lines.length ? (
@@ -249,9 +250,7 @@ const RecipeForm = ({
             : undefined
         }
       />
-      <Card>
-        <MacroStats macros={serving} />
-      </Card>
+      <MacroStats macros={serving} />
 
       {recipe ? (
         <>

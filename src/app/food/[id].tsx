@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TopBar } from '@/components/TopBar';
-import { Card, ChipRow, Screen, SCREEN_GUTTER, SectionLabel, TextLink } from '@/components/ui';
+import { ChipRow, Screen, SCREEN_GUTTER, SectionLabel, TextLink } from '@/components/ui';
 import { CalcChart } from '@/features/calculators/components/CalcChart';
 import type { CalcChart as Chart } from '@/features/calculators/types';
 import { catalogFood } from '@/features/nutrition/catalog';
@@ -93,24 +93,23 @@ const FoodDetail = () => {
         />
       </View>
 
+      {/* One food, one page: the label is its table (one card); the chart and the links are
+          each their heading's only block, so they sit on the page (owner's call, 2026-12-03). */}
       <SectionLabel label={t('food.energySplit')} hint={t('food.energySplitHint')} />
-      <Card>
-        <CalcChart chart={chart} />
-      </Card>
+      <CalcChart chart={chart} />
 
       {usedIn.length ? (
         <>
           <SectionLabel label={t('food.usedIn')} />
-          <Card className="gap-0 py-1">
-            {usedIn.map((m, i) => (
-              <TextLink
-                key={m.id}
-                label={mealName(m, locale)}
-                onPress={() => router.push({ pathname: '/food/meal/[id]', params: { id: m.id } })}
-                className={i > 0 ? 'mt-3' : ''}
-              />
-            ))}
-          </Card>
+          {/* Each link a 44 dp row: a 12 dp line of text left most of a thumb outside it. */}
+          {usedIn.map((m) => (
+            <TextLink
+              key={m.id}
+              label={mealName(m, locale)}
+              onPress={() => router.push({ pathname: '/food/meal/[id]', params: { id: m.id } })}
+              className="min-h-11 justify-center"
+            />
+          ))}
         </>
       ) : null}
 

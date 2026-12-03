@@ -7,7 +7,6 @@ import { TopBar } from '@/components/TopBar';
 import {
   Button,
   CARD_WIDTH,
-  Card,
   FORMAT_RATIO,
   outputSize,
   ScaledCard,
@@ -166,7 +165,8 @@ const ShareContent = () => {
           />
           <Text className="mt-1.5 text-xs text-ink-300">{t('progressShare.statsHint')}</Text>
         </View>
-        <Card className="gap-1">
+        {/* The switches sit with the other options, on the page: no card around them. */}
+        <View className="gap-1">
           {look === 'clean' ? (
             <ShareToggle
               label={t('progressShare.dates')}
@@ -191,7 +191,7 @@ const ShareContent = () => {
               }
             />
           ) : null}
-        </Card>
+        </View>
         <Text className="text-xs text-ink-300">{t('progressShare.privacy')}</Text>
         <Button
           variant="brand"

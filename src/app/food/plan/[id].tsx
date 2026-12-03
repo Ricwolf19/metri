@@ -6,7 +6,7 @@ import { TopBar } from '@/components/TopBar';
 import { Button, Card, Screen, SectionLabel, useToast } from '@/components/ui';
 import { BODY_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
-import { PlanTotalsCard } from '@/features/nutrition/components/PlanTotalsCard';
+import { PlanTotals } from '@/features/nutrition/components/PlanTotals';
 import { addMealsEntries } from '@/features/nutrition/food-log.repo';
 import { mealName } from '@/features/nutrition/meals';
 import { fitPlan, planById, planDescription, planName } from '@/features/nutrition/plans';
@@ -77,12 +77,12 @@ const PlanDetail = () => {
       header={<TopBar showBack title={planName(plan, locale)} subtitle={t('food.planSubtitle')} />}
       footer={<Button label={t('food.logPlan')} variant="brand" fullWidth onPress={logDay} />}
     >
-      <Card className="mt-2">
-        <Text className={BODY_TEXT}>{planDescription(plan, locale)}</Text>
-      </Card>
+      {/* One plan, one page: its description and totals sit on it; only the meals, a list of
+          rows to open, keep a card (owner's call, 2026-12-03). */}
+      <Text className={`mt-2 ${BODY_TEXT}`}>{planDescription(plan, locale)}</Text>
 
       <SectionLabel label={t('food.dayTotals')} />
-      <PlanTotalsCard fitted={fitted} targets={targets} />
+      <PlanTotals fitted={fitted} targets={targets} />
 
       <SectionLabel label={t('food.theDay')} />
       <Card className="gap-0 py-1">

@@ -6,7 +6,6 @@ import { ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   ChipRow,
   Screen,
   SCREEN_GUTTER,
@@ -94,9 +93,7 @@ const CompareContent = () => {
         contentClassName="px-5 pb-10"
         header={<TopBar showBack title={t('photos.compare')} />}
       >
-        <Card>
-          <Text className="text-sm text-ink-300">{t('compare.needTwo')}</Text>
-        </Card>
+        <Text className="mt-2 text-sm text-ink-300">{t('compare.needTwo')}</Text>
       </Screen>
     );
   }

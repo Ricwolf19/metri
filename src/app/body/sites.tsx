@@ -26,13 +26,12 @@ const BodySites = () => {
       header={<TopBar showBack title={t('body.sitesTitle')} subtitle={t('body.sitesSubtitle')} />}
     >
       <SectionLabel label={t('body.sitesCore')} hint={t('body.sitesCoreHint')} className="mt-2" />
-      <Card>
-        <Text className={BODY_TEXT}>
-          {MEASUREMENT_SITES.filter((s) => s.set === 'core')
-            .map((s) => t(siteLabelKey(s.id)))
-            .join(' · ')}
-        </Text>
-      </Card>
+      {/* One line under its heading needs no card; the switches below are a list, one card. */}
+      <Text className={BODY_TEXT}>
+        {MEASUREMENT_SITES.filter((s) => s.set === 'core')
+          .map((s) => t(siteLabelKey(s.id)))
+          .join(' · ')}
+      </Text>
 
       <SectionLabel label={t('body.sitesPro')} hint={t('body.sitesProHint')} />
       <Card className="gap-5">

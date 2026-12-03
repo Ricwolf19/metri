@@ -2,7 +2,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { BlockingOverlay, Button, Card, SectionLabel } from '@/components/ui';
+import { BlockingOverlay, Button, SectionLabel } from '@/components/ui';
 import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { CapturePermission } from '@/features/photos/components/CapturePermission';
 import { pickFromLibrary } from '@/features/photos/capture';
@@ -148,7 +148,9 @@ export const LabelScan = ({ onRead }: { onRead: (reading: LabelReading) => void 
   return (
     <>
       <SectionLabel label={t('labelScan.title')} hint={t('labelScan.body')} />
-      <Card className="gap-3">
+      {/* A section of the New food form, on the page like its fields: in a card, the result's
+          own box sat inside a second one (owner's call, 2026-12-03). */}
+      <View className="gap-3">
         {open ? (
           <>
             <View
@@ -192,7 +194,7 @@ export const LabelScan = ({ onRead }: { onRead: (reading: LabelReading) => void 
             <Button label={t('labelScan.gallery')} variant="ghost" onPress={() => void pick()} />
           </>
         )}
-      </Card>
+      </View>
       <BlockingOverlay
         visible={blocking.busy !== null}
         onShow={blocking.onShow}

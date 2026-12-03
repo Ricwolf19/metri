@@ -30,7 +30,8 @@ export const PhaseSummary = ({
   const t = useT();
   if (rows.length === 0) return null;
   return (
-    <Card padded={false} className={['px-4 py-1', className ?? ''].join(' ')}>
+    // One card in rows, padded as every list card is (its own side padding, `py-1`).
+    <Card className={['py-1', className ?? ''].join(' ')}>
       {rows.map((row, i) => (
         <Pressable
           key={`${row.step}-${row.label}`}

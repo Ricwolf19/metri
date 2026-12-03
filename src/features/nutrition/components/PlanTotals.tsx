@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { Button, Card, Stat, StatRow } from '@/components/ui';
+import { Button, Stat, StatRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -11,12 +11,13 @@ import type { Targets } from '../reports';
 import { NutrientCell, NutrientHead, NutrientName } from './NutrientTable';
 
 /**
- * What a day plan adds up to, its calories as the card's key number in the accent. Fitted to
- * a phase, it says to what and how (one factor, kitchen steps) and reads each of calories and
- * the macros against the phase's — signed, never coloured. As written, it says so and offers
- * the phase that would fit it.
+ * What a day plan adds up to, its calories as the key number in the accent. Fitted to a phase,
+ * it says to what and how (one factor, kitchen steps) and reads each of calories and the macros
+ * against the phase's — signed, never coloured. As written, it says so and offers the phase that
+ * would fit it. On the plan's page itself, under its heading, never in a card: the page is about
+ * the one plan (owner's call, 2026-12-03).
  */
-export const PlanTotalsCard = ({
+export const PlanTotals = ({
   fitted,
   targets,
 }: {
@@ -29,7 +30,7 @@ export const PlanTotalsCard = ({
   const { totals } = fitted;
 
   return (
-    <Card>
+    <View>
       <View className="flex-row items-baseline">
         <Text
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
@@ -92,6 +93,6 @@ export const PlanTotalsCard = ({
           </View>
         </>
       )}
-    </Card>
+    </View>
   );
 };

@@ -7,7 +7,6 @@ import { CameraIcon, ChevronDownIcon, ChevronRightIcon, VideoIcon } from '@/comp
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
-  Card,
   DatePicker,
   HoldButton,
   Screen,
@@ -108,25 +107,25 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
         />
       }
     >
-      <Card>
-        <StatRow>
-          <Stat
-            label={t('photos.statAvg')}
-            value={avg}
-            unit={stats.avgKg == null ? undefined : units}
-          />
-          <Stat
-            label={t(siteLabelKey(keySite))}
-            value={site}
-            unit={stats.siteCm == null ? undefined : lengthUnitFor(units)}
-          />
-          <Stat
-            label={t('photos.statSince')}
-            value={since == null ? '—' : num(since)}
-            unit={since == null ? undefined : t('photos.daysUnit')}
-          />
-        </StatRow>
-      </Card>
+      {/* One check-in, one page: its numbers lead on the page itself, and the date is a row
+          between hairlines — neither boxed (owner's call, 2026-12-03). */}
+      <StatRow>
+        <Stat
+          label={t('photos.statAvg')}
+          value={avg}
+          unit={stats.avgKg == null ? undefined : units}
+        />
+        <Stat
+          label={t(siteLabelKey(keySite))}
+          value={site}
+          unit={stats.siteCm == null ? undefined : lengthUnitFor(units)}
+        />
+        <Stat
+          label={t('photos.statSince')}
+          value={since == null ? '—' : num(since)}
+          unit={since == null ? undefined : t('photos.daysUnit')}
+        />
+      </StatRow>
 
       <SectionLabel label={t('photos.poses')} hint={t('photos.posesHint')} className="mt-6" />
       <PoseGrid entry={entry} onOpen={openMedia} onTake={(pose) => capture({ pose })} />
@@ -167,27 +166,25 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
         onPress={() => setEditingDate((v) => !v)}
         accessibilityRole="button"
         accessibilityState={{ expanded: editingDate }}
-        className="mt-6"
+        className="mt-6 min-h-11 flex-row items-center justify-between gap-3 border-y border-ink-700 py-3"
       >
-        <Card className="min-h-11 flex-row items-center justify-between gap-3">
-          <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="text-sm text-ink-300">
-            {t('photos.date')}
+        <Text maxFontSizeMultiplier={CONTROL_FONT_SCALE} className="shrink-0 text-sm text-ink-300">
+          {t('photos.date')}
+        </Text>
+        <View className="min-w-0 shrink flex-row items-center gap-1">
+          <Text
+            numberOfLines={1}
+            maxFontSizeMultiplier={CONTROL_FONT_SCALE}
+            className={`shrink ${CARD_TITLE}`}
+          >
+            {dateKey(checkin.date)}
           </Text>
-          <View className="min-w-0 shrink flex-row items-center gap-1">
-            <Text
-              numberOfLines={1}
-              maxFontSizeMultiplier={CONTROL_FONT_SCALE}
-              className={`shrink ${CARD_TITLE}`}
-            >
-              {dateKey(checkin.date)}
-            </Text>
-            {editingDate ? (
-              <ChevronDownIcon color={muted} size={18} />
-            ) : (
-              <ChevronRightIcon color={muted} size={18} />
-            )}
-          </View>
-        </Card>
+          {editingDate ? (
+            <ChevronDownIcon color={muted} size={18} />
+          ) : (
+            <ChevronRightIcon color={muted} size={18} />
+          )}
+        </View>
       </Pressable>
       {editingDate ? (
         <View className="mt-2">

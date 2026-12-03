@@ -54,7 +54,7 @@ export const TargetsRefreshCard = ({
     });
 
   return (
-    <Card className="mt-3 border-amber-500/40">
+    <Card className="border-amber-500/40">
       <Text className={ITEM_TITLE}>{t('goal.refreshTitle')}</Text>
       <Text className={`mt-1 ${BODY_TEXT}`}>
         {goal.tdeeAtStart != null

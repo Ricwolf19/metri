@@ -111,18 +111,18 @@ const MealDetail = () => {
       }
       footer={<Button label={t('food.logMeal')} variant="brand" fullWidth onPress={logIt} />}
     >
+      {/* One meal, one page: its totals are their heading's only block and sit on the page;
+          the ingredients, a list of rows to open, keep a card (owner's call, 2026-12-03). */}
       <SectionLabel label={t('food.totals')} className="mt-2" />
-      <Card>
-        <MacroStats macros={totals} wholeGrams />
-        <Text className={`mt-4 ${HINT_TEXT}`}>
-          {plan && fittedTo != null
-            ? t('food.mealFittedNote', {
-                kcal: num(Math.round(fittedTo)),
-                plan: planName(plan, locale),
-              })
-            : t('food.exampleNote')}
-        </Text>
-      </Card>
+      <MacroStats macros={totals} wholeGrams />
+      <Text className={`mt-4 ${HINT_TEXT}`}>
+        {plan && fittedTo != null
+          ? t('food.mealFittedNote', {
+              kcal: num(Math.round(fittedTo)),
+              plan: planName(plan, locale),
+            })
+          : t('food.exampleNote')}
+      </Text>
 
       <SectionLabel label={t('food.ingredients')} />
       <Card className="gap-0 py-1">
