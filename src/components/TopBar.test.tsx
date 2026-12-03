@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, screen } from '@testing-library/react-native';
 
-import { settings } from '@/lib/storage';
+import { SettingKeys, settings, storage } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
 import { TopBar } from './TopBar';
@@ -11,14 +11,19 @@ import { IconButton } from './ui/IconButton';
 // captured by a factory, and only read lazily (inside the returned functions).
 const mockBack = jest.fn();
 const mockPush = jest.fn();
+const mockRoute = { name: 'docs/[id]' };
 jest.mock('expo-router', () => ({
   ...jest.requireActual<object>('expo-router'),
   useRouter: () => ({ back: mockBack, push: mockPush }),
+  useRoute: () => mockRoute,
+  useIsFocused: () => true,
 }));
 
 describe('TopBar', () => {
   beforeEach(() => {
     settings.setLocale('en');
+    storage.remove(SettingKeys.activeSession);
+    mockRoute.name = 'docs/[id]';
     jest.clearAllMocks();
   });
 
@@ -30,6 +35,47 @@ describe('TopBar', () => {
     expect(title.props.children).toBe('Pause squat');
     expect(title.props.numberOfLines).toBe(2);
     expect(screen.getByText('Week 3').props.numberOfLines).toBe(1);
+  });
+
+  // The session's split name is read at a glance over the work area: one line
+  // that scrolls sideways, never a second line that grows the bar.
+  it('keeps a scrolling title on one line, still the page’s header', async () => {
+    await renderWithProviders(
+      <TopBar showBack titleScroll title="Upper body A — heavy pressing day" subtitle="Week 2" />,
+    );
+    const title = screen.getByRole('header');
+    expect(title.props.children).toBe('Upper body A — heavy pressing day');
+    expect(title.props.numberOfLines).toBe(1);
+    let inRow = false;
+    for (let node = title.parent; node; node = node.parent)
+      inRow ||= node.props.horizontal === true;
+    expect(inRow).toBe(true);
+  });
+
+  // Owner's report, 2026-12-03 (the session summary): whatever the bar holds
+  // keeps 7 dp from the status bar above and the hairline below, while the
+  // back target gives back what it takes beyond that, so a one-line bar stays 48 dp.
+  it('keeps its content clear of both edges, its back target inside that room', async () => {
+    await renderWithProviders(<TopBar showBack title="Session summary" />);
+    const [bar] = screen.container.queryAll(
+      (n) => typeof n.type === 'string' && String(n.props.className).includes('min-h-12'),
+    );
+    expect(String(bar?.props.className)).toContain('py-2');
+    const back = screen.getByRole('button', { name: 'Go back' });
+    expect(String(back.props.className)).toContain('-my-1.5');
+  });
+
+  it('carries the session bar under it while a session runs, but not on the session', async () => {
+    storage.set(
+      SettingKeys.activeSession,
+      JSON.stringify({ workoutId: 'w1', startedAt: Date.now(), title: 'Training in progress' }),
+    );
+    await renderWithProviders(<TopBar showBack title="Pause squat" />);
+    expect(screen.getByTestId('active-session-bar')).toBeTruthy();
+
+    mockRoute.name = 'training/workout/[id]';
+    await renderWithProviders(<TopBar showBack title="Upper A" />);
+    expect(screen.queryByTestId('active-session-bar')).toBeNull();
   });
 
   it('goes back from a 44 dp target, or through the screen’s own way out', async () => {

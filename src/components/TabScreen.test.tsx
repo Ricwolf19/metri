@@ -23,6 +23,14 @@ jest.mock('./ui/Screen', () => ({
     return props.children;
   },
 }));
+// The jump row holds its section list, a sheet (SectionJump.test.tsx).
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
+  jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
+);
 // The row's controls (avatar, sync, menu) are `TabHeader`'s, tested there.
 jest.mock('./TabHeader', () => {
   const { Text: MockText } = jest.requireActual<typeof import('react-native')>('react-native');

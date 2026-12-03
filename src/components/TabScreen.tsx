@@ -1,4 +1,5 @@
 import { useSpotlight } from '@/features/spotlight/context';
+import { ActiveSessionTabFrame } from '@/features/training/components/ActiveSessionBar';
 
 import { TabHeader } from './TabHeader';
 import { Screen } from './ui/Screen';
@@ -32,17 +33,23 @@ export const TabScreen = ({ title, subtitle, jump, children }: Props) => {
   const spotlight = useSpotlight();
   const sections = useSectionJump(jump);
   return (
-    <Screen
-      scroll
-      edges={['top']}
-      contentClassName="px-5 pb-12"
-      onPullHold={spotlight?.open}
-      stickyHeaderIndices={sections.row ? JUMP_ROW_INDEX : undefined}
-      {...sections.screen}
-    >
-      <TabHeader title={title} subtitle={subtitle} />
-      {sections.row}
-      <JumpScope jump={sections.jump}>{children}</JumpScope>
-    </Screen>
+    // While a session runs, its bar sits fixed above the scroll content and the
+    // frame pads the status bar in the screen's place (`ActiveSessionTabFrame`).
+    <ActiveSessionTabFrame>
+      {(edges) => (
+        <Screen
+          scroll
+          edges={edges}
+          contentClassName="px-5 pb-12"
+          onPullHold={spotlight?.open}
+          stickyHeaderIndices={sections.row ? JUMP_ROW_INDEX : undefined}
+          {...sections.screen}
+        >
+          <TabHeader title={title} subtitle={subtitle} />
+          {sections.row}
+          <JumpScope jump={sections.jump}>{children}</JumpScope>
+        </Screen>
+      )}
+    </ActiveSessionTabFrame>
   );
 };

@@ -253,9 +253,13 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   (the bar's one-line subtitle cut it off). The one exception is a guide (`/docs/[id]`, owner's
   call 2026-12-01: big, readable titles, as on metri.info): its bar names its section and the
   guide's own title is the page's heading, large, with its description under it.
-  How the bar draws its hairline (`scroll-edge.ts`, `useScrollEdge`): `src/components/AGENTS.md`.
+  How the bar draws its hairline (`scroll-edge.ts`, `useScrollEdge`) and the room it keeps around
+  its content, `titleScroll` included: `src/components/AGENTS.md`.
   `ScreenTitle` is left to the account forms' headings, and the bar has no avatar (the profile is
-  the menu's Settings).
+  the menu's Settings). **While a session runs, every screen but the session and its summary
+  shows the session bar** (owner's request, 2026-12-03: feedback after leaving the session) —
+  under the `TopBar` inside `TopBarFrame`, and fixed above a tab's scroll content:
+  `src/features/training/AGENTS.md`, "The session screen".
   How the `footer` and a focused field clear the keyboard (`KEYBOARD_CLEARANCE`): `src/components/AGENTS.md`.
 - **Editors** buffer a draft + `dirty`, persist structure (add/delete/reorder) immediately, and
   guard leaving with `useUnsavedGuard` (Save & leave / Discard / Cancel). Every irreversible action

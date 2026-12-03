@@ -20,7 +20,9 @@ type Props = {
  *
  * While its screen is in focus it holds the toast anchor at its measured
  * height (`top-bar-anchor.ts`) — measured, because the bar grows with a
- * two-line title or a larger font, and a toast must never cover it.
+ * two-line title or a larger font, and with the session bar under it while a
+ * session runs (`ActiveSessionBar`, inside this frame, so its hairline draws
+ * under both), and a toast must never cover it.
  */
 export const TopBarFrame = ({ under, children }: Props) => {
   const [height, setHeight] = useState(0);

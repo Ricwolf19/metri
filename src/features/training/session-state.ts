@@ -29,6 +29,11 @@ export type ActiveSession = {
   startedAt: number;
   title: string;
   /**
+   * The split's name ("Upper A"), the bar's first words. Absent on a record
+   * written before 2026-12-03 and on a session with no planned day.
+   */
+  day?: string;
+  /**
    * What comes next; null once every planned set is done. Absent on a record
    * written by a build before the merged notification — the redraw then shows
    * the title and the clock only, never throws.

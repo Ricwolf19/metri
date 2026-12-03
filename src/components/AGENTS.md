@@ -11,6 +11,18 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   makes a `useScrollEdge()`, hands it over as `scrollEdge` and gives the list its `onScroll`
   (`useReorderableScrollEdge` for a `ReorderableList`), with `TOP_BAR_GAP` in the list's content;
   content pinned under the bar (a search above its list) keeps a fixed `pt-2` instead.
+- **The room around the bar's content** (owner's report, 2026-12-03: on the session summary the
+  Reopen pill sat 2 dp from the status bar and from the hairline, so a scrolled page ran into
+  it). `TopBar`'s row keeps `py-2` — 7 dp, `TOP_BAR_GAP`'s room — above and below whatever it
+  holds: a two-line title, a larger font, a 44 dp pill grow the bar instead of touching its
+  edges. The back target stays 44 dp and gives back in negative margin (`-my-1.5`) what it takes
+  beyond the 34 dp line, so a bar of one line, or a title and subtitle, stays 48 dp; an action
+  draws at the 31.5 dp disc (`IconButton`, slopped to 44) and keeps that height too.
+  `titleScroll` keeps the title on ONE line that scrolls sideways (`ScrollRow`, its edges
+  fading) instead of growing the bar — the session's split name, read over the work area — and
+  it stays the page's `header`. Under the row, while a session runs, sits the session bar
+  (`ActiveSessionBar`, `src/features/training/AGENTS.md`), inside `TopBarFrame`: the frame
+  measures both into the toast anchor and draws its hairline under both.
 - **`Screen` and the keyboard.** The `footer` rides the keyboard (`KeyboardStickyView`);
   a scroll `Screen` keeps `KEYBOARD_CLEARANCE` (`components/ui/keyboard-room.ts`: a hint, then the
   next field or the Save) plus the lifted footer between a focused field and the keyboard, and a

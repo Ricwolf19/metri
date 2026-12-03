@@ -356,6 +356,7 @@ const WorkoutSession = () => {
     workoutId: workout.id,
     startedAt: workout.startedAt.getTime(),
     title: t('session.notifTitle'),
+    day: day ? dayDisplayName(day, t) : undefined,
     next,
     doneLabel: t('training.restLast'),
   });
@@ -781,6 +782,7 @@ const WorkoutSession = () => {
         <TopBar
           showBack
           title={day ? dayDisplayName(day, t) : t('training.workout')}
+          titleScroll
           subtitle={[
             t('training.weekN', { n: log.weekNumber }),
             isRmTestWeek(routine, log.weekNumber) ? t('training.rmTest') : null,
