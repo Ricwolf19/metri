@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.30.0](https://github.com/Ricwolf19/metri-mobile/compare/metri-v1.29.0...metri-v1.30.0) (2026-12-03)
+
+
+### Features
+
+* **docs:** follow the guide's rename to metri-web ([acd4d4d](https://github.com/Ricwolf19/metri-mobile/commit/acd4d4d58cf0b8ae0ab6c497fa8ccae1adab98ff))
+* point the app at metrifitness.com ([24c7bae](https://github.com/Ricwolf19/metri-mobile/commit/24c7baeedad30bfd747911710c063e258f16f7e2))
+
 ## [1.29.0](https://github.com/Ricwolf19/metri/compare/metri-v1.28.0...metri-v1.29.0) (2026-12-03)
 
 
