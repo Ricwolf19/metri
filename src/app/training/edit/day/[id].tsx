@@ -2,7 +2,6 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { PlusIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -13,15 +12,14 @@ import {
   CARD_GUTTER,
   HoldButton,
   Input,
+  ReorderList,
   ReorderRow,
-  moveActions,
   Screen,
   SectionLabel,
-  TOP_BAR_GAP,
-  useReorderableScrollEdge,
   useScrollEdge,
   useUnsavedGuard,
 } from '@/components/ui';
+import { moveItem } from '@/components/ui/reorder-math';
 import { LABEL_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import {
@@ -102,7 +100,6 @@ const EditDay = () => {
   const [adding, addThen] = useBusyThen();
   // The list scrolls itself: it tells the bar when rows pass under it.
   const edge = useScrollEdge();
-  const onListScroll = useReorderableScrollEdge(edge);
 
   if (!user || !day || !dayId) return <Redirect href="/training" />;
 
@@ -182,7 +179,7 @@ const EditDay = () => {
 
   // One reorder for the drag and for the screen reader's move up / move down.
   const move = (from: number, to: number) => {
-    const next = reorderItems(items, from, to);
+    const next = moveItem(items, from, to);
     setItems(next);
     reorderSlots(
       dayId,
@@ -205,12 +202,14 @@ const EditDay = () => {
       }
       scrollEdge={edge}
     >
-      <ReorderableList
+      <ReorderList
         data={items}
         keyExtractor={(row) => row.slot.id}
         renderItem={({ item, index }) => (
           <ReorderRow
-            {...moveActions(index, items.length, move)}
+            index={index}
+            count={items.length}
+            onMove={move}
             title={exerciseDisplayName(item.exercise, locale)}
             subtitle={item.slot.badges?.length ? cueLine(item.slot.badges, locale) : undefined}
             dragLabel={t('editor.dragHandle')}
@@ -220,20 +219,10 @@ const EditDay = () => {
             right={<ExerciseDocButton exerciseId={item.exercise.id} />}
           />
         )}
-        onReorder={({ from, to }) => move(from, to)}
-        ListHeaderComponent={header}
-        ListFooterComponent={footer}
-        onScroll={onListScroll}
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: TOP_BAR_GAP,
-          paddingBottom: 40,
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        // The header's muscle strip scrolls sideways: Android 12+'s stretch
-        // overscroll caught the next swipe on it after a drag of the list.
-        overScrollMode="never"
+        onMove={move}
+        header={header}
+        footer={footer}
+        scrollEdge={edge}
       />
     </Screen>
   );

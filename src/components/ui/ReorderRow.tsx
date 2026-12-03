@@ -1,10 +1,12 @@
 import { Platform, Pressable, Text, View, type AccessibilityActionEvent } from 'react-native';
-import { useReorderableDrag } from 'react-native-reorderable-list';
+import { useIsActive, useReorderableDrag } from 'react-native-reorderable-list';
 
 import { ChevronRightIcon, DragHandleIcon } from '@/components/icons';
 import { useT } from '@/i18n';
+import { announce } from '@/lib/announce';
 import { useTheme } from '@/theme/theme-context';
 
+import { stepTargets } from './reorder-math';
 import { CARD_TITLE, META_TEXT } from './typography';
 
 type Props = {
@@ -16,46 +18,38 @@ type Props = {
   dragLabel: string;
   /** Reordering only: the whole row drags on touch, with no tap affordance. */
   dragOnly?: boolean;
+  /** Where the row stands — row `index` of `count` — for the screen reader's moves. */
+  index: number;
+  count: number;
   /**
-   * The screen-reader way to reorder (a drag is not one): "Move up" / "Move
-   * down" actions on the row. Omit at the ends of the list.
+   * The list's one reorder, the drop's and the screen reader's: "Move up" /
+   * "Move down" call it with this row and the place next to it. The ends of
+   * the list get only the move they can make.
    */
-  onMoveUp?: () => void;
-  onMoveDown?: () => void;
+  onMove: (from: number, to: number) => void;
 };
 
-/**
- * The screen-reader move actions for row `index` of `count`, wired to the
- * list's own reorder — the ends of the list get only the move they can make.
- */
-export const moveActions = (
-  index: number,
-  count: number,
-  move: (from: number, to: number) => void,
-): Pick<Props, 'onMoveUp' | 'onMoveDown'> => ({
-  onMoveUp: index > 0 ? () => move(index, index - 1) : undefined,
-  onMoveDown: index < count - 1 ? () => move(index, index + 1) : undefined,
-});
-
-// Holding anywhere on a tappable row this long starts a drag; when dragging is
-// the row's only job, it starts almost immediately instead.
-const DRAG_HOLD_MS = 1000;
+// Holding a tappable row this long lifts it (the platform's long press: a
+// second-long hold read as nothing happening); when dragging is the row's
+// only job, it lifts almost at once instead.
+const DRAG_HOLD_MS = 500;
 const DRAG_ONLY_HOLD_MS = 120;
 
 /**
- * A draggable list row. A tap opens the item; holding the row (or pressing the
- * handle at once) starts the drag. Must render as an item of a `ReorderableList`
- * (the handle reads the cell's drag context).
+ * A draggable list row, an item of `ReorderList`. A tap opens the item;
+ * holding the row (or pressing the grip, at once) lifts it: it follows the
+ * finger with a lime border while the others make room around the phantom
+ * slot, and the drop persists the order.
  *
  * In `dragOnly` mode the entire row is the handle: no chevron, no tap target —
  * every visible control does something, so nothing invites a dead press.
  *
  * To a screen reader the TEXT block is the row's element — opening it,
  * reading title and subtitle, and reordering through move up / move down
- * actions (a drag is not something a screen reader can perform). The row
- * itself only routes touches: as an accessible Pressable it swallowed the
- * controls in `right` (a switch, a doc button) on iOS, and the drag handle is
- * hidden for the same reason.
+ * actions (a drag is not something a screen reader can perform), each saying
+ * where the row landed. The row itself only routes touches: as an accessible
+ * Pressable it swallowed the controls in `right` (a switch, a doc button) on
+ * iOS, and the drag handle is hidden for the same reason.
  */
 export const ReorderRow = ({
   title,
@@ -64,25 +58,34 @@ export const ReorderRow = ({
   right,
   dragLabel,
   dragOnly = false,
-  onMoveUp,
-  onMoveDown,
+  index,
+  count,
+  onMove,
 }: Props) => {
   const t = useT();
   const { muted } = useTheme();
   const drag = useReorderableDrag();
+  const lifted = useIsActive();
 
   const opens = !dragOnly && !!onPress;
+  const { earlier, later } = stepTargets(index, count);
   const actions = [
     // Android's double-tap is ACTION_CLICK; iOS's goes to `onAccessibilityTap`.
     ...(opens && Platform.OS === 'android' ? [{ name: 'activate' }] : []),
-    ...(onMoveUp ? [{ name: 'moveUp', label: t('common.moveUp') }] : []),
-    ...(onMoveDown ? [{ name: 'moveDown', label: t('common.moveDown') }] : []),
+    ...(earlier != null ? [{ name: 'moveUp', label: t('common.moveUp') }] : []),
+    ...(later != null ? [{ name: 'moveDown', label: t('common.moveDown') }] : []),
   ];
+  const moveTo = (to: number | null) => {
+    if (to == null) return;
+    onMove(index, to);
+    // The row moves out from under the reader's focus: say where it landed.
+    announce(t('reorder.position', { n: to + 1, total: count }));
+  };
   const onAccessibilityAction = (e: AccessibilityActionEvent) => {
     const name = e.nativeEvent.actionName;
     if (name === 'activate' && opens) onPress?.();
-    if (name === 'moveUp') onMoveUp?.();
-    if (name === 'moveDown') onMoveDown?.();
+    if (name === 'moveUp') moveTo(earlier);
+    if (name === 'moveDown') moveTo(later);
   };
 
   return (
@@ -91,7 +94,10 @@ export const ReorderRow = ({
       onLongPress={drag}
       delayLongPress={dragOnly ? DRAG_ONLY_HOLD_MS : DRAG_HOLD_MS}
       accessible={false}
-      className="mb-2 w-full flex-row items-center rounded-card border border-ink-600 bg-ink-800 py-3 pl-1 pr-4 active:bg-ink-750"
+      className={[
+        'mb-2 w-full flex-row items-center rounded-card border py-3 pl-1 pr-4',
+        lifted ? 'border-brand bg-ink-750' : 'border-ink-600 bg-ink-800 active:bg-ink-750',
+      ].join(' ')}
     >
       <View className="h-11 w-11 items-center justify-center">
         {dragOnly ? (

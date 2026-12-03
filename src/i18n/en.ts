@@ -2010,6 +2010,8 @@ export const en = {
   'editor.deleteSlot': 'Hold to remove exercise',
   'editor.inUseProgram': 'This program is active. Abandon it before deleting.',
   'editor.dragHandle': 'Drag to reorder',
+  // A row or chip a screen reader moved one place: where it landed.
+  'reorder.position': 'Now in place {n} of {total}',
   'editor.schedule': 'Schedule',
   'editor.muscles': 'Muscles',
   'editor.musclesRequired': 'Pick at least one muscle',

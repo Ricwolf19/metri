@@ -2044,6 +2044,7 @@ export const es: Record<TranslationKey, string> = {
   'editor.deleteSlot': 'Mantén presionado para quitar el ejercicio',
   'editor.inUseProgram': 'Este programa está activo. Abandónalo antes de eliminarlo.',
   'editor.dragHandle': 'Arrastra para reordenar',
+  'reorder.position': 'Ahora en el lugar {n} de {total}',
   'editor.schedule': 'Horario',
   'editor.muscles': 'Músculos',
   'editor.musclesRequired': 'Elige al menos un músculo',

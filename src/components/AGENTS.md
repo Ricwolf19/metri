@@ -299,6 +299,18 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
   targets, a food, an amount, a meal, a day plan, the day sheet's food). A list row never carries a third column of copy (a session count, a set total) beside a
   name — it rides on a line under the name, which may take two lines.
+- **Reordering is a drag over a phantom slot** (owner's call, 2026-12-03: "a fixed position that
+  appears like a phantom position"). An editor's list is `ReorderList` (`react-native-reorderable-list`
+  under it) of `ReorderRow`s: a hold (500 ms, the grip at once) lifts the row — opaque, lime
+  border — it follows the finger, the others slide aside on a timing, a dashed lime
+  `ReorderSlot` the row's size marks where it lands, the list auto-scrolls near its ends, and the
+  drop calls `onMove(from, to)`, which the editor persists at once (`moveItem`,
+  `reorder-math.ts`). Lift, each new slot and the drop are felt (`reorder-haptics.ts`: `lift`,
+  `tick`, `tap`). The gutter sits on each block (header, rows, footer), never on the list's
+  content: the slot is an absolute box at the content's corner, and Yoga's errata place one past
+  or short of content padding. A screen reader cannot drag: the row's text element carries
+  "Move up" / "Move down" (only the moves it can make) and announces where it landed
+  (`reorder.position`). The session's chip strip reorders the same way (`features/training/AGENTS.md`).
 
 ## Charts
 

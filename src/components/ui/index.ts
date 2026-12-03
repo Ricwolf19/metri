@@ -28,7 +28,8 @@ export { Input } from './Input';
 export { PressableScale } from './PressableScale';
 export { RangeField } from './RangeField';
 export { ReadMoreButton } from './ReadMoreButton';
-export { moveActions, ReorderRow } from './ReorderRow';
+export { ReorderList } from './ReorderList';
+export { ReorderRow } from './ReorderRow';
 export { Scrim } from './Scrim';
 export { Screen } from './Screen';
 export { SectionLabel } from './SectionLabel';
@@ -48,7 +49,7 @@ export {
   type ShareMetric,
 } from './share/card-model';
 export { CARD_WIDTH, FORMAT_RATIO, outputSize, type ShareFormat } from './share/formats';
-export { useReorderableScrollEdge, useScrollEdge } from './scroll-edge';
+export { useScrollEdge } from './scroll-edge';
 export { ScrollRow } from './ScrollRow';
 export { PICKER_STOPS, Sheet } from './Sheet';
 export { useSheetBleed } from './sheet-bottom';

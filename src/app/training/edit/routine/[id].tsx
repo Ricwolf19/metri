@@ -3,7 +3,6 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
-import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { PlusIcon } from '@/components/icons';
@@ -12,18 +11,17 @@ import {
   Button,
   Card,
   HoldButton,
+  ReorderList,
   ReorderRow,
-  moveActions,
   Screen,
   SectionLabel,
   Select,
   Stepper,
-  TOP_BAR_GAP,
   useDialog,
-  useReorderableScrollEdge,
   useScrollEdge,
   useUnsavedGuard,
 } from '@/components/ui';
+import { moveItem } from '@/components/ui/reorder-math';
 import { useAuth } from '@/features/auth/auth-context';
 import {
   addDay,
@@ -94,7 +92,6 @@ const EditRoutine = () => {
   const [adding, addThen] = useBusyThen();
   // The list scrolls itself: it tells the bar when rows pass under it.
   const edge = useScrollEdge();
-  const onListScroll = useReorderableScrollEdge(edge);
 
   if (!user || !routine || !routineId) return <Redirect href="/training" />;
 
@@ -199,7 +196,7 @@ const EditRoutine = () => {
 
   // One reorder for the drag and for the screen reader's move up / move down.
   const move = (from: number, to: number) => {
-    const next = reorderItems(items, from, to);
+    const next = moveItem(items, from, to);
     setItems(next);
     reorderDays(
       routineId,
@@ -227,7 +224,7 @@ const EditRoutine = () => {
       }
       scrollEdge={edge}
     >
-      <ReorderableList
+      <ReorderList
         data={items}
         keyExtractor={(d) => d.id}
         renderItem={({ item, index }) => {
@@ -236,7 +233,9 @@ const EditRoutine = () => {
             .map((h) => t(muscleHeadKey(h)));
           return (
             <ReorderRow
-              {...moveActions(index, items.length, move)}
+              index={index}
+              count={items.length}
+              onMove={move}
               title={dayDisplayName(item, t)}
               subtitle={focus.length ? focus.join(' · ') : undefined}
               dragLabel={t('editor.dragHandle')}
@@ -246,18 +245,10 @@ const EditRoutine = () => {
             />
           );
         }}
-        onReorder={({ from, to }) => move(from, to)}
-        ListHeaderComponent={header}
-        ListFooterComponent={footer}
-        onScroll={onListScroll}
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: TOP_BAR_GAP,
-          paddingBottom: 40,
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        overScrollMode="never"
+        onMove={move}
+        header={header}
+        footer={footer}
+        scrollEdge={edge}
       />
     </Screen>
   );

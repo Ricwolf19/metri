@@ -3,7 +3,6 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Text, View } from 'react-native';
-import ReorderableList, { reorderItems } from 'react-native-reorderable-list';
 
 import { ControlledInput, useSaveForm } from '@/components/form';
 import { PlusIcon } from '@/components/icons';
@@ -12,17 +11,16 @@ import {
   Button,
   Card,
   HoldButton,
+  ReorderList,
   ReorderRow,
-  moveActions,
   Screen,
   SectionLabel,
-  TOP_BAR_GAP,
   useDialog,
-  useReorderableScrollEdge,
   useScrollEdge,
   useToast,
   useUnsavedGuard,
 } from '@/components/ui';
+import { moveItem } from '@/components/ui/reorder-math';
 import { useAuth } from '@/features/auth/auth-context';
 import {
   addRoutine,
@@ -77,7 +75,6 @@ const EditProgram = () => {
   const [adding, addThen] = useBusyThen();
   // The list scrolls itself: it tells the bar when rows pass under it.
   const edge = useScrollEdge();
-  const onListScroll = useReorderableScrollEdge(edge);
 
   if (!user || !program || !programId) return <Redirect href="/training" />;
 
@@ -145,7 +142,7 @@ const EditProgram = () => {
 
   // One reorder for the drag and for the screen reader's move up / move down.
   const move = (from: number, to: number) => {
-    const next = reorderItems(items, from, to);
+    const next = moveItem(items, from, to);
     setItems(next);
     reorderRoutines(
       programId,
@@ -170,12 +167,14 @@ const EditProgram = () => {
       }
       scrollEdge={edge}
     >
-      <ReorderableList
+      <ReorderList
         data={items}
         keyExtractor={(r) => r.id}
         renderItem={({ item, index }) => (
           <ReorderRow
-            {...moveActions(index, items.length, move)}
+            index={index}
+            count={items.length}
+            onMove={move}
             title={routineDisplayName(item, t)}
             subtitle={weeksText(item.durationWeeks, t)}
             dragLabel={t('editor.dragHandle')}
@@ -184,18 +183,10 @@ const EditProgram = () => {
             }
           />
         )}
-        onReorder={({ from, to }) => move(from, to)}
-        ListHeaderComponent={header}
-        ListFooterComponent={footer}
-        onScroll={onListScroll}
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: TOP_BAR_GAP,
-          paddingBottom: 40,
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        overScrollMode="never"
+        onMove={move}
+        header={header}
+        footer={footer}
+        scrollEdge={edge}
       />
     </Screen>
   );
