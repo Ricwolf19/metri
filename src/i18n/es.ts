@@ -1483,10 +1483,20 @@ export const es: Record<TranslationKey, string> = {
   'training.skippedThisWeek': 'Saltado esta semana',
   'training.upNext': 'Siguiente',
   'training.thisWeek': 'Esta semana',
-  'training.inOrderHint': 'Los splits se desbloquean en orden. Toca uno para leerlo.',
+  'training.inOrderHint': 'Toca uno para leerlo o para entrenarlo hoy en su lugar.',
   'training.carriedOver': 'Pendiente del {day}',
-  'training.previewHint':
-    'La prescripción de esta semana, para leer. Se desbloquea al terminar el split anterior.',
+  'training.previewHint': 'La prescripción de esta semana.',
+  'swapDay.lead':
+    'Tu siguiente split es {next}. Si hoy entrenas este en su lugar, {next} sigue siendo el siguiente.',
+  'swapDay.startLabel': 'Entrenar {name} en lugar de {next}',
+  'swapDay.warnTitle': '¿Entrenar los mismos músculos otra vez?',
+  'swapDay.warnOverlap':
+    'La mayor parte de esta sesión trabaja músculos que entrenaste {when}: {muscles}. Se recuperan mejor con un día de descanso de por medio. Aun así, puedes iniciarla.',
+  'swapDay.warnFullBody':
+    'Esta sesión de cuerpo completo trabaja músculos que entrenaste {when}: {muscles}. Un cuerpo completo rinde mejor después de un día de descanso. Aun así, puedes iniciarla.',
+  'swapDay.today': 'hoy',
+  'swapDay.yesterday': 'ayer',
+  'swapDay.startAnyway': 'Iniciar de todos modos',
   'training.effortTitle': '¿Qué tan exigente fue la serie?',
   'training.effortFailure': 'Al fallo — sin reserva',
   'training.effortRir': 'en reserva',

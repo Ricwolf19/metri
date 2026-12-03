@@ -15,7 +15,7 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   ready-made plans, train at home, your programs (create and scan close it, so it shows even
   empty), warm-ups, your training data. Its start action is `StartButton`
   (`training/components`), the compact lime button inline beside what it starts — the split up
-  next, a program's name — never a full-width block or a large Play (owner's call, 2026-12-01:
+  next, a program's name, a split trained in its place from its preview — never a full-width block or a large Play (owner's call, 2026-12-01:
   they pulled the eye from the plan). A program of the lifter's own clamps its description to
   two lines through `ClampedText`, whose "Read more" opens the program or expands in place.
 - **A preset says what it is in a short lead, its facts and parts on demand** (owner's call,
@@ -81,22 +81,48 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   near-black = missed, gray = rest) for the calendar, the week strip and the day sheet — never inline.
 - **Adherence follows the schedule.** Only PLANNED weekdays (`training_weekdays`, re-derived by
   `refreshTrainingWeekdays` from the current phase) can break a streak or be marked missed;
-  unlogged unplanned days are neutral, and with no schedule every unlogged day breaks. **The calendar fills itself** (`planAutoMarks` / `reconcileAutoAdherence`, run by `useAutoAdherence` on mount and foreground and by `closeSession` on finish): a planned day of the active enrollment that has PASSED with nothing marked is written missed with no reason (`skipPlannedDay`), never today and nothing before the enrollment started; a session finished on an unplanned day within `MOVED_GRACE_DAYS` (2) makes up the nearest open planned day before it, which becomes `rest` + reason `moved`, so the streak holds; each session makes up one day. Only empty days and automatic misses (`isAutoMissed`: skipped, no reason, no legacy log) are ever written: a reason the lifter chose is their word. An empty day is judged ONCE (an `app_meta` bookmark; the first run looks back at most `CATCHUP_DAYS_BACK`), so a schedule change never rewrites settled weeks, and every automatic mark is stamped at the START of its own day (`stampedAt`): sync never pushes it and any real answer, from any device, wins under last-write-wins. A red day changes only with a reason (the day sheet asks), and `skip_reason` may ride any status. The schedule read is the CURRENT phase's weekdays. Finishing a
+  unlogged unplanned days are neutral, and with no schedule every unlogged day breaks. **The calendar fills itself** (`planAutoMarks` / `reconcileAutoAdherence`, run by `useAutoAdherence` on mount and foreground and by `closeSession` on finish): a planned day of the active enrollment that has PASSED with nothing marked is written missed with no reason (`skipPlannedDay`), never today and nothing before the enrollment started; a session finished on an unplanned day within `MOVED_GRACE_DAYS` (2) makes up the nearest open planned day before it, which becomes `rest` + reason `moved`, so the streak holds; one that made up nothing behind it makes up the first open planned day AFTER it in the same Monday-first week (trained early — a swap whose jumped split went on the next, unplanned day leaves the week's last planned day nothing to train; 2026-12-03), never the next week's; each session makes up one day, the day behind first. Only empty days and automatic misses (`isAutoMissed`: skipped, no reason, no legacy log) are ever written: a reason the lifter chose is their word. An empty day is judged ONCE (an `app_meta` bookmark; the first run looks back at most `CATCHUP_DAYS_BACK`), so a schedule change never rewrites settled weeks, and every automatic mark is stamped at the START of its own day (`stampedAt`): sync never pushes it and any real answer, from any device, wins under last-write-wins. A red day changes only with a reason (the day sheet asks), and `skip_reason` may ride any status. The schedule read is the CURRENT phase's weekdays. Finishing a
   workout marks the day; manual marking in the Day Detail sheet is the fallback for any past date.
   Nothing ASKS about a day (owner's call, 2026-12-01: asking was inconsistent beside a calendar that
   marks itself): the Home catch-up banner and the session check-in notification are gone.
   **Marking a day missed is an adherence mark only** (`skipPlannedDay`, the one writer, from the
-  day sheet and the automatic marks): the planned split is NOT resolved. **Splits unlock in
-  order** — the Train tab offers one Start (and Home the same one, through `useStartSplit`), the
+  day sheet and the automatic marks): the planned split is NOT resolved. **Splits come up in
+  order** — the Train tab's row Start (and Home the same one, through `useStartSplit`) is the
   first split by `orderIndex` without a session this week (`nextPendingSplit`), whatever the
   weekday says; a split whose day passed is "carried
-  over" to the next session, and every other split of the week opens read-only
-  (`SplitPreviewSheet`; it and the program screen's quick view, `ProgramQuickView` — step
+  over" to the next session, and every other split of the week opens in
+  `SplitPreviewSheet` (it and the program screen's quick view, `ProgramQuickView` — step
   through phases, pick a split and a week; an exercise's book opens its guide, closing the sheet
   first since a Modal stays drawn over a push, and the quick view reopens where it was on the
   way back — draw the same `splitPreview` read through
   `SplitExercises`, so what is read is what a session opens). The plan is finished, never left with a hole, and only a completed
-  session moves the cursor. `status: 'skipped'` on `workout_logs` is legacy wire format: older
+  session moves the cursor.
+  **Training a day out of order is a swap, never a skip** (owner's request, 2026-12-03: "the
+  machines are busy, do the upper-body one first and the other one the next day"). A split of
+  the week not trained yet, opened while another is up next, carries a Start at the top of its
+  preview beside "Up next is X. Train this one today instead, and X stays up next" (the sheet's
+  `swap`, the Train tab's `swapFor`; never on Home, whose row IS the split up next, nor on a
+  split done this week). The session is the split's own (`workout_logs.workout_day_id`), so it
+  resolves that slot for the week, the one it jumped stays `nextPendingSplit`'s answer ("carried
+  over" once its day passes), the cursor moves only when every split is done in whatever order
+  (`isWeekComplete`), the day reads trained with the split it really was, and the week objective,
+  prefill and "vs last time" read the slot as usual. No column, no flag: the schedule already
+  resolved splits by session, and the calendar's early make-up (above) keeps a swap from marking
+  a day missed (`swap-day.test.ts`). **Every start asks about recovery first** (`useStartSplit`,
+  the swap and the row's Start alike: a carried-over split the day after the swap is the same
+  question): `recoveryWarningFor` (`recovery.repo.ts`) reads the week's planned sets of the split
+  against the WORKING sets of the lifter's sessions finished today or yesterday — calendar days,
+  not hours, so a Monday evening and a Wednesday morning have Tuesday's rest between them — and
+  the pure `recoveryWarning` (`recovery-warning.ts`, its thresholds and why beside them) answers
+  from the MUSCLES (`headShares`), never the split's name: a head counts as trained from 2
+  fractional sets, the trunk (abs, obliques, lower back) never; a split day warns when half its
+  work lands on trained muscles (upper after upper, lower after lower, a split after a full
+  body), a full-body day (each half at least 30 %) from a quarter — not after ANY training, since
+  Progression's legs-and-back day spreads like a full body and follows its push day by design.
+  Push after legs, or pull after push, stays quiet. The warning is a dialog, "Start anyway" or
+  Cancel, never a block, naming when and up to three shared muscles; a read that throws reports
+  and starts.
+  `status: 'skipped'` on `workout_logs` is legacy wire format: older
   builds wrote it to resolve a week, `completedDaysQuery`/`isWeekComplete` still count those
   rows and deleting one is still their undo (`unskipDay`), but nothing writes it any more.
   `training_days.workout_day_id` on a missed day names the split it stood for. `active` ("other

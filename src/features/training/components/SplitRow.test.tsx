@@ -46,7 +46,8 @@ describe('SplitRow', () => {
     expect(onPlay).not.toHaveBeenCalled();
   });
 
-  // A session starts only where the plan is: the other splits open to read.
+  // The plan's order is what the tab shows: the other splits open their preview,
+  // where one can be trained today instead (SplitPreviewSheet).
   it('offers no Start on a split that is not up next', async () => {
     await renderWithProviders(
       <SplitRow name="Full body B" label="Wed" emphasis="other" onOpen={() => {}} />,

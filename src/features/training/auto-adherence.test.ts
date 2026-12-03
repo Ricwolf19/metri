@@ -80,6 +80,47 @@ describe('planAutoMarks', () => {
     ).toEqual([{ date: '2026-11-04', kind: 'missed' }]);
   });
 
+  it('a split swapped forward is no miss: the session the next day makes up a later planned day', () => {
+    // Monday trained Wednesday's split, Tuesday (unplanned) the Monday split it
+    // jumped, Wednesday the Friday one: the week's splits are done by Wednesday,
+    // so Friday was trained early, not missed.
+    expect(
+      plan('2026-11-09', {
+        '2026-11-02': trained,
+        '2026-11-03': trained,
+        '2026-11-04': trained,
+      }),
+    ).toEqual([{ date: '2026-11-06', kind: 'moved' }]);
+  });
+
+  it('an early session makes up the FIRST open planned day after it, once', () => {
+    // Tuesday trained, nothing on Wednesday or Friday: Wednesday is the one moved.
+    expect(plan('2026-11-09', { '2026-11-02': trained, '2026-11-03': trained })).toEqual([
+      { date: '2026-11-04', kind: 'moved' },
+      { date: '2026-11-06', kind: 'missed' },
+    ]);
+  });
+
+  it('the day behind wins: a session that made up a late day makes nothing up ahead', () => {
+    // Monday missed, Tuesday trained it late; Wednesday stays missed.
+    expect(plan('2026-11-05', { '2026-11-03': trained })).toEqual([
+      { date: '2026-11-02', kind: 'moved' },
+      { date: '2026-11-04', kind: 'missed' },
+    ]);
+  });
+
+  it('never makes up a day of the next week ahead of time', () => {
+    // Sunday trained (unplanned): next Monday is another week's day to answer.
+    expect(
+      plan('2026-11-10', {
+        '2026-11-02': trained,
+        '2026-11-04': trained,
+        '2026-11-06': trained,
+        '2026-11-08': trained,
+      }),
+    ).toEqual([{ date: '2026-11-09', kind: 'missed' }]);
+  });
+
   it('a session on a planned day makes nothing up', () => {
     expect(plan('2026-11-05', { '2026-11-04': trained })).toEqual([
       { date: '2026-11-02', kind: 'missed' },

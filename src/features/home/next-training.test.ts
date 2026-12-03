@@ -39,6 +39,18 @@ describe("Home's next training", () => {
     });
   });
 
+  // Owner's request, 2026-12-03: a split trained out of order on the Train tab is a swap.
+  it('after a swap, offers the split it jumped, then the rest in order', () => {
+    expect(nextTraining({ ...base, resolved: new Set(['c']) })).toEqual({
+      kind: 'next',
+      day: DAYS[1],
+    });
+    expect(nextTraining({ ...base, resolved: new Set(['c', 'a']) })).toEqual({
+      kind: 'next',
+      day: DAYS[0],
+    });
+  });
+
   it('says the week is done once every split has its session', () => {
     expect(nextTraining({ ...base, resolved: new Set(['a', 'b', 'c']) })).toEqual({
       kind: 'weekDone',

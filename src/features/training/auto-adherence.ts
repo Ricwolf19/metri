@@ -1,6 +1,6 @@
 import type { SkipReason, TrainingDayStatus } from '@/db/schema';
 
-import { dateFromKey, localDateKey, weekdayOf } from './dates';
+import { dateFromKey, localDateKey, mondayOf, weekdayOf } from './dates';
 
 /** How many days after a missed planned day a session on an unplanned day still makes it up. */
 const MOVED_GRACE_DAYS = 2;
@@ -37,10 +37,14 @@ export const shiftDateKey = (key: string, days: number): string => {
  * The calendar fills itself from the schedule: a PLANNED day that has passed
  * with nothing marked is missed, and a session finished on an unplanned day
  * within `MOVED_GRACE_DAYS` makes up the nearest open planned day before it —
- * that day becomes "moved" (a rest day, so the streak holds). Each session
- * makes up one day. Today is never marked: it is still being trained.
- * Unplanned days stay neutral. Pure; the writer is
- * `reconcileAutoAdherence`.
+ * that day becomes "moved" (a rest day, so the streak holds). A session that
+ * made up nothing behind it makes up the first open planned day AFTER it in
+ * the same Monday-first week instead: it was that day's session, trained
+ * early — a split swapped forward and the one it jumped trained the next,
+ * unplanned day leave the week's last planned day with nothing left to train,
+ * and a swap is not a miss. Each session makes up one day. Today is never
+ * marked: it is still being trained. Unplanned days stay neutral. Pure; the
+ * writer is `reconcileAutoAdherence`.
  */
 export const planAutoMarks = (input: {
   /** Expo-numbered weekdays of the active enrollment. */
@@ -71,12 +75,24 @@ export const planAutoMarks = (input: {
   for (let key = from; key <= today; key = shiftDateKey(key, 1)) days.push(key);
 
   const moved = new Set<string>();
-  for (const key of days) {
-    if (isPlanned(key) || marks.get(key)?.status !== 'trained') continue;
+  const makeUps = days.filter((key) => !isPlanned(key) && marks.get(key)?.status === 'trained');
+  // Late first: a session after the day it stood for, within the grace days.
+  const leftOver = makeUps.filter((key) => {
     for (let back = 1; back <= MOVED_GRACE_DAYS; back++) {
       const prev = shiftDateKey(key, -back);
       if (open(prev) && !moved.has(prev)) {
         moved.add(prev);
+        return false;
+      }
+    }
+    return true;
+  });
+  // Then early: a session left over makes up a planned day later in its own week.
+  for (const key of leftOver) {
+    const sunday = shiftDateKey(localDateKey(mondayOf(dateFromKey(key))), 6);
+    for (let next = shiftDateKey(key, 1); next <= sunday; next = shiftDateKey(next, 1)) {
+      if (open(next) && !moved.has(next)) {
+        moved.add(next);
         break;
       }
     }

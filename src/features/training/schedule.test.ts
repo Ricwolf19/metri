@@ -224,4 +224,11 @@ describe('nextPendingSplit', () => {
     expect(nextPendingSplit(week, new Set(['push', 'pull']))?.id).toBe('legs');
     expect(nextPendingSplit(week, new Set(['push', 'pull', 'legs']))).toBeNull();
   });
+
+  // Owner's request, 2026-12-03: train another day first; a swap, not a skip.
+  it('a split trained out of order counts for its own slot: the one it jumped stays next', () => {
+    expect(nextPendingSplit(week, new Set(['pull']))?.id).toBe('push');
+    expect(nextPendingSplit(week, new Set(['pull', 'push']))?.id).toBe('legs');
+    expect(nextPendingSplit(week, new Set(['legs', 'pull']))?.id).toBe('push');
+  });
 });

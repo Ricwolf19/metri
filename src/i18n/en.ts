@@ -1455,10 +1455,19 @@ export const en = {
   'training.skippedThisWeek': 'Skipped this week',
   'training.upNext': 'Up next',
   'training.thisWeek': 'This week',
-  'training.inOrderHint': 'Splits unlock in order. Tap one to read it.',
+  'training.inOrderHint': 'Tap one to read it, or to train it today instead.',
   'training.carriedOver': 'Carried over from {day}',
-  'training.previewHint':
-    'This week’s prescription, to read. It unlocks when the split before it is done.',
+  'training.previewHint': 'This week’s prescription.',
+  'swapDay.lead': 'Up next is {next}. Train this one today instead, and {next} stays up next.',
+  'swapDay.startLabel': 'Train {name} instead of {next}',
+  'swapDay.warnTitle': 'Train the same muscles again?',
+  'swapDay.warnOverlap':
+    'Most of this session works muscles you trained {when}: {muscles}. They recover better with a rest day in between. You can still start it.',
+  'swapDay.warnFullBody':
+    'This full-body session works muscles you trained {when}: {muscles}. A full body does best after a rest day. You can still start it.',
+  'swapDay.today': 'today',
+  'swapDay.yesterday': 'yesterday',
+  'swapDay.startAnyway': 'Start anyway',
   'training.effortTitle': 'How hard was that set?',
   'training.effortFailure': 'To failure — nothing in reserve',
   'training.effortRir': 'in reserve',

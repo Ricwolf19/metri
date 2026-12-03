@@ -63,9 +63,10 @@ import { useTheme } from '@/theme/theme-context';
  * Train tab, one heading per section: the current program first — the split up
  * next with its Start, the rest of the week to read — then the ready-made plans,
  * the ones for a home, the lifter's own (with create and scan), warm-ups and
- * the training data. Splits unlock IN ORDER: a split whose weekday passed is
+ * the training data. Splits come up IN ORDER: a split whose weekday passed is
  * still the one up next (carried over), so the plan is finished rather than
- * left with a hole.
+ * left with a hole. Another split of the week can be trained today instead,
+ * from its preview (a swap: the one up next stays next).
  */
 const Training = () => {
   const router = useRouter();
@@ -134,11 +135,22 @@ const Training = () => {
   };
 
   // Both flows write a tree of rows synchronously; the overlay paints first so
-  // the tap never looks ignored.
-  const begin = (dayId: string) => {
+  // the tap never looks ignored. `onGo` runs once the start goes ahead (after
+  // the recovery warning, if it asked).
+  const begin = (dayId: string, onGo?: () => void) => {
     const routine = structure?.currentRoutine;
-    if (enrollment && routine) starter.start(enrollment, routine, dayId);
+    if (enrollment && routine) starter.start(enrollment, routine, dayId, { onGo });
   };
+  // A split of the week not trained yet can be trained today in place of the
+  // one up next: it counts for its own slot, and the one up next stays next.
+  const swapFor = (day: ScheduledDay) =>
+    pending && day.id !== pending.id && !resolvedIds.has(day.id)
+      ? {
+          next: dayDisplayName(pending, t),
+          disabled: playDisabled,
+          onStart: () => begin(day.id, () => setPreview(null)),
+        }
+      : null;
 
   const abandon = () => {
     if (!enrollment) return;
@@ -373,6 +385,7 @@ const Training = () => {
               }
             : null
         }
+        swap={preview ? swapFor(preview) : null}
         onClose={() => setPreview(null)}
       />
       <BlockingOverlay

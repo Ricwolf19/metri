@@ -25,10 +25,11 @@ type Props = {
 };
 
 /**
- * One split of the active program. Splits unlock in order: the one up next
+ * One split of the active program. Splits come up in order: the one up next
  * carries the Start — compact and inline, so the split's name stays what the eye
- * lands on — and every other one is a row that opens its exercises to read: a
- * chevron, never a Start, so a session can only start where the plan is.
+ * lands on — and every other one is a row that opens its exercises: a chevron,
+ * never a Start, so the plan's order is what the tab shows. Training one of them
+ * today instead is a deliberate step, taken from its preview (`SplitPreviewSheet`).
  */
 export const SplitRow = ({
   name,
