@@ -137,9 +137,10 @@ export const TrainingCalendar = ({ today }: { today: string }) => {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={t('adherence.prevMonth')}
-          className="h-8 w-8 items-center justify-center rounded-full bg-ink-800"
+          // A disc a step above the card (ink-800 was the card itself, so it never showed).
+          className="h-8 w-8 items-center justify-center rounded-full bg-ink-700"
         >
-          <ChevronLeftIcon color="#a1a1aa" size={18} />
+          <ChevronLeftIcon color={theme.muted} size={18} />
         </Pressable>
         {/* Live: paging speaks the month it landed on. */}
         <Text accessibilityLiveRegion="polite" className={ITEM_TITLE}>
@@ -152,11 +153,11 @@ export const TrainingCalendar = ({ today }: { today: string }) => {
           accessibilityRole="button"
           accessibilityLabel={t('adherence.nextMonth')}
           className={[
-            'h-8 w-8 items-center justify-center rounded-full bg-ink-800',
+            'h-8 w-8 items-center justify-center rounded-full bg-ink-700',
             atCurrentMonth ? 'opacity-30' : '',
           ].join(' ')}
         >
-          <ChevronRightIcon color="#a1a1aa" size={18} />
+          <ChevronRightIcon color={theme.muted} size={18} />
         </Pressable>
       </View>
 

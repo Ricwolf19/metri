@@ -65,4 +65,16 @@ describe("Metrics' calendar", () => {
     await fireEvent.press(screen.getByRole('button', { name: /^Timeline\. Your whole history/ }));
     expect(mockPush).toHaveBeenCalledWith('/timeline');
   });
+
+  // The month's arrows sit on discs a step above the card: ink-800 was the card's own fill,
+  // so the discs never showed (2026-12-03).
+  it('draws the month arrows on discs that show on the card', async () => {
+    await renderWithProviders(<CalendarSection />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Month' }));
+    for (const name of ['Previous month', 'Next month']) {
+      const disc = String(screen.getByRole('button', { name }).props.className).split(' ');
+      expect(disc).toContain('bg-ink-700');
+      expect(disc).not.toContain('bg-ink-800');
+    }
+  });
 });

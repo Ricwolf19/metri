@@ -55,7 +55,7 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
       {entries.length ? <MacroStats className="mt-4" macros={totals} wholeGrams /> : null}
 
       {MEALS.filter((meal) => meals[meal].length).map((meal) => (
-        <View key={meal} className="mt-3 border-t border-ink-800 pt-3">
+        <View key={meal} className="mt-3 border-t border-ink-700 pt-3">
           <View className="flex-row items-center gap-2.5">
             <View
               className="h-2.5 w-2.5 rounded-full"
@@ -81,7 +81,7 @@ export const DayFoodSummary = ({ entries, drinks }: Props) => {
       ))}
 
       {drinks.length ? (
-        <View className="mt-3 flex-row items-center gap-2.5 border-t border-ink-800 pt-3">
+        <View className="mt-3 flex-row items-center gap-2.5 border-t border-ink-700 pt-3">
           <DropletIcon color={waterColor()} size={14} />
           <Text className="min-w-0 flex-1 text-sm font-sans-medium text-ink-50">
             {t('water.title')}
