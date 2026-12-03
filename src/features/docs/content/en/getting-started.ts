@@ -44,7 +44,7 @@ and reminders never leave your phone.
   or calculator that carries it out. As a visitor, the plan lives only in this
   browser.
 
-[What metrifitness.com is](/docs/metri-info) covers the website half in full.
+[What metrifitness.com is](/docs/metri-web) covers the website half in full.
 
 ## What a free account adds on the web
 
@@ -59,7 +59,7 @@ and reminders never leave your phone.
 - **Emails you control**: one when a new version of the app ships (on by
   default, one click to stop) and a monthly email you opt in to. Each is
   described in
-  [the emails an account gets](/docs/metri-info#the-emails-an-account-gets).
+  [the emails an account gets](/docs/metri-web#the-emails-an-account-gets).
 
 The same account signs in to the app, where it restores your profile after a
 reinstall. Sign up with an email and a password, or with Google or GitHub. No
@@ -99,7 +99,7 @@ takes a few minutes and maps to something you'll do, here or in the app.
 
 ## How metri fits together
 
-- [What metrifitness.com is](/docs/metri-info): the website half, your account and
+- [What metrifitness.com is](/docs/metri-web): the website half, your account and
   the emails it gets.
 - [The metri app](/docs/metri-app): what the app is for, its plans, where your
   data lives, and installing and updating it.
@@ -113,7 +113,7 @@ takes a few minutes and maps to something you'll do, here or in the app.
 > health-related, talk to a qualified professional.`,
   },
   {
-    id: 'metri-info',
+    id: 'metri-web',
     category: 'getting-started',
     order: 2,
     title: 'What metrifitness.com is',
@@ -317,7 +317,7 @@ screen, or before you have a plan: the [roadmap](/roadmap) and the
 - **A free account**: sign up on metrifitness.com or in the app, with an email and
   a password or with Google or GitHub. No card, nothing to pay. On the website
   it keeps your calculation history, favorites, knowledge-check attempts and
-  roadmap; [What metrifitness.com is](/docs/metri-info#your-account) has the rest.
+  roadmap; [What metrifitness.com is](/docs/metri-web#your-account) has the rest.
 - **Premium** is a work in progress: it's still being built, so there is
   nothing to request yet. When its first test phase opens, it will be
   announced, and you'll be able to ask to join it with a free account.
@@ -374,7 +374,7 @@ app, without uninstalling first, and your data stays on the phone.
 
 ## Related
 
-- [What metrifitness.com is](/docs/metri-info): the website half and when to use it.
+- [What metrifitness.com is](/docs/metri-web): the website half and when to use it.
 - [Using the app](/docs/app-guide): every tab, what it does and the habits
   that save time.
 - [FAQ](/docs/app-faq): accounts, data, export, emails and privacy.
@@ -859,7 +859,7 @@ app.
       'feedback',
     ],
     body: `Short answers to the questions that come up most. For the longer version, read
-[what metrifitness.com is](/docs/metri-info) and [the metri app](/docs/metri-app);
+[what metrifitness.com is](/docs/metri-web) and [the metri app](/docs/metri-app);
 for a tour of the app, [using the app](/docs/app-guide).
 
 ## The website and the app
@@ -1017,7 +1017,7 @@ The [privacy policy](/privacy) has the full list.
 The ones that keep your account working (confirming your address, resetting a
 password), one email when a new version of the app ships, and the monthly
 email if you turn it on. What each one holds is in
-[the emails an account gets](/docs/metri-info#the-emails-an-account-gets).
+[the emails an account gets](/docs/metri-web#the-emails-an-account-gets).
 
 **How do I stop them?**
 
@@ -1087,7 +1087,7 @@ shape what ships next.
 ## Related
 
 - [What is metri?](/docs/welcome): the short version.
-- [What metrifitness.com is](/docs/metri-info): the website, your account and its
+- [What metrifitness.com is](/docs/metri-web): the website, your account and its
   emails.
 - [The metri app](/docs/metri-app): plans, where your data lives, installing
   and updating.

@@ -72,7 +72,7 @@ Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tool
   and on a web guide whose id `app-only.ts` also writes (drop the hand-written copy first). The sections are the web's eight (`DOC_CATEGORIES`:
   getting-started, calculators, nutrition, training, recovery, supplements, progress, glossary);
   the app adds none. **The app's manual is the web's too** (owner's call, 2026-12-01: "the same
-  info as web"): `metri-info`, `metri-app`, `app-guide`, `body-and-nutrition` and `app-faq` in
+  info as web"): `metri-web`, `metri-app`, `app-guide`, `body-and-nutrition` and `app-faq` in
   getting-started, `records-and-suggestions` and `training-at-home` in training, so a change to
   what the app does is a change to those MDX guides on metrifitness.com, then a run; the screens'
   links to them (`faq.tsx`, the program screen, the summary) are held by `app-links.test.ts`.

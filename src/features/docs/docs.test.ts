@@ -52,7 +52,7 @@ describe('knowledge base parity', () => {
     for (const docs of [en, es])
       expect(docs.filter((d) => d.category === 'getting-started').map((d) => d.id)).toEqual([
         'welcome',
-        'metri-info',
+        'metri-web',
         'metri-app',
         'app-guide',
         'body-and-nutrition',
@@ -70,7 +70,7 @@ describe('knowledge base parity', () => {
   // Reading on from a guide stays inside its section.
   it('pages within a section', () => {
     expect(docNeighbours(en, 'welcome').prev).toBeNull();
-    expect(docNeighbours(en, 'welcome').next?.id).toBe('metri-info');
+    expect(docNeighbours(en, 'welcome').next?.id).toBe('metri-web');
     const last = en.filter((d) => d.category === 'getting-started').at(-1);
     expect(docNeighbours(en, last?.id ?? '').next).toBeNull();
   });

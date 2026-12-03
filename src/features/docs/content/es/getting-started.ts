@@ -47,7 +47,7 @@ teléfono.
   la guía o la calculadora que lo resuelve. Sin cuenta, el plan vive solo en
   este navegador.
 
-[Qué es metrifitness.com](/docs/metri-info) explica la mitad web completa.
+[Qué es metrifitness.com](/docs/metri-web) explica la mitad web completa.
 
 ## Lo que agrega una cuenta gratis en la web
 
@@ -64,7 +64,7 @@ teléfono.
 - **Correos que tú controlas**: uno cuando sale una versión nueva de la app
   (activado por defecto, se quita con un clic) y un correo mensual que activas
   si quieres. Cada uno está explicado en
-  [los correos que recibe una cuenta](/docs/metri-info#los-correos-que-recibe-una-cuenta).
+  [los correos que recibe una cuenta](/docs/metri-web#los-correos-que-recibe-una-cuenta).
 
 La misma cuenta inicia sesión en la app, donde restaura tu perfil si la
 reinstalas. Regístrate con correo y contraseña, o con Google o GitHub. Sin
@@ -106,7 +106,7 @@ app.
 
 ## Cómo encaja todo
 
-- [Qué es metrifitness.com](/docs/metri-info): la mitad web, tu cuenta y los
+- [Qué es metrifitness.com](/docs/metri-web): la mitad web, tu cuenta y los
   correos que recibe.
 - [La app de metri](/docs/metri-app): para qué sirve la app, sus planes,
   dónde viven tus datos, y cómo instalarla y actualizarla.
@@ -121,7 +121,7 @@ app.
 > consulta a un profesional calificado.`,
   },
   {
-    id: 'metri-info',
+    id: 'metri-web',
     category: 'getting-started',
     order: 2,
     title: 'Qué es metrifitness.com',
@@ -330,7 +330,7 @@ ahí.
 - **Una cuenta gratis**: regístrate en metrifitness.com o en la app, con correo y
   contraseña o con Google o GitHub. Sin tarjeta y sin nada que pagar. En la web
   guarda tu historial de cálculos, tus favoritos, tus intentos del test de
-  conocimientos y tu ruta; [Qué es metrifitness.com](/docs/metri-info#tu-cuenta)
+  conocimientos y tu ruta; [Qué es metrifitness.com](/docs/metri-web#tu-cuenta)
   tiene el resto.
 - **Premium** está en desarrollo: todavía se está construyendo, así que aún
   no hay nada que solicitar. Cuando abra su primera fase de prueba, se
@@ -392,7 +392,7 @@ desinstalarla antes, y tus datos se quedan en el teléfono.
 
 ## Relacionado
 
-- [Qué es metrifitness.com](/docs/metri-info): la mitad web y cuándo usarla.
+- [Qué es metrifitness.com](/docs/metri-web): la mitad web y cuándo usarla.
 - [Usar la app](/docs/app-guide): cada pestaña, qué hace y los hábitos que
   ahorran tiempo.
 - [Preguntas frecuentes](/docs/app-faq): cuentas, datos, exportar, correos
@@ -905,7 +905,7 @@ calorías se cambian en la app.
       'comentarios',
     ],
     body: `Respuestas cortas a lo que más se pregunta. Para la versión larga, lee
-[qué es metrifitness.com](/docs/metri-info) y [la app de metri](/docs/metri-app);
+[qué es metrifitness.com](/docs/metri-web) y [la app de metri](/docs/metri-app);
 para un recorrido por la app, [usar la app](/docs/app-guide).
 
 ## La web y la app
@@ -1074,7 +1074,7 @@ tu nombre ni tus datos de entrenamiento. La
 Los que mantienen tu cuenta funcionando (confirmar tu dirección, restablecer
 una contraseña), uno cuando sale una versión nueva de la app, y el correo
 mensual si lo activas. Lo que trae cada uno está en
-[los correos que recibe una cuenta](/docs/metri-info#los-correos-que-recibe-una-cuenta).
+[los correos que recibe una cuenta](/docs/metri-web#los-correos-que-recibe-una-cuenta).
 
 **¿Cómo los dejo de recibir?**
 
@@ -1149,7 +1149,7 @@ mantiene metri y definen lo que sigue.
 ## Relacionado
 
 - [¿Qué es metri?](/docs/welcome): la versión corta.
-- [Qué es metrifitness.com](/docs/metri-info): la web, tu cuenta y sus correos.
+- [Qué es metrifitness.com](/docs/metri-web): la web, tu cuenta y sus correos.
 - [La app de metri](/docs/metri-app): planes, dónde viven tus datos,
   instalar y actualizar.
 - [Usar la app](/docs/app-guide): cada pestaña y qué hace.`,
