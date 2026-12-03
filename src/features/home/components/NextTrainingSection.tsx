@@ -158,7 +158,8 @@ export const NextTrainingSection = ({ userId, today }: Props) => {
 
   return (
     <>
-      <SectionLabel label={t('home.training')} />
+      {/* First on Home (owner's call, 2026-12-03): the reason the app is opened. */}
+      <SectionLabel label={t('home.training')} className="mt-0" />
       {body}
       <SplitPreviewSheet
         split={

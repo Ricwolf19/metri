@@ -50,9 +50,10 @@ jest.mock('@/components/TabScreen', () => ({
 jest.mock('@/features/premium/PremiumIntroModal', () => ({ PremiumIntroModal: () => null }));
 jest.mock('@/features/release/components/HomeUpdate', () => ({ HomeUpdate: () => null }));
 jest.mock('@/features/widget/pin', () => ({ pinWidget: async () => true }));
-// The day sheet reaches the notification scheduler, whose module registers a push-token
-// listener at import that outlives the test; its own behaviour is not Home's.
-jest.mock('@/features/training/components/DayDetailSheet', () => ({ DayDetailSheet: () => null }));
+// The Train tab's start flow (its overlay, its dialogs) is the Train tab's to test.
+jest.mock('@/features/training/useStartSplit', () => ({
+  useStartSplit: () => ({ starting: false, onShow: () => {}, start: () => {} }),
+}));
 
 describe('Home', () => {
   beforeEach(() => {
@@ -60,19 +61,37 @@ describe('Home', () => {
     jest.clearAllMocks();
   });
 
-  // Owner's call, 2026-12-01: the page people stay on, in the order a day uses it.
-  it('reads top to bottom as food, training, calendar, photos, then the carousel', async () => {
+  // Owner's call, 2026-12-03: the next training first, the food after it; the calendar
+  // moved to the top of Metrics.
+  it('reads top to bottom as training, food, history, then the carousel', async () => {
     await renderWithProviders(<Home />);
     const headers = screen.getAllByRole('header').map((h) => h.props.children as string);
-    expect(headers).toEqual(['Food today', 'Next training', 'Calendar', 'Photos', 'For you']);
+    expect(headers).toEqual(['Next training', 'Food today', 'Your history', 'For you']);
+    expect(screen.queryByText('Calendar')).toBeNull();
   });
 
-  // The quick actions and their customize screen are gone, and so are the banners.
-  it('carries no quick actions and no standalone banners', async () => {
+  // The quick actions and their customize screen are gone.
+  it('carries no quick actions', async () => {
     await renderWithProviders(<Home />);
     expect(screen.queryByText('Quick actions')).toBeNull();
     expect(screen.queryByText('Customize')).toBeNull();
     expect(screen.queryByText('Energy expenditure')).toBeNull();
+  });
+
+  // Owner's call, 2026-12-03: the body readings are never forgotten. Nothing logged yet here,
+  // so both are owed, and the check-in takes the scale too.
+  it('asks for the weigh-in and the check-in under the next training', async () => {
+    await renderWithProviders(<Home />);
+    expect(screen.getByText('Time to weigh in and check in')).toBeTruthy();
+    expect(screen.getByText('Weigh-in: none logged yet')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Check in' }));
+    expect(mockPush).toHaveBeenCalledWith('/body/checkin');
+  });
+
+  it('opens the whole history from its heading', async () => {
+    await renderWithProviders(<Home />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Timeline' }));
+    expect(mockPush).toHaveBeenCalledWith('/timeline');
   });
 
   it("logs food straight into a meal of today's diary", async () => {
@@ -105,13 +124,5 @@ describe('Home', () => {
     expect(screen.getByText('metri tip')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: /^Guides & tools\. Learn before/ }));
     expect(mockPush).toHaveBeenCalledWith('/explore');
-  });
-
-  it('opens the week strip into the month and back', async () => {
-    await renderWithProviders(<Home />);
-    await fireEvent.press(screen.getByRole('button', { name: 'Month' }));
-    expect(screen.getByRole('button', { name: 'Previous month' })).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Weeks' }));
-    expect(screen.queryByRole('button', { name: 'Previous month' })).toBeNull();
   });
 });
