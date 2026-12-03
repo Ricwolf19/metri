@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { Button, Card, Stat } from '@/components/ui';
+import { Button, Card, Stat, StatRow } from '@/components/ui';
 import { CONTROL_FONT_SCALE, HINT_TEXT, ITEM_TITLE } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
@@ -73,11 +73,11 @@ export const PlanTotalsCard = ({
         </>
       ) : (
         <>
-          <View className="mt-4 flex-row">
+          <StatRow className="mt-4">
             <Stat label={t('goal.protein')} value={num(Math.round(totals.proteinG))} unit="g" />
             <Stat label={t('goal.carbs')} value={num(Math.round(totals.carbsG))} unit="g" />
             <Stat label={t('goal.fat')} value={num(Math.round(totals.fatG))} unit="g" />
-          </View>
+          </StatRow>
           {/* As written: an example day, and the way to make it the lifter's own. */}
           <View className="mt-5 border-t border-ink-700 pt-4">
             <Text className={ITEM_TITLE}>{t('food.fitTitleOne')}</Text>

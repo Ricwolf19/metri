@@ -306,8 +306,11 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   from `Card.tsx`, never a copy of its classes.
 - **Stat rows shrink, never wrap.** Three `<Stat>` to a row leaves ~90dp per column and an
   uppercase mono label with wide tracking is the widest text the app renders — the label
-  auto-shrinks (`adjustsFontSizeToFit`) and the unit is `shrink-0`, so Spanish can't knock the
-  values off a shared baseline. Never four to a row: `ExerciseTrendCard` runs its four as two by
+  auto-shrinks (`adjustsFontSizeToFit`), the value too before it would clip (a number cut to
+  "1,23…" reads as another number), and the unit is `shrink-0`, so Spanish can't knock the
+  values off a shared baseline. Every row is a `<StatRow>` (`Stat.tsx`), which owns the gap
+  between its columns (owner's report 2026-12-03: eight rows were a bare `flex-row`, and on
+  Health Connect the neighbours' names ran into one line) — never a hand-rolled row. Never four to a row: `ExerciseTrendCard` runs its four as two by
   two, and calories with their macros are always `MacroStats` (`nutrition/components`: a phase's
   targets, a food, an amount, a meal, a day plan, the day sheet's food). A list row never carries a third column of copy (a session count, a set total) beside a
   name — it rides on a line under the name, which may take two lines.

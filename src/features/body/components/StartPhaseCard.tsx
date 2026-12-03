@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { Button, Card, Stat } from '@/components/ui';
+import { Button, Card, Stat, StatRow } from '@/components/ui';
 import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { fromKg } from '@/features/training/progression';
@@ -42,7 +42,7 @@ export const StartPhaseCard = ({ weightKg }: Props) => {
       </Text>
       <Text className={`mt-1 ${BODY_TEXT}`}>{t('goal.emptyBody')}</Text>
 
-      <View className="mt-4 flex-row gap-3">
+      <StatRow className="mt-4">
         <Stat
           label={t('goal.startWeight')}
           value={weightKg == null ? '—' : num(fromKg(weightKg, units))}
@@ -58,7 +58,7 @@ export const StartPhaseCard = ({ weightKg }: Props) => {
           value={bodyFatPct == null ? '—' : num(Math.round(bodyFatPct * 10) / 10)}
           unit={bodyFatPct == null ? undefined : '%'}
         />
-      </View>
+      </StatRow>
 
       {suggestion ? (
         <Text className={`mt-3 ${HINT_TEXT}`}>

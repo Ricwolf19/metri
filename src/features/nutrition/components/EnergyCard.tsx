@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { ChevronRightIcon, FlameIcon } from '@/components/icons';
-import { Card, PressableScale, Stat } from '@/components/ui';
+import { Card, PressableScale, Stat, StatRow } from '@/components/ui';
 import { CARD_TITLE, CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { useT } from '@/i18n';
@@ -60,10 +60,10 @@ export const EnergyCard = () => {
           {t('energy.title')}
         </Text>
       </View>
-      <View className="flex-row">
+      <StatRow>
         <Stat label={t('energy.bmr')} value={num(Math.round(bmr))} unit={t('energy.kcalDay')} />
         <Stat label={t('energy.tdee')} value={num(Math.round(tdee))} unit={t('energy.kcalDay')} />
-      </View>
+      </StatRow>
       <Text className={`mt-4 ${META_TEXT}`}>
         {user.activityLevel ? t(`activity.${user.activityLevel}`) : ''} ·{' '}
         {user.bmrFormula === 'mifflin_st_jeor' ? 'Mifflin–St Jeor' : 'Harris–Benedict'}

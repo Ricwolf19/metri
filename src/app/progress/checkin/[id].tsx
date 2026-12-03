@@ -13,6 +13,7 @@ import {
   Screen,
   SectionLabel,
   Stat,
+  StatRow,
   useUnsavedGuard,
 } from '@/components/ui';
 import { CARD_TITLE, CONTROL_FONT_SCALE } from '@/components/ui/typography';
@@ -107,22 +108,24 @@ const CheckinScreen = ({ entry, entries, keySite, onDeleted }: ScreenProps) => {
         />
       }
     >
-      <Card className="flex-row gap-3">
-        <Stat
-          label={t('photos.statAvg')}
-          value={avg}
-          unit={stats.avgKg == null ? undefined : units}
-        />
-        <Stat
-          label={t(siteLabelKey(keySite))}
-          value={site}
-          unit={stats.siteCm == null ? undefined : lengthUnitFor(units)}
-        />
-        <Stat
-          label={t('photos.statSince')}
-          value={since == null ? '—' : num(since)}
-          unit={since == null ? undefined : t('photos.daysUnit')}
-        />
+      <Card>
+        <StatRow>
+          <Stat
+            label={t('photos.statAvg')}
+            value={avg}
+            unit={stats.avgKg == null ? undefined : units}
+          />
+          <Stat
+            label={t(siteLabelKey(keySite))}
+            value={site}
+            unit={stats.siteCm == null ? undefined : lengthUnitFor(units)}
+          />
+          <Stat
+            label={t('photos.statSince')}
+            value={since == null ? '—' : num(since)}
+            unit={since == null ? undefined : t('photos.daysUnit')}
+          />
+        </StatRow>
       </Card>
 
       <SectionLabel label={t('photos.poses')} hint={t('photos.posesHint')} className="mt-6" />

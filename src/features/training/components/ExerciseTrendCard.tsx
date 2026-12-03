@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Card, CARD_GUTTER, ScrollRow, SegmentedControl, Stat, TrendChart } from '@/components/ui';
+import {
+  Card,
+  CARD_GUTTER,
+  ScrollRow,
+  SegmentedControl,
+  Stat,
+  StatRow,
+  TrendChart,
+} from '@/components/ui';
 import { LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -122,7 +130,7 @@ export const ExerciseTrendCard = ({
       {/* Two by two: four stats in one row left ~70dp a column on a small phone,
           and the Spanish labels shrank to unreadable. */}
       <View className="mt-4 gap-3 border-t border-ink-800 pt-3">
-        <View className="flex-row">
+        <StatRow>
           <Stat
             label={t('exHistory.bestSet')}
             value={bestSet ? `${shownText(bestSet.weightKg)}×${bestSet.reps}` : '—'}
@@ -132,11 +140,11 @@ export const ExerciseTrendCard = ({
             value={bestE1rm ? shownText(bestE1rm) : '—'}
             unit={bestE1rm ? unit : undefined}
           />
-        </View>
-        <View className="flex-row">
+        </StatRow>
+        <StatRow>
           <Stat label={t('exHistory.prCount')} value={num(prEvents(points).length)} />
           <Stat label={t('exHistory.sessionsCount')} value={num(points.length)} />
-        </View>
+        </StatRow>
       </View>
       {records.length ? (
         <View className="mt-3 border-t border-ink-800 pt-3">

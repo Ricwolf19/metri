@@ -2,7 +2,15 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Card, EmptyState, SectionLabel, Stat, TextLink, TrendChart } from '@/components/ui';
+import {
+  Card,
+  EmptyState,
+  SectionLabel,
+  Stat,
+  StatRow,
+  TextLink,
+  TrendChart,
+} from '@/components/ui';
 import { HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { WeighInSheet } from '@/features/body/components/WeighInSheet';
@@ -84,9 +92,7 @@ export const BodySection = () => {
         onCheckIn={() => router.push('/body/checkin')}
       />
       <Card>
-        {/* A gap between the columns: at a large font scale the labels and values of
-            neighbours ran into one line (`Stat` shrinks its label, never wraps). */}
-        <View className="flex-row gap-3">
+        <StatRow>
           <Stat
             label={t('body.weekAverage')}
             value={thisWeek?.avgKg != null ? num(fromKg(thisWeek.avgKg, units)) : '—'}
@@ -102,7 +108,7 @@ export const BodySection = () => {
             value={log.keySiteDeltaCm != null ? signed(fromCm(log.keySiteDeltaCm, units)) : '—'}
             unit={lengthUnitFor(units)}
           />
-        </View>
+        </StatRow>
 
         <View className="mt-4">
           {points.length > 0 ? (

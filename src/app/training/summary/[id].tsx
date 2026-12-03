@@ -11,6 +11,7 @@ import {
   Screen,
   SectionLabel,
   Stat,
+  StatRow,
   TextLink,
 } from '@/components/ui';
 import { META_TEXT } from '@/components/ui/typography';
@@ -183,7 +184,7 @@ const SessionSummaryScreen = () => {
 
       {/* Two by two: four stats in one row leave ~70 dp a column. */}
       <Card className="mt-6 gap-4">
-        <View className="flex-row">
+        <StatRow>
           <Stat
             label={t('training.summaryDuration')}
             value={durationText(report.durationSeconds)}
@@ -193,8 +194,8 @@ const SessionSummaryScreen = () => {
             value={num(fromKgHalf(report.volumeKg, unit))}
             unit={unit}
           />
-        </View>
-        <View className="flex-row">
+        </StatRow>
+        <StatRow>
           <Stat
             label={t('training.summarySets')}
             value={
@@ -204,7 +205,7 @@ const SessionSummaryScreen = () => {
             }
           />
           <Stat label={t('training.summaryPrCount')} value={num(prs.length)} />
-        </View>
+        </StatRow>
         {report.missedSets > 0 ? (
           <Text className="text-sm font-sans-semibold text-red-400">
             {t('training.missedSets')}: {num(report.missedSets)}

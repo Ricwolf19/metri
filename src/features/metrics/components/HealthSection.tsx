@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { Button, Card, SectionLabel, Skeleton, Stat, TextLink } from '@/components/ui';
+import { Button, Card, SectionLabel, Skeleton, Stat, StatRow, TextLink } from '@/components/ui';
 import { CARD_TITLE, HINT_TEXT, LEAD_TEXT } from '@/components/ui/typography';
 import { installHealthProvider, openHealthSettings } from '@/features/health/health-connect';
 import { HEALTH_METRICS, sleepParts, type HealthMetric } from '@/features/health/health-summary';
@@ -83,7 +83,7 @@ export const HealthSection = () => {
             {/* Three columns at most, with a gap: with none, at a large font scale the
                 three names and values ran together into one line ("STEPS TODAYACTIVE…").
                 Each `Stat` shrinks its name to fit rather than wrap. */}
-            <View testID="health-stats" className="flex-row gap-3">
+            <StatRow testID="health-stats">
               <Stat
                 label={t('health.stepsToday')}
                 // Three tiles to a row: the one place steps read "4.2k".
@@ -101,7 +101,7 @@ export const HealthSection = () => {
                 }
                 unit="h"
               />
-            </View>
+            </StatRow>
             <Text className={`mt-3 ${HINT_TEXT}`}>
               {avg.length ? t('health.average', { parts: avg.join(' · ') }) : t('health.noData')}
             </Text>

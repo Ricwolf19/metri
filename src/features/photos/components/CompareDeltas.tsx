@@ -1,4 +1,4 @@
-import { Card, Stat } from '@/components/ui';
+import { Card, Stat, StatRow } from '@/components/ui';
 import { siteLabelKey, type SiteId } from '@/features/body/sites';
 import { useT } from '@/i18n';
 import type { Units } from '@/lib/storage';
@@ -24,10 +24,15 @@ export const CompareDeltas = ({
   const t = useT();
   const { num, style } = useNumberFormat();
   return (
-    <Card className="flex-row gap-3">
-      <Stat label={t('compare.days')} value={num(delta.days)} />
-      <Stat label={t('compare.weight')} value={deltaWeightText(delta.kg, units, style) ?? '—'} />
-      <Stat label={t(siteLabelKey(keySite))} value={deltaSiteText(delta.cm, units, style) ?? '—'} />
+    <Card>
+      <StatRow>
+        <Stat label={t('compare.days')} value={num(delta.days)} />
+        <Stat label={t('compare.weight')} value={deltaWeightText(delta.kg, units, style) ?? '—'} />
+        <Stat
+          label={t(siteLabelKey(keySite))}
+          value={deltaSiteText(delta.cm, units, style) ?? '—'}
+        />
+      </StatRow>
     </Card>
   );
 };

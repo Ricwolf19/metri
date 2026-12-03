@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Stat } from '@/components/ui';
+import { Stat, StatRow } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
@@ -39,7 +39,7 @@ export const MacroStats = ({ macros, wholeGrams = false, targets, className }: P
   };
   return (
     <View className={className}>
-      <View className="flex-row">
+      <StatRow>
         <Stat
           label={t('goal.kcal')}
           value={macros ? num(Math.round(macros.kcal)) : '—'}
@@ -51,8 +51,8 @@ export const MacroStats = ({ macros, wholeGrams = false, targets, className }: P
           unit="g"
           note={share('proteinG')}
         />
-      </View>
-      <View className="mt-4 flex-row">
+      </StatRow>
+      <StatRow className="mt-4">
         <Stat
           label={t('goal.carbs')}
           value={macros ? grams(macros.carbsG) : '—'}
@@ -65,7 +65,7 @@ export const MacroStats = ({ macros, wholeGrams = false, targets, className }: P
           unit="g"
           note={share('fatG')}
         />
-      </View>
+      </StatRow>
     </View>
   );
 };

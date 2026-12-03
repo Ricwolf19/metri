@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import { Card, EmptyState, Stat } from '@/components/ui';
+import { Card, EmptyState, Stat, StatRow } from '@/components/ui';
 import { BODY_TEXT, HINT_TEXT } from '@/components/ui/typography';
 import { fromKg } from '@/features/training/progression';
 import { useT } from '@/i18n';
@@ -24,10 +24,10 @@ export const WeightVsTargetCard = ({ row }: { row: CalendarRow | null }) => {
   const verdict = verdictFor(row);
   return (
     <Card>
-      <View className="flex-row">
+      <StatRow>
         <Stat label={t('goal.planned')} value={num(fromKg(row.targetKg, units))} unit={units} />
         <Stat label={t('body.weekAverage')} value={num(fromKg(row.actualKg, units))} unit={units} />
-      </View>
+      </StatRow>
       <Text className={`mt-4 ${BODY_TEXT}`}>
         {verdict ? t(`goal.verdict.${verdict}`) : t('goal.verdict.thin')}
       </Text>
