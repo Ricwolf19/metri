@@ -79,7 +79,11 @@ export const macroTargets = ({
       : PROTEIN_PER_KG[phase] * weightKg,
     0,
   );
-  const fatG = round(Math.max(FAT_FLOOR_PER_KG, FAT_PER_KG[phase]) * weightKg, 0);
+  // Fat per kilo of LEAN mass when body fat is known, as protein is (the
+  // course's rule: 0.5–0.7 g/kg lean cutting, 100 kg at 20 % → 56 g, not 70),
+  // never under the floor per kilo of bodyweight.
+  const fatBasisKg = knowsLean ? weightKg * (1 - bodyFatPct / 100) : weightKg;
+  const fatG = round(Math.max(FAT_FLOOR_PER_KG * weightKg, FAT_PER_KG[phase] * fatBasisKg), 0);
   const left = kcal - proteinG * 4 - fatG * 9;
   return {
     kcal,

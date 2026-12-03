@@ -34,10 +34,17 @@ describe('tdee', () => {
 
 describe('macroTargets', () => {
   it('scales protein to LEAN mass when body fat is known', () => {
-    // 100 kg at 20% → 80 kg lean × 2.2 = 176 g; fat 0.7 g/kg on a cut = 70 g.
+    // The course's own worked example: 100 kg at 20% → 80 kg lean × 2.2 = 176 g
+    // of protein, and fat 0.7 g per kg of LEAN mass on a cut = 56 g (70 was
+    // 0.7 × bodyweight, which left the carbs 31 g short of the course's 323).
     const m = macroTargets({ kcal: 2500, weightKg: 100, bodyFatPct: 20, phase: 'cut' });
-    expect(m).toMatchObject({ proteinG: 176, fatG: 70, basis: 'lean' });
-    expect(m.carbsG).toBe(Math.round((2500 - 176 * 4 - 70 * 9) / 4));
+    expect(m).toMatchObject({ proteinG: 176, fatG: 56, carbsG: 323, basis: 'lean' });
+  });
+
+  it('never sets fat under 0.5 g per kg of bodyweight, whatever the lean mass', () => {
+    // 100 kg at 40% → 60 kg lean × 0.7 = 42 g, under the 50 g floor.
+    const m = macroTargets({ kcal: 2500, weightKg: 100, bodyFatPct: 40, phase: 'cut' });
+    expect(m.fatG).toBe(50);
   });
 
   it('falls back to bodyweight, and reports that it did', () => {

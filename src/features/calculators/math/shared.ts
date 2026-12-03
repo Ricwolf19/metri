@@ -34,7 +34,10 @@ export const PROTEIN_PER_KG: Record<MacroPhase, number> = {
 };
 export const PROTEIN_PER_KG_LEAN = 2.2;
 
-/** Fat per kg of bodyweight, and the floor hormonal health sets under it. */
+/**
+ * Fat per kg of lean mass (bodyweight when body fat is unknown), and the floor
+ * per kg of BODYWEIGHT that hormonal health sets under it.
+ */
 export const FAT_PER_KG: Record<MacroPhase, number> = {
   cut: 0.7,
   maintain: 0.8,
