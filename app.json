@@ -166,7 +166,8 @@
             "minSdkVersion": 26
           }
         }
-      ]
+      ],
+      "./plugins/react-native-flags"
     ],
     "experiments": {
       "typedRoutes": true,

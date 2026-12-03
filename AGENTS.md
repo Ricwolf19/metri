@@ -446,6 +446,14 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
 - The APK ships arm ABIs only (`expo-build-properties` → `buildArchs`) with R8 minification on;
   resource shrinking stays OFF (it cannot see `res/raw` sounds or images resolved by name). R8
   breakage only shows in a release build: smoke-test an EAS preview APK after any native change.
+- **React Native's feature flags** are set in `plugins/react-native-flags.js` (MainApplication,
+  right after `loadReactNative`; owner's report 2026-12-03, Sentry METRI-MOBILE-B: a native crash
+  when a text field connected to the keyboard, since every scroll view around it answered
+  Android's focus search by walking a shadow tree a JS commit could free). It turns on RN 0.86's
+  own fix (`fixFindShadowNodeByTagRaceCondition`, the only path from 0.87) and turns off the
+  clipped-element focus search nothing here needs (no `removeClippedSubviews`). No screen-side
+  guard can stand in for it: every field sits in a scroll view. Native, so a change is an APK; it
+  writes nothing once React Native no longer declares the flag — delete it then.
 - Versions (`package.json`, `CHANGELOG.md`, `app.json → expo.version`) are release-please's; never
   bump by hand.
 - The workflows, the EAS build, the OTA channel, the `runtimeVersion` fingerprint,
