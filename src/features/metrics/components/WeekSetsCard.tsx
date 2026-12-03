@@ -3,6 +3,7 @@ import { Text, View, type DimensionValue } from 'react-native';
 import { Card, EmptyState, PressableScale, SectionLabel } from '@/components/ui';
 import { CONTROL_FONT_SCALE } from '@/components/ui/typography';
 import { ManualButton } from '@/features/manuals/ManualButton';
+import { WeekSetsShare } from '@/features/share/metrics/MetricsShare';
 import { LegendDot } from '@/features/training/components/MapLegend';
 import { balanceFill } from '@/features/training/muscle-colors';
 import {
@@ -81,6 +82,7 @@ export const WeekSetsCard = ({ rows, empty, onOpen }: Props) => {
         hint={t('metrics.weekSetsHint', { min, max })}
         anchor="weekSets"
         info={<ManualButton manual={METRICS_MANUALS.weekSets} />}
+        right={<WeekSetsShare rows={rows} />}
       />
       <Card>
         {pairs.map((pair) => (

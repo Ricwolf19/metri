@@ -70,3 +70,23 @@ Read with the root `AGENTS.md` ("Two units" names the two settings) and
   dot is the tag's: the legend. The tag sits UNDER the field's chips and hint: above it, its line
   vanishing on the first edit would pull the ± and the slider out from under the finger.
   Dismissal lasts the visit, as on the web: each open seeds and says so again.
+- **Share result and the web link** (owner's call, 2026-12-03: share a result as an image, and as
+  a link the web opens). "Share result" (beside Save, disabled until there is a result) opens
+  `CalcShareSheet`: the result's card (`calcShareModel`, a `calc` panel card,
+  `src/features/share/AGENTS.md` — the hero, the inputs the formula reads, `fieldInUse`, in the
+  units shown, up to three rows, the page's address in the footer), then "Open on the web"
+  (`openExternal`) and "Copy link" (the clipboard, toasted: it lands out of sight). Nothing is
+  sent until one is tapped, and a local lifter may tap them like any link out. THE URL CONTRACT
+  is metri.info's (`lib/calculators/share.ts`, `app/s/[id]/page.tsx` there), built by the pure
+  `web-link.ts`: every field rides as a FLAT param under its own name — the names
+  `parity.test.ts` already holds equal on both sides — in the config's order, in KG and CM
+  whatever either side shows (both convert at their fields; up to four decimals), a select by
+  its option's value (`formula=epley`, `sex=male`, `activity=moderate`); the plates' `rack` is
+  the resolved unit (`valuesIn`). The calculator page is the web's `ROUTES` path per language
+  (`CALC_WEB_PATHS`, `/tools/1rm-calculator`, `/es/herramientas/calculadora-1rm`) +
+  `?<fields>`; the link to paste is `https://metri.info/s/<id>?locale=<en|es>&<fields>` — the
+  web's result page, with its own preview image, that links on to the calculator. A missing or
+  unreadable param is the field's default there, an unknown one is ignored, and a URL carrying
+  any field is a state the web's prefill never overwrites. The web's compare mode
+  (`compare=1&b=…`) has no counterpart here. `web-link.test.ts` pins every calculator's param
+  names, so a renamed field fails there before a shared link breaks.

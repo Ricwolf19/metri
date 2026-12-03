@@ -3,8 +3,8 @@
 Read with the root `AGENTS.md`: every file handed to the OS share sheet goes through
 `shareFile` ("Telemetry is for surprises only").
 
-- **Share cards** are two templates, and `useShareCard` has exactly two callers (`ShareComposer`
-  and `/progress/share`). The SESSION card (owner's calls: 2026-11-09, one template — the
+- **Share cards** are two templates, and `useShareCard` has exactly two callers (`CardComposer`
+  in `ShareComposer.tsx`, and `/progress/share`). The SESSION card (owner's calls: 2026-11-09, one template — the
   exercise, plan and day variants are gone; 2026-11-29, styles, formats and the card in the
   summary's page): ONE template (`components/ui/share/ShareCard`, its data `card-model.ts`)
   filled by `sessionShareModel` (`features/share/models.ts`) in three STYLES. Summary: a hero
@@ -46,3 +46,24 @@ Read with the root `AGENTS.md`: every file handed to the OS share sheet goes thr
   under way — the guard is a ref, since a double tap lands before `busy` re-renders); nothing
   else captures a view, and nothing is uploaded. No style draws a muscle map (not for now, owner's
   call 2026-11-29).
+- **The PANEL cards** (owner's call, 2026-12-03: "what I ate today", a calculator's result made to
+  post, and cards for the metrics) are the session card's frame — the same head, mark and footer,
+  `ShareCard` dispatching on `model.look` — with a body of their own: `calc` (a calculator's
+  result, the inputs it read, up to three of its rows, its web page in the footer), `day` (a day
+  of food: calories against the phase, protein/carbs/fat and water in their series colours,
+  each meal eaten with its kcal and %), `foodWeek` (the week's kcal a bar a day on one scale with
+  the goal dashed, an unlogged day a stub, never a zero), `trend` (one line of points, broken at
+  a gap: a body weight's weekly averages, a lift's e1RM) and `muscles` (the week's sets per
+  muscle on bars in the balance fills, the 10–20 band framed over each). Each opens on a HERO —
+  a lime label, the number, its unit, a note — and the parts are `PanelParts.tsx`. The models
+  are pure, beside their feature (`calculators/share-model.ts`, `nutrition/share/models.ts`,
+  `share/metrics/models.ts`), numbers through the number format and dates passed in written; a
+  list is cut to what its format holds (`PANEL_FIT`, sized against `PANEL_SIZES` in
+  `card-sizes.ts`) before the template sees it, with "+n more" where the count matters. The body
+  weight card follows the progress card's rule: CHANGES by default, its absolute weight only
+  under "Full". Every composer is `CardComposer({ title, pages, actions? })` — the session's is
+  `ShareComposer` over it — in a `CardShareSheet` that builds its pages only once opened; ONE
+  page hides the style picker, and `actions` sit under the format (the calculator's two links,
+  `src/features/calculators/AGENTS.md`). A section's ghost share glyph is `ShareCardButton`,
+  mounting its sheet on the first tap; Nutrition's "Share this day" sits under the day's copy
+  button and offers the week beside the day once anything in it was eaten.

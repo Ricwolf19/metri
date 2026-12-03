@@ -1,12 +1,8 @@
 import { useWindowDimensions, View } from 'react-native';
 
 import { ShareIcon } from '@/components/icons';
-import {
-  PressableScale,
-  SCREEN_GUTTER,
-  type SessionFormat,
-  type ShareCardModel,
-} from '@/components/ui';
+import { PressableScale, SCREEN_GUTTER, type SessionFormat } from '@/components/ui';
+import type { SessionCardModel } from '@/components/ui/share/card-model';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme-context';
 
@@ -26,7 +22,7 @@ export const ShareCardPreview = ({
   format,
   onPress,
 }: {
-  model: ShareCardModel;
+  model: SessionCardModel;
   format: SessionFormat;
   onPress: () => void;
 }) => {

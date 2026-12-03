@@ -1,20 +1,21 @@
 import { View } from 'react-native';
 
 import { BrandMark } from '../BrandMark';
-import type { RecordsCardModel, SessionFormat, SummaryCardModel } from './card-model';
+import type { FramedCardModel, SessionFormat } from './card-model';
 import { CARD_SIZES } from './card-sizes';
 import { CardText } from './CardText';
 import { SHARE } from './palette';
 
 type Props = {
-  model: SummaryCardModel | RecordsCardModel;
+  model: FramedCardModel;
   format: SessionFormat;
 };
 
 /**
- * The session card's head: the mark, the eyebrow, the split and its week. A
- * story stacks them; a square has no room to spare, so the eyebrow shares the
- * mark's line and the week the title's.
+ * A framed card's head: the mark, the eyebrow, the title (the split, the
+ * calculator, the day) and its subtitle. A story stacks them; a square has no
+ * room to spare, so the eyebrow shares the mark's line and the subtitle the
+ * title's.
  */
 export const CardHead = ({ model, format }: Props) => {
   const s = CARD_SIZES[format];

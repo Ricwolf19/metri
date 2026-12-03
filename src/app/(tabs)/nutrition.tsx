@@ -25,6 +25,7 @@ import { copyBounds } from '@/features/nutrition/copy-days';
 import { MEALS } from '@/features/nutrition/diary';
 import { NUTRITION_JUMPS, NUTRITION_JUMPS_NO_PHASE } from '@/features/nutrition/jumps';
 import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
+import { DayShare } from '@/features/nutrition/share/DayShare';
 import { useDiary, usePhaseTargets } from '@/features/nutrition/useDiary';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
@@ -129,6 +130,14 @@ const Nutrition = () => {
           {diary.entries.length ? (
             <Button label={t('foodCopy.day')} variant="ghost" onPress={() => setCopyingDay(true)} />
           ) : null}
+          <DayShare
+            userId={user.id}
+            date={date}
+            today={log.today}
+            weightKg={weightKg}
+            diary={diary}
+            targets={targets}
+          />
         </View>
         <CopyEntriesSheet
           visible={copyingDay}

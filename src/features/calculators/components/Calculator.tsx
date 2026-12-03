@@ -3,6 +3,7 @@ import { useLiveQuery } from '@/db/useLiveQuery';
 import { useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { ShareIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   Button,
@@ -26,6 +27,7 @@ import { announce } from '@/lib/announce';
 import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 import { useEquipmentUnits, useUnits } from '@/lib/useUnits';
+import { useTheme } from '@/theme/theme-context';
 
 import { calcFormat } from '../_shared';
 import { CALC_CONTENT } from '../content';
@@ -46,6 +48,7 @@ import {
   fieldInUse,
 } from '../types';
 import { CalcChart } from './CalcChart';
+import { CalcShareSheet } from './CalcShareSheet';
 import { PrefillNotice } from './PrefillNotice';
 
 /** Reserved height per chart kind (size="lg") — the plate stack, bar rows or
@@ -264,6 +267,8 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
   });
   const { held, prefilled } = form;
   const [noticeDismissed, setNoticeDismissed] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const { muted } = useTheme();
   const setValue = (name: string, v: number | string) =>
     setForm((prev) =>
       // A press that leaves the value as it was is no edit: the field is still the lifter's data.
@@ -352,8 +357,10 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
           so they never move while the calculator is in use. Present for the
           whole visit — disabled while there's no result — never appearing
           and disappearing with the values. */}
-      {savable ? (
-        <View className="mb-5 flex-row">
+      {/* Share is every calculator's, as on metri.info (owner's call, 2026-12-03): the
+          card, the web calculator on the same inputs, the link to its result. */}
+      <View className="mb-5 flex-row flex-wrap gap-2">
+        {savable ? (
           <Button
             label={t(id === 'water' ? 'calc.saveWaterTarget' : 'calc.saveProfile')}
             variant="brandSoft"
@@ -362,8 +369,26 @@ export const Calculator = ({ id, docId }: { id: CalcId; docId?: string }) => {
             disabled={!result}
             onPress={onSave}
           />
-        </View>
-      ) : null}
+        ) : null}
+        <Button
+          label={t('calcShare.action')}
+          variant="secondary"
+          size="sm"
+          fullWidth={false}
+          disabled={!result}
+          leftIcon={<ShareIcon color={muted} size={16} />}
+          onPress={() => setSharing(true)}
+        />
+      </View>
+      <CalcShareSheet
+        visible={sharing}
+        onClose={() => setSharing(false)}
+        config={config}
+        title={content.h1}
+        values={values}
+        units={units}
+        result={result}
+      />
 
       {/* Live result */}
       {result ? (

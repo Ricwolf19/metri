@@ -2,7 +2,7 @@ import { useOpenKey } from '@/components/form';
 import { Sheet } from '@/components/ui';
 
 import type { SessionShareData } from './models';
-import { ShareComposer } from './ShareComposer';
+import { CardComposer, ShareComposer, type SharePage } from './ShareComposer';
 
 /**
  * The one place a session card is composed and captured: the summary screen
@@ -24,6 +24,45 @@ export const ShareSheet = ({
   return (
     <Sheet visible={visible && data !== null} onClose={onClose}>
       {data ? <ShareComposer key={openKey} data={data} /> : null}
+    </Sheet>
+  );
+};
+
+/** Builds the pages in its own render: a Modal that is not up renders none of it. */
+const LazyComposer = ({
+  title,
+  pages,
+  actions,
+}: {
+  title: string;
+  pages: () => SharePage[];
+  actions?: React.ReactNode;
+}) => <CardComposer title={title} pages={pages()} actions={actions} />;
+
+/**
+ * Any other card's sheet (a calculator's result, a day of food, a trend): the
+ * same composer over the pages its caller builds. Each open starts on the
+ * first page as a story; the card stays in it while the sheet falls, and
+ * nothing is built while it is down.
+ */
+export const CardShareSheet = ({
+  visible,
+  onClose,
+  title,
+  pages,
+  actions,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  title: string;
+  /** Read only while the sheet is up. */
+  pages: () => SharePage[];
+  actions?: React.ReactNode;
+}) => {
+  const openKey = useOpenKey(visible);
+  return (
+    <Sheet visible={visible} onClose={onClose}>
+      <LazyComposer key={openKey} title={title} pages={pages} actions={actions} />
     </Sheet>
   );
 };

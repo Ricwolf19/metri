@@ -7,6 +7,10 @@ import { renderWithProviders } from '@/test/render';
 
 import { WeekSetsCard } from './WeekSetsCard';
 
+// The share button reads today's key on focus (a navigator); its card is the
+// share module's to test (`CardComposer.test.tsx`).
+jest.mock('@/features/share/metrics/MetricsShare', () => ({ WeekSetsShare: () => null }));
+
 const INDEX = new Map([
   [
     'bench',

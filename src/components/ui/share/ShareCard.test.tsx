@@ -154,3 +154,157 @@ describe('ShareCard', () => {
     }
   });
 });
+
+const footer = 'metri.info · open source';
+
+const calc: ShareCardModel = {
+  look: 'calc',
+  eyebrow: 'My result',
+  title: '1RM Calculator',
+  footer: 'metri.info/tools/1rm-calculator',
+  hero: { label: 'Estimated 1RM', value: '116.7', unit: 'kg', note: 'Epley, from 5 reps' },
+  inputsLabel: 'Inputs',
+  inputs: [
+    { label: 'Weight', value: '100 kg' },
+    { label: 'Reps', value: '5' },
+    { label: 'Formula', value: 'Epley' },
+    { label: 'Sex', value: 'Male' },
+  ],
+  rows: [
+    { label: '95% · 2', value: '110.9 kg' },
+    { label: '90% · 4', value: '105 kg' },
+  ],
+};
+
+const gauge = (label: string, value: string, target?: string) => ({
+  label,
+  value,
+  target,
+  share: 0.5,
+  color: '#38bdf8',
+});
+
+const day: ShareCardModel = {
+  look: 'day',
+  eyebrow: 'What I ate today',
+  title: 'Thursday · 3 Dec',
+  footer,
+  hero: { label: 'Calories', value: '1,840', unit: 'kcal', note: 'of 2,200 kcal · 360 kcal left' },
+  energy: 0.84,
+  gauges: [
+    gauge('Protein', '142 g', 'of 160 g'),
+    gauge('Carbs', '190 g', 'of 250 g'),
+    gauge('Fat', '62 g', 'of 70 g'),
+    gauge('Water', '2.25 L', 'of 3 L'),
+  ],
+  mealsLabel: 'Meals',
+  meals: [gauge('Breakfast', '420 kcal', '23%'), gauge('Lunch', '820 kcal', '45%')],
+};
+
+const week: ShareCardModel = {
+  look: 'foodWeek',
+  eyebrow: 'My week of eating',
+  title: 'Week of 30 Nov',
+  subtitle: '3 of 7 days logged',
+  footer,
+  hero: { label: 'Daily average', value: '2,133', unit: 'kcal', note: 'Goal: 2,200 kcal a day' },
+  days: ['M 30', 'T 1', 'W 2', 'T 3', 'F 4', 'S 5', 'S 6'].map((label, i) => ({
+    label,
+    share: i < 4 && i !== 2 ? 0.8 : null,
+  })),
+  goal: 0.85,
+  gauges: [gauge('Protein', '107 g'), gauge('Carbs', '267 g'), gauge('Fat', '53 g')],
+};
+
+const trend: ShareCardModel = {
+  look: 'trend',
+  eyebrow: 'Estimated max',
+  title: 'Bench Press',
+  footer,
+  hero: { label: 'Latest e1RM', value: '107.5', unit: 'kg', note: '+7.5 kg since 1 Oct' },
+  points: [0.1, 0.4, null, 0.9],
+  axis: { from: '1 Oct', to: '12 Oct' },
+  metrics: [
+    { label: 'Best', value: '107.5 kg' },
+    { label: 'Change', value: '+8%' },
+    { label: 'Sessions', value: '3' },
+  ],
+};
+
+const muscles: ShareCardModel = {
+  look: 'muscles',
+  eyebrow: 'My training week',
+  title: 'Sets per muscle',
+  subtitle: 'Week of 30 Nov',
+  footer,
+  hero: { label: 'Muscles in range', value: '1', unit: 'of 3 trained' },
+  rows: [gauge('Quads', '22.5'), gauge('Chest', '12'), gauge('Triceps', '6')],
+  band: { start: 1 / 3, end: 2 / 3 },
+  more: '+2 more',
+};
+
+describe('the panel cards', () => {
+  const panels = [calc, day, week, trend, muscles];
+
+  it("draws a calculator's result, the inputs it read and its rows, and the web page", async () => {
+    await show(calc);
+    for (const words of ['My result', '1RM Calculator', 'Estimated 1RM', '116.7', 'kg']) {
+      expect(screen.getByText(words)).toBeOnTheScreen();
+    }
+    for (const words of ['Inputs', 'Weight', '100 kg', 'Formula', 'Epley', '110.9 kg']) {
+      expect(screen.getByText(words)).toBeOnTheScreen();
+    }
+    expect(screen.getByText('metri.info/tools/1rm-calculator')).toBeOnTheScreen();
+  });
+
+  it('draws a day of food: the calories, the macros and water, the meals', async () => {
+    for (const format of ['story', 'square'] as const) {
+      await show(day, format);
+      for (const words of ['What I ate today', '1,840', 'of 2,200 kcal · 360 kcal left']) {
+        expect(screen.getByText(words)).toBeOnTheScreen();
+      }
+      for (const words of ['Protein', '142 g', 'of 160 g', 'Water', '2.25 L', 'Meals', 'Lunch']) {
+        expect(screen.getByText(words)).toBeOnTheScreen();
+      }
+      expect(screen.getByText('820 kcal')).toBeOnTheScreen();
+    }
+  });
+
+  it('draws a week of food with a label under every day', async () => {
+    await show(week, 'square');
+    expect(screen.getByText('Week of 30 Nov')).toBeOnTheScreen();
+    expect(screen.getByText('3 of 7 days logged')).toBeOnTheScreen();
+    for (const label of ['M 30', 'W 2', 'S 6']) expect(screen.getByText(label)).toBeOnTheScreen();
+    expect(screen.getByText('Goal: 2,200 kcal a day')).toBeOnTheScreen();
+  });
+
+  it('draws a trend with its dates under the line and its tiles', async () => {
+    await show(trend);
+    for (const words of ['Bench Press', '107.5', '+7.5 kg since 1 Oct', '1 Oct', '12 Oct']) {
+      expect(screen.getByText(words)).toBeOnTheScreen();
+    }
+    expect(screen.getByText('+8%')).toBeOnTheScreen();
+  });
+
+  it('draws the sets per muscle and counts the rest', async () => {
+    await show(muscles, 'square');
+    for (const words of ['Sets per muscle', 'Quads', '22.5', 'Triceps', '+2 more']) {
+      expect(screen.getByText(words)).toBeOnTheScreen();
+    }
+  });
+
+  it('keeps every panel card in its format, on the dark frame, its text never scaled', async () => {
+    for (const model of panels) {
+      for (const [format, height] of [
+        ['story', 640],
+        ['square', 360],
+      ] as const) {
+        await show(model, format);
+        expect(root()).toMatchObject({ width: 360, height });
+        expect(root().backgroundColor).toEqual(expect.any(String));
+        const texts = screen.getAllByText(/./);
+        expect(texts.filter((node) => node.props.allowFontScaling !== false)).toEqual([]);
+      }
+    }
+  });
+});

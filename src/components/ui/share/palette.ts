@@ -17,6 +17,8 @@ export const SHARE = {
   glowSoft: 'rgba(190,248,43,0.07)',
   tile: 'rgba(255,255,255,0.05)',
   tileBorder: 'rgba(255,255,255,0.08)',
+  /** A bar's empty track: a panel card's gauges, a muscle's week, a day's calories. */
+  track: 'rgba(255,255,255,0.12)',
   /** The label pill laid over a progress photo. */
   scrim: 'rgba(9,9,11,0.72)',
   /** Behind the sticker's text: it reads over a bright photo as over a dark one. */

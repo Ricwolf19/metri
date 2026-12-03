@@ -46,6 +46,13 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   offline — any future online food lookup must ship as an explicit, disclosed opt-in and
   amend the "local users never hit the network" rule when it does. Attribution:
   `features/nutrition/ATTRIBUTION.md`.
+- **"Share this day"** (owner's call, 2026-12-03: "what I ate today", made to post), under the
+  day's copy button once the day holds a food (`nutrition/share/`): the day's card — its
+  calories against the phase, protein/carbs/fat and water in their series colours, each meal
+  eaten with its kcal and % — and, beside it once anything in its week was eaten, the week's
+  (the reports' `weekReport`: the daily average over LOGGED days, a bar a day, the goal dashed).
+  A day ahead reads "What I plan to eat". Same words as the tab, no red; the cards are
+  `src/features/share/AGENTS.md`'s panel cards, and the PNG leaves only through the OS sheet.
 
 ## The catalogue
 

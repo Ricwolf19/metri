@@ -113,3 +113,95 @@ export const CARD_SIZES: Record<SessionFormat, CardSizes> = {
     footer: type(11, 14),
   },
 };
+
+/**
+ * The panel cards' room and type (the calculator, a day and a week of food, a
+ * trend, the week's muscles), in dp at `CARD_WIDTH`, inside the session card's
+ * frame (`CARD_SIZES[format].frame`, its head and footer). A story leaves the
+ * body about 360 dp and a square about 220: each model trims its lists to what
+ * its format holds (`PANEL_FIT`), so nothing reaches the clip.
+ */
+type PanelSizes = {
+  hero: {
+    label: Type;
+    value: Type;
+    unit: Type;
+    note: Type;
+    gaps: { number: number; note: number };
+  };
+  /** Between the hero and each block under it. */
+  sectionGap: number;
+  /** A block's small lime name ("Meals"). */
+  blockLabel: Type & { gap: number };
+  /** The progress track under a hero or a gauge. */
+  bar: { height: number; gap: number };
+  /** A gauge tile: its name, its number, what it is read against, its bar. */
+  gauge: Box & { label: Type; number: Type; target: Type; gap: number };
+  /** The calculator's inputs, three to a row, with no tile behind them. */
+  input: { label: Type; number: Type; gap: number };
+  /** A list line: a meal and its calories, a muscle and its sets. */
+  line: Type & { gap: number; bar: number };
+  /** The trend's line and the week's bars, with the axis under them. */
+  chart: { height: number; axis: Type; stroke: number; dot: number };
+};
+
+export const PANEL_SIZES: Record<SessionFormat, PanelSizes> = {
+  story: {
+    hero: {
+      label: type(11, 14),
+      value: type(44, 50),
+      unit: type(18, 24),
+      note: type(13, 18),
+      gaps: { number: 2, note: 5 },
+    },
+    sectionGap: 18,
+    blockLabel: { ...type(10, 13), gap: 8 },
+    bar: { height: 6, gap: 10 },
+    gauge: {
+      paddingHorizontal: 8,
+      paddingVertical: 8,
+      label: type(9, 12),
+      number: type(18, 22),
+      target: type(11, 14),
+      gap: 6,
+    },
+    input: { label: type(9, 12), number: type(15, 20), gap: 8 },
+    line: { ...type(14, 18), gap: 3, bar: 5 },
+    chart: { height: 130, axis: type(10, 13), stroke: 3, dot: 5 },
+  },
+  square: {
+    hero: {
+      label: type(10, 13),
+      value: type(30, 36),
+      unit: type(14, 18),
+      note: type(11, 14),
+      gaps: { number: 1, note: 3 },
+    },
+    sectionGap: 10,
+    blockLabel: { ...type(9, 12), gap: 4 },
+    bar: { height: 4, gap: 6 },
+    gauge: {
+      paddingHorizontal: 7,
+      paddingVertical: 6,
+      label: type(8, 11),
+      number: type(16, 19),
+      target: type(10, 12),
+      gap: 5,
+    },
+    input: { label: type(8, 11), number: type(13, 16), gap: 6 },
+    line: { ...type(11, 14), gap: 2, bar: 4 },
+    chart: { height: 56, axis: type(9, 12), stroke: 2, dot: 4 },
+  },
+};
+
+/**
+ * How much of a list each format holds before the model trims it (and says
+ * "+n more" where it counts): measured against `PANEL_SIZES`.
+ */
+export const PANEL_FIT: Record<
+  SessionFormat,
+  { inputs: number; rows: number; meals: number; muscles: number; points: number }
+> = {
+  story: { inputs: 9, rows: 3, meals: 5, muscles: 14, points: 16 },
+  square: { inputs: 6, rows: 3, meals: 6, muscles: 10, points: 12 },
+};

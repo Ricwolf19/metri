@@ -18,6 +18,7 @@ import { siteLabelKey } from '@/features/body/sites';
 import { fromCm, lengthUnitFor } from '@/features/body/units';
 import { useBodyLog } from '@/features/body/useBodyLog';
 import { ManualButton } from '@/features/manuals/ManualButton';
+import { WeightTrendShare } from '@/features/share/metrics/MetricsShare';
 import { MIN_WEIGH_INS, addDays, daysBetween } from '@/features/body/weekly';
 import { dateFromKey } from '@/features/training/dates';
 import { fromKg } from '@/features/training/progression';
@@ -77,6 +78,7 @@ export const BodySection = () => {
         label={t('metrics.sectionBody')}
         anchor="body"
         info={<ManualButton manual={METRICS_MANUALS.body} />}
+        right={<WeightTrendShare log={log} />}
         className="mt-0"
       />
       <Card>

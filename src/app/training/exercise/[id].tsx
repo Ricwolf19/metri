@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { BODY_TEXT, ITEM_TITLE, LABEL_TEXT, META_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
+import { LiftTrendShare } from '@/features/share/metrics/MetricsShare';
 import { ExerciseDocButton } from '@/features/training/components/ExerciseDocButton';
 import { ExerciseFrames } from '@/features/training/components/ExerciseFrames';
 import { ExerciseTrendCard } from '@/features/training/components/ExerciseTrendCard';
@@ -165,6 +166,11 @@ const ExerciseHistory = () => {
         <TopBar
           showBack
           title={exercise ? exerciseDisplayName(exercise, locale) : t('exHistory.title')}
+          right={
+            exercise ? (
+              <LiftTrendShare name={exerciseDisplayName(exercise, locale)} points={points} />
+            ) : undefined
+          }
         />
       }
     >

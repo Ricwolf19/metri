@@ -1,4 +1,5 @@
-import type { SessionFormat, ShareCardModel, ShareLook, ShareMetric } from '@/components/ui';
+import type { SessionFormat, ShareLook, ShareMetric } from '@/components/ui';
+import type { SessionCardModel } from '@/components/ui/share/card-model';
 import type { TFunction } from '@/i18n';
 import { numberText, type NumberStyle } from '@/lib/number-format';
 import type { Units } from '@/lib/storage';
@@ -47,7 +48,7 @@ export const sessionShareModel = (
     /** The lifter's number style: the card writes numbers as the app does. */
     style: NumberStyle;
   },
-): ShareCardModel => {
+): SessionCardModel => {
   const { summary, splitName, programLine, unit, look, format, t, style } = input;
   const records = sessionRecords(summary.exercises);
   const set = (weightKg: number, reps: number) => setText({ weightKg, reps }, unit, style);

@@ -1,5 +1,5 @@
 // The pure modules, not the barrel: this is read under vitest, with no React Native.
-import { cardRatio, type SessionFormat, type ShareLook } from '@/components/ui/share/card-model';
+import { cardRatio, type CardLook, type SessionFormat } from '@/components/ui/share/card-model';
 import { outputSize } from '@/components/ui/share/formats';
 import { FIT_CAP } from '@/components/ui/sheet-math';
 
@@ -36,8 +36,8 @@ export const settledPage = (offsetX: number, pageWidth: number, pages: number): 
 
 /**
  * The PNG's size: 1080 px wide whatever the phone's density (as the progress
- * card leaves), as tall as the style and format make it — a 9:16 story
+ * card leaves), as tall as the card and format make it — a 9:16 story
  * 1080 × 1920, a square 1080 × 1080, the sticker its own shape.
  */
-export const exportSize = (look: ShareLook, format: SessionFormat) =>
+export const exportSize = (look: CardLook, format: SessionFormat) =>
   outputSize(cardRatio(look, format));
