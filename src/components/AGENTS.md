@@ -345,7 +345,10 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   screen mounted without one): `InteractionManager.runAfterInteractions` is a deprecated stub in
   RN 0.86 (`setImmediate`), so `Deferred` and `useFocusRead` used to mount and re-read INSIDE
   the push — the docs screen's remaining jank. A deferred block holds a `Skeleton` meanwhile
-  (the one loading look; a spinner is for work the user started).
+  (the one loading look; a spinner is for work the user started). A body that would otherwise
+  be WATCHED laying out — a guide's markdown, whose native text draws a beat after it lays out
+  and grows again — mounts out of sight under a skeleton of the page and shows in one piece
+  (`DocBody`, `src/features/docs/AGENTS.md`, owner's call 2026-12-03).
 
 ## Spotlight
 

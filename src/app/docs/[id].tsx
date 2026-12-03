@@ -13,17 +13,15 @@ import { ListIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
 import {
   BadgeRow,
-  Deferred,
   IconButton,
   Screen,
   SCREEN_GUTTER,
-  Skeleton,
   TOP_BAR_GAP,
   useScrollEdge,
 } from '@/components/ui';
 import { getDocById, getDocs, type DocSection } from '@/features/docs';
 import { docNeighbours } from '@/features/docs/catalog';
-import { DocMarkdown } from '@/features/docs/DocMarkdown';
+import { DocBody, type PieceFrame } from '@/features/docs/DocBody';
 import { DocPager } from '@/features/docs/DocPager';
 import { docOutline, docSections, findHeading } from '@/features/docs/doc-sections';
 import { OnThisPageButton, OnThisPageSheet } from '@/features/docs/OnThisPage';
@@ -39,17 +37,6 @@ const BAR_GLYPH = tokenHex('--ink-100');
 /** Room left above a section's heading when the page jumps to it. */
 const JUMP_MARGIN = 8;
 
-/** What the first section's place holds until it mounts: a few lines of text, not a blank card. */
-const BodySkeleton = () => (
-  <View className="gap-2.5">
-    <Skeleton className="h-4 w-11/12" />
-    <Skeleton className="h-4 w-full" />
-    <Skeleton className="h-4 w-4/5" />
-    <Skeleton className="mt-3 h-24 w-full" />
-    <Skeleton className="h-4 w-3/4" />
-  </View>
-);
-
 /** A `#section` link inside the guide itself: scrolled to, never pushed. */
 const ownSection = (href: string, id: string): string | null => {
   const match = /^(?:(?:\/es)?\/docs\/([^#/]+))?#(.+)$/.exec(href);
@@ -61,8 +48,10 @@ const ownSection = (href: string, id: string): string | null => {
  * its section in the bar, a big title with its description under it, the
  * tags, "On this page", the body, then the guides before and after it in its
  * section. The bar's list glyph opens every guide as a tree (`TopicBrowser`).
- * A `section` param (from the browser or a `#` link) scrolls to that `##`
- * once it is laid out, and reaching the end of the body marks the guide read.
+ * The title, description and tags paint with the push; the body holds a
+ * skeleton until it is laid out, then shows in one piece (`DocBody`). A
+ * `section` param (from the browser or a `#` link) scrolls to that `##` once
+ * the body is shown, and reaching the end of the body marks the guide read.
  */
 const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
   const { locale, t } = useI18n();
@@ -76,9 +65,12 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
   const outline = useMemo(() => docOutline(doc.body), [doc.body]);
   const { prev, next } = useMemo(() => docNeighbours(getDocs(locale), doc.id), [locale, doc.id]);
 
-  // Where each piece of the body sits in the scroll content once it has
-  // mounted (they mount a frame apart), and the window onto it.
-  const spots = useRef(new Map<number, { y: number; height: number }>());
+  // Where each piece of the body sits from the body's top once it has mounted
+  // (they mount a frame apart), where the body starts in the scroll content —
+  // null until it is SHOWN, as nothing can be scrolled to under the skeleton —
+  // and the window onto it.
+  const spots = useRef(new Map<number, PieceFrame>());
+  const bodyTop = useRef<number | null>(null);
   const view = useRef({ offset: 0, height: 0 });
   // A jump waits for its piece and every piece above it to be laid out.
   const pending = useRef<number | null>(
@@ -86,16 +78,24 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
   );
 
   const laidOutThrough = (index: number) =>
+    bodyTop.current !== null &&
     Array.from({ length: index + 1 }, (_, i) => spots.current.has(i)).every(Boolean);
 
-  const scrollToPiece = (index: number, animated: boolean) => {
+  /** A piece's place in the scroll content, once the body is shown. */
+  const spotAt = (index: number): PieceFrame | undefined => {
     const spot = spots.current.get(index);
+    const top = bodyTop.current;
+    return spot && top !== null ? { y: top + spot.y, height: spot.height } : undefined;
+  };
+
+  const scrollToPiece = (index: number, animated: boolean) => {
+    const spot = spotAt(index);
     if (spot) scrollRef.current?.scrollTo({ y: Math.max(0, spot.y - JUMP_MARGIN), animated });
   };
 
   // Read = the end of the body has been on screen, never just opened.
   const checkRead = () => {
-    const last = spots.current.get(pieces.length - 1);
+    const last = spotAt(pieces.length - 1);
     if (!last || !laidOutThrough(pieces.length - 1)) return;
     if (view.current.offset + view.current.height >= last.y + last.height) markDocRead(doc.id);
   };
@@ -120,9 +120,13 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
     else pending.current = heading.index;
   };
 
-  const onPieceLayout = (index: number) => (e: LayoutChangeEvent) => {
-    const { y, height } = e.nativeEvent.layout;
-    spots.current.set(index, { y, height });
+  const onPieceLayout = (index: number, frame: PieceFrame) => {
+    spots.current.set(index, frame);
+    settle();
+  };
+
+  const onBodyShown = (e: LayoutChangeEvent) => {
+    bodyTop.current = e.nativeEvent.layout.y;
     settle();
   };
 
@@ -193,16 +197,16 @@ const GuidePage = ({ doc, section }: { doc: DocSection; section?: string }) => {
         ) : null}
         <View className="h-6" />
         {/* Title and tags paint with the push. The body waits for the push to
-            END, then mounts one section (up to the next `##`) a frame, so no
-            single commit lays out the whole document and its tables. */}
-        {pieces.map((part, i) => (
-          <Deferred key={i} order={i} fallback={i === 0 ? <BodySkeleton /> : null}>
-            <View onLayout={onPieceLayout(i)}>
-              <DocMarkdown onLinkPress={onLinkPress}>{part}</DocMarkdown>
-            </View>
-          </Deferred>
-        ))}
-        <DocPager prev={prev} next={next} />
+            END, mounts one section (up to the next `##`) a frame out of sight
+            under a skeleton, and shows once it all holds still — the pager
+            with it, so nothing on the page moves as it lays out. */}
+        <DocBody
+          pieces={pieces}
+          onLinkPress={onLinkPress}
+          onPieceLayout={onPieceLayout}
+          onShownLayout={onBodyShown}
+          footer={<DocPager prev={prev} next={next} />}
+        />
       </ScrollView>
       <TopicBrowser
         visible={browsing}

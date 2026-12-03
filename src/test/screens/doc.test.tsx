@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, screen } from '@testing-library/react-native';
 
 import DocDetail from '@/app/docs/[id]';
+import { SETTLE_MS } from '@/features/docs/reveal';
 import { settings } from '@/lib/storage';
 import { renderWithProviders } from '@/test/render';
 
@@ -34,10 +35,42 @@ const open = async (id: string) => {
   await renderWithProviders(<DocDetail />);
 };
 
+/** A frame at a time: a timer set by a render (each section's `Deferred`) runs in a later step. */
+const advance = async (ms: number) => {
+  for (let left = ms; left > 0; left -= 16) {
+    await act(async () => {
+      jest.advanceTimersByTime(Math.min(16, left));
+    });
+  }
+};
+
+const LOADING = 'Loading…';
+
+/** The body's sections, mounted under the skeleton: hidden from a screen reader until shown. */
+const pieces = () => screen.queryAllByTestId(/^doc-piece-/, { includeHiddenElements: true });
+
+/** The push ends (no `transitionEnd` here: the 450 ms fallback) and the sections mount a frame apart. */
+const mountBody = () => advance(800);
+
+const layOut = async (index: number) =>
+  fireEvent(pieces()[index], 'layout', {
+    nativeEvent: { layout: { x: 0, y: index * 400, width: 360, height: 400 } },
+  });
+
+/** Every section mounts and lays out, and nothing moves for a beat (`DocBody.test`). */
+const layOutBody = async () => {
+  await mountBody();
+  for (const i of pieces().keys()) await layOut(i);
+  await advance(SETTLE_MS);
+};
+
 describe('a guide', () => {
   beforeEach(() => {
     settings.setLocale('en');
     jest.clearAllMocks();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   // Owner's call, 2026-12-01: a guide reads like a page of metri.info's docs — its section
@@ -61,9 +94,39 @@ describe('a guide', () => {
     expect(screen.getByText('Sources & references')).toBeTruthy();
   });
 
+  // Owner's call, 2026-12-03: no watching a long guide draw itself section by section while
+  // the pager and the links under it move — a skeleton of the page, then the body whole. The
+  // waiting rules (a beat of stillness, the cap, reduced motion) are `DocBody.test`'s.
+  it('keeps its big title in view over a skeleton, then shows the body and its pager at once', async () => {
+    jest.useFakeTimers();
+    await open('progressive-overload');
+    expect(screen.getAllByRole('header')[1].props.children).toBe('Progressive overload');
+    expect(screen.getByLabelText(LOADING)).toBeTruthy();
+
+    await mountBody();
+    const count = pieces().length;
+    expect(count).toBeGreaterThan(1);
+    // Laid out out of sight: no section, and no pager, until the last one is in.
+    for (const i of pieces().keys()) if (i < count - 1) await layOut(i);
+    await advance(SETTLE_MS * 2);
+    expect(screen.getByLabelText(LOADING)).toBeTruthy();
+    expect(screen.queryAllByTestId(/^doc-piece-/)).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: /^Next:/ })).toBeNull();
+
+    await layOut(count - 1);
+    await advance(SETTLE_MS);
+    expect(screen.queryByLabelText(LOADING)).toBeNull();
+    expect(screen.queryAllByTestId(/^doc-piece-/)).toHaveLength(count);
+    expect(
+      screen.getByRole('button', { name: 'Next: Intensity & proximity to failure' }),
+    ).toBeTruthy();
+  });
+
   // Reading on stays inside the section; the first guide of one has nothing before it.
   it('pages to the next guide of its section, never across', async () => {
+    jest.useFakeTimers();
     await open('progressive-overload');
+    await layOutBody();
     expect(screen.queryByRole('button', { name: /^Previous:/ })).toBeNull();
     await fireEvent.press(
       screen.getByRole('button', { name: 'Next: Intensity & proximity to failure' }),

@@ -1072,6 +1072,7 @@ export const es: Record<TranslationKey, string> = {
   'docs.sectionsOf': 'Secciones de {title}',
   'docs.prev': 'Anterior',
   'docs.next': 'Siguiente',
+  'docs.loading': 'Cargando…',
   'profile.notificationsLabel': 'Permitir notificaciones',
   'profile.notificationsHint':
     'Si está apagado, metri no envía nada; si está encendido, cada aviso de abajo tiene su propio interruptor.',

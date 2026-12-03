@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 
 import { TopBar } from '@/components/TopBar';
-import { Button, Card, Deferred, Screen } from '@/components/ui';
-import { DocMarkdown } from '@/features/docs/DocMarkdown';
+import { Button, Card, Screen } from '@/components/ui';
+import { DocBody } from '@/features/docs/DocBody';
 import { docSections } from '@/features/docs/doc-sections';
 import { getLegal } from '@/features/legal/content';
 import { useI18n } from '@/i18n';
@@ -25,13 +25,9 @@ const Legal = () => {
         />
       }
     >
-      {/* Long: it mounts after the push, a section a frame (see the docs screen). */}
+      {/* Long: it mounts after the push and shows in one piece, as a guide does (`DocBody`). */}
       <Card>
-        {docSections(getLegal(locale)).map((part, i) => (
-          <Deferred key={i} order={i} fallback={i === 0 ? undefined : null}>
-            <DocMarkdown>{part}</DocMarkdown>
-          </Deferred>
-        ))}
+        <DocBody pieces={docSections(getLegal(locale))} />
       </Card>
     </Screen>
   );

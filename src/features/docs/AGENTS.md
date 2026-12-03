@@ -26,6 +26,27 @@ Read with the root `AGENTS.md`. This file also covers `/explore` ("Guides & tool
 - Markdown renders through `DocMarkdown` (native text, tables as cards, its styles and flags module constants so nothing
   re-sends — "Docs markdown"), and a long body mounts a `##` section a frame (`docSections`). `searchDocs` folds each
   locale's docs once (`WeakMap` on the array), so pass the module array, never a copy.
+- **A guide's body shows in ONE piece** (owner's call, 2026-12-03: "there's a moment where we
+  watch all the text being rendered", and the pager and icons moved as it grew). Measured: the
+  JS side is nothing (sections, outline and tables of the longest guide, 17 KB, in under 2 ms;
+  no guide has an image); the wait is the push (`Deferred`, 350 ms or the 450 ms fallback), a
+  frame per section (up to 18), and the renderer itself — each block lays out from a measure,
+  then DRAWS a beat later (Android parses and builds its spans on a background thread per view
+  and posts them; iOS keeps the text view hidden until its string is in) and lays out again
+  where the drawn height differs. So `DocBody` mounts the sections, a frame apart after the
+  push, into a layer that lays out out of the flow at opacity 0 (hidden from touch and screen
+  readers) while a skeleton of the page holds the place (paragraph lines on the body's 23 dp
+  rhythm, a `##`, a card); once every section has laid out and none has moved for `SETTLE_MS`
+  (150, `reveal.ts`, vitest), or `REVEAL_CAP_MS` (1.5 s) after mount whatever is left — never a
+  skeleton that stays — the layer takes the flow in the commit the skeleton leaves, and a cover
+  in the fill under it (`useFill`) fades 1 → 0 over 200 ms (a `Keyframe` entering: at rest it is
+  clear, so a fade that never runs still shows the body; none under reduced motion). What ends
+  the body (`footer`: the pager) rides in the layer. The title, description, tags and "On this
+  page" paint with the push. A piece's frame is reported from the body's top and the body's own
+  layout only once shown (`onShownLayout`), so a `#section` jump and the read mark wait for it.
+  The legal page shows its sections through the same `DocBody`, in one piece; the
+  quick answers (`/faq`, plain text) and Guides & tools (a FlashList) draw in one commit and
+  need none.
 
 ## The knowledge base
 

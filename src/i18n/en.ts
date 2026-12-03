@@ -1048,6 +1048,7 @@ export const en = {
   'docs.sectionsOf': 'Sections of {title}',
   'docs.prev': 'Previous',
   'docs.next': 'Next',
+  'docs.loading': 'Loading…',
   'profile.notificationsLabel': 'Allow notifications',
   'profile.notificationsHint': 'Off, metri sends nothing. On, each one below has its own switch.',
 
