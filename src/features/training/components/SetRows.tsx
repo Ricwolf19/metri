@@ -28,7 +28,8 @@ const ROW = 'min-h-11 flex-row items-center rounded-field';
 /**
  * The translucent fills of the skipped and pending rows, as their classes
  * paint them (`bg-red-500/10`, `bg-ink-850/40`): change a class, change its
- * tint. The line's fade ends in the fill laid over the card, not in the card —
+ * tint. The line's fade ends in the fill laid over the surface under the row
+ * (the screen, since the session's page lost its card), not in that surface —
  * the skipped row's red used to end in a dark band.
  */
 const SKIPPED_TINT: Tint = { token: '--red-500', alpha: 0.1 };
@@ -36,8 +37,8 @@ const PENDING_TINT: Tint = { token: '--ink-850', alpha: 0.4 };
 
 /**
  * The row's text line: fills what the label and the control leave, scrolls
- * past it, and fades into whatever the row paints — the card's inset fill on a
- * logged row (`sunken`), a tint over the card on a skipped or pending one.
+ * past it, and fades into whatever the row paints — the inset fill on a
+ * logged row (`sunken`), a tint over the screen on a skipped or pending one.
  */
 const RowLine = ({
   children,

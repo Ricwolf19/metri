@@ -70,7 +70,11 @@ jest.mock('../exercises.repo', () => ({
 }));
 jest.mock('../exercise-settings.repo', () => ({ upsertExerciseSetting: jest.fn() }));
 // The suggestion's history read; each test hands the card the history it needs.
-jest.mock('../strength.repo', () => ({ suggestionHistory: () => mockHistory.current }));
+// The finish card's record reads the exercise's rated sessions: none here.
+jest.mock('../strength.repo', () => ({
+  suggestionHistory: () => mockHistory.current,
+  ratedSessionsOf: () => [],
+}));
 jest.mock('./SessionNotes', () => ({ SessionNotes: () => null }));
 jest.mock('./LastTraining', () => ({ LastTraining: () => null }));
 
@@ -163,6 +167,8 @@ const element = (props: Partial<Props> = {}) => (
     requestEffort={async () => null}
     onSkipped={jest.fn()}
     onLogged={jest.fn()}
+    next={null}
+    onNext={jest.fn()}
     {...props}
   />
 );
@@ -296,7 +302,8 @@ describe('ExerciseCard', () => {
       settings.setWeightStep(5);
       await card({ sets: [set('s1', 1, 20), set('s2', 2, 22.5), set('s3', 3, 22.5)] });
       expect(bar()).toBeNull();
-      await fireEvent.press(screen.getByRole('button', { name: 'Extra set' }));
+      // The finish card's "Add a set" opens the extra row.
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a set' }));
       expect(bar()).toBeTruthy();
     });
   });
@@ -418,11 +425,96 @@ describe('ExerciseCard', () => {
       await card({
         planned: { ...PLANNED, setGroups: [{ sets: 4, reps: 8 }], skippedSets: [3] },
         sets: [set('s1', 1, 20), set('s2', 2, 22.5), set('s3', 3, 22.5)],
+        next: { name: 'Next press' },
       });
-      expect(disabled(screen.getByRole('button', { name: 'Extra set' }))).toBe(false);
+      // The plan is settled: the finish card holds the extra set's way in.
+      expect(disabled(screen.getByRole('button', { name: 'Add a set' }))).toBe(false);
       await correctSet1();
-      expect(disabled(screen.getByRole('button', { name: 'Extra set' }))).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Add a set' }))).toBe(true);
+      expect(disabled(screen.getByRole('button', { name: 'Next exercise: Next press' }))).toBe(
+        true,
+      );
       expect(disabled(screen.getByRole('button', { name: 'Restore set 4' }))).toBe(true);
+    });
+  });
+
+  // Owner's call, 2026-12-03: the chip strip names the exercise; the page
+  // repeats it for a screen reader only.
+  describe('its name', () => {
+    it('is no title on the page, only a header a screen reader lands on', async () => {
+      await card();
+      const named = screen.getAllByText('Test press');
+      expect(named).toHaveLength(1);
+      expect(screen.getByRole('header', { name: 'Test press' })).toBe(named[0]);
+      expect(String(named[0].props.className)).toContain('text-transparent');
+    });
+  });
+
+  // Owner's call, 2026-12-03: the session no longer pages on after an
+  // exercise's last set; its finish card closes the page.
+  describe('the finish card', () => {
+    const ALL_THREE = [set('s1', 1, 20), set('s2', 2, 22.5), set('s3', 3, 22.5)];
+
+    it('closes the page once the plan is settled, in place of the extra set', async () => {
+      const onDoneShown = jest.fn();
+      await card({ sets: ALL_THREE, next: { name: 'Next press' }, onDoneShown });
+      // Opened on an exercise already done: drawn still, the scroll left alone.
+      await fireEvent(screen.getByTestId('exercise-done'), 'layout', {});
+      expect(onDoneShown).not.toHaveBeenCalled();
+      expect(screen.getByRole('header', { name: 'Exercise complete' })).toBeTruthy();
+      expect(screen.getByLabelText('Sets: 3/3')).toBeTruthy();
+      expect(screen.getByLabelText('Best set: 2 × 22.5 kg × 8')).toBeTruthy();
+      expect(screen.getByText('Up next: Next press')).toBeTruthy();
+      expect(screen.queryByRole('button', { name: 'Extra set' })).toBeNull();
+    });
+
+    it('is not there while sets are open', async () => {
+      await card({ next: { name: 'Next press' } });
+      expect(screen.queryByText('Exercise complete')).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Next exercise/ })).toBeNull();
+    });
+
+    it('goes on to the next exercise from its arrow', async () => {
+      const onNext = jest.fn();
+      await card({ sets: ALL_THREE, next: { name: 'Next press' }, onNext });
+      await fireEvent.press(screen.getByRole('button', { name: 'Next exercise: Next press' }));
+      expect(onNext).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers no arrow when nothing else is open', async () => {
+      await card({ sets: ALL_THREE, next: null });
+      expect(screen.queryByRole('button', { name: /^Next exercise/ })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Add a set' })).toBeTruthy();
+    });
+
+    it('gives way to an extra row, and comes back once it is dropped', async () => {
+      await card({ sets: ALL_THREE });
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a set' }));
+      expect(screen.queryByText('Exercise complete')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Extra set' })).toBeTruthy();
+      await fireEvent.press(screen.getByRole('button', { name: 'Remove this set' }));
+      expect(screen.getByText('Exercise complete')).toBeTruthy();
+    });
+
+    it('lands as the last planned set is logged, said with the set', async () => {
+      const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+      const onLogged = jest.fn();
+      const view = await card({ onLogged, next: { name: 'Next press' } });
+      await fireEvent.press(screen.getByRole('button', { name: 'Add set' }));
+      expect(onLogged).toHaveBeenCalledWith(expect.objectContaining({ doneCount: 3, stay: false }));
+      expect(announce).toHaveBeenLastCalledWith(
+        expect.stringMatching(/ Exercise complete: Test press, 3 of 3 sets\.$/),
+      );
+      // The live query catches up: the page stays and its finish card lands,
+      // asking once to be scrolled into view.
+      const onDoneShown = jest.fn();
+      await view.rerender(
+        element({ onLogged, next: { name: 'Next press' }, sets: [...ALL_THREE], onDoneShown }),
+      );
+      expect(screen.getByText('Exercise complete')).toBeTruthy();
+      await fireEvent(screen.getByTestId('exercise-done'), 'layout', {});
+      expect(onDoneShown).toHaveBeenCalledTimes(1);
+      announce.mockRestore();
     });
   });
 

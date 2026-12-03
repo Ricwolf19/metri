@@ -150,7 +150,8 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   lifter reopens in place from the pencil at its row's end (`updateSet`: same ordinal, no rest,
   no advance; the draft lives under `editDraftKey`). An open correction is the ONLY thing on its
   exercise that takes input until Save or Cancel (`correcting` in `ExerciseCard`): the live row,
-  the other pencils, a skipped set's restore, Extra set, skip and swap stay in view, dimmed and
+  the other pencils, a skipped set's restore, Extra set, the finish card's "Add a set" and
+  "Next exercise", skip and swap stay in view, dimmed and
   disabled, while the docked bar (± and the effort pick, uncaptioned: the row in the card names
   its set) and the load sheet drive the correction — owner's
   report: interaction on every set at once was confusing, the live row's load picker opened the
@@ -461,14 +462,25 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   (`exerciseShortName`: `EXERCISE_SHORT_NAMES`, both languages, under `SHORT_NAME_MAX`; a custom
   exercise gets `abbreviateName`); a tap on another chip only focuses it (the screen pages there) and
   keeps the short name; a tap on the chip already in view spells it out in full and the next
-  shortens it again; focus moving on (a tap, or the paging after a logged set) shortens it, derived
-  in render from `focused`, never an effect; screen readers always hear the full name. The page is tracked by slot id, not index. An exercise left half done is settled first: a set on another one asks to go back or mark its open sets missed (`pendingElsewhere`). A first set on an exercise while an EARLIER one has not begun asks to move it up to be next (`chronologyMove`): the session records the order it was trained in. Paging on happens only after the planned sets of a planned exercise; an extra set (effort required unless the mode is `free`, its row spent on logging) or an exercise added today stays on the page. A set whose prescription measures effort and has none yet opens the effort sheet — in the session's mode — from the check, and the pick logs it (`readWithEffort`; never in `free`, where `effortRequired` is false) — the check used to refuse with a toast. A small pencil marks an
-  exercise with a personal note; the card's header pencil (with a "+" until there is a note)
-  opens the editor. The phantom "+ Add" chip after the exercises in play adds any library
-  exercise not already in the session (`addSessionExercise`) with ONE set, more through "Extra set": today only (a snapshot slot with its own id and `PlannedSlot.added`, additive JSON) or kept in the split (`addSlot` first).
-  **Reorder is a hold on a chip**: the lifted chip (dashed outline, grip) moves
-  one place per arrow tap — `reorderSnapshot` at once — and a tap on the strip puts it down,
-  which asks once whether the order is today's or from now on (`reorderSplitFromNowOn`: the
+  shortens it again; focus moving on (a tap, or a finish card's "Next exercise") shortens it, derived
+  in render from `focused`, never an effect; screen readers always hear the full name. The page is tracked by slot id, not index. An exercise left half done is settled first: a set on another one asks to go back or mark its open sets missed (`pendingElsewhere`). A first set on an exercise while an EARLIER one has not begun asks to move it up to be next (`chronologyMove`): the session records the order it was trained in. **Nothing pages on by itself** (owner's call, 2026-12-03: it used to leave an exercise the moment its last set was logged): once a plan is settled with a set logged (`isExerciseDone`, `exercise-done.ts` — a skip that settles it too; an exercise skipped outright, or with every set skipped, still moves on), the page closes on its finish card (`ExerciseDoneCard`): a check, the sets as a meter (done, skipped, extra), sets vs planned, the top set, the volume (reps on body weight), the change against "Last training" in neutral numbers (`comparableGain` for the estimate) and the record the summary will name (`sessionRecord` against `ratedSessionsOf`, read once the card shows). "Add a set" opens an extra row (the card gives way to it and comes back once it is logged or dropped) and "Next exercise", lime with its arrow, pages to `sessionNext` — named under the stats, absent when nothing else is open. The rest timer runs on in the dock meanwhile; the session's last set still finishes at once. It enters only when the plan settled in view (a rise, the check, the meter filling set by set — `entering` animations, timing only, `ReduceMotion.System`, so at rest it is drawn whole), scrolls itself into view, and the set's announcement says "Exercise complete" in the same breath; a page opened on an exercise already done draws it still. An extra set (effort required unless the mode is `free`, its row spent on logging) or an exercise added today stays on the page too. A set whose prescription measures effort and has none yet opens the effort sheet — in the session's mode — from the check, and the pick logs it (`readWithEffort`; never in `free`, where `effortRequired` is false) — the check used to refuse with a toast. A small pencil marks an
+  exercise with a personal note; the page's pencil (with a "+" until there is a note)
+  opens the editor. **The page is no card and has no title** (owner's call, 2026-12-03): it sits
+  straight in the screen's gutter (`SCREEN_GUTTER` bleeds), so the sets get the width the card's
+  border and padding took, and the chip strip is the one place the exercise is named — the page
+  keeps its name as a header for screen readers only. Its glyphs (note, swap, skip, the guide)
+  sit centred in one row under the still. The phantom "+ Add" chip after the exercises in play adds any library
+  exercise not already in the session (`addSessionExercise`) with ONE set, more through its finish card's "Add a set": today only (a snapshot slot with its own id and `PlannedSlot.added`, additive JSON) or kept in the split (`addSlot` first).
+  **Reorder is a drag on a chip** (owner's call, 2026-12-03: the hold → arrows → "tap to place"
+  flow read as guesswork about left and right, and its caption sat off). The strip is a
+  horizontal `ReorderableList`: a hold lifts a chip still in play (lime border), it follows the
+  finger, the others slide aside, a dashed phantom chip (`ReorderSlot`) holds the place it will
+  land, the strip scrolls itself near its ends, and the drop writes `reorderSnapshot` at once —
+  the strip shows the dropped order until the live query catches up (`shownOrder`,
+  `components/ui/reorder-math.ts`), and it never re-centres on the focused chip because of a
+  drop. Haptics: lift, each new place, drop (`reorder-haptics.ts`). A screen reader moves a chip
+  one place through its "Move earlier" / "Move later" actions, which say where it landed. Every
+  drop or move asks once whether the order is today's or from now on (`reorderSplitFromNowOn`: the
   enrolled day AND every split of the phase holding EXACTLY the same exercises — a full body
   A/B/C repeats one list — paired by exercise + occurrence; partial overlaps keep theirs; the
   phase is `phaseRoutineIds`'s, so a reorder in Foundations' week-1 routine reaches weeks 2–4,

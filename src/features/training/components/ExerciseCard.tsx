@@ -12,16 +12,15 @@ import { Pressable, Text, View } from 'react-native';
 import { EditIcon, PlusIcon, SkipIcon, SwapIcon } from '@/components/icons';
 import {
   BadgeRow,
-  Card,
-  CARD_GUTTER,
   OnSurface,
   OptionSheet,
+  SCREEN_GUTTER,
   type SelectItem,
   TextLink,
   useDialog,
   useToast,
 } from '@/components/ui';
-import { CARD_TITLE, CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
+import { CONTROL_FONT_SCALE, META_TEXT } from '@/components/ui/typography';
 import type {
   EffortMode,
   Equipment,
@@ -42,6 +41,7 @@ import { useTheme } from '@/theme/theme-context';
 
 import { dumbbellRack } from '../dumbbell-rack';
 import { effortRequired, isNoEffort } from '../effort-mode';
+import { exerciseDone, isExerciseDone } from '../exercise-done';
 import { upsertExerciseSetting } from '../exercise-settings.repo';
 import { visualIdFor } from '../exercise-visuals';
 import { exercisesQuery, getExercise } from '../exercises.repo';
@@ -91,6 +91,8 @@ import {
 } from '../session.repo';
 import { bumpValue, nextSetPrefill, weightText } from '../set-prefill';
 import { expandRows, setRows } from '../set-rows';
+import { isLoadless } from '../strength';
+import { ratedSessionsOf } from '../strength.repo';
 import { useSetSuggestion } from '../useSetSuggestion';
 import { similarExercises, swapOptions } from '../variants';
 import type { PreviousWeek } from '../week-objective';
@@ -112,6 +114,7 @@ import {
 } from '../workout-drafts';
 import { ActiveSetRow } from './ActiveSetRow';
 import { ExerciseDocButton } from './ExerciseDocButton';
+import { ExerciseDoneCard } from './ExerciseDoneCard';
 import { ExerciseFrames } from './ExerciseFrames';
 import { LastTraining } from './LastTraining';
 import { LoadPreviewSheet, type PreviewSet } from './LoadPreviewSheet';
@@ -127,7 +130,7 @@ import { WeightCalculatorSheet } from './WeightCalculatorSheet';
 /** How long the "change it on the exercise page" hint stays after a load kind is chosen. */
 const LOAD_HINT_MS = 12_000;
 
-/** A glyph button in the card header (note, swap, skip): a real 40 dp box, no slop. */
+/** A glyph button in the page's action row (note, swap, skip): a real 40 dp box, no slop. */
 const HEADER_BTN = 'h-10 w-10 items-center justify-center rounded-full active:bg-ink-700';
 
 /** What the lifter reports after a set; `rir: null` = deliberately skipped. */
@@ -205,14 +208,26 @@ type CardProps = {
   controlsRef: Ref<RowControls>;
   /** What that bar shows of the focused row; null while there is none to drive. */
   onFocusRow: (row: FocusedRow | null) => void;
+  /**
+   * Where the session heads once this exercise is done (`sessionNext`), for
+   * its finish card's "Next exercise"; null when no other exercise is open.
+   */
+  next: { name: string } | null;
+  /** The finish card's "Next exercise": the screen pages there. */
+  onNext: () => void;
+  /** The finish card landed as the plan was settled: the screen scrolls it into view. */
+  onDoneShown?: () => void;
 };
 
 /**
  * One exercise's page in the live session: its sets (logged, skipped, the live
- * row and a correction), swap and skip, and the load sheets. The ± and effort
- * controls are the screen's docked bar, driving the row this card focuses
- * (`controlsRef`, `onFocusRow`). The workout screen mounts one at a time,
- * keyed by slot, so the card in view is the only one driving the bar.
+ * row and a correction), swap and skip, the load sheets and, once its plan is
+ * settled, its finish card (`ExerciseDoneCard`). The ± and effort controls are
+ * the screen's docked bar, driving the row this card focuses (`controlsRef`,
+ * `onFocusRow`). The workout screen mounts one at a time, keyed by slot, so
+ * the card in view is the only one driving the bar. It sits straight on the
+ * screen (owner's call, 2026-12-03): no card around the page, so the sets get
+ * the width, and no title — the chip strip names the exercise above it.
  */
 export const ExerciseCard = ({
   workoutLogId,
@@ -238,6 +253,9 @@ export const ExerciseCard = ({
   onLogged,
   controlsRef,
   onFocusRow,
+  next,
+  onNext,
+  onDoneShown,
 }: CardProps) => {
   const t = useT();
   const { locale } = useI18n();
@@ -298,6 +316,20 @@ export const ExerciseCard = ({
   const skippedSet = new Set(planned.skippedSets ?? []);
   const resolvedCount = doneCount + skippedSet.size;
   const planDone = resolvedCount >= rows.length;
+  // The plan settled with something logged: the page closes on its finish card
+  // instead of paging on (owner's call, 2026-12-03). An extra row open hides it
+  // until that set is logged or dropped.
+  const done = isExerciseDone({
+    planned: rows.length,
+    logged: doneCount,
+    skipped: skippedSet.size,
+    skippedWhole: !!planned.skipped,
+  });
+  const showDone = done && extraRows === 0;
+  // It celebrates when a set logged (or skipped) while this page was in view
+  // settled the plan; a page opened on an exercise already done draws it at rest.
+  const [settledAtMount] = useState(resolvedCount);
+  const celebrate = resolvedCount > settledAtMount;
   /**
    * A planned row says whether it measures effort; a set beyond the plan always
    * does — unless the program logs effort freely (`effortRequired`).
@@ -308,6 +340,32 @@ export const ExerciseCard = ({
   const badges = sessionBadges(planned.badges);
 
   const previousSets = previous?.sets ?? [];
+
+  // The finish card's numbers: today's sets against the plan and "Last
+  // training", and the record against the exercise's history — read once the
+  // card shows, never per keystroke.
+  const loadless = isLoadless(facts?.equipment);
+  const startedMs = sessionStartedAt.getTime();
+  const history = useMemo(
+    () =>
+      showDone
+        ? ratedSessionsOf(userId, planned.exerciseId, {
+            before: { id: workoutLogId, startedAt: new Date(startedMs) },
+          })
+        : [],
+    [showDone, userId, planned.exerciseId, workoutLogId, startedMs],
+  );
+  const doneStats = showDone
+    ? exerciseDone({
+        sets: working,
+        planned: rows.length,
+        skipped: skippedSet,
+        previous: previousSets,
+        history,
+        loadless,
+        session: { logId: workoutLogId, startedAt: startedMs },
+      })
+    : null;
   // What the weight field holds: per side on a plate-loaded exercise (bar, or a
   // machine the lifter marked as plates), one dumbbell, else the total. The
   // draft's `weight` is always the total; `side` is presentation on top of it.
@@ -630,18 +688,39 @@ export const ExerciseCard = ({
       haptic('confirm');
       clearDraft(workoutLogId, key);
       // The row turns into a logged one and the rest starts: say so, or a
-      // screen reader user hears nothing at all.
+      // screen reader user hears nothing at all. The set that settles the plan
+      // says the exercise is complete in the same breath: its finish card
+      // lands under it, and a second announcement would cut the first off.
+      const completes =
+        !extra &&
+        isExerciseDone({
+          planned: rows.length,
+          logged: doneCount + 1,
+          skipped: skippedSet.size,
+          skippedWhole: !!planned.skipped,
+        });
       announce(
-        setLoggedAnnouncement(
-          {
-            n: index + 1,
-            weight: weightText(read.weightKg, unit, nf.style),
-            unit,
-            reps: read.reps,
-            twoDumbbells: isPair(read.load),
-          },
-          t,
-        ),
+        [
+          setLoggedAnnouncement(
+            {
+              n: index + 1,
+              weight: weightText(read.weightKg, unit, nf.style),
+              unit,
+              reps: read.reps,
+              twoDumbbells: isPair(read.load),
+            },
+            t,
+          ),
+          completes
+            ? t('exerciseDone.announce', {
+                name: planned.name,
+                done: doneCount + 1,
+                total: rows.length,
+              })
+            : null,
+        ]
+          .filter(Boolean)
+          .join(' '),
       );
       // The extra row is spent, or another would open by itself.
       if (extra) setExtraRows(extraRows - 1);
@@ -919,69 +998,65 @@ export const ExerciseCard = ({
   const visualId = visualIdFor({ id: planned.exerciseId, name: planned.name });
 
   return (
-    <Card className="mb-3">
+    // Straight on the screen, inside its gutter: the card that framed the page
+    // only took width from the sets (owner's call, 2026-12-03).
+    <View className="mb-3">
+      {/* The chip strip names the exercise on screen, so the page repeats it for
+          a screen reader only: a header it lands on first, drawn as nothing. */}
+      <Text
+        accessibilityRole="header"
+        className="absolute left-0 top-0 h-px w-px overflow-hidden text-transparent"
+      >
+        {planned.name}
+      </Text>
       {/* The movement first, as a still: what to do reads faster than its name. */}
       {visualId ? (
         <View className="mb-3">
           <ExerciseFrames visualId={visualId} accessibilityLabel={planned.name} autoplay={false} />
         </View>
       ) : null}
-      <View className="flex-row items-start">
+      {/* The exercise's actions, centred under it. Each glyph owns a real 40 dp
+          box with no slop; the doc button keeps its own 8 dp slop, which the
+          gap holds clear of its neighbour's box. */}
+      <View className="flex-row items-center justify-center gap-3">
+        {/* The lifter's note, one tap away: a pencil, with a "+" until there is one. */}
         <Pressable
-          onPress={() =>
-            router.push({ pathname: '/training/exercise/[id]', params: { id: planned.exerciseId } })
-          }
+          onPress={() => setNoteOpen((open) => !open)}
           accessibilityRole="button"
-          className="flex-1 pr-2"
+          accessibilityLabel={t(hasNote ? 'exNote.edit' : 'exNote.add')}
+          className={HEADER_BTN}
         >
-          <Text className={CARD_TITLE}>{planned.name}</Text>
+          <EditIcon color={hasNote ? info : muted} size={16} />
+          {!hasNote ? (
+            <View className="absolute right-1.5 top-1.5 h-3 w-3 items-center justify-center rounded-full bg-ink-700">
+              <PlusIcon color={brand} size={9} strokeWidth={3} />
+            </View>
+          ) : null}
         </Pressable>
-        {/* Each glyph owns a real 40 dp box, side by side with no slop: at the
-            old 36 dp pitch their slops overlapped and a tap could land on the
-            neighbour. The doc button keeps its own 8 dp slop, so it sits that
-            far from the skip box. */}
-        <View className="flex-row items-center">
-          {/* The lifter's note, one tap away: a pencil, with a "+" until there is one. */}
+        {/* The swap glyph opens the variants and same-muscle options. */}
+        {facts ? (
           <Pressable
-            onPress={() => setNoteOpen((open) => !open)}
+            onPress={openSwap}
+            disabled={correcting}
             accessibilityRole="button"
-            accessibilityLabel={t(hasNote ? 'exNote.edit' : 'exNote.add')}
-            className={HEADER_BTN}
+            accessibilityLabel={t('training.alternatives')}
+            className={[HEADER_BTN, correcting ? 'opacity-40' : ''].join(' ')}
           >
-            <EditIcon color={hasNote ? info : muted} size={16} />
-            {!hasNote ? (
-              <View className="absolute right-1.5 top-1.5 h-3 w-3 items-center justify-center rounded-full bg-ink-700">
-                <PlusIcon color={brand} size={9} strokeWidth={3} />
-              </View>
-            ) : null}
+            <SwapIcon color={muted} size={17} />
           </Pressable>
-          {/* The swap glyph opens the variants and same-muscle options. */}
-          {facts ? (
-            <Pressable
-              onPress={openSwap}
-              disabled={correcting}
-              accessibilityRole="button"
-              accessibilityLabel={t('training.alternatives')}
-              className={[HEADER_BTN, correcting ? 'opacity-40' : ''].join(' ')}
-            >
-              <SwapIcon color={muted} size={17} />
-            </Pressable>
-          ) : null}
-          {!planned.skipped ? (
-            <Pressable
-              onPress={skipExercise}
-              disabled={correcting}
-              accessibilityRole="button"
-              accessibilityLabel={t('training.skipExercise')}
-              className={[HEADER_BTN, correcting ? 'opacity-40' : ''].join(' ')}
-            >
-              <SkipIcon color={muted} size={17} />
-            </Pressable>
-          ) : null}
-          <View className="ml-2">
-            <ExerciseDocButton exerciseId={planned.exerciseId} size={17} />
-          </View>
-        </View>
+        ) : null}
+        {!planned.skipped ? (
+          <Pressable
+            onPress={skipExercise}
+            disabled={correcting}
+            accessibilityRole="button"
+            accessibilityLabel={t('training.skipExercise')}
+            className={[HEADER_BTN, correcting ? 'opacity-40' : ''].join(' ')}
+          >
+            <SkipIcon color={muted} size={17} />
+          </Pressable>
+        ) : null}
+        <ExerciseDocButton exerciseId={planned.exerciseId} size={17} />
       </View>
       {swap ? (
         <SwapSheet
@@ -1018,7 +1093,7 @@ export const ExerciseCard = ({
           <BadgeRow
             mono
             tone="brand"
-            bleed={CARD_GUTTER}
+            bleed={SCREEN_GUTTER}
             items={[
               ...badges.map((b, i) => {
                 // A pause is technique, not a tag: it reads in full and in `info`
@@ -1065,7 +1140,8 @@ export const ExerciseCard = ({
           are different rows (per side vs total) and different pictures. */}
       {needsMachineKind ? (
         <View className="mt-3 rounded-field border border-ink-700 bg-ink-850 px-3 py-2.5">
-          {/* The box paints the card's inset fill: the chooser's strip fades into it. */}
+          {/* The one box left on the page: a question asked once, before the sets.
+              It paints the inset fill, so the chooser's strip fades into it. */}
           <OnSurface surface="sunken">
             <MachineLoadChooser value={null} onChange={chooseMachineKind} />
           </OnSurface>
@@ -1166,9 +1242,25 @@ export const ExerciseCard = ({
         })}
       </View>
 
+      {doneStats ? (
+        // The finish: what the sets added up to, then "Add a set" (the extra
+        // set's own way in while it shows) and "Next exercise".
+        <ExerciseDoneCard
+          stats={doneStats}
+          unit={unit}
+          next={next}
+          onNext={onNext}
+          onAddSet={() => {
+            if (!correcting) setExtraRows(extraRows + 1);
+          }}
+          celebrate={celebrate}
+          onShown={onDoneShown}
+          locked={correcting}
+        />
+      ) : null}
       <View className="mt-2 flex-row items-center justify-center gap-4">
         {/* Extra sets only unlock once the plan is done — sets have an order. */}
-        {planDone ? (
+        {planDone && !showDone ? (
           <Pressable
             onPress={() => {
               if (!correcting) setExtraRows(extraRows + 1);
@@ -1225,6 +1317,6 @@ export const ExerciseCard = ({
           }
         }}
       />
-    </Card>
+    </View>
   );
 };

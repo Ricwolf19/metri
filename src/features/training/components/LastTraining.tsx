@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { FlameIcon } from '@/components/icons';
-import { CARD_GUTTER, ScrollRow } from '@/components/ui';
+import { SCREEN_GUTTER, ScrollRow } from '@/components/ui';
 import { META_TEXT } from '@/components/ui/typography';
 import type { EffortMode, SetLog } from '@/db/schema';
 import { useT } from '@/i18n';
@@ -59,8 +59,8 @@ export const LastTraining = ({
     <View className="mt-2">
       <Text className={META_TEXT}>{caption.filter(Boolean).join(' · ')}</Text>
       <View className="mt-1">
-        {/* It sits straight on the session's exercise Card: through its p-5. */}
-        <ScrollRow className="gap-1.5" bleed={CARD_GUTTER}>
+        {/* The session's exercise page sits straight on the screen: through its px-5. */}
+        <ScrollRow className="gap-1.5" bleed={SCREEN_GUTTER}>
           {previous.sets.map((s, i) => {
             const twoDumbbells = isPair(s.load);
             const effort = effortMark(s, t, effortMode);
@@ -85,7 +85,7 @@ export const LastTraining = ({
                   effortMode,
                 )}
                 accessibilityHint={onSetPress ? t('training.tapToSeeLoad') : undefined}
-                className="min-h-11 shrink-0 flex-row items-center rounded-field bg-ink-850 px-2.5 active:bg-ink-750"
+                className="min-h-11 shrink-0 flex-row items-center rounded-field bg-ink-800 px-2.5 active:bg-ink-700"
               >
                 {twoDumbbells ? <Text className={META_TEXT}>2 × </Text> : null}
                 <WeightText kg={s.weightKg} unit={unit} tappable={!!onSetPress} />

@@ -2,7 +2,10 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Text, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
 
 import { CheckIcon, XIcon } from '@/components/icons';
 import { TopBar } from '@/components/TopBar';
@@ -48,6 +51,7 @@ import {
 } from '@/features/training/components/SessionChipStrip';
 import { effortModeFor } from '@/features/training/effort-mode';
 import { enrollmentQuery } from '@/features/training/enroll';
+import { isExerciseDone } from '@/features/training/exercise-done';
 import { notedExercisesQuery } from '@/features/training/exercise-notes.repo';
 import { exerciseSettingsQuery } from '@/features/training/exercise-settings.repo';
 import { exerciseFactsQuery } from '@/features/training/exercises.repo';
@@ -125,7 +129,11 @@ const ElapsedClock = ({ startedAt }: { startedAt: Date }) => {
  * The session's scroller. A sheet over the session owns the keyboard (the
  * weight sheet's fields, the add-exercise search): the sets behind must not
  * scroll for it, nor shift as it opens and closes. A leaf, so a keyboard
- * showing or hiding re-renders this alone, not the whole session.
+ * showing or hiding re-renders this alone, not the whole session. Its `ref`
+ * reaches the scroll view (a prop like any other): an exercise's finish card
+ * scrolls into view as it lands. Dragged with the keyboard up, the page is
+ * the lifter's: the keyboard's hide leaves it where they left it
+ * (`useKeyboardTakeover`), as a scroll `Screen` does.
  */
 const SessionScroll = ({
   onScrollBeginDrag,
@@ -211,6 +219,8 @@ const WorkoutSession = () => {
   // its buttons call (`SessionControlBar`); null while no row is open.
   const [focusRow, setFocusRow] = useState<FocusedRow | null>(null);
   const rowControls = useRef<RowControls>(null);
+  // The sets' scroller: a finish card landing under the last set scrolls into view.
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   // The docked unit sits under the scroll view; a focused field must clear it.
   const [dockHeight, setDockHeight] = useState(0);
   const blocking = useBlockingTask<'finishing' | 'discarding'>();
@@ -501,21 +511,22 @@ const WorkoutSession = () => {
   };
 
   /**
-   * After a set is settled (logged or skipped): page to the next exercise with
-   * sets left, or — with nothing left anywhere — finish, so the last check is
-   * the end. Reads the snapshot it is handed: the live query lags a skip by a
-   * tick.
+   * After a set is logged: with nothing left anywhere, finish, so the last
+   * check is the end. An exercise whose plan it settles keeps its page — its
+   * finish card (`ExerciseDoneCard`) offers the next one (owner's call,
+   * 2026-12-03: it used to page on by itself). Reads the snapshot it is
+   * handed: the live query lags a write by a tick.
    */
   const advanceAfter = (plannedNow: PlannedSlot[], slotId: string, doneInSlot: number) => {
     const upcoming = nextSetSummary(plannedNow, slotId, doneInSlot, doneFor);
     if (upcoming.kind === 'done') finishNow();
-    else if (upcoming.slotId !== slotId) setPageSlot(upcoming.slotId);
     return upcoming;
   };
 
   // A skip moves on from where the session stands, not from the exercise
   // skipped: skipping one further down the list while another is half done
-  // sends the lifter (and the notification) back to the half-done one.
+  // sends the lifter (and the notification) back to the half-done one. A skip
+  // that settles an exercise with sets logged stays, on its finish card.
   const onSkipped = (patched: PlannedSlot) => {
     const plannedNow = planned.map((p) => (p.slotId === patched.slotId ? patched : p));
     const upcoming = sessionNext(plannedNow, doneFor);
@@ -524,7 +535,13 @@ const WorkoutSession = () => {
       finishNow();
       return;
     }
-    if (upcoming.slotId !== patched.slotId) setPageSlot(upcoming.slotId);
+    const finished = isExerciseDone({
+      planned: plannedSetsOf(patched),
+      logged: doneFor(patched.exerciseId),
+      skipped: patched.skippedSets?.length ?? 0,
+      skippedWhole: !!patched.skipped,
+    });
+    if (!finished && upcoming.slotId !== patched.slotId) setPageSlot(upcoming.slotId);
     void showSession(sessionRecord(log, nextSetCopy(plannedNow, upcoming)));
   };
 
@@ -546,7 +563,7 @@ const WorkoutSession = () => {
   }) => {
     const startedAt = Date.now();
     // Read back, not from this render: the guard may have just marked another
-    // exercise missed or moved this one up, and paging must see that.
+    // exercise missed or moved this one up, and the next set must see that.
     const plannedNow = getWorkout(log.id)?.plannedSnapshot ?? planned;
     const upcoming = stay
       ? nextSetSummary(plannedNow, slotId, doneCount, doneFor)
@@ -612,6 +629,11 @@ const WorkoutSession = () => {
     ordered.findIndex((p) => p.slotId === focusedSlotId),
   );
   const current = ordered[idx] ?? null;
+  // Where the session heads once the exercise in view is done — the
+  // notification's next set (`sessionNext`) — for its finish card's "Next
+  // exercise". Nothing when it is that exercise itself or nothing is open.
+  const heading = sessionNext(planned, doneFor);
+  const nextUp = heading.kind !== 'done' && heading.slotId !== current?.slotId ? heading : null;
   /** A new order of the exercises in play; missed ones keep their snapshot places. */
   const writeActiveOrder = (activeIds: string[]) =>
     reorderSnapshot(
@@ -831,6 +853,7 @@ const WorkoutSession = () => {
        * Save) plus that unit: with only its own 24 dp, it landed behind the
        * timer and its buttons under the keyboard. */}
       <SessionScroll
+        ref={scrollRef}
         className="flex-1"
         contentContainerClassName="grow px-5 pb-2"
         bottomOffset={scrollBottomOffset}
@@ -921,6 +944,11 @@ const WorkoutSession = () => {
               onLogged={onLogged}
               controlsRef={rowControls}
               onFocusRow={setFocusRow}
+              next={nextUp ? { name: nextUp.exerciseName } : null}
+              onNext={() => {
+                if (nextUp) setPageSlot(nextUp.slotId);
+              }}
+              onDoneShown={() => scrollRef.current?.scrollToEnd({ animated: true })}
             />
           </>
         ) : null}
