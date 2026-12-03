@@ -155,7 +155,7 @@ export const es: Record<TranslationKey, string> = {
   'menu.notifications': 'Notificaciones',
   'sync.panelTitle': 'Estado de la sincronización',
   'sync.legendQuiet':
-    'Sin línea: todo está respaldado, o no tienes conexión y tus cambios están esperando. La fila Sincronización del menú dice cuál de los dos.',
+    'Sin línea: todo está respaldado, o no tienes conexión y tus cambios están esperando. La opción Cuenta y sincronización del menú dice cuál de los dos.',
   'sync.legendSyncing': 'Una línea azul que recorre las pestañas: sincronizando ahora',
   'sync.legendError': 'Una línea roja sobre las pestañas: falló la última sincronización',
   'sync.recent': 'Actividad reciente',
@@ -165,7 +165,7 @@ export const es: Record<TranslationKey, string> = {
   'faq.title': 'Respuestas rápidas',
   'faq.syncTitle': 'La línea sobre las pestañas',
   'faq.syncBody':
-    'Con Premium, una línea en el borde superior de la barra de pestañas muestra la sincronización en la nube cuando vale la pena verla: mientras sincroniza o si falló. La fila Sincronización del menú (el engrane) dice cómo va, con los detalles.',
+    'Con Premium, una línea en el borde superior de la barra de pestañas muestra la sincronización en la nube cuando vale la pena verla: mientras sincroniza o si falló. La opción Cuenta y sincronización del menú (el engrane) dice cómo va, con los detalles.',
   'faq.plansTitle': 'Planes',
   'faq.planFreeQ': '¿Qué incluye el plan gratuito?',
   'faq.planFreeA':
@@ -1011,6 +1011,7 @@ export const es: Record<TranslationKey, string> = {
   'menu.legal': 'Términos y privacidad',
   'menu.sync': 'Sincronización',
   'menu.search': 'Buscar',
+  'menu.account': 'Cuenta y sincronización',
   'home.widgetPromoTitle': 'Prueba el widget de pantalla de inicio',
   'home.widgetPromoBody': 'Tu racha y tu próxima sesión, en tu pantalla de inicio.',
   'home.widgetPromoAdd': 'Agregar el widget',
@@ -1758,14 +1759,14 @@ export const es: Record<TranslationKey, string> = {
 
   // --- Sync (premium) ---
   'sync.autoHint':
-    'Tu entrenamiento se sincroniza automáticamente. Una línea sobre las pestañas aparece mientras sincroniza, y la fila Sincronización del menú dice cómo va.',
+    'Tu entrenamiento se sincroniza automáticamente. Una línea sobre las pestañas aparece mientras sincroniza, y la opción Cuenta y sincronización del menú dice cómo va.',
   // Mientras la sincronización está en pausa por mantenimiento (features/sync/paused.ts).
   'sync.pausedNote':
     'Por ahora, la sincronización en la nube está en pausa por mantenimiento. Lo que registras se queda en este teléfono y puedes exportarlo cuando quieras.',
   'sync.pausedBody':
     'La sincronización en la nube está en pausa por mantenimiento, así que por ahora no se envía ni se recibe nada. No es un error de tu lado y tu plan Premium sigue igual. Todo lo que registras se queda en este teléfono y puedes exportarlo cuando quieras desde tu plan.',
   'sync.pausedLine':
-    'La sincronización en la nube está en pausa por mantenimiento, así que por ahora no aparece ninguna línea sobre las pestañas y la fila Sincronización del menú dice que está en pausa. No hay ningún problema: todo lo que registras se queda en este teléfono.',
+    'La sincronización en la nube está en pausa por mantenimiento, así que por ahora no aparece ninguna línea sobre las pestañas y la opción Cuenta y sincronización del menú dice que está en pausa. No hay ningún problema: todo lo que registras se queda en este teléfono.',
   'beta.installNotePaused':
     'Tu cuenta no se ve afectada. La sincronización en la nube está en pausa por mantenimiento, así que por ahora nada regresa desde la nube: tus datos de entrenamiento, fotos de progreso y recordatorios viven solo en este dispositivo.',
 

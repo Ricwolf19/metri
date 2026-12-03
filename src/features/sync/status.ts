@@ -1,6 +1,6 @@
 /**
  * Observable sync status, for the line over the tab bar (`SyncLine`) and the
- * menu's Sync row.
+ * words under the menu's Account & sync entry and its sheet's Sync row.
  *
  * The engine is a bare async function with no state, so this is the one place
  * that knows whether a cycle is running, when the last one succeeded, and
@@ -8,7 +8,7 @@
  * rather than a context: the engine has to publish from outside React.
  */
 export type SyncState =
-  /** Not premium, or signed out — no line, and the Sync row reads "off". */
+  /** Not premium, or signed out — no line, and Account & sync reads "off". */
   | 'off'
   /** No connectivity. Local writes keep queueing. */
   | 'offline'

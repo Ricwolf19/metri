@@ -3,7 +3,8 @@ import { storage } from '@/lib/storage';
 /**
  * Rolling sync activity log (last 50 entries, MMKV). This is the beta-support
  * surface: the tab bar's line says *that* something failed, the panel behind the
- * menu's Sync row shows *what* — a tester can screenshot it instead of plugging into logcat.
+ * Sync row of the menu's Account & sync sheet shows *what* — a tester can
+ * screenshot it instead of plugging into logcat.
  * Single writer: `useAutoSync` (the only place cycles run).
  */
 

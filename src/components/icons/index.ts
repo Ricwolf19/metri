@@ -219,7 +219,7 @@ export const MoonIcon = sized(HalfMoon, 'MoonIcon');
 export const CookieIcon = sized(Cookie, 'CookieIcon');
 /** Plant-only: the meal ideas' vegan filter. */
 export const LeafIcon = sized(Leaf, 'LeafIcon');
-/** Cloud sync: the menu's Sync row, which opens its panel. */
+/** Cloud sync: the menu's Account & sync entry, and its sheet's Sync row that opens the panel. */
 export const CloudSyncIcon = sized(CloudSync, 'CloudSyncIcon');
 /** A meal described in words: the add sheet's "Describe your meal" tile. */
 export const ChatIcon = sized(ChatLines, 'ChatIcon');

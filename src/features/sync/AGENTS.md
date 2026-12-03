@@ -10,8 +10,8 @@ table follows. This file holds the engine's.
 > essentials, done properly, close to the Play Store launch). The switch is `SYNC_PAUSED` in
 > `features/sync/paused.ts`, and it is the only one: `useAutoSync` starts no cycle and adds no
 > listener, `syncNow` throws `SyncPausedError` before it reads the session (no push, no pull,
-> whoever calls it), and the state reads `paused` — no line over the tabs, and the menu's Sync row
-> says "Paused for maintenance", never an error. Every
+> whoever calls it), and the state reads `paused` — no line over the tabs, and the menu's
+> Account & sync entry (and its sheet's Sync row) says "Paused for maintenance", never an error. Every
 > surface that offers sync keeps the plan and says it is paused for maintenance (`SyncPausedNote`:
 > the plan's Premium card, the sync panel, the Premium intro, the profile, the quick answers,
 > the beta install note), and the legal paragraph follows the flag. Premium is still a plan
@@ -44,7 +44,8 @@ Read `src/features/sync/` (and the web repo's `docs/sync.md`) before touching it
   any (web-first, `lib/sync/contract.ts`). Until then a recipe's own food, a `custom_foods` row,
   syncs as a plain own food without its recipe.
 - Failures are silent by design — the line over the tab bar (`SyncLine`, red after a failure)
-  is the only user-facing signal, and the menu's Sync row says it in words (root "Screens").
+  is the only user-facing signal, and the menu's Account & sync entry says it in words (root
+  "Screens").
 - **A new synced COLUMN needs no web change** — the mirror is opaque jsonb and the client
   intersects incoming keys against its live table (web `docs/sync.md`, "Schema drift"); only a
   new TABLE touches the web allow-list. `exercises.unilateral`, `exercise_settings.load`,

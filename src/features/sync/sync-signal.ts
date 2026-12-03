@@ -7,15 +7,18 @@ import type { SyncState } from './status';
  * sweep while a cycle runs, a still red line after one failed, and nothing
  * otherwise — backed up, offline with changes queued, paused for maintenance or
  * off are calm states, and a line that never went away would be noise. The
- * state in words is the menu's Sync row (`SYNC_STATE_KEY`), so the line is never
- * the only way to tell.
+ * state in words is under the menu's Account & sync entry (`SYNC_STATE_KEY`),
+ * so the line is never the only way to tell.
  */
 export type SyncLineTone = 'sweep' | 'error';
 
 export const syncLineTone = (state: SyncState): SyncLineTone | null =>
   state === 'syncing' ? 'sweep' : state === 'error' ? 'error' : null;
 
-/** The state in words, under the menu's Sync row ("paused for maintenance"). */
+/**
+ * The state in words, under the menu's Account & sync entry and its sheet's
+ * Sync row ("paused for maintenance").
+ */
 export const SYNC_STATE_KEY: Record<SyncState, TranslationKey> = {
   off: 'sync.state.off',
   synced: 'sync.state.synced',

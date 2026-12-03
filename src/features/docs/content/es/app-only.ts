@@ -6,15 +6,15 @@ import type { DocSection, GlossaryTerm } from '../../types';
 const SYNC = SYNC_PAUSED
   ? {
       lineRow:
-        'La sincronización en la nube, con Premium. Está en pausa por mantenimiento, así que por ahora no aparece ninguna línea y la fila Sincronización del menú dice que está en pausa.',
+        'La sincronización en la nube, con Premium. Está en pausa por mantenimiento, así que por ahora no aparece ninguna línea y la opción Cuenta y sincronización del menú dice que está en pausa.',
       lineColours:
         'Que esté en pausa no es un error: todo lo que registras se queda en este teléfono y puedes exportarlo cuando quieras.',
     }
   : {
       lineRow:
-        'La sincronización en la nube, con Premium: solo aparece cuando vale la pena verla. La fila Sincronización del menú siempre dice cómo va.',
+        'La sincronización en la nube, con Premium: solo aparece cuando vale la pena verla. La opción Cuenta y sincronización del menú siempre dice cómo va.',
       lineColours:
-        'Una línea **azul** que recorre las pestañas es que está sincronizando ahora; una **roja** fija es que falló la última sincronización. Sin línea, todo está respaldado o no tienes conexión y tus cambios esperan. Toca Sincronización en el menú para ver los detalles y la actividad reciente.',
+        'Una línea **azul** que recorre las pestañas es que está sincronizando ahora; una **roja** fija es que falló la última sincronización. Sin línea, todo está respaldado o no tienes conexión y tus cambios esperan. Toca Cuenta y sincronización en el menú y luego Sincronización para ver los detalles y la actividad reciente.',
     };
 
 /**
@@ -50,9 +50,9 @@ vez que las conoces, no tienes que adivinar qué hace un toque.
 | --- | --- |
 | **Campana** | Tu buzón: avisos que tu teléfono calcula con lo que registras (días sin entrenar, un músculo con más de 20 series esta semana, calorías fuera de tu meta, los primeros pasos) y lo nuevo de la app. El número sobre ella cuenta lo que no has leído. |
 | **Libro** | En una pestaña: Guías y herramientas (las respuestas rápidas, Enviar comentarios, todas las guías y calculadoras). En cualquier otra pantalla: la guía de esa pantalla. |
-| **Engrane** | El menú: Buscar, Ajustes, Sincronización y cómo va, Notificaciones, Plan, el Programa beta (qué hay de nuevo en la versión beta), y Términos y privacidad. |
+| **Engrane** | El menú: Ajustes; Cuenta y sincronización (cómo va la sincronización, tu Plan, el Programa beta con lo nuevo de la versión beta y, si no tienes cuenta, crear una gratuita); Notificaciones; y Términos y privacidad. |
 | **Línea sobre las pestañas** | ${SYNC.lineRow} |
-| **Deslizar hacia abajo desde lo alto de una pestaña** | Buscar: acciones rápidas, pantallas, ejercicios, guías y calculadoras. Suelta cuando diga «Suelta para buscar», o elige Buscar en el menú. |
+| **Deslizar hacia abajo desde lo alto de una pestaña** | Buscar: acciones rápidas, pantallas, ejercicios, guías y calculadoras. Suelta cuando diga «Suelta para buscar». Con un lector de pantalla, Buscar es una acción del engrane. |
 
 ${SYNC.lineColours}
 

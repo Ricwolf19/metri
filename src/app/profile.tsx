@@ -231,8 +231,8 @@ const ProfileContent = () => {
       {update ? <UpdateCard update={update} className="mt-4" /> : null}
 
       {/* Sync is automatic with Premium — no button. The line over the tab bar
-          and the menu's Sync row are the status surface. While it is paused for maintenance
-          (`paused.ts`) the line says so instead. */}
+          and the menu's Account & sync entry are the status surface. While it is
+          paused for maintenance (`paused.ts`) the line says so instead. */}
       {isPremium ? (
         <Text className="mt-4 text-center text-xs text-ink-300">
           {t(SYNC_PAUSED ? 'sync.pausedNote' : 'sync.autoHint')}

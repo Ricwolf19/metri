@@ -158,7 +158,7 @@ export const en = {
   'menu.notifications': 'Notifications',
   'sync.panelTitle': 'Sync status',
   'sync.legendQuiet':
-    'No line: everything is backed up, or you are offline and your changes are waiting. The Sync row in the menu says which.',
+    'No line: everything is backed up, or you are offline and your changes are waiting. Account & sync, in the menu, says which.',
   'sync.legendSyncing': 'A blue line sweeping over the tabs: syncing right now',
   'sync.legendError': 'A red line over the tabs: the last sync failed',
   'sync.recent': 'Recent activity',
@@ -168,7 +168,7 @@ export const en = {
   'faq.title': 'Quick answers',
   'faq.syncTitle': 'The line over the tabs',
   'faq.syncBody':
-    'With Premium, a line along the top of the tab bar shows cloud sync when it is worth a look: while it syncs, or after it failed. The Sync row in the menu (the gear) says where it stands, with the details.',
+    'With Premium, a line along the top of the tab bar shows cloud sync when it is worth a look: while it syncs, or after it failed. Account & sync, in the menu (the gear), says where it stands, with the details.',
   'faq.plansTitle': 'Plans',
   'faq.planFreeQ': 'What does Free include?',
   'faq.planFreeA':
@@ -989,6 +989,7 @@ export const en = {
   'menu.legal': 'Terms & Privacy',
   'menu.sync': 'Sync',
   'menu.search': 'Search',
+  'menu.account': 'Account & sync',
   'home.widgetPromoTitle': 'Try the home screen widget',
   'home.widgetPromoBody': 'Your streak and next session, on your home screen.',
   'home.widgetPromoAdd': 'Add the widget',
@@ -1726,14 +1727,14 @@ export const en = {
 
   // --- Sync (premium) ---
   'sync.autoHint':
-    'Your training syncs automatically. A line over the tabs shows it working, and the Sync row in the menu says where it stands.',
+    'Your training syncs automatically. A line over the tabs shows it working, and Account & sync, in the menu, says where it stands.',
   // While sync is paused for maintenance (features/sync/paused.ts).
   'sync.pausedNote':
     'Cloud sync is paused for maintenance for now. What you log stays on this phone, and you can export it anytime.',
   'sync.pausedBody':
     'Cloud sync is paused for maintenance, so nothing is sent or received for now. Nothing is wrong on your side and your Premium plan is unchanged. Everything you log stays on this phone, and you can export it anytime from your plan.',
   'sync.pausedLine':
-    'Cloud sync is paused for maintenance, so for now no line shows over the tabs and the Sync row in the menu says it is paused. Nothing is wrong: everything you log stays on this phone.',
+    'Cloud sync is paused for maintenance, so for now no line shows over the tabs and Account & sync, in the menu, says it is paused. Nothing is wrong: everything you log stays on this phone.',
   'beta.installNotePaused':
     'Your account is unaffected. Cloud sync is paused for maintenance, so for now nothing comes back from the cloud: your training data, progress photos and reminders live only on this device.',
 

@@ -10,15 +10,15 @@ import type { DocSection, GlossaryTerm } from '../../types';
 const SYNC = SYNC_PAUSED
   ? {
       lineRow:
-        'Cloud sync, with Premium. Sync is paused for maintenance, so for now no line shows and the Sync row in the menu says it is paused.',
+        'Cloud sync, with Premium. Sync is paused for maintenance, so for now no line shows and Account & sync in the menu says it is paused.',
       lineColours:
         'Nothing is wrong while it is paused: everything you log stays on this phone, and you can export it anytime.',
     }
   : {
       lineRow:
-        'Cloud sync, with Premium: it shows only when it is worth a look. The Sync row in the menu always says where it stands.',
+        'Cloud sync, with Premium: it shows only when it is worth a look. Account & sync in the menu always says where it stands.',
       lineColours:
-        'A **blue** line sweeping over the tabs means syncing right now; a still **red** one means the last sync failed. No line means everything is backed up, or you are offline with your changes waiting. Tap Sync in the menu for the details and recent activity.',
+        'A **blue** line sweeping over the tabs means syncing right now; a still **red** one means the last sync failed. No line means everything is backed up, or you are offline with your changes waiting. Tap Account & sync in the menu, then Sync, for the details and recent activity.',
     };
 
 /**
@@ -57,9 +57,9 @@ know them, you never have to guess what a tap will do.
 | --- | --- |
 | **Bell** | Your inbox: notes worked out on your phone from what you log (a training gap, a muscle past 20 sets this week, calories off target, getting-started steps) and What's new in the app. A number on it counts what you have not read. |
 | **Book** | On a tab: Guides & tools (the quick answers, Send feedback, every guide and calculator). On any other screen: the guide for that screen. |
-| **Gear** | The menu: Search, Settings, Sync and where it stands, Notifications, Plan, the Beta program (what is new in the beta build), and Terms & Privacy. |
+| **Gear** | The menu: Settings; Account & sync (where sync stands, your Plan, the Beta program with what is new in the beta build, and creating a free account if you have none); Notifications; and Terms & Privacy. |
 | **Line over the tabs** | ${SYNC.lineRow} |
-| **Pull down at the top of a tab** | Search: quick actions, screens, exercises, guides and calculators. Let go once it says "Release to search", or pick Search in the menu. |
+| **Pull down at the top of a tab** | Search: quick actions, screens, exercises, guides and calculators. Let go once it says "Release to search". With a screen reader, Search is an action on the gear. |
 
 ${SYNC.lineColours}
 

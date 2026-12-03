@@ -14,14 +14,16 @@ jest.mock('expo-router', () => ({
   ...jest.requireActual<object>('expo-router'),
   useRouter: () => ({ push: mockPush, replace: jest.fn() }),
 }));
+let mockLocal = false;
 jest.mock('@/features/auth/auth-context', () => ({
-  useAuth: () => ({ tier: 'free', isLocalOnly: false, signOut: jest.fn() }),
+  useAuth: () => ({ tier: 'free', isLocalOnly: mockLocal, signOut: jest.fn() }),
 }));
-// The panel is a sheet of its own (tested there): here only whether the menu opens it.
-const mockPanel = jest.fn();
-jest.mock('@/features/sync/SyncPanel', () => ({
-  SyncPanel: ({ visible }: { visible: boolean }) => {
-    mockPanel(visible);
+// The sheet is its own (AccountSheet.test.tsx): here only whether the menu opens it.
+const mockAccount = jest.fn();
+jest.mock('./AccountSheet', () => ({
+  ...jest.requireActual<object>('./AccountSheet'),
+  AccountSheet: ({ visible }: { visible: boolean }) => {
+    mockAccount(visible);
     return null;
   },
 }));
@@ -68,6 +70,7 @@ describe('HeaderMenu', () => {
   beforeEach(() => {
     settings.setLocale('en');
     setSyncState('off');
+    mockLocal = false;
     jest.clearAllMocks();
   });
 
@@ -93,45 +96,53 @@ describe('HeaderMenu', () => {
     expect(modal?.props.navigationBarTranslucent).toBe(true);
   });
 
-  // Owner's call, 2026-12-02: the beta flask left the header row for the menu.
-  it('opens the beta program from the menu', async () => {
+  // Owner's call, 2026-12-03: Search left the menu, and sync, the plan, the beta
+  // program and "Create a free account" became one entry with a sheet of its own.
+  it('lists settings, account & sync, notifications, the terms and signing out', async () => {
     await open();
-    await fireEvent.press(screen.getByRole('menuitem', { name: /Beta program/ }));
-    expect(mockPush).toHaveBeenCalledWith('/beta');
+    const items = screen.getAllByRole('menuitem');
+    const expected = [/Settings/, /Account & sync/, /Notifications/, /Terms & Privacy/, /Sign out/];
+    expect(items).toHaveLength(expected.length);
+    expected.forEach((name, i) => expect(items[i]).toBe(screen.getByRole('menuitem', { name })));
+    for (const gone of [/Search/, /Beta program/, /^Plan/, /^Sync/, /Create a free account/]) {
+      expect(screen.queryByRole('menuitem', { name: gone })).toBeNull();
+    }
   });
 
-  // The sync avatar is gone: the menu's Sync row says the state in words (the
-  // tab bar's line is only the glance) and opens the panel the avatar did.
-  it('says where sync stands in words, and opens its panel', async () => {
+  it('keeps no account row for a lifter with no account: it lives in the sheet', async () => {
+    mockLocal = true;
+    await open();
+    expect(screen.getAllByRole('menuitem')).toHaveLength(4);
+    expect(screen.queryByRole('menuitem', { name: /Sign out|Create a free account/ })).toBeNull();
+  });
+
+  // The menu's entry is the sync state's only text equivalent (the tab bar's line
+  // is the glance): it says where sync stands in words, and opens the sheet.
+  it('says where sync stands in words, and opens its sheet once the dropdown is gone', async () => {
     await open();
     await act(() => setSyncState('paused'));
-    expect(screen.getByRole('menuitem', { name: /Sync.*Paused for maintenance/ })).toBeTruthy();
-    expect(mockPanel).toHaveBeenLastCalledWith(false);
-    await fireEvent.press(screen.getByRole('menuitem', { name: /Sync/ }));
-    // Jest runs as iOS, which presents one modal at a time: the panel waits for
+    const entry = screen.getByRole('menuitem', { name: /Account & sync.*Paused for maintenance/ });
+    expect(mockAccount).toHaveBeenLastCalledWith(false);
+    await fireEvent.press(entry);
+    // Jest runs as iOS, which presents one modal at a time: the sheet waits for
     // the dropdown's Modal to report it is gone.
-    expect(mockPanel).toHaveBeenLastCalledWith(false);
+    expect(mockAccount).toHaveBeenLastCalledWith(false);
     await act(() => dropdown()?.props.onDismiss());
-    expect(mockPanel).toHaveBeenLastCalledWith(true);
+    expect(mockAccount).toHaveBeenLastCalledWith(true);
   });
 
   it('says sync is off for a lifter it does not run for', async () => {
     await open();
-    expect(screen.getByRole('menuitem', { name: /Sync.*Off/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Account & sync.*Off/ })).toBeTruthy();
   });
 
-  // The spotlight's other way in: a screen reader cannot pull at the top of a
-  // tab, and a short tab never lets one start on Android.
-  it('opens the search first in the menu, once the dropdown is gone', async () => {
-    await open();
-    const first = screen.getAllByRole('menuitem')[0];
-    expect(first).toBe(screen.getByRole('menuitem', { name: /Search/ }));
-    await fireEvent.press(first);
-    expect(mockOpenSpotlight).not.toHaveBeenCalled();
-    await act(() => dropdown()?.props.onDismiss());
-    expect(mockOpenSpotlight).toHaveBeenCalledTimes(1);
-    // A later dismissal on its own opens nothing more.
-    await act(() => dropdown()?.props.onDismiss());
+  // The spotlight's way in for a screen reader, which cannot pull at the top of
+  // a tab: a Search action on the gear, now that the menu has no Search entry.
+  it('carries Search as an action of the gear', async () => {
+    await renderWithProviders(<HeaderMenu />);
+    const gear = screen.getByRole('button', { name: 'More options' });
+    expect(gear.props.accessibilityActions).toEqual([{ name: 'search', label: 'Search' }]);
+    await fireEvent(gear, 'accessibilityAction', { nativeEvent: { actionName: 'search' } });
     expect(mockOpenSpotlight).toHaveBeenCalledTimes(1);
   });
 });

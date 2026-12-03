@@ -80,7 +80,7 @@ const Sweep = () => {
  * cycle runs a sky segment sweeps along it; after a failure it stands still in
  * red; otherwise there is no line at all (`syncLineTone`). With reduce motion on
  * the sweep stands still too, as a muted sky line. Decoration only: hidden from
- * screen readers, since the menu's Sync row says the state in words.
+ * screen readers, since the menu's Account & sync entry says the state in words.
  */
 export const SyncLine = () => {
   const tone = syncLineTone(useSyncState());

@@ -23,9 +23,10 @@ const hhmm = (ts: number): string => {
 };
 
 /**
- * Bottom panel behind the menu's Sync row: what the tab bar's sync line means plus the last
- * sync movements/errors — the beta-support surface (a tester screenshots this
- * instead of plugging into logcat). Free users get the premium pitch instead.
+ * Bottom panel behind the Sync row of the menu's Account & sync sheet: what
+ * the tab bar's sync line means plus the last sync movements/errors — the
+ * beta-support surface (a tester screenshots this instead of plugging into
+ * logcat). Free users get the premium pitch instead.
  * While sync is paused for maintenance (`paused.ts`) Premium reads the pause in
  * words, with the way to the plan (where the export is), and the pitch says so too.
  */

@@ -30,7 +30,7 @@ const BACKOFF_MAX_MS = 5 * 60_000;
  * that last one matters because the common case is logging sets offline at the
  * gym and walking out into signal without ever backgrounding the app.
  *
- * Publishes to `status.ts` so the tab bar's sync line (and the menu's Sync row)
+ * Publishes to `status.ts` so the tab bar's sync line (and the menu's Account & sync entry)
  * can show what's happening; failures stay silent in the UI (no toast on a flaky
  * connection), the line is the only signal.
  *

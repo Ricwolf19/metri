@@ -235,13 +235,17 @@ delete site for a synced table calls `recordDeletion` right after the hard delet
   scrolls away with the content).
   The book opens `/explore` (`src/features/docs/AGENTS.md`). The sync avatar and the beta flask
   left the row for the menu (owner's call, 2026-12-02: they cost the title its room), which holds
-  Search (the spotlight), Settings (the profile), Sync — its state in words under it, opening the
-  sync panel — Notifications, Plan, the Beta program and Terms & Privacy. **Cloud sync's only
+  Settings (the profile), Account & sync — sync's state in words under it — Notifications, Terms &
+  Privacy and Sign out. Account & sync opens ONE sheet (`components/AccountSheet.tsx`): Sync (its
+  state, opening the sync panel), Plan (the tier), the Beta program and, for a local lifter,
+  "Create a free account" (owner's call, 2026-12-03: none was worth a row of its own). Search left
+  the menu the same day: the pull at the top of a tab opens it, and the gear carries a Search
+  accessibility action for a screen reader. **Cloud sync's only
   signal on screen is a line over the docked `TabBar`'s hairline** (`features/sync/SyncLine.tsx`,
   `syncLineTone`): a sky segment sweeping while a cycle runs, still red after a failure, NOTHING
   in every calm state (backed up, offline, paused, off) — useful, not annoying; with reduce
-  motion the sweep stands still. It is decoration (hidden from screen readers): the menu's Sync
-  row is the state in words, so it is never colour alone.
+  motion the sweep stands still. It is decoration (hidden from screen readers): the menu's
+  Account & sync entry is the state in words, so it is never colour alone.
   **Nested screens** pass `<TopBar showBack title subtitle? right? docId? />` as `Screen`'s `header`, which `TopBarFrame`
   holds FIXED in the layout above the content (never floating over it: the content starts under
   it after `TOP_BAR_GAP`, which scrolls away), and no `ScreenTitle`: the title takes up to two

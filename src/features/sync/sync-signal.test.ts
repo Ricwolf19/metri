@@ -21,7 +21,7 @@ describe('the sync line', () => {
     ]);
   });
 
-  // Never colour alone: the menu's Sync row says every state in words, off included.
+  // Never colour alone: Account & sync in the menu says every state in words, off included.
   it('names every state in words', () => {
     for (const s of STATES) expect(en[SYNC_STATE_KEY[s]]).toBeTruthy();
   });

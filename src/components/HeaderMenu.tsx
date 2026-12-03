@@ -1,28 +1,24 @@
 import { useRouter, type Href } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Modal, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  Text,
+  useWindowDimensions,
+  View,
+  type AccessibilityActionEvent,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scrim } from '@/components/ui';
 import { useAuth } from '@/features/auth/auth-context';
 import { useSpotlight } from '@/features/spotlight/context';
-import { SYNC_STATE_KEY } from '@/features/sync/sync-signal';
-import { SyncPanel } from '@/features/sync/SyncPanel';
-import { useSyncState } from '@/features/sync/useSyncState';
 import { useT, type TranslationKey } from '@/i18n';
-import { useTheme } from '@/theme/theme-context';
 import { PRESS_RIPPLE, tokenHex } from '@/theme/tokens';
 
-import {
-  BellIcon,
-  CloudSyncIcon,
-  FlaskIcon,
-  GearIcon,
-  LogOutIcon,
-  SearchIcon,
-  ShieldIcon,
-  StarIcon,
-} from './icons';
+import { AccountSheet, useSyncWords } from './AccountSheet';
+import { BellIcon, CloudSyncIcon, GearIcon, LogOutIcon, ShieldIcon } from './icons';
 import type { IconProps } from './icons';
 import { menuAnchor } from './menu-anchor';
 
@@ -35,9 +31,6 @@ type Entry = {
   onPress: () => void;
 };
 
-/** The sheets an entry opens over the screen, rather than a screen it pushes. */
-type MenuSheet = 'sync' | 'search';
-
 /** The gear and the entries' glyphs: ink-300, quiet. */
 const GLYPH = tokenHex('--ink-300');
 
@@ -47,32 +40,31 @@ const SIGN_OUT = tokenHex('--red-400');
 /** Every entry's press feedback on Android. */
 const RIPPLE = { color: PRESS_RIPPLE };
 
-/** "paused for maintenance" → "Paused for maintenance": a state read on a line of its own. */
-const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
 /**
  * A tab's overflow menu (the gear at the end of its `TabHeader` row) — a
  * dropdown hanging under it. It holds settings and the low-traffic pages that
  * used to spend room in the row or a whole tab (WhatsApp-style kebab): add here
- * instead of widening the row or the tab bar. Sync lives here as a row that says
- * where it stands and opens its panel (owner's call, 2026-12-02: the avatar
- * button it replaces took the row's room; the tab bar's line is the glance,
- * `SyncLine`), and so does the beta program the row's flask used to open.
+ * instead of widening the row or the tab bar. Sync, the plan, the beta program
+ * and a local lifter's "Create a free account" are ONE entry, Account & sync,
+ * whose sheet holds them (`AccountSheet`, owner's call 2026-12-03: none was
+ * worth a row of its own); under its name, where sync stands in words — the
+ * text equivalent of the tab bar's line (`SyncLine`). Search left the menu the
+ * same day: the pull at the top of a tab opens it, and for a screen reader the
+ * gear itself carries a Search action.
  */
 export const HeaderMenu = () => {
-  const { brand } = useTheme();
   const router = useRouter();
   const t = useT();
-  const { signOut, tier, isLocalOnly } = useAuth();
-  const syncState = useSyncState();
+  const { signOut, isLocalOnly } = useAuth();
+  const syncWords = useSyncWords();
+  const spotlight = useSpotlight();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const trigger = useRef<View>(null);
   const [open, setOpen] = useState(false);
-  const spotlight = useSpotlight();
-  const [syncPanel, setSyncPanel] = useState(false);
-  // The sheet an entry opens, waiting for the dropdown to be gone (iOS).
-  const [after, setAfter] = useState<MenuSheet | null>(null);
+  const [account, setAccount] = useState(false);
+  // The sheet waiting for the dropdown to be gone (iOS).
+  const [after, setAfter] = useState(false);
   // Kept after closing, so the dropdown fades out where it hung.
   const [anchor, setAnchor] = useState(() =>
     menuAnchor({ x: 0, y: 0, width: 0, height: 0 }, width, insets.top),
@@ -97,35 +89,26 @@ export const HeaderMenu = () => {
     router.push(href);
   };
 
-  // A sheet opened from an entry: iOS cannot present it while the dropdown's own
-  // Modal is still leaving, so it waits for `onDismiss` there; Android stacks them.
-  const openSheet = (sheet: MenuSheet) => {
-    if (sheet === 'sync') setSyncPanel(true);
-    else spotlight?.open();
-  };
-  const closeThen = (sheet: MenuSheet) => {
+  // The sheet: iOS cannot present it while the dropdown's own Modal is still
+  // leaving, so it waits for `onDismiss` there; Android stacks them.
+  const openAccount = () => {
     close();
-    if (Platform.OS === 'ios') setAfter(sheet);
-    else openSheet(sheet);
+    if (Platform.OS === 'ios') setAfter(true);
+    else setAccount(true);
   };
   const onDismiss = () => {
-    if (after) openSheet(after);
-    setAfter(null);
+    if (after) setAccount(true);
+    setAfter(false);
+  };
+
+  // A screen reader cannot pull at the top of a tab: the gear carries Search as
+  // an action, only where the tab shell provides the spotlight.
+  const actions = spotlight ? [{ name: 'search', label: t('menu.search') }] : undefined;
+  const onAction = (e: AccessibilityActionEvent) => {
+    if (e.nativeEvent.actionName === 'search') spotlight?.open();
   };
 
   const entries: Entry[] = [
-    // The spotlight, for whoever does not pull at the top of a tab (a screen
-    // reader cannot): only where the tab shell provides it.
-    ...(spotlight
-      ? [
-          {
-            key: 'menu.search' as const,
-            Icon: SearchIcon,
-            label: t('menu.search'),
-            onPress: () => closeThen('search'),
-          },
-        ]
-      : []),
     {
       key: 'menu.settings',
       Icon: GearIcon,
@@ -133,12 +116,12 @@ export const HeaderMenu = () => {
       onPress: () => go('/profile'),
     },
     {
-      key: 'menu.sync',
+      key: 'menu.account',
       Icon: CloudSyncIcon,
-      label: t('menu.sync'),
+      label: t('menu.account'),
       // Never colour alone: the line over the tabs is the glance, this is the word.
-      detail: upperFirst(t(SYNC_STATE_KEY[syncState])),
-      onPress: () => closeThen('sync'),
+      detail: syncWords,
+      onPress: openAccount,
     },
     {
       key: 'menu.notifications',
@@ -146,13 +129,6 @@ export const HeaderMenu = () => {
       label: t('menu.notifications'),
       onPress: () => go('/notifications'),
     },
-    {
-      key: 'menu.premium',
-      Icon: StarIcon,
-      label: `${t('menu.premium')} · ${t(`plan.tier.${tier}`)}`,
-      onPress: () => go('/plan'),
-    },
-    { key: 'beta.title', Icon: FlaskIcon, label: t('beta.title'), onPress: () => go('/beta') },
     { key: 'menu.legal', Icon: ShieldIcon, label: t('menu.legal'), onPress: () => go('/legal') },
   ];
 
@@ -164,6 +140,8 @@ export const HeaderMenu = () => {
         onPress={show}
         accessibilityRole="button"
         accessibilityLabel={t('menu.open')}
+        accessibilityActions={actions}
+        onAccessibilityAction={onAction}
         className="h-9 w-9 items-center justify-center rounded-full bg-ink-800"
       >
         <GearIcon color={GLYPH} size={18} />
@@ -215,19 +193,7 @@ export const HeaderMenu = () => {
                   </View>
                 </Pressable>
               ))}
-              {isLocalOnly ? (
-                <Pressable
-                  onPress={() => go('/(auth)/sign-up')}
-                  accessibilityRole="menuitem"
-                  android_ripple={RIPPLE}
-                  className="flex-row items-center gap-3 border-t border-ink-800 px-4 py-3.5"
-                >
-                  <StarIcon color={brand} size={18} />
-                  <Text className="pr-6 text-base text-ink-50">
-                    {t('profile.createAccountCta')}
-                  </Text>
-                </Pressable>
-              ) : (
+              {isLocalOnly ? null : (
                 <Pressable
                   onPress={() => {
                     close();
@@ -246,7 +212,7 @@ export const HeaderMenu = () => {
           </Pressable>
         </Scrim>
       </Modal>
-      <SyncPanel visible={syncPanel} onClose={() => setSyncPanel(false)} />
+      <AccountSheet visible={account} onClose={() => setAccount(false)} />
     </>
   );
 };
