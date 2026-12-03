@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.29.0](https://github.com/Ricwolf19/metri/compare/metri-v1.28.0...metri-v1.29.0) (2026-12-03)
+
+
+### Features
+
+* **auth:** mirror metri.info's sign-in rules ([15a6961](https://github.com/Ricwolf19/metri/commit/15a6961893af9fa6c114ad10e9db8c663cf08ae1))
+* **auth:** reset a forgotten password ([76106a1](https://github.com/Ricwolf19/metri/commit/76106a1d55bd62b255ad2b47574dcdda2aa87b70))
+* **body:** pace a cut by the coach's weekly bands ([5a301ea](https://github.com/Ricwolf19/metri/commit/5a301ea2c2bbb77d4af88fcacbaac705e6e15684))
+* **docs:** reveal a long guide in one piece ([d0b56cf](https://github.com/Ricwolf19/metri/commit/d0b56cfe68e29609419c5bc578683d4c27602cec))
+* **home:** lead with the next training ([68dc155](https://github.com/Ricwolf19/metri/commit/68dc1554528ef638ddc388ed8b1c897728cc1bd4))
+* **inbox:** sort notes into unread, read and deleted ([8660988](https://github.com/Ricwolf19/metri/commit/866098887f541d3743a1bb837dee6a202f772848))
+* **menu:** fold sync, plan and beta into one entry ([be29d9a](https://github.com/Ricwolf19/metri/commit/be29d9a2fe78ace431759425060e3ac4f0edf458))
+* **metrics:** ask for the weigh-in and check-in due ([962acbc](https://github.com/Ricwolf19/metri/commit/962acbc7b82bd0ba5eea096d0ceaaaa9b9c50730))
+* **metrics:** open the tab on the calendar ([323b982](https://github.com/Ricwolf19/metri/commit/323b982434976ad70a73889ac9aa6d0f4247386b))
+* **plan:** fold each tab's data into one last row ([f3f4f51](https://github.com/Ricwolf19/metri/commit/f3f4f51e428497a238b1a3180e8c2ea7b846a255))
+* **share:** share calculators, food days and metrics ([e11874f](https://github.com/Ricwolf19/metri/commit/e11874fb0dea4e2895f3af6b0c421d943c51b562))
+* **timeline:** lay the whole history on one rail ([0388496](https://github.com/Ricwolf19/metri/commit/0388496512e1e394134e23187a31c261d5737e21))
+* **training:** center the rest clock, steps on its left ([ddbd959](https://github.com/Ricwolf19/metri/commit/ddbd95961945981ff4b2712145bd7f720e205abf))
+* **training:** close each exercise on a finish card ([d74ec24](https://github.com/Ricwolf19/metri/commit/d74ec2405f5d928d81d1b1a30c81970a67c3bb11))
+* **training:** drag the session's exercise chips ([f3f34b2](https://github.com/Ricwolf19/metri/commit/f3f34b268067386d92f891904e14276292830aa1))
+* **training:** tag the muscles each lift also trains ([2a25849](https://github.com/Ricwolf19/metri/commit/2a25849d265119b93864e2af91585170131f8b34))
+* **training:** train another split as a swap ([2f7450d](https://github.com/Ricwolf19/metri/commit/2f7450de788701b3d59af081eeafe892efc9b6da))
+* **ui:** drag a row over a phantom slot ([02f72b6](https://github.com/Ricwolf19/metri/commit/02f72b63fe4478ceacbcf90ca88bea775b1a6737))
+* **ui:** fade a scroll's edges as it nears them ([1f6457f](https://github.com/Ricwolf19/metri/commit/1f6457ffb1b9252841262c1ede4326612ee5ac57))
+* **ui:** give read more its own button ([c214460](https://github.com/Ricwolf19/metri/commit/c214460726f6ee54cd6cc8583cda90371a545508))
+* **ui:** grow any overflowing sheet to full screen ([490bae9](https://github.com/Ricwolf19/metri/commit/490bae95cc9bdbcbadc832f6f6c47e5bf98229b8))
+* **ui:** keep a running session under every bar ([6c36dfa](https://github.com/Ricwolf19/metri/commit/6c36dfacc8fd05b942c1a88cd604a5ba78ef34c6))
+* **ui:** list a tab's sections from its badge ([c2e9b06](https://github.com/Ricwolf19/metri/commit/c2e9b06f7a34313b2cc3d67c648d5aa869ff40ee))
+
+
+### Bug Fixes
+
+* **android:** turn on react native's lookup race fix ([c1bce90](https://github.com/Ricwolf19/metri/commit/c1bce90f345d7a2d38b57ef797fb45ce0aff619f))
+* **calculators:** size fat on lean mass like protein ([14b98e2](https://github.com/Ricwolf19/metri/commit/14b98e2eb638a17de588d65d05d915b78ac37bd6))
+* **calculators:** start cut and bulk at ±10 % ([dfff8d6](https://github.com/Ricwolf19/metri/commit/dfff8d66bef202150a2d88d9aaa307d38018d605))
+* **home:** restart for you when its cards change ([32f71a2](https://github.com/Ricwolf19/metri/commit/32f71a287984598389cdda9fb32af7f52b13e05a))
+* **metrics:** count a muscle's lifts by their share ([0466735](https://github.com/Ricwolf19/metri/commit/0466735aaf1454498732ab5598527e7d1c42ff81))
+* **metrics:** space stat columns so labels never meet ([e8eca53](https://github.com/Ricwolf19/metri/commit/e8eca53f10363d7d430defd8bac328f19f49f770))
+* **photos:** leave a gone photo for the timeline below ([503787b](https://github.com/Ricwolf19/metri/commit/503787b0b2dfa7e1f1c6f176f5c62e23a7b85fad))
+* **premium:** scroll the intros when copy outgrows them ([c6ecc10](https://github.com/Ricwolf19/metri/commit/c6ecc1084b11fce9c98b71d0d39f3e8418444b80))
+* **spotlight:** open the pull from the very top ([722e358](https://github.com/Ricwolf19/metri/commit/722e3582550612b68cf0ff2ff6cef99f01848bf7))
+* **training:** flatten boxes inside training cards ([99a74e3](https://github.com/Ricwolf19/metri/commit/99a74e312b4ebfabe7e4c2c98d133d4e3a8ff132))
+* **ui:** draw no empty-state box inside a card ([26c5d2c](https://github.com/Ricwolf19/metri/commit/26c5d2c44907c87d607f0b4758664c6ee25e4dc0))
+* **ui:** drop boxes that delimit nothing ([5258280](https://github.com/Ricwolf19/metri/commit/5258280faf05c4d998035e7dbf091261c33e9582))
+* **ui:** give every stat row its gap ([ae7a696](https://github.com/Ricwolf19/metri/commit/ae7a696d64341cee1f5d50da8469522158694969))
+* **ui:** let food, body and photo forms sit on the page ([ea58a7e](https://github.com/Ricwolf19/metri/commit/ea58a7e03db9f0cd21c9f342856cdd521dbdb2f9))
+* **ui:** move a page with the keyboard's own frames ([37b422c](https://github.com/Ricwolf19/metri/commit/37b422cedea951621cafe347f1faa5a3c848c30f))
+* **ui:** show the calendar discs and day sheet lines ([a7421ac](https://github.com/Ricwolf19/metri/commit/a7421ac7ddb60e0d7c314658c73d88be69802f93))
+
 ## [1.28.0](https://github.com/Ricwolf19/metri/compare/metri-v1.27.0...metri-v1.28.0) (2026-12-02)
 
 
