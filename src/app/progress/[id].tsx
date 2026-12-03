@@ -21,6 +21,7 @@ import { LockGate } from '@/features/app-lock/LockGate';
 import { useAuth } from '@/features/auth/auth-context';
 import { poseLabelKey, POSES } from '@/features/photos/checkins';
 import { ClipPlayer } from '@/features/photos/components/ClipPlayer';
+import { LeaveTo } from '@/features/photos/components/LeaveTo';
 import { mediaUri } from '@/features/photos/media';
 import { deleteMedia, setMediaPose } from '@/features/photos/photos.repo';
 import { useProgressLog, type ProgressEntry } from '@/features/photos/useProgressLog';
@@ -161,7 +162,9 @@ const MediaContent = () => {
 
   if (!user) return <Redirect href="/" />;
   if (leaving) return null;
-  if (!found) return <Redirect href="/progress" />;
+  // Gone from elsewhere (deleted in its check-in, or a stale link): back down to the timeline
+  // already in the stack — a `<Redirect>` replaced and stacked a second one.
+  if (!found) return <LeaveTo href="/progress" />;
   return (
     <MediaScreen
       key={found.media.id}
