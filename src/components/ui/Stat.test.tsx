@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react-native';
 
 import { renderWithProviders } from '@/test/render';
 
+import { Card } from './Card';
 import { EmptyState } from './EmptyState';
 import { Stat, StatRow } from './Stat';
 import { HINT_TEXT, LABEL_TEXT, VALUE_TEXT } from './typography';
@@ -55,5 +56,33 @@ describe('a row of stats', () => {
     const value = screen.getByText('12,345.5');
     expect(value.props.adjustsFontSizeToFit).toBe(true);
     expect(value.props.numberOfLines).toBe(1);
+  });
+});
+
+// Owner's call, 2026-12-03: a container only where it delimits something — a dashed box inside a
+// card is a box inside a box.
+// The empty state's own box: the nearest ancestor of the hint that holds its layout classes.
+const emptyBox = (hint: string): string[] => {
+  let node = screen.getByText(hint).parent;
+  while (node && !classes(node).includes('min-h-16')) node = node.parent;
+  return classes(node);
+};
+
+describe('an empty widget', () => {
+  it('draws its dashed box on the screen', async () => {
+    await renderWithProviders(<EmptyState hint="Log a weigh-in to see this." />);
+    expect(emptyBox('Log a weigh-in to see this.')).toContain('border-dashed');
+  });
+
+  it('is the hint alone inside a card', async () => {
+    await renderWithProviders(
+      <Card>
+        <EmptyState hint="Log a weigh-in to see this." />
+      </Card>,
+    );
+    const box = emptyBox('Log a weigh-in to see this.');
+    expect(box).toContain('min-h-16');
+    expect(box).not.toContain('border-dashed');
+    expect(box).not.toContain('border');
   });
 });

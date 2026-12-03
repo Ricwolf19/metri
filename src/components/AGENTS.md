@@ -293,6 +293,25 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
 - The exceptions keep their own palette (root, tokens): the share card, the PDF, the QR code
   and the bar graphic.
 
+## Containers
+
+A `Card` marks off ONE group of content on a page that holds several, so a scrolling eye can
+tell where one ends (owner's call, 2026-12-03: "a container is for delimiting something… only
+when it is required"; the session's exercise card only cost room). So:
+
+- **One level: never a box inside a box.** Inside a card, a sub-group is set apart by a hairline
+  (`border-t border-ink-700 pt-4`) or by space, never by a second bordered or filled box.
+  `EmptyState` drops its dashed box inside a card by itself (it reads the fill `Card` declares).
+  A control keeps its outline — a field, a picker, a chip is a control, not a container — and
+  the `sunken` inset stays for code and formulas.
+- **A page or a sheet with one subject draws no card around it** — the session's exercise, a
+  form, a sheet's body: the screen or the sheet is the container.
+- **A heading's lone companion needs no card**: one line of copy, one button, one row sits on
+  the surface under its `SectionLabel`.
+- **A list of rows is one card in slices** (`cardSlice`) or rows on the surface between
+  hairlines; a card per row only where each row is an object of its own to open (a program, a
+  check-in).
+
 ## Lists and stat rows
 
 - **Long lists are `FlashList` (v2) and the list IS the scroller**: a FlashList inside a
