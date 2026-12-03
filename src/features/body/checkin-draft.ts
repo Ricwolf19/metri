@@ -1,4 +1,19 @@
+import { dateFromKey, localDateKey } from '@/features/training/dates';
+
 import type { SiteId } from './sites';
+
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The day a check-in opens on, from a link's `date` (the timeline's weigh-in
+ * and tape rows): a real calendar day no later than today, or today when the
+ * param is missing, malformed ("2026-02-31" included) or in the future.
+ */
+export const checkinOpenDay = (param: unknown, today: string): string => {
+  if (typeof param !== 'string' || !DAY_KEY.test(param)) return today;
+  if (localDateKey(dateFromKey(param)) !== param) return today;
+  return param <= today ? param : today;
+};
 
 /** The check-in as its fields hold it: text in the display unit, '' = nothing typed. */
 export type CheckinDraft = { weight: string; sites: Partial<Record<SiteId, string>> };

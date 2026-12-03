@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkinChanges, normalizeCheckin, parseReading } from './checkin-draft';
+import { checkinChanges, checkinOpenDay, normalizeCheckin, parseReading } from './checkin-draft';
 
 const SITES = ['waist', 'neck', 'hips'] as const;
 const sites = [...SITES];
@@ -47,5 +47,25 @@ describe('check-in draft', () => {
     expect(checkinChanges({ weight: '', sites: {} }, { weight: '79.6', sites: {} }, sites)).toEqual(
       { weight: 79.6, tape: {} },
     );
+  });
+});
+
+// The timeline opens a weigh-in's or a tape day's check-in on that day.
+describe('the day a check-in opens on', () => {
+  const today = '2026-12-03';
+
+  it('opens on the day a link names', () => {
+    expect(checkinOpenDay('2026-11-28', today)).toBe('2026-11-28');
+    expect(checkinOpenDay(today, today)).toBe(today);
+  });
+
+  it('opens on today without a date, or with one that is not a past day', () => {
+    expect(checkinOpenDay(undefined, today)).toBe(today);
+    expect(checkinOpenDay('', today)).toBe(today);
+    expect(checkinOpenDay(['2026-11-28'], today)).toBe(today);
+    expect(checkinOpenDay('28/11/2026', today)).toBe(today);
+    expect(checkinOpenDay('2026-11-28T00:00', today)).toBe(today);
+    expect(checkinOpenDay('2026-02-31', today)).toBe(today);
+    expect(checkinOpenDay('2026-12-04', today)).toBe(today);
   });
 });

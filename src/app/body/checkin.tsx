@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
@@ -34,6 +34,7 @@ import { keptValue, recordCalculation } from '@/features/calculators/history.rep
 import { deleteBodyMetric, saveBodyMetric } from '@/features/body/body-metrics.repo';
 import {
   checkinChanges,
+  checkinOpenDay,
   normalizeCheckin,
   parseReading,
   type CheckinDraft,
@@ -75,8 +76,8 @@ const loadDraft = (userId: string, date: string, sites: SiteId[], units: 'kg' | 
 
 /**
  * The weekly check-in: scale and tape in one sitting, for any day. Picking a
- * past date loads what was saved then, so this screen is also how a day is
- * corrected or removed. Save writes only what changed against that day.
+ * past date — or arriving with one (`date`) — loads what was saved then, so
+ * this screen is also how a day is corrected or removed. Save writes only what changed against that day.
  */
 const BodyCheckin = () => {
   const t = useT();
@@ -91,9 +92,12 @@ const BodyCheckin = () => {
   const userId = user?.id ?? '';
   const [sites] = useState(() => enabledSites(settings.getEnabledProSites()));
 
-  const [date, setDate] = useState(today);
+  // A link may open a past day (the timeline's weigh-in and tape rows); a bad
+  // or future date opens today.
+  const params = useLocalSearchParams<{ date?: string }>();
+  const [date, setDate] = useState(() => checkinOpenDay(params.date, today));
   const [pickingDate, setPickingDate] = useState(false);
-  const [loaded, setLoaded] = useState(() => loadDraft(userId, today, sites, units));
+  const [loaded, setLoaded] = useState(() => loadDraft(userId, date, sites, units));
 
   // Body fat from a tape (US Navy method). A complete tape is saved
   // automatically with the day — the estimate and the calculator agree by

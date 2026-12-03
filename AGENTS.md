@@ -56,6 +56,7 @@ it; read it before working there.
 | Home               | `src/features/home/AGENTS.md`          | The Home tab's order, the carousel                                                          |
 | Inbox              | `src/features/inbox/AGENTS.md`         | The bell, its notes and the rules behind them, what's new, Unread / Read / Deleted          |
 | Metrics            | `src/features/metrics/AGENTS.md`       | The Metrics tab, the week's sets, the body map's window, Health Connect                     |
+| Timeline           | `src/features/timeline/AGENTS.md`      | Everything recorded on one rail: the events, their order, records, paging, the photo lock   |
 | Smaller modules    | `src/features/AGENTS.md`               | Widget, app-icon shortcuts, phone calendar, privacy lock, release check, Near you           |
 | UI primitives      | `src/components/AGENTS.md`             | `Screen` and the keyboard, sheets, holds, toasts, fades, `RangeField`, charts, spotlight    |
 | CI & release       | `.github/AGENTS.md`                    | EAS builds, the OTA channel, the fingerprint, the release workflows, `release.json`         |
