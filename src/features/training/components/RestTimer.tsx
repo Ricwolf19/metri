@@ -26,22 +26,24 @@ type Props = {
 };
 
 const ICON = 18;
+/** The clock's share of the bar at most: the rest is the two side zones'. */
+const CLOCK_MAX = '36%';
 
 /**
  * The rest, as the top of the session's docked bar (owner's calls, 2026-12-01
- * and 2026-12-02): shown while a rest runs, on one line under a progress line
+ * to 2026-12-03): shown while a rest runs, on one line under a progress line
  * along its top edge — what is left of the rest, shrinking as it runs out.
- * Three zones: the clock on the left, ONE "−" and ONE "+" CENTRED on the bar,
- * and the way out on the right. The two side zones share the room left over
- * equally, so the pair sits on the bar's middle whatever either side holds,
- * and nothing moves as the countdown ticks. Each of "−" / "+" shifts the rest
- * by the preset (a device setting, 30 s until changed): a hold opens the strip
- * of shifts in their place (a tap applies one once, a hold keeps it as the
- * preset), a screen reader gets the same choices as actions. The way out is a
- * Skip glyph while the rest runs; once it is over, the clock's zone says so in
- * words — "Rest over" and the overrun counting up, as the notification counts
- * it — and Ready, filled, takes Skip's place. Every target sits at the 44 dp
- * floor. Derives the remaining time from `endsAt` (never decrements), so it
+ * Three zones: ONE "−" and ONE "+" together on the left, the clock CENTRED on
+ * the bar, and the way out on the right. The two side zones share the room
+ * left over equally, so the clock sits on the bar's middle whatever either
+ * side holds, and nothing moves as the countdown ticks. Each of "−" / "+"
+ * shifts the rest by the preset (a device setting, 30 s until changed): a hold
+ * opens the strip of shifts in their place (a tap applies one once, a hold
+ * keeps it as the preset), a screen reader gets the same choices as actions.
+ * The way out is a Skip glyph while the rest runs; once it is over, the
+ * clock's zone says so in words — "Rest over" and the overrun counting up, as
+ * the notification counts it — and Ready, filled, takes Skip's place. Every
+ * target sits at the 44 dp floor. Derives the remaining time from `endsAt` (never decrements), so it
  * stays exact across background/foreground; the matching lock-screen
  * notification is owned by `features/notifications/rest-notification`, and the
  * 5:00 cap by `rest-state` (`MAX_REST_SECONDS`), where the end is set.
@@ -125,12 +127,16 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
           else if (action) keep(action.step);
         }}
         className={[
-          'min-h-11 min-w-11 shrink-0 items-center justify-center rounded-field border px-3',
+          'min-h-11 min-w-11 shrink items-center justify-center rounded-field border px-2',
           sign > 0 ? 'border-brand/30 bg-brand/10' : 'border-ink-700 bg-ink-800',
           disabled ? 'opacity-40' : '',
         ].join(' ')}
       >
+        {/* Two of them share a side zone: the preset shrinks before it clips. */}
         <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.75}
           maxFontSizeMultiplier={CONTROL_FONT_SCALE}
           className={[
             'text-sm font-sans-semibold tabular-nums',
@@ -143,19 +149,20 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
     );
   };
 
-  // The clock's zone: the countdown, or — once it reaches zero — the words
-  // that say the rest is over, with a glyph (never colour alone) beside the
-  // overrun counting up. Each text shrinks to its zone rather than spill into
-  // the pair: the zone's width is the bar's, not its own.
+  // The clock's zone, the bar's middle: the countdown, or — once it reaches
+  // zero — the words that say the rest is over, with a glyph (never colour
+  // alone) beside the overrun counting up. It takes its own width and the side
+  // zones share the rest; each text shrinks rather than push them out.
   const clock = over ? (
     <View
       accessible
       accessibilityLabel={`${t('training.restOver')}, ${t('training.restOvertime', { time: overrun })}`}
+      className="items-center"
     >
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
-        minimumFontScale={0.75}
+        minimumFontScale={0.6}
         maxFontSizeMultiplier={CONTROL_FONT_SCALE}
         className="text-sm font-sans-semibold text-ink-50"
       >
@@ -217,22 +224,28 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
     </Pressable>
   );
 
+  // The middle at its own width, capped so the side zones keep the room the
+  // pair and Ready need on a narrow phone (a long "Descanso terminado" shrinks).
+  const clockZone = (
+    <View
+      testID="rest-clock"
+      style={{ maxWidth: CLOCK_MAX }}
+      className="min-h-11 shrink-0 justify-center"
+    >
+      {clock}
+    </View>
+  );
+
   return (
     <View>
       <View testID="rest-progress" className="h-1 bg-ink-700">
         <View className="h-full bg-brand" style={{ width: `${left * 100}%` }} />
       </View>
       <View className="flex-row items-center gap-2 px-4 py-1">
-        {/* While a strip is open the clock keeps only its own width: the strip
-         * needs the room the pair and the way out leave (squeezed, it showed
-         * two values and no close). Ready stays beside it once the rest is over. */}
-        <View
-          testID="rest-clock"
-          className={['min-h-11 justify-center', strip ? 'shrink-0' : 'min-w-0 flex-1'].join(' ')}
-        >
-          {clock}
-        </View>
         {strip ? (
+          // The strip takes the pair's place and Skip's room, the clock beside
+          // it at its own width (squeezed into the pair's zone, the strip
+          // showed two values and no close). Ready stays once the rest is over.
           <>
             <View className="min-w-0 flex-1">
               <StepStrip
@@ -246,12 +259,16 @@ export const RestTimer = ({ startedAt, endsAt, onExtend, onDone }: Props) => {
                 onClose={() => setStrip(null)}
               />
             </View>
+            {clockZone}
             {over ? exit : null}
           </>
         ) : (
           <>
-            {shift(-1)}
-            {shift(1)}
+            <View testID="rest-shifts" className="min-w-0 flex-1 flex-row items-center gap-1.5">
+              {shift(-1)}
+              {shift(1)}
+            </View>
+            {clockZone}
             <View testID="rest-exit" className="min-w-0 flex-1 items-end">
               {exit}
             </View>

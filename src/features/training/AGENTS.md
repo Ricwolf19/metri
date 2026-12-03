@@ -511,16 +511,17 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   every render); one card is mounted at a time and paging clears the row before the next card
   publishes. No row to drive (a skipped exercise, nothing left open), no bar. The rest timer
   (`RestTimer`) sits ON it while a rest runs, as one unit: its progress line (what is left,
-  `restLeft`) is the unit's top edge, then one line of three zones (owner's call, 2026-12-02):
-  the countdown on the left, ONE "−" and ONE "+" showing the rest preset (30 s until changed;
-  the strip offers 15 s–2 min) CENTRED on the bar — the two side zones are equal `flex-1`, so
-  the pair keeps the middle whatever they hold and nothing moves as the clock ticks — and Skip
-  on the right as a glyph (`SkipNextIcon`, never the set's skip glyph; "Skip rest" to a screen
+  `restLeft`) is the unit's top edge, then one line of three zones (owner's calls, 2026-12-02
+  and 2026-12-03): ONE "−" and ONE "+" together on the left, showing the rest preset (30 s
+  until changed; the strip offers 15 s–2 min), the countdown CENTRED on the bar — the two side
+  zones are equal `flex-1` and the clock takes its own width (capped at 36 %), so it keeps the
+  middle whatever they hold and nothing moves as it ticks — and Skip on the right as a glyph
+  (`SkipNextIcon`, never the set's skip glyph; "Skip rest" to a screen
   reader). Once the rest is over, the countdown's zone says so in words, "Rest over" over an
   alarm glyph and the overrun counting up ("+0:12", as the notification counts it), and Ready,
   filled, takes Skip's place; the "−", which could only end it, stays dimmed in its place. The
   timer announces "Rest over" once per rest and nothing else. A hold's strip takes the pair's
-  and Skip's room (the clock keeps its own width), with Ready beside it once over. Under it the bar, and
+  and Skip's room, the clock beside it at its own width, with Ready after it once over. Under it the bar, and
   nothing else: a session finishes from the header's check (owner's call, 2026-12-01: the dock's
   Finish bar, shown only once a reopened session had every set settled, repeated it). The unit
   rides the keyboard in the screen's padding and is measured as one, so a focused field clears

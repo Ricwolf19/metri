@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { cleanup, fireEvent, screen } from '@testing-library/react-native';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { settings } from '@/lib/storage';
@@ -61,22 +61,34 @@ describe('RestTimer', () => {
     expect(onExtend).toHaveBeenLastCalledWith(-30);
   });
 
-  // The pair sits on the bar's middle: the clock and the way out each take
-  // one equal, flexible zone either side of it.
-  it('centres the − / + pair between two equal zones', async () => {
+  // Owner's call, 2026-12-03: the countdown sits on the bar's middle, the − / +
+  // pair together on its left and the way out on its right, each side one
+  // equal, flexible zone.
+  it('centres the countdown, the − / + pair on its left, Skip on its right', async () => {
     const now = Date.now();
     await mount(now, now + 90_000);
     const row = screen.getByTestId('rest-clock').parent;
     const kids = (row?.children ?? []) as { props: { testID?: string } }[];
-    expect(kids.map((k) => k.props.testID)).toEqual([
-      'rest-clock',
-      undefined,
-      undefined,
-      'rest-exit',
-    ]);
+    expect(kids.map((k) => k.props.testID)).toEqual(['rest-shifts', 'rest-clock', 'rest-exit']);
     const classes = (id: string) => String(screen.getByTestId(id).props.className).split(' ');
-    expect(classes('rest-clock')).toContain('flex-1');
+    expect(classes('rest-shifts')).toContain('flex-1');
     expect(classes('rest-exit')).toContain('flex-1');
+    expect(classes('rest-clock')).toContain('shrink-0');
+    expect(classes('rest-clock')).not.toContain('flex-1');
+    const shifts = within(screen.getByTestId('rest-shifts'));
+    expect(shifts.getAllByRole('button', { name: /^Rest [+−]/ })).toHaveLength(2);
+    expect(
+      within(screen.getByTestId('rest-exit')).getByRole('button', { name: 'Skip rest' }),
+    ).toBeTruthy();
+  });
+
+  it('keeps the overrun in the middle and Ready on the right once the rest is over', async () => {
+    const now = Date.now();
+    await mount(now - 90_000, now - 12_000);
+    expect(within(screen.getByTestId('rest-clock')).getByText('+0:12')).toBeTruthy();
+    expect(
+      within(screen.getByTestId('rest-exit')).getByRole('button', { name: 'Ready' }),
+    ).toBeTruthy();
   });
 
   it('a hold opens the shifts: a tap applies one once, the preset stays', async () => {
