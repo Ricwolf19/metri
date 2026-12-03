@@ -390,6 +390,10 @@ overlays, motion, text, accessibility). This file holds the primitives' own rule
   and lands as it arrives; after a jump the row holds that section until a finger moves the page.
   The bookkeeping is the module-scope `makeSectionJump` (`section-jump.ts`, vitest), fed by
   `Screen`'s `scrollRef` and `scrollListener` (`scroll-relay.ts`: the screen's own handlers
-  first). Unlike `ChipRow`, the lit chip still fires: tapped, it goes back to its section's top.
-  No haptic (a jump is navigation), no animation under reduced motion. Device check pending:
+  first). The lit chip is the badge of where the page is (owner's call, 2026-12-03: "make it
+  tappable, to move between sections more easily"): it carries a chevron, is named "Section:
+  <name>", and tapped it lists every section in a sheet (`JumpSheet`, `PICKER_STOPS`, the one shown
+  checked) — picking another jumps there, picking the one shown only closes. The other chips
+  jump at once. No haptic (a jump is navigation, so not `OptionSheet`, which ticks), no
+  animation under reduced motion. Device check pending:
   the pin rides React Native's own sticky header under keyboard-controller's scroll view.

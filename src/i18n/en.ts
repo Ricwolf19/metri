@@ -2157,6 +2157,9 @@ export const en = {
   'plan.exportErrFailed': 'The export could not be prepared. Nothing was changed.',
   // Jump row: a tab's sections as chips under its title (`SectionJump.tsx`)
   'jump.hint': 'Scrolls to this section',
+  'jump.current': 'Section: {section}',
+  'jump.listHint': 'Lists every section',
+  'jump.sections': 'Sections',
   'jump.recommended': 'Ready-made plans',
   'jump.warmups': 'Warm-up',
   'jump.trainingData': 'Your data',

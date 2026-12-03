@@ -3,12 +3,16 @@ import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { useReducedMotion } from 'react-native-reanimated';
 
+import { CheckIcon, ChevronDownIcon } from '@/components/icons';
 import { useT } from '@/i18n';
+import { useTheme } from '@/theme/theme-context';
 import { tokenHex } from '@/theme/tokens';
 
 import { SCREEN_GUTTER } from './gutter';
+import { ScrollArea } from './ScrollArea';
 import { ScrollRow } from './ScrollRow';
 import { makeSectionJump, type JumpItem, type SectionJump } from './section-jump';
+import { PICKER_STOPS, Sheet } from './Sheet';
 import { CONTROL_FONT_SCALE } from './typography';
 
 const JumpContext = createContext<SectionJump | null>(null);
@@ -59,15 +63,71 @@ type RowProps = {
   onLayout: (e: LayoutChangeEvent) => void;
 };
 
+type SheetProps = {
+  visible: boolean;
+  onClose: () => void;
+  items: readonly JumpItem[];
+  /** The section shown now: checked, and picking it again only closes. */
+  active: string | null;
+  onJump: (id: string) => void;
+};
+
+/**
+ * Every section of the tab at once, from the lit chip (owner's call,
+ * 2026-12-03: "make the badge of the section we're in tappable, to move
+ * between sections more easily"): on a tab with many, the row hides most of
+ * them off its edge. `OptionSheet`'s look, but quiet — a jump is navigation,
+ * never a haptic — and the section already shown is no jump at all.
+ */
+const JumpSheet = ({ visible, onClose, items, active, onJump }: SheetProps) => {
+  const t = useT();
+  const { brand } = useTheme();
+  return (
+    <Sheet visible={visible} onClose={onClose} snapPoints={PICKER_STOPS} title={t('jump.sections')}>
+      <ScrollArea inSheet>
+        {items.map((item) => {
+          const shown = item.id === active;
+          return (
+            <Pressable
+              key={item.id}
+              onPress={() => {
+                if (!shown) onJump(item.id);
+                onClose();
+              }}
+              accessibilityRole="button"
+              accessibilityState={{ selected: shown }}
+              className="flex-row items-center justify-between rounded-field px-3 py-3.5 active:bg-ink-700"
+            >
+              <Text
+                className={[
+                  'flex-1 pr-3 text-base',
+                  shown ? 'font-sans-semibold text-ink-50' : 'text-ink-200',
+                ].join(' ')}
+              >
+                {t(item.label)}
+              </Text>
+              {shown ? <CheckIcon color={brand} size={18} /> : null}
+            </Pressable>
+          );
+        })}
+      </ScrollArea>
+    </Sheet>
+  );
+};
+
 /**
  * A tab's sections as a row of chips under its title, the way Guides & tools
  * keeps its split under the bar: a tap scrolls the page to that section. It
  * pins at the top once the title has scrolled away (never hiding: root
  * AGENTS.md, "Nothing hides on scroll") and lights the section being read,
- * keeping that chip in view. A jump is navigation, so no haptic.
+ * keeping that chip in view. The lit chip is the badge of where the page is:
+ * tapped, it lists every section (`JumpSheet`), its chevron saying so. A jump
+ * is navigation, so no haptic.
  */
 export const JumpRow = ({ items, active, pinned, onJump, onLayout }: RowProps) => {
   const t = useT();
+  const { brand } = useTheme();
+  const [listing, setListing] = useState(false);
   // Each chip's centre along the row, to keep the lit one in view.
   const [centres, setCentres] = useState<Readonly<Record<string, number>>>({});
   const focusX = active != null ? centres[active] : undefined;
@@ -81,10 +141,11 @@ export const JumpRow = ({ items, active, pinned, onJump, onLayout }: RowProps) =
         <ScrollRow bleed={SCREEN_GUTTER} focusX={focusX}>
           {items.map((item) => {
             const lit = item.id === active;
+            const label = t(item.label);
             return (
               <Pressable
                 key={item.id}
-                onPress={() => onJump(item.id)}
+                onPress={() => (lit ? setListing(true) : onJump(item.id))}
                 onLayout={(e) => {
                   const centre = e.nativeEvent.layout.x + e.nativeEvent.layout.width / 2;
                   setCentres((was) =>
@@ -93,13 +154,14 @@ export const JumpRow = ({ items, active, pinned, onJump, onLayout }: RowProps) =
                 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: lit }}
-                accessibilityHint={t('jump.hint')}
+                accessibilityLabel={lit ? t('jump.current', { section: label }) : undefined}
+                accessibilityHint={lit ? t('jump.listHint') : t('jump.hint')}
                 // A 33.5 dp pill (rem is 14: a 17.5 dp line, `py-2` 7 dp each side and
                 // a 1 dp border); the slop brings the target to 45.5.
                 hitSlop={{ top: 6, bottom: 6 }}
                 className={[
-                  'shrink-0 rounded-full border px-4 py-2',
-                  lit ? 'border-brand/40 bg-brand/15' : 'border-ink-700 bg-ink-800',
+                  'shrink-0 flex-row items-center gap-1 rounded-full border py-2',
+                  lit ? 'border-brand/40 bg-brand/15 pl-4 pr-3' : 'border-ink-700 bg-ink-800 px-4',
                 ].join(' ')}
               >
                 <Text
@@ -110,13 +172,21 @@ export const JumpRow = ({ items, active, pinned, onJump, onLayout }: RowProps) =
                     lit ? 'text-brand' : 'text-ink-300',
                   ].join(' ')}
                 >
-                  {t(item.label)}
+                  {label}
                 </Text>
+                {lit ? <ChevronDownIcon color={brand} size={14} /> : null}
               </Pressable>
             );
           })}
         </ScrollRow>
       </View>
+      <JumpSheet
+        visible={listing}
+        onClose={() => setListing(false)}
+        items={items}
+        active={active}
+        onJump={onJump}
+      />
     </View>
   );
 };

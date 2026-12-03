@@ -2196,6 +2196,9 @@ export const es: Record<TranslationKey, string> = {
   'plan.exportErrFailed': 'No se pudo preparar la exportación. No se cambió nada.',
   // Fila de secciones: las secciones de una pestaña como chips bajo su título (`SectionJump.tsx`)
   'jump.hint': 'Te lleva a esta sección',
+  'jump.current': 'Sección: {section}',
+  'jump.listHint': 'Muestra todas las secciones',
+  'jump.sections': 'Secciones',
   'jump.recommended': 'Planes listos',
   'jump.warmups': 'Calentamiento',
   'jump.trainingData': 'Tus datos',
