@@ -1,7 +1,7 @@
 import type { Locale } from '@/i18n';
 import { WEB_URL } from '@/lib/env';
 
-const REPO = 'https://github.com/Ricwolf19/metri';
+const REPO = 'https://github.com/Ricwolf19/metri-mobile';
 
 /**
  * Where a beta tester goes to get a newer build. There is no direct APK link on

@@ -1141,7 +1141,7 @@ teléfono. Toca **Sincronización** para ver los detalles.
 
 Hay dos vías oficiales: escribe desde la [página de contacto](/es/contacto),
 o abre un issue en el
-[repositorio de GitHub](https://github.com/Ricwolf19/metri/issues). En la app,
+[repositorio de GitHub](https://github.com/Ricwolf19/metri-mobile/issues). En la app,
 **Enviar comentarios** (en las respuestas rápidas, detrás del libro, y en
 Ajustes) abre la misma página de contacto. Las dos vías llegan a quien
 mantiene metri y definen lo que sigue.

@@ -13,7 +13,9 @@ type Update = Parameters<typeof startUpdate>[0];
 const update = (kind: Update['kind']) =>
   ({
     kind,
-    release: { apkUrl: 'https://github.com/Ricwolf19/metri/releases/download/metri-v1.0.0/x.apk' },
+    release: {
+      apkUrl: 'https://github.com/Ricwolf19/metri-mobile/releases/download/metri-v1.0.0/x.apk',
+    },
   }) as unknown as Update;
 
 describe('startUpdate', () => {

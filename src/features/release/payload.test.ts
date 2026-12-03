@@ -6,12 +6,13 @@ const VALID = {
   version: '1.14.0',
   tag: 'v1.14.0',
   runtimeVersion: 'abc123',
-  apkUrl: 'https://github.com/Ricwolf19/metri/releases/download/metri-v1.12.0/metri-1.12.0.apk',
+  apkUrl:
+    'https://github.com/Ricwolf19/metri-mobile/releases/download/metri-v1.12.0/metri-1.12.0.apk',
   sha256: 'f'.repeat(64),
   sizeBytes: 48_200_000,
   notes: '### Features\n\n- Update card',
   publishedAt: '2026-09-28T12:00:00.000Z',
-  releaseUrl: 'https://github.com/Ricwolf19/metri/releases/tag/v1.14.0',
+  releaseUrl: 'https://github.com/Ricwolf19/metri-mobile/releases/tag/v1.14.0',
 };
 
 describe('parseLatestRelease', () => {

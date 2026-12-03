@@ -11,7 +11,7 @@
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-bef82b?labelColor=18181b" alt="Licencia: MIT" /></a>
   <a href="https://metrifitness.com/es/descargar"><img src="https://img.shields.io/badge/plataforma-Android-bef82b?labelColor=18181b&logo=android&logoColor=white" alt="Plataforma: Android" /></a>
-  <a href="https://github.com/Ricwolf19/metri/releases"><img src="https://img.shields.io/github/v/release/Ricwolf19/metri?label=versi%C3%B3n&color=bef82b&labelColor=18181b" alt="Última versión" /></a>
+  <a href="https://github.com/Ricwolf19/metri-mobile/releases"><img src="https://img.shields.io/github/v/release/Ricwolf19/metri-mobile?label=versi%C3%B3n&color=bef82b&labelColor=18181b" alt="Última versión" /></a>
   <a href="https://docs.expo.dev"><img src="https://img.shields.io/badge/Expo-SDK%2057-bef82b?labelColor=18181b&logo=expo&logoColor=white" alt="Expo SDK 57" /></a>
 </p>
 
@@ -21,8 +21,8 @@
   <a href="https://metrifitness.com/es/docs">Guías</a> ·
   <a href="https://metrifitness.com/es/herramientas">Herramientas</a> ·
   <a href="https://metrifitness.com/es/ruta">Tu ruta</a> ·
-  <a href="https://github.com/Ricwolf19/metri/releases">Versiones</a> ·
-  <a href="https://github.com/Ricwolf19/metri/issues/new">Reportar un error</a>
+  <a href="https://github.com/Ricwolf19/metri-mobile/releases">Versiones</a> ·
+  <a href="https://github.com/Ricwolf19/metri-mobile/issues/new">Reportar un error</a>
 </p>
 
 <p align="center">
@@ -160,7 +160,7 @@ así que el APK lo instalas tú. Para iPhone aún no hay versión.
 
 La página de descarga es el único lugar para bajar metri: siempre apunta a una compilación
 terminada y muestra su SHA-256. Cada versión también es un
-[release en GitHub](https://github.com/Ricwolf19/metri/releases) con sus notas, pero no todos
+[release en GitHub](https://github.com/Ricwolf19/metri-mobile/releases) con sus notas, pero no todos
 llevan un APK (uno que solo cambia el código de la app llega como una actualización que la app
 instala sola), así que baja el APK desde el sitio.
 
@@ -192,8 +192,8 @@ La política completa: [metrifitness.com/es/privacidad](https://metrifitness.com
   que no corre en Expo Go.
 
 ```bash
-git clone https://github.com/Ricwolf19/metri.git
-cd metri
+git clone https://github.com/Ricwolf19/metri-mobile.git
+cd metri-mobile
 bun install
 bun run android      # compila la development build, la instala y arranca Metro
 bun start            # después: solo Metro
@@ -227,10 +227,10 @@ versiones ([`CHANGELOG.md`](./CHANGELOG.md)).
 
 metri son dos repositorios de código abierto:
 
-| Repositorio                                                   | Qué es                                                                                    |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [Ricwolf19/metri](https://github.com/Ricwolf19/metri) (este)  | La app de Android: Expo y React Native, sin conexión primero, SQLite en el teléfono       |
-| [Ricwolf19/metri-web](https://github.com/Ricwolf19/metri-web) | El sitio web: las guías, las calculadoras, las cuentas, la descarga y el servidor de sync |
+| Repositorio                                                                | Qué es                                                                                    |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [Ricwolf19/metri-mobile](https://github.com/Ricwolf19/metri-mobile) (este) | La app de Android: Expo y React Native, sin conexión primero, SQLite en el teléfono       |
+| [Ricwolf19/metri-web](https://github.com/Ricwolf19/metri-web)              | El sitio web: las guías, las calculadoras, las cuentas, la descarga y el servidor de sync |
 
 - **Una cuenta para los dos.** La app inicia sesión contra metrifitness.com; la contraseña nunca llega al
   teléfono.
@@ -245,7 +245,7 @@ metri son dos repositorios de código abierto:
 
 ## Comunidad y contacto
 
-- **Errores e ideas**: [issues de GitHub](https://github.com/Ricwolf19/metri/issues).
+- **Errores e ideas**: [issues de GitHub](https://github.com/Ricwolf19/metri-mobile/issues).
 - **Cualquier otra cosa**: la [página de contacto](https://metrifitness.com/es/contacto).
 - **Por dónde empezar**: [tu ruta](https://metrifitness.com/es/ruta), diez preguntas para un plan paso
   a paso con tu fase y tu ritmo.

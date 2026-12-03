@@ -1079,7 +1079,7 @@ phone. Tap **Sync** for the details.
 **How do I send feedback or ask something?**
 
 There are two official routes: write from the [contact page](/contact), or
-open an issue on the [GitHub repository](https://github.com/Ricwolf19/metri/issues).
+open an issue on the [GitHub repository](https://github.com/Ricwolf19/metri-mobile/issues).
 In the app, **Send feedback** (in the quick answers, behind the book, and in
 Settings) opens the same contact page. Both routes reach the maintainer and
 shape what ships next.
