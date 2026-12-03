@@ -3,7 +3,7 @@ run-name: Release ${{ inputs.tag }}
 
 # Ships one release in ONE run: an APK or an OTA update, decided by the
 # runtime fingerprint (owner's call, 2026-12-02; the contract is shared with
-# metri.info). The tag's Android fingerprint is compared with the
+# metrifitness.com). The tag's Android fingerprint is compared with the
 # runtimeVersion of the newest earlier APK release (its release.json):
 #   different, or none → APK: EAS builds it and this job WAITS for the build,
 #                        then attaches `metri-<version>.apk`, its `.sha256` and
@@ -11,7 +11,7 @@ run-name: Release ${{ inputs.tag }}
 #   the same           → OTA: `eas update` on the beta channel, then
 #                        release.json alone (kind "ota", `apkTag` naming the
 #                        APK release whose APK takes the update)
-# and then notifies metri.info. That tagged release is the ONLY download
+# and then notifies metrifitness.com. That tagged release is the ONLY download
 # source, and OTA updates are published by releases only (eas-update.yml, which
 # published one on every push to main, is gone). The logic lives in
 # scripts/release/, one script per step.
@@ -74,7 +74,7 @@ jobs:
     # section either way (fingerprint.config.js).
     env:
       TAG: ${{ inputs.tag }}
-      EXPO_PUBLIC_AUTH_URL: https://metri.info
+      EXPO_PUBLIC_AUTH_URL: https://metrifitness.com
     steps:
       # The scripts come from this workflow's own commit, so they always match
       # the steps calling them (a dispatch of an older tag would otherwise run
@@ -162,7 +162,7 @@ jobs:
 
       # The release is public by now: a failed notify only delays the site, so
       # it never fails the release (notify.sh says so in the summary).
-      - name: Notify metri.info
+      - name: Notify metrifitness.com
         if: ${{ steps.guard.outputs.skip != 'true' }}
         continue-on-error: true
         env:

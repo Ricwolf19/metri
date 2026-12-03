@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tells metri.info a release has its files, so the site revalidates now
+# Tells metrifitness.com a release has its files, so the site revalidates now
 # instead of on its cache timer (POST /api/releases/notify, body `{tag}`; the
 # site re-reads everything else from GitHub, release.json's `kind` included).
 # By the time this runs the release is already public (an APK attached, or an
@@ -29,7 +29,7 @@ if curl -fsS --retry 3 --retry-all-errors -X POST "$NOTIFY_URL" \
   -H "Authorization: Bearer $SECRET" \
   -H 'content-type: application/json' \
   -d "$body"; then
-  say "Release webhook: metri.info notified for \`$TAG\`."
+  say "Release webhook: metrifitness.com notified for \`$TAG\`."
 else
   # Not "re-run this job": that would build or publish the release again.
   # release-finish.yml re-attaches what the run left, then notifies.

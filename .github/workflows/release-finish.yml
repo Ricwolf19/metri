@@ -3,8 +3,8 @@ run-name: Release finish ${{ inputs.tag }}
 
 # The manual way out for a release whose run in release.yml did publish but
 # could not finish: its wait on EAS ran out (the build finished later), or its
-# upload or the metri.info webhook failed. It never builds or publishes; it
-# re-attaches what the run left, then notifies metri.info:
+# upload or the metrifitness.com webhook failed. It never builds or publishes; it
+# re-attaches what the run left, then notifies metrifitness.com:
 #   APK release → the tag's newest EAS build, once finished: the APK, its
 #                 .sha256 and release.json again
 #   OTA release → release.json again (its release.json says so)
@@ -92,7 +92,7 @@ jobs:
 
       # The release is public by now: a failed notify only delays the site, so
       # it never fails the run (notify.sh says so in the summary).
-      - name: Notify metri.info
+      - name: Notify metrifitness.com
         if: ${{ steps.guard.outputs.skip != 'true' }}
         continue-on-error: true
         env:

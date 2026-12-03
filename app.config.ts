@@ -10,7 +10,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  */
 const apiUrl =
   process.env.EXPO_PUBLIC_AUTH_URL ??
-  (process.env.NODE_ENV === 'development' ? 'http://10.0.2.2:3000' : 'https://metri.info');
+  (process.env.NODE_ENV === 'development' ? 'http://10.0.2.2:3000' : 'https://metrifitness.com');
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...(config as ExpoConfig),

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Decides whether a release ships as an APK or as an OTA update (the release
-# contract with metri.info), and says why in the job summary. CI decides,
+# contract with metrifitness.com), and says why in the job summary. CI decides,
 # never a person: the tag's runtime fingerprint against the runtimeVersion of
 # the newest EARLIER release whose release.json is an APK release.
 #   different, or no such release → `apk`: EAS builds it, and the release

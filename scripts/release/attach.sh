@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes a release's files and attaches them, `release.json` last. Its keys are
-# a contract with metri.info, in this order: version, tag, runtimeVersion, apk,
+# a contract with metrifitness.com, in this order: version, tag, runtimeVersion, apk,
 # sha256, sizeBytes, kind, apkTag. Add, never rename.
 #   KIND=apk  from the finished EAS build BUILD: `metri-<version>.apk`, its
 #             `.sha256` and release.json (`apkTag` is the tag itself)
@@ -86,7 +86,7 @@ fi
 # and the site ignores them. The SHA-256 ships beside the APK: sideloaded
 # installs bypass Play integrity checks, so it is the one way to verify a
 # download by hand. release.json goes up last, on its own: it is what
-# metri.info trusts, so it never names an APK that is not there yet.
+# metrifitness.com trusts, so it never names an APK that is not there yet.
 if [ "${#assets[@]}" -gt 0 ]; then
   gh release upload "$TAG" "${assets[@]}" --clobber --repo "$REPO"
 fi

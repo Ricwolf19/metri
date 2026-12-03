@@ -18,7 +18,7 @@
       "distribution": "internal",
       "channel": "beta",
       "env": {
-        "EXPO_PUBLIC_AUTH_URL": "https://metri.info"
+        "EXPO_PUBLIC_AUTH_URL": "https://metrifitness.com"
       },
       "android": {
         "buildType": "apk"
@@ -31,7 +31,7 @@
       "channel": "production",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_AUTH_URL": "https://metri.info"
+        "EXPO_PUBLIC_AUTH_URL": "https://metrifitness.com"
       },
       "android": {
         "buildType": "app-bundle"

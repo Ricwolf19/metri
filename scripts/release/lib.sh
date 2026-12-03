@@ -6,7 +6,7 @@
 # arrives through the environment: a tag typed into a dispatch form is data
 # here, never shell.
 #
-# The contract with metri.info (lib/releases/github.ts there): a release tag is
+# The contract with metrifitness.com (lib/releases/github.ts there): a release tag is
 # `metri-v<version>` (its TAG_RE) and carries `release.json`, and an APK release
 # also `metri-<version>.apk` and `metri-<version>.apk.sha256`. Never
 # `releases/latest`: release-please creates the release well before its files
@@ -25,7 +25,7 @@ PLATFORM=android
 EAS_PROFILE=preview
 EAS_CHANNEL=beta
 
-NOTIFY_URL=https://metri.info/api/releases/notify
+NOTIFY_URL=https://metrifitness.com/api/releases/notify
 
 # jq: the expo.dev page of an EAS build object. Current eas-cli calls the
 # project `app`, older ones `project`; $owner and $slug (app.json) cover both.
