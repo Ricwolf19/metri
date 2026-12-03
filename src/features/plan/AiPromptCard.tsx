@@ -5,6 +5,8 @@ import { Button, Card, useToast } from '@/components/ui';
 import { BODY_TEXT, CARD_TITLE } from '@/components/ui/typography';
 import { useI18n, useT, type Locale } from '@/i18n';
 
+import { useSheetJob } from './DataEntryRow';
+
 type Props = {
   /** The card's title and lead when a module carries a second prompt (the Nutrition tab's
    * foods and recipes); "Fill it with AI" and its lead otherwise. */
@@ -49,18 +51,21 @@ const Step = ({ n, text, children }: StepProps) => {
 /**
  * "Fill it with AI": a ready-made prompt for any assistant, which interviews the
  * lifter and writes the file this module imports. Each module that imports a
- * file carries one beside its data card (the Train tab's JSON, the Nutrition
- * tab's CSV); the prompts live in plain modules, outside the dictionaries.
+ * file carries one in its data sheet, under the import (`DataEntryRow`: the Train
+ * tab's JSON, the Nutrition tab's CSV); the prompts live in plain modules, outside
+ * the dictionaries.
  *
  * Laid out as the three things to do, in order (owner's call, 2026-12-02: the
  * paragraph it was read as one more block of text): copy the prompt — the button
  * sits under that step —, paste it into an AI chat and answer it, and import the
- * file it writes with the data card above.
+ * file it writes with the button above. The copy closes the sheet first
+ * (`useSheetJob`), so its toast is seen.
  */
 export const AiPromptCard = ({ title, lead, tell, bring, prompt }: Props) => {
   const t = useT();
   const { locale } = useI18n();
   const toast = useToast();
+  const run = useSheetJob();
 
   const onCopy = async () => {
     await Clipboard.setStringAsync(prompt(locale));
@@ -76,7 +81,7 @@ export const AiPromptCard = ({ title, lead, tell, bring, prompt }: Props) => {
           <Button
             label={t('plan.aiPromptCopy')}
             variant="secondary"
-            onPress={() => void onCopy()}
+            onPress={() => run(() => void onCopy())}
           />
         </Step>
         <Step n={2} text={tell} />

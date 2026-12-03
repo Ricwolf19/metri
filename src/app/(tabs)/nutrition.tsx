@@ -25,22 +25,20 @@ import { copyBounds } from '@/features/nutrition/copy-days';
 import { MEALS } from '@/features/nutrition/diary';
 import { NUTRITION_JUMPS, NUTRITION_JUMPS_NO_PHASE } from '@/features/nutrition/jumps';
 import { NUTRITION_MANUALS } from '@/features/nutrition/manuals';
-import { buildFoodPrompt } from '@/features/nutrition/food-prompt';
-import { buildFoodsPrompt } from '@/features/nutrition/foods-prompt';
 import { useDiary, usePhaseTargets } from '@/features/nutrition/useDiary';
 import { ManualButton } from '@/features/manuals/ManualButton';
 import { NearbyLinks } from '@/features/nearby/NearbyLinks';
-import { AiPromptCard } from '@/features/plan/AiPromptCard';
 import { useT } from '@/i18n';
 import { useDateFormat } from '@/lib/useDateFormat';
 
 /**
  * Nutrition, top to bottom (owner's call, 2026-12-02: the phase and its targets up, the
- * reports last). With no phase running, START YOUR PHASE leads, right under the header: every
- * target on the tab comes from one. TODAY is what gets used daily: the day's totals against the
- * phase, its water, its meals. PHASE & TARGETS hold what sets the targets: the phase and the
- * energy it starts from. YOUR FOOD DATA is a tool kept out of the day's way, and the REPORTS, a
- * week at a time, close the tab. The body log that judges all of it lives on the Progress tab.
+ * reports after the day). With no phase running, START YOUR PHASE leads, right under the
+ * header: every target on the tab comes from one. TODAY is what gets used daily: the day's
+ * totals against the phase, its water, its meals. PHASE & TARGETS hold what sets the targets:
+ * the phase and the energy it starts from. The REPORTS read a week at a time, and YOUR FOOD DATA,
+ * a tool kept out of the day's way, closes the tab as one row (owner's call, 2026-12-03). The
+ * body log that judges all of it lives on the Progress tab.
  */
 const Nutrition = () => {
   const t = useT();
@@ -168,30 +166,15 @@ const Nutrition = () => {
         </Deferred>
       ) : null}
 
-      {/* The diary in and out: a tool, kept out of the day's way. */}
-      <Deferred order={1} fallback={null}>
-        <SectionLabel label={t('foodData.title')} hint={t('foodData.hint')} anchor="foodData" />
-        <View className="gap-3">
-          <FoodDataCard userId={user.id} />
-          <AiPromptCard
-            tell={t('foodData.aiStepTell')}
-            bring={t('foodData.aiStepImport', { button: t('foodData.import') })}
-            prompt={buildFoodPrompt}
-          />
-          {/* Own foods and recipes from a recipe text or a list of products: the same import. */}
-          <AiPromptCard
-            title={t('foodsFile.aiTitle')}
-            lead={t('foodsFile.aiLead')}
-            tell={t('foodsFile.aiStepTell')}
-            bring={t('foodsFile.aiStepImport', { button: t('foodData.import') })}
-            prompt={buildFoodsPrompt}
-          />
-        </View>
-      </Deferred>
-
-      {/* The week read back, last (owner's call, 2026-12-02). */}
+      {/* The week read back, after the day (owner's call, 2026-12-02). */}
       <Deferred order={2} fallback={null}>
         <NutritionReports userId={user.id} today={log.today} targets={targets} />
+      </Deferred>
+
+      {/* The diary in and out, LAST and one row (owner's call, 2026-12-03): its imports,
+          exports and AI prompts open in a sheet, kept out of the day's way. */}
+      <Deferred order={3} fallback={null}>
+        <FoodDataCard userId={user.id} anchor="foodData" />
       </Deferred>
     </TabScreen>
   );

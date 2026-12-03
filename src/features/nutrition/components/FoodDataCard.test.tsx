@@ -37,6 +37,14 @@ jest.mock('@/lib/useBlockingTask', () => ({
   }),
 }));
 jest.mock('@/lib/telemetry', () => ({ captureError: jest.fn() }));
+// The card is a row whose options open in a sheet (owner's call, 2026-12-03).
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
+  jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
+);
 const mockConfirm = jest.fn();
 const mockShow = jest.fn();
 const mockToast = { success: jest.fn(), error: jest.fn(), info: jest.fn() };
@@ -59,9 +67,11 @@ const BAR = { id: 'f-1', name: 'Protein bar', kcal: 380, proteinG: 30, carbsG: 4
 const exportOf = (foodLogs: object[]) =>
   JSON.stringify({ app: 'metri', exportVersion: 8, data: { customFoods: [BAR], foodLogs } });
 
+/** The row opens the sheet; Import closes it, and the picker opens once it is gone. */
 const pick = async (text: string | null) => {
   mockPick.mockResolvedValue(text);
   await renderWithProviders(<FoodDataCard userId="u-1" />);
+  await fireEvent.press(screen.getByRole('button', { name: /^Your food data/ }));
   await fireEvent.press(screen.getByText('Import food history (.csv or .json)'));
 };
 
@@ -70,6 +80,26 @@ describe('FoodDataCard', () => {
     settings.setLocale('en');
     jest.clearAllMocks();
     mockPreview.mockImplementation((_userId, file) => planFoodImport(file, [], [], () => 'id'));
+  });
+
+  // Owner's call, 2026-12-03: one row at the end of the tab, every option a tap away.
+  it('is one row until tapped, then every import, export and AI prompt in a sheet', async () => {
+    await renderWithProviders(<FoodDataCard userId="u-1" />);
+    expect(screen.getByText('Export, import, fill it with AI')).toBeTruthy();
+    expect(screen.queryByText('Import food history (.csv or .json)')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: /^Your food data/ }));
+    for (const option of [
+      'Import food history (.csv or .json)',
+      'Get the CSV template',
+      'Export CSV',
+      'Export JSON',
+      'Fill it with AI',
+      'Your foods and recipes, with AI',
+    ]) {
+      expect(screen.getByText(option)).toBeTruthy();
+    }
+    expect(screen.getAllByRole('button', { name: 'Copy the AI prompt' })).toHaveLength(2);
   });
 
   it('shows what the file holds and writes nothing before the confirm', async () => {

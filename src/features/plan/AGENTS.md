@@ -3,6 +3,22 @@
 Read with the root `AGENTS.md`, whose "What this is" holds the export/import promise
 (unconditional, scoped, files only). The food import is in `src/features/nutrition/AGENTS.md`.
 
+## The data row
+
+- **A module's data is ONE row, the last block of its tab** (owner's call, 2026-12-03: the data
+  card and its AI prompts took a screen and read as one more section): `DataEntryRow` draws the
+  module's name over "Export, import, fill it with AI" and a chevron (the jump row's stop is the
+  row itself, `anchor`), and a tap opens a content-sized sheet titled with the name, holding every
+  option — `TrainingDataCard`'s export, import and prompt; `FoodDataCard`'s import, template, CSV
+  and JSON exports and both prompts. **An option runs once the sheet is gone** (`useSheetJob` →
+  `whenNoSheet`, `sheet-job.ts`, on the sheet count of `sheet-open.ts`): a toast is drawn in the
+  root view under every Modal, so one told over the open sheet was never seen, and on iOS a Modal
+  presented while another is still up (the blocking overlay, the import's confirm) may never show
+  — the overlay's work starts only from its `onShow`. So the jobs, `useBlockingTask` and the
+  `BlockingOverlay` live in the card BESIDE the row, never in the sheet, which unmounts as it
+  closes; one option per open (a second tap during the fall is dropped). The full backup on
+  `/plan` stays a card of its own (`DataCard`: one card, two buttons, nothing to fold).
+
 ## How a JSON import writes
 
 - The JSON import is additive: every id is regenerated (FKs rewritten, including

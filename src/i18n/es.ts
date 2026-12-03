@@ -927,6 +927,8 @@ export const es: Record<TranslationKey, string> = {
     'Pégalo en cualquier chat de IA y cuéntale qué comiste y bebiste. Te pregunta día por día y comida por comida, y estima los números que no sepas.',
   'foodData.aiStepImport':
     'Guarda su respuesta como archivo .csv y elígelo con «{button}», más arriba.',
+  // Los datos de un módulo como una fila al final de su pestaña; sus opciones abren una hoja.
+  'dataEntry.line': 'Exportar, importar, llenar con IA',
 
   // Documentos imprimibles (expo-print) — el formato de impresión de la página de cuerpo de metri.info
   'print.bodyTitle': 'Informe corporal y de entrenamiento',

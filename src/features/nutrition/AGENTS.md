@@ -21,10 +21,12 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
   they suggest, where a missing one comes from, and the dietitians near you; then TODAY (its title IS the day, with the stepper beside it; the
   calories as a ring and the macros and fiber as bars against the phase, `DayTotalsCard`; water;
   the meals; meal ideas), PHASE & TARGETS (only while a phase runs: the phase, its weekly weight
-  check, the energy card; the jump row drops its chip otherwise), YOUR FOOD DATA, and REPORTS last
+  check, the energy card; the jump row drops its chip otherwise), REPORTS
   (`NutritionReports`, a calendar week at a time, Monday first: calories per day with the goal
   dashed and the daily average solid, the split by meal with %, macros per day as shares of their
-  energy, and a nutrients table of Total / Goal / ±). The sections below the fold mount through
+  energy, and a nutrients table of Total / Goal / ±), and YOUR FOOD DATA last, ONE row whose sheet
+  holds the imports, exports and both AI prompts (`FoodDataCard` on `plan/DataEntryRow`; owner's
+  call, 2026-12-03: the card and two prompts took a screen). The blocks below the fold mount through
   `Deferred` in that order (`src/test/screens/nutrition.test.tsx` holds it). The judged number is the week's average over LOGGED days (an
   unlogged day is unknown, not zero: it draws no bar and joins no average or goal — the table's
   goal is the daily target times the days logged; a day after today is PLANNED, not eaten, and
@@ -217,7 +219,8 @@ data card keeps. A phase and its targets are in `src/features/body/AGENTS.md`.
 - **The food history comes in as a file other tools write** (`food-csv.ts` and `food-import.ts`,
   pure — the one reading any future assistant reuses; `food-data.repo.ts` writes; `useFoodImport`
   asks and reports, as `useJsonImport` does for the JSON cards, its confirm written by the pure
-  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions). Four
+  `foodImportSummary` in `food-import-copy.ts`; `FoodDataCard` only lays out the actions, in its
+  row's sheet, and hosts the overlay beside the row: an action runs once the sheet is gone). Four
   shapes: the CSV, a plain JSON list with the CSV's keys (what an assistant writes), the foods
   and recipes file (below, "The diary's shortcuts"), and any metri export, of which only the food
   scope is read (`FOOD_TABLES`: `customFoods`, `foodBarcodes`, `foodLogs`, `waterLogs`, and since

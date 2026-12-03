@@ -907,6 +907,8 @@ export const en = {
   'foodData.aiStepTell':
     "Paste it into any AI chat and tell it what you ate and drank. It asks day by day, meal by meal, and estimates the numbers you don't know.",
   'foodData.aiStepImport': 'Save its answer as a .csv file and pick it with “{button}” above.',
+  // A module's data as one row at the end of its tab; its options open in a sheet.
+  'dataEntry.line': 'Export, import, fill it with AI',
 
   // Printable documents (expo-print) — the metri.info body page's print format
   'print.bodyTitle': 'Body & training report',

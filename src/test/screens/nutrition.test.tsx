@@ -94,7 +94,13 @@ const headings = async (): Promise<string[]> => {
   });
 };
 
-const SECTIONS = ['Start your phase', 'Today', 'Phase & targets', 'Your food data', 'Reports'];
+const SECTIONS = ['Start your phase', 'Today', 'Phase & targets', 'Reports'];
+
+/** The reports' heading and the data row after them, in screen order, once the row mounts. */
+const tabEnd = async (): Promise<unknown[]> => {
+  await screen.findByText('Your food data', {}, { timeout: 3000 });
+  return screen.getAllByText(/^(Reports|Your food data)$/).map((n) => n.props.children);
+};
 
 describe('the Nutrition tab', () => {
   beforeEach(() => {
@@ -103,13 +109,17 @@ describe('the Nutrition tab', () => {
     jest.clearAllMocks();
   });
 
-  // Owner's call, 2026-12-02: a pending phase sits almost at the top, the reports go last.
-  it('leads with the way into a phase when none is running, and ends on the reports', async () => {
+  // Owner's call, 2026-12-02: a pending phase sits almost at the top, the reports after the
+  // day; 2026-12-03: the food data, one row, closes the tab.
+  it('leads with the way into a phase when none is running, and ends on the data row', async () => {
     await renderWithProviders(<Nutrition />);
     const order = (await headings()).filter((h) => SECTIONS.includes(h));
     // Owner's call, 2026-12-02: with no phase the start card is all the tab says about
     // phases; the phase's own section waits for one.
-    expect(order).toEqual(['Start your phase', 'Today', 'Your food data', 'Reports']);
+    expect(order).toEqual(['Start your phase', 'Today', 'Reports']);
+    expect(await tabEnd()).toEqual(['Reports', 'Your food data']);
+    // One row: its options wait in its sheet.
+    expect(screen.queryByText('Import food history (.csv or .json)')).toBeNull();
 
     await fireEvent.press(screen.getByRole('button', { name: 'Set up a phase' }));
     expect(mockPush).toHaveBeenCalledWith('/body/goal');
@@ -131,7 +141,8 @@ describe('the Nutrition tab', () => {
     mockGoal = CUT;
     await renderWithProviders(<Nutrition />);
     const order = (await headings()).filter((h) => SECTIONS.includes(h));
-    expect(order).toEqual(['Today', 'Phase & targets', 'Your food data', 'Reports']);
+    expect(order).toEqual(['Today', 'Phase & targets', 'Reports']);
+    expect(await tabEnd()).toEqual(['Reports', 'Your food data']);
     expect(screen.queryByText('Start your phase')).toBeNull();
   });
 

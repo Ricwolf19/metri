@@ -20,8 +20,9 @@ const mockImport = jest.fn<(...args: unknown[]) => JsonImportOutcome>();
 jest.mock('./import', () => ({
   importJsonText: (...args: unknown[]) => mockImport(...args),
 }));
-// The database stays out: the export is never pressed here.
+// The database stays out: the export is never pressed here, nor the AI prompt copied.
 jest.mock('./export', () => ({ writeExportFile: jest.fn() }));
+jest.mock('./import-prompt', () => ({ buildTrainingPrompt: () => 'prompt' }));
 // The overlay's frame never comes under Jest: the card's work runs on the press.
 jest.mock('@/lib/useBlockingTask', () => ({
   useBlockingTask: () => ({
@@ -32,16 +33,31 @@ jest.mock('@/lib/useBlockingTask', () => ({
 }));
 const mockCapture = jest.fn();
 jest.mock('@/lib/telemetry', () => ({ captureError: (e: unknown) => mockCapture(e) }));
+// The Train tab's card is a row whose options open in a sheet (owner's call, 2026-12-03).
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
+jest.mock('react-native-gesture-handler/lib/commonjs/RNGestureHandlerModule', () =>
+  jest.requireActual('react-native-gesture-handler/lib/commonjs/mocks/mocks'),
+);
 const mockToast = { success: jest.fn(), error: jest.fn(), info: jest.fn() };
 jest.mock('@/components/ui', () => ({
   ...jest.requireActual<object>('@/components/ui'),
   useToast: () => mockToast,
 }));
 
+/** Press Import: on the Train tab's row, in its sheet, which closes before the picker opens. */
+const pressImport = async () => {
+  const row = screen.queryByRole('button', { name: /^Your training data/ });
+  if (row) await fireEvent.press(row);
+  await fireEvent.press(screen.getByText('Import a .json file'));
+};
+
 const pickIn = async (card: React.ReactElement, text: string | null) => {
   mockPick.mockResolvedValue(text);
   await renderWithProviders(card);
-  await fireEvent.press(screen.getByText('Import a .json file'));
+  await pressImport();
 };
 
 describe('useJsonImport, through the two JSON data cards', () => {
@@ -83,7 +99,7 @@ describe('useJsonImport, through the two JSON data cards', () => {
     );
 
     mockImport.mockReturnValueOnce({ ok: false, reason: 'invalid' });
-    await fireEvent.press(screen.getByText('Import a .json file'));
+    await pressImport();
     await waitFor(() =>
       expect(mockToast.error).toHaveBeenLastCalledWith(
         "That file doesn't match the Metri export format.",
@@ -105,7 +121,7 @@ describe('useJsonImport, through the two JSON data cards', () => {
 
     const unreadable = new Error('cannot read');
     mockPick.mockRejectedValueOnce(unreadable);
-    await fireEvent.press(screen.getByText('Import a .json file'));
+    await pressImport();
     await waitFor(() => expect(mockCapture).toHaveBeenCalledWith(unreadable));
     expect(mockToast.error).toHaveBeenLastCalledWith(
       "That file doesn't match the Metri export format.",

@@ -8,12 +8,15 @@ OPTIONAL: `users.authKind` separates device-only rows ('local') from Better Auth
 ('remote'); `src/app/index.tsx` gates on any user row existing. A later sign-in ADOPTS the local
 row in place (same id — `adoptLocalUser`); never create a second row for the same person.
 Local users must never hit the network (`revalidate`/`pushProfile` early-return). Export/import
-is **unconditional** — local users included — and each module carries its own, near the END of
-its tab: Train's "Your training data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
+is **unconditional** — local users included — and each module carries its own as the LAST block
+of its tab, ONE row ("Export, import, fill it with AI", owner's call 2026-12-03: three cards took
+a screen) whose sheet holds every option (`plan/DataEntryRow`; an option runs once the sheet is
+gone, so its toast, picker, confirm and overlay show — `useSheetJob`): Train's "Your training
+data" (`plan/TrainingDataCard`) moves `TRAINING_TABLES` as ONE
 .json file, Nutrition's "Your food data" (`nutrition/components/FoodDataCard`) moves the diary,
 its water and the lifter's own foods, recipes, saved meals and favorites (JSON; the CSV is the
-diary and water — `src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`)
-beside the body report; each import has its "Fill it with AI" prompt (`AiPromptCard`). Files only
+diary and water — `src/features/nutrition/AGENTS.md`), and /plan keeps the full backup of every table (`DataCard`, a card of its own)
+beside the body report; each module's import has its "Fill it with AI" prompt (`AiPromptCard`) in that sheet. Files only
 (`shareFile` out, the document picker in, both through `lib/file-transfer.ts` and behind
 `<BlockingOverlay>`; never pasted text, and never `Share.share` with a `message`, which put the
 whole export on Android's sheet as text). Sync is the only paid capability; nothing may ever gate

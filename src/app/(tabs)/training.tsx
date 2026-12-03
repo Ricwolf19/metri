@@ -28,8 +28,6 @@ import {
 import { CARD_TITLE, ITEM_TITLE, LEAD_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { ManualButton } from '@/features/manuals/ManualButton';
-import { AiPromptCard } from '@/features/plan/AiPromptCard';
-import { buildTrainingPrompt } from '@/features/plan/import-prompt';
 import { TrainingDataCard } from '@/features/plan/TrainingDataCard';
 import { isRmTestWeek } from '@/features/training/progression';
 import { ProgramSection } from '@/features/training/components/ProgramSection';
@@ -364,16 +362,9 @@ const Training = () => {
         </Card>
       </PressableScale>
 
-      {/* The lifter's training in and out, last: a tool, kept out of the plan's way. */}
-      <SectionLabel label={t('trainingData.title')} anchor="trainingData" />
-      <View className="gap-3">
-        <TrainingDataCard userId={user.id} />
-        <AiPromptCard
-          tell={t('trainingData.aiStepTell')}
-          bring={t('trainingData.aiStepImport', { button: t('plan.importPick') })}
-          prompt={buildTrainingPrompt}
-        />
-      </View>
+      {/* The lifter's training in and out, LAST and one row (owner's call, 2026-12-03): its
+          export, import and AI prompt open in a sheet. */}
+      <TrainingDataCard userId={user.id} anchor="trainingData" />
       <SplitPreviewSheet
         split={
           preview && enrollment

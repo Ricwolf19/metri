@@ -99,6 +99,8 @@ import {
   MoreHoriz,
   Copy,
   Bookmark,
+  // A module's data in and out (the Train and Nutrition tabs' data row).
+  Database,
 } from 'iconoir-react-native';
 
 /** Square size in px (maps to width + height). */
@@ -231,3 +233,5 @@ export const MoreIcon = sized(MoreHoriz, 'MoreIcon');
 export const CopyIcon = sized(Copy, 'CopyIcon');
 /** Kept under a name to use again: a logged meal saved as a meal (the star is a favourite). */
 export const BookmarkIcon = sized(Bookmark, 'BookmarkIcon');
+/** A module's own data — export, import, fill it with AI: the data row on Train and Nutrition. */
+export const DatabaseIcon = sized(Database, 'DatabaseIcon');

@@ -13,7 +13,8 @@ timer are in `src/features/notifications/AGENTS.md`; the workout screen itself i
   out — a two-word pill was forgotten by set three. Both presets were re-read against their sheets on 2026-11-09 (PB1 → Foundations, PB2 → Progression): the sheets print a pause length ONLY on Progression phase 2's bench (2 s), so every other pause is a plain "Pausa" (the old "Pausa 1s" was an invention); Foundations' false pyramids carry "Mismo peso" (one weight, the 8-rep max, across the sets). A cue that named a grip or kit is gone: the grip or the kit IS the exercise now.
 - **The Train tab is one `SectionLabel` per section**, in this order: the current program, the
   ready-made plans, train at home, your programs (create and scan close it, so it shows even
-  empty), warm-ups, your training data. Its start action is `StartButton`
+  empty), warm-ups, then your training data as ONE row at the end (`plan/DataEntryRow`, owner's
+  call 2026-12-03). Its start action is `StartButton`
   (`training/components`), the compact lime button inline beside what it starts — the split up
   next, a program's name, a split trained in its place from its preview — never a full-width block or a large Play (owner's call, 2026-12-01:
   they pulled the eye from the plan). A program of the lifter's own clamps its description to
