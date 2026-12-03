@@ -12,7 +12,7 @@ export const recovery: DocSection[] = [
     order: 1,
     title: 'Sueño, descargas y recuperación',
     description:
-      'El entrenamiento es el estímulo; la recuperación es donde te adaptas. Cómo gestionar la fatiga para que las ganancias aparezcan.',
+      'El entrenamiento es el estímulo; la recuperación es donde te adaptas. Cómo administrar la fatiga para que las ganancias aparezcan.',
     tags: ['recuperación', 'sueño', 'descarga', 'fatiga'],
     body: `No creces en el gimnasio; creces al recuperarte de él. Si la recuperación se
 queda atrás, la fatiga se acumula, el rendimiento cae y el progreso se estanca
@@ -33,19 +33,19 @@ Para la rutina de cada noche (luz, límites para la cafeína y el alcohol, el
 cuarto, la última comida, las siestas y qué hacer tras una mala noche), mira
 [Mejora la calidad de tu sueño](/docs/sleep-quality).
 
-## Gestiona la fatiga con descargas
+## Administra la fatiga con descargas
 
 Una **descarga** es una semana ligera planificada que deja disipar la fatiga
 acumulada para que aflore tu forma real. Señales de que la necesitas:
 
 - El rendimiento cae 2–3 sesiones seguidas.
-- Molestias articulares, motivación por el suelo, peor sueño.
+- Molestias articulares, motivación por el piso, peor sueño.
 - Arrastras reps que antes eran fáciles.
 
 Una descarga simple: mantén los mismos ejercicios, recorta el **volumen ~40–50%**
 (menos series) y quédate un par de reps más lejos del fallo durante una semana.
 
-> **En la app:** La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entreno en un mapa corporal, todo en un solo teléfono.
+> **En la app:** La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entrenamiento en un mapa corporal, todo en un solo teléfono.
 
 ## Lo básico de la recuperación
 
@@ -143,7 +143,7 @@ laboratorio, una dosis alta tomada seis horas antes de dormir recortó el sueño
 medido en más de una hora, y los participantes ni lo notaron. Que tu última
 cafeína sea unas ocho horas antes de dormir, hacia las 15:00 si te acuestas a
 las 23:00, y cuéntala toda: pre-entreno, bebidas energéticas, refrescos de cola,
-té fuerte y "quemadores de grasa". ¿Entrenas tarde? Sáltate el estimulante o usa
+té fuerte y «quemadores de grasa». ¿Entrenas tarde? Sáltate el estimulante o usa
 un pre-entreno sin cafeína.
 
 ## 4. Aleja el alcohol de la hora de dormir
@@ -176,11 +176,11 @@ no despertarte a orinar.
 ## 7. Dedica la última hora a desconectar
 
 Las pantallas pegan dos veces: la luz atrasa un poco tu reloj biológico y el
-contenido mantiene tu cabeza activa y empuja la hora de dormir ("un capítulo
-más"). El modo nocturno y los lentes contra la luz azul son baratos e
+contenido mantiene tu cabeza activa y empuja la hora de dormir («un capítulo
+más»). El modo nocturno y los lentes contra la luz azul son baratos e
 inofensivos, pero la evidencia de que arreglen el sueño es débil; dejar el
 teléfono es lo que más rinde. Que la última hora (dos si puedes) sea sin
-pantallas: lee en papel, estira o haz algo de movilidad, báñate y apunta los
+pantallas: lee en papel, estira o haz algo de movilidad, báñate y anota los
 pendientes de mañana para que dejen de darte vueltas. Carga el teléfono lejos de
 la cama.
 
@@ -190,7 +190,7 @@ Entrenar con regularidad y tener un día activo mejoran el sueño. Las sesiones
 nocturnas están bien para la mayoría; solo las sesiones duras que terminan a
 menos de una hora de acostarte tienden a retrasar el sueño. Si entrenas tarde,
 termina una o dos horas antes de dormir, sáltate el estimulante y come tu comida
-post-entreno poco después.
+post-entrenamiento poco después.
 
 ## 9. Siestas con cabeza
 

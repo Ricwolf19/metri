@@ -10,9 +10,9 @@ export const calculators: DocSection[] = [
     id: 'bmr-tdee-guide',
     category: 'calculators',
     order: 1,
-    title: 'Guía de la calculadora de BMR y TDEE',
+    title: 'Guía de la calculadora de TMB y TDEE',
     description:
-      'Cómo funciona la calculadora de BMR y TDEE, cuál de las tres fórmulas elegir y cómo convertir el número en una dieta.',
+      'Cómo funciona la calculadora de TMB y TDEE, cuál de las tres fórmulas elegir y cómo convertir el número en una dieta.',
     tags: [
       'bmr',
       'tdee',
@@ -24,12 +24,12 @@ export const calculators: DocSection[] = [
       'katch-mcardle',
       'metabolismo',
     ],
-    body: `Tu **BMR** (Tasa Metabólica Basal) es la energía que tu cuerpo gasta en reposo
-total. Tu **TDEE** (Gasto Energético Total Diario) es la BMR multiplicada por un
+    body: `Tu **TMB** (Tasa Metabólica Basal) es la energía que tu cuerpo gasta en reposo
+total. Tu **TDEE** (Gasto Energético Total Diario) es la TMB multiplicada por un
 factor de actividad: las calorías que realmente quemas al día y el punto de
 partida de cualquier dieta.
 
-**TDEE = BMR × multiplicador de actividad** (1.2 sedentario → 1.9 muy activo).
+**TDEE = TMB × multiplicador de actividad** (1.2 sedentario → 1.9 muy activo).
 
 ## Tres fórmulas: ¿cuál elegir?
 
@@ -64,10 +64,10 @@ repartirlo en proteína, carbohidratos y grasa.
     order: 2,
     title: 'Guía de la calculadora de macros',
     description:
-      'Cómo la calculadora de macros convierte tu GETD y tu objetivo en objetivos diarios de proteína, carbohidratos y grasa.',
+      'Cómo la calculadora de macros convierte tu TDEE y tu objetivo en metas diarias de proteína, carbohidratos y grasa.',
     tags: ['macros', 'proteína', 'carbohidratos', 'grasa', 'calorías', 'objetivo'],
-    body: `La calculadora de macros convierte tu **GETD** y un objetivo (definir / mantener
-/ volumen) en objetivos diarios de **proteína, carbohidratos y grasa**.
+    body: `La calculadora de macros convierte tu **TDEE** y un objetivo (definición /
+mantenimiento / volumen) en metas diarias de **proteína, carbohidratos y grasa**.
 
 ## Cómo funciona
 
@@ -83,7 +83,7 @@ repartirlo en proteína, carbohidratos y grasa.
 
 ## Pruébala
 
-Abre la [calculadora de macros](/calculators/macros) e introduce
+Abre la [calculadora de macros](/calculators/macros) e ingresa
 tus calorías, peso y objetivo; devuelve los gramos por macro al instante.
 
 ## Fuentes y referencias
@@ -109,7 +109,7 @@ métrica que la Marina adoptó en los años 80.
 - También la **cadera** (mujeres)
 
 No es tan exacto como un DEXA, pero es gratis, repetible y perfecto para seguir
-una tendencia. **Mide igual cada vez**: mismos puntos, relajado, por la mañana.
+una tendencia. **Mide igual cada vez**: mismas zonas, relajado, por la mañana.
 
 > **Consejo:** Estima la tuya en la
 > [calculadora de grasa corporal](/calculators/bodyfat).
@@ -129,7 +129,7 @@ una tendencia. **Mide igual cada vez**: mismos puntos, relajado, por la mañana.
     order: 4,
     title: 'Guía de peso saludable e IMC',
     description:
-      'Qué te dice el IMC, las bandas de peso saludable de la OMS para tu altura y por qué las personas musculadas deben tomarlo con cautela.',
+      'Qué te dice el IMC, las bandas de peso saludable de la OMS para tu altura y por qué las personas musculosas deben tomarlo con cautela.',
     tags: ['imc', 'peso ideal', 'rango saludable', 'oms'],
     body: `La calculadora de peso saludable muestra tu **IMC** (Índice de Masa Corporal =
 kg ÷ altura²) y el **rango de peso saludable** para tu altura.
@@ -145,8 +145,8 @@ El rango aplica la banda de IMC saludable de la OMS (**18.5–24.9**) a tu altur
 | 25–29.9     | Sobrepeso  |
 | 30+         | Obesidad   |
 
-> **Nota:** El IMC ignora el músculo, así que personas muy musculadas pueden salir como
-> "sobrepeso" estando definidas. Úsalo como guía aproximada, no como veredicto;
+> **Nota:** El IMC ignora el músculo, así que personas muy musculosas pueden salir como
+> «sobrepeso» estando definidas. Úsalo como guía aproximada, no como veredicto;
 > combínalo con la
 > [calculadora de grasa corporal](/calculators/bodyfat).
 
@@ -202,17 +202,18 @@ escalera de aproximación.
     order: 6,
     title: 'Guía de la calculadora de hidratación',
     description:
-      'Cómo la calculadora de hidratación estima tu objetivo diario de agua según tu peso y actividad, más un truco práctico para comprobarlo.',
+      'Cómo la calculadora de hidratación estima tu meta diaria de agua según tu peso y actividad, más un truco práctico para comprobarlo.',
     tags: ['agua', 'hidratación', 'litros'],
-    body: `La calculadora de hidratación estima tu **objetivo diario de agua** a partir de
+    body: `La calculadora de hidratación estima tu **meta diaria de agua** a partir de
 tu peso (~**35 ml por kg**) más un extra según tu nivel de actividad.
 
-> **Consejo:** Un truco práctico: salvo el primer pis de la mañana, tu orina debería ser
-> clara/ligera. Bebe un vaso al despertar y uno antes de cada comida.
+> **Consejo:** Un truco práctico: salvo la primera vez que orinas en la mañana, tu orina
+> debería ser clara/ligera. Bebe un vaso al despertar y uno antes de cada
+> comida.
 
 ## Pruébala
 
-Obtén tu objetivo en la
+Obtén tu meta en la
 [calculadora de agua](/calculators/water), y lee la
 [guía de hidratación y pasos](/docs/hydration) para los hábitos que la
 acompañan.
@@ -231,8 +232,8 @@ acompañan.
       'El FFMI mide cuánta masa magra tienes para tu altura, un número de musculatura mucho mejor que el IMC. Cómo leer la escala.',
     tags: ['ffmi', 'masa libre de grasa', 'músculo', 'masa magra'],
     body: `El **FFMI** (Índice de Masa Libre de Grasa) mide cuánta **masa magra** tienes
-para tu altura, un número mucho mejor que el IMC para saber "¿cuánto músculo
-tengo?", porque quita la grasa de la ecuación.
+para tu altura, un número mucho mejor que el IMC para saber «¿cuánto músculo
+tengo?», porque quita la grasa de la ecuación.
 
 ## La fórmula
 
@@ -293,19 +294,19 @@ error es menor al 1%, muy por debajo del ruido de una serie de calentamiento.
 ## Por qué los discos nunca coinciden
 
 Los discos no se convierten: se fabrican en unidades enteras de cada sistema,
-así que una barra "igual" pesa algo distinto en un gimnasio en libras y en uno
+así que una barra «igual» pesa algo distinto en un gimnasio en libras y en uno
 en kilos.
 
 - Un disco de **45 lb** pesa **20.41 kg**; uno de **20 kg** pesa **44.09 lb**.
 - La **barra olímpica de competición pesa 20 kg = 44.09 lb**, no 45; muchos
   gimnasios de EE. UU. usan una barra de 45 lb (20.41 kg).
-- **225 lb son 102.06 kg**, y **100 kg son 220.46 lb**. La marca de "dos
-  discos" no es el mismo levantamiento a cada lado del Atlántico.
+- **225 lb son 102.06 kg**, y **100 kg son 220.46 lb**. La marca de «dos
+  discos» no es el mismo levantamiento a cada lado del Atlántico.
 
 Si registras un levantamiento o reportas tu peso corporal, usa el número
 exacto. Si eliges un calentamiento, redondea a lo que realmente tenga tu rack.
 
-> **En la app:** La hoja de carga de la app convierte cada peso de trabajo en lo que hay que cargar (discos en la barra, placas de máquina o mancuernas) sin salir del entreno.
+> **En la app:** La hoja de carga de la app convierte cada peso de trabajo en lo que hay que cargar (discos en la barra, placas de máquina o mancuernas) sin salir del entrenamiento.
 
 ## Pruébalo
 

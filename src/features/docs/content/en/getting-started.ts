@@ -786,7 +786,7 @@ are examples to log and then adjust to your targets.
 
 [Tracking food](/docs/tracking-food) covers how to weigh, log and read it.
 
-> **In the app:** Log meals from a bilingual food catalogue, foods you add from their label or a quick calorie entry, and the day adds up on your phone.
+> **In the app:** Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.
 
 ## Water
 

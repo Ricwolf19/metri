@@ -665,7 +665,7 @@ frozen fries at 150 kcal per 100 g, 300 g eaten, so log whatever quantity of
 Breakfast cereals are a good illustration: almost every box lands near the
 same calories, and what varies is fiber or a little fat from nuts.
 
-> **In the app:** Log meals from a bilingual food catalogue, foods you add from their label or a quick calorie entry, and the day adds up on your phone.
+> **In the app:** Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.
 
 ## What a label says
 
@@ -837,7 +837,7 @@ Values are per 100 g; sugar is part of the carbohydrate line and saturated fat
 part of the fat line. The fewer ingredients, the better. The
 [tracking guide](/docs/tracking-food) covers matching entries to labels.
 
-> **In the app:** Log meals from a bilingual food catalogue, foods you add from their label or a quick calorie entry, and the day adds up on your phone.
+> **In the app:** Log meals from a bilingual catalogue of over 5,000 foods, a package's barcode, a meal described in words or a quick calorie entry, all offline, and the day adds up on your phone.
 
 ## Vegan and vegetarian
 

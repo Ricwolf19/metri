@@ -18,18 +18,18 @@ export const training: DocSection[] = [
 acostumbrado. Eso es la **sobrecarga progresiva**: un aumento gradual y sostenido
 de la demanda de entrenamiento en el tiempo. Lo demás son detalles.
 
-## Formas de añadir carga
+## Formas de agregar carga
 
-No solo progresas añadiendo peso. En orden aproximado de prioridad:
+No solo progresas agregando peso. En orden aproximado de prioridad:
 
-1. **Añade repeticiones** con el mismo peso.
-2. **Añade peso** al llegar al tope de tu rango de reps.
-3. **Añade series** (más volumen semanal).
+1. **Agrega repeticiones** con el mismo peso.
+2. **Agrega peso** al llegar al tope de tu rango de reps.
+3. **Agrega series** (más volumen semanal).
 4. **Mejora técnica / rango de movimiento.**
 5. **Reduce el descanso** o acércate más al fallo.
 
 > **Consejo:** Elige *una* palanca por bloque. Intentar subir peso, reps y series a la vez es
-> como te estancas y acabas con agujetas sin motivo.
+> como te estancas y acabas con dolor muscular sin motivo.
 
 ## Encuentra el peso con series de aproximación
 
@@ -137,11 +137,11 @@ cercanía.
 
 ## Qué significa el RIR
 
-El RIR es el número de reps que aún podrías hacer antes de fallar. "RIR 2"
+El RIR es el número de reps que aún podrías hacer antes de fallar. «RIR 2»
 significa que paras dos reps antes de tu límite.
 
 Ejemplo práctico: **4×4 a RIR 2–3** es un peso con el que podrías hacer **6–7
-reps**, pero haces 4 y dejas 2–3 en la recámara.
+reps**, pero haces 4 y te guardas 2–3.
 
 | Prescripción | Peso con el que podrías hacer | Reps que haces |
 | ------------ | ----------------------------- | -------------- |
@@ -150,8 +150,8 @@ reps**, pero haces 4 y dejas 2–3 en la recámara.
 | 3×8 RIR 1–2  | 9–10                          | 8              |
 | 4×12         | 12 (al fallo)                 | 12             |
 
-> **Consejo:** Si no se indica RIR, la serie va al fallo técnico: "4×12" se lee como "4×12
-> al fallo".
+> **Consejo:** Si no se indica RIR, la serie va al fallo técnico: «4×12» se lee como «4×12
+> al fallo».
 
 ## Subir la intensidad a lo largo del bloque
 
@@ -237,7 +237,7 @@ el crecimiento.
 | 10–20                        | El rango productivo respaldado por evidencia |
 | Más de 20                    | Solo si te recuperas y sigues mejorando      |
 
-Una "serie dura" es una cercana al fallo (mira
+Una «serie dura» es una cercana al fallo (mira
 [intensidad](/docs/training-intensity)). Las series de aproximación no
 cuentan. El rango no es un precipicio (8 o 22 series también hacen algo), pero
 la recuperación, y si tus números siguen subiendo, te dicen dónde estás. Más no
@@ -248,7 +248,7 @@ remo a una mano) cada lado hace la serie completa por turnos, y cuenta una vez:
 tres series de 10 por pierna son tres series de cuádriceps, no seis, porque cada
 pierna solo hizo tres.
 
-> **En la app:** La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entreno en un mapa corporal, todo en un solo teléfono.
+> **En la app:** La app convierte las series que registras en volumen semanal por músculo y muestra la fatiga y el último entrenamiento en un mapa corporal, todo en un solo teléfono.
 
 ## Frecuencia: cómo repartirlo
 
@@ -276,15 +276,15 @@ ni superseries.
 | ------------------------------------------------------- | --------------------- |
 | Multiarticulares (sentadilla, press, remo, peso muerto) | ~3 min                |
 | Accesorios (curls, extensiones, elevaciones)            | ~2 min                |
-| Abdominales, gemelos, extensiones lumbares              | ~1.5 min              |
+| Abdominales, pantorrillas, extensiones lumbares         | ~1.5 min              |
 
 > **En la app:** El temporizador de descanso de la app arranca al terminar una serie, te dice cuál sigue y corre en las notificaciones con +30 s y Omitir, así el teléfono puede quedarse bloqueado.
 
-## Días de entreno por semana
+## Días de entrenamiento por semana
 
-Tope: **2 días de entreno consecutivos**, luego uno de descanso. Tres días (lun /
+Tope: **2 días de entrenamiento consecutivos**, luego uno de descanso. Tres días (lun /
 mié / vie) o cuatro (lun–mar / jue–vie) encajan igual. Entrenar tres días por
-semana no es "cosa de principiantes": el volumen semanal, la intensidad de las
+semana no es «cosa de principiantes»: el volumen semanal, la intensidad de las
 series y la selección de ejercicios importan mucho más que cuántos días vayas.
 Combínalo con la [sobrecarga progresiva](/docs/progressive-overload) para que
 el volumen siga siendo productivo.
@@ -356,8 +356,8 @@ comparables: 100 kg con los pies más abiertos y menos profundidad no es progres
 sobre 95 kg bien hechos. Fija tu colocación una vez y repítela. Grabarte una
 serie de vez en cuando es la forma más fácil de detectar desvíos.
 
-> **Consejo:** Apunta la colocación (agarre, pies, altura del asiento) junto al ejercicio en
-> tu registro, para que sobreviva a un parón o a un cambio de gimnasio.
+> **Consejo:** Anota la colocación (agarre, pies, altura del asiento) junto al ejercicio en
+> tu registro, para que sobreviva a una pausa o a un cambio de gimnasio.
 
 ## Técnica y lesiones
 
@@ -368,7 +368,7 @@ que permite que la intensidad siga subiendo durante años.
 
 ## Relacionado
 
-- [Sobrecarga progresiva](/docs/progressive-overload): añadir carga sin
+- [Sobrecarga progresiva](/docs/progressive-overload): agregar carga sin
   cambiar el levantamiento.
 - [Intensidad y cercanía al fallo](/docs/training-intensity): dónde termina
   una serie efectiva.
@@ -397,7 +397,7 @@ app de metri está construida alrededor de ella.
 | Parte          | Qué es                                 | En la app |
 | -------------- | -------------------------------------- | --------- |
 | Bloque         | ~4 semanas bajo una misma prescripción | Fase      |
-| Lado (A/B/C/D) | Un día de entreno                      | Split     |
+| Lado (A/B/C/D) | Un día de entrenamiento                | Split     |
 | Columna        | Una semana de ese lado                 | Semana    |
 | Fila           | Un ejercicio con series × reps (y RIR) | Ejercicio |
 
@@ -422,7 +422,7 @@ no todo el plan.
 
 ## Organizar la semana
 
-- **Máximo 2 días de entreno consecutivos.** Cuatro días significa lun–mar +
+- **Máximo 2 días de entrenamiento consecutivos.** Cuatro días significa lun–mar +
   jue–vie o mar–mié + vie–sáb.
 - La hora del día no importa; entrena cuando puedas ser constante.
 - Da a cada split un día fijo de la semana al empezar el programa, para saber
@@ -432,7 +432,7 @@ no todo el plan.
 
 ## Los números son una guía
 
-Las reps de la hoja son un objetivo, no una ley. Sacar 10 donde ponía 8, o 7,
+Las reps de la hoja son un objetivo, no una ley. Sacar 10 donde decía 8, o 7,
 no cambia nada; lo que importa es que la serie fuera dura de verdad. Ajusta el
 peso la semana siguiente para caer cerca de la prescripción: si te pasas → un
 poco más de peso; si te quedas corto → un poco menos. Mira
@@ -455,7 +455,7 @@ la lista entera.
   entrenas: los splits van en esos días, en orden, y la hora la decides tú.
   Entrenar e Inicio saben entonces qué split toca, y solo esos días cuentan
   para tu racha.
-- La pantalla de entreno recorre los ejercicios en orden, registra cada serie y
+- La pantalla de entrenamiento recorre los ejercicios en orden, registra cada serie y
   corre el temporizador con el descanso que fijes por ejercicio. El
   temporizador arranca al terminar una serie y te dice cuál es la siguiente, así
   nunca pierdes el hilo.
@@ -484,7 +484,7 @@ la lista entera.
     order: 6,
     title: 'Cuándo probar un máximo',
     description:
-      'Probar un máximo es una habilidad y un estrés, no un entreno. Qué probar, en qué momento del bloque compensa, una escalera de aproximación y qué hacer con el número.',
+      'Probar un máximo es una habilidad y un estrés, no un entrenamiento. Qué probar, en qué momento del bloque compensa, una escalera de aproximación y qué hacer con el número.',
     tags: ['1rm', 'rm', 'máximo', 'test', 'pico', 'descarga', 'bloque', 'e1rm'],
     body: `Probar un máximo es una habilidad y un estrés, no un entrenamiento. En el
 momento correcto te dice dónde estás y fija los números del siguiente bloque; en
@@ -515,7 +515,7 @@ e1RM = peso × (1 + reps ÷ 30)
   sobre el que se construyen las semanas siguientes.
 - **Nunca a mitad de bloque ni cansado**: un test encima del volumen acumulado
   sale un 5–10% bajo y arrastra todos los porcentajes.
-- **No tras un parón**: primero dos semanas de vuelta. Un test el primer día
+- **No tras una pausa larga**: primero dos semanas de vuelta. Un test el primer día
   mide la oxidación, no la fuerza.
 - Una vez por bloque basta. Más seguido y el test se convierte en el
   entrenamiento.
@@ -585,17 +585,17 @@ necesitas para tu objetivo, y qué tipo te cuesta menos recuperación.
 ## NEAT: primero los pasos
 
 El **NEAT** (termogénesis por actividad no asociada al ejercicio) es todo lo que
-quemas fuera del entreno, sobre todo caminar. Es la herramienta más barata que
+quemas fuera del entrenamiento, sobre todo caminar. Es la herramienta más barata que
 tienes: sube el gasto diario, favorece la sensibilidad a la insulina y casi no
 acumula fatiga, así que nunca compite con tus pesas.
 
 | Objetivo                      | Pasos diarios |
 | ----------------------------- | ------------- |
-| Volumen                       | 7.000–8.000   |
-| Definición / recomposición    | 8.000–10.000  |
-| Cualquier objetivo, por salud | 7.500 o más   |
+| Volumen                       | 7,000–8,000   |
+| Definición / recomposición    | 8,000–10,000  |
+| Cualquier objetivo, por salud | 7,500 o más   |
 
-Alrededor de 7.500 pasos diarios es donde los estudios observacionales muestran
+Alrededor de 7,500 pasos diarios es donde los estudios observacionales muestran
 una mortalidad por cualquier causa claramente menor. Más sigue ayudando, pero la
 curva se aplana.
 
@@ -620,21 +620,21 @@ largo de meses.
 
 | Etapa                                | Cardio              | Pasos        |
 | ------------------------------------ | ------------------- | ------------ |
-| Inicio                               | 2 × 30–40 min       | 7.000–8.000  |
-| Cada ajuste                          | +10 min o +1 sesión | +1.000–2.000 |
-| Meses dentro de una definición larga | Hasta 4 × 45 min    | Hasta 15.000 |
+| Inicio                               | 2 × 30–40 min       | 7,000–8,000  |
+| Cada ajuste                          | +10 min o +1 sesión | +1,000–2,000 |
+| Meses dentro de una definición larga | Hasta 4 × 45 min    | Hasta 15,000 |
 
 La mayoría de definiciones nunca necesitan la última fila. Cuando ya vas por
-10.000–12.000 pasos y 1.5–2 h de cardio suave a la semana, recorta un poco la
-comida o entrena más duro antes de añadir más; mira
+10,000–12,000 pasos y 1.5–2 h de cardio suave a la semana, recorta un poco la
+comida o entrena más duro antes de agregar más; mira
 [salir de un estancamiento](/docs/breaking-a-plateau).
 
-> **Consejo:** Añade pasos antes que cardio. Caminar no cuesta recuperación; el cardio sí.
+> **Consejo:** Agrega pasos antes que cardio. Caminar no cuesta recuperación; el cardio sí.
 
 ## El mito del cardio en ayunas
 
 En ayunas quemas una mayor proporción de grasa *durante* la sesión; después el
-cuerpo tira más del glucógeno y menos de la grasa, y comido ocurre lo contrario.
+cuerpo recurre más al glucógeno y menos a la grasa, y comido ocurre lo contrario.
 Algunos estudios de 24 horas aún encuentran algo más de grasa oxidada los días
 en ayunas, pero los ensayos de varias semanas no encuentran diferencia en la
 grasa corporal perdida.
@@ -647,7 +647,7 @@ grasa corporal perdida.
 
 ## Zonas de frecuencia cardiaca
 
-"Moderado" significa que aún puedes hablar en frases cortas: más o menos el
+«Moderado» significa que aún puedes hablar en frases cortas: más o menos el
 60–75% de tu frecuencia cardiaca máxima. La
 [calculadora de zonas de frecuencia cardiaca](/calculators/heartrate)
 te da tus zonas, y la
@@ -657,7 +657,7 @@ estima lo que cuesta una sesión.
 ## Relacionado
 
 - [Hidratación y pasos](/docs/hydration): lo básico de agua y pasos diarios.
-- [BMR y TDEE explicados](/docs/tdee): dónde entra la actividad en tu número
+- [TMB y TDEE explicados](/docs/tdee): dónde entra la actividad en tu número
   de mantenimiento.
 - [Volumen y frecuencia](/docs/volume-frequency): encajar el cardio en la
   semana de pesas.
@@ -697,7 +697,7 @@ vez en peso y en reps. Hay tres tipos, y la estrella siempre dice cuál:
 | Más reps con un peso         | Más reps que nunca con ese peso o con más   | 40 × 13 tras 40 × 12                  |
 | Mejor máximo estimado        | También la serie más fuerte, por estimación | 97.5 × 8 tras 100 × 5, ambas al fallo |
 
-"Más reps" cuenta lo que podías hacer, no solo lo que hiciste: 80 × 9 al fallo
+«Más reps» cuenta lo que podías hacer, no solo lo que hiciste: 80 × 9 al fallo
 tras 80 × 8 con 3 en reserva no es récord, porque aquel 80 × 8 tenía 11 dentro.
 Un peso que nunca habías usado, más ligero que tu mejor marca, solo es récord
 como mejor máximo estimado: tiene que ser la serie más fuerte que hayas
@@ -707,7 +707,7 @@ Nada más es récord. Ni un empate. Ni una valoración mejor de la misma serie:
 100 × 8 al fallo una semana y 100 × 8 a RIR 2 la siguiente es la misma barra,
 valorada distinto. Tampoco el volumen: más series o más kilos totales premian
 hacer más, no levantar más. Los ejercicios con peso corporal registran reps y
-la carga añadida si van lastrados; los de banda, reps y el peso nominal de la
+la carga agregada si van lastrados; los de banda, reps y el peso nominal de la
 banda. Ninguno reclama nunca un máximo estimado.
 
 Cada ejercicio tiene un récord por sesión, primero el motivo más fuerte: mejor
@@ -732,7 +732,7 @@ e1RM = peso × (1 + (reps + RIR) / 30)
 
 Una repetición al fallo es el propio peso, y una serie al fallo tiene 0 en
 reserva. Una serie registrada sin esfuerzo se lee como si fuera al fallo (con
-las menos reps que permite), así que solo puede quedarse corta. "5+" es solo un
+las menos reps que permite), así que solo puede quedarse corta. «5+» es solo un
 mínimo y se deja fuera.
 
 | Serie                         | Reps hasta el fallo | Máximo estimado |
@@ -777,10 +777,10 @@ sesiones comparables del ejercicio en las 8 semanas anteriores:
 | Progreso                      | Un 3% o más por encima de la mediana          |
 
 La mediana de unas cuantas sesiones a lo largo de unas semanas es donde estabas
-hace un mes o así; una sesión contra la siguiente mide sobre todo el día, y el
+hace un mes o así; una sesión frente a la siguiente mide sobre todo el día, y el
 mínimo de 3 semanas evita que las semanas de aprendizaje de un ejercicio nuevo
 pasen por fuerza. Comparar solo series parecidas evita que una semana de test
-al fallo "progrese" frente a semanas a RIR 3 (las valoraciones suelen quedarse
+al fallo «progrese» frente a semanas a RIR 3 (las valoraciones suelen quedarse
 cortas con la reserva) y deja fuera una descarga por sí sola. El ejercicio
 destacado del resumen lee el progreso así; los que más mejoran, en la pestaña
 Métricas, comparan las dos primeras y las dos últimas sesiones de 90 días a
@@ -794,9 +794,9 @@ por programa, en el teléfono. Los programas listos nunca la muestran: sus
 planes progresan por reps y esfuerzo, y la carga la decides tú.
 
 Cuando está activa, la serie en la que estás muestra una línea, por ejemplo
-"≈ 62.5 kg × 8 @ RIR 2 · según tu serie 1 de hoy". **Usar** rellena el peso y
-las reps, nunca el esfuerzo. La línea nunca rellena la serie por sí sola,
-tengas activado o no "Rellenar la siguiente serie": es una pista.
+«≈ 62.5 kg × 8 @ RIR 2 · según tu serie 1 de hoy». **Usar** llena el peso y
+las reps, nunca el esfuerzo. La línea nunca llena la serie por sí sola,
+tengas activado o no «Llenar la siguiente serie»: es una pista.
 
 - **La serie 1** lee tus 3 sesiones más recientes del ejercicio a reps
   parecidas de las últimas 16 semanas, y la más nueva pesa más. Cada una se
@@ -807,7 +807,7 @@ tengas activado o no "Rellenar la siguiente serie": es una pista.
   cumplió el objetivo y la prescripción no cambia, el peso se queda: las series
   fijas mantienen un peso mientras sigan cumpliendo. Más fácil de lo pedido,
   sube; más difícil, baja.
-- **Una indicación "Mismo peso"** (una pirámide falsa) mantiene el peso de la
+- **Una indicación «Mismo peso»** (una pirámide falsa) mantiene el peso de la
   serie 1.
 - **Redondeada hacia abajo** a lo que tiene tu gimnasio (tu barra más 1.25 kg,
   o 2.5 lb, por lado; tus mancuernas; los pines de tu máquina) con un 1% de
@@ -827,27 +827,27 @@ tengas activado o no "Rellenar la siguiente serie": es una pista.
 | Lo mismo, pero aquella serie dejó 3                      | ≈ 90 kg × 6 @ RIR 2-3                                  |
 | Series a RIR 3–4 tras un 100 × 6 al fallo                | ≈ 87.5 kg × 6 @ RIR 3-4 · según tu serie 1 de hoy      |
 | Ejercicio nunca entrenado, 8 reps a RIR 2                | Empieza con un peso que podrías levantar unas 11 veces |
-| Último entreno hace más de 16 semanas                    | La serie de la última vez y "Empieza más ligero"       |
+| Último entrenamiento hace más de 16 semanas              | La serie de la última vez y «Empieza más ligero»       |
 
 Sin historial, te dice cuántas veces deberías poder levantar tu primer peso, y
 la siguiente serie se adapta. Los ejercicios con peso corporal o con banda
 reciben reps en vez de una carga, y una semana de porcentajes parte de tu
-máximo estimado. "Estimación aproximada" marca un número que tuvo que
+máximo estimado. «Estimación aproximada» marca un número que tuvo que
 estirarse: historial lejos de las reps de hoy, o de hace más de 4 semanas.
 
 ## El objetivo de la semana
 
 Cuando la prescripción de un ejercicio cambia respecto a la semana pasada,
-aparece una línea bajo "Último entreno": "Esta semana RIR 2-3 (la semana pasada
-RIR 3-4): sube un poco el peso". La primera semana de una fase se compara con
-el final de la anterior ("al final de Fase 1: …").
+aparece una línea bajo «La última vez»: «Esta semana RIR 2-3 (la semana pasada
+RIR 3-4): sube un poco el peso». La primera semana de una fase se compara con
+el final de la anterior («al final de Fase 1: …»).
 
 Compara solo el plan, nunca lo que hiciste: sin flechas, sin colores, sin
 nota. La dirección (mantén el peso, sube un poco el peso, sube el peso, baja un
 poco el peso, baja el peso) solo aparece mientras **Sugerir pesos** está activo
 y la sugerencia de la serie 1 va en el mismo sentido. Si tus series de la
-semana pasada ya dejaron la reserva que pide esta, el plan dice "más peso"
-mientras tus números dicen "el mismo", y la línea se queda en el cambio. En un
+semana pasada ya dejaron la reserva que pide esta, el plan dice «más peso»
+mientras tus números dicen «el mismo», y la línea se queda en el cambio. En un
 programa listo, y en el tuyo mientras la sugerencia está apagada, siempre
 nombra solo el cambio.
 
@@ -855,7 +855,7 @@ nombra solo el cambio.
 
 - **Tu forma de hoy.** El sueño, la comida y el estrés mueven un máximo
   alrededor de un 3%. La serie 1 no puede verlo: por eso la serie 2 escucha a
-  la serie 1, y cada número lleva "≈".
+  la serie 1, y cada número lleva «≈».
 - **El error de tu valoración.** Las reps en reserva las estimas tú: alrededor
   de una rep de error cerca del fallo, más lejos de él, y casi todo el mundo se
   queda corto por una rep. Las estimaciones de series valoradas salen un poco
@@ -881,7 +881,7 @@ nombra solo el cambio.
   cada serie anterior con los mismos grupos musculares: un modelo, no una
   medición.
 - **Otros ejercicios.** Las cargas nunca pasan de una variante a otra: una
-  variante nueva empieza con "Sin historial".
+  variante nueva empieza con «Sin historial».
 - **Los récords se mueven.** Se leen de tu historial, nunca se guardan: borra o
   corrige una sesión y cada estrella posterior se vuelve a leer.
 
@@ -900,7 +900,7 @@ nombra solo el cambio.
     order: 9,
     title: 'Entrenar en casa: lo que puede y lo que no',
     description:
-      'Mancuernas, banco, barra y bandas construyen músculo, no un máximo con barra: qué hace bien el entreno en casa, el equipo y cuándo pasar a un gimnasio.',
+      'Mancuernas, banco, barra y bandas construyen músculo, no un máximo con barra: qué hace bien el entrenamiento en casa, el equipo y cuándo pasar a un gimnasio.',
     tags: [
       'casa',
       'mancuernas',
@@ -916,7 +916,7 @@ peso muerto máximos con barra, y las piernas son lo primero que las supera.
 Saber qué es qué te deja entrenar en casa por buenas razones, y te dice cuándo
 el siguiente paso es un gimnasio.
 
-## Lo que el entreno en casa hace bien
+## Lo que el entrenamiento en casa hace bien
 
 - **Músculo.** En un rango amplio de cargas, el músculo crece casi igual con
   pesos ligeros que con pesados, siempre que cada serie termine cerca del
@@ -941,7 +941,7 @@ el siguiente paso es un gimnasio.
 | Piernas y espalda pesadas         | Las mancuernas tienen un peso tope, y las piernas lo pasan en meses                                                                                               | Búlgaras, peso muerto rumano a una pierna, pausas, más recorrido |
 | Carga en el estiramiento          | La banda va más floja donde el músculo está más largo, y su tensión no se puede pesar                                                                             | Bandas solo para espalda alta y hombro                  |
 | Saltos pequeños                   | Las mancuernas ajustables suelen saltar 2–2.5 kg por mano, un 10% a 24 kg                                                                                         | Rangos de repeticiones: suma repeticiones antes que peso |
-| Seguros                           | Fallar un press pesado necesita ayudante o seguros                                                                                                                | Solo mancuernas: siempre puedes dejarlas en el suelo    |
+| Seguros                           | Fallar un press pesado necesita ayudante o seguros                                                                                                                | Solo mancuernas: siempre puedes dejarlas en el piso     |
 
 En un estudio de seis semanas, entrenar con material mínimo construyó tanto
 músculo como el gimnasio, pero menos fuerza en peso muerto y press banca.
@@ -979,7 +979,7 @@ para que el registro siga siendo comparable (mira
 5. **Un lado, o más recorrido.** Sentadilla goblet, luego desplante estático,
    búlgara, pie delantero elevado; peso muerto rumano, luego a una pierna;
    lagartija, luego con déficit, luego declinada.
-6. **Carga añadida.** Una mochila con peso en lagartijas y dominadas; registra
+6. **Carga agregada.** Una mochila con peso en lagartijas y dominadas; registra
    lo que pesa.
 
 Cuando un ejercicio ya usó todas las palancas (la variante más difícil, el tope
@@ -991,7 +991,7 @@ cuánto suben, las que no sigan la escala) para que sus botones ± recorran tu
 propio juego. Para una mochila, escribe lo que pesa como peso agregado, o toca
 los discos que metiste y la hoja los suma.
 
-> **En la app:** La hoja de carga de la app convierte cada peso de trabajo en lo que hay que cargar (discos en la barra, placas de máquina o mancuernas) sin salir del entreno.
+> **En la app:** La hoja de carga de la app convierte cada peso de trabajo en lo que hay que cargar (discos en la barra, placas de máquina o mancuernas) sin salir del entrenamiento.
 
 ## Probar en casa
 

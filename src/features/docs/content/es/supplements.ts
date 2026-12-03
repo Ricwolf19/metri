@@ -15,7 +15,7 @@ export const supplements: DocSection[] = [
       'La lista corta de suplementos realmente respaldados por evidencia: qué son, cuánto tomar y cuándo.',
     tags: ['suplementos', 'creatina', 'proteína', 'cafeína'],
     body: `Pocos suplementos tienen evidencia real detrás, y el efecto de los que la tienen
-es pequeño. Primero acierta con la comida, el entreno y el sueño; después, si
+es pequeño. Primero acierta con la comida, el entrenamiento y el sueño; después, si
 quieres, elige de esta lista corta. No te obsesiones.
 
 ## La lista corta
@@ -38,9 +38,9 @@ pocos puntos de rendimiento.
 
 ## Proteína whey
 
-La whey es comida en polvo: un cazo es aproximadamente **80% proteína en peso**,
+La whey es comida en polvo: un scoop es aproximadamente **80% proteína en peso**,
 así que 30 g de polvo dan unos 24 g de proteína. Cuéntala como cualquier otra
-fuente y úsala solo para el hueco entre lo que comes y tu objetivo; mira la
+fuente y úsala solo para el hueco entre lo que comes y tu meta; mira la
 [guía de macros](/docs/macros). Cualquier whey o aislado de marca conocida
 sirve.
 
@@ -68,7 +68,7 @@ todo, preentrenos y bebidas energéticas incluidos.
 > proteína ni sueño.
 
 > **Advertencia:** ¿Tomas medicación, estás embarazada o tienes una condición de salud? Consulta
-> a un médico o farmacéutico antes de añadir nada. Prefiere productos con
+> a un médico o farmacéutico antes de agregar nada. Prefiere productos con
 > análisis de terceros: los suplementos se regulan menos que los medicamentos.
 
 > **Cerca de ti:** [Tiendas de suplementos](/nearby/supplements). Se abre Google Maps. metri no ve ni guarda tu ubicación, y los resultados son de Google, no recomendaciones nuestras.

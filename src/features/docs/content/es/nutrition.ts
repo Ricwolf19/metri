@@ -12,7 +12,7 @@ export const nutrition: DocSection[] = [
     order: 1,
     title: 'Cómo contar macros',
     description:
-      'Fija objetivos de proteína, carbohidratos y grasa que encajen con tu meta, y la matemática detrás.',
+      'Fija metas de proteína, carbohidratos y grasa que encajen con tu objetivo, y la matemática detrás.',
     tags: ['macros', 'proteína', 'carbohidratos', 'grasa', 'nutrición'],
     body: `Los macros (proteína, carbohidratos y grasa) son de donde salen tus calorías
 diarias. Acierta el reparto y la composición corporal mejora; obsesiónate con
@@ -24,7 +24,7 @@ calorías por definición.
 
 ## Empieza por las calorías
 
-Tu plan de macros se apoya en un objetivo calórico. Usa la
+Tu plan de macros se apoya en una meta calórica. Usa la
 [calculadora de TDEE](/calculators/tdee) para estimar
 mantenimiento y luego ajusta:
 
@@ -33,8 +33,8 @@ mantenimiento y luego ajusta:
 - **Volumen limpio:** ~10% por encima de mantenimiento
 
 Cuál de las tres, y a qué ritmo, depende de tu grasa corporal; mira
-[¿Definir, volumen o mantener?](/docs/choosing-your-phase).
-[BMR y TDEE explicados](/docs/tdee) explica de dónde sale el número de
+[¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase).
+[TMB y TDEE explicados](/docs/tdee) explica de dónde sale el número de
 mantenimiento.
 
 ## Fija la proteína primero
@@ -45,7 +45,7 @@ en superávit. Puedes dimensionarla de dos formas.
 **Por kilo de peso corporal**: sencillo, y suficiente si tu % de grasa es
 normal.
 
-| Meta          | Proteína           |
+| Fase          | Proteína           |
 | ------------- | ------------------ |
 | Definición    | 2.2 g / kg de peso |
 | Mantenimiento | 2.0 g / kg         |
@@ -62,7 +62,7 @@ proteína_g = kg_magros × 2.2
 \`\`\`
 
 > **Consejo:** 176 g de proteína no son 176 g de pollo: la carne y el pescado aportan unos
-> 20–25 g por cada 100 g. Introduce tu % de grasa en la
+> 20–25 g por cada 100 g. Ingresa tu % de grasa en la
 > [calculadora de macros](/calculators/macros) y pasa sola al
 > método de masa magra.
 
@@ -73,18 +73,18 @@ kilo de peso, no en porcentaje de las calorías.
 
 | Grasa (g / kg) | Cuándo                                                    |
 | -------------- | --------------------------------------------------------- |
-| 0.5            | El suelo: nunca menos, ni en definición                   |
+| 0.5            | El mínimo: nunca menos, ni en definición                  |
 | 0.7            | Definición, para que más presupuesto vaya a carbohidratos |
 | 0.8            | Mantenimiento o recomposición                             |
 | 0.9–1          | Volumen                                                   |
 | 1.2–1.5        | Hard-gainers a los que les cuesta comer tanto             |
-| 1.5–2          | Dietas bajas en carbohidratos, donde la grasa rellena     |
+| 1.5–2          | Dietas bajas en carbohidratos, donde la grasa llena       |
 
 Las cuatro primeras filas son las que usa la calculadora de macros. Si cargas
 bastante grasa, calcular la grasa sobre la masa magra también funciona; solo
 deja algo más de margen para los carbohidratos.
 
-## Después los carbohidratos rellenan
+## Después los carbohidratos llenan
 
 Lo que sobra tras proteína y grasa son carbohidratos. En definición, mantener la
 grasa en el extremo bajo hace que más presupuesto caiga aquí, y los
@@ -98,9 +98,9 @@ carbohidratos alimentan las sesiones duras.
 | 5–8                    | Alto: resistencia intensa                       |
 | 8–10                   | Pruebas de ultrarresistencia                    |
 
-## Ejemplo completo: 2.500 kcal
+## Ejemplo completo: 2,500 kcal
 
-100 kg, 20% de grasa (80 kg magros), definición a 2.500 kcal:
+100 kg, 20% de grasa (80 kg magros), definición a 2,500 kcal:
 
 \`\`\`
 proteína = 80 × 2.2  = 176 g → 704 kcal
@@ -124,7 +124,7 @@ cómo leer etiquetas.
 
 ## Relacionado
 
-- [BMR y TDEE explicados](/docs/tdee): de dónde sale el objetivo calórico.
+- [TMB y TDEE explicados](/docs/tdee): de dónde sale la meta calórica.
 - [Personaliza tu dieta](/docs/personalizing-your-diet): cómo ajustar cuando
   el plan ya está en marcha.
 - [Registrar la comida](/docs/tracking-food): pesar y anotar para que los
@@ -140,15 +140,15 @@ cómo leer etiquetas.
     id: 'tdee',
     category: 'nutrition',
     order: 2,
-    title: 'BMR y TDEE explicados',
+    title: 'TMB y TDEE explicados',
     description:
       'Qué significan de verdad tus calorías de mantenimiento, las fórmulas detrás y cómo usar el número.',
     tags: ['tdee', 'bmr', 'tmb', 'calorías', 'metabolismo', 'harris-benedict'],
-    body: `Tu **BMR** (tasa metabólica basal) es la energía que tu cuerpo quema en reposo
-absoluto. Tu **TDEE** (gasto energético diario total) es la BMR más todo lo demás:
+    body: `Tu **TMB** (tasa metabólica basal) es la energía que tu cuerpo quema en reposo
+absoluto. Tu **TDEE** (gasto energético diario total) es la TMB más todo lo demás:
 moverte, digerir, entrenar. El TDEE son tus calorías de mantenimiento.
 
-## Estimar la BMR
+## Estimar la TMB
 
 metri admite tres fórmulas establecidas:
 
@@ -160,13 +160,13 @@ metri admite tres fórmulas establecidas:
 Por ejemplo, Mifflin–St Jeor:
 
 \`\`\`
-BMR = 10 × kg + 6.25 × cm − 5 × edad + s
+TMB = 10 × kg + 6.25 × cm − 5 × edad + s
   s = +5 (hombre) o −161 (mujer)
 \`\`\`
 
 ## De la BMR al TDEE
 
-Multiplica la BMR por un factor de actividad:
+Multiplica la TMB por un factor de actividad:
 
 | Actividad  | Multiplicador |
 | ---------- | ------------- |
@@ -177,7 +177,7 @@ Multiplica la BMR por un factor de actividad:
 | Muy activo | 1.9           |
 
 Entre tres y cinco sesiones de fuerza a la semana, un par de días de cardio y
-7.000–10.000 pasos diarios suelen caer entre "moderado" y "activo". Si dudas,
+7,000–10,000 pasos diarios suelen caer entre «moderado» y «activo». Si dudas,
 empieza en moderado y deja que la báscula te corrija.
 
 ## Comprobación rápida: peso × 22
@@ -186,12 +186,12 @@ Para una verificación sin fórmula, multiplica tu peso en kilos por 22 y despu�
 por el mismo factor de actividad. Para 92 kg con actividad moderada:
 
 \`\`\`
-92 × 22 = 2.024 kcal
-2.024 × 1.55 = 3.137 kcal
+92 × 22 = 2,024 kcal
+2,024 × 1.55 = 3,137 kcal
 \`\`\`
 
 Si el resultado queda cerca del de la fórmula, tienes un punto de partida
-sólido. Si no, quédate con el número más bajo: es más fácil añadir comida
+sólido. Si no, quédate con el número más bajo: es más fácil agregar comida
 después que deshacer dos semanas de subida no buscada.
 
 ## Corrige si tu % de grasa es alto
@@ -209,26 +209,26 @@ magra; si conoces tu % de grasa, prefiérela.
 - Resta **~10%** para perder grasa.
 - Suma **~10%** para ganar masa magra.
 
-Con un mantenimiento de 2.000–3.000 kcal, el 10% son 200–300 kcal. La
+Con un mantenimiento de 2,000–3,000 kcal, el 10% son 200–300 kcal. La
 [calculadora de TDEE](/calculators/tdee) también muestra una
 definición fija de −500 kcal y un volumen de +300 kcal como referencia rápida;
 −500 encaja con un mantenimiento alto o con mucha grasa que perder, así que con
 un presupuesto más pequeño parte del 10%. Qué dirección te toca depende de tu
 grasa corporal; mira
-[¿Definir, volumen o mantener?](/docs/choosing-your-phase).
+[¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase).
 
-Después pasa tu objetivo a la
-[calculadora de macros](/calculators/macros) para repartirlo en
+Después pasa tu meta a la
+[calculadora de macros](/calculators/macros) para repartirla en
 proteína, carbohidratos y grasa.
 
-> **En la app:** La pestaña Nutrición de la app guarda tu TMB y tu GET, calculados con tu perfil, junto a la fase cuyas calorías parten de ellos.
+> **En la app:** La pestaña Nutrición de la app guarda tu TMB y tu TDEE, calculados con tu perfil, junto a la fase cuyas calorías parten de ellos.
 
 ## Ajusta tras 1–2 semanas
 
-La fórmula es el punto de partida; la media semanal en ayunas es la verdad.
+La fórmula es el punto de partida; el promedio semanal en ayunas es la verdad.
 Pésate en ayunas, promedia la semana y compara al cabo de una o dos semanas:
 
-| La media semanal muestra…              | Acción                |
+| El promedio semanal muestra…           | Acción                |
 | -------------------------------------- | --------------------- |
 | El peso se mantiene pero quieres bajar | Recorta calorías ~10% |
 | El peso sube y no lo buscabas          | Recorta 15–20%        |
@@ -247,7 +247,7 @@ meses tu mantenimiento se mueve a medida que cambia tu peso;
 
 ## Relacionado
 
-- [Cómo contar macros](/docs/macros): repartir el objetivo en gramos.
+- [Cómo contar macros](/docs/macros): repartir la meta en gramos.
 - [Personaliza tu dieta](/docs/personalizing-your-diet): el bucle de ±10%,
   paso a paso.
 - [Salir de un estancamiento](/docs/breaking-a-plateau): cuando la báscula
@@ -264,7 +264,7 @@ meses tu mantenimiento se mueve a medida que cambia tu peso;
     order: 3,
     title: 'Hidratación y pasos',
     description:
-      'Objetivos diarios simples de agua y pasos: cuánto beber, cómo comprobarlo y por qué importan los 7.500+ pasos.',
+      'Metas diarias simples de agua y pasos: cuánto beber, cómo comprobarlo y por qué importan los 7,500+ pasos.',
     tags: ['agua', 'hidratación', 'pasos', 'salud'],
     body: `El agua y el movimiento diario son los dos hábitos que no cuestan nada, están
 debajo de todas las demás reglas de nutrición y son los primeros en fallar sin
@@ -278,14 +278,14 @@ entrenar. Una deshidratación leve ya te baja la energía del día y de la sesi�
 lo que se traduce en menos calorías quemadas y peores levantamientos. La sed
 llega tarde, así que usa estas comprobaciones en lugar de esperarla.
 
-| Comprobación                  | Qué te dice                                              |
-| ----------------------------- | -------------------------------------------------------- |
-| Orina tras la primera del día | Debe ser clara o transparente el resto de la jornada     |
-| Un vaso al despertar          | Cubre lo perdido durante la noche antes del desayuno     |
-| Un vaso antes de cada comida  | Reparte la ingesta en el día y frena el hambre           |
-| Entrenos largos o con calor   | Súmalo a la base: el extremo alto del rango es para esto |
+| Comprobación                      | Qué te dice                                              |
+| --------------------------------- | -------------------------------------------------------- |
+| Orina tras la primera del día     | Debe ser clara o transparente el resto de la jornada     |
+| Un vaso al despertar              | Cubre lo perdido durante la noche antes del desayuno     |
+| Un vaso antes de cada comida      | Reparte la ingesta en el día y frena el hambre           |
+| Entrenamientos largos o con calor | Súmalo a la base: el extremo alto del rango es para esto |
 
-> **Consejo:** Obtén un objetivo de agua personalizado con la
+> **Consejo:** Obtén una meta de agua personalizada con la
 > [calculadora de agua](/calculators/water).
 
 ## Pasos
@@ -296,11 +296,11 @@ cardio, así que es difícil pasarse y fácil mantenerlo constante semana a sema
 
 | Meta                       | Pasos diarios                   |
 | -------------------------- | ------------------------------- |
-| Volumen                    | 7.000–8.000                     |
-| Definición o recomposición | 8.000–10.000                    |
-| Definición estancada       | Sube poco a poco, hasta ~13.000 |
+| Volumen                    | 7,000–8,000                     |
+| Definición o recomposición | 8,000–10,000                    |
+| Definición estancada       | Sube poco a poco, hasta ~13,000 |
 
-Superar los **7.500 pasos diarios** se asocia con una mortalidad por todas las
+Superar los **7,500 pasos diarios** se asocia con una mortalidad por todas las
 causas claramente menor en grandes estudios de cohortes: el retorno en salud
 llega bastante antes que el de la pérdida de grasa. Los pasos por fase, y cuándo
 sumar cardio, están en [cardio, pasos y NEAT](/docs/cardio-and-neat).
@@ -309,7 +309,7 @@ sumar cardio, están en [cardio, pasos y NEAT](/docs/cardio-and-neat).
 
 - [Salir de un estancamiento](/docs/breaking-a-plateau): los pasos son la
   primera palanca, no la comida.
-- [BMR y TDEE explicados](/docs/tdee): la actividad ya va dentro de tu número
+- [TMB y TDEE explicados](/docs/tdee): la actividad ya va dentro de tu número
   de mantenimiento.
 - [Cardio, pasos y NEAT](/docs/cardio-and-neat): cuánto caminar y cuánto
   cardio pide cada fase.
@@ -340,21 +340,21 @@ corregir un poco.
 
 1. Parte de tu mantenimiento (la
    [calculadora de TDEE](/calculators/tdee)) y muévelo ~10% en
-   la dirección de tu meta.
-2. Mantén esa ingesta **2 semanas**. Pésate en ayunas y usa la media semanal;
+   la dirección de tu objetivo.
+2. Mantén esa ingesta **2 semanas**. Pésate en ayunas y usa el promedio semanal;
    los días sueltos son ruido.
 3. ¿Hay resultados? No toques nada. ¿No los hay? Muévete otro **5–10%** en la
    misma dirección y espera otras 2 semanas.
 
-| Meta           | Ajuste inicial | Qué deberían mostrar 2 semanas     |
-| -------------- | -------------- | ---------------------------------- |
-| Definición     | −10%           | Media bajando ~0.3–0.5 kg/semana   |
-| Mantenimiento  | 0%             | Media plana                        |
-| Volumen limpio | +10%           | Media subiendo ~0.1–0.25 kg/semana |
+| Fase           | Ajuste inicial | Qué deberían mostrar 2 semanas        |
+| -------------- | -------------- | ------------------------------------- |
+| Definición     | −10%           | Promedio bajando ~0.3–0.5 kg/semana   |
+| Mantenimiento  | 0%             | Promedio plano                        |
+| Volumen limpio | +10%           | Promedio subiendo ~0.1–0.25 kg/semana |
 
 Tu cuerpo no es un reloj suizo. Redondea los números, respeta el bucle y deja
 que decidan dos semanas, nunca dos días. ¿No sabes hacia dónde ir? Empieza por
-[¿Definir, volumen o mantener?](/docs/choosing-your-phase).
+[¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase).
 
 > **En la app:** Elige definición, mantenimiento, recomposición o volumen, y los check-ins de la app ajustan tus calorías y macros sobre la marcha, todo en un solo teléfono.
 
@@ -363,27 +363,27 @@ que decidan dos semanas, nunca dos días. ¿No sabes hacia dónde ir? Empieza po
 Si comes según un plan fijo, aplica el porcentaje a todas las cantidades en
 lugar de quitar un solo alimento. Así proteína, fibra y micronutrientes se
 mantienen en la misma proporción. Los planes de referencia suelen situarse en
-**2.100 kcal** para hombres y **1.700 kcal** para mujeres, lo que facilita la
+**2,100 kcal** para hombres y **1,700 kcal** para mujeres, lo que facilita la
 cuenta:
 
-| Caso                                    | Objetivo            | Cambio sobre el plan          |
+| Caso                                    | Meta                | Cambio sobre el plan          |
 | --------------------------------------- | ------------------- | ----------------------------- |
-| Hombre, mantenimiento 2.300, definiendo | 2.300 − 10% ≈ 2.100 | Usa el plan de 2.100 tal cual |
-| Hombre, mantenimiento 2.000, definiendo | 2.000 − 10% = 1.800 | Baja todas las porciones ~15% |
-| Mujer, mantenimiento 1.700, definiendo  | 1.700 − 10% ≈ 1.500 | Baja todas las porciones ~10% |
-| Hombre, volumen a 2.500                 | 2.500               | Sube todas las porciones ~20% |
+| Hombre, mantenimiento 2,300, definiendo | 2,300 − 10% ≈ 2,100 | Usa el plan de 2,100 tal cual |
+| Hombre, mantenimiento 2,000, definiendo | 2,000 − 10% = 1,800 | Baja todas las porciones ~15% |
+| Mujer, mantenimiento 1,700, definiendo  | 1,700 − 10% ≈ 1,500 | Baja todas las porciones ~10% |
+| Hombre, volumen a 2,500                 | 2,500               | Sube todas las porciones ~20% |
 
-¿Sin calculadora a mano? Para un hombre con un plan de ~2.100 kcal, un punto de
+¿Sin calculadora a mano? Para un hombre con un plan de ~2,100 kcal, un punto de
 partida razonable: para perder grasa y con más de 65 kg, deja el plan tal cual
-y camina 8.000–10.000 pasos; con menos de 65 kg, baja cada porción ~10%; para
+y camina 8,000–10,000 pasos; con menos de 65 kg, baja cada porción ~10%; para
 ganar, deja el plan y suma ~10% si en 2 semanas la báscula no se ha movido.
 
-## El suelo de 1.800 kcal
+## El mínimo de 1,800 kcal
 
-No persigas la pérdida de grasa por debajo de unas **1.800 kcal**. Ahí abajo
+No persigas la pérdida de grasa por debajo de unas **1,800 kcal**. Ahí abajo
 cuesta cubrir proteína, fibra y micronutrientes, y te falta combustible para
-entrenar lo bastante fuerte como para conservar músculo. Si un plan de 1.800
-kcal ha dejado de funcionar, añade un día de entrenamiento, más pasos o una
+entrenar lo bastante fuerte como para conservar músculo. Si un plan de 1,800
+kcal ha dejado de funcionar, agrega un día de entrenamiento, más pasos o una
 sesión de cardio: gasta más en lugar de comer menos.
 [Salir de un estancamiento](/docs/breaking-a-plateau) repasa las palancas en
 orden.
@@ -398,8 +398,8 @@ legumbres). Arregla el planteamiento en vez de aguantar a base de voluntad: un
 cuerpo que pasa hambre retiene grasa y suelta músculo.
 
 > **Consejo:** ¿En volumen y tras 2 semanas no pasa nada? Suma ~10% a todas las porciones y
-> vuelve a esperar. Repite hasta que la media semanal suba despacio, y quédate
-> ahí.
+> vuelve a esperar. Repite hasta que el promedio semanal suba despacio, y
+> quédate ahí.
 
 ## Mientras haya resultados, no cambies nada
 
@@ -413,11 +413,11 @@ dos semanas limpias no muestren movimiento.
 
 ## Relacionado
 
-- [¿Definir, volumen o mantener?](/docs/choosing-your-phase): en qué
+- [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase): en qué
   dirección mover el número.
 - [Salir de un estancamiento](/docs/breaking-a-plateau): las palancas antes
   de comer menos.
-- [Cómo contar macros](/docs/macros): convertir el objetivo calórico en
+- [Cómo contar macros](/docs/macros): convertir la meta calórica en
   gramos.
 
 ## Fuentes y referencias
@@ -429,7 +429,7 @@ dos semanas limpias no muestren movimiento.
     id: 'choosing-your-phase',
     category: 'nutrition',
     order: 5,
-    title: '¿Definir, volumen o mantener?',
+    title: '¿Definición, volumen o mantenimiento?',
     description:
       'Tu porcentaje de grasa, no el calendario, decide si comer por encima, por debajo o en mantenimiento, y a qué ritmo subir o bajar.',
     tags: ['definición', 'volumen', 'mantenimiento', 'grasa corporal', 'recomposición', 'fase'],
@@ -445,12 +445,12 @@ déficit te cuesta fuerza. Acierta la fase y la dieta casi se escribe sola.
 
 ## Hombres
 
-| % de grasa | Fase                                                            |
-| ---------- | --------------------------------------------------------------- |
-| 6–12%      | Superávit: tienes margen para subir                             |
-| 12–15%     | Banda óptima: mantener, o un déficit ligero (300–400 g/sem)     |
-| 15–20%     | Déficit; aún puedes ganar músculo y fuerza                      |
-| 20%+       | Déficit, sin discusión (400–500 g/sem), hasta volver a la banda |
+| % de grasa | Fase                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| 6–12%      | Superávit: tienes margen para subir                              |
+| 12–15%     | Banda óptima: mantenimiento, o un déficit ligero (300–400 g/sem) |
+| 15–20%     | Déficit; aún puedes ganar músculo y fuerza                       |
+| 20%+       | Déficit, sin discusión (400–500 g/sem), hasta volver a la banda  |
 
 El ritmo a largo plazo es subir hasta ~15%, bajar hasta ~12% y repetir.
 **Nunca hagas volumen por encima del 18–20%**: a partir de ahí el superávit va
@@ -461,7 +461,7 @@ sobre todo a grasa.
 | % de grasa | Fase                                        |
 | ---------- | ------------------------------------------- |
 | 10–12%     | Superávit hasta ~20%, después mantenimiento |
-| 20–22%     | Mantener y recomponer                       |
+| 20–22%     | Mantenimiento y recomposición               |
 | ~25%       | Déficit, ~400 g por semana                  |
 | 30%+       | Déficit, hasta 500 g por semana             |
 
@@ -473,8 +473,8 @@ bajar más define despacio, ~300 g por semana.
 La banda óptima es donde no pasas hambre, te recuperas, duermes bien y sigues
 rindiendo en el gimnasio. Por encima, el exceso de grasa empeora la
 [sensibilidad a la insulina](/docs/insulin-sensitivity) y hace más fácil
-ganar el siguiente kilo de grasa. Por debajo, la recuperación, el entreno y el
-sueño empiezan a resentirse. Por eso la banda tiene suelo además de techo, y
+ganar el siguiente kilo de grasa. Por debajo, la recuperación, el entrenamiento y el
+sueño empiezan a resentirse. Por eso la banda tiene piso además de techo, y
 nadie debería quedarse en definición indefinidamente.
 
 ## A qué velocidad subir
@@ -501,7 +501,7 @@ techo: sube más despacio o pasa a mantenimiento.
 También ocurre lo contrario. Conforme ganas peso y músculo, el superávit de
 antes se convierte poco a poco en tu nuevo mantenimiento
 ([termogénesis adaptativa](/docs/adaptive-thermogenesis)). Si la báscula y
-las marcas se frenan unas semanas mientras la cintura se mantiene, añade un
+las marcas se frenan unas semanas mientras la cintura se mantiene, agrega un
 poco de comida.
 
 ## A qué velocidad bajar
@@ -515,7 +515,7 @@ Son límites, no objetivos. Cuanto más magro estés, más despacio debes bajar:
 riesgo de perder músculo crece conforme cae la grasa. Unos **400 g por semana**
 funcionan para la mayoría (300–350 g si pesas poco, ~500 g si pesas mucho o te
 sobra bastante). Bajar más rápido trae más hambre, peores sesiones y peor
-sueño, y un coste hormonal; tampoco garantiza perder más grasa, porque buena
+sueño, y un costo hormonal; tampoco garantiza perder más grasa, porque buena
 parte de una caída rápida es glucógeno y agua.
 
 > **En la app:** Elige definición, mantenimiento, recomposición o volumen, y los check-ins de la app ajustan tus calorías y macros sobre la marcha, todo en un solo teléfono.
@@ -535,7 +535,7 @@ subiendo, no hay motivo para subir calorías.
 
 ## Relacionado
 
-- [BMR y TDEE explicados](/docs/tdee): el número de mantenimiento del que
+- [TMB y TDEE explicados](/docs/tdee): el número de mantenimiento del que
   parte toda fase.
 - [Personaliza tu dieta](/docs/personalizing-your-diet): cómo ajustar una
   vez sabes la dirección.
@@ -569,7 +569,7 @@ músculo. Primero gasta más.
 
 | Palanca                   | Primer movimiento                                      |
 | ------------------------- | ------------------------------------------------------ |
-| 1. NEAT (pasos diarios)   | Cuéntalos y añade un poco                              |
+| 1. NEAT (pasos diarios)   | Cuéntalos y agrega un poco                             |
 | 2. Cardio                 | Suma una sesión, o empieza con 2 × 40 min por semana   |
 | 3. Progresar en las pesas | Mejor técnica → más carga → más energía gastada        |
 | 4. Dormir 7–9 h           | Profundo y continuo; despertarse 3–4 veces no cuenta   |
@@ -577,9 +577,9 @@ músculo. Primero gasta más.
 
 El **NEAT** es todo lo que te mueves fuera del entrenamiento. Tu teléfono ya
 cuenta los pasos; cuando te estanques sabrás exactamente dónde estás y podrás
-subir un poco el número. Una progresión típica: 7.000–8.000 pasos y dos
-sesiones de cardio, después 10.000 pasos a las 3–4 semanas, luego una tercera
-sesión, luego ~13.000 pasos.
+subir un poco el número. Una progresión típica: 7,000–8,000 pasos y dos
+sesiones de cardio, después 10,000 pasos a las 3–4 semanas, luego una tercera
+sesión, luego ~13,000 pasos.
 
 El **cardio** debe ser la misma cantidad cada semana. Si tus calorías son
 constantes, tu movimiento también tiene que serlo; si no, cambias dos variables
@@ -594,29 +594,29 @@ resistencia a la insulina y el hambre; el estrés crónico hace que pierdas meno
 grasa y más músculo. [Calidad del sueño](/docs/sleep-quality) explica qué
 hace falta para dormir profundo.
 
-Solo cuando ya vas por 10.000–12.000 pasos y haces 1.5–2 horas de cardio suave
+Solo cuando ya vas por 10,000–12,000 pasos y haces 1.5–2 horas de cardio suave
 a la semana recortas la ingesta (un poco) o entrenas más duro.
 
 ## Los saltos de un día a otro son agua, no grasa
 
-Un kilo de grasa corporal almacena unas **7.000 kcal**. Si tu mantenimiento son
-2.000 kcal, ganar un kilo real de grasa en un día exigiría ~9.000 kcal, y tu
+Un kilo de grasa corporal almacena unas **7,000 kcal**. Si tu mantenimiento son
+2,000 kcal, ganar un kilo real de grasa en un día exigiría ~9,000 kcal, y tu
 intestino ni siquiera podría absorberlas. Una oscilación de ±1–2 kg tras una
 comida grande, una cena salada o un fin de semana fuera es agua, glucógeno y
 contenido intestinal, y se va por donde vino.
 
 \`\`\`
-1 kg de grasa ≈ 7.000 kcal
-2.000 de mantenimiento + 7.000 = 9.000 kcal en un día
+1 kg de grasa ≈ 7,000 kcal
+2,000 de mantenimiento + 7,000 = 9,000 kcal en un día
 \`\`\`
 
 ## Pésate como un estadístico
 
-Pésate cada mañana, en ayunas, y promedia los siete días. Compara medias semana
-contra semana, no un lunes contra el siguiente.
+Pésate cada mañana, en ayunas, y promedia los siete días. Compara promedios semana
+frente a semana, no un lunes frente al siguiente.
 
 \`\`\`
-media_semanal = (d1 + d2 + d3 + d4 + d5 + d6 + d7) ÷ 7
+promedio_semanal = (d1 + d2 + d3 + d4 + d5 + d6 + d7) ÷ 7
 \`\`\`
 
 Acompaña la báscula con la medida de cintura, fotos y cómo te queda la ropa: en
@@ -630,12 +630,12 @@ cambia.
 
 ## Relacionado
 
-- [Hidratación y pasos](/docs/hydration): los objetivos de pasos por fase.
+- [Hidratación y pasos](/docs/hydration): las metas de pasos por fase.
 - [Cardio, pasos y NEAT](/docs/cardio-and-neat): las palancas uno y dos en
   detalle.
 - [Sueño, descargas y recuperación](/docs/sleep): por qué la cuarta palanca
   no es opcional.
-- [Seguimiento del peso](/docs/weight-tracking): leer la media semanal antes
+- [Seguimiento del peso](/docs/weight-tracking): leer el promedio semanal antes
   de tocar nada.
 - [Interpretar tus números](/docs/reading-your-numbers): qué dice la cinta
   cuando la báscula no se mueve.
@@ -681,19 +681,19 @@ cocidas. Elijas lo que elijas, hazlo siempre igual.
 
 La mayoría de alimentos en una app de registro vienen por 100 g. Si tu marca
 exacta no aparece, elige una entrada comparable y ajusta la cantidad hasta que
-las calorías coincidan con la etiqueta del paquete; los macros quedarán lo
+las calorías coincidan con la etiqueta del empaque; los macros quedarán lo
 bastante cerca. Ejemplo: papas congeladas a 150 kcal por 100 g, comes 300 g,
-así que registras la cantidad de "papas" que dé 450 kcal.
+así que registras la cantidad de «papas» que dé 450 kcal.
 
 Los cereales de desayuno lo ilustran bien: casi todas las cajas caen cerca de
 las mismas calorías, y lo que varía es la fibra o un poco de grasa de los
 frutos secos.
 
-> **En la app:** Registra comidas desde un catálogo bilingüe, alimentos que agregas desde su etiqueta o una entrada rápida de calorías, y el día se suma solo en tu teléfono.
+> **En la app:** Registra comidas desde un catálogo bilingüe de más de 5,000 alimentos, el código de barras de un paquete, una comida descrita con palabras o una entrada rápida de calorías, todo sin conexión, y el día se suma solo en tu teléfono.
 
 ## Qué dice una etiqueta
 
-- Los valores van por 100 g, no por ración, salvo que se indique.
+- Los valores van por 100 g, no por porción, salvo que se indique.
 - El azúcar ya está dentro de los carbohidratos; la grasa saturada ya está
   dentro de la grasa.
 - Proteína × 4 + carbohidratos × 4 + grasa × 9 debe dar aproximadamente las
@@ -722,18 +722,18 @@ diario al que apuntar.
 
 ## La constancia gana a la precisión
 
-Un plicómetro puede decir 12% de grasa y un escáner 15%; ninguno está "mal"
+Un plicómetro puede decir 12% de grasa y un escáner 15%; ninguno está «mal»
 mientras sigas usando el mismo, porque actúas sobre la tendencia. Con la comida
 pasa igual: una entrada que siempre se desvía un 10% sigue siendo perfectamente
 útil.
 
 > **Consejo:** Registra unos meses, no para siempre. Después estimarás un plato a ojo (en
 > restaurantes, de vacaciones) y el registro se convierte en algo que reabres
-> solo cuando el progreso se para.
+> solo cuando el progreso se detiene.
 
 ## Relacionado
 
-- [Cómo contar macros](/docs/macros): los objetivos contra los que se mide
+- [Cómo contar macros](/docs/macros): las metas frente a las que se mide
   el registro.
 - [Intercambios de alimentos](/docs/food-swaps): cambiar alimentos sin
   volver a pesarlo todo.
@@ -767,7 +767,7 @@ contenido de agua, y ahí es donde hace falta un multiplicador.
 | Cereales → papa o camote                     | ×4                                |
 | Cereales → legumbres                         | ×3                                |
 | Frutos secos → aguacate                      | ×3                                |
-| Pescado blanco → blanco, azul → azul         | ×1                                |
+| Pescado blanco → blanco, graso → graso       | ×1                                |
 
 En sentido contrario, divide: 200 g de papa sustituyen a 50 g de arroz seco.
 
@@ -786,34 +786,34 @@ se registran en seco.)
 
 ## Grupos intercambiables (a igualdad de gramos)
 
-| Grupo                   | Miembros                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| Pan                     | Tostadas, pan de barra, tortillas de maíz o harina, arepas                               |
-| Cereales                | Arroz basmati, jazmín o integral, pasta integral, quinoa, avena, pan integral            |
-| Carne blanca            | Pechuga de pollo, pechuga de pavo, lomo de cerdo limpio, conejo                          |
-| Carne roja magra        | Res y otros cortes magros, sin grasa visible ni hueso                                    |
-| Pescado blanco          | Bacalao, merluza, lenguado, dorada, lubina, rape, sepia, camarón                         |
-| Pescado azul            | Salmón, atún, sardina, caballa, trucha, boquerón                                         |
-| Fruta                   | Manzana, pera, naranja, plátano, kiwi, durazno, frutos rojos, melón, uva                 |
-| Verduras                | Hojas verdes, brócoli, coliflor, calabacín, pimiento, tomate, cebolla, zanahoria, ejotes |
-| Frutos secos y semillas | Almendras, nueces, anacardos, avellanas, pistaches, cacahuates, pepitas de calabaza      |
-| Lácteos bajos en grasa  | Queso fresco o cottage 0%, yogur griego 0%, requesón 0%, yogur alto en proteína 0%       |
-| Lácteos con más grasa   | Yogur griego, mozzarella, burrata, queso curado, brie, leche entera                      |
+| Grupo                   | Miembros                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------- |
+| Pan                     | Pan tostado, pan de caja, tortillas de maíz o harina, arepas                                       |
+| Cereales                | Arroz basmati, jazmín o integral, pasta integral, quinoa, avena, pan integral                      |
+| Carne blanca            | Pechuga de pollo, pechuga de pavo, lomo de cerdo limpio, conejo                                    |
+| Carne roja magra        | Res y otros cortes magros, sin grasa visible ni hueso                                              |
+| Pescado blanco          | Bacalao, merluza, lenguado, dorada, robalo, rape, sepia, camarón                                   |
+| Pescado graso           | Salmón, atún, sardina, macarela, trucha, anchoa                                                    |
+| Fruta                   | Manzana, pera, naranja, plátano, kiwi, durazno, frutos rojos, melón, uva                           |
+| Verduras                | Hojas verdes, brócoli, coliflor, calabacita, pimiento morrón, jitomate, cebolla, zanahoria, ejotes |
+| Frutos secos y semillas | Almendras, nueces, nueces de la India, avellanas, pistaches, cacahuates, pepitas de calabaza       |
+| Lácteos bajos en grasa  | Queso fresco o cottage 0%, yogur griego 0%, requesón 0%, yogur alto en proteína 0%                 |
+| Lácteos con más grasa   | Yogur griego, mozzarella, burrata, queso madurado, brie, leche entera                              |
 
-Mantén el pescado dentro de su propio grupo: cambiar azul por blanco altera la
+Mantén el pescado dentro de su propio grupo: cambiar graso por blanco altera la
 cuenta de grasa, no solo el sabor. La carne roja se cambia por roja y la blanca
 por blanca por el mismo motivo.
 
 ## Reglas que mantienen el plan flexible
 
 - Las horas no importan; importa lo que has comido al terminar el día.
-- Las comidas de calorías parecidas se pueden barajar: la opción de merienda en
+- Las comidas de calorías parecidas se pueden barajar: la opción de colación en
   el desayuno, la de comida en la cena.
 - Si no te cabe una comida, únela a la anterior o a la siguiente.
-- Una pieza de fruta o una ración de verdura extra siempre está permitida.
+- Una pieza de fruta o una porción de verdura extra siempre está permitida.
 - Frutos secos naturales o tostados, no fritos.
 
-> **Consejo:** Varía la preparación antes que los ingredientes: huevo cocido, escalfado o
+> **Consejo:** Varía la preparación antes que los ingredientes: huevo cocido, pochado o
 > revuelto; papa al horno, hervida o en puré; arroz al vapor o en ensalada.
 > Mismos macros, menos aburrimiento.
 
@@ -822,7 +822,7 @@ por blanca por el mismo motivo.
 - [Registrar la comida](/docs/tracking-food): por qué los cereales se
   registran en seco y qué dice una etiqueta.
 - [Calidad de la dieta](/docs/diet-quality): cómo elegir dentro de un grupo.
-- [Cómo contar macros](/docs/macros): los objetivos que los intercambios
+- [Cómo contar macros](/docs/macros): las metas que los intercambios
   deben respetar.
 
 ## Fuentes y referencias
@@ -851,12 +851,12 @@ nutrientes y a menudo menos saciantes, así que te dejan con más hambre tras m�
 calorías. Cocina al vapor, al horno, a la plancha o salteado con poco aceite, y
 cocina de una vez para varios días.
 
-| Prefiere                                                        | Limita                                     |
-| --------------------------------------------------------------- | ------------------------------------------ |
-| Cereales integrales, papa, fruta, legumbres                     | Harinas refinadas, azúcar añadido          |
-| Carne magra, pescado, huevo, legumbres, tofu                    | Cortes grasos, embutidos                   |
-| Frutos secos, semillas, aguacate, aceite de oliva, pescado azul | Grasas trans, exceso de saturadas          |
-| Verdura en cada comida                                          | Snacks con una lista larga de ingredientes |
+| Prefiere                                                         | Limita                                     |
+| ---------------------------------------------------------------- | ------------------------------------------ |
+| Cereales integrales, papa, fruta, legumbres                      | Harinas refinadas, azúcar agregado         |
+| Carne magra, pescado, huevo, legumbres, tofu                     | Cortes grasos, embutidos                   |
+| Frutos secos, semillas, aguacate, aceite de oliva, pescado graso | Grasas trans, exceso de saturadas          |
+| Verdura en cada comida                                           | Snacks con una lista larga de ingredientes |
 
 ## Fibra
 
@@ -872,7 +872,7 @@ la grasa saturada de la línea de grasa. Cuantos menos ingredientes, mejor. La
 [guía de registro](/docs/tracking-food) explica cómo igualar entradas con
 etiquetas.
 
-> **En la app:** Registra comidas desde un catálogo bilingüe, alimentos que agregas desde su etiqueta o una entrada rápida de calorías, y el día se suma solo en tu teléfono.
+> **En la app:** Registra comidas desde un catálogo bilingüe de más de 5,000 alimentos, el código de barras de un paquete, una comida descrita con palabras o una entrada rápida de calorías, todo sin conexión, y el día se suma solo en tu teléfono.
 
 ## Vegano y vegetariano
 
@@ -888,7 +888,7 @@ comida.
 | Hierro y zinc | Las formas vegetales se absorben peor  |
 | Omega-3       | EPA/DHA de algas si no comes pescado   |
 
-Buenas fuentes de proteína: legumbres, soja (tofu, tempeh, edamame), quinoa,
+Buenas fuentes de proteína: legumbres, soya (tofu, tempeh, edamame), quinoa,
 avena, amaranto, frutos secos y semillas.
 
 ## Ayuno intermitente
@@ -913,27 +913,27 @@ de dormir, es un valor por defecto razonable; hidrátate en las horas de ayuno.
 
 ## Volumen sucio
 
-Un superávit construido sobre comida rápida y postres sube peso deprisa, y la
+Un superávit construido sobre comida rápida y postres sube peso rápido, y la
 mayor parte de ese peso es grasa. Cómo se reparte un superávit entre músculo y
 grasa depende de cuatro cosas: su tamaño, lo duro que entrenas, cuánta proteína
 comes y lo magro que empiezas. Un volumen sucio suele fallar en todas: el
 superávit es grande y difícil de controlar, la proteína y la fibra se quedan
-cortas, y la grasa que añade empeora la sensibilidad a la insulina. Además te
+cortas, y la grasa que agrega empeora la sensibilidad a la insulina. Además te
 arrastra por encima de los techos de volumen (18–20% en hombres, 28–30% en
 mujeres) y hacia una definición larga. Mantén el superávit pequeño (~10%),
 entrena duro, llega a tu proteína y constrúyelo sobre todo con comida real.
 
-> **Consejo:** Si en volumen solo te crece la barriga, te has pasado de calorías y de grasa
+> **Consejo:** Si en volumen solo te crece la barriga, te pasaste de calorías y de grasa
 > corporal al mismo tiempo.
 
 ## Relacionado
 
 - [Intercambios de alimentos](/docs/food-swaps): variedad sin romper el plan.
-- [¿Definir, volumen o mantener?](/docs/choosing-your-phase): los techos de
+- [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase): los techos de
   grasa corporal.
 - [Sensibilidad a la insulina, sin mitos](/docs/insulin-sensitivity): de qué
   tratan en realidad los consejos de horario y de volumen sucio.
-- [Suplementos con evidencia](/docs/supplements): qué merece la pena añadir y
+- [Suplementos con evidencia](/docs/supplements): qué vale la pena agregar y
   qué no.
 
 ## Fuentes y referencias
@@ -962,7 +962,7 @@ es siempre la misma: ¿qué pasa en 24 horas, y qué pasa con el déficit total?
 Cuarenta minutos de cardio queman más o menos la misma energía (digamos ~400
 kcal) hayas comido antes o no. En ayunas, con el glucógeno bajo, la sesión saca
 una parte mayor de la grasa. Parte de eso se devuelve más tarde, cuando el
-cuerpo tira más del glucógeno y menos de la grasa para mantener su mezcla de
+cuerpo recurre más al glucógeno y menos a la grasa para mantener su mezcla de
 combustible en equilibrio (homeostasis).
 
 Cuánto se devuelve depende del estudio. Algunos que midieron la quema de grasa
@@ -977,8 +977,8 @@ se traduce en menos grasa corporal cuando las calorías son iguales.
 | En ayunas  | Más grasa, menos glucógeno | La misma pérdida que comido    |
 | Tras comer | Más glucógeno, menos grasa | La misma pérdida que en ayunas |
 
-El número que mueve la pérdida de grasa es el déficit diario: quema 2.000 y come
-2.000 y te mantienes; come 1.700–1.800 y bajas. El cardio ayuda porque sube el
+El número que mueve la pérdida de grasa es el déficit diario: quema 2,000 y come
+2,000 y te mantienes; come 1,700–1,800 y bajas. El cardio ayuda porque sube el
 gasto, y ayuda igual con o sin comida. Entrena en ayunas si lo disfrutas; come
 antes si eso te da una sesión mejor.
 
@@ -1005,12 +1005,12 @@ factores aparecen siempre juntos.
 | Poca agua       | Menos energía para el día y para la sesión                            |
 | Exceso calórico | Cierra el círculo; con el sedentarismo, la pareja que dispara el peso |
 
-En una vida activa (8.000–10.000 pasos, tres o cuatro sesiones a la semana)
-ningún alimento por sí solo es "malo". Arregla los seis a la vez y los
+En una vida activa (8,000–10,000 pasos, tres o cuatro sesiones a la semana)
+ningún alimento por sí solo es «malo». Arregla los seis a la vez y los
 carbohidratos dejan de ser un problema.
 
 > **Consejo:** Cuando una regla promete un atajo, pregúntate qué hace con el déficit de 24
-> horas. Si la respuesta es "nada", es una preferencia, no una palanca.
+> horas. Si la respuesta es «nada», es una preferencia, no una palanca.
 
 ## Relacionado
 
@@ -1021,8 +1021,8 @@ carbohidratos dejan de ser un problema.
 - [Salir de un estancamiento](/docs/breaking-a-plateau): las palancas que sí
   mueven el déficit.
 - [Termogénesis adaptativa: por qué se mueve tu
-  mantenimiento](/docs/adaptive-thermogenesis): por qué el "modo inanición" y
-  el "daño metabólico" también son mitos.
+  mantenimiento](/docs/adaptive-thermogenesis): por qué el «modo inanición» y
+  el «daño metabólico» también son mitos.
 - [Calidad de la dieta](/docs/diet-quality): qué hacer con los
   ultraprocesados.
 - [Test de conocimientos](/es/test): comprueba qué ideas se te quedaron y qué
@@ -1070,13 +1070,13 @@ vez de las escaleras. Esa caída es energía real, y es la parte que puedes medi
 y recuperar.
 
 Al ganar peso pasa lo contrario. En un estudio clásico de sobrealimentación,
-personas que comieron 1.000 kcal extra al día durante ocho semanas ganaron
+personas que comieron 1,000 kcal extra al día durante ocho semanas ganaron
 cantidades de grasa muy distintas, hasta diez veces de diferencia, y lo que
 mejor lo predecía era cuánto aumentaba por sí solo su movimiento cotidiano.
 
 ## Qué tan grande es en realidad
 
-Bajo el "se me hizo lento el metabolismo" se mezclan dos efectos:
+Bajo el «se me hizo lento el metabolismo» se mezclan dos efectos:
 
 1. **El efecto del cuerpo más chico.** Cada kilo que pierdes se lleva parte del
    gasto en reposo y parte del costo de moverte. Eso no es adaptación, es
@@ -1095,28 +1095,28 @@ Un ejemplo con números redondos:
 |                     | Al inicio       | 8 kg después         |
 | ------------------- | --------------- | -------------------- |
 | Peso                | 85 kg           | 77 kg                |
-| Mantenimiento       | ~2.800 kcal     | ~2.500 kcal          |
-| Comer 2.500 kcal es | un déficit ~10% | más o menos mantener |
+| Mantenimiento       | ~2,800 kcal     | ~2,500 kcal          |
+| Comer 2,500 kcal es | un déficit ~10% | más o menos mantener |
 
 No se rompió nada. La dieta funcionó, el cuerpo se hizo más chico y un poco más
 ahorrador, y el déficit de ayer se convirtió en el mantenimiento de hoy.
 
 Lo mismo ocurre en volumen: a medida que suben el peso y el músculo, el
-superávit que funcionaba pasa a ser mantenimiento. Si la media semanal y tus
+superávit que funcionaba pasa a ser mantenimiento. Si el promedio semanal y tus
 marcas se estancan y la cintura no crece, toca volver a subir la comida.
 
 ## Cómo responder
 
 1. **Deja que la báscula recalcule por ti.** Vuelve a calcular tu TDEE cada
-   4–5 kg de cambio, pero confía más en la media semanal en ayunas que en
+   4–5 kg de cambio, pero confía más en el promedio semanal en ayunas que en
    cualquier fórmula: ya incluye toda la adaptación.
-2. **Ajusta en pasos pequeños, cada dos semanas.** En definición y la media lleva
-   dos semanas quieta: quita un 5–10%. En volumen y nada se movió en dos semanas:
+2. **Ajusta en pasos pequeños, cada dos semanas.** En definición y el promedio lleva
+   dos semanas quieto: quita un 5–10%. En volumen y nada se movió en dos semanas:
    suma alrededor de un 10%. Avanzas según lo previsto: no cambies nada. Los
    recortes salen de carbohidratos o grasa, nunca de la proteína.
 3. **Defiende el NEAT antes de quitar comida.** Cuenta tus pasos, mantenlos
    estables y luego súbelos poco a poco. Como ahí se esconde buena parte de la
-   caída, un objetivo de pasos es el contrapeso más directo.
+   caída, una meta de pasos es el contrapeso más directo.
 4. **Mantén la proteína alta y sigue entrenando fuerza.** El músculo es el tejido
    que quieres conservar, y conservarlo mantiene más de tu gasto. La proteína,
    además, es lo que más cuesta digerir y lo que más sacia.
@@ -1135,8 +1135,8 @@ marcas se estancan y la cintura no crece, toca volver a subir la comida.
    más músculo y más hambre. Mira
    [Mejora la calidad de tu sueño](/docs/sleep-quality).
 8. **Termina la definición en el nuevo mantenimiento.** Cuando acabe la dieta,
-   sube hasta donde tu media semanal se mantenga, no a lo que comías antes de
-   empezar. Las "dietas inversas" lentas tienen poca evidencia de proteger el
+   sube hasta donde tu promedio semanal se mantenga, no a lo que comías antes de
+   empezar. Las «dietas inversas» lentas tienen poca evidencia de proteger el
    metabolismo; su utilidad real es encontrar el nuevo mantenimiento sin pasarte.
 
 > **En la app:** Elige definición, mantenimiento, recomposición o volumen, y los check-ins de la app ajustan tus calorías y macros sobre la marcha, todo en un solo teléfono.
@@ -1147,17 +1147,17 @@ marcas se estancan y la cintura no crece, toca volver a subir la comida.
 
 ## Lo que no es
 
-**No es "daño metabólico".** El metabolismo se adapta; no se descompone. La parte
+**No es «daño metabólico».** El metabolismo se adapta; no se descompone. La parte
 adaptativa crece con cuánto, qué tan rápido y por cuánto tiempo hiciste dieta, y
 casi toda se suaviza cuando dejas de restringir. Lo que queda mientras sostienes
 un peso mucho más bajo es, sobre todo, un cuerpo más ligero que necesita menos,
 más una tendencia moderada a defender la grasa perdida. Por eso mantener el peso
 exige hábitos activos (pasos, entrenamiento, proteína), no una reparación. Las
-cifras dramáticas que circulan en internet, metabolismos ~500 kcal al día "más
-lentos" años después, vienen de casos extremos como los concursos televisados de
+cifras dramáticas que circulan en internet, metabolismos ~500 kcal al día «más
+lentos» años después, vienen de casos extremos como los concursos televisados de
 pérdida de peso, con déficits enormes y horas de ejercicio diario.
 
-**No es el "modo inanición".** Comer muy poco no hace que dejes de perder grasa,
+**No es el «modo inanición».** Comer muy poco no hace que dejes de perder grasa,
 y mucho menos que la ganes. En el experimento de inanición de Minnesota, en los
 años 40, hombres que comieron más o menos la mitad de lo habitual durante seis
 meses frenaron mucho su gasto y aun así perdieron cerca de una cuarta parte de su
@@ -1170,21 +1170,21 @@ estrés, sal, el ciclo menstrual). La segunda es más común de lo que parece: e
 un estudio clásico con personas que decían no poder bajar comiendo muy poco, lo
 que comían en realidad era casi el doble de lo que registraban.
 
-**No lo arregla un suplemento.** Los quemadores "termogénicos" aportan poco más
+**No lo arregla un suplemento.** Los quemadores «termogénicos» aportan poco más
 allá de su cafeína. Ninguna cápsula deshace la adaptación; los pasos, el
 entrenamiento, la proteína y la paciencia hacen el trabajo.
 
-> **Consejo:** La báscula ya lo sabe. Tu media semanal incluye toda la adaptación, así que
+> **Consejo:** La báscula ya lo sabe. Tu promedio semanal incluye toda la adaptación, así que
 > dos semanas limpias de datos valen más que cualquier recálculo.
 
 ## Relacionado
 
-- [BMR y TDEE explicados](/docs/tdee): la estimación de partida.
+- [TMB y TDEE explicados](/docs/tdee): la estimación de partida.
 - [Salir de un estancamiento](/docs/breaking-a-plateau): las palancas, en
   orden, antes de comer menos.
 - [Personaliza tu dieta](/docs/personalizing-your-diet): el ciclo de ajuste de
   dos semanas.
-- [¿Definir, volumen o mantener?](/docs/choosing-your-phase): a qué ritmo
+- [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase): a qué ritmo
   perder o ganar.
 - [Mejora la calidad de tu sueño](/docs/sleep-quality): el lado de la
   recuperación en una definición larga.
@@ -1257,7 +1257,7 @@ importa más que cualquier comida aislada: tres o cuatro sesiones a la semana
 ganan a una sola brutal.
 
 **El movimiento diario llena los huecos.** Cuando hombres jóvenes y sanos
-bajaron sus pasos a unos 1.500 al día durante dos semanas, su sensibilidad a la
+bajaron sus pasos a unos 1,500 al día durante dos semanas, su sensibilidad a la
 insulina cayó y aumentó la grasa alrededor de sus órganos. Los pasos, las pausas
 al estar mucho sentado y los 150–300 minutos semanales de actividad moderada que
 recomiendan las guías de salud pública mantienen la captación de glucosa entre
@@ -1284,14 +1284,14 @@ es parte de por qué las personas magras, entrenadas y activas suelen repartir
 mejor un superávit. Un volumen sucio te perjudica dos veces: más grasa directa y
 una sensibilidad que cae a medida que la grasa se acumula. Es una razón para
 mantener el superávit pequeño, cortar el volumen antes de que la grasa suba
-demasiado (mira [¿Definir, volumen o mantener?](/docs/choosing-your-phase)) y
-seguir con unos 7.000–8.000 pasos diarios y algo de cardio mientras ganas.
+demasiado (mira [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase)) y
+seguir con unos 7,000–8,000 pasos diarios y algo de cardio mientras ganas.
 
 **En definición.** El déficit, la grasa que pierdes y el entrenamiento que
 mantienes mejoran la sensibilidad, una de las ganancias de salud de estar más
 magro, diga lo que diga la báscula. Mantén los carbohidratos tan altos como lo
 permitan tus calorías y ponlos donde más ayudan: alrededor del entrenamiento,
-donde alimentan la sesión y rellenan el glucógeno.
+donde alimentan la sesión y vuelven a llenar el glucógeno.
 
 ## Carbohidratos alrededor del entrenamiento
 
@@ -1301,14 +1301,14 @@ donde alimentan la sesión y rellenan el glucógeno.
   horas tras una sesión dura y se mantiene elevada hasta el día siguiente, así
   que los carbohidratos y la proteína del día cuentan mucho más que el minuto
   exacto.
-- ¿Entrenas en la noche? Entonces la cena es tu comida post-entreno, y comer
+- ¿Entrenas en la noche? Entonces la cena es tu comida post-entrenamiento, y comer
   carbohidratos ahí es buena idea, no un problema.
 - El horario importa más si entrenas dos veces al día o haces sesiones largas de
   resistencia, porque el glucógeno tiene menos tiempo para recuperarse.
 
 ## Mitos que conviene soltar
 
-**"La insulina es la hormona que engorda, así que los carbohidratos engordan."**
+**«La insulina es la hormona que engorda, así que los carbohidratos engordan.»**
 La insulina sí ayuda a guardar energía después de comer, pero la grasa guardada
 tras las comidas se vuelve a liberar entre ellas. A lo largo de los días, el
 balance de grasa sigue al balance de energía. En estudios de alimentación
@@ -1317,30 +1317,30 @@ las mismas calorías, y en un ensayo de un año con más de 600 adultos, las die
 bajas en grasa y bajas en carbohidratos perdieron un peso parecido, y la
 respuesta de insulina no predijo a quién le iba mejor cada una.
 
-**"Los carbohidratos en la noche se convierten en grasa."** El reloj no cambia el
+**«Los carbohidratos en la noche se convierten en grasa.»** El reloj no cambia el
 balance de 24 horas. La tolerancia a la glucosa es algo menor muy tarde en la
 noche, lo que es una buena razón para que la última comida sea moderada y un par
 de horas antes de dormir, no para tenerle miedo a los carbohidratos en la cena.
 
-**"Cualquier pico de insulina frena la pérdida de grasa."** Los picos son la
+**«Cualquier pico de insulina frena la pérdida de grasa.»** Los picos son la
 fisiología normal de una comida. La proteína también sube la insulina (el whey,
 bastante), y nadie culpa a la pechuga de pollo de engordar. La pérdida de grasa
 sigue al déficit diario.
 
-**"Necesitas low-carb o ayuno para arreglarla."** Perder grasa, entrenar y dormir
+**«Necesitas low-carb o ayuno para arreglarla.»** Perder grasa, entrenar y dormir
 mejoran la sensibilidad sea cual sea el reparto de macros, y los beneficios del
 ayuno vienen sobre todo del déficit que crea. Bajar los carbohidratos puede ser
 una herramienta válida, sobre todo para quien maneja una diabetes con su médico,
 pero no es obligatorio.
 
-**"Evita la fruta, es azúcar."** La fruta entera trae fibra y agua, y comerla se
+**«Evita la fruta, es azúcar.»** La fruta entera trae fibra y agua, y comerla se
 asocia con una mejor salud metabólica, no peor.
 
-**"Se siente."** El sueño después de comer, los antojos o la panza no son un
+**«Se siente.»** El sueño después de comer, los antojos o la panza no son un
 diagnóstico. La resistencia a la insulina se mide con análisis de sangre y la
 interpreta un médico (mira abajo).
 
-**"Un suplemento la arregla."** Nada en un frasco se acerca a entrenar, caminar,
+**«Un suplemento la arregla.»** Nada en un frasco se acerca a entrenar, caminar,
 dormir y perder la grasa que sobra.
 
 ## Cuándo ir al médico
@@ -1367,7 +1367,7 @@ glucosa). Pide una revisión si:
 
 - [Calidad de la dieta](/docs/diet-quality): el horario de comidas y el
   volumen sucio.
-- [¿Definir, volumen o mantener?](/docs/choosing-your-phase): los techos de
+- [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase): los techos de
   grasa corporal en volumen.
 - [Cardio, pasos y NEAT](/docs/cardio-and-neat): el movimiento diario que
   mantiene la sensibilidad alta.

@@ -64,7 +64,7 @@ export const glossaryTerms: GlossaryTerm[] = [
   {
     term: 'IMC',
     meaning:
-      'Índice de Masa Corporal: peso en relación a la altura. Herramienta de cribado poblacional, no mide composición corporal.',
+      'Índice de Masa Corporal: peso en relación a la altura. Herramienta de tamizaje poblacional, no mide composición corporal.',
   },
   {
     term: '% de grasa corporal',

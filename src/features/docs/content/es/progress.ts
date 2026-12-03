@@ -23,8 +23,8 @@ ayunas**: peso, medidas con cinta y fotos.
 
 - **Mismo día, mismas condiciones.** Elige un día de la semana y mide al
   despertar, en ayunas, antes de comer o beber y después de ir al baño.
-- **Peso:** misma báscula, mismo sitio del suelo. Mejor aún, pésate cada mañana
-  y anota la media semanal; mira [seguimiento del peso](/docs/weight-tracking).
+- **Peso:** misma báscula, mismo lugar del piso. Mejor aún, pésate cada mañana
+  y anota el promedio semanal; mira [seguimiento del peso](/docs/weight-tracking).
 - **Cinta:** siempre en el mismo punto y siempre la lectura **más grande**. Si la
   cintura mide más un poco por debajo del ombligo, ese es tu punto de referencia
   desde ahora.
@@ -41,7 +41,7 @@ ayunas**: peso, medidas con cinta y fotos.
 | Muslo   | Justo por debajo del pliegue del glúteo             |
 
 Mide los dos brazos y los dos muslos. Cinta ajustada sin apretar y paralela al
-suelo. La cintura es la zona que dice la verdad en la mayoría de hombres; cadera
+piso. La cintura es la zona que dice la verdad en la mayoría de hombres; cadera
 y muslos en la mayoría de mujeres, porque es donde cada uno tiende a ganar y
 perder grasa primero.
 
@@ -75,7 +75,7 @@ aspecto. Para un valor exacto, acude a un profesional.
 ## Fotos que sí se pueden comparar
 
 - Tres ángulos: **frente, lateral, espalda**.
-- Misma habitación, misma fuente de luz, misma distancia a la cámara, misma hora
+- Mismo cuarto, misma fuente de luz, misma distancia a la cámara, misma hora
   del día.
 - Misma ropa y la misma pose relajada cada vez.
 - Compara con hace cuatro semanas, no con ayer.
@@ -85,7 +85,7 @@ aspecto. Para un valor exacto, acude a un profesional.
 La [app de metri](/es/descargar) guarda tus pesajes, tus registros de
 cinta (pecho, cintura, cadera, ambos brazos y ambas piernas), una línea de
 tiempo de fotos y un calendario de constancia, uno junto a otro. Con Premium, el
-[mapa corporal y de entreno](/es/cuenta/cuerpo) muestra en la web la media
+[mapa corporal y de entrenamiento](/es/cuenta/cuerpo) muestra en la web el promedio
 semanal de peso y las últimas lecturas de cinta.
 
 Para leer peso y cinta juntos, mira
@@ -95,7 +95,7 @@ Para leer peso y cinta juntos, mira
 
 ## Relacionado
 
-- [Seguimiento del peso](/docs/weight-tracking): pesajes diarios, la media
+- [Seguimiento del peso](/docs/weight-tracking): pesajes diarios, el promedio
   semanal y un calendario de peso objetivo.
 - [Interpretar tus números](/docs/reading-your-numbers): qué significa cada
   combinación de báscula y cinta.
@@ -139,17 +139,17 @@ El ejemplo empieza en 80 kg; el método es idéntico con 60 o con 100.
 - **Come más o menos lo mismo cada día.** Un desayuno repetido y dos o tres
   opciones rotativas para las demás comidas mantienen estables el agua y el
   glucógeno, así la báscula refleja grasa y no el menú de ayer.
-- Juzga la **media semanal y la tendencia mensual**, nunca una lectura suelta.
+- Juzga el **promedio semanal y la tendencia mensual**, nunca una lectura suelta.
   Fallar por 100 g es ruido.
-- Ir 200–300 g por delante del objetivo es un buen colchón. Adelantarte cada
+- Ir 200–300 g por delante del objetivo es un buen margen. Adelantarte cada
   semana un poco más significa que pierdes demasiado rápido.
 - Si una semana bajas de golpe (digamos 1 kg), mantén ese peso la siguiente
-  (come un poco más) para que la media mensual caiga donde debe.
+  (come un poco más) para que el promedio mensual caiga donde debe.
 
 > **En la app:** Registra tu pesaje de cada mañana y la app calcula el promedio semanal por ti, con cada lectura guardada en tu teléfono.
 
 Con Premium, los pesajes también llegan a la web: tu
-[mapa corporal y de entreno](/es/cuenta/cuerpo) muestra la misma media semanal.
+[mapa corporal y de entrenamiento](/es/cuenta/cuerpo) muestra el mismo promedio semanal.
 
 ## Qué tan rápido perder
 
@@ -160,7 +160,7 @@ Con Premium, los pesajes también llegan a la web: tu
 | Más de 100 kg, o mucho que perder | 500 g           |
 
 Unos **400 g/semana (cerca de 1.6 kg/mes)** le sirven a la mayoría. Lo magro
-que estés también cuenta: [¿Definir, volumen o mantener?](/docs/choosing-your-phase)
+que estés también cuenta: [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase)
 tiene los límites según el porcentaje de grasa.
 
 ## Por qué no más rápido
@@ -173,8 +173,8 @@ perdida: el extra es sobre todo glucógeno, agua y algo de músculo.
 ## Cómo ajustar la ingesta
 
 Mantén **grasas y proteína fijas** y usa **los carbohidratos como dial**. Con
-2.000–2.500 kcal eso se parece a ~60–70 g de grasa, ~140 g de proteína (según
-tu peso) y el resto en carbohidratos: unos 300 g, cerca de 1.200 kcal. La
+2,000–2,500 kcal eso se parece a ~60–70 g de grasa, ~140 g de proteína (según
+tu peso) y el resto en carbohidratos: unos 300 g, cerca de 1,200 kcal. La
 [calculadora de macros](/calculators/macros) hace el reparto con
 tus números.
 
@@ -182,7 +182,7 @@ tus números.
   suma pasos o algo de cardio.
 - Ya en el objetivo de la semana siguiente a mitad de semana: no cambies nada y
   llega tranquilo al día fijado.
-- ¿Ya haces 10.000–12.000 pasos y 1.5–2 h de cardio suave por semana? No
+- ¿Ya haces 10,000–12,000 pasos y 1.5–2 h de cardio suave por semana? No
   fuerces más eso; ajusta la comida o entrena más duro. Mira
   [cardio, pasos y NEAT](/docs/cardio-and-neat).
 
@@ -202,9 +202,9 @@ tus números.
   semanal.
 - [Interpretar tus números](/docs/reading-your-numbers): qué significan peso
   y cinta juntos.
-- [¿Definir, volumen o mantener?](/docs/choosing-your-phase): hacia dónde
+- [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase): hacia dónde
   debe apuntar el calendario.
-- [BMR y TDEE explicados](/docs/tdee): las calorías de partida.
+- [TMB y TDEE explicados](/docs/tdee): las calorías de partida.
 
 ## Fuentes y referencias
 
@@ -225,20 +225,20 @@ uno responde una pregunta distinta. Léelos juntos, durante el tiempo adecuado, 
 sabrás si seguir igual o ajustar, sin dejar que un número de la báscula decida
 tu ánimo.
 
-## Lee la media semanal, no el día
+## Lee el promedio semanal, no el día
 
 Una sola mañana te habla de la sal, el sueño y la cena de ayer. Pésate al
-despertar, en ayunas, después de ir al baño, y compara la media de esta semana
-con la de la anterior, nunca un lunes con el siguiente. Tres pesajes por semana
-es el mínimo para una media que valga la pena leer; siete, mejor. La app de
+despertar, en ayunas, después de ir al baño, y compara el promedio de esta semana
+con el de la anterior, nunca un lunes con el siguiente. Tres pesajes por semana
+es el mínimo para un promedio que valga la pena leer; siete, mejor. La app de
 metri funciona igual: una semana con menos de tres pesajes se muestra, pero no
 se juzga. [Seguimiento del peso](/docs/weight-tracking) tiene el método
 completo.
 
 ## El agua se mueve más rápido que la grasa
 
-Un kilo de tejido graso guarda unas **7.000–7.700 kcal**, lo que pone un techo a
-cuánta grasa puede sumar un día: 1.000 kcal por encima del mantenimiento son,
+Un kilo de tejido graso guarda unas **7,000–7,700 kcal**, lo que pone un techo a
+cuánta grasa puede sumar un día: 1,000 kcal por encima del mantenimiento son,
 como mucho, unos 0.13 kg de grasa. Un salto de 1–2 kg de un día a otro es agua,
 glucógeno y comida aún en el intestino, y se va por donde vino.
 
@@ -248,18 +248,18 @@ glucógeno y comida aún en el intestino, y se va por donde vino.
 | Más carbohidratos de lo normal   | El glucógeno se recarga y guarda ~3 g de agua por gramo              |
 | Recortar mucho los carbohidratos | Ese mismo glucógeno y agua saliendo: 1–2 kg rápidos que no son grasa |
 | Ciclo menstrual                  | El líquido sube en los días alrededor de la regla                    |
-| Programa nuevo o un bloque duro  | Los músculos con agujetas retienen agua mientras se reparan          |
+| Programa nuevo o un bloque duro  | Los músculos adoloridos retienen agua mientras se reparan            |
 | Empezar con creatina             | El músculo atrae agua las primeras semanas; ~1 kg es habitual        |
 | Viajes, mal sueño, estrés        | Retención de líquidos y digestión irregular                          |
 
 ## Cuánto esperar antes de que cuente una tendencia
 
-| Señal                   | Juzga tras  | Ruido que ignorar            |
-| ----------------------- | ----------- | ---------------------------- |
-| Media semanal de peso   | 2–3 semanas | ±0.5 kg de una semana a otra |
-| Cinta (cintura, cadera) | 3–4 semanas | ±0.5–1 cm entre lecturas     |
-| Fotos                   | 4–8 semanas | Luz, bombeo, postura         |
-| Marcas                  | 3–4 semanas | Una mala sesión              |
+| Señal                    | Juzga tras  | Ruido que ignorar            |
+| ------------------------ | ----------- | ---------------------------- |
+| Promedio semanal de peso | 2–3 semanas | ±0.5 kg de una semana a otra |
+| Cinta (cintura, cadera)  | 3–4 semanas | ±0.5–1 cm entre lecturas     |
+| Fotos                    | 4–8 semanas | Luz, bombeo, postura         |
+| Marcas                   | 3–4 semanas | Una mala sesión              |
 
 Si menstrúas, compara la misma semana de cada ciclo, o juzga a lo largo de un
 ciclo completo. Un cambio que aparece en una sola señal durante una semana aún
@@ -274,7 +274,7 @@ no es una tendencia.
 | Igual       | Sube  | Ganas grasa con el mismo peso           |
 | Baja rápido | Igual | Agua y glucógeno, o pérdida muscular    |
 
-"Cinta" son las zonas donde acumulas grasa primero: la cintura en la mayoría de
+«Cinta» son las zonas donde acumulas grasa primero: la cintura en la mayoría de
 hombres; cadera, piernas y glúteos en la mayoría de mujeres. Son las zonas que la
 app de metri empareja con tu tendencia de peso (cintura en hombres, cadera en
 mujeres); el resto sirve de contexto.
@@ -300,7 +300,7 @@ igual. Durante una o dos semanas suele ser agua, y la cinta se pone al día. Si
 dura un mes mientras tus marcas bajan, la pérdida viene del músculo, no de la
 grasa.
 
-**Qué hacer:** revisa lo básico: proteína en su [objetivo](/docs/macros),
+**Qué hacer:** revisa lo básico: proteína en su [meta](/docs/macros),
 sueño, esfuerzo en el gimnasio. Frena el déficit (mira
 [seguimiento del peso](/docs/weight-tracking)) y dale dos semanas.
 
@@ -314,12 +314,12 @@ ambos casos la comida extra no se convierte en músculo, y comer de más de form
 crónica, sobre todo procesados, también empeora la
 [sensibilidad a la insulina](/docs/insulin-sensitivity).
 
-**Qué hacer:** descarta lo obvio primero (mide en ayunas, en el mismo sitio, a
-la misma hora, y cuenta con el ruido de arriba). Después no añadas comida para
+**Qué hacer:** descarta lo obvio primero (mide en ayunas, en la misma zona, a
+la misma hora, y cuenta con el ruido de arriba). Después no agregues comida para
 empujar la báscula. Revisa la [calidad de la dieta](/docs/diet-quality), la
-proteína y el esfuerzo en el entreno, mantén los pasos y repasa el techo de
+proteína y el esfuerzo en el entrenamiento, mantén los pasos y repasa el techo de
 grasa para hacer volumen en
-[¿Definir, volumen o mantener?](/docs/choosing-your-phase). Cerca del techo,
+[¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase). Cerca del techo,
 pasa a mantenimiento o a un déficit ligero.
 
 ## 4. Gran bajada de peso sin cambio visual
@@ -340,29 +340,29 @@ situación 2.
 
 ## El caso que más preocupa
 
-"Peso lo mismo o un poco más y me afecta, pero la ropa me queda mejor y la cinta
-bajó." Eso es músculo ganado y grasa perdida. De las tres señales, la báscula es
+«Peso lo mismo o un poco más y me afecta, pero la ropa me queda mejor y la cinta
+bajó». Eso es músculo ganado y grasa perdida. De las tres señales, la báscula es
 la menos informativa; confía en la cinta y en las fotos.
 
 El espejo es el juez menos fiable día a día, porque te ves cada día. Las fotos
 tomadas con cuatro o más semanas de diferencia, con la misma luz y pose, no lo
 son: ponlas lado a lado. La ropa que te queda distinta en la cintura es la misma
 prueba, gratis. La cintura también importa para la salud por sí sola: menos de
-la mitad de tu altura es el objetivo habitual, y la
+la mitad de tu estatura es el objetivo habitual, y la
 [calculadora cintura-altura](/calculators/whtr) hace
 la cuenta.
 
-> **Consejo:** Una sola semana nunca decide. Compara medias de 4 semanas de peso y cinta
+> **Consejo:** Una sola semana nunca decide. Compara promedios de 4 semanas de peso y cinta
 > antes de cambiar nada.
 
 Si registras en la [app de metri](/es/descargar) con Premium, tu
-[mapa corporal y de entreno](/es/cuenta/cuerpo) pone lado a lado la media
+[mapa corporal y de entrenamiento](/es/cuenta/cuerpo) pone lado a lado el promedio
 semanal de peso y la última lectura de cinta de cada zona.
 
 ## Relacionado
 
 - [Medir tu progreso](/docs/measuring-progress): cómo tomar los números.
-- [Seguimiento del peso](/docs/weight-tracking): la media semanal y el
+- [Seguimiento del peso](/docs/weight-tracking): el promedio semanal y el
   calendario de peso objetivo.
 - [Salir de un estancamiento](/docs/breaking-a-plateau): cuando ningún número
   se mueve.
@@ -397,11 +397,11 @@ entrenas y comes.
 
 ## Lo que prometen las etiquetas
 
-| Tipo      | La descripción clásica                        | Lo que recetan los planes "por tipo" |
+| Tipo      | La descripción clásica                        | Lo que recetan los planes «por tipo» |
 | --------- | --------------------------------------------- | ------------------------------------ |
-| Ectomorfo | Largo, estrecho, delgado; "no logra subir"    | Muchos carbohidratos, poco cardio    |
-| Mesomorfo | Ancho, musculoso; "gana músculo y no engorda" | Casi cualquier cosa funciona         |
-| Endomorfo | Más redondo y ancho; "engorda con facilidad"  | Low-carb y mucho cardio              |
+| Ectomorfo | Largo, estrecho, delgado; «no logra subir»    | Muchos carbohidratos, poco cardio    |
+| Mesomorfo | Ancho, musculoso; «gana músculo y no engorda» | Casi cualquier cosa funciona         |
+| Endomorfo | Más redondo y ancho; «engorda con facilidad»  | Low-carb y mucho cardio              |
 
 ## De dónde vienen
 
@@ -410,7 +410,7 @@ Sheldon, que calificaba fotografías estandarizadas de miles de estudiantes
 universitarios. Bautizó sus tres componentes con las capas de tejido del
 embrión (endodermo para el aparato digestivo, mesodermo para músculo y hueso,
 ectodermo para piel y nervios), suponiendo que cada físico mostraba qué capa
-"dominaba". Lo que de verdad le interesaba era el temperamento: afirmaba que
+«dominaba». Lo que de verdad le interesaba era el temperamento: afirmaba que
 cada cuerpo venía con una personalidad, y más tarde relacionó el físico con la
 delincuencia. Esas ideas no resistieron el análisis y la psicología abandonó la
 teoría.
@@ -434,8 +434,8 @@ armar una dieta.
 ## Por qué no es un plan
 
 1. **Es una foto, no una causa.** El tipo se lee de tu grasa, tu músculo y tu
-   complexión actuales, así que "endomorfo" casi siempre significa "con más
-   grasa ahora mismo". Decir que engordas porque eres endomorfo es un
+   complexión actuales, así que «endomorfo» casi siempre significa «con más
+   grasa ahora mismo». Decir que engordas porque eres endomorfo es un
    razonamiento circular.
 2. **Cambia.** Baja la grasa y sube el músculo y la misma persona pasa a leerse
    como otro tipo. A un principiante con sobrepeso le dicen endomorfo; a la misma
@@ -443,19 +443,19 @@ armar una dieta.
 3. **Casi todos somos mezclas.** Las calificaciones reales forman un continuo;
    pocos cuerpos caben limpiamente en una caja.
 4. **Las dietas por tipo no están probadas.** No hay evidencia controlada de que
-   comer "según tu tipo" funcione mejor que acertar con las calorías y la
+   comer «según tu tipo» funcione mejor que acertar con las calorías y la
    proteína. La prueba real más cercana, un ensayo de un año que asignó dietas
    bajas en grasa o en carbohidratos según los genes o la respuesta de insulina,
    encontró que esa asignación no cambiaba nada, y la variación de resultados
    dentro de cada dieta fue mucho mayor que la diferencia entre ambas.
-5. **Convence a la gente de no progresar.** "Soy ectomorfo, no puedo subir" y
-   "soy endomorfo, siempre voy a estar gordo" frenan a la gente justo antes de
+5. **Convence a la gente de no progresar.** «Soy ectomorfo, no puedo subir» y
+   «soy endomorfo, siempre voy a estar gordo» frenan a la gente justo antes de
    hacer lo que funciona.
 
 ## Lo que de verdad cambia entre personas
 
 La genética es real. No puedes cambiarla, pero sí trabajar con ella, y casi todo
-lo que la gente le achaca a su "tipo" es algo que puedes medir y ajustar.
+lo que la gente le achaca a su «tipo» es algo que puedes medir y ajustar.
 
 | Lo que varía                        | Lo que significa para ti                                                                               |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -476,15 +476,15 @@ si puedes ganar músculo.
 
 Lee tus propios datos, no una etiqueta.
 
-**¿Te dijeron que eres ectomorfo o "hardgainer"?** Casi siempre es poco apetito,
+**¿Te dijeron que eres ectomorfo o «hardgainer»?** Casi siempre es poco apetito,
 mucho movimiento diario y una ingesta menor de lo que parece. Registra tu comida
-dos semanas; si la media semanal no sube, suma alrededor de un 10%. Apóyate en
+dos semanas; si el promedio semanal no sube, suma alrededor de un 10%. Apóyate en
 alimentos densos en energía y en calorías líquidas, y deja la grasa en la parte
 alta de su rango.
 
 **¿Te dijeron que eres endomorfo?** Casi siempre es más grasa corporal ahora
 mismo, a menudo con poco entrenamiento encima y pocos pasos. Define primero si
-tu grasa es alta, camina 8.000–10.000 pasos al día, arma tus comidas alrededor
+tu grasa es alta, camina 8,000–10,000 pasos al día, arma tus comidas alrededor
 de la proteína y la fibra para quedar satisfecho, y entrena fuerza para
 conservar y ganar músculo.
 
@@ -494,14 +494,14 @@ también se frena con la experiencia.
 
 El método es el mismo para cualquier cuerpo: estima tu mantenimiento, elige la
 fase que marca tu grasa corporal, entrena con sobrecarga progresiva y guíate por
-la media semanal, la cinta y las fotos, ajustando cada dos semanas.
+el promedio semanal, la cinta y las fotos, ajustando cada dos semanas.
 
 > **Consejo:** Si una etiqueta hace que entrenes menos o abandones una fase, suelta la
 > etiqueta y quédate con los datos.
 
 ## Relacionado
 
-- [¿Definir, volumen o mantener?](/docs/choosing-your-phase): la fase que
+- [¿Definición, volumen o mantenimiento?](/docs/choosing-your-phase): la fase que
   marca tu grasa corporal.
 - [Medir tu progreso](/docs/measuring-progress): peso, cinta y fotos.
 - [Interpretar tus números](/docs/reading-your-numbers): qué significan las
@@ -509,7 +509,7 @@ la media semanal, la cinta y las fotos, ajustando cada dos semanas.
 - [Sobrecarga progresiva](/docs/progressive-overload): la regla de
   entrenamiento que sirve para cualquier tipo.
 - [Sensibilidad a la insulina, sin mitos](/docs/insulin-sensitivity): la
-  pregunta real detrás de "los endomorfos deben comer low-carb".
+  pregunta real detrás de «los endomorfos deben comer low-carb».
 - [Mitos de la pérdida de grasa](/docs/fat-loss-myths): más consejos que
   suenan precisos y no lo son.
 
