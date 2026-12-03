@@ -30,6 +30,17 @@ section relies on, are in `src/components/AGENTS.md`.
   in a `useTransition`; the map dims (after 120 ms, so a fast read never flickers) until every
   number lands together. Its views are a `<ChoiceCarousel>` — cards with an icon and a caption,
   for a few modes whose names alone don't say what they show.
+- **The body section opens on the weigh-in and the check-in** (`BodyDueCard`, owner's call
+  2026-12-03: "an important part of Metrics", so the history stays whole): each row says where
+  it stands in words — due today, overdue since a day, up to date, none logged yet, no reminder
+  set — with its last reading and, when settled, the next day asked for, and the button that
+  logs it (Weigh in opens `WeighInSheet`, Check in `/body/checkin`). The rules are Home's due
+  banner's (`due.ts` + `useBodyDue`, `src/features/home/AGENTS.md`): readings only, never a
+  photo (progress photos sit behind the privacy lock).
+- **Stat rows keep a gap** (owner's report, 2026-12-03: in Activity & sleep the three names and
+  numbers ran into each other, in English and Spanish): a row of `<Stat>` here is
+  `flex-row gap-3`, three at most, each name on one line that shrinks (the rule in
+  `src/components/AGENTS.md`).
 
 ## Health data
 

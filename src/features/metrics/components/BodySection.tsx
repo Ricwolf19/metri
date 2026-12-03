@@ -2,15 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import {
-  Button,
-  Card,
-  EmptyState,
-  SectionLabel,
-  Stat,
-  TextLink,
-  TrendChart,
-} from '@/components/ui';
+import { Card, EmptyState, SectionLabel, Stat, TextLink, TrendChart } from '@/components/ui';
 import { HINT_TEXT } from '@/components/ui/typography';
 import { useAuth } from '@/features/auth/auth-context';
 import { WeighInSheet } from '@/features/body/components/WeighInSheet';
@@ -28,13 +20,17 @@ import { useDateFormat } from '@/lib/useDateFormat';
 import { useNumberFormat } from '@/lib/useNumberFormat';
 
 import { METRICS_MANUALS } from '../manuals';
+import { useBodyDue } from '../useBodyDue';
+import { BodyDueCard } from './BodyDueCard';
 
 const TONE_CLASS = { good: 'text-brand', info: 'text-ink-300', warn: 'text-amber-500' } as const;
 
 /**
- * The body log on the Metrics tab: the weekly weight average, how it moved,
- * and the tape site that tells the truth about it — always together. Weight is
- * never shown alone, because alone it says almost nothing.
+ * The body log on the Metrics tab. At its head, where the weigh-in and the
+ * check-in stand (`BodyDueCard`: due, overdue, up to date) with the buttons
+ * that log them; then the weekly weight average, how it moved, and the tape
+ * site that tells the truth about it — always together. Weight is never shown
+ * alone, because alone it says almost nothing.
  */
 export const BodySection = () => {
   const t = useT();
@@ -45,6 +41,7 @@ export const BodySection = () => {
   const units = settings.getUnits();
   const [weighing, setWeighing] = useState(false);
   const log = useBodyLog(user?.id ?? '', user?.sex ?? null);
+  const due = useBodyDue(user?.id ?? '', log.today);
 
   if (!user) return null;
 
@@ -80,6 +77,11 @@ export const BodySection = () => {
         info={<ManualButton manual={METRICS_MANUALS.body} />}
         right={<WeightTrendShare log={log} />}
         className="mt-0"
+      />
+      <BodyDueCard
+        items={due.items}
+        onWeighIn={() => setWeighing(true)}
+        onCheckIn={() => router.push('/body/checkin')}
       />
       <Card>
         {/* A gap between the columns: at a large font scale the labels and values of
@@ -139,19 +141,6 @@ export const BodySection = () => {
         ) : points.length > 0 ? (
           <Text className={`mt-3 ${HINT_TEXT}`}>{t('body.needTape')}</Text>
         ) : null}
-
-        <View className="mt-4 flex-row gap-2">
-          <View className="flex-1">
-            <Button label={t('body.weighIn')} variant="brand" onPress={() => setWeighing(true)} />
-          </View>
-          <View className="flex-1">
-            <Button
-              label={t('body.checkin')}
-              variant="secondary"
-              onPress={() => router.push('/body/checkin')}
-            />
-          </View>
-        </View>
       </Card>
 
       <WeighInSheet
@@ -159,7 +148,7 @@ export const BodySection = () => {
         onClose={() => setWeighing(false)}
         userId={user.id}
         date={log.today}
-        previousKg={log.latestWeighIn?.weightKg ?? null}
+        previousKg={log.latestWeighIn?.weightKg ?? due.lastWeightKg}
       />
     </>
   );
