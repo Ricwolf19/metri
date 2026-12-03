@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Announcement } from '@/features/announcements/data';
+import { getDocById } from '@/features/docs';
 import { tipForDate, tipForDay } from '@/features/notifications/tips';
 import { dayNumber } from '@/lib/date';
 
@@ -11,6 +12,7 @@ import {
   type HomeCardInput,
   type SnoozableCard,
 } from './carousel-cards';
+import { docTeaser } from './guides';
 
 const base: HomeCardInput = {
   announcements: [],
@@ -108,6 +110,62 @@ describe("Home's carousel", () => {
       widgetAbsent: true,
     });
     expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length);
+  });
+});
+
+// The owner's "For you with nothing in it": whatever the phase, the hour, the day, the
+// diary and the promos put away, the carousel has a card, and every card it has draws
+// something in both languages (a guide that resolves, a tip with words).
+describe('never an empty carousel', () => {
+  const PHASES = [null, 'cut', 'bulk', 'maintain', 'recomp'] as const;
+  const HOURS = [0, 7, EVENING_HOUR - 1, EVENING_HOUR, 23];
+  const DAYS = [0, 1, 2, 3, 4, 5, 6, dayNumber('2026-12-03'), dayNumber('2027-02-28')];
+  const FLAGS = [false, true];
+  const PROMOS: SnoozableCard[] = ['account', 'widget', 'guides'];
+  // Every subset of the promos, put away.
+  const SNOOZES = Array.from(
+    { length: 1 << PROMOS.length },
+    (_, mask) => new Set(PROMOS.filter((_, i) => mask & (1 << i))),
+  );
+
+  it('always holds a card that draws something, in either language', () => {
+    let checked = 0;
+    for (const phase of PHASES)
+      for (const hour of HOURS)
+        for (const day of DAYS)
+          for (const diary of FLAGS)
+            for (const logged of FLAGS)
+              for (const local of FLAGS)
+                for (const snoozed of SNOOZES) {
+                  const cards = homeCards({
+                    ...base,
+                    phase,
+                    hour,
+                    day,
+                    usesDiary: diary,
+                    loggedToday: logged,
+                    localOnly: local,
+                    widgetAbsent: !local,
+                    snoozed,
+                  });
+                  const label = `${phase} ${hour}h day ${day} diary ${diary} logged ${logged}`;
+                  expect(cards.length, label).toBeGreaterThan(0);
+                  for (const locale of ['en', 'es'] as const) {
+                    for (const card of cards) {
+                      if (card.kind === 'guide') {
+                        const doc = getDocById(locale, card.docId);
+                        expect(doc?.title, `${label} ${locale} ${card.docId}`).toBeTruthy();
+                        expect(docTeaser(doc?.body ?? ''), `${label} ${locale}`).toBeTruthy();
+                      }
+                      if (card.kind === 'tip') {
+                        const tip = tipForDay(locale, day);
+                        expect(tip.title && tip.body, `${label} ${locale} tip`).toBeTruthy();
+                      }
+                    }
+                  }
+                  checked++;
+                }
+    expect(checked).toBe(PHASES.length * HOURS.length * DAYS.length * 8 * SNOOZES.length);
   });
 });
 

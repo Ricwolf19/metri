@@ -25,7 +25,13 @@ Read with the root `AGENTS.md`.
   `homeCards`) moves on every `CAROUSEL_INTERVAL_MS` (7 s) and never while a finger is on
   it, its screen is out of focus, reduced motion is on or a screen reader is running; an
   advance announces nothing (no live region), the dots mark the page by shape as well as
-  colour, and every page takes the tallest one's height. Its cards, in order: each shipped
+  colour, and every page takes the tallest one's height. It draws its own "For you" heading,
+  and none when it has no page. **It is keyed by its cards' ids**: Android's horizontal scroll
+  view keeps its offset when its content shrinks, so putting away the card on screen (the last
+  one — "Open the guides" does on its way out) left "For you" over an empty page (owner's
+  report, 2026-12-03); a card set that changes starts a fresh row on its first page.
+  `carousel-cards.test.ts` walks every phase × hour × day × diary × promo put away and holds
+  each card to content in both languages. Its cards, in order: each shipped
   announcement (the modal shows one once; the card stays while it ships), the evening nudge
   (nothing logged by `EVENING_HOUR`, 18:00 — it replaces the Calories notification — and only
   for a lifter who keeps the diary, `usesDiary`: a running phase or food logged in the last

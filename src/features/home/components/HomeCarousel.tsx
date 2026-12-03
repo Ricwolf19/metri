@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 
 import { AppleIcon, BookIcon, SmartphoneIcon, SparksIcon, StarIcon } from '@/components/icons';
-import { Carousel, SCREEN_GUTTER, type CarouselPage } from '@/components/ui';
+import { Carousel, SCREEN_GUTTER, SectionLabel, type CarouselPage } from '@/components/ui';
 import type { BodyPhase } from '@/db/schema';
 import { ANNOUNCEMENT_ICON } from '@/features/announcements/AnnouncementModal';
 import { ANNOUNCEMENTS } from '@/features/announcements/data';
@@ -67,7 +67,8 @@ const GUIDE_KICKER: Record<BodyPhase | 'none', TranslationKey> = {
  * the evening's empty diary, the promos that used to be banners (an account
  * for a device-only lifter, the widget, the knowledge base), the guides for
  * the phase running and a tip. Which cards, and in what order, is
- * `homeCards`'; this only draws them and runs their actions.
+ * `homeCards`'; this only draws them, under their "For you" heading, and runs
+ * their actions.
  */
 export const HomeCarousel = ({ phase, loggedToday, usesDiary, hour, day }: Props) => {
   const t = useT();
@@ -212,5 +213,18 @@ export const HomeCarousel = ({ phase, loggedToday, usesDiary, hour, day }: Props
     return node ? [{ key: card.id, node }] : [];
   });
 
-  return <Carousel pages={pages} bleed={SCREEN_GUTTER} />;
+  // Nothing to show is no section at all: never a heading over an empty space.
+  if (!pages.length) return null;
+
+  return (
+    <>
+      <SectionLabel label={t('home.forYou')} />
+      {/* Keyed by its cards: a set that changes (a card put away, the evening's nudge,
+          a new day's guides) starts a fresh row on its first page. Android's horizontal
+          scroll view keeps its offset when its content shrinks, so putting away the
+          last card — "Open the guides" does, on the way out — left the row scrolled
+          past its end: "For you" over an empty page. */}
+      <Carousel key={pages.map((page) => page.key).join('|')} pages={pages} bleed={SCREEN_GUTTER} />
+    </>
+  );
 };

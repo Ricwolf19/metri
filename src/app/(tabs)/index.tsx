@@ -83,8 +83,8 @@ const Home = () => {
         <PhotosSection />
       </FadeInUp>
 
+      {/* Draws its own heading, and none when it has nothing to show. */}
       <FadeInUp delay={90}>
-        <SectionLabel label={t('home.forYou')} />
         <HomeCarousel
           phase={goal?.phase ?? null}
           loggedToday={diary.entries.length > 0}
