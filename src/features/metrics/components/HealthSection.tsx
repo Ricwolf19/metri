@@ -80,7 +80,10 @@ export const HealthSection = () => {
         ].filter(Boolean);
         return (
           <>
-            <View className="flex-row">
+            {/* Three columns at most, with a gap: with none, at a large font scale the
+                three names and values ran together into one line ("STEPS TODAYACTIVE…").
+                Each `Stat` shrinks its name to fit rather than wrap. */}
+            <View testID="health-stats" className="flex-row gap-3">
               <Stat
                 label={t('health.stepsToday')}
                 // Three tiles to a row: the one place steps read "4.2k".

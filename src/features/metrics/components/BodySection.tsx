@@ -82,7 +82,9 @@ export const BodySection = () => {
         className="mt-0"
       />
       <Card>
-        <View className="flex-row">
+        {/* A gap between the columns: at a large font scale the labels and values of
+            neighbours ran into one line (`Stat` shrinks its label, never wraps). */}
+        <View className="flex-row gap-3">
           <Stat
             label={t('body.weekAverage')}
             value={thisWeek?.avgKg != null ? num(fromKg(thisWeek.avgKg, units)) : '—'}

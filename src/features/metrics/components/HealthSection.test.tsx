@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 
 import type { HealthState } from '@/features/health/useHealthData';
 import { settings } from '@/lib/storage';
@@ -68,6 +68,33 @@ describe('HealthSection', () => {
     expect(
       screen.getByText('Not shared: active energy. Allow it under Manage access.'),
     ).toBeOnTheScreen();
+  });
+
+  // The owner's report, 2026-12-03: the three stats' names and numbers ran into each other.
+  // Three columns, a gap between them, and every name on one line that shrinks rather than
+  // wraps — in Spanish too.
+  it('keeps its three stats apart, each name on one shrinking line, in Spanish', async () => {
+    settings.setLocale('es');
+    await show({
+      phase: 'ready',
+      granted: ['steps', 'activeEnergy', 'sleep'],
+      summary: {
+        today: { steps: 12345, activeKcal: 1234 },
+        lastNightSleepMin: 445,
+        average: { steps: 8100, activeKcal: 600, sleepMin: 420 },
+      },
+    });
+    const row = screen.getByTestId('health-stats');
+    expect(String(row.props.className).split(' ')).toEqual(
+      expect.arrayContaining(['flex-row', 'gap-3']),
+    );
+    for (const name of ['Pasos hoy', 'Activa hoy', 'Anoche']) {
+      const label = within(row).getByText(name);
+      expect(label.props.numberOfLines).toBe(1);
+      expect(label.props.adjustsFontSizeToFit).toBe(true);
+    }
+    // The tile's number stays short: "12.3k", the full one is in the line under it.
+    expect(within(row).getByText('12.3k')).toBeOnTheScreen();
   });
 
   it('always points weight and body fat to the check-in', async () => {
